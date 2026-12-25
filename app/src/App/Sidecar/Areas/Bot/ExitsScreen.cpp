@@ -23,10 +23,10 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit ExitsScreen(const ScreenContext& context) : ControllerScreen(context, Loc("models_exits_title")) {
     LoadLook();
-    const std::string& argument = route().argument;
-    const size_t end = argument.find('\n');
-    provider_ = argument.substr(0, end);
-    if (end != std::string::npos) away_ = argument.substr(end + 1);
+    const std::vector<std::string> ids = IdsOf(route().argument);
+    if (0 < ids.size()) provider_ = ids[0];
+    if (1 < ids.size()) away_ = ids[1];
+    ofKey_ = 2 < ids.size();
   }
 
   void OpenController() {
@@ -50,7 +50,7 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(NoticeItem("failed", ModelErrorWords(snapshot->error_act, snapshot->error_id), kit::Tone::Danger,
                                  [this] { Act([](const Controller& c) { c.clearError(); }); }));
     }
-    if (snapshot) AddCompanies(items, *snapshot);
+    if (snapshot && !ofKey_) AddCompanies(items, *snapshot);
     if (page && page->now && page->now->tee) items.push_back({.key = "tee", .part = kit::Note{Loc("models_exits_tee")}});
     items.push_back(PartReadItem("read", page ? page->read : std::optional<urnet::SidecarReadState>{},
                                  {.empty = std::wstring(Loc("models_exits_refused_policy")),
@@ -102,6 +102,7 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::string provider_;
   std::string away_;
+  bool ofKey_ = false;
   bool open_ = false;
 };
 

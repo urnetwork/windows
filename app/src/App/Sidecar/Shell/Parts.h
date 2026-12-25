@@ -31,6 +31,18 @@ const wchar_t* ToneStyleKey(kit::Tone tone);
 // Nothing for "".
 void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::hstring& text, kit::Tone tone);
 
+// An amount set by a press at a time: fewer and more at its end, and under it what it is or
+// comes to.
+struct Stepper {
+  kit::hstring figure;
+  kit::hstring words;
+  bool canLess = false;
+  bool canMore = false;
+  // -1 or 1. It is kept from the first drawing on, so it reads what stands now by itself.
+  std::function<void(int direction)> step;
+};
+kit::Item StepperItem(std::string key, Stepper stepper);
+
 // What scrolls, with something of the screen's own under it that stays in view: a
 // notice, a message's actions. The screen's body.
 class FootedBody {

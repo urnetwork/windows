@@ -158,7 +158,12 @@ class AgentSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
                                                 : Loc("agent_prefs_changed") + L" " +
                                                       AgoText(now.instructions_changed_millis),
                               .end = kit::End::Go(),
-                              .press = [this] { this->context().open({"T34", ""}); }}}}});
+                              .press = [this] { this->context().open({"T34", ""}); }},
+                             {.key = "to-git",
+                              .title = Loc("git_title"),
+                              .supporting = Loc("git_row"),
+                              .end = kit::End::Go(),
+                              .press = [this] { this->context().open({"T78", ""}); }}}}});
     AddDefaults(items);
     AddDigest(items);
     AddFolders(items);

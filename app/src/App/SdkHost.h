@@ -1295,6 +1295,11 @@ class SdkHost {
   // one that began before the click installs nothing, so the tail never signs
   // out an account that signed in after it began.
   void Logout();
+  // To another of the person's networks, by the token the server gave this session for it:
+  // signs this network out as Logout does, and that one in once the sign-out has ended.
+  // UI thread. `done` as a sign-in's, on an sdk thread; a client step that failed is kept
+  // like any other (HasUnregisteredSignIn, HasRefusedSignIn).
+  void SwitchNetwork(const std::string& byJwt, std::function<void(AuthResult)> done);
   // The user closed the account sign-in notice: the sdk keeps the notice in
   // the device's local state, and reports it again after a restart, until this
   // ends it there (Api::dismissAccountSignInNotice). Asked on the UI thread and
@@ -2006,12 +2011,16 @@ class SdkHost {
   // developer's build opens it with URNETWORK_SIDECAR_SHELL=1. Empty where the
   // sign-in has passed meanwhile.
   urnet::SidecarShellViewController OpenSidecarShell(std::uint64_t epoch);
-  // This computer's `ur daemon` for the sign-in of `epoch`: the sdk starts one
-  // where none runs, so this is called only behind the sidecar's gate. Empty where
-  // the sign-in has passed meanwhile. These four take mutex_, which a session pass
-  // holds through its rpcs: never on the UI thread. The caller closes it. With it
-  // the member's Api, which the sidecar's controllers open on too.
+  // This computer's sidecar daemon for the sign-in of `epoch`: the sdk runs it in
+  // this process where the person's own `ur` runs none, so this is called only behind
+  // the sidecar's gate. Empty where the sign-in has passed meanwhile. These four take
+  // mutex_, which a session pass holds through its rpcs: never on the UI thread. The
+  // caller closes it. With it the member's Api, which the sidecar's controllers open
+  // on too.
   std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
+  // The same while nobody is signed in, for the page of a deleted account alone. It runs
+  // nothing by itself. Empty where somebody is signed in. The caller closes it.
+  urnet::SidecarDaemon OpenSignedOutDaemon();
   // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
   // daemon. Empty where the sign-in has passed meanwhile.
   urnet::Api OpenMemberApi(std::uint64_t epoch);

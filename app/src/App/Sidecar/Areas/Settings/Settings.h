@@ -14,10 +14,15 @@ using pages::Loc;
 
 void AddApprovals(Areas& areas);
 void AddAutoApprovals(Areas& areas);
+// What the person allowed for longer than one time.
+inline constexpr const char* kLastingApprovals = "lasting_approvals";
+void AddLastingApprovals(Areas& areas);
 void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);
 void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);
+// Its previews: the shell has the dialog itself (PrivateInput.h).
+void AddPrivateInput(Areas& areas);
 
 }  // namespace urnw::sidecar::settings

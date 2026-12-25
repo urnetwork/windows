@@ -39,6 +39,8 @@ struct RunCardActs {
   std::function<void()> changeDue;
   // the whole of what is accepted, of the request `key`
   std::function<void(const std::string& key)> disclosure;
+  // the page of the person's provider key `key`
+  std::function<void(const std::string& key)> providerKey;
 };
 
 // Which text of a field came from its controller and not from the person: a controller

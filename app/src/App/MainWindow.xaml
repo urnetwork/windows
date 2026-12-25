@@ -367,6 +367,19 @@
                                      Click="OnConnectingFrom" />
                 </StackPanel>
 
+                <!-- In the first step's place while the app goes from one of the
+                     person's networks to another (LoginPage::SwitchNetwork). -->
+                <StackPanel x:Name="NetworkSwitchPanel" Margin="24" Spacing="12"
+                            MaxWidth="420" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Visibility="Collapsed">
+                    <muxc:ProgressRing Width="32" Height="32" IsActive="True"
+                                       HorizontalAlignment="Center" />
+                    <TextBlock x:Name="NetworkSwitchText" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" TextAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite"
+                               Style="{StaticResource UrSupportingTextStyle}" />
+                </StackPanel>
+
                 <!-- Password: an existing account signs in -->
                 <StackPanel x:Name="PasswordPanel" Margin="24" Spacing="12"
                             MaxWidth="420" VerticalAlignment="Center"

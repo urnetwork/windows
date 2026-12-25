@@ -6,7 +6,10 @@
 
 #include <optional>
 
+#include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/GoApps/GoCompilerRow.h"
 #include "Sidecar/Areas/Storage/CapChoices.h"
+#include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -114,7 +117,21 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    compiler_.SetHolder(&Hold<bot::GoCompilerRow::Controller, bot::GoCompilerRow::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGoCompilerViewController(api); },
+        [this](const bot::GoCompilerRow::Snapshot* snapshot) { compiler_.Draw(snapshot); }));
+    left_ = &HoldFromDaemon<KeptController, KeptSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
+        [this](const KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
   }
+
+  // What an earlier sign-in, the old device or another person left here.
+  void ShowLeft(std::optional<KeptSnapshot> kept) {
+    kept_ = std::move(kept);
+    DrawHome();
+  }
+
+  void ShowCompiler(const bot::GoCompilerRow::Snapshot& sample) { compiler_.Draw(&sample); }
 
   void Go(Page page) {
     page_ = page;
@@ -154,7 +171,9 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     if (page_ == Page::Home) AddActNotice(items);
     const std::wstring failed{Loc("storage_unread")};
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
+    // what is left here is there also while the network's own storage can't be read
     if (!shown_ || !HasContent(*shown_)) {
+      AddLeft(items);
       Show(std::move(items));
       return;
     }
@@ -190,8 +209,22 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
     }
+    compiler_.AddTo(items);
     items.push_back({.key = "more", .part = kit::Group{MoreRows(storage)}});
+    AddLeft(items);
     Show(std::move(items));
+  }
+
+  void AddLeft(std::vector<kit::Item>& items) {
+    AddLeftStorage(items, kept_,
+                   {.ask = [this](const KeptStorage& storage) { AskToDelete(storage); },
+                    .use = [this](const std::string& id) { context().open({account::kTakeBack, id}); }});
+  }
+
+  void AskToDelete(const KeptStorage& storage) {
+    Ask(LeftStorageQuestion(storage, [this, key = storage.key] {
+      if (left_) left_->Act([key](const KeptController& c) { c.delete_(key); });
+    }));
   }
 
   kit::Row PartRow(const Snapshot& storage) {
@@ -339,7 +372,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  bot::GoCompilerRow compiler_{[this] { DrawHome(); }};
   std::optional<Snapshot> shown_;
+  std::optional<KeptSnapshot> kept_;
+  ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
   Page page_ = Page::Home;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
@@ -384,6 +420,22 @@ void AddSamples(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  add("storage-compiler", [island](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    bot::GoCompilerRow::Snapshot compiler;
+    compiler.kept_byte_count = 179'000'000;
+    compiler.can_remove = true;
+    compiler.error_id = urnet::SidecarGoAppErrorNotAllowed;
+    screen->ShowCompiler(compiler);
+    screen->ShowSample(island);
+    return screen;
+  });
+  add("storage-left", [island](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    screen->ShowSample(island);
+    screen->ShowLeft(SampleLeftStorage());
+    return screen;
+  });
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = urnet::SidecarStoragePartCache;

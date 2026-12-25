@@ -789,7 +789,11 @@ winrt::fire_and_forget SessionsPage::ConfirmSignOut(std::string sessionId) {
   w_.SetSheetOpen(false);
   // this session's sign-out would lose what a guest paid for: asked first
   if (confirmed && current) confirmed = co_await self->MaySignOut();
-  if (confirmed) {
+  if (confirmed && current && w_.AsksToSignOut()) {
+    // this computer leaves its network with it, or the person is told that it stays: the
+    // app signs out itself then, which ends the session too
+    self->SignOut({.confirmed = true, .signedOut = [] { Sdk().Logout(); }});
+  } else if (confirmed) {
     // this app's own session: its sign-out follows however the sdk reports
     // the rejection (AppController::NoteOwnSessionSignOut), when this page's
     // controller is the one that signs it out

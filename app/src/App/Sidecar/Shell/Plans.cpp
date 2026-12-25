@@ -185,6 +185,7 @@ void Plans::SetAccount(const PlanAccount& account) {
   if (account == account_) return;
   const PlanAccount before = std::exchange(account_, account);
   Act([before, account](const Controller& controller) { Tell(controller, before, account); });
+  Changed();
 }
 
 void Plans::ShowSample(Snapshot sample) {
@@ -252,31 +253,40 @@ void Plans::RunHandoffs() {
 }
 
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
-  if (handoff.kind == urnet::SidecarComputeHandoffOpenUrl) {
-    OpenPage(handoff.handoff_id, handoff.url);
-  } else if (handoff.kind == urnet::SidecarComputeHandoffAddSignIn) {
-    if (std::exchange(addingSignIn_, true)) return;
-    Changed();
-    callbacks_.addSignIn([weak = weak_from_this()](bool added) {
-      const auto self = weak.lock();
-      if (!self) return;
-      self->addingSignIn_ = false;
-      // the payment goes on by itself, or is dropped where the person left the step
-      self->Answer(0, urnet::SidecarComputeHandoffAddSignIn,
-                   added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
-      self->Changed();
-    });
-  } else if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
+  if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
     callbacks_.readAccount([weak = weak_from_this()] {
       const auto self = weak.lock();
       if (!self) return;
       // the same answer again is one too; the controller stops waiting by itself
       self->Act([guest = self->account_.guest](const Controller& controller) { controller.setGuest(guest); });
     });
+    return;
+  }
+  // after a sign-in the payment goes on by itself, or is dropped where the person left the
+  // step; it has no id of its own
+  const int64_t id = handoff.kind == urnet::SidecarComputeHandoffAddSignIn ? 0 : handoff.handoff_id;
+  Do(handoff, [weak = weak_from_this(), id, kind = handoff.kind](const char* outcome) {
+    if (const auto self = weak.lock()) self->Answer(id, kind, outcome);
+  });
+}
+
+void Plans::Do(const urnet::SidecarComputeHandoff& handoff, Answered answered) {
+  if (handoff.kind == urnet::SidecarComputeHandoffOpenUrl) {
+    OpenPage(handoff.url, std::move(answered));
+  } else if (handoff.kind == urnet::SidecarComputeHandoffAddSignIn) {
+    if (std::exchange(addingSignIn_, true)) return;
+    Changed();
+    callbacks_.addSignIn([weak = weak_from_this(), answered = std::move(answered)](bool added) {
+      const auto self = weak.lock();
+      if (!self) return;
+      self->addingSignIn_ = false;
+      answered(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
+      self->Changed();
+    });
   } else if (handoff.kind == urnet::SidecarComputeHandoffReadStore ||
              handoff.kind == urnet::SidecarComputeHandoffBuyInStore) {
     // this build sells through no store
-    Answer(handoff.handoff_id, handoff.kind, urnet::SidecarComputeOutcomeFailed);
+    answered(urnet::SidecarComputeOutcomeFailed);
   }
 }
 
@@ -285,13 +295,10 @@ void Plans::Answer(int64_t handoffId, const std::string& kind, const char* outco
 }
 
 // A payment's page, a page where a renewal is ended, or a wallet. The address is in no log.
-void Plans::OpenPage(int64_t handoffId, const std::string& url) {
-  const auto opened = [weak = weak_from_this(), main = main_, handoffId](bool isOpen) {
-    main([weak, handoffId, isOpen] {
-      if (const auto self = weak.lock()) {
-        self->Answer(handoffId, urnet::SidecarComputeHandoffOpenUrl,
-                     isOpen ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeFailed);
-      }
+void Plans::OpenPage(const std::string& url, Answered answered) {
+  const auto opened = [main = main_, answered = std::move(answered)](bool isOpen) {
+    main([answered, isOpen] {
+      answered(isOpen ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeFailed);
     });
   };
   try {

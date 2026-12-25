@@ -1,6 +1,7 @@
 // What the screens of the Bot's programs work out for themselves, apart from how they
 // draw it: what a route names, how many boxes or cells fit in a width, where a line's
-// arrow lies, which step of an export shows, a change's lines, and a day as the sdk writes it.
+// arrow lies, which step of an export shows, a change's lines, a day as the sdk writes it,
+// and which program's end is told next.
 //
 // Pure and header-only: tools/sidecar-programs-tests.cpp runs it on any host.
 //
@@ -14,6 +15,7 @@
 #include <cstdint>
 #include <format>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -177,5 +179,37 @@ inline LinkFor LinkForOf(std::string_view audience) {
   if (audience == "anyone") return LinkFor::AnyAccount;
   return LinkFor::Unsaid;
 }
+
+// ---- the system's notifications ----------------------------------------------
+
+// Which program's end is told next (ProgramNotices.h), by the keys of the sdk's notices.
+// Windows shows one notification of an app at a time, and a newer one takes its place, so
+// several ends go one after another. The sdk keeps each until it hears that it was told,
+// and then still has it in a snapshot that was on its way.
+class NoticeLine {
+ public:
+  // The notices of a snapshot, in its order.
+  void Take(std::vector<std::string> keys) {
+    keys_ = std::move(keys);
+    std::erase_if(told_, [this](const std::string& key) { return std::ranges::find(keys_, key) == keys_.end(); });
+  }
+  // The one to show now, "" for none or while the last one has its time.
+  std::string Next() const {
+    if (rests_) return {};
+    const auto next = std::ranges::find_if(keys_, [this](const std::string& key) { return !told_.contains(key); });
+    return next == keys_.end() ? std::string() : *next;
+  }
+  // Windows was asked to show `key`. One that it refused is asked for again.
+  void Asked(const std::string& key, bool shown) {
+    if (shown) told_.insert(key);
+    rests_ = true;
+  }
+  void Rested() { rests_ = false; }
+
+ private:
+  std::vector<std::string> keys_;
+  std::set<std::string> told_;
+  bool rests_ = false;
+};
 
 }  // namespace urnw::sidecar::bot

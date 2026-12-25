@@ -20,6 +20,10 @@ struct PickedFile {
   std::wstring path;
 };
 
+// One file, of any kind. The window opens where the system has it, and no folder is
+// suggested: for a secret, as an SSH key, the person goes to the place themselves. Only its
+// name and path are here, and nothing reads the file.
+void PickFile(std::function<void(PickedFile)> then);
 // `then` gets the folder's path, in utf-8.
 void PickFolder(std::function<void(std::string path)> then);
 void PickFiles(std::function<void(std::vector<PickedFile>)> then);

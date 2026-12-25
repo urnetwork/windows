@@ -20,6 +20,7 @@
 namespace urnw::sidecar::settings {
 namespace {
 
+using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using Note = urnet::SidecarApprovalNote;
 using Value = urnet::SidecarApprovalNoteValue;
@@ -30,16 +31,6 @@ using pages::Loc;
 constexpr size_t kShortText = 120;
 
 bool IsContent(const Value& value) { return value.kind_id == urnet::SidecarApprovalValueContent; }
-
-// Whether this build's words for the note say all of it. The words hold the line's name
-// and nothing else yet: a value in them would leave a hole.
-bool HasWords(const Note& note) {
-  const std::string_view key = ApprovalKey("approval_note_", note.id);
-  if (key.empty()) return false;
-  const auto& values = ValuesOf(note.values);
-  if (!std::all_of(values.begin(), values.end(), IsContent)) return false;
-  return Localized(key).find(L'{') == std::wstring::npos || HasApprovalFieldLabel(note.field_id);
-}
 
 // The value in the person's language, nothing where this build can't write it.
 std::optional<hstring> ValueText(const Value& value) {
@@ -60,6 +51,30 @@ std::optional<hstring> ValueText(const Value& value) {
     return value.text.empty() ? Loc("none") : NameText(value.text);
   }
   return std::nullopt;
+}
+
+// The note in this build's words, empty where they don't say all of it: then the core's own
+// sentence stands, which has its values in it. The words name the line that the note is
+// about, or the device that may have done the act already and when it began.
+hstring NoteWords(const Note& note) {
+  const std::string_view key = ApprovalKey("approval_note_", note.id);
+  if (key.empty()) return {};
+  const auto& values = ValuesOf(note.values);
+  const std::wstring words = Localized(key);
+  const bool names = words.find(L'{') != std::wstring::npos;
+  if (!names || HasApprovalFieldLabel(note.field_id)) {
+    if (!std::all_of(values.begin(), values.end(), IsContent)) return {};
+    return names ? Say(key, InSentence(ApprovalFieldLabel(note.field_id))) : Loc(key);
+  }
+  const auto valueOf = [&values](std::string_view id) -> std::optional<hstring> {
+    const auto value = std::find_if(values.begin(), values.end(), [id](const Value& each) { return each.id == id; });
+    return value == values.end() ? std::nullopt : ValueText(*value);
+  };
+  const auto device = valueOf("device");
+  if (!device) return {};
+  if (words.find(L"{1}") == std::wstring::npos) return Say(key, InSentence(*device));
+  const auto time = valueOf("time");
+  return time ? Say(key, InSentence(*device), InSentence(*time)) : hstring{};
 }
 
 // Told letter by letter. A member goes by the id: this page has no names of others.
@@ -87,9 +102,10 @@ bool IsText(const Field& field) {
 
 void AddValues(std::vector<kit::Item>& items, const std::string& key, const Note& note) {
   // the core's English holds its values
-  if (!HasWords(note)) return;
+  if (NoteWords(note).empty()) return;
   kit::Facts about;
   for (const Value& value : ValuesOf(note.values)) {
+    if (!IsContent(value)) continue;
     about.facts.push_back({ApprovalFieldLabel(value.id), ValueText(value).value_or(NameText(value.text))});
   }
   if (!about.facts.empty()) items.push_back({.key = key, .part = std::move(about)});
@@ -98,10 +114,8 @@ void AddValues(std::vector<kit::Item>& items, const std::string& key, const Note
 }  // namespace
 
 hstring ApprovalNoteText(const Note& note) {
-  if (HasWords(note)) {
-    return Say(ApprovalKey("approval_note_", note.id), InSentence(ApprovalFieldLabel(note.field_id)));
-  }
-  return NameText(note.text.empty() ? note.id : note.text);
+  const hstring words = NoteWords(note);
+  return words.empty() ? NameText(note.text.empty() ? note.id : note.text) : words;
 }
 
 std::vector<hstring> ApprovalNoteTexts(const ApprovalNotes& notes) {
@@ -131,6 +145,9 @@ void AddApprovalWarnings(std::vector<kit::Item>& items, const std::string& key, 
 kit::Fact ApprovalFact(const Field& field) {
   const auto& values = ValuesOf(field.values);
   kit::Fact fact{LabelOf(field), {}};
+  // A date or a number that is the whole text gets its order from the kit. With any other
+  // line in the text, also what it was before, each keeps its own.
+  const bool alone = values.size() == 1 && !field.changes;
   std::wstring written;
   for (const Value& value : values) {
     const std::optional<hstring> text = ValueText(value);
@@ -139,8 +156,7 @@ kit::Fact ApprovalFact(const Field& field) {
       written.clear();
       break;
     }
-    // each keeps its own order
-    written += (written.empty() ? L"" : L"\n") + (values.size() == 1 ? std::wstring{*text} : InSentence(*text));
+    written += (written.empty() ? L"" : L"\n") + (alone ? std::wstring{*text} : InSentence(*text));
   }
   if (written.empty()) {
     fact.value = ApprovalFieldValue(field.label_id, field.text, field.before, field.changes);
@@ -176,6 +192,72 @@ void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, con
     items.push_back({.key = at, .part = kit::Words{fact.value, kit::WordsUse::Code}});
   }
   endCard();
+}
+
+namespace {
+
+// The agent read text from outside before it asked: how a request for access says it.
+bool IsTainted(const Field& field) {
+  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true" &&
+         ValuesOf(field.values).empty();
+}
+
+// Whether the page has to say that itself, beside its notes.
+bool WarnsOfOutside(const Detail& detail) {
+  const auto& fields = ValuesOf(detail.fields);
+  const auto& warnings = ValuesOf(detail.warnings);
+  return std::any_of(fields.begin(), fields.end(), IsTainted) &&
+         std::none_of(warnings.begin(), warnings.end(), [](const auto& note) {
+           return note.id == urnet::SidecarApprovalNoteRequestReadOutside;
+         });
+}
+
+// The item's lines, without the warning, which stands over them, and the proposal, which
+// is an id and stands with the other ids.
+urnet::SidecarApprovalFieldList LinesOf(const Detail& detail) {
+  urnet::SidecarApprovalFieldList lines;
+  for (const Field& field : ValuesOf(detail.fields)) {
+    if (!IsTainted(field) && field.label_id != urnet::SidecarApprovalFieldProposal) lines.push_back(field);
+  }
+  return lines;
+}
+
+kit::Facts AboutOf(const Detail& detail) {
+  kit::Facts about;
+  const auto add = [&about](const hstring& label, const hstring& value) {
+    if (!value.empty()) about.facts.push_back({label, value});
+  };
+  add(Loc("device"), NameText(detail.device_name));
+  add(Loc("approval_field_raised"), AgoText(detail.at_millis));
+  if (detail.template_ || 1 < detail.use_count) {
+    add(Loc("settings_approval_uses"), CountText(detail.use_count));
+  }
+  if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
+  return about;
+}
+
+}  // namespace
+
+void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
+  AddApprovalMeanings(items, "meaning", detail.meanings);
+  // before what they are about, so they are read first
+  if (WarnsOfOutside(detail)) AddSaid(items, "outside", Loc("private_outside"), kit::Tone::Caution);
+  AddApprovalWarnings(items, "warning", detail.warnings);
+  AddApprovalLines(items, "about", LinesOf(detail), AboutOf(detail));
+}
+
+std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
+  if (const auto reasons = ApprovalNoteTexts(detail.reasons); !reasons.empty()) return reasons;
+  std::vector<hstring> warnings;
+  const auto add = [&warnings](const std::vector<hstring>& texts) {
+    for (const hstring& text : texts) {
+      if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
+    }
+  };
+  if (WarnsOfOutside(detail)) add({Loc("private_outside")});
+  add(ApprovalNoteTexts(detail.warnings));
+  for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));
+  return warnings;
 }
 
 std::string ApprovalAsked(const urnet::SidecarApprovalDetail& detail) {

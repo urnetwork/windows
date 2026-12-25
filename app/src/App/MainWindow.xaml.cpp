@@ -34,6 +34,8 @@
 #include "ProFeaturesNoticeText.h"
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
+#include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Host/QuitQuestion.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
@@ -839,6 +841,7 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 MainWindow::~MainWindow() {
   // its screens' controllers close first
   sidecarShell_.reset();
+  deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
   // relying on member declaration order
   connect_.reset();
@@ -884,6 +887,26 @@ void MainWindow::SetPresentationActive(bool active) {
 void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   sidecarSight_ = sight;
   if (sidecarShell_) sidecarShell_->SetSight(sight);
+  if (deletedNetwork_) deletedNetwork_->SetSight(sight);
+}
+
+void MainWindow::ApplyDeletedNetwork(bool signedOut) {
+  if (signedOut && !deletedNetwork_) {
+    deletedNetwork_ = std::make_unique<urnw::sidecar::account::DeletedNetworkPane>(
+        urnw::App().sidecarHost(), [weak = get_weak()] {
+          if (auto self = weak.get()) self->ApplyLoginRoot();
+        });
+    const FrameworkElement page = deletedNetwork_->root();
+    Controls::Grid::SetRow(page, Controls::Grid::GetRow(LoginRoot()));
+    LoginRoot().Parent().as<Controls::Grid>().Children().Append(page);
+    deletedNetwork_->SetSight(sidecarSight_);
+  }
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(signedOut);
+}
+
+void MainWindow::ApplyLoginRoot() {
+  const bool covered = HomeNav().Visibility() == Visibility::Visible || (deletedNetwork_ && deletedNetwork_->shows());
+  LoginRoot().Visibility(covered ? Visibility::Collapsed : Visibility::Visible);
 }
 
 void MainWindow::SetSidecarLocked(bool locked) {
@@ -2402,6 +2425,10 @@ void MainWindow::OpenSidecarSetting(std::string const& screen) {
   if (!sidecarShell_) return;
   sidecarShell_->Follow(urnw::sidecar::Section::Account, {{"settings", ""}, {screen, ""}});
 }
+void MainWindow::OpenSidecarProgram(std::string const& programId) {
+  if (!sidecarShell_) return;
+  sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T13", ""}, {"T14", programId}});
+}
 
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as
@@ -2415,6 +2442,7 @@ void MainWindow::OnSidecarChanged() {
     sidecarShell_.reset();
     sidecarShown_ = false;
     settings_->ShowSurveyRow(false);
+    settings_->ShowStartupSidecarLine(false);
     settings_->ShowSidecarRows({});
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
@@ -2426,7 +2454,12 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
+  if (urnw::App().sidecarHost().AsksToBeLetIn()) {
+    sidecarShell_->Follow(urnw::sidecar::Section::Account,
+                          {{urnw::sidecar::account::kTeam, ""}, {urnw::sidecar::account::kTeamAsk, ""}});
+  }
 }
 
 void MainWindow::OpenSidecarShell() {
@@ -3730,6 +3763,8 @@ void MainWindow::OnUpdateBannerAction() {
   switch (updateSnapshot_.phase) {
     case Phase::Available:
     case Phase::Failed:
+      // the installer closes the app
+      if (!urnw::sidecar::MayQuit(::GetActiveWindow())) return;
       // Download / verify / install, or retry it from scratch — the
       // checker re-runs the whole pipeline rather than resuming a half state.
       // An installer that could not be shown because GitHub could not be
@@ -4476,8 +4511,9 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   // --preview-ui pins the home view; every other branch below still keys off
   // the real auth state, because preview never logs in.
   const bool showHome = loggedIn || previewUi_;
-  LoginRoot().Visibility(showHome ? Visibility::Collapsed : Visibility::Visible);
   HomeNav().Visibility(showHome ? Visibility::Visible : Visibility::Collapsed);
+  ApplyDeletedNetwork(!showHome);
+  ApplyLoginRoot();
   if (!error.empty()) {
     // surface the error on the sign-in step the user is looking at (raw: the
     // page maps the machine tokens it knows to their friendly copy)
@@ -4803,6 +4839,29 @@ void MainWindow::OnStartWaitChanged(urnw::StartWaitChange change) {
 void MainWindow::SetSigningOut(bool signingOut) {
   if (settings_) settings_->SetSigningOut(signingOut);
 }
+
+void MainWindow::SignOut(urnw::sidecar::SignOutStart start) {
+  if (sidecarShell_) {
+    sidecarShell_->SignOut(std::move(start));
+  } else if (start.signedOut) {
+    start.signedOut();
+  }
+}
+
+void MainWindow::SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done) {
+  // never straight to the sign-in: it signs this network out, and they are asked first
+  SignOut({.confirmed = true,
+           .signedOut =
+               [weak = get_weak(), byJwt, done] {
+                 if (auto self = weak.get()) self->login_->SwitchNetwork(byJwt, done);
+               },
+           .stayed =
+               [done] {
+                 if (done) done(false);
+               }});
+}
+
+void MainWindow::ShowDevices() { ShowManageDevicesSheet(/*forSignIn=*/false); }
 
 void MainWindow::OnTapRecorded(std::uint64_t gesture, urnw::taphold::Kind kind) {
   connect_->OnTapRecorded(gesture, kind);

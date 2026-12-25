@@ -86,6 +86,13 @@ class ControllerScreen : public Screen {
     holder_ = &this->template HoldWithoutSidecar<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); });
   }
+  // The same for a controller of the daemon's, as on a computer whose keys are lost.
+  void OpenFromDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
+                      std::function<void(const Controller&)> beforeStart = {}) {
+    this->ShowsWithoutSidecar();
+    holder_ = &this->template HoldFromDaemon<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); }, std::move(beforeStart));
+  }
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
   }

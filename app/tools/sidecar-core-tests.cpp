@@ -125,10 +125,23 @@ void StateWordsCases() {
       {{"offline", "subprotocol_store_failed"}, "sidecar_state_store_failed"},
       {{"online", ""}, "sidecar_state_online"},
       {{"revoked", ""}, "sidecar_state_revoked"},
+      {{"set_up", ""}, "set_up_title"},
+      {{"set_up", "asked"}, "sidecar_state_setting_up"},
+      {{"waiting", ""}, "waiting_for_approval"},
+      {{"waiting", "device"}, "waiting_line_device"},
+      {{"waiting", "admin"}, "waiting_line_admin"},
+      {{"waiting", "code"}, "waiting_code_now"},
+      {{"waiting", "nobody"}, "waiting_nobody"},
+      {{"waiting", "removed"}, "waiting_code_removed"},
+      {{"waiting", "restore"}, "storage_restore_under_way"},
+      {{"waiting", "restore_words"}, "storage_restore_needs_you"},
+      {{"waiting", "a_newer_reason"}, "waiting_for_approval"},
       {{"unavailable", "not_preview"}, "sidecar_state_not_preview"},
       {{"unavailable", "enroll_refused"}, "sidecar_state_enroll_refused"},
       {{"unavailable", "keystore_failed"}, "sidecar_state_keystore_failed"},
       {{"unavailable", "open_failed"}, "sidecar_state_open_failed"},
+      {{"unavailable", "no_answer"}, "sidecar_state_no_answer"},
+      {{"unavailable", "person_unknown"}, "sidecar_state_not_signed_in"},
       {{"unavailable", "a_newer_code"}, "sidecar_state_unavailable"},
       {{"a_newer_state", ""}, "sidecar_state_unavailable"},
       {{"", ""}, "sidecar_state_unavailable"},
@@ -143,13 +156,29 @@ void StateWordsCases() {
   }
 }
 
+// A computer with a sidecar that isn't in the person's network yet.
+void NetworkStateCases() {
+  using State = std::pair<std::string, std::string>;
+  Check(NetworkState("absent", false, "") == State("set_up", ""), "network: nobody has started it");
+  Check(NetworkState("absent", true, "device") == State("set_up", ""), "network: the start comes before the wait");
+  Check(NetworkState("asked", false, "") == State("set_up", "asked") &&
+            NetworkState("return", false, "") == State("set_up", "asked"),
+        "network: this computer starts it, until it is back in its place");
+  Check(NetworkState("started", true, "admin") == State("waiting", "admin") &&
+            NetworkState("", true, "") == State("waiting", ""),
+        "network: who lets this computer in, or that it isn't known");
+  Check(NetworkState("started", false, "") == State() && NetworkState("", false, "") == State() &&
+            NetworkState("a_newer_state", false, "") == State(),
+        "network: in it, or nothing read yet, covers no page");
+}
+
 // Why there is no ur here, the actions this app offers as a button and those it only
 // says, and why one failed.
 void DaemonWordsCases() {
   const std::vector<std::pair<std::string, std::string>> reasons = {
       {"signed_out", "sidecar_state_not_signed_in"}, {"no_device", "sidecar_state_setting_up"},
-      {"unsupported", "ur_unsupported"},             {"not_installed", "ur_not_installed"},
-      {"no_daemon", "ur_not_running"},               {"start_failed", "ur_start_failed"},
+      {"unsupported", "ur_unsupported"},             {"not_installed", "sidecar_state_unavailable"},
+      {"no_daemon", "sidecar_state_unavailable"},    {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused"},                     {"no_sidecar", "ur_not_ready"},
       {"locked", "ur_locked"},                       {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},               {"other_sign_in", "ur_other_sign_in"},
@@ -157,7 +186,19 @@ void DaemonWordsCases() {
       {"a_newer_reason", "sidecar_state_unavailable"}, {"", "sidecar_state_unavailable"},
   };
   for (const auto& [reason, key] : reasons) {
-    Check(DaemonWordsKey(reason, "", "") == key, "words: no ur, " + reason);
+    Check(DaemonWordsKey(reason, "", "", false) == key, "words: no sidecar here, " + reason);
+  }
+  // this process runs the daemon: no line speaks of an ur, but for the one whose pass only ur takes
+  const std::map<std::string, std::string> inApp = {
+      {"refused", "sidecar_state_unavailable"},
+      {"no_sidecar", "sidecar_state_open_failed"},
+      {"other_sign_in", "sidecar_state_other_sign_in"},
+      {"failed", "sidecar_state_unavailable"},
+  };
+  for (const auto& [reason, key] : reasons) {
+    const auto own = inApp.find(reason);
+    Check(DaemonWordsKey(reason, "", "", true) == (own == inApp.end() ? key : own->second),
+          "words: no sidecar in this app, " + reason);
   }
   for (const auto& [id, key] : std::initializer_list<std::pair<const char*, const char*>>{
            {"vault_not_ready", "storage_being_set_up"},
@@ -173,34 +214,34 @@ void DaemonWordsCases() {
   Check(StorageWordsKey("storage_switching_waits", true) == std::string("storage_moving_waits") &&
             StorageWordsKey("storage_switching", true) == std::string("storage_moving"),
         "words: storage that waits for a device names it, and no other does");
-  Check(DaemonWordsKey("other_version", "restart", "") == std::string("ur_restart_needed") &&
-            DaemonWordsKey("other_version", "update_ur", "") == std::string("ur_older_than_app") &&
-            DaemonWordsKey("other_version", "update_app", "") == std::string("ur_newer_than_app"),
+  Check(DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
+            DaemonWordsKey("other_version", "update_app", "", false) == std::string("ur_newer_than_app"),
         "words: which of the two is older");
-  Check(DaemonWordsKey("other_version", "restart", "restart") == std::string("ur_restarting") &&
-            DaemonWordsKey("no_daemon", "retry", "start") == std::string("ur_starting") &&
-            DaemonWordsKey("not_paired", "pair", "pair") == std::string("sidecar_state_setting_up") &&
-            DaemonWordsKey("no_daemon", "retry", "other") == std::string("ur_busy_other"),
+  Check(DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
+            DaemonWordsKey("not_paired", "pair", "pair", true) == std::string("sidecar_state_setting_up") &&
+            DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
-            DaemonActionKey("restart") == std::string("ur_restart") &&
             DaemonActionKey("update_ur") == std::string("retry") &&
             DaemonActionKey("update_app") == std::string("dev_check_updates"),
         "words: the daemon's actions");
-  for (const char* elsewhere : {"", "sign_in", "install", "unlock", "a_newer_action"}) {
+  for (const char* elsewhere : {"", "sign_in", "install", "restart", "unlock", "a_newer_action"}) {
     Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
   }
   const std::vector<std::pair<std::string, std::string>> errors = {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
-      {"restart_failed", "ur_restart_failed"},          {"daemon_lost", "ur_ended"},
-      {"a_newer_error", "sidecar_state_unavailable"},
+      {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
   };
-  Check(!DaemonActionErrorKey(""), "words: no failure, no line");
+  Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {
-    Check(DaemonActionErrorKey(error) == key, "words: why an action failed, " + error);
+    Check(DaemonActionErrorKey(error, false) == key, "words: why an action failed, " + error);
   }
+  Check(DaemonActionErrorKey("pair_unready", true) == std::string("sidecar_state_starting") &&
+            DaemonActionErrorKey("daemon_lost", true) == std::string("sidecar_state_unavailable") &&
+            DaemonActionErrorKey("pair_limit", true) == std::string("ur_set_up_limit"),
+        "words: and of this app's own daemon without an ur");
 }
 
 // ---- the connection -----------------------------------------------------------
@@ -210,9 +251,14 @@ struct FakeSidecar {
   int number = 0;
 };
 
+// The common fields and one of the daemon's own, as DesktopDaemon::View.
+struct FakeDaemonView : DaemonView<FakeSidecar> {
+  uint64_t openedFor = 0;
+};
+
 // The sdk's SidecarDaemon as a script: what it says, and what it was asked.
 struct FakeDaemonState {
-  DaemonView<FakeSidecar> view;
+  FakeDaemonView view;
   std::function<void()> listener;
   std::vector<std::string> calls;
   // of several, where their order matters
@@ -239,7 +285,7 @@ struct FakeDaemon {
     state->listener = std::move(listener);
     return std::make_shared<int>(0);
   }
-  DaemonView<FakeSidecar> getSnapshot() const { return state->view; }
+  FakeDaemonView getSnapshot() const { return state->view; }
   void start() const {}
   void stop() const {}
   void close() const {
@@ -264,6 +310,7 @@ struct Attaching {
                   [this](uint64_t signIn) {
                     if (passed) return FakeDaemon{};
                     auto state = std::make_shared<FakeDaemonState>();
+                    state->view.openedFor = signIn;
                     state->Say("starting");
                     opens.push_back({signIn, state});
                     return FakeDaemon{state};
@@ -322,6 +369,7 @@ void ConnectionCases() {
     a.Last().Say("unavailable", 0, "not_paired");
     a.Turn();
     Check(a.connection->view().reasonId == "not_paired" && !a.connection->sidecar(), "connection: none, and why");
+    Check(a.connection->view().openedFor == 1, "connection: the daemon's own fields come with its view, also with no sidecar");
     a.connection->SetForeground(true);
     a.connection->Retry();
     a.Turn();
@@ -340,7 +388,8 @@ void ConnectionCases() {
     a.connection->SetSignIn(2);
     Check(!a.connection->sidecar() && a.connection->generation() != generation,
           "connection: the first person's sidecar is gone at once");
-    Check(a.connection->view().state == "starting", "connection: the next starts afresh");
+    Check(a.connection->view().state == "starting" && a.connection->view().openedFor == 0,
+          "connection: the next starts afresh, with nothing of the first's daemon");
     a.Turn();
     Check(first->calls.back() == "close" && a.opens.size() == 2 && a.opens[1].first == 2,
           "connection: closed, then opened for the next");
@@ -613,6 +662,23 @@ void WorkerCases() {
     Check(!strand([] {}), "workers: and then takes nothing");
   }
   {
+    // a quit looks twice: what the first wait left goes on, and the second finds it done
+    Workers workers(WorkersSettings{.maxThreadCount = 1});
+    const Post strand = MakeStrand(workers.Poster());
+    std::latch entered(1), release(1);
+    std::atomic<bool> closed = false;
+    strand([&] {
+      entered.count_down();
+      release.wait();
+    });
+    strand([&] { closed = true; });
+    entered.wait();
+    Check(!workers.Settle(0) && !closed, "workers: the first wait gives up at its limit");
+    Check(!workers.Poster()([] {}), "workers: and takes nothing from outside");
+    release.count_down();
+    Check(workers.Settle(60'000) && closed, "workers: what was queued runs, and the next wait sees it");
+  }
+  {
     // a task still running at a quit is left behind once the wait runs out
     std::latch entered(1), release(1), left(1);
     {
@@ -876,6 +942,25 @@ void HolderCases() {
     h.Become(2, "two");
     h.Settle();
     Check(h.drawn == Texts({"none", "none", "one", "two"}), "holder: a failed read is not the last");
+  }
+  {
+    // an act that has to have an answer, also where no controller takes it
+    Held h;
+    Texts told;
+    const auto ask = [&] {
+      h.holder->Act([&](const FakeController&) { told.push_back("asked"); }, [&] { told.push_back("nobody"); });
+    };
+    ask();
+    Check(told == Texts{"nobody"}, "holder: with nothing open it is told at once");
+    h.holder->Open([] { return FakeController(); });
+    ask();
+    Check(told == Texts{"nobody"}, "holder: while it opens nobody knows yet");
+    h.Settle();
+    Check(told == Texts({"nobody", "nobody"}), "holder: an empty handle takes no act, and that is told");
+    h.Open();
+    ask();
+    h.Settle();
+    Check(told == Texts({"nobody", "nobody", "asked"}), "holder: a controller takes it, and nothing else is told");
   }
   {
     // another in place of the first: what the first still says is not drawn
@@ -1869,6 +1954,7 @@ void WholeLinesCases() {
 
 int main() {
   StateWordsCases();
+  NetworkStateCases();
   DaemonWordsCases();
   ConnectionCases();
   GateCases();

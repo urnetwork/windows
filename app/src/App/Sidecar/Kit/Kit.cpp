@@ -314,7 +314,8 @@ bool LooksSame(const std::optional<Under>& a, const std::optional<Under>& b) {
 bool LooksSame(const Row& a, const Row& b) {
   return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole &&
          a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
-         a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
+         a.selected == b.selected && a.enabled == b.enabled && a.says == b.says &&
+         static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
          a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
          std::equal(a.end.actions.begin(), a.end.actions.end(), b.end.actions.begin(), b.end.actions.end(),
@@ -1029,6 +1030,11 @@ class RowView : public std::enable_shared_from_this<RowView> {
       HideFromReader(title);
     }
     HideFromReader(supporting_);
+    // a list uses a row's element again for another row
+    const bool isNews = !row_.says.empty() && saidRow_ == row_.key && said_ != row_.says;
+    saidRow_ = row_.key;
+    said_ = row_.says;
+    if (isNews) Announce(kind_ == Touch::None ? title : touch_);
     automation::AutomationProperties::SetAutomationId(touch_, hstring{L"sidecar."} + winrt::to_hstring(row_.key));
     automation::AutomationProperties::SetItemStatus(touch_, row_.selected ? Loc("adv_selected") : hstring{});
   }
@@ -1322,6 +1328,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
   LiveActions aside_;
   std::optional<Drawn> drawn_;
   hstring name_;
+  // what it does, as it was drawn last, and of which row
+  hstring said_;
+  std::string saidRow_;
   // the supporting line with the last fact
   hstring all_;
   Touch kind_ = Touch::Unset;
@@ -1883,8 +1892,9 @@ class FieldView final : public ItemView {
       fill_ = part.fill;
       Fill(part.text, part.startsAbove);
     }
-    const bool wrong = part.tone == Tone::Danger && !part.line.empty();
+    const bool wrong = part.wrong || (part.tone == Tone::Danger && !part.line.empty());
     wrong_ = wrong;
+    automation::AutomationProperties::SetIsDataValidForForm(box_, !wrong);
     if (tone_ != part.tone) {
       tone_ = part.tone;
       line_.Style(StyleOf(tone_ == Tone::Neutral ? L"KitDetailTextStyle" : ChipTextStyleKey(tone_)));
@@ -1900,7 +1910,7 @@ class FieldView final : public ItemView {
     SetShown(under_, !part.line.empty() || part.help);
     // read with the field, and what is wrong also when it comes up
     automation::AutomationProperties::SetHelpText(box_, part.line);
-    if (wrong && newWords) Announce(line_);
+    if (wrong && newWords && !part.line.empty()) Announce(line_);
     ShowEdge(box_.FocusState() != xaml::FocusState::Unfocused);
   }
   bool Focus(const std::string& key) override {

@@ -3,13 +3,16 @@
 
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <optional>
 #include <utility>
+#include <variant>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/GitScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenReview.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
@@ -25,10 +28,14 @@ using Row = urnet::SidecarLeftOpenRow;
 using Item = urnet::SidecarLeftOpenItem;
 using Effect = urnet::SidecarLeftOpenEffect;
 using Deliveries = urnet::SidecarDeliveriesSnapshot;
+using Git = urnet::SidecarGitSnapshot;
+using Kept = urnet::SidecarKeptSnapshot;
 
 // the page of one that is looked up, before its row is known
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
+constexpr char kWaiting[] = "waiting";
+constexpr char kKept[] = "kept";
 // the core's names in closed_by
 constexpr char kClosedTakenBack[] = "taken_back";
 constexpr char kClosedStarted[] = "started";
@@ -41,8 +48,10 @@ hstring StateWords(const Row& row) {
 }
 
 // How a waiting action that the person dropped ended: its request was taken back, or it
-// had started before the drop came. "" for all else.
+// had started before the drop came. Until the device it waits on says which, that this
+// isn't confirmed. "" for all else.
 hstring EndWords(const Row& row) {
+  if (row.drop_unconfirmed) return Loc("bot_thr_drop_unconfirmed");
   if (row.state == urnet::SidecarLeftOpenStateDropped && row.closed_by == kClosedTakenBack) {
     return Loc("bot_thr_drop_taken");
   }
@@ -127,6 +136,25 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
           deliveries_ = snapshot ? std::optional(*snapshot) : std::nullopt;
           ShowList(nullptr, Head());
         });
+    Hold<urnet::SidecarGitViewController, Git>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGitViewController(api); },
+        [this](const Git* snapshot) {
+          asksPerson_ = snapshot && snapshot->ask_person_id == urnet::SidecarGitAskPersonCommit;
+          ShowList(nullptr, Head());
+        });
+    Hold<urnet::SidecarKeptViewController, Kept>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openKeptViewController(api); },
+        [this](const Kept* snapshot) {
+          TakeKept(snapshot);
+          ShowList(nullptr, Head());
+        });
+  }
+
+  // A preview with what else waits: the name for commits, and the unsaved work.
+  void ShowWithWaits(const Snapshot& sample, const Kept& kept) {
+    asksPerson_ = true;
+    TakeKept(&kept);
+    ShowSample(sample);
   }
 
   bool FocusRow(const Route& closed) override { return opener_.Return() || ListScreen::FocusRow(closed); }
@@ -152,8 +180,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   }
 
  private:
-  static ReadWords Words() {
-    return {.empty = std::wstring(Loc("bot_thr_zero")),
+  static ReadWords Words(const Snapshot* now) {
+    return {.empty = now ? std::wstring(LeftOpenWords(*now, false)) : std::wstring(),
             .failed = std::wstring(Loc("something_went_wrong")),
             .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
             .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
@@ -164,19 +192,30 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
 
   std::vector<kit::Item> Head() {
     std::vector<kit::Item> items;
-    if (!shown_) return {ReadItem(nullptr, Words())};
+    if (!shown_) return {ReadItem(nullptr, Words(nullptr))};
     const Snapshot& now = *shown_;
     if (now.outcome) {
       AddSaid(items, "outcome", OutcomeWords(*now.outcome),
               now.outcome->outcome_id == urnet::SidecarLeftOpenOutcomeDone ? kit::Tone::Good : kit::Tone::Danger);
     }
     AddDeliveries(items);
+    AddWaits(items);
     if (HasContent(now)) {
       AddSearch(items);
       if (now.no_match) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
       AddBatches(items);
     }
-    items.push_back(ReadItem(&now, Words()));
+    // what a run would send is left too, and the sdk's word doesn't cover it
+    const bool holds = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kWaiting; });
+    // that unsaved work is left, its own row says
+    const bool said = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kKept; });
+    kit::Item read = ReadItem(&now, Words((holds && now.nothing_left) || (said && OnlyKeptWork(now)) ? nullptr : &now));
+    // nothing to check, and nobody knows whether something else is left: only that the
+    // read is old, where it is
+    if (ReadView& view = std::get<kit::Read>(read.part).view; view.body == ReadBody::Message && view.message.empty()) {
+      view.body = ReadBody::Content;
+    }
+    items.push_back(std::move(read));
     return items;
   }
 
@@ -192,9 +231,36 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     waiting_.Show(cards);
     if (cards.empty()) return;
-    items.push_back({.key = "waiting",
+    items.push_back({.key = kWaiting,
                      .part = kit::Custom{.make = [this] { return waiting_.root(); },
                                          .update = [](const kit::FrameworkElement&) {}}});
+  }
+
+  void TakeKept(const Kept* snapshot) {
+    keptCount_ = snapshot ? snapshot->count : 0;
+    keptFailed_ = snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadFailed;
+  }
+
+  // What waits beside the list and isn't counted in it: an agent's commit that needs the
+  // person's name, and the folders whose work is on this computer only. Folders that
+  // couldn't be read aren't none.
+  void AddWaits(std::vector<kit::Item>& items) {
+    if (Narrowed()) return;
+    if (asksPerson_) {
+      items.push_back({.key = "git-person",
+                       .part = kit::Attention{.title = Loc("git_person_wait"),
+                                              .text = Loc("git_person_wait_note"),
+                                              .actions = {{.label = Loc("git_person_choose"), .run = [this] {
+                                                             context().open({"T78", kGitPerson});
+                                                           }}}}});
+    }
+    if (keptCount_ == 0 && !keptFailed_) return;
+    items.push_back({.key = kKept,
+                     .part = kit::Group{{{.key = "to-kept",
+                                          .title = Loc("kept_title"),
+                                          .supporting = keptFailed_ ? Loc("load_failed") : hstring{},
+                                          .end = kit::End::Go(keptCount_ == 0 ? hstring{} : CountText(keptCount_)),
+                                          .press = [this] { context().open({"T85", ""}); }}}}});
   }
 
   void AddSearch(std::vector<kit::Item>& items) {
@@ -347,7 +413,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (!value.empty()) facts.facts.push_back({label, value});
     };
     add(Loc("bot_thr_why"), NameText(item.why));
-    add(Loc("next"), FactsLine({StateWords(row), NameText(item.next)}));
+    const bool open = row.closed_millis <= 0;
+    add(Loc("next"), FactsLine({StateWords(row), open ? EndWords(row) : hstring{}, NameText(item.next)}));
     add(Loc("bot_thr_goes_on"), NameText(item.standing));
     if (0 < row.closed_millis) {
       const hstring end = EndWords(row);
@@ -409,6 +476,9 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   const RunCardActs acts_{.deliveries = [this](std::function<void(const urnet::SidecarDeliveriesViewController&)> act) {
     if (deliveriesHolder_) deliveriesHolder_->Act(std::move(act));
   }};
+  bool asksPerson_ = false;
+  int64_t keptCount_ = 0;
+  bool keptFailed_ = false;
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   PageAct finishAll_;
   WaitingCards waiting_;
@@ -643,11 +713,39 @@ void AddLeftOpen(Areas& areas, std::shared_ptr<RunLink> link) {
     AddBotPreview(areas, name, {}, MakesSample<LeftOpenScreen>(sample));
   };
   add("bot.left", Sample());
+  AddBotPreview(areas, "bot.left-waits", {}, [](const ScreenContext& context) {
+    auto screen = std::make_shared<LeftOpenScreen>(context);
+    Kept kept;
+    kept.read = SampleRead(urnet::SidecarReadContent);
+    kept.count = 3;
+    screen->ShowWithWaits(SampleState(urnet::SidecarReadEmpty), kept);
+    return screen;
+  });
+  AddBotPreview(areas, "bot.left-kept", {}, [](const ScreenContext& context) {
+    auto screen = std::make_shared<LeftOpenScreen>(context);
+    Kept kept;
+    kept.read = SampleRead(urnet::SidecarReadContent);
+    kept.count = 3;
+    Snapshot left = SampleState(urnet::SidecarReadEmpty);
+    left.kept_id = urnet::SidecarLeftOpenKeptWork;
+    screen->ShowWithWaits(left, kept);
+    return screen;
+  });
   add("bot.left-item", SampleItem());
   add("bot.left-finish", SampleFinish());
   add("bot.left-drop", SampleDrop());
   add("bot.left-answer", SampleAnswer());
-  add("bot.left-none", SampleState(urnet::SidecarReadEmpty));
+  Snapshot none = SampleState(urnet::SidecarReadEmpty);
+  none.kept_id = urnet::SidecarLeftOpenKeptNone;
+  none.nothing_left = true;
+  add("bot.left-none", none);
+  // nobody knows whether something else is left
+  Snapshot unsure = SampleState(urnet::SidecarReadEmpty);
+  add("bot.left-none-new", unsure);
+  unsure.read = SampleRead(urnet::SidecarReadEmpty, urnet::SidecarStaleOffline);
+  add("bot.left-none-offline", unsure);
+  unsure.kept_id = urnet::SidecarLeftOpenKeptUnread;
+  add("bot.left-none-unread", unsure);
   add("bot.left-failed", SampleState(urnet::SidecarReadFailed));
   Snapshot done = Sample();
   urnet::SidecarLeftOpenOutcome outcome;

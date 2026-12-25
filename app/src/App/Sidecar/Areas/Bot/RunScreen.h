@@ -29,6 +29,7 @@ struct RunView {
   std::shared_ptr<const urnet::SidecarLeftOpenSnapshot> leftOpen;
   std::shared_ptr<const settings::PrivacySnapshot> secrets;
   std::shared_ptr<const urnet::SidecarAttachedRunsSnapshot> attached;
+  std::shared_ptr<const urnet::SidecarCloudUnfinishedSnapshot> unfinished;
 };
 
 // What a preview shows of it.

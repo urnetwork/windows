@@ -16,6 +16,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/TextCard.h"
@@ -136,12 +137,58 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
                PriceIn(option.input_nano_usd_per_million),
                PriceIn(option.output_nano_usd_per_million));
   }
+  if (choice == urnet::SidecarRunChoicePaidModel) return Loc("bot_run_choose_paid");
+  if (choice == urnet::SidecarRunChoiceLocalModel) return Loc("bot_run_use_local");
   if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
+  if (choice == urnet::SidecarRunChoiceAnotherModel) return Loc("bot_run_another_model");
+  if (choice == urnet::SidecarRunChoiceAnotherProvider) return Loc("bot_run_another_provider");
+  if (choice == urnet::SidecarRunChoiceAddCredit) return Loc("compute_add_credit");
+  if (choice == urnet::SidecarRunChoiceRaiseBudget) return Loc("bot_run_raise_budget");
+  if (choice == urnet::SidecarRunChoiceOnce) return Loc("approval_word_once");
+  if (choice == urnet::SidecarRunChoiceAlways) return Loc("always");
   if (choice == urnet::SidecarRunChoiceWaitForReset) return Loc("plan_limit_wait");
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
   return NameText(option.label.empty() ? option.option : option.label);
+}
+
+// Why a run stopped at one of the person's own provider keys.
+hstring KeyStopWords(const urnet::SidecarRunRequest& request) {
+  const std::wstring name = InSentence(request.provider_key_name);
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) return Say("provider_key_run_limit", name);
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) return Say("provider_key_error_limit", name);
+  return Say("provider_key_refused", name);
+}
+
+// What makes that key work again, on its page.
+hstring KeyMendWords(const urnet::SidecarRunRequest& request) {
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) return Loc("provider_key_raise");
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Say("provider_key_raise_there", InSentence(request.provider_key_name));
+  }
+  return Loc("provider_key_replace_it");
+}
+
+// What a run asks, where the app has words for it; else the program's own.
+hstring RequestTitle(const urnet::SidecarRunRequest& request) {
+  const std::string& purpose = request.purpose;
+  const hstring model = ModelName(request.model_name, request.model);
+  if (purpose == urnet::SidecarRunPurposeDeliveryReview) return Loc("delivery_review_failed");
+  if (purpose == urnet::SidecarRunPurposeProviderKey) return KeyStopWords(request);
+  if (purpose == urnet::SidecarRunPurposePlanLimit && !request.plan.empty()) {
+    return Say("plan_limit_title", InSentence(request.plan));
+  }
+  if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
+    return Say("bot_run_model_stopped", InSentence(model));
+  }
+  if (purpose == urnet::SidecarRunPurposeModel) return Loc("bot_run_another_model");
+  if (purpose == urnet::SidecarRunPurposeProvider) return Loc("bot_run_another_provider");
+  if (purpose == urnet::SidecarRunPurposeProviderScope && !request.provider.empty() && !model.empty()) {
+    return Say("bot_run_provider_for", InSentence(request.provider), InSentence(model));
+  }
+  if (purpose == urnet::SidecarRunPurposePaidModel) return Loc("bot_run_choose_paid");
+  return request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title);
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -521,6 +568,14 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
                        .enabled = idle,
                        .busy = approval.deciding_id == decision};
   };
+  // why this device takes no yes, where Approve would be, and what helps
+  const std::vector<hstring> reasons = settings::ApprovalNoteTexts(detail.reasons);
+  settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
+  if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
+  if (detail.can_approve) {
+    if (detail.asks_key) settings::AddApprovalMeanings(items, key + "-key", detail.meanings);
+    AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
+  }
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) {
@@ -533,13 +588,13 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
     const bool failed = outcome == urnet::SidecarApprovalsOutcomeRefused;
     const hstring words = failed && !approval.outcome_text.empty()
                               ? NameText(approval.outcome_text)
-                              : settings::ApprovalOutcome(outcome, approval.outcome_text, {});
+                              : settings::ApprovalOutcome(outcome, approval.outcome_text, approval.outcome_unlock_id, {});
     if (failed) {
       card.problem = words;
     } else {
       AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
     }
-  } else if (actions.empty()) {
+  } else if (actions.empty() && reasons.empty() && !detail.instead) {
     AddNote(items, key + "-elsewhere", AnswerOnWords(approval.answer_devices, approval.answer_devices_more));
   }
   items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});
@@ -560,14 +615,20 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
   const urnet::SidecarThreadRequestView& request = *row.request;
   const std::string& id = request.request_id;
   const std::string key = "dialog-" + id;
-  WaitingCard card{.key = key,
-                   .title = request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title)};
+  // the harness's own question, in the same words as one of this computer
+  urnet::SidecarRunRequest named;
+  named.purpose = request.purpose;
+  named.title = request.title;
+  WaitingCard card{.key = key, .title = RequestTitle(named)};
   card.asked = request.title + "\n" + request.message;
   for (const std::string& option : ValuesOf(request.options)) card.asked += "\n" + option;
   if (row.untrusted) card.warning = Loc("bot_run_untrusted_text");
   card.problem = state.problem;
   if (!request.message.empty()) {
     card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+  }
+  if (request.maybe_charged) {
+    card.items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});
   }
   const auto answer = [&](const char* field, const auto& value) {
     nlohmann::json response;
@@ -583,9 +644,16 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
     AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));
   } else if (request.method == urnet::SidecarRunRequestSelect) {
     std::vector<kit::Row> rows;
+    const std::vector<std::string> choices = ValuesOf(request.choices);
     for (const std::string& option : ValuesOf(request.options)) {
+      urnet::SidecarRunRequestOption worded;
+      worded.option = option;
+      // what a paid model is and costs stands in the option's own text alone
+      if (rows.size() < choices.size() && choices[rows.size()] != urnet::SidecarRunChoicePaidModel) {
+        worded.choice = choices[rows.size()];
+      }
       rows.push_back({.key = key + "-" + std::to_string(rows.size()),
-                      .title = NameText(option),
+                      .title = ChoiceWords(worded),
                       .whole = true,
                       .enabled = state.idle,
                       .press = answer("value", option)});
@@ -681,11 +749,9 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   };
   const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
   const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
-  WaitingCard card{.key = "request-" + key,
-                   .title = review                  ? Loc("delivery_review_failed")
-                            : limit                 ? Say("plan_limit_title", InSentence(request.plan))
-                            : request.title.empty() ? Loc("bot_run_request_title")
-                                                    : NameText(request.title)};
+  const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
+  const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+  WaitingCard card{.key = "request-" + key, .title = RequestTitle(request)};
   card.asked = AskedOf(request);
   std::vector<kit::Item>& items = card.items;
   if (review) {
@@ -693,7 +759,19 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     card.lastAsked = ReadingKey(key);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
-    if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+    // why a model failed, in the person's language where the cause has words. Of a key the
+    // title says it
+    const hstring cause = failed ? RunFailedWords(request.code) : hstring{};
+    const hstring text = ofKey ? hstring{} : cause.empty() ? NameText(request.message) : cause;
+    if (!text.empty()) items.push_back({.key = key + "-text", .part = kit::Words{text}});
+  }
+  // the provider's own words, where the person's own key was asked with
+  if ((ofKey || (failed && !request.provider_key_name.empty())) && !request.provider_text.empty()) {
+    AddNote(items, key + "-said-by", Say("provider_key_said", InSentence(request.provider_key_name)));
+    items.push_back({.key = key + "-said", .part = kit::Words{NameText(request.provider_text)}});
+  }
+  if (failed && !request.buyer.empty()) {
+    items.push_back({.key = key + "-buyer", .part = kit::Words{Say("bot_run_credit_from", InSentence(request.buyer))}});
   }
   if (limit) {
     AddNote(items, key + "-reset",
@@ -701,6 +779,8 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                                       : Loc("plan_limit_resets_unknown")) +
                 L"\n" + Loc("plan_limit_nothing_yet"));
   }
+  // part of the question, right over its answers: Retry is the person's yes to it
+  if (request.maybe_charged) items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});
 
   const kit::Action cancel{.label = Loc("cancel"),
                            .run = act([key](const Controller& c) { c.cancel(key); }),
@@ -710,6 +790,15 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     // each of its choices is a row
   } else if (request.kind == urnet::SidecarRunRequestSelect) {
     std::vector<kit::Row> rows = ChoiceRows(request, ValuesOf(request.options), enabled, acts);
+    if (ofKey && acts.providerKey && !request.provider_key.empty()) {
+      // it is mended on its own page, and "Try again" goes on with it after that
+      rows.insert(rows.begin(), {.key = key + "-mend",
+                                 .title = KeyMendWords(request),
+                                 .whole = true,
+                                 .end = kit::End::Go(),
+                                 .enabled = enabled,
+                                 .press = [open = acts.providerKey, slug = request.provider_key] { open(slug); }});
+    }
     if (request.can_always_wait) {
       rows.push_back({.key = key + "-always",
                       .title = Loc("plan_limit_always_wait"),

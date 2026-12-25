@@ -23,6 +23,8 @@
 #include "Paths.h"        // LoadAppPrefs / SaveAppPref — the slow-internet notice setting
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
+#include "Sidecar/Host/DeletedNetworkKept.h"
+#include "Sidecar/Host/QuitQuestion.h"
 #include "SingleInstance.h"
 #include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
@@ -75,6 +77,9 @@ constexpr int kBalloonProEnding = 8;
 // The Top 200 claim can go on (Top200Claim.h): its click opens Earnings with
 // the Top 200 screen.
 constexpr int kBalloonTop200Claim = 9;
+// A program of the Bot ended (Sidecar/Areas/Programs/ProgramNotices.h): its click opens
+// the program.
+constexpr int kBalloonProgram = 10;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -254,6 +259,7 @@ void AppController::Start() {
     if (tag == kBalloonDataLow) ShowWindow(nullptr);
     if (tag == kBalloonProEnding) OpenAccountPlan();
     if (tag == kBalloonTop200Claim) OpenTop200Screen();
+    if (tag == kBalloonProgram) OpenProgram(noticedProgram_);
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -331,6 +337,8 @@ void AppController::Start() {
   // from outside the app only ends the app (AppLifetime.h).
   cb.onQuit = [this] {
     LogInfo("app: tray -> quit");
+    // the session's end may have come while it asked
+    if (!sidecar::MayQuit(windowHwnd_) || quitting_) return;
     Shutdown(lifetime::Ending::Quit);
   };
   cb.onCloseRequest = [this] { Shutdown(lifetime::Ending::CloseRequest); };
@@ -353,6 +361,15 @@ void AppController::Start() {
         L"URnetwork.exe from Task Manager.",
         L"See the log for the failing Shell_NotifyIcon call.");
   }
+  programNotices_ = std::make_unique<sidecar::bot::ProgramNotices>(
+      sidecar_, sidecar::bot::ProgramNotices::Callbacks{
+                    .show =
+                        [this](const std::wstring& title, const std::wstring& text, const std::string& programId) {
+                          // what its click opens (the tray's click names no notification of its own)
+                          noticedProgram_ = programId;
+                          return tray_.ShowBalloon(title, text, kBalloonProgram);
+                        },
+                    .isPermitted = [] { return ReengageNotificationsPermitted(); }});
 
   // Every connect entry point (button, hero, tray, location and peer rows)
   // asks the sdk's start gate before it starts anything (SdkHost::
@@ -409,6 +426,8 @@ void AppController::Start() {
         sidecar_.SetSignIn(epoch);
       } else if (s == AuthState::LoggedOut) {
         sidecar_.SetSignIn(std::nullopt);
+        // the person signed out themselves while the deletion was on its way
+        if (!signingOutDeleted_) deletion_.Over();
       }
       OnAuthState(s, e);
     });
@@ -633,6 +652,7 @@ void AppController::Start() {
   // follows this install (its path, and --autostart), and none is made here
   // (StartupRegistration.h).
   RefreshLaunchAtStartup();
+  RemoveSidecarStart();
   // A per-user urnetwork:// handler an earlier build wrote for this user follows this install the
   // same way (ProtocolRegistration.h): refreshed here, never created here.
   RefreshProtocolHandler();
@@ -727,8 +747,13 @@ void AppController::Shutdown(lifetime::Ending ending) {
   if (window_) window_.Close();
   window_ = nullptr;
   windowHwnd_ = nullptr;
-  // after its pages, which hold its controllers; at once while the gate is closed
-  const bool sidecarEnded = sidecar_.End();
+  programNotices_.reset();
+  // The sidecar's work ends with the app, once its pages are gone, which hold its
+  // controllers. It ends on its own threads, beside the service's stop, and is
+  // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
+  const auto start = std::chrono::steady_clock::now();
+  const auto sidecarCap = exitdrain::SidecarCapFor(plan.stopService);
+  sidecar_.BeginEnd(sidecarCap);
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
   // gone, because it holds this thread: the user's Disconnect still queued
@@ -754,8 +779,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   }
   // A pass or the quit still inside an rpc owns the host
   if (!sdk_.ExitSettled()) LeaveAppToProcessExit();
-  // and so does a sidecar call the daemon has not answered
-  if (!sidecarEnded) LeaveAppToProcessExit();
+  // and so does a sidecar that still finishes an act once the ending's time is over
+  if (!sidecar_.AwaitEnd(start + sidecarCap)) LeaveAppToProcessExit();
   if (auto app = Application::Current()) app.Exit();
 }
 
@@ -774,6 +799,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
           },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
+      .openSignedOutDaemon = [this] { return sdk_.OpenSignedOutDaemon(); },
       .bindDevice =
           [this](const urnet::Sidecar& sidecar) {
             // the disclosures in the person's language, which SdkHost read at the start
@@ -785,10 +811,22 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->CheckForUpdate();
           },
+      .showDevices =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->ShowDevices();
+          },
+      .switchNetwork =
+          [this](const std::string& byJwt, std::function<void(bool)> done) {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->SwitchNetwork(byJwt, std::move(done));
+          },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->OnSidecarChanged();
+            // after the tray, which shows them, and not once the app is quitting
+            if (programNotices_) programNotices_->OnHost();
           },
   };
 }
@@ -803,17 +841,82 @@ std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
   return {attached, &attached->sidecar};
 }
 
+void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done) {
+  static_assert(authlogout::kCauseNetworkDeleted == urnet::AuthLogoutCauseNetworkDeleted);
+  static_assert(authlogout::kEraseOtherMember == urnet::SidecarErrorOtherMember);
+  deletedDone_.push_back(std::move(done));
+  if (signingOutDeleted_) return;
+  signingOutDeleted_ = true;
+  const std::optional<std::uint64_t> signIn = sidecar_.signIn();
+  const auto finish = [this, signIn](authlogout::Notice notice) {
+    signingOutDeleted_ = false;
+    deletion_.Over();
+    // its sheet closes before the sign-in page comes
+    for (const auto& close : std::exchange(deletedDone_, {})) close();
+    // not somebody who signed in meanwhile
+    if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
+      signedOutNotice_.Deleted(notice);
+      KeepDeletedNetwork();
+      sdk_.Logout();
+    }
+  };
+  if (!CurrentSidecar()) {
+    finish(authlogout::Notice::None);
+    return;
+  }
+  // it stays open until the answer, which the sdk bounds
+  const auto attached = sidecar_.attached();
+  attached->sidecar.eraseDeletedNetwork(
+      *attached->api, networkId,
+      [this, attached, finish](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
+        const bool erased = result && result->ok;
+        const std::string code = result ? result->code.value_or(std::string()) : std::string();
+        OnUi([finish, erased, code] {
+          LogInfo("app: this computer's copy of the deleted network: {}", erased ? "erased" : "not erased (" + code + ")");
+          finish(authlogout::NoticeForErase(erased, code));
+        });
+      });
+}
+
+bool AppController::DeletionFailed() {
+  // the account's end is known, and this computer is being cleared of it
+  if (signingOutDeleted_) return true;
+  const std::optional<authlogout::DeletionHere::Held> held = deletion_.Failed();
+  if (!held) return false;
+  if (authlogout::SaysDeleted(held)) {
+    // as if it was answered: the erase asks the server itself whether it is gone
+    deletion_.Sent();
+    return true;
+  }
+  if (held->accountOnly) {
+    OnAccountSignInRequired(held->cause);
+  } else {
+    OnAuthInvalid(held->cause);
+  }
+  return false;
+}
+
 void AppController::OnAuthInvalid(const std::string& cause) {
+  // the sign-out follows the deletion's answer and the erase, which asks with this sign-in
+  if (deletion_.Holds(cause, /*accountOnly=*/false)) return;
   // With a session up the Api's listener and the device's both report the
   // rejection, and a sign-out the user made may have run before either: only
   // the first report to find the app signed in signs it out, and leaves the
   // sign-in page its notice.
   if (!signedOutNotice_.Rejected(sdk_.IsLoggedIn(), cause)) return;
   LogInfo("app: the server ended this sign-in (cause \"{}\"); signing out", cause);
+  if (cause == authlogout::kCauseNetworkDeleted) KeepDeletedNetwork();
   sdk_.Logout();
 }
 
+void AppController::KeepDeletedNetwork() {
+  const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
+  if (!jwt || !jwt->NetworkId || jwt->NetworkId->empty()) return;
+  sidecar::KeepDeletedNetwork({.id = *jwt->NetworkId, .name = jwt->NetworkName});
+}
+
 void AppController::OnAccountSignInRequired(const std::string& cause) {
+  if (deletion_.Holds(cause, /*accountOnly=*/true)) return;
   switch (authlogout::AccountSignInStepFor(sdk_.IsLoggedIn(), ownSessionSignOut_)) {
     case authlogout::AccountSignInStep::None:
       return;
@@ -1420,6 +1523,11 @@ void AppController::OpenHotspotProxySheet(const std::string& link) {
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
     self->OpenHotspotProxySheet(link);
   }
+}
+
+void AppController::OpenProgram(const std::string& programId) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarProgram(programId);
 }
 
 void AppController::OpenAccountPlan() {
@@ -2148,7 +2256,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
     window_.Activated([this](auto const&, WindowActivatedEventArgs const& args) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
-      sidecar_.SetForeground(windowFocused_);
+      sidecar_.SetForeground(windowFocused_, windowHwnd_);
       SetSidecarSight();
       // a person is at the window: no cover stays that an unheard unlock left
       if (windowFocused_) SetSidecarLocked(false);
@@ -2330,6 +2438,7 @@ void AppController::SetSidecarSight() {
 }
 
 void AppController::SetSidecarLocked(bool locked) {
+  if (programNotices_) programNotices_->SetLocked(locked);
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
 }

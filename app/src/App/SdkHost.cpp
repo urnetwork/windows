@@ -4730,9 +4730,19 @@ std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint
   // no presence signer: Windows has none yet, and the daemon refuses what needs
   // one in its own words. It returns at once and asks the daemon on its own thread
   urnet::Api api = networkSpace_->getApi();
-  urnet::SidecarDaemon daemon =
-      api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, urnet::defaultSidecarDaemonSettings());
+  urnet::SidecarDaemonSettings settings =
+      urnet::defaultSidecarDaemonSettings().value_or(urnet::SidecarDaemonSettings{});
+  // this process runs it, unless the person's own ur does; no program is started
+  settings.in_app = true;
+  urnet::SidecarDaemon daemon = api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, settings);
   return {std::move(daemon), std::move(api)};
+}
+
+urnet::SidecarDaemon SdkHost::OpenSignedOutDaemon() {
+  std::scoped_lock lock(mutex_);
+  if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+  return networkSpace_->getApi().openSidecarDaemon(asyncLocalState_->getLocalState(), {},
+                                                   urnet::defaultSidecarDaemonSettings());
 }
 
 void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {
@@ -11948,6 +11958,20 @@ void SdkHost::Logout() {
   // the window showing the sign-out running until it ends.
   if (onSignOutProgress_) onSignOutProgress_(true);
   signOutWorker_.Request();
+}
+
+void SdkHost::SwitchNetwork(const std::string& byJwt, std::function<void(AuthResult)> done) {
+  Logout();
+  // The sign-out's own epoch, so the sign-in waits for its tail and another sign-out
+  // ends it. The registration takes mutex_ where the tail has ended already: on the
+  // write worker, never on the ui thread. Nothing says Authenticating: ahead of the
+  // tail's LoggedOut that would hide the sign-out from the account's stores.
+  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  PostWrite("sign in to the chosen network", [this, byJwt, authEpoch, done = std::move(done)] {
+    if (!ContinueAuthAttempt(authEpoch, done)) return;
+    LogInfo("sdkhost: switching to another of the account's networks");
+    RegisterNetworkClient(byJwt, done, authEpoch);
+  });
 }
 
 void SdkHost::SignOutTail() {

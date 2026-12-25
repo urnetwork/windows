@@ -750,7 +750,12 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void OpenSubscriptions();
   void CloseSubscriptions();
   void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
+  void ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
+  // deleted: what this computer kept of the account is being erased, and then the app
+  // signs out (AppController::SignOutOfDeletedNetwork)
+  void ShowErasing();
+  void Close();
   // `failureKey`: the line for a page that was not made (OpenCancelPage)
   winrt::fire_and_forget LaunchCancelPage(std::string url, std::string failureKey);
 
@@ -763,6 +768,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   winrt::Microsoft::UI::Xaml::Controls::TextBox confirmBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   bool deleting_ = false;
+  bool erasing_ = false;
   // the network the sheet opened over, whose one-tap key goes with the account
   std::string networkId_;
   bool backUpFirstChosen_ = false;
@@ -773,6 +779,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   bool checking_ = false;
   // a cancel page is on its way
   bool openingPage_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel storagePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
 };

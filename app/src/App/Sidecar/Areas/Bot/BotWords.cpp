@@ -9,6 +9,7 @@
 
 #include "Localization.h"
 #include "Sidecar/Core/LeftToRight.h"
+#include "Sidecar/Shell/ControllerScreen.h"
 #include "StatsFormat.h"
 #include "Strings.h"
 

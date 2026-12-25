@@ -21,6 +21,7 @@
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::bot {
 

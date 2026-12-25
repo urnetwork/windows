@@ -393,6 +393,11 @@ void AddPreviews(Areas& areas) {
   (*busy.shell.tabs)[1].working = true;
   areas.AddPreview("busy", std::move(busy));
 
+  Areas::Preview update{.section = Section::Burner, .first = Make<KitPreview>()};
+  update.shell.open = true;
+  update.shell.update_required = true;
+  areas.AddPreview("update-required", std::move(update));
+
   const Areas::Factory account = [](const ScreenContext& context) {
     return std::make_shared<AccountList>(context, AccountRows());
   };
@@ -424,6 +429,7 @@ void AddPreviews(Areas& areas) {
   for (const auto& [group, id] : std::initializer_list<std::pair<const char*, const char*>>{
            {"approvals", "pending_approvals"},
            {"approvals", "automatic_approvals"},
+           {"approvals", "lasting_approvals"},
            {"approvals", "model_providers"},
            {"privacy", "privacy"},
            {"privacy", "disclosures"},

@@ -130,6 +130,10 @@ class LoginPage {
   // which a link nobody asked for must not do. The code is a credential and is
   // never logged.
   void SignInWithAuthCode(std::string code);
+  // Out of this network and in to another of the person's (Team, A3 and TM2). The page
+  // says so in the sign-in's place until it is there; one that failed says why on the
+  // first step and is not tried again by itself. `done` hears which, on the UI thread.
+  void SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done);
 
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnGetStarted(winrt::Windows::Foundation::IInspectable const&,
@@ -365,6 +369,8 @@ class LoginPage {
   // one. OnWindowReactivated is the re-enable of last resort for exactly this
   // state, so no other path may set it.
   bool walletSignInInFlight_ = false;
+  // SwitchNetwork's sign-in is on its way
+  bool switchingNetwork_ = false;
   // The single sign-on stack's buttons, in the order shown.
   std::vector<kit::SsoButton> ssoButtons_;
   // the stack's enabled state (SetWalletSignInEnabled) and the provider whose

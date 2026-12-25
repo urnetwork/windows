@@ -1,11 +1,13 @@
 // The app's sidecar, and the gate over all its screens.
 //
-// Windows hosts no Sidecar: agents, mail and files live in `ur daemon`, which
-// outlives this window, and the app holds one SidecarDaemon to it for the
-// signed-in session (Core/Connection.h; the sdk starts the daemon, attaches and
-// keeps the keys). The gate is the sdk's one rule for every app, from its shell
-// controller (Core/Gate.h): closed until that says open, and then no daemon is
-// looked for or started and the app is what it was.
+// Agents, mail and files live in the sidecar daemon, which the sdk runs in this
+// process and which goes on with the window closed, until the app ends (owner
+// decision, 2026-12-24). Where the person's own `ur` runs one already, that one is
+// used and none is run here. For the signed-in session the app holds one
+// SidecarDaemon to it (Core/Connection.h; the sdk attaches and keeps the keys). The
+// gate is the sdk's one rule for every app, from its shell controller (Core/Gate.h):
+// closed until that says open, and until then no daemon is looked for or run and the
+// app is what it was.
 //
 // Who may do what, which states exist and what they say are the sdk's; this class
 // connects and closes. On the UI thread, but for what MakeLoops gives.
@@ -13,11 +15,13 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "Sdk.h"
 #include "Sidecar/Core/Connection.h"
@@ -29,8 +33,6 @@ namespace urnw::sidecar {
 
 struct SidecarHostSettings {
   WorkersSettings workers;
-  // how long a quit waits for what is open to close
-  int64_t endWaitMillis = 0;
 };
 
 SidecarHostSettings DefaultSidecarHostSettings();
@@ -50,27 +52,39 @@ struct Attached {
 // daemon's; nothing here closes it.
 class DesktopDaemon {
  public:
-  using View = DaemonView<Attached>;
+  struct View : DaemonView<Attached> {
+    // the daemon itself, for a controller that opens from it and needs no sidecar
+    // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
+    // signed in
+    std::shared_ptr<const urnet::SidecarDaemon> daemon;
+    // with a sidecar on a computer that isn't in the person's network yet: "set_up" or
+    // "waiting", and who can let it in (NetworkState, Core/StateWords.h)
+    std::string networkState;
+    std::string networkReason;
+  };
 
   DesktopDaemon() = default;
   DesktopDaemon(urnet::SidecarDaemon daemon, urnet::Api api)
-      : daemon_(std::move(daemon)), api_(std::make_shared<const urnet::Api>(std::move(api))) {}
-  explicit operator bool() const { return static_cast<bool>(daemon_); }
+      : daemon_(std::make_shared<const urnet::SidecarDaemon>(std::move(daemon))),
+        api_(std::make_shared<const urnet::Api>(std::move(api))) {}
+  explicit operator bool() const { return daemon_ && *daemon_; }
 
   auto addListener(std::function<void()> listener) const {
-    return daemon_.addListener([listener = std::move(listener)](auto&&...) { listener(); });
+    return daemon_->addListener([listener = std::move(listener)](auto&&...) { listener(); });
   }
   View getSnapshot() const;
   void start() const {}
   void stop() const {}
-  void close() const { daemon_.close(); }
+  void close() const { daemon_->close(); }
 
-  void retry() const { daemon_.retry(); }
-  void restart() const { daemon_.restart(); }
-  void pair() const { daemon_.pair(); }
+  void retry() const { daemon_->retry(); }
+  void pair() const { daemon_->pair(); }
+  // The question before this computer is signed out: also where the daemon doesn't answer.
+  urnet::SidecarSignOutViewController openSignOut() const { return daemon_->openSignOutViewController(); }
 
  private:
-  urnet::SidecarDaemon daemon_;
+  // shared with the pages that opened from it, whose controllers end when it is closed
+  std::shared_ptr<const urnet::SidecarDaemon> daemon_;
   std::shared_ptr<const urnet::Api> api_;
   // the sidecar given last, so the same one stays the same pointer
   mutable int64_t generation_ = 0;
@@ -91,10 +105,18 @@ class SidecarHost {
     // SdkHost::OpenMemberApi, off the UI thread: empty where the sign-in has passed
     // meanwhile
     std::function<urnet::Api(uint64_t signIn)> openApi;
+    // SdkHost::OpenSignedOutDaemon, off the UI thread
+    std::function<urnet::SidecarDaemon()> openSignedOutDaemon;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
     // looks for a newer release of this app, and shows the person what it found
     std::function<void()> updateApp;
+    // shows the network's devices, the list the app has always had
+    std::function<void()> showDevices;
+    // signs this network out and in to another of the person's, by its token. They are asked
+    // first about what this computer would lose; `done` hears on the UI thread whether they
+    // are in, and false too where they keep this one after all.
+    std::function<void(const std::string& byJwt, std::function<void(bool in)> done)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -114,8 +136,9 @@ class SidecarHost {
   // The signed-in session, by SdkHost's auth epoch, or none.
   void SetSignIn(std::optional<uint64_t> signIn);
   std::optional<uint64_t> signIn() const { return gate_.signIn(); }
-  // The window came to the front or left it.
-  void SetForeground(bool foreground);
+  // The window came to the front or left it. In front, Windows' own password prompt
+  // opens over it.
+  void SetForeground(bool foreground, HWND window);
   // The session's device was made: the sidecar's forwarding goes through it.
   void OnDevice();
 
@@ -125,24 +148,59 @@ class SidecarHost {
   // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
 
+  // Team's: the network's devices, and another of the person's networks in this one's
+  // place. After the second this sign-in is over, and every page with it, but where the
+  // person `stayed`: they are asked first about what this computer would lose.
+  void ShowDevices() const;
+  // `joinedWith` is the invitation that the person joined that Team with, or nothing: the
+  // server knows no more than its first part, and this device asks to be let in with the
+  // whole of it. It is a secret: held for this process alone until the page that asks
+  // takes it, and dropped where they didn't get in or signed out.
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed, std::string joinedWith = {});
+  // True once, as the person is in the Team that they joined: the page that asks comes by
+  // itself then.
+  bool AsksToBeLetIn();
+  std::string TakeJoinedWith() { return joined_.in ? std::exchange(joined_, {}).invite : std::string(); }
+
+  // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
+  // null where nobody is there to ask; the caller closes what it gets, off that thread.
+  void OpenSignOut(std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened);
+
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.
   const std::shared_ptr<const Attached>& attached() const { return gate_.connection().sidecar(); }
   uint64_t generation() const { return gate_.connection().generation(); }
+  // Mail and Bot stop on this computer when the app ends: the person's own ur, which
+  // would go on, does not have them.
+  bool endsWithApp() const { return !attached() || daemon().inApp; }
 
   // The signed-in member's Api, for a controller that is there without a sidecar. The
   // answer is called off the UI thread, and is empty once the sign-in has passed.
   std::function<urnet::Api()> ApiOpener() const;
+  // The daemon while nobody is signed in, which the caller closes. The answer is called
+  // off the UI thread, and is empty once somebody is.
+  std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
 
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;
 
-  // The app is quitting and its pages are gone: closes the daemon's handle and
-  // waits for it, no longer than the settings say. False if a call still runs: the
-  // caller must then outlive it, as the process does.
-  bool End();
+  // The app is ending and its pages are gone: the sidecar takes no more work,
+  // finishes the act under way and closes, off the UI thread, in `budget`. The
+  // person's own ur goes on.
+  void BeginEnd(std::chrono::milliseconds budget);
+  // Waits for that until `deadline`. False if it still runs: the caller must then
+  // outlive it, as the process does.
+  bool AwaitEnd(std::chrono::steady_clock::time_point deadline);
 
  private:
+  struct Joined {
+    std::string invite;
+    // they are signed in to that Team
+    bool in = false;
+    // the page that asks was opened
+    bool asked = false;
+  };
+
   // Writes where the daemon stands into the app's log, by the sdk's ids.
   void OnChanged();
 
@@ -150,6 +208,11 @@ class SidecarHost {
   const Callbacks callbacks_;
   Workers workers_;
   std::string logged_ = "closed";
+  Joined joined_;
+  // counts the changes of network, so that a late answer is told from the last one's
+  uint64_t switches_ = 0;
+  // the gate's, and the daemon's end after its last call
+  const Loops loops_;
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 

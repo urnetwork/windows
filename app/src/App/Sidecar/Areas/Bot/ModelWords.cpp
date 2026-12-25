@@ -76,6 +76,7 @@ hstring ModelGroupWords(const std::string& group) {
   if (group == urnet::SidecarModelGroupTee) return Loc("picker_group_tee");
   if (group == urnet::SidecarModelGroupPlans) return Loc("picker_group_plans");
   if (group == urnet::SidecarModelGroupProviders) return Loc("picker_group_providers");
+  if (group == urnet::SidecarModelGroupKeys) return Loc("provider_keys_title");
   if (group == urnet::SidecarModelGroupSessions) return Loc("models_harnesses");
   return Loc("picker_group_gone");
 }

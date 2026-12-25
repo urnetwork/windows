@@ -38,17 +38,6 @@ controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
   return column;
 }
 
-// How many threads were left, or by what they wait for.
-hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
-  if (open.open_count == 0) return Loc("bot_thr_zero");
-  const hstring all = CountOf("bot_thr_open", open.open_count);
-  if (!byName) return all;
-  const hstring parts = FactsLine({CountOf("bot_thr_questions", open.question_count),
-                                   CountOf("bot_thr_unmerged", open.work_count),
-                                   CountOf("bot_thr_problems", open.problem_count)});
-  return parts.empty() ? all : parts;
-}
-
 }  // namespace
 
 // A short fact with its page behind it, whole unless a name is wider than half the row.
@@ -184,12 +173,9 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::Sidecar
   agentsWait_ = run && run->agents_wait;
   ShowAgents();
   balance_->Show(run && run->has_balance ? kit::MoneyText(run->balance_nano_usd, kit::MoneyForm::Balance) : hstring{});
-  const bool knows = leftOpen && leftOpen->read &&
-                     (leftOpen->read->state == urnet::SidecarReadContent ||
-                      leftOpen->read->state == urnet::SidecarReadEmpty);
-  leftOpenShort_ = knows ? LeftOpenWords(*leftOpen, false) : hstring{};
-  leftOpenLong_ = knows ? LeftOpenWords(*leftOpen, true) : hstring{};
-  leftOpenWaits_ = knows && leftOpen->amber;
+  leftOpenShort_ = leftOpen ? LeftOpenWords(*leftOpen, false) : hstring{};
+  leftOpenLong_ = leftOpen ? LeftOpenWords(*leftOpen, true) : hstring{};
+  leftOpenWaits_ = leftOpen && leftOpen->amber;
   ShowLeftOpen();
 }
 

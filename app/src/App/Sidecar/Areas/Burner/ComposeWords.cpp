@@ -42,6 +42,17 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   const std::string& outcome = domain.outcome;
   if (outcome == urnet::SidecarMailOutcomeSent) return {Loc("burner_state_sent"), kit::Tone::Good};
   if (outcome == urnet::SidecarMailOutcomeQueued) return {Loc("burner_outcome_queued"), kit::Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeQueuedNeedsComputer) {
+    return {Loc("burner_outcome_queued_needs_computer"), kit::Tone::Caution};
+  }
+  if (outcome == urnet::SidecarMailOutcomeQueuedUnknown) {
+    return {Loc("burner_outcome_queued_unknown"), kit::Tone::Caution};
+  }
+  // it may have arrived: never said to have failed
+  if (outcome == urnet::SidecarMailOutcomeUnconfirmed) {
+    return {Say("burner_outcome_unconfirmed", name), kit::Tone::Caution};
+  }
+  if (outcome == urnet::SidecarMailOutcomeCancelled) return {Loc("burner_outcome_cancelled")};
   if (outcome == urnet::SidecarMailOutcomeDeferred) {
     return {domain.retry_at_millis == 0
                 ? Loc("burner_state_on_way")

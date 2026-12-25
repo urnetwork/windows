@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Account/TeamChangeWords.h"
+
+#include <string>
+
+#include "PageContext.h"
+#include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Shell/Words.h"
+
+namespace urnw::sidecar::account {
+
+using kit::hstring;
+using pages::Loc;
+using Change = urnet::SidecarTeamAccessChange;
+using Subject = urnet::SidecarTeamAccessSubject;
+
+namespace {
+
+hstring FromTo(const hstring& before, const hstring& after) {
+  return Say("team_change_from_to", InSentence(before), InSentence(after));
+}
+
+}  // namespace
+
+hstring SubjectName(const Subject& subject) {
+  if (subject.device_id.empty()) return PersonName(subject.email);
+  return subject.device_name.empty() ? Loc("approval_field_device") : NameText(subject.device_name);
+}
+
+hstring SubjectFacts(const Subject& subject) {
+  const bool device = !subject.device_id.empty();
+  hstring id;
+  if (!device) id = PersonId(subject.email, subject.member_id);
+  if (device && subject.device_name.empty()) id = ShortId(subject.device_id);
+  return FactsLine({subject.me ? Loc("team_people_you") : hstring{},
+                    device && !subject.me ? NameText(subject.email) : hstring{}, id});
+}
+
+hstring ChangeTitle(const Change& change) {
+  const std::string& id = change.change_id;
+  if (id == urnet::SidecarTeamChangeRoles) return Loc("team_change_roles");
+  if (id == urnet::SidecarTeamChangeMemberAdmit) return Loc("team_change_member_admit");
+  if (id == urnet::SidecarTeamChangeMemberRemove) return Loc("team_remove");
+  if (id == urnet::SidecarTeamChangeDeviceAdmit) return Loc("team_change_device_admit");
+  if (id == urnet::SidecarTeamChangeDeviceRevoke) return Loc("team_change_device_revoke");
+  if (id == urnet::SidecarTeamChangeSuspend) return Loc("team_change_suspend");
+  if (id == urnet::SidecarTeamChangeUnsuspend) return Loc("team_change_unsuspend");
+  return Loc("team_change_other");
+}
+
+hstring SignaturesLine(const Change& change) {
+  return Say("team_change_signatures", change.signed_count, change.needed_count);
+}
+
+hstring ChangeLine(const Change& change) {
+  hstring whom;
+  if (change.subject) {
+    whom = SubjectName(*change.subject);
+  } else if (change.roles && change.roles->size() == 1 && change.roles->front().person) {
+    // of several people the page names each
+    whom = SubjectName(*change.roles->front().person);
+  }
+  return FactsLine({whom, SignaturesLine(change)});
+}
+
+kit::Facts ChangeFacts(const Change& change) {
+  kit::Facts facts;
+  if (change.subject) {
+    const Subject& subject = *change.subject;
+    facts.facts.push_back({subject.device_id.empty() ? Loc("approval_field_member") : Loc("approval_field_device"),
+                           FactsLine({SubjectName(subject), SubjectFacts(subject)})});
+  }
+  if (!change.role_id.empty()) facts.facts.push_back({Loc("team_change_role"), TeamRole(change.role_id)});
+  if (const hstring tags = Selectors(change.tags); !tags.empty()) {
+    facts.facts.push_back({Loc("team_change_tags"), tags});
+  }
+  if (change.roles) {
+    for (const auto& role : *change.roles) {
+      facts.facts.push_back({role.person ? FactsLine({SubjectName(*role.person), SubjectFacts(*role.person)})
+                                         : Loc("approval_field_member"),
+                             FromTo(TeamRole(role.before_role_id), TeamRole(role.after_role_id))});
+    }
+  }
+  if (0 < change.needed_after) {
+    facts.facts.push_back(
+        {Loc("team_change_needed"), FromTo(CountText(change.needed_before), CountText(change.needed_after))});
+  }
+  return facts;
+}
+
+std::vector<hstring> ChangeNotes(const Change& change) {
+  std::vector<hstring> notes;
+  if (change.compromised) notes.push_back(Loc("team_change_compromised"));
+  if (change.recovery_wait) notes.push_back(Loc("team_change_recovery_wait"));
+  return notes;
+}
+
+hstring ChangeEnds(const Change& change) {
+  if (change.ends_millis <= 0) return {};
+  return Say("team_change_ends", std::wstring{DateTimeText(change.ends_millis)});
+}
+
+kit::Group SignerRows(const Change& change) {
+  kit::Group group;
+  if (!change.signers) return group;
+  for (const Subject& signer : *change.signers) {
+    // the person is who signed, and the device says where
+    const bool deviceAlone = signer.email.empty() && !signer.device_id.empty();
+    group.rows.push_back(
+        {.key = "signer-" + std::to_string(group.rows.size()),
+         .title = deviceAlone ? SubjectName(signer) : PersonName(signer.email),
+         .whole = true,
+         .supporting = FactsLine({signer.me ? Loc("team_people_you") : hstring{},
+                                  deviceAlone ? hstring{} : NameText(signer.device_name),
+                                  signer.recovery ? Loc("team_change_recovery") : hstring{}})});
+  }
+  return group;
+}
+
+hstring ChangeReason(const Change& change) {
+  if (change.reason_id == urnet::SidecarTeamChangeSigned) return Loc("team_change_signed");
+  if (change.reason_id == urnet::SidecarTeamChangeNotCounted) return Loc("team_change_not_counted");
+  if (change.reason_id == urnet::SidecarTeamChangeNotShown) return Loc("team_change_not_shown");
+  return TeamReason(change.reason_id);
+}
+
+}  // namespace urnw::sidecar::account

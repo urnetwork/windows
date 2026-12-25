@@ -13,6 +13,8 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/ProviderKeys.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 
@@ -27,6 +29,7 @@ using Machine = urnet::SidecarPlanMachineRow;
 using Step = urnet::SidecarPersonalPlanStep;
 
 constexpr char kGoogle[] = "google";
+constexpr char kKey[] = "key";
 // the list row whose page is open beside it
 constexpr char kGoogleRow[] = "plan-google";
 constexpr int64_t kSearchFrom = 12;
@@ -98,19 +101,45 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
   explicit PlansScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("account_plans")),
         toGoogle_(context.route.argument == kGoogle),
+        keys_({.act =
+                   [this](std::function<void(const ProviderKeys::Controller&)> act) {
+                     if (keysHolder_) keysHolder_->Act(std::move(act));
+                   },
+               .changed = [this] { DrawKeys(); },
+               .openExits =
+                   [this](const std::string& key) {
+                     // of this one alone, not of every company
+                     this->context().open({"T24", ArgumentOf({key, "", kKey})});
+                   }}),
+        keySheet_([this](const std::string&) { return keys_.DrawSheet(); },
+                  [this](const std::string&) { keys_.LeftSheet(); }),
         step_([this](const std::string&) { return StepSheet(*shown_->step); },
               [this](const std::string&) {
                 Forget();
                 Act([](const Controller& c) { c.cancel(); });
               }) {
     LoadLook();
+    const std::vector<std::string> ids = IdsOf(context.route.argument);
+    if (!ids.empty() && ids[0] == kKey) toKey_ = ids.size() < 2 ? std::string() : ids[1];
   }
 
   void OpenController() {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openPersonalPlansViewController(api);
     });
+    keysHolder_ = &Hold<ProviderKeys::Controller, ProviderKeys::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openProviderKeysViewController(api);
+        },
+        [this](const ProviderKeys::Snapshot* snapshot) { TakeKeys(snapshot); });
   }
+
+  void ShowKeysSample(const Snapshot& plans, const ProviderKeys::Snapshot& keys) {
+    ShowSample(plans);
+    TakeKeys(&keys);
+  }
+
+  void HideSecret() override { keys_.HideKey(); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -120,8 +149,13 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
       Act([](const Controller& c) { c.connect(urnet::SidecarPersonalPlanGoogle); });
     }
     Show(PlanItems());
-    DrawMachines();
+    DrawInner();
     DrawStep();
+  }
+
+  // The list marks the row that the open page is about, whichever page it is.
+  void Mark(const std::string& rowKey) override {
+    ControllerScreen::Mark(rowKey == keysPage_ && !rowKey.empty() ? keysRow_ : rowKey);
   }
 
  private:
@@ -137,9 +171,63 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     if (!shown_) return {ReadItem(nullptr, Words())};
     items.push_back(ReadItem(&*shown_, Words()));
-    if (!HasContent(*shown_)) return items;
+    if (!HasContent(*shown_)) {
+      // the keys have a read of their own
+      if (shown_->read && shown_->read->state == urnet::SidecarReadFailed) keys_.AddTo(items);
+      return items;
+    }
     for (const Plan& plan : ValuesOf(shown_->plans)) AddPlan(items, plan);
+    keys_.AddTo(items);
     return items;
+  }
+
+  // ---- the person's own provider keys (ProviderKeys.h) ----
+
+  void TakeKeys(const ProviderKeys::Snapshot* snapshot) {
+    keys_.Take(snapshot);
+    DrawKeys();
+    if (!toKey_ || !snapshot || !snapshot->read || snapshot->read->state != urnet::SidecarReadContent) return;
+    // opened for one key, or to add one: only once, so Back leads to the list
+    const std::string key = *std::exchange(toKey_, std::nullopt);
+    if (key.empty()) {
+      FocusItem(keys_.RowOf({}));
+    } else if (keysHolder_) {
+      keysHolder_->Act([key](const ProviderKeys::Controller& c) { c.openKey(key); });
+    }
+  }
+
+  void DrawKeys() {
+    Show(PlanItems());
+    DrawInner();
+    keySheet_.Show(root(), context(), keys_.Sheet());
+    ShowsSecret(keys_.HasKeyField());
+  }
+
+  // One page stands over the plans: a key's or its step before Google's machines.
+  void DrawInner() {
+    std::optional<ProviderKeys::Page> page = keys_.Open();
+    if (!page) {
+      if (!std::exchange(keysPage_, {}).empty()) CloseInner();
+      asked_.reset();
+      DrawMachines();
+      return;
+    }
+    if (keysPage_ != page->id) {
+      keysPage_ = page->id;
+      asked_ = page->asked.empty() ? nullptr
+                                   : settings::AskedPage::Make([this](std::vector<kit::Action> foot) {
+                                       inner().SetFoot(std::move(foot));
+                                     });
+    }
+    keysRow_ = page->row;
+    OpenInner(page->id, page->title, std::move(page->back), asked_ ? asked_->root() : kit::FrameworkElement{nullptr});
+    inner().SetMenu(std::move(page->menu));
+    if (asked_) {
+      asked_->Show(std::move(page->items), {.request = page->asked}, std::move(page->foot));
+    } else {
+      ShowInner(std::move(page->items));
+      inner().SetFoot(std::move(page->foot));
+    }
   }
 
   // Whose it is and how it stands, then the one thing to do about it.
@@ -477,12 +565,21 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> shown_;
   bool toGoogle_ = false;
+  // the key to open once they are read, "" to add one
+  std::optional<std::string> toKey_;
+  ControllerHolder<ProviderKeys::Controller, ProviderKeys::Snapshot>* keysHolder_ = nullptr;
+  // the page of theirs that is open, the row it is about, and what it asks
+  std::string keysPage_;
+  std::string keysRow_;
+  std::shared_ptr<settings::AskedPage> asked_;
   std::string search_;
   // what the person pastes, for the sign-in at address_
   std::string code_;
   std::string address_;
   int64_t codeFill_ = 0;
-  // last, so it closes while what it draws still stands
+  ProviderKeys keys_;
+  // last, so they close while what they draw still stands
+  OneSheet keySheet_;
   OneSheet step_;
 };
 
@@ -583,6 +680,15 @@ void AddPlans(Areas& areas) {
                             .detail = MakesSample<PlansScreen>(std::move(sample)),
                             .at = {{"A6", ""}}});
   };
+  for (KeySample& sample : KeySamples()) {
+    areas.AddPreview(sample.name, {.section = Section::Account,
+                                   .detail = [keys = std::move(sample.snapshot)](const ScreenContext& context) {
+                                     auto screen = std::make_shared<PlansScreen>(context);
+                                     screen->ShowKeysSample(Sample(), keys);
+                                     return screen;
+                                   },
+                                   .at = {{"A6", ""}}});
+  }
   add("own-plans", Sample());
   add("own-plans-machines", SampleMachines());
   Snapshot disclosure = SampleStep(urnet::SidecarPersonalPlanStepDisclosure, urnet::SidecarPersonalPlanConnect);

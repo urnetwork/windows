@@ -12,6 +12,8 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/GoApps/GoAppSamples.h"
+#include "Sidecar/Areas/GoApps/GoAppsGroup.h"
 #include "Sidecar/Areas/Programs/ImportScreen.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Programs/ProgramRules.h"
@@ -43,12 +45,11 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
              .loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
              .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
              .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }},
-            Loc("bot_programs_title"), Loc("programs_failed"))) {
+            Loc("bot_programs_title"), Loc("programs_failed"))),
+        goApps_(root(), context, [this] { DrawHead(); }) {
     SetBody(list_->root());
     page().SetAction(kit::Action{.label = Loc("programs_new_template"), .run = [this] { OpenTemplates(); }, .glyph = L"\xE710"});
-    page().SetMenu({{.label = Loc("programs_import_file"), .run = [this] { PickImport(this->context()); }},
-                    {.label = Loc("skills_featured"), .run = [this] { this->context().open({"T54", ""}); }},
-                    {.label = Loc("skills_link"), .run = [this] { this->context().open({"T56", ""}); }}});
+    page().SetMenu(Menu());
   }
 
   void OpenController() {
@@ -58,9 +59,13 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
           if (const std::string words = search->Get(); controller && !words.empty()) controller.setSearch(words);
           return controller;
         });
+    goApps_.SetHolder(&Hold<GoAppsGroup::Controller, GoAppsGroup::Snapshot>(
+        goApps_.Opens(), [this](const GoAppsGroup::Snapshot* snapshot) { goApps_.Draw(snapshot); }));
   }
+  void ShowGoApps(const GoAppsGroup::Snapshot& sample) { goApps_.Draw(&sample); }
   bool FocusRow(const Route& closed) override {
     if (opener_.Return()) return true;
+    if (const std::string goApp = GoAppsGroup::RowKeyOf(closed); !goApp.empty()) return list_->Focus(goApp);
     // the plan was opened from its program's row
     const std::string programId = closed.screen == "T25" ? PlanRouteOf(IdsOf(closed.argument)).programId : closed.argument;
     return !programId.empty() && list_->Focus(programId);
@@ -70,15 +75,15 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
       shown_.reset();
-      list_->ShowHead({ReadItem(nullptr, Words())});
+      DrawHead();
       return;
     }
     shown_ = *snapshot;
     // the window holds the rows
     shown_->rows.reset();
     if (snapshot->list) window_.Apply(*snapshot->list, snapshot->rows);
-    const bool large = snapshot->size == urnet::SidecarSizeLarge;
-    list_->ShowHead(HeadOf(large));
+    const bool large = IsLarge();
+    DrawHead();
     list_->Show(large ? RowIds() : std::vector<kit::WindowedList::RowId>{}, large ? EdgeOf(shown_->list, true) : kit::WindowedList::Edge{},
                 large ? EdgeOf(shown_->list, false) : kit::WindowedList::Edge{});
   }
@@ -92,6 +97,15 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   void OpenTemplates() { context().open({"T50", ""}); }
+
+  std::vector<kit::Action> Menu() {
+    std::vector<kit::Action> menu;
+    if (auto make = goApps_.NewAction()) menu.push_back(std::move(*make));
+    menu.push_back({.label = Loc("programs_import_file"), .run = [this] { PickImport(context()); }});
+    menu.push_back({.label = Loc("skills_featured"), .run = [this] { context().open({"T54", ""}); }});
+    menu.push_back({.label = Loc("skills_link"), .run = [this] { context().open({"T56", ""}); }});
+    return menu;
+  }
 
   // ---- the list ----
 
@@ -111,6 +125,22 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
                      .title = ProgramGroupTitle(row->group)});
     }
     return ids;
+  }
+
+  bool IsLarge() const { return shown_ && shown_->size == urnet::SidecarSizeLarge; }
+
+  // The programs, and the person's Go apps under them: a row that opens their own page
+  // where the programs fill this one.
+  void DrawHead() {
+    std::vector<kit::Item> head;
+    if (shown_) {
+      head = HeadOf(IsLarge());
+    } else {
+      head.push_back(ReadItem(nullptr, Words()));
+    }
+    goApps_.AddTo(head, IsLarge());
+    list_->ShowHead(std::move(head));
+    page().SetMenu(Menu());
   }
 
   std::vector<kit::Item> HeadOf(bool large) {
@@ -255,6 +285,8 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
   const std::shared_ptr<KeptText> search_ = std::make_shared<KeptText>();
   RunOpener opener_;
   const std::shared_ptr<kit::WindowedList> list_;
+  // last, so its sheet closes while the page still stands
+  GoAppsGroup goApps_;
 };
 
 }  // namespace
@@ -265,10 +297,11 @@ void AddProgramList(Areas& areas, std::shared_ptr<RunLink> link) {
     screen->OpenController();
     return screen;
   });
-  const auto add = [&areas](const char* name, Snapshot sample) {
-    AddBotPreview(areas, name, {}, [sample = std::move(sample)](const ScreenContext& context) {
+  const auto add = [&areas](const char* name, Snapshot sample, std::optional<GoAppsGroup::Snapshot> goApps = {}) {
+    AddBotPreview(areas, name, {}, [sample = std::move(sample), goApps = std::move(goApps)](const ScreenContext& context) {
       auto screen = std::make_shared<ProgramsScreen>(context, std::make_shared<RunLink>());
       screen->ShowSample(sample);
+      if (goApps) screen->ShowGoApps(*goApps);
       return screen;
     });
   };
@@ -281,6 +314,9 @@ void AddProgramList(Areas& areas, std::shared_ptr<RunLink> link) {
   Snapshot offline = SamplePrograms(SampleCount::Few);
   offline.read = SampleRead(urnet::SidecarReadContent, "offline");
   add("programs.list-offline", offline);
+  add("programs.list-goapps", SamplePrograms(SampleCount::Few), SampleGoApps(SampleCount::Few));
+  add("programs.list-goapps-medium", SamplePrograms(SampleCount::Few), SampleGoApps(SampleCount::Some));
+  add("programs.list-goapps-long", SamplePrograms(SampleCount::Many), SampleGoApps(SampleCount::Few));
 }
 
 }  // namespace urnw::sidecar::bot

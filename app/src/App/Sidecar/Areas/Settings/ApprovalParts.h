@@ -34,6 +34,12 @@ kit::Fact ApprovalFact(const urnet::SidecarApprovalField& field);
 void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, const ApprovalFields& fields,
                       kit::Facts facts = {});
 
+// What is asked, from what a yes means to its last line, as it is read before a decision.
+void AddApprovalRequest(std::vector<kit::Item>& items, const urnet::SidecarApprovalDetail& detail);
+// What stands over the buttons while some of the page is out of sight: why there is no
+// Approve, or all that the item and its events warn of.
+std::vector<kit::hstring> ApprovalWarningsOf(const urnet::SidecarApprovalDetail& detail);
+
 // Whether the lines and notes say all that is asked. Where they don't, the text the core
 // made of it is shown too: an older `ur`, or a kind that is not in words yet.
 template <class T>

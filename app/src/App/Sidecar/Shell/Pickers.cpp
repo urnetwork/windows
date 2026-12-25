@@ -38,6 +38,18 @@ winrt::fire_and_forget ChooseFolder(std::function<void(std::string)> then) {
   }
 }
 
+winrt::fire_and_forget ChooseFile(std::function<void(PickedFile)> then) {
+  try {
+    pickers::FileOpenPicker picker;
+    SetOwner(picker);
+    picker.FileTypeFilter().Append(L"*");
+    const auto file = co_await picker.PickSingleFileAsync();
+    if (file) then({winrt::to_string(file.Name()), std::wstring(file.Path())});
+  } catch (const winrt::hresult_error& error) {
+    LogWarn("sidecar: choosing a file failed: {:#x}", static_cast<uint32_t>(error.code()));
+  }
+}
+
 winrt::fire_and_forget ChooseFiles(std::function<void(std::vector<PickedFile>)> then) {
   try {
     pickers::FileOpenPicker picker;
@@ -71,6 +83,8 @@ winrt::fire_and_forget ChooseNewFile(std::wstring name, std::wstring extension, 
 }  // namespace
 
 void PickFolder(std::function<void(std::string)> then) { ChooseFolder(std::move(then)); }
+
+void PickFile(std::function<void(PickedFile)> then) { ChooseFile(std::move(then)); }
 
 void PickFiles(std::function<void(std::vector<PickedFile>)> then) { ChooseFiles(std::move(then)); }
 

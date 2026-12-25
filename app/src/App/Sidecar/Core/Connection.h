@@ -1,8 +1,8 @@
-// The app's one hold on this computer's `ur daemon`, for the person signed in.
-// The sdk's SidecarDaemon does the work: it starts a daemon where none runs, looks
-// again by itself, attaches, and says where that stands and what the person can do
-// about it (plan/DESKTOP-DAEMON.md). Here is only when there is one, and that
-// nothing of the last person's outlives them:
+// The app's one hold on this computer's sidecar daemon, for the person signed in.
+// The sdk's SidecarDaemon does the work: it runs the daemon in this process where the
+// person's own `ur` runs none, looks again by itself, attaches, and says where that
+// stands and what the person can do about it. Here is only when there is one, and
+// that nothing of the last person's outlives them:
 //
 // - One SidecarDaemon for each sign-in, held by a ControllerHolder: opened and
 //   closed off the UI thread in order, so the next never opens before the last is
@@ -22,6 +22,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include "ControllerHolder.h"
@@ -44,6 +45,8 @@ struct DaemonView {
   // the action under way, and why the last one failed
   std::string busyId;
   std::string actionErrorId;
+  // this process runs the daemon; false while the person's own ur does, or none runs
+  bool inApp = false;
   // of the sidecar: another one is another number
   int64_t generation = 0;
   // null unless it is ready or reconnecting
@@ -51,11 +54,11 @@ struct DaemonView {
 };
 
 // `Daemon` is the sdk's SidecarDaemon, or a fake of it: what a ControllerHolder
-// takes, whose snapshot is a DaemonView, with retry().
+// takes, whose snapshot is a DaemonView or has one's fields and more, with retry().
 template <class Daemon, class Sidecar>
 class Connection {
  public:
-  using View = DaemonView<Sidecar>;
+  using View = std::decay_t<decltype(std::declval<const Daemon&>().getSnapshot())>;
   using SignIn = uint64_t;
 
   struct Callbacks {
@@ -102,8 +105,11 @@ class Connection {
   void Retry() {
     Act([](const Daemon& daemon) { daemon.retry(); });
   }
-  // An action of the daemon's, in order, off the UI thread.
-  void Act(std::function<void(const Daemon&)> action) { daemon_.Act(std::move(action)); }
+  // An action of the daemon's, in order, off the UI thread. `otherwise` where there is none
+  // (ControllerHolder.h).
+  void Act(std::function<void(const Daemon&)> action, std::function<void()> otherwise = {}) {
+    daemon_.Act(std::move(action), std::move(otherwise));
+  }
 
   // Calls the sidecar in order with the daemon's own calls, off the UI thread.
   void With(std::function<void(const Sidecar&)> call) {

@@ -25,6 +25,8 @@ struct Asked {
   std::vector<kit::hstring> warnings;
   // the item that is no longer part of it, "" for none
   std::string endsBefore;
+  // what stays in view over the buttons: what came of a press, why one is off
+  std::vector<kit::Item> said;
 };
 
 class AskedPage : public std::enable_shared_from_this<AskedPage> {
@@ -41,14 +43,16 @@ class AskedPage : public std::enable_shared_from_this<AskedPage> {
 
  private:
   explicit AskedPage(SetFoot setFoot);
-  void ShowWarning();
+  void ShowOver();
   void DrawFoot();
 
   const SetFoot setFoot_;
   const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
   ReadThrough read_;
   FootedBody body_{read_.root()};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel over_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock warning_;
+  const std::shared_ptr<kit::Column> said_ = kit::Column::MakeHead();
   std::string endsBefore_;
   std::vector<kit::Action> foot_;
 };

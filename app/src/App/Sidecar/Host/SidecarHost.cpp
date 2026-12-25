@@ -3,19 +3,23 @@
 
 #include "Sidecar/Host/SidecarHost.h"
 
+#include <algorithm>
+#include <tuple>
 #include <utility>
 
 #include "Log.h"
+#include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
 
 SidecarHostSettings DefaultSidecarHostSettings() {
-  return {.workers = DefaultWorkersSettings(), .endWaitMillis = 1'000};
+  return {.workers = DefaultWorkersSettings()};
 }
 
 DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   View view;
-  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_.getSnapshot();
+  view.daemon = daemon_;
+  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_->getSnapshot();
   if (!snapshot) return view;
   view.version = snapshot->version;
   view.state = snapshot->state;
@@ -24,16 +28,19 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   view.helpReasonId = snapshot->help_reason_id;
   view.busyId = snapshot->busy;
   view.actionErrorId = snapshot->action_error;
+  view.inApp = snapshot->in_app;
   view.generation = snapshot->generation;
   if (view.state != "ready" && view.state != "reconnecting") {
     attached_.reset();
   } else if (!attached_ || generation_ != view.generation) {
     // gone again between the two calls: the change that took it brings a snapshot
-    urnet::Sidecar sidecar = daemon_.getSidecar();
+    urnet::Sidecar sidecar = daemon_->getSidecar();
     attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
     generation_ = view.generation;
   }
   view.sidecar = attached_;
+  std::tie(view.networkState, view.networkReason) =
+      NetworkState(snapshot->network_start, snapshot->waiting, snapshot->waiting_by);
   return view;
 }
 
@@ -41,7 +48,8 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
     : settings_(settings),
       callbacks_(std::move(callbacks)),
       workers_(settings.workers),
-      gate_(MakeLoops(),
+      loops_(MakeLoops()),
+      gate_(loops_,
             {.openShell = callbacks_.openShell,
              .connection = {.open = callbacks_.openDaemon,
                             .tellForeground = [](const Attached& attached,
@@ -52,9 +60,16 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
 
 SidecarHost::~SidecarHost() = default;
 
-void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) { gate_.SetSignIn(signIn); }
+void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {
+  // what the person who leaves joined with isn't the next one's
+  if (joined_.in && (!signIn || (this->signIn() && *this->signIn() != *signIn))) joined_ = {};
+  gate_.SetSignIn(signIn);
+}
 
-void SidecarHost::SetForeground(bool foreground) { gate_.SetForeground(foreground); }
+void SidecarHost::SetForeground(bool foreground, HWND window) {
+  urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);
+  gate_.SetForeground(foreground);
+}
 
 void SidecarHost::OnDevice() {
   if (callbacks_.bindDevice) gate_.connection().With(callbacks_.bindDevice);
@@ -65,11 +80,53 @@ void SidecarHost::Do(const std::string& actionId) {
     gate_.connection().Retry();
   } else if (actionId == "update_app") {
     if (callbacks_.updateApp) callbacks_.updateApp();
-  } else if (actionId == "restart") {
-    gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.restart(); });
   } else if (actionId == "pair") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
   }
+}
+
+void SidecarHost::ShowDevices() const {
+  if (callbacks_.showDevices) callbacks_.showDevices();
+}
+
+void SidecarHost::SwitchNetwork(const std::string& byJwt, std::function<void()> stayed, std::string joinedWith) {
+  if (!callbacks_.switchNetwork) return;
+  joined_ = {.invite = std::move(joinedWith)};
+  callbacks_.switchNetwork(byJwt, [this, at = ++switches_, stayed = std::move(stayed)](bool in) {
+    if (!in && stayed) stayed();
+    if (at != switches_) return;
+    if (!in) {
+      joined_ = {};
+      return;
+    }
+    joined_.in = true;
+    if (callbacks_.onChanged) callbacks_.onChanged();
+  });
+}
+
+bool SidecarHost::AsksToBeLetIn() {
+  if (!joined_.in || joined_.asked || joined_.invite.empty() || !signIn()) return false;
+  joined_.asked = true;
+  return true;
+}
+
+void SidecarHost::OpenSignOut(
+    std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened) {
+  const auto answer = [ui = callbacks_.ui, opened = std::move(opened)](
+                          std::shared_ptr<urnet::SidecarSignOutViewController> controller) {
+    ui([opened, controller = std::move(controller)] { opened(controller); });
+  };
+  gate_.connection().Act(
+      [answer](const DesktopDaemon& daemon) {
+        std::shared_ptr<urnet::SidecarSignOutViewController> controller;
+        try {
+          controller = std::make_shared<urnet::SidecarSignOutViewController>(daemon.openSignOut());
+        } catch (...) {
+          LogWarn("sidecar: the question before a sign-out didn't open");
+        }
+        answer(controller && *controller ? std::move(controller) : nullptr);
+      },
+      [answer] { answer(nullptr); });
 }
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {
@@ -95,10 +152,19 @@ Loops SidecarHost::MakeLoops() const {
                .failed = [](const char* call) { LogWarn("sidecar: a view controller's {} failed", call); }};
 }
 
-bool SidecarHost::End() {
+void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {
+  urnet::drainSidecarInApp();
   gate_.SetSignIn(std::nullopt);
-  if (workers_.Stop(settings_.endWaitMillis)) return true;
-  LogWarn("sidecar: the app ends with a sidecar call still running");
+  // after the daemon's own handle has closed; it blocks until the files are free
+  loops_.worker([millis = static_cast<int64_t>(budget.count())] {
+    if (!urnet::closeSidecarInApp(millis)) LogWarn("sidecar: what still runs ends with the process");
+  });
+}
+
+bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {
+  const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+  if (workers_.Settle((std::max)(left.count(), std::chrono::milliseconds::rep{0}))) return true;
+  LogWarn("sidecar: still closing as the app ends");
   return false;
 }
 

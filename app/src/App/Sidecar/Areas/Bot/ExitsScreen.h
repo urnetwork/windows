@@ -9,7 +9,9 @@
 namespace urnw::sidecar::bot {
 
 // The route "T24", with ArgumentOf({provider, away}): "" for every provider, and the way
-// a call just found that it could not take, as the run names it. And the previews.
+// a call just found that it could not take, as the run names it. A third id, "key", says
+// that the provider is one of the person's own keys: it has no choice of company. And the
+// previews.
 void AddExits(Areas& areas);
 
 }  // namespace urnw::sidecar::bot

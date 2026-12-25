@@ -634,8 +634,10 @@ winrt::fire_and_forget LoginPage::OpenGuestConversion(std::function<void(bool do
 
 void LoginPage::ShowLoginStep(LoginStep step) {
   loginStep_ = step;
-  w_.LoginPanel().Visibility(step == LoginStep::Initial ? Visibility::Visible
-                                                        : Visibility::Collapsed);
+  const bool switching = switchingNetwork_ && step == LoginStep::Initial;
+  w_.NetworkSwitchPanel().Visibility(switching ? Visibility::Visible : Visibility::Collapsed);
+  w_.LoginPanel().Visibility(step == LoginStep::Initial && !switching ? Visibility::Visible
+                                                                      : Visibility::Collapsed);
   w_.PasswordPanel().Visibility(step == LoginStep::Password ? Visibility::Visible
                                                             : Visibility::Collapsed);
   w_.CreatePanel().Visibility(step == LoginStep::Create ? Visibility::Visible
@@ -1664,6 +1666,32 @@ void LoginPage::SignInWithAuthCode(std::string code) {
   });
 }
 
+void LoginPage::SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done) {
+  if (switchingNetwork_ || byJwt.empty()) return;
+  switchingNetwork_ = true;
+  w_.NetworkSwitchText().Text(Loc("team_network_switch"));
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().SwitchNetwork(byJwt, [queue, weak, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, done] {
+      auto self = weak.get();
+      if (!self) return;
+      auto& page = self->login();
+      page.switchingNetwork_ = false;
+      if (done) done(r.ok);
+      if (r.ok) return;  // the auth state relay swaps the page for the home view
+      // with Finish signing in where only this device's client step failed
+      page.ShowLoginStep(LoginStep::Initial);
+      const char* key = signin::CodeSignInFailureKey(r.failure.kind);
+      page.ShowLoginErrorFor(LoginStep::Initial,
+                             key ? Loc(key)
+                                 : page.SignInFailureLine(r.error, r.refusalText,
+                                                          Loc(newaccount::kClientFailedKey)));
+      self->NoteReachFailure(r.error);
+    });
+  });
+}
+
 // ---- sign in with browser (the browser sign-in sheet) ----------------------
 // Google through the system browser is blocked upstream for now (the production api vault
 // lacks sign_in_oauth, so its callback answers error=not_configured), Apple is NOT blocked (its
@@ -2338,9 +2366,13 @@ void LoginPage::OnAccountMenu(IInspectable const&, RoutedEventArgs const&) {
       if (auto self = weak.get()) self->login().OpenGuestConversion();
     };
   }
-  // a one-tap Bittensor key that isn't backed up asks first; otherwise it signs out at once
+  // a one-tap Bittensor key that isn't backed up asks first
   actions.onSignOut = [weak] {
-    if (auto self = weak.get()) urnw::btkeysheets::RequestSignOut(self, [] { Sdk().Logout(); });
+    auto self = weak.get();
+    if (!self) return;
+    urnw::btkeysheets::RequestSignOut(self, [weak] {
+      if (auto self = weak.get()) self->SignOut({.signedOut = [] { Sdk().Logout(); }});
+    });
   };
   actions.onShared = [weak] {
     if (auto self = weak.get()) {
