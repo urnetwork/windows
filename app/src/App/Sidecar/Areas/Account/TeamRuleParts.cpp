@@ -155,11 +155,14 @@ hstring SubjectNames(const std::optional<urnet::SidecarTeamAccessSubjectList>& s
   return names.empty() || more <= 0 ? line : Say("team_rules_and_more", std::wstring(line), more);
 }
 
+// what a person asks for needs nobody else's yes
+constexpr const char* kEffectApproveOwn = "approve_own";
+
 bool SaysEffect(const urnet::SidecarTeamRulesEffect& effect) {
   for (const char* kind :
        {urnet::SidecarTeamRulesEffectReach, urnet::SidecarTeamRulesEffectRoute, urnet::SidecarTeamRulesEffectOwn,
         urnet::SidecarTeamRulesEffectOwnRoute, urnet::SidecarTeamRulesEffectAsk, urnet::SidecarTeamRulesEffectApprove,
-        urnet::SidecarTeamRulesEffectTag, urnet::SidecarTeamRulesEffectResource}) {
+        kEffectApproveOwn, urnet::SidecarTeamRulesEffectTag, urnet::SidecarTeamRulesEffectResource}) {
     if (effect.kind_id == kind) return true;
   }
   return false;
@@ -183,6 +186,8 @@ hstring EffectWords(const urnet::SidecarTeamRulesEffect& effect) {
     words = Say("team_rules_effect_ask", what, ways);
   } else if (kind == urnet::SidecarTeamRulesEffectApprove) {
     words = Say("team_rules_effect_approve", what, ways);
+  } else if (kind == kEffectApproveOwn) {
+    words = Say("team_rules_effect_approve_own", what, ways);
   } else if (kind == urnet::SidecarTeamRulesEffectTag) {
     words = Say("team_rules_effect_tag", what);
   } else if (kind == urnet::SidecarTeamRulesEffectResource) {
