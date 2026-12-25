@@ -71,9 +71,9 @@ class RulesScreen final : public ControllerScreen<Rules, RulesSnapshot> {
     if (!name) return;
     const std::string key = "rule:" + rule.id;
     kit::Row row{.key = rule.id, .title = Loc(name), .whole = true};
-    if (0 < rule.done_count) {
+    if (rule.on) {
       row.supporting = FactsLine(
-          {SayCount("burner_rule_done", rule.done_count, Count(rule.done_count)),
+          {rule.today_count == 0 ? hstring{} : SayCount("burner_rule_today", rule.today_count, Count(rule.today_count)),
            rule.last_run_millis == 0 ? hstring{}
                                      : Say("burner_rule_last_run", InSentence(AgoText(rule.last_run_millis)))});
     }
@@ -83,9 +83,16 @@ class RulesScreen final : public ControllerScreen<Rules, RulesSnapshot> {
     });
     row.enabled = rule.on ? rule.can_turn_off : rule.can_turn_on;
     std::vector<kit::Row> rows{std::move(row)};
-    if (0 < rule.done_count) {
+    if (!rule.on && rule.can_turn_on) {
+      // the lists it would leave, as the switch shows them
       rows.push_back({.key = key + ":lists",
                       .title = Loc("burner_rule_see_lists"),
+                      .end = kit::End::Go(),
+                      .press = [this, id = rule.id] { Act([id](const Rules& rules) { rules.preview(id); }); }});
+    }
+    if (0 < rule.done_count) {
+      rows.push_back({.key = key + ":done",
+                      .title = SayCount("burner_rule_done", rule.done_count, Count(rule.done_count)),
                       .end = kit::End::Go(),
                       .press = [this] { context().open({place::kBlocked, urnet::SidecarMailBlockedFilterRule}); }});
     }

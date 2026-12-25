@@ -745,7 +745,8 @@ void AddPreviews(Areas& areas) {
            more + "}]";
   };
   add("rules", rules, PreviewRules,
-      With(rule(R"(,"on":true,"can_turn_off":true,"done_count":14,"last_run_millis":)" + Ago(180))));
+      With(rule(R"(,"on":true,"can_turn_off":true,"done_count":14,"today_count":3,"last_run_millis":)" + Ago(180))));
+  add("rules-off", rules, PreviewRules, With(rule(R"(,"can_turn_on":true,"done_count":14)")));
   add("rules-no-model", rules, PreviewRules, With(rule(R"(,"not_here_id":"model_not_ready","can_get_model":true)")));
   const auto preview = [&rule](const std::string& more) {
     return With(rule(R"(,"can_turn_on":true)") +
