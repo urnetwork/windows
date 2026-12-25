@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
@@ -202,6 +203,13 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     }
     DrawNow();
     AskChange(snapshot ? ChangeOf(*snapshot) : SeatChange{});
+  }
+
+  // Back from the move, which changes what can be bought.
+  void OnSight(const Sight& sight) override {
+    const bool came = sight.shown && !shown_;
+    shown_ = sight.shown;
+    if (came && moves_) Act([](const PlanController& c) { c.refresh(); });
   }
 
  private:
@@ -496,6 +504,15 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   }
 
   void Run(const urnet::SidecarComputeHandoff& handoff) {
+    // the network's storage moves to our servers before anything is paid
+    if (handoff.kind == urnet::SidecarTeamHandoffOpenMove) {
+      Act([id = handoff.handoff_id, kind = handoff.kind](const PlanController& c) {
+        c.handoffDone(id, kind, urnet::SidecarComputeOutcomeDone);
+      });
+      moves_ = true;
+      context().open({"ST7", storage::kMoveForTeam});
+      return;
+    }
     context().plans->Do(handoff, [this, weak = weak_from_this(), id = handoff.handoff_id,
                                   kind = handoff.kind](const char* outcome) {
       if (!weak.lock()) return;
@@ -526,6 +543,9 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   int64_t toldPaid_ = 0;
   std::string guest_;
   Plans::Listening listening_;
+  bool shown_ = false;
+  // the move's page was opened from here
+  bool moves_ = false;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
 };

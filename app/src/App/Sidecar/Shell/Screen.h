@@ -139,6 +139,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
                  const kit::FrameworkElement& body = nullptr);
   void ShowInner(std::vector<kit::Item> items);
   void CloseInner();
+  // It came into sight, or the window that shows it was minimized, went or is back.
+  virtual void OnSight(const Sight& sight) { (void)sight; }
   // Whether an inner page stands beside the first where there is room. False for an
   // editor, which takes the whole width. It stays the same while one is open.
   virtual bool InnerBeside() const { return true; }

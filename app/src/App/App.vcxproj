@@ -849,6 +849,7 @@
     <ClInclude Include="Sidecar\Shell\MessageField.h" />
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\TopLine.h" />
+    <ClInclude Include="Sidecar\Shell\KeepsAwake.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
     <ClInclude Include="Sidecar\Shell\Plans.h" />

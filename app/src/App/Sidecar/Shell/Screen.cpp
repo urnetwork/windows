@@ -160,6 +160,7 @@ bool Screen::HoldsFocus(const kit::FrameworkElement& part) const {
 void Screen::SetSight(const Sight& sight) {
   sight_ = sight;
   for (const auto& held : held_) held->SetSight(sight_, showsSecret_);
+  OnSight(sight_);
 }
 
 void Screen::ShowsSecret(bool shows) {
