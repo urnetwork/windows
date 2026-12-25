@@ -276,7 +276,10 @@ std::vector<kit::Action> DraftBody::Show(const std::optional<urnet::SidecarTeamR
   }
   // a conflict is said by its own line, and why else it can't be reviewed by this one
   if (draft->review_reason_id != urnet::SidecarTeamRulesMarkConflict) {
-    AddSaid(items, "why", PolicyEditReason(draft->review_reason_id), kit::Tone::Neutral);
+    // of a role among the changes, whose page says what is wrong with its name
+    const hstring why = draft->review_reason_id == "role_name" ? Loc("team_own_role_name_first")
+                                                               : PolicyEditReason(draft->review_reason_id);
+    AddSaid(items, "why", why, kit::Tone::Neutral);
   }
   words_->Show(std::move(items));
   body_.SetFoot(words_->root(), true);

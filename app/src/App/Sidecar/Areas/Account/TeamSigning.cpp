@@ -52,6 +52,7 @@ hstring RightReason(const std::string& id) {
   if (id == "no_people") return Loc("team_right_no_people");
   if (id == "no_device") return Loc("team_right_no_device");
   if (id == "off") return Loc("team_right_off");
+  if (id == "not_saved") return Loc("team_right_not_saved");
   return TeamReason(id);
 }
 
