@@ -17,12 +17,20 @@
 // signed out already and changes nothing. The sign-in page takes the notice
 // when it shows, once; a sign-in forgets one it never showed.
 //
+// "network_deleted" says that the account, or the team, was deleted elsewhere.
+// Where the person deleted it here, the sidecar on this computer erases what it
+// kept of it before the sign-out (AppController::SignOutOfDeletedNetwork), and
+// the notice says only that something couldn't be erased. The server's report may
+// come before that deletion's own answer: DeletionHere holds it from the request on.
+//
 // Pure, for the reason SessionsPresentation.h gives: tools/sessions-tests.cpp
 // verifies it on any host.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -31,18 +39,42 @@ namespace urnw::authlogout {
 // urnet::AuthLogoutCauseSessionRevoked (URNET_AUTH_LOGOUT_CAUSE_SESSION_REVOKED)
 inline constexpr std::string_view kCauseSessionRevoked = "session_revoked";
 
+// urnet::AuthLogoutCauseNetworkDeleted
+inline constexpr std::string_view kCauseNetworkDeleted = "network_deleted";
+// urnet::SidecarErrorOtherMember: the sidecar here is another person's, and it stays
+inline constexpr std::string_view kEraseOtherMember = "other_member";
+
 enum class Notice {
   None,               // any other cause, "" among them: nothing new is said
   SignedOutRemotely,  // "This session was signed out from another device."
+  NetworkDeleted,     // "Your account or team was deleted"
+  NotErased,          // "Something couldn't be erased. You can't open it any more."
 };
 
 constexpr Notice NoticeFor(std::string_view cause) {
+  if (cause == kCauseNetworkDeleted) return Notice::NetworkDeleted;
   return cause == kCauseSessionRevoked ? Notice::SignedOutRemotely : Notice::None;
+}
+
+// After a deletion confirmed here, by what the erase of this computer's copy came
+// to. A colleague's sidecar keeps its own, and that is no failure.
+constexpr Notice NoticeForErase(bool erased, std::string_view code) {
+  return erased || code == kEraseOtherMember ? Notice::None : Notice::NotErased;
 }
 
 // The store key of a notice, "" for none.
 constexpr const char* NoticeKey(Notice notice) {
-  return notice == Notice::SignedOutRemotely ? "sessions_signed_out_remotely" : "";
+  switch (notice) {
+    case Notice::SignedOutRemotely:
+      return "sessions_signed_out_remotely";
+    case Notice::NetworkDeleted:
+      return "deleted_network_either";
+    case Notice::NotErased:
+      return "deleted_network_failed";
+    case Notice::None:
+      break;
+  }
+  return "";
 }
 
 // UI thread only.
@@ -56,6 +88,8 @@ class SignedOutNotice {
     pending_ = NoticeFor(cause);
     return true;
   }
+  // The app signs out after a deletion the person confirmed here.
+  void Deleted(Notice notice) { pending_ = notice; }
   // The sign-in page is showing: what it says, once.
   Notice Take() { return std::exchange(pending_, Notice::None); }
   // Signed in again: a sign-out the page never showed is not explained later.
@@ -64,6 +98,49 @@ class SignedOutNotice {
  private:
   Notice pending_ = Notice::None;
 };
+
+// A deletion that the person confirmed here, from its request until its sign-out. The
+// server ends the sign-in with the account, and its report of that may overtake the
+// answer. A sign-out for it would leave on this computer what the erase takes away. UI
+// thread only.
+class DeletionHere {
+ public:
+  // A report of the server's rejection that came meanwhile.
+  struct Held {
+    std::string cause;
+    // the account's sign-in alone (AccountSignInRequired), not the app's
+    bool accountOnly = false;
+  };
+
+  // Its sheet can be closed and opened again meanwhile, so more than one may be out.
+  void Sent() { ++out_; }
+  // Whether the report waits. The first one is kept, but the account's end counts more.
+  bool Holds(std::string_view cause, bool accountOnly) {
+    if (out_ == 0) return false;
+    if (!held_ || cause == kCauseNetworkDeleted) held_ = Held{std::string(cause), accountOnly};
+    return true;
+  }
+  // One was refused, or its answer was lost: what waited, to be done now. Nothing while
+  // another is still out, unless the account is known to be gone.
+  std::optional<Held> Failed() {
+    if (0 < out_) --out_;
+    if (0 < out_ && held_ && held_->cause != kCauseNetworkDeleted) return std::nullopt;
+    return std::exchange(held_, std::nullopt);
+  }
+  // Signed out, or somebody signed in since.
+  void Over() {
+    out_ = 0;
+    held_.reset();
+  }
+
+ private:
+  int out_ = 0;
+  std::optional<Held> held_;
+};
+// Whether the report says that the account is gone, whatever became of the answer.
+inline bool SaysDeleted(const std::optional<DeletionHere::Held>& held) {
+  return held && held->cause == kCauseNetworkDeleted;
+}
 
 // The server refused the account's own sign-in while this device's client
 // stays signed in: the sdk's AccountSignInRequired, which the Api reports in

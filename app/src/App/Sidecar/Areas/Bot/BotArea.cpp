@@ -11,8 +11,10 @@
 #include "Sidecar/Areas/Bot/ExitsScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileScreen.h"
+#include "Sidecar/Areas/Bot/GitScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/InstructionsScreen.h"
+#include "Sidecar/Areas/Bot/KeptScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 #include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/ModelSettingsScreen.h"
@@ -23,6 +25,7 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
+#include "Sidecar/Areas/Bot/TuningScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppBuildScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppLogScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppScreen.h"
@@ -41,6 +44,8 @@ void AddBot(Areas& areas) {
   bot::AddAgent(areas, link, feed);
   bot::AddFeed(areas, link, feed);
   bot::AddLeftOpen(areas, link);
+  bot::AddKept(areas);
+  bot::AddTuning(areas);
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
   bot::AddRemoteSession(areas);
@@ -51,6 +56,7 @@ void AddBot(Areas& areas) {
   bot::AddProviders(areas);
   bot::AddPlans(areas);
   bot::AddAgentSettings(areas);
+  bot::AddGit(areas);
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
   bot::AddGoAppsPage(areas);

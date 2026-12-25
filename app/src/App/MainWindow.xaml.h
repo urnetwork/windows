@@ -38,6 +38,7 @@
 #include "ServiceSetup.h"
 #include "SessionsPage.h"
 #include "SettingsPage.h"
+#include "Sidecar/Areas/Account/DeletedNetworkPane.h"
 #include "Sidecar/Shell/SidecarShell.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
@@ -149,6 +150,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void CheckForUpdate();
   // Settings' sidecar rows: opens the page of one, over Settings.
   void OpenSidecarSetting(std::string const& screen);
+  // One of the Bot's programs, over their list; nothing without the sidecar's shell.
+  void OpenSidecarProgram(std::string const& programId);
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.
@@ -541,8 +544,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   bool AsksToSignOut() const { return sidecarShell_ != nullptr; }
   // What the sidecar's Team pages ask of the window: another of the person's networks,
   // by its token, and the list of the network's devices. The first signs out of this one,
-  // unless the person `stayed`.
-  void SwitchNetwork(std::string const& byJwt, std::function<void()> stayed);
+  // so they are asked first; `done` hears whether they are in, and false too where they
+  // stayed.
+  void SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done);
   void ShowDevices();
   // A tap the session slot recorded (TapHold.h), for the connect page.
   void OnTapRecorded(std::uint64_t gesture, urnw::taphold::Kind kind);
@@ -906,6 +910,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the shell's from then on.
   std::shared_ptr<urnw::sidecar::SidecarShell> sidecarShell_;
   bool sidecarShown_ = false;
+  // Over the sign-in page while nobody is signed in: what this computer still keeps of an
+  // account or a team that was deleted (Areas/Account/DeletedNetworkPane.h). The sign-in
+  // page goes from sight while that has something to say.
+  std::unique_ptr<urnw::sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  void ApplyDeletedNetwork(bool signedOut);
+  void ApplyLoginRoot();
 
   // balance / plan state (UI thread only; pushed by the store via AppController)
   urnw::BalanceSnapshot balance_;

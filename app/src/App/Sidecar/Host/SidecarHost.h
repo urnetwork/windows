@@ -18,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "Sdk.h"
 #include "Sidecar/Core/Connection.h"
@@ -104,15 +105,18 @@ class SidecarHost {
     // SdkHost::OpenMemberApi, off the UI thread: empty where the sign-in has passed
     // meanwhile
     std::function<urnet::Api(uint64_t signIn)> openApi;
+    // SdkHost::OpenSignedOutDaemon, off the UI thread
+    std::function<urnet::SidecarDaemon()> openSignedOutDaemon;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
     // looks for a newer release of this app, and shows the person what it found
     std::function<void()> updateApp;
     // shows the network's devices, the list the app has always had
     std::function<void()> showDevices;
-    // signs this network out and in to another of the person's, by its token
-    // `stayed` runs where they keep this one after all.
-    std::function<void(const std::string& byJwt, std::function<void()> stayed)> switchNetwork;
+    // signs this network out and in to another of the person's, by its token. They are asked
+    // first about what this computer would lose; `done` hears on the UI thread whether they
+    // are in, and false too where they keep this one after all.
+    std::function<void(const std::string& byJwt, std::function<void(bool in)> done)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -147,7 +151,15 @@ class SidecarHost {
   // place. After the second this sign-in is over, and every page with it, but where the
   // person `stayed`: they are asked first about what this computer would lose.
   void ShowDevices() const;
-  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) const;
+  // `joinedWith` is the invitation that the person joined that Team with, or nothing: the
+  // server knows no more than its first part, and this device asks to be let in with the
+  // whole of it. It is a secret: held for this process alone until the page that asks
+  // takes it, and dropped where they didn't get in or signed out.
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed, std::string joinedWith = {});
+  // True once, as the person is in the Team that they joined: the page that asks comes by
+  // itself then.
+  bool AsksToBeLetIn();
+  std::string TakeJoinedWith() { return joined_.in ? std::exchange(joined_, {}).invite : std::string(); }
 
   // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
   // null where nobody is there to ask; the caller closes what it gets, off that thread.
@@ -161,6 +173,9 @@ class SidecarHost {
   // The signed-in member's Api, for a controller that is there without a sidecar. The
   // answer is called off the UI thread, and is empty once the sign-in has passed.
   std::function<urnet::Api()> ApiOpener() const;
+  // The daemon while nobody is signed in, which the caller closes. The answer is called
+  // off the UI thread, and is empty once somebody is.
+  std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
 
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;
@@ -171,6 +186,14 @@ class SidecarHost {
   bool End();
 
  private:
+  struct Joined {
+    std::string invite;
+    // they are signed in to that Team
+    bool in = false;
+    // the page that asks was opened
+    bool asked = false;
+  };
+
   // Writes where the daemon stands into the app's log, by the sdk's ids.
   void OnChanged();
 
@@ -178,6 +201,9 @@ class SidecarHost {
   const Callbacks callbacks_;
   Workers workers_;
   std::string logged_ = "closed";
+  Joined joined_;
+  // counts the changes of network, so that a late answer is told from the last one's
+  uint64_t switches_ = 0;
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 

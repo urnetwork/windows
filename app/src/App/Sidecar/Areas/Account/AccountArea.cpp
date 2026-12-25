@@ -14,6 +14,10 @@ namespace urnw::sidecar {
 // Until a page is added its route says it isn't available.
 void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
+  account::AddDeletedNetwork(areas);
+  account::AddLostKeys(areas);
+  account::AddTakeBack(areas);
+  account::AddRestore(areas);
   account::AddSetUp(areas);
   account::AddSignOutSamples(areas);
   account::AddTeam(areas);
@@ -21,6 +25,8 @@ void AddAccount(Areas& areas) {
   account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);
+  account::AddTeamAsk(areas);
+  account::AddTeamRoles(areas);
   account::AddTeamWaiting(areas);
   account::AddTeamSignIn(areas);
   account::AddTeamDomains(areas);

@@ -1652,18 +1652,19 @@ void LoginPage::SignInWithAuthCode(std::string code) {
   });
 }
 
-void LoginPage::SwitchNetwork(std::string const& byJwt) {
+void LoginPage::SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done) {
   if (switchingNetwork_ || byJwt.empty()) return;
   switchingNetwork_ = true;
   w_.NetworkSwitchText().Text(Loc("team_network_switch"));
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
-  Sdk().SwitchNetwork(byJwt, [queue, weak](urnw::AuthResult r) {
-    queue.TryEnqueue([weak, r] {
+  Sdk().SwitchNetwork(byJwt, [queue, weak, done = std::move(done)](urnw::AuthResult r) {
+    queue.TryEnqueue([weak, r, done] {
       auto self = weak.get();
       if (!self) return;
       auto& page = self->login();
       page.switchingNetwork_ = false;
+      if (done) done(r.ok);
       if (r.ok) return;  // the auth state relay swaps the page for the home view
       // with Finish signing in where only this device's client step failed
       page.ShowLoginStep(LoginStep::Initial);

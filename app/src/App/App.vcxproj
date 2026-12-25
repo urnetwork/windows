@@ -1130,6 +1130,44 @@
     <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
+  <!-- pages that Android had and this app did not -->
+  <ItemGroup Label="Sidecar Missing">
+    <ClCompile Include="Sidecar\Host\DeletedNetworkKept.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRolesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TakeBackScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\RestoreScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\GitKeyForm.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\GitScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\GitWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\KeptScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ProviderKeySamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ProviderKeys.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TuningScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TuningWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
+    <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
+    <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\GitWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\KeptScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ProviderKeys.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TuningScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TuningWords.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ProgramNotices.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\PrivateInput.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-settings-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Settings\PrivateInputRules.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\SecretField.h" />
+  </ItemGroup>
   <ItemGroup Label="Sidecar Settings">
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />

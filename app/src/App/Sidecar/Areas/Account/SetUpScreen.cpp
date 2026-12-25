@@ -17,6 +17,7 @@
 #include "ApiKeysPresentation.h"
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/RestoreEntry.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
@@ -32,6 +33,15 @@ namespace controls = xaml::Controls;
 
 using kit::hstring;
 using pages::Loc;
+
+// ---- a restore from an export, on both pages -----------------------------------
+
+using Restore = urnet::SidecarStorageRestoreViewController;
+using RestoreSnapshot = urnet::SidecarStorageRestoreSnapshot;
+
+Restore OpensRestore(const urnet::Sidecar& sidecar, const urnet::Api& api) {
+  return sidecar.openStorageRestoreViewController(api);
+}
 
 // ---- the set-up ----------------------------------------------------------------
 
@@ -91,6 +101,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     left_ = &HoldFromDaemon<storage::KeptController, storage::KeptSnapshot>(
         [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const storage::KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
+    Hold<Restore, RestoreSnapshot>(OpensRestore,
+                                   [this](const RestoreSnapshot* now) { ShowRestore(RestoreEntryOf(now)); });
   }
   ~SetUpScreen() override { Forget(); }
 
@@ -107,6 +119,14 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   // What an earlier sign-in, the old device or another person left here, under the start.
   void ShowLeft(std::optional<storage::KeptSnapshot> kept) {
     kept_ = std::move(kept);
+    DrawNow();
+  }
+
+  // Whether a restore from an export is offered here, or has begun: then it stands in place
+  // of the set-up.
+  void ShowRestore(RestoreEntry entry) {
+    if (entry == restore_) return;
+    restore_ = entry;
     DrawNow();
   }
 
@@ -164,6 +184,11 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     std::vector<kit::Item> items;
     settings::Asked asked;
     std::vector<kit::Action> foot;
+    if (restore_.begun) {
+      AddRestoreBegun(items, foot, restore_, context());
+      asked_->Show(std::move(items), std::move(asked), std::move(foot));
+      return;
+    }
     if (!shown_) {
       items.push_back({.key = "reading", .part = kit::Read{}});
       asked_->Show(std::move(items), std::move(asked), std::move(foot));
@@ -202,6 +227,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     const SetUpSnapshot& now = *shown_;
     items.push_back(WordsItem("line", Loc("set_up_intro")));
     if (now.own_store) items.push_back(WordsItem("more", Loc("set_up_free_plan_computer")));
+    if (restore_.offered) items.push_back(RestoreItem(context()));
     AddError(asked.said);
     storage::AddLeftStorage(items, kept_,
                             {.ask = [this](const storage::KeptStorage& left) { AskToDelete(left); },
@@ -326,6 +352,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   std::vector<std::string> words_;
   // Windows locked or the window was left: Show brings them back
   bool hidden_ = false;
+  RestoreEntry restore_;
   const NetworkWatch network_{host().MakeLoops().main,
                               [this] { Act([](const SetUp& c) { c.setOffline(HasNoNetwork()); }); }};
 };
@@ -386,8 +413,17 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     ShowsBeforeNetwork();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openWaitingViewController(api); },
          [](const Wait& c) { c.setOffline(HasNoNetwork()); });
+    Hold<Restore, RestoreSnapshot>(OpensRestore,
+                                   [this](const RestoreSnapshot* now) { ShowRestore(RestoreEntryOf(now)); });
   }
   ~WaitingScreen() override { apikeys::Wipe(typed_); }
+
+  // A restore from an export that has begun waits in place of this page.
+  void ShowRestore(RestoreEntry entry) {
+    if (entry == restore_) return;
+    restore_ = entry;
+    DrawNow();
+  }
 
  protected:
   void Draw(const WaitSnapshot* snapshot) override {
@@ -401,7 +437,9 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   void DrawNow() {
     std::vector<kit::Item> items;
     std::vector<kit::Action> foot;
-    if (!shown_) {
+    if (restore_.begun) {
+      AddRestoreBegun(items, foot, restore_, context());
+    } else if (!shown_) {
       items.push_back({.key = "reading", .part = kit::Read{}});
     } else if (shown_->state_id == urnet::SidecarWaitingToBeLetIn) {
       AddWho(items);
@@ -424,7 +462,9 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     } else if (!shown_->offline) {
       items.push_back({.key = "reading", .part = kit::Read{}});
     }
-    if (shown_ && shown_->offline) items.push_back(NoteItem("offline", Loc("sidecar_state_offline")));
+    if (shown_ && shown_->offline && !restore_.begun) {
+      items.push_back(NoteItem("offline", Loc("sidecar_state_offline")));
+    }
     Show(std::move(items));
     page().SetFoot(std::move(foot));
   }
@@ -453,6 +493,13 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
                                                // not known yet: the number alone
                                                : Loc("team_wait_number")));
     items.push_back({.key = "number", .part = kit::Words{winrt::to_hstring(now.safety_number), kit::WordsUse::Code}});
+    if (admin) {
+      // a Team's invitation is what this device asks its admins with
+      items.push_back({.key = "ask",
+                       .part = kit::Actions{.actions = {{.label = Loc("team_ask"),
+                                                         .run = [this] { context().open({kTeamAsk}); },
+                                                         .plain = true}}}});
+    }
     if (!device || now.ur_command.empty()) return;
     items.push_back(NoteItem("or-ur", Loc("waiting_or_ur")));
     items.push_back({.key = "ur", .part = kit::Words{winrt::to_hstring(now.ur_command), kit::WordsUse::Code}});
@@ -544,6 +591,7 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   std::string typed_;
   // the person asked for the field
   bool opened_ = false;
+  RestoreEntry restore_;
   const NetworkWatch network_{host().MakeLoops().main,
                               [this] { Act([](const Wait& c) { c.setOffline(HasNoNetwork()); }); }};
 };
@@ -585,11 +633,12 @@ WaitSnapshot SampleWait(const char* by) {
 }
 
 void AddSetUpSamples(Areas& areas) {
-  const auto add = [&areas](const char* name, SetUpSnapshot sample) {
+  const auto add = [&areas](const char* name, SetUpSnapshot sample, RestoreEntry restore = {}) {
     areas.AddPreview(name, {.section = Section::Account,
-                            .detail = [sample = std::move(sample)](const ScreenContext& context) {
+                            .detail = [sample = std::move(sample), restore](const ScreenContext& context) {
                               auto screen = std::make_shared<SetUpScreen>(context);
                               screen->ShowSample(sample);
+                              screen->ShowRestore(restore);
                               screen->ShowWords(SampleWords());
                               return screen;
                             }});
@@ -606,10 +655,12 @@ void AddSetUpSamples(Areas& areas) {
   SetUpSnapshot own = SampleSetUp(urnet::SidecarSetUpIntro);
   own.own_store = true;
   own.error_id = urnet::SidecarSetUpErrorPresence;
-  add("set-up-free", std::move(own));
+  add("set-up-free", std::move(own), {.offered = true});
   SetUpSnapshot noUnlock = SampleSetUp(urnet::SidecarSetUpWords);
   noUnlock.error_id = urnet::SidecarSetUpErrorNoUnlock;
   add("set-up-no-unlock", std::move(noUnlock));
+  add("set-up-restoring", SampleSetUp(urnet::SidecarSetUpIntro), {.begun = true});
+  add("set-up-restore-words", SampleSetUp(urnet::SidecarSetUpIntro), {.begun = true, .needsPerson = true});
   SetUpSnapshot signIn = SampleSetUp(urnet::SidecarSetUpIntro);
   signIn.error_id = urnet::SidecarSetUpErrorSignIn;
   add("set-up-sign-in", std::move(signIn));

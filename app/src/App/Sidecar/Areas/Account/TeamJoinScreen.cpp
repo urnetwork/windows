@@ -1,9 +1,11 @@
 // Join a Team with an invitation (TM2, A4). It needs the person's sign-in alone, so it
-// shows without a sidecar. The invitation is a secret: this page's entry has it, and
-// lets go of it once it is used.
+// shows without a sidecar. The invitation is a secret: this page's entry has it, and lets
+// go of it once it is used, to the page where this device asks to be let in (TeamAskScreen).
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
+
+#include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
@@ -39,9 +41,12 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     if (snapshot->state_id == urnet::SidecarTeamStepDone) {
-      invite_ = {};
+      if (!invite_.empty()) joinedWith_ = std::exchange(invite_, {});
       items.push_back(MessageItem(
           "joined", snapshot->waiting_for_seat ? Loc("team_seat_waiting_self") : Loc("team_join_done")));
+      if (const hstring role = TeamRole(snapshot->role_id); !role.empty()) {
+        items.push_back({.key = "role", .part = kit::Facts{{kit::Fact{Loc("team_join_role"), role}}}});
+      }
       column_.Show(std::move(items));
       ShowOpen(*snapshot);
       return;
@@ -98,9 +103,13 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!opening) went_ = false;
     if (opening && !opening->by_jwt.empty() && !went_) {
       went_ = true;
-      host().SwitchNetwork(opening->by_jwt, [this, weak = weak_from_this()] {
-        if (weak.lock()) Act([](const Controller& c) { c.stayHere(); });
-      });
+      // the page keeps the invitation, for another try after they stayed
+      host().SwitchNetwork(
+          opening->by_jwt,
+          [this, weak = weak_from_this()] {
+            if (weak.lock()) Act([](const Controller& c) { c.stayHere(); });
+          },
+          joinedWith_);
     }
     const hstring refused = opening ? RefusalText(opening->error_id, opening->error_message) : hstring{};
     ShowFoot({.label = Loc("team_join_open"),
@@ -112,6 +121,8 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
   FootedColumn column_;
   // what stands in the entry
   std::string invite_;
+  // what the person joined with, which this device asks to be let in with
+  std::string joinedWith_;
   bool canJoin_ = false;
   // to the Team: this network's pages are on their way out
   bool went_ = false;
@@ -145,7 +156,9 @@ void AddTeamJoin(Areas& areas) {
   none.addresses.reset();
   none.sign_in_reason_id = urnet::SidecarTeamJoinNoAddress;
   add("team-join-no-address", std::move(none));
-  add("team-joined", Sample(urnet::SidecarTeamStepDone));
+  Snapshot joined = Sample(urnet::SidecarTeamStepDone);
+  joined.role_id = urnet::SidecarTeamRoleMember;
+  add("team-joined", std::move(joined));
   Snapshot waits = Sample(urnet::SidecarTeamStepDone);
   waits.waiting_for_seat = true;
   add("team-joined-waits", std::move(waits));

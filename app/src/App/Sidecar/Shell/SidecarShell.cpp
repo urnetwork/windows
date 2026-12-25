@@ -107,6 +107,8 @@ void SidecarShell::Build() {
   BuildKeys();
   planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, ContextFor({}));
   signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
+  privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
+  privateInput_->OnHost();
   plans_->OnHost();
   Fit();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
@@ -312,6 +314,7 @@ std::string SidecarShell::End() {
   const Section section = navigator_.section();
 
   signOut_.reset();
+  privateInput_.reset();
   planSheet_.reset();
   // the screens first, with their controllers
   inSight_ = {};
@@ -643,6 +646,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
 
 void SidecarShell::OnHost() {
   plans_->OnHost();
+  if (privateInput_) privateInput_->OnHost();
   ShowTabs();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {
@@ -703,6 +707,7 @@ void SidecarShell::SetLocked(bool locked) {
   if (locked_ == locked) return;
   locked_ = locked;
   if (locked) inSight_.HideSecrets();
+  if (privateInput_) privateInput_->SetLocked(locked);
   Cover();
 }
 
@@ -715,7 +720,7 @@ void SidecarShell::Cover() {
 
 void SidecarShell::OnSecret() {
   if (ended_) return;
-  callbacks_.leaveOutOfCapture(inSight_.showsSecret());
+  callbacks_.leaveOutOfCapture(inSight_.showsSecret() || (privateInput_ && privateInput_->isOpen()));
   Cover();
 }
 

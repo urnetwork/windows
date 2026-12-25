@@ -10,9 +10,11 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "Sdk.h"
 #include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::account {
@@ -51,6 +53,10 @@ kit::Row CopyRow(std::string key, const kit::hstring& title, const kit::hstring&
 // `text` as a code, dark on light in either look. It says nothing to a screen reader: the
 // row beside it copies the same.
 kit::Item CodeItem(std::string key, const std::string& text);
+
+// A device's safety number in three lines of four groups, read left to right in every
+// language and never in other digits: two people compare it. "" for none.
+kit::hstring NumberLines(const std::optional<urnet::StringList>& number);
 
 // The whole number in `text`, in any language's digits, 0 where it is none or too long.
 int64_t WholeNumber(const std::string& text);
