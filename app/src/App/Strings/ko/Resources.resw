@@ -2757,6 +2757,22 @@
     <value>이후에는 새 예산까지 쓸 수 있습니다.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>누군가 이 사람의 복구 코드를 사용했습니다. 본인이 한 것인지 다른 방법으로 물어보세요.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>소유자나 이 사람의 다른 기기가 중지하지 않으면 3일이 지나고 필요한 수의 관리자가 서명했을 때 새 기기가 접근하게 됩니다.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>기기가 접근할 수 있는 가장 이른 시각: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>누군가 내 복구 코드를 사용했습니다. 본인이 아니라면 기기가 접근하기 전에 복구를 중지해야 합니다.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>소유자나 이 사람의 다른 기기가 중지하지 않으면 복구가 시작된 지 3일 후에 새 기기가 접근하게 됩니다.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -5007,7 +5023,7 @@
     <comment>Android Bot T2. Outbound Harness SSH purpose and limits of registration.</comment>
   </data>
   <data name="bot_harnesses_no_match" xml:space="preserve">
-    <value>일치하는 하니스가 없습니다.</value>
+    <value>일치하는 하네스가 없습니다.</value>
     <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_not_ready" xml:space="preserve">
@@ -5019,7 +5035,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_harnesses_search" xml:space="preserve">
-    <value>하니스와 에이전트 검색</value>
+    <value>하네스와 에이전트 검색</value>
     <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
@@ -9967,6 +9983,10 @@
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>먼저 엔클레이브 이름을 입력하세요.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>무료 플랜 네트워크는 승인이 내 기기에만 남아 있으므로 URnetwork에서 클라우드 컴퓨터를 빌릴 수 없습니다. 내 Google Cloud 또는 AWS 계정에는 설정할 수 있습니다.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>지금 이 기기를 제공하는 판매자가 없습니다.</value>
@@ -22799,6 +22819,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>이 기기에 저장된 일부 데이터를 읽을 수 없습니다. 다시 시도하는 중…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>이 팀은 아직 결제되지 않았습니다. Team 요금제를 구매하면 이 기기를 설정할 수 있습니다.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>지금은 사용할 수 없습니다</value>

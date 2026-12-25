@@ -2765,6 +2765,22 @@
     <value>Baada ya hapo, matumizi yanaweza kufikia bajeti mpya.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Mtu fulani ametumia msimbo wa urejeshaji wa mtu huyu. Muulize kwa njia nyingine kama ni yeye.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Kifaa kipya kinapata ufikiaji siku tatu zikipita na wasimamizi wa kutosha wakitia saini, isipokuwa mmiliki au kifaa kingine cha mtu huyu kisimamishe.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Kifaa kinaweza kupata ufikiaji kuanzia {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Mtu fulani ametumia msimbo wako wa urejeshaji. Ikiwa si wewe, urejeshaji lazima usimamishwe kabla kifaa hakijapata ufikiaji.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Kifaa kipya kinapata ufikiaji siku tatu baada ya urejeshaji kuanza, isipokuwa mmiliki au kifaa kingine cha mtu huyu kiusimamishe.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -2890,11 +2906,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>Inaendeshwa katika mazingira yake salama, bila intaneti.</value>
+    <value>Inaendeshwa katika enclave yake yenyewe, bila intaneti.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>Inaendeshwa katika mazingira yake salama na kutumia intaneti ya mtandao wako, kama mazingira yako mengine.</value>
+    <value>Inaendeshwa katika enclave yake yenyewe na kutumia intaneti ya mtandao wako, kama enclave zako nyingine.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -10097,7 +10113,7 @@ kwa njia sahihi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
   </data>
   <data name="compute_launch_failed" xml:space="preserve">
-    <value>Haikukamilika. Kagua mazingira yako salama, kisha ujaribu tena.</value>
+    <value>Haikukamilika. Kagua enclave zako, kisha ujaribu tena.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
   </data>
   <data name="compute_launch_machine" xml:space="preserve">
@@ -10105,12 +10121,16 @@ kwa njia sahihi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
   </data>
   <data name="compute_launch_name" xml:space="preserve">
-    <value>Jina la mazingira salama</value>
+    <value>Jina la enclave</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
   </data>
   <data name="compute_launch_name_needed" xml:space="preserve">
-    <value>Yape kwanza mazingira salama jina.</value>
+    <value>Ipe enclave jina kwanza.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Mtandao wenye mpango wa bila malipo hauwezi kukodi kompyuta ya wingu kutoka kwetu, kwa sababu idhini zake hubaki kwenye vifaa vyako mwenyewe. Unaweza kuweka moja katika akaunti yako mwenyewe ya Google Cloud au AWS.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Hakuna muuzaji anayetoa mashine hii kwa sasa.</value>
@@ -10405,7 +10425,7 @@ kwa njia sahihi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
-    <value>Kila mmoja unajumuisha Pro na mazingira salama ya barua mwezi mzima.</value>
+    <value>Kila mmoja unajumuisha Pro na enclave ya barua mwezi mzima.</value>
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
@@ -19314,7 +19334,7 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_stopped" xml:space="preserve">
-    <value>Eneo hili salama limesimamishwa.</value>
+    <value>Enclave hii imesimamishwa.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
@@ -23155,6 +23175,10 @@ maudhui ya dunia</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>Baadhi ya vitu ambavyo kifaa hiki kilihifadhi haviwezi kusomwa. Inajaribu tena…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Timu hii bado haijalipiwa. Ikishakuwa na mpango wa Team, unaweza kuweka kifaa hiki.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Haipatikani kwa sasa</value>

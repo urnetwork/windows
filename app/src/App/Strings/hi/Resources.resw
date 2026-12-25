@@ -2558,7 +2558,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an address that a web page told the agent to use.</comment>
   </data>
   <data name="approval_note_check_crosses" xml:space="preserve">
-    <value>यह आपके निजी डेटा और किसी एनक्लेव के बीच कुछ भेजता है।</value>
+    <value>यह आपके निजी डेटा और किसी एन्क्लेव के बीच कुछ भेजता है।</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Either direction.</comment>
   </data>
   <data name="approval_note_check_event_link" xml:space="preserve">
@@ -2582,7 +2582,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A limit for a run, a minute or a day.</comment>
   </data>
   <data name="approval_note_check_member" xml:space="preserve">
-    <value>यह किसी दूसरे सदस्य के एजेंट, एनक्लेव या इनबॉक्स तक पहुँचता है।</value>
+    <value>यह किसी दूसरे सदस्य के एजेंट, एन्क्लेव या इनबॉक्स तक पहुँचता है।</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.</comment>
   </data>
   <data name="approval_note_check_new_destination" xml:space="preserve">
@@ -2614,7 +2614,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.</comment>
   </data>
   <data name="approval_note_check_session" xml:space="preserve">
-    <value>यह ऐसा सेशन खोलता है जो बंद होने तक कमांड लेता रहता है।</value>
+    <value>यह ऐसा सत्र खोलता है जो बंद होने तक कमांड लेता रहता है।</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.</comment>
   </data>
   <data name="approval_note_check_support_private" xml:space="preserve">
@@ -2765,6 +2765,22 @@
     <value>इसके बाद नए बजट तक खर्च किया जा सकता है।</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>किसी ने इस व्यक्ति के रिकवरी कोड का इस्तेमाल किया है। किसी दूसरे तरीके से उनसे पूछें कि क्या वह वही थे।</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>तीन दिन बीत जाने और पर्याप्त व्यवस्थापकों के हस्ताक्षर हो जाने पर नए डिवाइस को एक्सेस मिलता है, जब तक कोई मालिक या इसी व्यक्ति का कोई दूसरा डिवाइस इसे न रोके।</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>डिवाइस को इस समय से एक्सेस मिल सकता है: {}।</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>किसी ने आपके रिकवरी कोड का इस्तेमाल किया है। अगर वह आप नहीं थे, तो डिवाइस को एक्सेस मिलने से पहले रिकवरी को रोकना होगा।</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>रिकवरी शुरू होने के तीन दिन बाद नए डिवाइस को एक्सेस मिल जाता है, जब तक कोई मालिक या इसी व्यक्ति का कोई दूसरा डिवाइस इसे न रोके।</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -2890,11 +2906,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>यह अपने अलग एनक्लेव में, बिना इंटरनेट के चलता है।</value>
+    <value>यह अपने अलग एन्क्लेव में, बिना इंटरनेट के चलता है।</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>यह अपने अलग एनक्लेव में चलता है और आपके दूसरे एनक्लेव की तरह आपके नेटवर्क का इंटरनेट इस्तेमाल करता है।</value>
+    <value>यह अपने अलग एन्क्लेव में चलता है और आपके दूसरे एन्क्लेव की तरह आपके नेटवर्क का इंटरनेट इस्तेमाल करता है।</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -3058,7 +3074,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
-    <value>यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ भी मंज़ूर नहीं हुआ। इसका एडमिन इसे बदल सकता है।</value>
+    <value>यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ भी मंज़ूर नहीं हुआ। इसका व्यवस्थापक इसे बदल सकता है।</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
@@ -3514,7 +3530,7 @@
     <comment>Settings &gt; Pending approvals: the list could not be read</comment>
   </data>
   <data name="approvals_lasting_admin" xml:space="preserve">
-    <value>नेटवर्क का कोई एडमिन इसे वापस ले सकता है।</value>
+    <value>नेटवर्क का कोई व्यवस्थापक इसे वापस ले सकता है।</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.</comment>
   </data>
   <data name="approvals_lasting_approver" xml:space="preserve">
@@ -5015,7 +5031,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
   <data name="bot_harnesses_denied_feature" xml:space="preserve">
-    <value>आपके नेटवर्क ने इसे बंद कर रखा है। मालिक या एडमिन इसे बदल सकते हैं।</value>
+    <value>आपके नेटवर्क ने इसे बंद कर रखा है। मालिक या व्यवस्थापक इसे बदल सकते हैं।</value>
     <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
   </data>
   <data name="bot_harnesses_denied_policy" xml:space="preserve">
@@ -6543,7 +6559,7 @@
     <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
   </data>
   <data name="bridge_not_live_admin" xml:space="preserve">
-    <value>जब तक कोई मालिक या एडमिन डिवाइसों की सूचियाँ शेयर करने के लिए सहमत नहीं होता, बदलाव यहाँ नहीं दिखेंगे।</value>
+    <value>जब तक कोई मालिक या व्यवस्थापक डिवाइसों की सूचियाँ शेयर करने के लिए सहमत नहीं होता, बदलाव यहाँ नहीं दिखेंगे।</value>
     <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
   </data>
   <data name="bridge_not_live_you" xml:space="preserve">
@@ -8052,11 +8068,11 @@
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.</comment>
   </data>
   <data name="burner_mail_turned_off" xml:space="preserve">
-    <value>मालिक या एडमिन ने इस नेटवर्क के लिए मेल बंद कर दिया है।</value>
+    <value>मालिक या व्यवस्थापक ने इस नेटवर्क के लिए मेल बंद कर दिया है।</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_mail_turned_off_ask" xml:space="preserve">
-    <value>मालिक या एडमिन इसे फिर से चालू कर सकते हैं।</value>
+    <value>मालिक या व्यवस्थापक इसे फिर से चालू कर सकते हैं।</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
@@ -8416,7 +8432,7 @@
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. It receives now.</comment>
   </data>
   <data name="burner_receive_refused" xml:space="preserve">
-    <value>आपकी टीम के एडमिन ब्राउज़र को मेल पाने की अनुमति नहीं देते।</value>
+    <value>आपकी टीम के व्यवस्थापक ब्राउज़र को मेल पाने की अनुमति नहीं देते।</value>
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The rules of the person’s team don’t let a browser receive mail. Admins are the team’s administrators.</comment>
   </data>
   <data name="burner_receive_starting" xml:space="preserve">
@@ -8676,7 +8692,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>उसी डिवाइस पर, या मालिक या एडमिन के डिवाइस पर, मेल फिर से चालू करें।</value>
+    <value>उसी डिवाइस पर, या मालिक या व्यवस्थापक के डिवाइस पर, मेल फिर से चालू करें।</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -8872,7 +8888,7 @@
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
   </data>
   <data name="burner_rules_ask_admin" xml:space="preserve">
-    <value>इस नेटवर्क में अभी किसी का पता नहीं हो सकता। इस नेटवर्क के मालिक या एडमिन से पते चालू करने को कहें।</value>
+    <value>इस नेटवर्क में अभी किसी का पता नहीं हो सकता। इस नेटवर्क के मालिक या व्यवस्थापक से पते चालू करने को कहें।</value>
     <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_rules_failed" xml:space="preserve">
@@ -8892,7 +8908,7 @@
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_rules_policy" xml:space="preserve">
-    <value>आपके नेटवर्क की नीति आपको कोई पता नहीं देती। मालिक या एडमिन इसे बदल सकते हैं।</value>
+    <value>आपके नेटवर्क की नीति आपको कोई पता नहीं देती। मालिक या व्यवस्थापक इसे बदल सकते हैं।</value>
     <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_rules_turn_on" xml:space="preserve">
@@ -10111,6 +10127,10 @@
     <value>पहले एन्क्लेव को नाम दें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>मुफ़्त प्लान वाला नेटवर्क हमसे क्लाउड कंप्यूटर किराए पर नहीं ले सकता, क्योंकि उसकी स्वीकृतियाँ आपके अपने डिवाइस पर रहती हैं। आप अपने Google Cloud या AWS खाते में एक सेट अप कर सकते हैं।</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+  </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>अभी कोई विक्रेता यह मशीन नहीं दे रहा है।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.</comment>
@@ -10468,7 +10488,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
   <data name="compute_request_body" xml:space="preserve">
-    <value>कंप्यूट का फ़ैसला आपके नेटवर्क के स्वामी और बिलिंग एडमिन करते हैं। उन्हें आपका नाम, इसकी ज़रूरत किसे है और प्लान दिखता है।</value>
+    <value>कंप्यूट का फ़ैसला आपके नेटवर्क के मालिक और बिलिंग व्यवस्थापक करते हैं। उन्हें आपका नाम, इसकी ज़रूरत किसे है और प्लान दिखता है।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
   </data>
   <data name="compute_request_failed" xml:space="preserve">
@@ -10488,7 +10508,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
   </data>
   <data name="compute_request_sent" xml:space="preserve">
-    <value>आपके नेटवर्क के स्वामियों और बिलिंग एडमिन को भेजा गया।</value>
+    <value>आपके नेटवर्क के मालिकों और बिलिंग व्यवस्थापकों को भेजा गया।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
   </data>
   <data name="compute_reserve_failed" xml:space="preserve">
@@ -15573,7 +15593,7 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.</comment>
   </data>
   <data name="go_app_new_team" xml:space="preserve">
-    <value>आपकी टीम की पहली निजी रिपॉज़िटरी मालिक या एडमिन को बनानी होगी।</value>
+    <value>आपकी टीम की पहली निजी रिपॉज़िटरी मालिक या व्यवस्थापक को बनानी होगी।</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.</comment>
   </data>
   <data name="go_app_no_source" xml:space="preserve">
@@ -17411,7 +17431,7 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off. {name} is the admin's name.</comment>
   </data>
   <data name="model_tiers_admin_off_unnamed" xml:space="preserve">
-    <value>किसी एडमिन ने इसे आपकी टीम के लिए बंद कर दिया है।</value>
+    <value>किसी व्यवस्थापक ने इसे आपकी टीम के लिए बंद कर दिया है।</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off, whose name isn't known.</comment>
   </data>
   <data name="model_tiers_changed" xml:space="preserve">
@@ -21688,7 +21708,7 @@
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
   </data>
   <data name="recovery_code_needs_admin" xml:space="preserve">
-    <value>किसी दूसरे एडमिन को इस कोड को मंज़ूरी देनी होगी। तब तक यह चालू नहीं है।</value>
+    <value>किसी दूसरे व्यवस्थापक को इस कोड को मंज़ूरी देनी होगी। तब तक यह चालू नहीं है।</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.</comment>
   </data>
   <data name="recovery_code_not_active" xml:space="preserve">
@@ -23153,6 +23173,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>इस डिवाइस ने जो सहेजा है उसका कुछ हिस्सा पढ़ा नहीं जा सकता। फिर से कोशिश की जा रही है…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>इस टीम का भुगतान अभी नहीं हुआ है। Team प्लान मिलने के बाद आप यह डिवाइस सेट अप कर सकते हैं।</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>अभी उपलब्ध नहीं है</value>
@@ -25944,7 +25968,7 @@
     <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_team" xml:space="preserve">
-    <value>आपकी टीम के रिकॉर्ड में इसकी एक पंक्ति रहती है, जब तक कोई एडमिन उसे मिटा न दे।</value>
+    <value>आपकी टीम के रिकॉर्ड में इसकी एक पंक्ति रहती है, जब तक कोई व्यवस्थापक उसे मिटा न दे।</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
@@ -29627,7 +29651,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">
-    <value>यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ नहीं दिखाया गया। इसका एडमिन इसे बदल सकता है।</value>
+    <value>यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ नहीं दिखाया गया। इसका व्यवस्थापक इसे बदल सकता है।</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">

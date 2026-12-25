@@ -824,7 +824,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
   <data name="agent_prefs_folder_refused" xml:space="preserve">
-    <value>无法监视您的主文件夹或整个驱动器。请选择其中的一个文件夹。</value>
+    <value>无法监视你的主文件夹或整个驱动器。请选择其中的一个文件夹。</value>
     <comment>Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.</comment>
   </data>
   <data name="agent_prefs_folders" xml:space="preserve">
@@ -1394,11 +1394,11 @@
     <comment>What an agent asks to do: make a payment</comment>
   </data>
   <data name="approval_act_program_schedule" xml:space="preserve">
-    <value>安排计划运行时间</value>
+    <value>安排程序运行时间</value>
     <comment>What an agent asks to do: set when a program runs by itself</comment>
   </data>
   <data name="approval_act_program_share" xml:space="preserve">
-    <value>分享计划</value>
+    <value>分享程序</value>
     <comment>What an agent asks to do: share a program with others</comment>
   </data>
   <data name="approval_act_publish" xml:space="preserve">
@@ -1982,7 +1982,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
   </data>
   <data name="approval_field_program" xml:space="preserve">
-    <value>计划</value>
+    <value>程序</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the program.</comment>
   </data>
   <data name="approval_field_program_changed" xml:space="preserve">
@@ -2666,11 +2666,11 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
   </data>
   <data name="approval_note_does_git_cloud" xml:space="preserve">
-    <value>从现在起，你云端电脑上的代理可以读取此仓库。它们在那里读到的内容可能会传到互联网。</value>
+    <value>从现在起，你云端电脑上的智能体可以读取此仓库。它们在那里读到的内容可能会传到互联网。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
   </data>
   <data name="approval_note_does_git_list" xml:space="preserve">
-    <value>从现在起，你的代理可以读取此仓库，直到你将其从列表中移除。每次推送仍会询问你。</value>
+    <value>从现在起，你的智能体可以读取此仓库，直到你将其从列表中移除。每次推送仍会询问你。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
   </data>
   <data name="approval_note_does_git_run" xml:space="preserve">
@@ -2678,11 +2678,11 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_session" xml:space="preserve">
-    <value>此仓库在你的列表中，但此会话读过外部文本，可能会误导代理。批准后仅允许在此会话中使用。</value>
+    <value>此仓库在你的列表中，但此会话读过外部文本，可能会误导智能体。批准后仅允许在此会话中使用。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_use" xml:space="preserve">
-    <value>有代理请求使用此处所列的 Git 仓库。</value>
+    <value>有智能体请求使用此处所列的 Git 仓库。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
   </data>
   <data name="approval_note_does_host_runs" xml:space="preserve">
@@ -2718,7 +2718,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
   </data>
   <data name="approval_note_does_mail_again" xml:space="preserve">
-    <value>此后，代理可以从此地址向你网络之外的这些地址发送邮件，而无需再次询问你，除非它们读过外部文本。以解锁电脑的方式批准时，仅允许发送此邮件。</value>
+    <value>此后，智能体可以从此地址向你网络之外的这些地址发送邮件，而无需再次询问你，除非它们读过外部文本。以解锁电脑的方式批准时，仅允许发送此邮件。</value>
     <comment>Pending approvals, and the card of a request in a run: a sentence under the request’s name, below approval_note_does_send_mail. An email that an agent wrote, from an address of the person to addresses of people outside the network. Approving it with an approval key or another device lets agents send from that address to those addresses again; approving it with the unlock of the computer that asks (Windows Hello, Touch ID, or the account's password) allows this one email. Text from outside: as in approval_note_does_git_session.</comment>
   </data>
   <data name="approval_note_does_mail_unverified" xml:space="preserve">
@@ -2756,6 +2756,22 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>之后最多可以花到新的预算。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>有人使用了此人的恢复码。请通过其他方式向其本人确认是否是本人所为。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>除非所有者或此人的另一台设备将其停止，否则在三天过后并且有足够的管理员签名时，新设备将获得访问权限。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>该设备最早可在以下时间获得访问权限：{}。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>有人使用了你的恢复码。如果不是你本人，必须在该设备获得访问权限之前停止恢复。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>除非所有者或此人的另一台设备将其停止，否则新设备将在恢复开始三天后获得访问权限。</value>
@@ -2858,15 +2874,15 @@
     <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_event_source_location" xml:space="preserve">
-    <value>地点中含有代理所引用的消息中没有的链接。</value>
+    <value>地点中含有智能体所引用的消息中没有的链接。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.</comment>
   </data>
   <data name="approval_note_event_source_title" xml:space="preserve">
-    <value>该标题不在代理所引用的消息中。</value>
+    <value>该标题不在智能体所引用的消息中。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.</comment>
   </data>
   <data name="approval_note_event_source_unread" xml:space="preserve">
-    <value>此设备无法读取代理所引用的消息。</value>
+    <value>此设备无法读取智能体所引用的消息。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.</comment>
   </data>
   <data name="approval_note_holder_reads" xml:space="preserve">
@@ -2882,11 +2898,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>它在独立的安全区中运行，没有互联网。</value>
+    <value>它在独立的飞地中运行，没有互联网。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>它在独立的安全区中运行，并像你的其他安全区一样使用你网络的互联网。</value>
+    <value>它在独立的飞地中运行，并像你的其他飞地一样使用你网络的互联网。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -2990,7 +3006,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
   </data>
   <data name="approval_note_support_readers_triage" xml:space="preserve">
-    <value>URnetwork 客户支持团队的工作人员、AI 代理及其模型提供商会阅读此消息。</value>
+    <value>URnetwork 客户支持团队的工作人员、AI 智能体及其模型提供商会阅读此消息。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
@@ -3062,7 +3078,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Another program on the computer asked for an unlock while this one was open, so both were closed (UNLOCK_OTHER_ASKED).</comment>
   </data>
   <data name="approval_unlock_then_key" xml:space="preserve">
-    <value>系统会询问两次：先要求解锁，然后要求使用您的批准密钥。</value>
+    <value>系统会询问两次：先要求解锁，然后要求使用你的批准密钥。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
@@ -3530,7 +3546,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
   </data>
   <data name="approvals_lasting_cloud" xml:space="preserve">
-    <value>你的云计算机上的智能体也可以使用</value>
+    <value>你的云端电脑上的智能体也可以使用</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.</comment>
   </data>
   <data name="approvals_lasting_cut" xml:space="preserve">
@@ -5047,11 +5063,11 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
   <data name="bot_harnesses_denied_feature" xml:space="preserve">
-    <value>您的网络已关闭此功能。所有者或管理员可以更改。</value>
+    <value>你的网络已关闭此功能。所有者或管理员可以更改。</value>
     <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
   </data>
   <data name="bot_harnesses_denied_policy" xml:space="preserve">
-    <value>您的网络中无法使用此功能。</value>
+    <value>你的网络中无法使用此功能。</value>
     <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.</comment>
   </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
@@ -5319,7 +5335,7 @@
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
   </data>
   <data name="bot_run_failed_plan_limit" xml:space="preserve">
-    <value>您在该模型公司的套餐已用完，需等到限额重置。</value>
+    <value>你在该模型公司的套餐已用完，需等到限额重置。</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
   </data>
   <data name="bot_run_failed_unproved" xml:space="preserve">
@@ -5347,7 +5363,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
   </data>
   <data name="bot_run_maybe_charged" xml:space="preserve">
-    <value>第一次尝试可能已经计费。再试一次可能会让您再付一次费用。</value>
+    <value>第一次尝试可能已经计费。再试一次可能会让你再付一次费用。</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.</comment>
   </data>
   <data name="bot_run_model_failed" xml:space="preserve">
@@ -6211,7 +6227,7 @@
     <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for one of the person’s devices. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
   <data name="bot_waited_host" xml:space="preserve">
-    <value>等待繁忙的计算机用了{}</value>
+    <value>等待繁忙的电脑用了{}</value>
     <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
   <data name="bot_waited_job" xml:space="preserve">
@@ -7285,7 +7301,7 @@
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The network has no mailbox for this person yet, so no address can deliver to it.</comment>
   </data>
   <data name="burner_create_not_allowed" xml:space="preserve">
-    <value>您的网络政策不允许使用此地址。</value>
+    <value>你的网络策略不允许使用此地址。</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made, because the network's policy, the rules that an Owner or Admin set for it, doesn't let this device have it.</comment>
   </data>
   <data name="burner_create_refused" xml:space="preserve">
@@ -7645,11 +7661,11 @@
     <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
   </data>
   <data name="burner_inbox_delete_line" xml:space="preserve">
-    <value>发送到 {} 的新邮件将被拒收。您已有的邮件会保留。</value>
+    <value>发送到 {} 的新邮件将被拒收。你已有的邮件会保留。</value>
     <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
   </data>
   <data name="burner_inbox_delete_only" xml:space="preserve">
-    <value>这是您唯一的地址。</value>
+    <value>这是你唯一的地址。</value>
     <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
   </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
@@ -8841,7 +8857,7 @@
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_rules_policy" xml:space="preserve">
-    <value>您网络的策略没有为您提供地址。所有者或管理员可以更改。</value>
+    <value>你网络的策略没有为你提供地址。所有者或管理员可以更改。</value>
     <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_rules_turn_on" xml:space="preserve">
@@ -9509,7 +9525,7 @@
     <comment>After a cloud setup step failed: the button that deletes the machine, disk and network it had made.</comment>
   </data>
   <data name="cloud_delete_means" xml:space="preserve">
-    <value>这会删除您云端的这台机器及其磁盘，且无法撤销。</value>
+    <value>这会删除你云端的这台机器及其磁盘，且无法撤销。</value>
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
@@ -9529,15 +9545,15 @@
     <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_error_console" xml:space="preserve">
-    <value>加入的设备不是您创建的机器，因此未获批准。</value>
+    <value>加入的设备不是你创建的机器，因此未获批准。</value>
     <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
   </data>
   <data name="cloud_error_denied" xml:space="preserve">
-    <value>您已拒绝这台机器。</value>
+    <value>你已拒绝这台机器。</value>
     <comment>Cloud setup stopped: the person denied the new machine.</comment>
   </data>
   <data name="cloud_error_enroll" xml:space="preserve">
-    <value>机器未能及时加入您的网络。</value>
+    <value>机器未能及时加入你的网络。</value>
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
   </data>
   <data name="cloud_error_evidence" xml:space="preserve">
@@ -9545,7 +9561,7 @@
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
-    <value>您网络的存储在这台机器上。请先移动存储。</value>
+    <value>你网络的存储在这台机器上。请先移动存储。</value>
     <comment>The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.</comment>
   </data>
   <data name="cloud_error_no_browser" xml:space="preserve">
@@ -9553,7 +9569,7 @@
     <comment>Cloud setup needs a browser to sign in with, and this device has none.</comment>
   </data>
   <data name="cloud_error_not_offered" xml:space="preserve">
-    <value>该处不向您的网络提供此项。</value>
+    <value>该处不向你的网络提供此项。</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
@@ -9565,7 +9581,7 @@
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
   <data name="cloud_google_asks" xml:space="preserve">
-    <value>Google 会请求允许此应用管理您的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。</value>
+    <value>Google 会请求允许此应用管理你的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_google_bills" xml:space="preserve">
@@ -9577,7 +9593,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
-    <value>一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除您的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。</value>
+    <value>一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除你的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
@@ -9593,11 +9609,11 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
-    <value>AP · Google Cloud。您的设备会检查其芯片报告和固件；其余启动内容由 Google 担保。</value>
+    <value>AP · Google Cloud。你的设备会检查其芯片报告和固件；其余启动内容由 Google 担保。</value>
     <comment>An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_label_tdx" xml:space="preserve">
-    <value>A1 · Google Cloud。您的设备会检查它启动的所有内容。</value>
+    <value>A1 · Google Cloud。你的设备会检查它启动的所有内容。</value>
     <comment>An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_machines_none" xml:space="preserve">
@@ -9609,11 +9625,11 @@
     <comment>The title of the page with the machines in the person's own cloud.</comment>
   </data>
   <data name="cloud_machines_unread" xml:space="preserve">
-    <value>无法读取您的云端机器。</value>
+    <value>无法读取你的云端机器。</value>
     <comment>The cloud machines page, or one machine's, when it could not be read.</comment>
   </data>
   <data name="cloud_make_admit" xml:space="preserve">
-    <value>您的批准</value>
+    <value>你的批准</value>
     <comment>A step of making a cloud machine: the person approves it as a device.</comment>
   </data>
   <data name="cloud_make_boot" xml:space="preserve">
@@ -9629,7 +9645,7 @@
     <comment>A step of making a cloud machine: it is given what it was made for.</comment>
   </data>
   <data name="cloud_make_enroll" xml:space="preserve">
-    <value>加入您的网络</value>
+    <value>加入你的网络</value>
     <comment>A step of making a cloud machine: it joins the person's network.</comment>
   </data>
   <data name="cloud_make_evidence" xml:space="preserve">
@@ -9641,7 +9657,7 @@
     <comment>A step of making a cloud machine: a one-time invite is written for it.</comment>
   </data>
   <data name="cloud_making_goes_on" xml:space="preserve">
-    <value>您可以离开此页面，设置会继续进行。</value>
+    <value>你可以离开此页面，设置会继续进行。</value>
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
@@ -9693,7 +9709,7 @@
     <comment>The search field over a long list of Google Cloud projects.</comment>
   </data>
   <data name="cloud_projects_more" xml:space="preserve">
-    <value>还有更多项目。请搜索查找您的项目。</value>
+    <value>还有更多项目。请搜索查找你的项目。</value>
     <comment>Under a list of Google Cloud projects that shows only the first of them.</comment>
   </data>
   <data name="cloud_projects_no_match" xml:space="preserve">
@@ -9741,11 +9757,11 @@
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
-    <value>机密虚拟机。其内存已加密，您的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。</value>
+    <value>机密虚拟机。其内存已加密，你的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_sees_vm" xml:space="preserve">
-    <value>标准虚拟机。与您租用的任何服务器一样，{} 可以读取其内存，您的邮件和搜索密钥就在其中。磁盘上只有密封的数据。</value>
+    <value>标准虚拟机。与你租用的任何服务器一样，{} 可以读取其内存，你的邮件和搜索密钥就在其中。磁盘上只有密封的数据。</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_setup_empty" xml:space="preserve">
@@ -9817,7 +9833,7 @@
     <comment>The title of the confirm before a cloud machine is stopped.</comment>
   </data>
   <data name="cloud_stop_means" xml:space="preserve">
-    <value>在您重新启动之前，它不再为您的网络服务。{} 仍会对其磁盘收费。</value>
+    <value>在你重新启动之前，它不再为你的网络服务。{} 仍会对其磁盘收费。</value>
     <comment>The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_stopped_by" xml:space="preserve">
@@ -9829,7 +9845,7 @@
     <comment>Cloud setup, what to make: what the switch that puts the network's storage on the machine means.</comment>
   </data>
   <data name="cloud_store_switch" xml:space="preserve">
-    <value>存放您网络的存储</value>
+    <value>存放你网络的存储</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
@@ -9845,11 +9861,11 @@
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
-    <value>机器正在等待您的批准。</value>
+    <value>机器正在等待你的批准。</value>
     <comment>Cloud setup: the machine joined and waits for the person to approve it.</comment>
   </data>
   <data name="cloud_waits_console" xml:space="preserve">
-    <value>正在等待您的堆栈</value>
+    <value>正在等待你的堆栈</value>
     <comment>Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.</comment>
   </data>
   <data name="cloud_waits_console_line" xml:space="preserve">
@@ -9877,7 +9893,7 @@
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
   <data name="coming_plans_line" xml:space="preserve">
-    <value>你自己的 ChatGPT 和 Grok 方案：登录一次，即可在所有设备上的 Bot 中使用它们的模型。</value>
+    <value>你自己的 ChatGPT 和 Grok 套餐：登录一次，即可在所有设备上的 Bot 中使用它们的模型。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
@@ -9973,7 +9989,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>用于隔离区</value>
+    <value>用于飞地</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -10039,6 +10055,10 @@
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>请先为飞地命名。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>使用免费方案的网络无法向我们租用云端电脑，因为它的批准记录保留在你自己的设备上。你可以在自己的 Google Cloud 或 AWS 账号中设置一台。</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>目前没有卖家提供这种机器。</value>
@@ -10333,7 +10353,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
-    <value>每种套餐都包含 Pro 和整月邮件安全区。</value>
+    <value>每种套餐都包含 Pro 和整月邮件飞地。</value>
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
@@ -10649,7 +10669,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>已存储的文件在您删除后或余额用完后，最多可能保留 30 天。这笔费用会预先留出，并随存储量减少而退回。</value>
+    <value>已存储的文件在你删除后或余额用完后，最多可能保留 30 天。这笔费用会预先留出，并随存储量减少而退回。</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
@@ -10753,7 +10773,7 @@
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Bot &gt; Model providers (T60). It says what the passkey confirms: an admin stopped a model provider for the whole network, or allowed it again. It counts for the AI agents of everyone in the network, not only for the admin's own.</comment>
   </data>
   <data name="confirm_save_program" xml:space="preserve">
-    <value>此计划之后的每次运行都会遵循此版本。</value>
+    <value>此程序之后的每次运行都会遵循此版本。</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.</comment>
   </data>
   <data name="confirm_save_reviewer" xml:space="preserve">
@@ -15430,7 +15450,7 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the menu of the Programs page, and the title of the sheet it opens: it makes a new Go app, as a folder with a first source file.</comment>
   </data>
   <data name="go_app_new_body" xml:space="preserve">
-    <value>您会得到一个包含 main.go 和 go.mod 的文件夹，可以直接构建。</value>
+    <value>你会得到一个包含 main.go 和 go.mod 的文件夹，可以直接构建。</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In that sheet, over the field for its name. main.go and go.mod are file names.</comment>
   </data>
   <data name="go_app_new_exists" xml:space="preserve">
@@ -15438,7 +15458,7 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: nothing was made, and the folder that is there was not changed.</comment>
   </data>
   <data name="go_app_new_full" xml:space="preserve">
-    <value>您网络的存储空间已满。</value>
+    <value>你网络的存储空间已满。</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.</comment>
   </data>
   <data name="go_app_new_name" xml:space="preserve">
@@ -15446,11 +15466,11 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: no folder can have the name that was typed. Keep the four signs.</comment>
   </data>
   <data name="go_app_new_offline" xml:space="preserve">
-    <value>现在无法访问您网络的存储空间。</value>
+    <value>现在无法访问你网络的存储空间。</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.</comment>
   </data>
   <data name="go_app_new_team" xml:space="preserve">
-    <value>您团队的第一个私有仓库必须由所有者或管理员创建。</value>
+    <value>你团队的第一个私有仓库必须由所有者或管理员创建。</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.</comment>
   </data>
   <data name="go_app_no_source" xml:space="preserve">
@@ -15526,7 +15546,7 @@
     <comment>Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the one yes covers. hosts are web addresses.</comment>
   </data>
   <data name="go_app_run_on_none" xml:space="preserve">
-    <value>你的计算机都没有运行 ur。请从 ur.io/cli 安装。</value>
+    <value>你的电脑都没有运行 ur。请从 ur.io/cli 安装。</value>
     <comment>Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. None of the person’s computers has the command. ur.io/cli is a web address.</comment>
   </data>
   <data name="go_app_run_on_start" xml:space="preserve">
@@ -16660,7 +16680,7 @@
     <comment>Linux: button that copies the command.</comment>
   </data>
   <data name="linux_service_done_body" xml:space="preserve">
-    <value>现在可以继续了。请再次按下您想要的操作。</value>
+    <value>现在可以继续了。请再次按下你想要的操作。</value>
     <comment>Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.</comment>
   </data>
   <data name="linux_service_done_title" xml:space="preserve">
@@ -16688,7 +16708,7 @@
     <comment>Linux: the service was installed and doesn't answer.</comment>
   </data>
   <data name="linux_service_error_no_window" xml:space="preserve">
-    <value>您的桌面没有用于询问密码的窗口。</value>
+    <value>你的桌面没有用于询问密码的窗口。</value>
     <comment>Linux: the desktop has no program that asks for an administrator's password. A command follows.</comment>
   </data>
   <data name="linux_service_error_not_released" xml:space="preserve">
@@ -16732,7 +16752,7 @@
     <comment>Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.</comment>
   </data>
   <data name="linux_service_password_body" xml:space="preserve">
-    <value>下一个窗口来自您的系统，不是 URnetwork。它会询问一次管理员密码，以安装服务。其中可能出现 urnetwork-install 这个名称。</value>
+    <value>下一个窗口来自你的系统，不是 URnetwork。它会询问一次管理员密码，以安装服务。其中可能出现 urnetwork-install 这个名称。</value>
     <comment>Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.</comment>
   </data>
   <data name="linux_service_password_title" xml:space="preserve">
@@ -16752,7 +16772,7 @@
     <comment>Linux: title where the service is there, and this sandboxed app reaches it only after a new start.</comment>
   </data>
   <data name="linux_service_start_note" xml:space="preserve">
-    <value>下一个窗口来自您的系统，不是 URnetwork。它会询问一次管理员密码，以启动服务。</value>
+    <value>下一个窗口来自你的系统，不是 URnetwork。它会询问一次管理员密码，以启动服务。</value>
     <comment>Linux: the dialog's step before the system's own password window comes, to start the service.</comment>
   </data>
   <data name="linux_service_starting_title" xml:space="preserve">
@@ -17501,7 +17521,7 @@
     <comment>Bot, Models: in place of this device's own AI models, where the program that runs them isn't where the app was installed. Installing the app again puts it back; nothing of the person's is lost.</comment>
   </data>
   <data name="models_local_none_system" xml:space="preserve">
-    <value>AI 模型无法在此运行，因为此电脑的系统无法将它们与您的文件隔开。</value>
+    <value>AI 模型无法在此运行，因为此电脑的系统无法将它们与你的文件隔开。</value>
     <comment>Bot, Models: in place of this device's own AI models, on a computer whose system can't lock in the program that runs them, so that it reads nothing but the model. The app then runs none. Mostly an old Linux kernel, or one without Landlock.</comment>
   </data>
   <data name="models_local_none_unread" xml:space="preserve">
@@ -18454,7 +18474,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
   <data name="overrun_keep_effect" xml:space="preserve">
-    <value>您网络的调用可以发送到 {}。如果再次超出预算，您会收到通知。</value>
+    <value>你网络的调用可以发送到 {}。如果再次超出预算，你会收到通知。</value>
     <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
   </data>
   <data name="overrun_kept" xml:space="preserve">
@@ -18951,7 +18971,7 @@
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. In place of the reset time, when ChatGPT or Grok gave none.</comment>
   </data>
   <data name="plan_limit_title" xml:space="preserve">
-    <value>你的 {} 方案已达到上限</value>
+    <value>你的 {} 套餐已达到上限</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.</comment>
   </data>
   <data name="plan_limit_wait" xml:space="preserve">
@@ -19111,11 +19131,11 @@
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_stopped" xml:space="preserve">
-    <value>此安全区已停止。</value>
+    <value>此飞地已停止。</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
-    <value>无法读取你的方案。</value>
+    <value>无法读取你的套餐。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
@@ -19147,7 +19167,7 @@
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
   </data>
   <data name="plans_off" xml:space="preserve">
-    <value>你网络的策略已关闭此方案。</value>
+    <value>你网络的策略已关闭此套餐。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
   </data>
   <data name="plans_refused" xml:space="preserve">
@@ -20019,11 +20039,11 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>任何拥有链接的人都能看到程序的名称、说明和您的网络名称。只有登录的您的网络成员才能查看其智能体并导入，且需有已验证的设备提供链接服务。</value>
+    <value>任何拥有链接的人都能看到程序的名称、说明和你的网络名称。只有登录的你的网络成员才能查看其智能体并导入，且需有已验证的设备提供链接服务。</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_link_warning_accounts" xml:space="preserve">
-    <value>任何拥有链接的人都能看到程序的名称、说明和您的网络名称。任何人只要用 URnetwork 账户登录，无论在哪个网络，都能查看其智能体并导入，且需有已验证的设备提供链接服务。</value>
+    <value>任何拥有链接的人都能看到程序的名称、说明和你的网络名称。任何人只要用 URnetwork 账户登录，无论在哪个网络，都能查看其智能体并导入，且需有已验证的设备提供链接服务。</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
@@ -20427,11 +20447,11 @@
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
-    <value>目前谁都无法打开：您的网络已关闭分享，或此设备尚未读取其设置</value>
+    <value>目前谁都无法打开：你的网络已关闭分享，或此设备尚未读取其设置</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
-    <value>您的网络设置目前只允许其成员打开</value>
+    <value>你的网络设置目前只允许其成员打开</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
   </data>
   <data name="programs_share_narrow" xml:space="preserve">
@@ -20443,7 +20463,7 @@
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.</comment>
   </data>
   <data name="programs_share_narrow_title" xml:space="preserve">
-    <value>要将此链接仅限您的网络成员使用吗？</value>
+    <value>要将此链接仅限你的网络成员使用吗？</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.</comment>
   </data>
   <data name="programs_share_none" xml:space="preserve">
@@ -21027,7 +21047,7 @@
     <comment>The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.</comment>
   </data>
   <data name="provider_keys_about" xml:space="preserve">
-    <value>您的智能体可以用您自己的提供商密钥来使用模型。费用由提供商向您收取，不会动用您的算力余额。</value>
+    <value>你的智能体可以用你自己的提供商密钥来使用模型。费用由提供商向你收取，不会动用你的算力余额。</value>
     <comment>Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.</comment>
   </data>
   <data name="provider_keys_add" xml:space="preserve">
@@ -21459,7 +21479,7 @@
     <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.</comment>
   </data>
   <data name="recovery_code_three_days" xml:space="preserve">
-    <value>如果有第二台设备，您可以立即恢复访问。如果只有这些单词，则需要三天。</value>
+    <value>如果有第二台设备，你可以立即恢复访问。如果只有这些单词，则需要三天。</value>
     <comment>The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.</comment>
   </data>
   <data name="recovery_code_too_many" xml:space="preserve">
@@ -22430,15 +22450,15 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或删除应用，它们就会丢失。</value>
+    <value>在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或删除应用，它们就会丢失。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或清除此网站的数据，它们就会丢失。</value>
+    <value>在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或清除此网站的数据，它们就会丢失。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失这台电脑，它们就会丢失。</value>
+    <value>在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失这台电脑，它们就会丢失。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -22881,6 +22901,10 @@
     <value>此设备保存的部分数据无法读取。正在重试…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>此团队尚未付款。拥有 Team 套餐后，你就可以设置此设备。</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
+  </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>暂时不可用</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.</comment>
@@ -22965,7 +22989,7 @@
     <comment>Button on the desktop apps, while a sign-in page is open in the person's own browser (connected services, ChatGPT and Grok plans, the person's own cloud): opens the same sign-in's page once more, for a person who closed it. It starts no new sign-in.</comment>
   </data>
   <data name="sign_in_replaced" xml:space="preserve">
-    <value>您开始了另一次登录，因此本次登录已结束。</value>
+    <value>你开始了另一次登录，因此本次登录已结束。</value>
     <comment>On the desktop apps: a sign-in that waited for the person's browser ended because the person started another one on the same computer (connected services, ChatGPT and Grok plans, the person's own cloud). Only the newest goes on.</comment>
   </data>
   <data name="sign_in_with_apple" xml:space="preserve">
@@ -26416,7 +26440,7 @@
     <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_included" xml:space="preserve">
-    <value>你的方案包含 URnetwork 上的 {} 存储。</value>
+    <value>你的套餐包含 URnetwork 上的 {} 存储。</value>
     <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_keep_on" xml:space="preserve">
@@ -26448,7 +26472,7 @@
     <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
   </data>
   <data name="storage_move_offer_plan_end" xml:space="preserve">
-    <value>方案到期后，你已存储的内容仍可读取，但新的邮件和文件需要余额。</value>
+    <value>套餐到期后，你已存储的内容仍可读取，但新的邮件和文件需要余额。</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
@@ -26604,7 +26628,7 @@
     <comment>On the person's second device, before its part begins.</comment>
   </data>
   <data name="storage_move_wait_payment" xml:space="preserve">
-    <value>你的方案尚未付款。还没移动的内容会留在原处并照常运行。你付款后，移动会继续。</value>
+    <value>你的套餐尚未付款。还没移动的内容会留在原处并照常运行。你付款后，移动会继续。</value>
     <comment>What a running move waits for: the plan ended meanwhile.</comment>
   </data>
   <data name="storage_move_wait_room" xml:space="preserve">
@@ -26672,7 +26696,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_on_enclave" xml:space="preserve">
-    <value>在你的存储安全区中</value>
+    <value>在你的存储飞地中</value>
     <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
   </data>
   <data name="storage_on_indexer" xml:space="preserve">
@@ -27148,7 +27172,7 @@
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents' messages may carry the support bundle (the support_attach_bundle key names it).</comment>
   </data>
   <data name="support_agents_policy" xml:space="preserve">
-    <value>您网络的策略将此项保持关闭。</value>
+    <value>你网络的策略将此项保持关闭。</value>
     <comment>The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.</comment>
   </data>
   <data name="support_agents_write" xml:space="preserve">
@@ -27228,27 +27252,27 @@
     <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
   </data>
   <data name="support_erase_done" xml:space="preserve">
-    <value>已抹掉您的 #{} 记录。</value>
+    <value>已抹掉你的 #{} 记录。</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_failed" xml:space="preserve">
-    <value>无法抹掉您的 #{} 记录。</value>
+    <value>无法抹掉你的 #{} 记录。</value>
     <comment>The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_runs" xml:space="preserve">
-    <value>正在抹掉您的 #{} 记录…</value>
+    <value>正在抹掉你的 #{} 记录…</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_team" xml:space="preserve">
-    <value>您团队的记录会保留一行相关内容，直到管理员将其抹掉。</value>
+    <value>你团队的记录会保留一行相关内容，直到管理员将其抹掉。</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
-    <value>客户支持已删除其 #{} 的副本。您的保险库仍保留您自己的记录。抹掉后无法撤销。</value>
+    <value>客户支持已删除其 #{} 的副本。你的保险库仍保留你自己的记录。抹掉后无法撤销。</value>
     <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_erase_title" xml:space="preserve">
-    <value>也抹掉您的记录吗？</value>
+    <value>也抹掉你的记录吗？</value>
     <comment>The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.</comment>
   </data>
   <data name="support_exposed" xml:space="preserve">
@@ -27364,7 +27388,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A menu entry on an item, and the label above the message field once it is chosen: the next message continues this item. {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_retry_at" xml:space="preserve">
-    <value>您可以在 {} 再次发送。</value>
+    <value>你可以在 {} 再次发送。</value>
     <comment>The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.</comment>
   </data>
   <data name="support_screenshots.other" xml:space="preserve">
@@ -27400,7 +27424,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.</comment>
   </data>
   <data name="support_sent_by_agent_approved" xml:space="preserve">
-    <value>由智能体发送 · 经您批准</value>
+    <value>由智能体发送 · 经你批准</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.</comment>
   </data>
   <data name="support_status_closed" xml:space="preserve">
@@ -28208,7 +28232,7 @@
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
   </data>
   <data name="team_not_here" xml:space="preserve">
-    <value>您可以在手机或电脑上的应用中执行此操作。</value>
+    <value>你可以在手机或电脑上的应用中执行此操作。</value>
     <comment>On ur.io, on what a browser can't do: in Account &gt; Team, such as removing a person or letting a waiting device in; and in Burner, changing how a custom domain gets its mail, or making a computer the place where the network's mail is kept</comment>
   </data>
   <data name="team_oauth_client_end_effect" xml:space="preserve">
@@ -30879,7 +30903,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>在请求您解锁期间，此登录信息发生了更改，因此未显示任何内容。请重试。</value>
+    <value>在请求你解锁期间，此登录信息发生了更改，因此未显示任何内容。请重试。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -30895,23 +30919,23 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">
-    <value>此电脑设置为无需询问您即可允许此操作，因此未显示任何内容。其管理员可以更改此设置。</value>
+    <value>此电脑设置为无需询问你即可允许此操作，因此未显示任何内容。其管理员可以更改此设置。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>此桌面上没有可以询问您密码的程序。请在终端中运行 ur burner password，并附上登录信息的名称。</value>
+    <value>此桌面上没有可以询问你密码的程序。请在终端中运行 ur burner password，并附上登录信息的名称。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
-    <value>这里没有可用来请求您解锁的屏幕。请直接在该电脑上登录，然后重试。</value>
+    <value>这里没有可用来请求你解锁的屏幕。请直接在该电脑上登录，然后重试。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
   </data>
   <data name="unlock_not_installed" xml:space="preserve">
-    <value>要显示此内容，需要适用于您系统的 URnetwork 软件包。它会安装用于询问您密码的部分。</value>
+    <value>要显示此内容，需要适用于你系统的 URnetwork 软件包。它会安装用于询问你密码的部分。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).</comment>
   </data>
   <data name="unlock_not_set_up" xml:space="preserve">
-    <value>您在此电脑上的账户没有可用于解锁的密码。请在系统设置中设置密码，然后重试。</value>
+    <value>你在此电脑上的账户没有可用于解锁的密码。请在系统设置中设置密码，然后重试。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).</comment>
   </data>
   <data name="unlock_other_asked" xml:space="preserve">
