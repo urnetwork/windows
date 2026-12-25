@@ -55,6 +55,9 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
       {"waiting", "code", "waiting_code_now"},
       {"waiting", "nobody", "waiting_nobody"},
       {"waiting", "removed", "waiting_code_removed"},
+      // it restores its storage from an export, or waits after that; and the person has to act
+      {"waiting", "restore", "storage_restore_under_way"},
+      {"waiting", "restore_words", "storage_restore_needs_you"},
       {"unavailable", "", "sidecar_state_unavailable"},
       {"unavailable", "not_preview", "sidecar_state_not_preview"},
       {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
