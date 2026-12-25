@@ -162,6 +162,12 @@ void NetworkStateCases() {
   using State = std::pair<std::string, std::string>;
   Check(NetworkState("absent", false, "") == State("set_up", ""), "network: nobody has started it");
   Check(NetworkState("absent", true, "device") == State("set_up", ""), "network: the start comes before the wait");
+  for (const char* start : {"absent", "asked", "return", "started", ""}) {
+    for (const char* restore : {"restore", "restore_words"}) {
+      Check(NetworkState(start, true, restore) == State("waiting", restore), "network: a restore comes before the start");
+      Check(NetworkState(start, false, restore).first != "waiting", "network: no restore without the wait");
+    }
+  }
   Check(NetworkState("asked", false, "") == State("set_up", "asked") &&
             NetworkState("return", false, "") == State("set_up", "asked"),
         "network: this computer starts it, until it is back in its place");

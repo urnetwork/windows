@@ -77,6 +77,8 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
 hstring SendRefusalText(std::string_view errorId) {
   if (errorId == "MAIL_NO_MAILBOX") return Loc("burner_no_from");
   if (errorId == "MAIL_INVALID" || errorId == "MAIL_REFUSED") return Loc("burner_check_message_refused");
+  // one of its files isn't here as it was attached, and nothing went
+  if (errorId == urnet::SidecarMailErrorFiles) return Loc("burner_attach_not_sent");
   return Loc("burner_unavailable");
 }
 

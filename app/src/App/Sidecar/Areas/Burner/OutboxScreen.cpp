@@ -44,8 +44,8 @@ class OutboxScreen final : public ControllerScreen<Outbox, OutboxSnapshot> {
       std::vector<kit::Row> rows;
       for (const auto& message : held_.rows()) rows.push_back(RowOf(*message));
       items.push_back({.key = "rows", .part = kit::Group{std::move(rows)}});
-      // the app alone holds it, while it is open
-      items.push_back({.key = "line", .part = kit::Note{Loc("burner_outbox_line")}});
+      // on this device, or by the app alone while it is open
+      items.push_back({.key = "line", .part = kit::Note{Loc(snapshot->kept ? "burner_outbox_kept" : "burner_outbox_line")}});
     }
     Show(std::move(items));
   }

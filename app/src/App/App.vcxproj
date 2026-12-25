@@ -878,6 +878,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\InboxEdit.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\MailFileSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\LoginEnd.h" />
@@ -891,14 +892,17 @@
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\SentBody.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerParts.h" />
     <!-- header-only and WinRT-free: tools/sidecar-burner-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Burner\BurnerRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerScreens.h" />
     <ClInclude Include="Sidecar\Areas\Burner\ComposeWords.h" />
     <ClInclude Include="Sidecar\Areas\Burner\InboxEdit.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />

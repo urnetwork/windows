@@ -198,6 +198,12 @@ Picker SampleModelsFailed() {
   return now;
 }
 
+Picker SampleModelsLocalNone() {
+  Picker now = Of({Pair(), Remote()});
+  now.local_none_id = urnet::SidecarModelLocalNoneEngineMissing;
+  return now;
+}
+
 Picker SampleModelsCombination() {
   Picker now = SampleModels();
   urnet::SidecarModelCombination open;

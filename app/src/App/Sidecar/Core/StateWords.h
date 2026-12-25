@@ -79,9 +79,14 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
 
 // Where a computer with a sidecar stands in the person's network, as a state and a reason
 // of StateWordsKey: "set_up" or "waiting", "" once it is in it, and while the daemon hasn't
-// read that. The start comes first: only the network's first device can be at it.
+// read that. A restore from an export comes first: it stands in the set-up's place, also
+// while nobody has started the network. Then the start, which only the network's first
+// device can be at.
 inline std::pair<std::string, std::string> NetworkState(std::string_view networkStart, bool waiting,
                                                         std::string_view waitingBy) {
+  if (waiting && (waitingBy == "restore" || waitingBy == "restore_words")) {
+    return {"waiting", std::string(waitingBy)};
+  }
   if (networkStart == "absent") return {"set_up", ""};
   if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
   if (waiting) return {"waiting", std::string(waitingBy)};

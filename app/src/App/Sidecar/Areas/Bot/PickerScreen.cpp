@@ -229,6 +229,9 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       }
     }
     AddOlder(items);
+    if (const hstring none = LocalNoneWords(shown_->local_none_id); !none.empty() && shown_->query.empty()) {
+      items.push_back({.key = "local-none", .part = kit::Note{none}});
+    }
   }
 
   // The rows after the ones that are here.
@@ -666,6 +669,7 @@ void AddPicker(Areas& areas, std::shared_ptr<RunLink> link) {
   add("bot.models-own", SampleModelsOwn());
   add("bot.models-confirm", SampleModelsConfirm());
   add("bot.models-failed", SampleModelsFailed());
+  add("bot.models-local-none", SampleModelsLocalNone());
   AddBotPreview(areas, "bot.models-method", {}, [](const ScreenContext& context) {
     auto screen = std::make_shared<PickerScreen>(context);
     screen->ShowSample(SampleModels());

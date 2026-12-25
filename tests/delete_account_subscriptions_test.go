@@ -142,3 +142,42 @@ func TestDeleteAccountCancelPageIsTheControllers(t *testing.T) {
 		t.Error("the cancel page's url is logged")
 	}
 }
+
+// What the deletion takes for good stands under the question and before the
+// subscriptions and the button (owner decision 1167), with what to save first
+// (1172). Nothing while it is read or for a network with none of it, and a
+// place this app doesn't know reads as either.
+func TestDeleteAccountSheetSaysWhatIsLost(t *testing.T) {
+	sheets := deleteSubscriptionsSheet(t)
+	storage := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplyStorage(")
+	last := -1
+	for _, want := range []string{
+		"!snapshot.checking && snapshot.storage != urnet::AccountDeletionStorageNone",
+		`Loc("delete_account_storage_hosted")`,
+		`Loc("delete_account_storage_own_devices")`,
+		`: Loc("delete_account_storage_either")`,
+		`Loc("delete_account_save_first")`,
+	} {
+		at := strings.Index(storage, want)
+		if at < 0 {
+			t.Errorf("ApplyStorage: missing %s", want)
+		} else if at < last {
+			t.Errorf("ApplyStorage: %s comes too early", want)
+		}
+		last = max(last, at)
+	}
+	draw := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")
+	if !strings.Contains(draw, "ApplyStorage(snapshot);") {
+		t.Error("a snapshot does not draw what is lost")
+	}
+	build := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Build(")
+	lost := strings.Index(build, "content.Children().Append(storagePanel_);")
+	if lost < 0 || strings.Index(build, "content.Children().Append(subscriptionPanel_);") < lost {
+		t.Error("what is lost does not come before the subscriptions")
+	}
+	// no session: nobody knows where the content is
+	open := definitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions() {")
+	if !strings.Contains(open, "failed.storage = urnet::AccountDeletionStorageEither;") {
+		t.Error("OpenSubscriptions: without a session the sheet says nothing about what is lost")
+	}
+}

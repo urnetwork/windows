@@ -117,6 +117,13 @@ class SidecarHost {
     // first about what this computer would lose; `done` hears on the UI thread whether they
     // are in, and false too where they keep this one after all.
     std::function<void(const std::string& byJwt, std::function<void(bool in)> done)> switchNetwork;
+    // whether the network has a key on this computer whose phrase isn't known to be saved,
+    // and the page that saves it (BittensorKeyStore.h)
+    std::function<bool(const std::string& networkId)> keyNeedsBackup;
+    std::function<void()> backUpKey;
+    // AppController::DeletingTeam and TeamNotDeleted
+    std::function<std::function<void(std::string networkId)>(const std::string& networkId)> deletingTeam;
+    std::function<void()> teamNotDeleted;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -161,6 +168,16 @@ class SidecarHost {
   // itself then.
   bool AsksToBeLetIn();
   std::string TakeJoinedWith() { return joined_.in ? std::exchange(joined_, {}).invite : std::string(); }
+
+  // Before the Team of this sign-in is deleted: whether that takes a key that nobody can
+  // get back, and where it is saved.
+  bool KeyNeedsBackup(const std::string& networkId) const;
+  void BackUpKey() const;
+  // The person confirmed that deletion. What comes back is for the sdk to call once the
+  // server deleted the Team, on any thread: the app then erases what this computer has of
+  // it and signs out. TeamNotDeleted where the server refused.
+  std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId) const;
+  void TeamNotDeleted() const;
 
   // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
   // null where nobody is there to ask; the caller closes what it gets, off that thread.

@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -37,13 +38,11 @@ struct TextRun {
 inline constexpr size_t kTextRunMaxCount = 100;
 
 // A block, as the texts it is drawn with. Windows gives one text one direction, so in a
-// block that begins with Arabic the line "418 302" would read "302 418": its lines
+// block that reads from the right the line "418 302" would read "302 418": its lines
 // without letters stand apart there. Marks would do it too, but a copy would carry them.
-inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts) {
-  std::wstring whole;
+inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts, bool fromRight) {
   std::vector<std::vector<TextPiece>> lines(1);
   for (size_t i = 0; i < parts.size(); ++i) {
-    whole += parts[i];
     for (size_t from = 0;;) {
       const size_t to = parts[i].find(L'\n', from);
       if (std::wstring piece = parts[i].substr(from, to == std::wstring::npos ? to : to - from); !piece.empty()) {
@@ -55,7 +54,7 @@ inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts) 
     }
   }
   std::vector<TextRun> runs;
-  if (!BeginsFromRight(whole)) {
+  if (!fromRight) {
     runs.emplace_back();
     for (size_t i = 0; i < parts.size(); ++i) runs.back().pieces.push_back({parts[i], i});
     return runs;
@@ -78,6 +77,99 @@ inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts) 
   }
   return runs;
 }
+// The same of a block that reads as its first letter does.
+inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts) {
+  std::wstring whole;
+  for (const std::wstring& part : parts) whole += part;
+  return RunsOfBlock(parts, BeginsFromRight(whole));
+}
+
+// ---- a message as it was sent (the sdk's sidecar_mail_sent.go) -----------------
+
+inline constexpr int kBlockGap = 12;
+// an item keeps to the one above it
+inline constexpr int kItemGap = 6;
+inline constexpr int kListStep = 24;
+inline constexpr int64_t kListStepMaxCount = 4;
+
+// How one block stands under the one before it, whose own values are 0 for the first.
+struct BlockPlace {
+  int gap = 0;
+  // so many of its quote lines go on from the block above without a break
+  int64_t joinedQuotes = 0;
+  // before an item's mark; the item's own paragraphs keep the place of the mark
+  int indent = 0;
+};
+template <class Block>
+BlockPlace PlaceOfBlock(const Block* before, const Block& block) {
+  BlockPlace place;
+  if (before) {
+    place.gap = 0 < block.list && 0 < before->list ? kItemGap : kBlockGap;
+    // where both start on the same side
+    if (before->right_to_left == block.right_to_left) place.joinedQuotes = std::min(before->quote, block.quote);
+  }
+  if (0 < block.list) place.indent = kListStep * static_cast<int>(std::clamp<int64_t>(block.list - 1, 0, kListStepMaxCount));
+  return place;
+}
+
+// What isn't there of a message (SidecarMailLeftOut*); null for nothing.
+inline const char* LeftOutKey(std::string_view leftOut) {
+  if (leftOut == "text") return "burner_left_out_text";
+  if (leftOut == "end") return "burner_left_out_end";
+  if (leftOut == "parts") return "burner_left_out_parts";
+  return nullptr;
+}
+
+// A message's pictures that are on the web (SidecarMailWebPictures*): what stands over it,
+// and what the person can do. Nothing asks for one until they do, and the act never stands
+// without what its sender learns.
+struct WebPictures {
+  const char* line = nullptr;
+  const char* act = nullptr;
+};
+inline WebPictures WebPictureKeys(std::string_view state) {
+  if (state == "offered" || state == "loading") return {"burner_load_images_note", "burner_load_images"};
+  if (state == "failed") return {"burner_load_images_failed", "retry"};
+  if (state == "off") return {"burner_load_images_off", nullptr};
+  return {};
+}
+
+// A file that isn't what its name says: whether both kinds have a name to tell them by.
+inline bool NamesBothKinds(std::string_view format, std::string_view nameFormat) {
+  return !format.empty() && !nameFormat.empty() && format != nameFormat;
+}
+
+// A file's name as the system's own window for a new file takes it: without its ending, and
+// that with its dot. "." for one with no ending, or with one that isn't letters and digits.
+struct SaveName {
+  std::wstring stem;
+  std::wstring extension = L".";
+};
+inline SaveName SaveNameOf(const std::wstring& name) {
+  constexpr size_t kEndingMaxLength = 16;
+  const size_t dot = name.rfind(L'.');
+  if (dot == std::wstring::npos || dot == 0 || kEndingMaxLength < name.size() - dot) return {name};
+  const std::wstring ending = name.substr(dot + 1);
+  const auto plain = [](wchar_t letter) {
+    return (L'a' <= letter && letter <= L'z') || (L'A' <= letter && letter <= L'Z') || (L'0' <= letter && letter <= L'9');
+  };
+  if (ending.empty() || !std::all_of(ending.begin(), ending.end(), plain)) return {name};
+  return {name.substr(0, dot), L"." + ending};
+}
+
+// ---- files that go with a message (sidecar_mail_attach.go) ----------------------
+
+// Why the last file isn't with the message (SidecarMailAttach*); null for none.
+inline const char* AttachErrorKey(std::string_view errorId) {
+  if (errorId.empty()) return nullptr;
+  if (errorId == "files_too_large") return "burner_attach_too_large";
+  if (errorId == "files_too_many") return "burner_attach_too_many";
+  return "burner_attach_failed";
+}
+
+// What is written in the form as the person leaves it: kept on this device, or while the app
+// is open alone.
+inline const char* KeepsKey(bool kept) { return kept ? "burner_keeps_draft_saved" : "burner_keeps_draft"; }
 
 // ---- places --------------------------------------------------------------------
 
@@ -104,7 +196,8 @@ inline constexpr const char* kChangeSender = "B25-change";  // a decision's key,
 inline constexpr const char* kCompose = "compose";          // the address it goes out from
 inline constexpr const char* kReply = "reply";              // a message's id
 inline constexpr const char* kForward = "forward";
-inline constexpr const char* kKept = "kept";  // its key in the Outbox
+inline constexpr const char* kFromLink = "from-link";       // a message's id, a link's number
+inline constexpr const char* kKept = "kept";                // its key in the Outbox
 inline constexpr const char* kOutbox = "outbox";
 }  // namespace place
 
@@ -268,6 +361,7 @@ inline Line AddressResult(std::string_view result, std::string_view errorId) {
   if (result != "refused") return {"burner_create_unreadable", Shade::Caution};
   if (errorId == "MAIL_INVALID") return {"burner_check_invalid", Shade::Danger};
   if (errorId == "MAIL_NO_MAILBOX") return {"burner_create_no_mailbox", Shade::Danger};
+  if (errorId == "MAIL_NOT_ALLOWED") return {"burner_create_not_allowed", Shade::Danger};
   if (errorId == "MAIL_UNAVAILABLE") return {"burner_unavailable", Shade::Danger};
   return {"burner_create_refused", Shade::Danger};
 }

@@ -289,6 +289,75 @@ void TestMessageText() {
   CHECK(back == many);
 }
 
+// A block as the sdk gives it, in the names its header has.
+struct SentBlock {
+  int64_t quote = 0;
+  int64_t list = 0;
+  bool right_to_left = false;
+};
+
+void TestSentMessage() {
+  // the first stands at the top, whatever it is
+  const SentBlock text;
+  CHECK(PlaceOfBlock<SentBlock>(nullptr, text).gap == 0);
+  CHECK(PlaceOfBlock<SentBlock>(nullptr, {.quote = 2}).joinedQuotes == 0);
+  CHECK(PlaceOfBlock(&text, text).gap == kBlockGap && PlaceOfBlock(&text, text).indent == 0);
+  // an item keeps to the one above it, and the one after the list doesn't
+  const SentBlock item{.list = 1};
+  const SentBlock inner{.list = 2};
+  CHECK(PlaceOfBlock(&item, item).gap == kItemGap && PlaceOfBlock(&item, text).gap == kBlockGap);
+  CHECK(PlaceOfBlock(&item, inner).indent == kListStep);
+  CHECK(PlaceOfBlock<SentBlock>(nullptr, {.list = 90}).indent == kListStep * kListStepMaxCount);
+  // a quote's line goes on where the next block is inside it too, and on the same side
+  const SentBlock quote{.quote = 1};
+  const SentBlock deep{.quote = 3};
+  CHECK(PlaceOfBlock(&deep, quote).joinedQuotes == 1 && PlaceOfBlock(&quote, deep).joinedQuotes == 1);
+  const SentBlock right{.quote = 1, .right_to_left = true};
+  CHECK(PlaceOfBlock(&quote, right).joinedQuotes == 0 && PlaceOfBlock(&right, right).joinedQuotes == 1);
+
+  // a code alone, in a message that reads from the right, still reads from the left
+  const std::vector<TextRun> code = RunsOfBlock({L"418 302"}, true);
+  CHECK(code.size() == 1 && code[0].fromLeft);
+  CHECK(!RunsOfBlock({L"418 302"}, false)[0].fromLeft);
+
+  CHECK(Is(LeftOutKey("end"), "burner_left_out_end"));
+  CHECK(!LeftOutKey("") && !LeftOutKey("another"));
+  // no act without what the sender learns by it
+  for (const char* state : {"offered", "loading", "failed", "off", "loaded", "", "browser", "another"}) {
+    const WebPictures said = WebPictureKeys(state);
+    CHECK(said.line || !said.act);
+  }
+  CHECK(Is(WebPictureKeys("offered").act, "burner_load_images") && Is(WebPictureKeys("failed").act, "retry"));
+  CHECK(WebPictureKeys("off").line && !WebPictureKeys("off").act && !WebPictureKeys("loaded").line);
+}
+
+void TestFiles() {
+  const auto saved = [](const std::wstring& name, const std::wstring& stem, const std::wstring& extension) {
+    const SaveName is = SaveNameOf(name);
+    return is.stem == stem && is.extension == extension;
+  };
+  CHECK(saved(L"tickets.pdf", L"tickets", L".pdf"));
+  CHECK(saved(L"backup.tar.gz", L"backup.tar", L".gz"));
+  // no ending, or one that the system's window takes for none
+  CHECK(saved(L"README", L"README", L"."));
+  CHECK(saved(L".profile", L".profile", L"."));
+  CHECK(saved(L"minutes of 4.11. final", L"minutes of 4.11. final", L"."));
+  CHECK(saved(L"notes.", L"notes.", L"."));
+  CHECK(saved(L"a.abcdefghijklmnopqrstuvwxyz", L"a.abcdefghijklmnopqrstuvwxyz", L"."));
+  CHECK(saved(L"", L"", L"."));
+  // both kinds are named only where there are two
+  CHECK(NamesBothKinds("EXE", "PDF") && !NamesBothKinds("EXE", "") && !NamesBothKinds("", "PDF"));
+  CHECK(!NamesBothKinds("PDF", "PDF"));
+
+  CHECK(!AttachErrorKey(""));
+  CHECK(Is(AttachErrorKey("files_too_large"), "burner_attach_too_large"));
+  CHECK(Is(AttachErrorKey("files_too_many"), "burner_attach_too_many"));
+  CHECK(Is(AttachErrorKey("another"), "burner_attach_failed"));
+  CHECK(Is(KeepsKey(true), "burner_keeps_draft_saved") && Is(KeepsKey(false), "burner_keeps_draft"));
+  // an address that the network's own policy refuses
+  CHECK(Is(AddressResult("refused", "MAIL_NOT_ALLOWED").key, "burner_create_not_allowed"));
+}
+
 }  // namespace
 
 int main() {
@@ -302,6 +371,8 @@ int main() {
   TestNothingToSay();
   TestWords();
   TestMessageText();
+  TestSentMessage();
+  TestFiles();
   TestLoginWords();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
