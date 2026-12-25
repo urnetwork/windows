@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -319,6 +320,10 @@ urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience) {
   urnet::SidecarProgramArchiveSnapshot snapshot = Archive(urnet::SidecarProgramShare);
   urnet::SidecarProgramContents& contents = *snapshot.contents;
   contents.audience = audience;
+  if (LinkForOf(audience) != LinkFor::Unsaid) {
+    snapshot.audience = audience;
+    contents.audiences = snapshot.audiences = urnet::StringList{urnet::SidecarShareTeam, urnet::SidecarShareAnyone};
+  }
   contents.link = "https://programs-example.example.com/7Qm3vK2pX9";
   contents.warning = urnet::SidecarShareNoneAlwaysOn;
   urnet::SidecarProgramServer server;

@@ -394,7 +394,7 @@ void SubscriptionBalanceStore::OnJwtRefreshed() {
 }
 
 void SubscriptionBalanceStore::TrackStoredJwt() {
-  if (const std::string byJwt = sdk_.StoredByJwt(); !byJwt.empty()) {
+  if (const std::string byJwt = sdk_.StoredClaimsJwt(); !byJwt.empty()) {
     proTracker_.setJwt(byJwt);
   }
 }

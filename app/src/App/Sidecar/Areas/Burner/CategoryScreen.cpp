@@ -16,6 +16,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/LoginEnd.h"
 #include "Sidecar/Areas/Burner/MailRow.h"
 
 namespace urnw::sidecar::burner {
@@ -148,7 +149,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   void AskBurn() {
     // the one the person confirms, whatever its label is by then
     Ask({.title = Loc("burner_category_burn"),
-         .text = Loc("burner_category_burn_line"),
+         .text = Loc("burner_category_burn_line") + L"\n" + Loc("burner_address_bounces"),
          .action = {.label = Loc("burner_category_burn"),
                     .run = [this, label = held_.label] {
                       Act([label](const Category& category) { category.burn(label); });
@@ -229,6 +230,28 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     }
     AddMore(items, "logins-more", logins_.end(),
             [this] { Act([](const Category& category) { category.loadMoreLogins(); }); });
+    AddSaid(items, "put-back", PutBackText(), kit::Tone::Caution);
+    AddTrash(items, ValuesOf(held_.trash), trashOpen_, IsRunning(held_.trash_task),
+             {.toggle =
+                  [this] {
+                    trashOpen_ = !trashOpen_;
+                    Redraw();
+                  },
+              .putBack =
+                  [this](const std::string& key) {
+                    putBack_ = key;
+                    Act([key](const Category& category) { category.putBack(key); });
+                  }});
+  }
+
+  // Why a login didn't come back, or that the one which did stands at a burned address and
+  // gets no mail there.
+  hstring PutBackText() const {
+    if (const hstring said = CategoryTaskText(held_.trash_task); !said.empty()) return said;
+    for (const auto& login : logins_.rows()) {
+      if (login->key == putBack_ && login->group == urnet::SidecarMailLoginArchived) return Loc("burner_login_back_burned");
+    }
+    return {};
   }
 
   std::vector<kit::Row> LoginRows(const Login& login) {
@@ -254,6 +277,12 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     if (login.has_code && !archived) AddSecret(rows, login.key, urnet::SidecarMailSecretCode, Loc("burner_code"));
     if (Reveals(login.key, urnet::SidecarMailSecretNotes)) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretNotes, Loc("burner_notes"));
+    }
+    if (login.can_end) {
+      rows.push_back({.key = "end:" + login.key,
+                      .title = Loc("burner_login_done"),
+                      .end = kit::End::Go(),
+                      .press = [this, key = login.key] { ReviewEnd(key); }});
     }
     return rows;
   }
@@ -372,8 +401,12 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // takes the window, so a person can open only one ----
 
   void DrawSheet() {
-    const int open =
-        held_.form ? 1 : held_.address_rotation ? 2 : held_.password_rotation ? 3 : held_.used_read ? 4 : 0;
+    const int open = held_.form                ? 1
+                     : held_.address_rotation  ? 2
+                     : held_.password_rotation ? 3
+                     : held_.used_read         ? 4
+                     : held_.end               ? 5
+                                               : 0;
     if (open_ != open) sheet_.Close();
     open_ = open;
     if (held_.form) {
@@ -384,7 +417,36 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
       DrawPasswordRotation(*held_.password_rotation);
     } else if (held_.used_read) {
       DrawUses();
+    } else if (held_.end) {
+      DrawEnd(*held_.end);
     }
+  }
+
+  void ReviewEnd(const std::string& key) {
+    Act([key](const Category& category) { category.reviewEnd(key); });
+  }
+
+  // Done with a login: what that does, and then how far it is. Closing it stops nothing.
+  void DrawEnd(const urnet::SidecarMailLoginEnd& end) {
+    const auto close = [this] { Act([](const Category& category) { category.closeEnd(); }); };
+    sheet_.Show(root(), context(),
+                LoginEndSheet(end, AsksHere(end.entry_id, urnet::SidecarMailSecretEnd),
+                              {.review = [this, key = end.entry_id] { ReviewEnd(key); },
+                               .end =
+                                   [this, key = end.entry_id](int64_t version) {
+                                     Act([key, version](const Category& category) { category.endLogin(key, version); });
+                                   },
+                               .close = close,
+                               .openSite =
+                                   [this, close](const std::string& url) {
+                                     // the page is read before it is opened, in the sheet's place
+                                     sheet_.Close([this, url] {
+                                       AskLink(context(), root().XamlRoot(), url, {},
+                                               [this](const hstring& text) { Copy(text); });
+                                     });
+                                     close();
+                                   }}),
+                close);
   }
 
   // A login's fields (B8). What is typed goes to the controller, and what changed is all
@@ -505,6 +567,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                                                                       });
                                                                     }),
                                             .enabled = !rotation.mode_locked && !running}}}});
+      if (rotation.stop_now) items.push_back({.key = "bounces", .part = kit::Note{Loc("burner_address_bounces")}});
       AddSaid(items, "said", CategoryTaskText(rotation.task), kit::Tone::Caution);
       action = {.label = Loc("burner_category_rotate_address"),
                 .run =
@@ -675,6 +738,9 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
 
   MailCard mailCard_{{.open = [this](const std::string& key) { context().open({place::kMessage, key}); },
                       .copyCode = [this](const hstring& code) { Copy(code, true); }}};
+  // the logins in Trash show, and the one that was put back last
+  bool trashOpen_ = false;
+  std::string putBack_;
   int open_ = 0;
   SheetSlot sheet_;
 };

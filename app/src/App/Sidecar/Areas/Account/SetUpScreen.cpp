@@ -55,6 +55,7 @@ hstring SetUpErrorWords(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorOffline) return Loc("sidecar_state_offline");
   if (error == urnet::SidecarSetUpErrorSignIn) return Loc("set_up_error_sign_in");
   if (error == urnet::SidecarSetUpErrorNoUnlock) return Loc("set_up_error_no_unlock");
+  if (error == urnet::SidecarSetUpErrorHostStore) return Loc("set_up_error_host_store");
   return Loc("set_up_error_failed");
 }
 
@@ -140,6 +141,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
 
  protected:
   void Draw(const SetUpSnapshot* snapshot) override {
+    unavailable_ = !snapshot;
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     const bool has = shown_ && shown_->has_words;
     if (!has) {
@@ -190,7 +192,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
       return;
     }
     if (!shown_) {
-      items.push_back({.key = "reading", .part = kit::Read{}});
+      items.push_back(unavailable_ ? PartReadItem("reading", std::optional<urnet::SidecarReadState>{}, {})
+                                   : kit::Item{.key = "reading", .part = kit::Read{}});
       asked_->Show(std::move(items), std::move(asked), std::move(foot));
       return;
     }
@@ -346,6 +349,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
 
   const std::shared_ptr<settings::AskedPage> asked_;
   std::optional<SetUpSnapshot> shown_;
+  // there is no set-up to be had, which is not one that is still read
+  bool unavailable_ = false;
   std::optional<storage::KeptSnapshot> kept_;
   ControllerHolder<storage::KeptController, storage::KeptSnapshot>* left_ = nullptr;
   // while they show
@@ -429,6 +434,7 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   void Draw(const WaitSnapshot* snapshot) override {
     // an entry that was used up empties the field; a typing mistake stays, to be corrected
     if (!snapshot || (shown_ && shown_->codes_used != snapshot->codes_used)) apikeys::Wipe(typed_);
+    unavailable_ = !snapshot;
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     DrawNow();
   }
@@ -440,7 +446,8 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     if (restore_.begun) {
       AddRestoreBegun(items, foot, restore_, context());
     } else if (!shown_) {
-      items.push_back({.key = "reading", .part = kit::Read{}});
+      items.push_back(unavailable_ ? PartReadItem("reading", std::optional<urnet::SidecarReadState>{}, {})
+                                   : kit::Item{.key = "reading", .part = kit::Read{}});
     } else if (shown_->state_id == urnet::SidecarWaitingToBeLetIn) {
       AddWho(items);
       AddCode(items, foot);
@@ -464,6 +471,15 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     }
     if (shown_ && shown_->offline && !restore_.begun) {
       items.push_back(NoteItem("offline", Loc("sidecar_state_offline")));
+    }
+    // the network was started over from here, and the old device is still there to go back to
+    if (shown_ && !restore_.begun && shown_->has_old_device &&
+        (shown_->state_id == urnet::SidecarWaitingToBeLetIn || shown_->state_id == urnet::SidecarWaitingLetIn)) {
+      items.push_back({.key = "old",
+                       .part = kit::Group{{{.key = kTakeBack,
+                                            .title = Loc("take_back_title"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kTakeBack}); }}}}});
     }
     Show(std::move(items));
     page().SetFoot(std::move(foot));
@@ -587,6 +603,8 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   }
 
   std::optional<WaitSnapshot> shown_;
+  // nothing to wait on is to be had, which is not one that is still read
+  bool unavailable_ = false;
   // a secret: only this page's memory has it
   std::string typed_;
   // the person asked for the field
@@ -719,6 +737,9 @@ void AddWaitingSamples(Areas& areas) {
                      {.section = Section::Account, .detail = MakesSample<WaitingScreen>(std::move(sample))});
   };
   add("waiting", SampleWait(urnet::SidecarWaitingByDevice));
+  WaitSnapshot old = SampleWait(urnet::SidecarWaitingByDevice);
+  old.has_old_device = true;
+  add("waiting-old", std::move(old));
   add("waiting-admin", SampleWait(urnet::SidecarWaitingByAdmin));
   add("waiting-code", SampleWait(urnet::SidecarWaitingByCode));
   WaitSnapshot nobody = SampleWait(urnet::SidecarWaitingByNobody);

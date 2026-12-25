@@ -52,6 +52,8 @@ class MailRow {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock sender_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::FontIcon flag_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock time_{nullptr};
+  // a rule left the list with this message
+  kit::FrameworkElement left_{nullptr};
   winrt::Microsoft::UI::Xaml::Shapes::Ellipse unread_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock subject_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock snippet_{nullptr};

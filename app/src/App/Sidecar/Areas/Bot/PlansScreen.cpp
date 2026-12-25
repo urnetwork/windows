@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ProviderKeys.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
@@ -79,6 +80,7 @@ hstring MachineActWords(const std::string& act) {
 
 // Why an act wasn't done, or can't be.
 hstring PlanErrorWords(const std::string& errorId, const std::string& name, const std::string& company) {
+  if (errorId == urnet::SidecarPersonalPlanErrorReplaced) return Loc("sign_in_replaced");
   if (errorId == urnet::SidecarPersonalPlanErrorNotReleased) return Loc("sidecar_state_unavailable");
   if (errorId == urnet::SidecarPersonalPlanErrorNoReturn) return Loc("plans_connect_computer");
   if (errorId == urnet::SidecarPersonalPlanErrorOffline) return Loc("compute_pay_offline");
@@ -236,6 +238,7 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Group group;
     group.rows.push_back({.key = id,
                           .title = NameText(plan.name),
+                          .pill = TierPill(plan.tier_id),
                           .supporting = FactsLine({NameText(plan.account), PlanStateWords(plan)}),
                           .end = PlanEnd(plan)});
     for (const Machine& machine : ValuesOf(plan.machines)) AddMachine(group.rows, machine, true);
@@ -491,6 +494,12 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
       agrees();
     } else if (step.kind == urnet::SidecarPersonalPlanStepBrowser) {
       say("asks", Say("plans_signing_in_browser", company));
+      if (step.sign_in_page_id != urnet::SidecarSignInPageNone) {
+        sheet.items.push_back(
+            {.key = "again", .part = kit::Actions{.actions = {OpenSignInPageAgain([this] {
+                               Act([](const Controller& c) { c.openPageAgain(); });
+                             })}}});
+      }
     } else if (step.kind == urnet::SidecarPersonalPlanStepCode) {
       AddCode(sheet.items, step);
     } else {

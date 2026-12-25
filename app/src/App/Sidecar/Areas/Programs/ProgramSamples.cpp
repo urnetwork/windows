@@ -358,6 +358,8 @@ urnet::SidecarProgramSnapshot SampleProgram() {
   link.host = "programs.example/share";
   link.history = true;
   link.created_at_millis = Ago(3'000);
+  link.audience = urnet::SidecarShareAnyone;
+  link.audience_now = urnet::SidecarShareTeam;
   page.links = urnet::SidecarProgramLinkList{link};
   snapshot.page = page;
   snapshot.can_notify = snapshot.notifies = true;
@@ -391,6 +393,9 @@ urnet::SidecarProgramSnapshot SampleIdleProgram() {
   page.update_version = "1.5";
   page.update_is_proposal = true;
   page.can_set_drafts = true;
+  page.times->next_run_at_millis = 0;
+  page.times->paused = true;
+  page.times->paused_for = urnet::SidecarSchedulePausedApproval;
   page.partial = true;
   urnet::SidecarProgramProblem problem;
   problem.key = "p1";

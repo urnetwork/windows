@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <functional>
+#include <memory>
 #include <string>
 
 #include "Sidecar/Kit/Kit.h"
@@ -23,6 +25,12 @@ inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 // the roles; one of them, a group or a tag opens over them (TM6)
 inline constexpr const char* kTeamRoles = "TM5";
+// who is in one group of the policy; its argument is the group's key among the roles
+inline constexpr const char* kTeamGroup = "team_group";
+// a role of the Team's own: what it is and gives access to, and what its people may manage.
+// Their argument is the role's key; without one the first begins a new role
+inline constexpr const char* kTeamOwnRole = "team_own_role";
+inline constexpr const char* kTeamRights = "team_rights";
 // the access rules; one of them, a change that waits, and the check open over them
 inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamAuthKeys = "TM4";
@@ -53,6 +61,11 @@ inline constexpr const char* kBridgeSignIn = "BR5";
 // Who gets in at a public name, "" for one that is not known.
 kit::hstring BridgeAudience(const std::string& id);
 
+// In the place of a page that changes the account (Core/AccountSignIn.h), while the app
+// holds no sign-in to it.
+std::shared_ptr<Screen> MakeAccountSignIn(const ScreenContext& context, std::function<void()> signIn);
+
+void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddLostKeys(Areas& areas);
@@ -68,6 +81,8 @@ void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);
+void AddTeamGroup(Areas& areas);
+void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);

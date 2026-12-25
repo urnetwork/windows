@@ -2789,6 +2789,14 @@
     <value>Μετά από αυτό μπορεί να ξοδευτεί έως τον νέο προϋπολογισμό.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_owner" xml:space="preserve">
+    <value>Η νέα συσκευή αποκτά πρόσβαση τρεις ημέρες μετά την έναρξη της ανάκτησης, εκτός αν τη σταματήσει ένας ιδιοκτήτης ή άλλη συσκευή αυτού του ατόμου.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_signed" xml:space="preserve">
+    <value>Η νέα συσκευή αποκτά πρόσβαση όταν περάσουν τρεις ημέρες και υπογράψουν αρκετοί διαχειριστές, εκτός αν το σταματήσει ένας ιδιοκτήτης ή διαχειριστής.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
+  </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
     <value>Αυτό το push αντικαθιστά commits που έχει τώρα ο διακομιστής Git.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
@@ -4986,6 +4994,38 @@
     <value>Άλλαξε {0} από {1}</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
   </data>
+  <data name="bot_file_changed_by_on" xml:space="preserve">
+    <value>Άλλαξε {0} από {1} στη συσκευή {2}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now" xml:space="preserve">
+    <value>Άλλαξε μόλις τώρα</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.</comment>
+  </data>
+  <data name="bot_file_changed_now_by" xml:space="preserve">
+    <value>Άλλαξε μόλις τώρα από {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.</comment>
+  </data>
+  <data name="bot_file_changed_now_by_on" xml:space="preserve">
+    <value>Άλλαξε μόλις τώρα από {0} στη συσκευή {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now_you" xml:space="preserve">
+    <value>Άλλαξε μόλις τώρα από εσάς</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.</comment>
+  </data>
+  <data name="bot_file_changed_now_you_on" xml:space="preserve">
+    <value>Άλλαξε μόλις τώρα από εσάς στη συσκευή {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_you" xml:space="preserve">
+    <value>Άλλαξε {} από εσάς</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".</comment>
+  </data>
+  <data name="bot_file_changed_you_on" xml:space="preserve">
+    <value>Άλλαξε {0} από εσάς στη συσκευή {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>Άλλαξε κατά την επεξεργασία</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -4997,6 +5037,14 @@
   <data name="bot_file_copy_line" xml:space="preserve">
     <value>Η δική σας έκδοση μπαίνει σε νέο αρχείο δίπλα. Η άλλη μένει.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.one" xml:space="preserve">
+    <value>{} ακόμη από διαγραμμένα email</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.other" xml:space="preserve">
+    <value>{} ακόμη από διαγραμμένα email</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
   </data>
   <data name="bot_file_discard_body" xml:space="preserve">
     <value>Οι μη αποθηκευμένες αλλαγές σας σε αυτό το αρχείο θα διαγραφούν.</value>
@@ -5083,12 +5131,20 @@
     <comment>Bot file editor (T43–T46). An agent wants to change this file</comment>
   </data>
   <data name="bot_file_warning" xml:space="preserve">
-    <value>Τα αρχεία που εξάγονται δεν προστατεύονται πλέον από το sidecar.</value>
-    <comment>Bot file editor (T43–T46). Exported files are no longer protected by sidecar.</comment>
+    <value>Τα αρχεία που εξάγονται δεν προστατεύονται πλέον από το URnetwork.</value>
+    <comment>Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.</comment>
   </data>
   <data name="bot_file_which" xml:space="preserve">
     <value>Ποιο αρχείο;</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_why_mail" xml:space="preserve">
+    <value>{0}: «{1}» στις {2}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.</comment>
+  </data>
+  <data name="bot_file_why_mail_you" xml:space="preserve">
+    <value>Γράψατε «{0}» στις {1}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.</comment>
   </data>
   <data name="bot_file_yours" xml:space="preserve">
     <value>Η έκδοσή σας</value>
@@ -5522,6 +5578,10 @@
     <value>Από την αρχή</value>
     <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
+  <data name="bot_run_pick_model" xml:space="preserve">
+    <value>Επιλέξτε ένα μοντέλο για να ξεκινήσετε.</value>
+    <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
+  </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Μήνυμα στον πράκτορα</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.</comment>
@@ -5613,6 +5673,10 @@
   <data name="bot_run_stop_asking_twice" xml:space="preserve">
     <value>Αν η συσκευή {} το έχει ήδη κάνει, μπορεί να γίνει δύο φορές.</value>
     <comment>The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.</comment>
+  </data>
+  <data name="bot_run_stop_charged" xml:space="preserve">
+    <value>Αν σταματήσετε μια απάντηση, το μοντέλο μπορεί να την ολοκληρώσει ούτως ή άλλως και πληρώνετε για όλα όσα γράφει.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.</comment>
   </data>
   <data name="bot_run_stopped" xml:space="preserve">
     <value>Διακόπηκε</value>
@@ -5883,7 +5947,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_harness" xml:space="preserve">
-    <value>Δεν υπάρχει ανοιχτό harness με sidecar στο {}.</value>
+    <value>Δεν υπάρχει ανοιχτό harness με URnetwork στο {}.</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_practice" xml:space="preserve">
@@ -6494,6 +6558,66 @@
     <value>Αυτές οι διευθύνσεις ανοίγουν σε συσκευή όπου εκτελείται το URnetwork.</value>
     <comment>Account &gt; Bridge on ur.io, over the network’s devices and at an endpoint: a browser doesn’t reach these addresses, a device with the app or ur does</comment>
   </data>
+  <data name="bridge_enclave" xml:space="preserve">
+    <value>Θύλακας</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.</comment>
+  </data>
+  <data name="bridge_enclave_balance" xml:space="preserve">
+    <value>Με άλλον έναν θύλακα το υπόλοιπό σας δεν θα έφτανε ούτε για μία ημέρα. Προσθέστε πίστωση ή επιλέξτε μικρότερο μηχάνημα.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_disclosure" xml:space="preserve">
+    <value>Άλλαξαν όσα λέει ο πωλητής για τα δεδομένα σας. Διαβάστε τα πριν δημιουργήσετε τον θύλακα.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_failed" xml:space="preserve">
+    <value>Απέτυχε</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.</comment>
+  </data>
+  <data name="bridge_enclave_month" xml:space="preserve">
+    <value>Δεσμεύονται {} για τον μήνα</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".</comment>
+  </data>
+  <data name="bridge_enclave_no_machine" xml:space="preserve">
+    <value>Ο πωλητής δεν έχει τώρα αυτό το μηχάνημα. Επιλέξτε άλλο.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_price" xml:space="preserve">
+    <value>Η τιμή ανέβηκε. Δείτε την πριν δημιουργήσετε τον θύλακα.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_running" xml:space="preserve">
+    <value>Σε λειτουργία</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.</comment>
+  </data>
+  <data name="bridge_enclave_seller" xml:space="preserve">
+    <value>Πωλητής</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.</comment>
+  </data>
+  <data name="bridge_enclave_stop" xml:space="preserve">
+    <value>Διακοπή</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.</comment>
+  </data>
+  <data name="bridge_enclave_stop_body" xml:space="preserve">
+    <value>Η δουλειά που οι πράκτορές σας δεν έστειλαν σε αποθετήριο χάνεται.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.</comment>
+  </data>
+  <data name="bridge_enclave_stop_title" xml:space="preserve">
+    <value>Διακοπή αυτού του θύλακα;</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.</comment>
+  </data>
+  <data name="bridge_enclave_stopped" xml:space="preserve">
+    <value>Σταματημένος</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.</comment>
+  </data>
+  <data name="bridge_enclave_tier" xml:space="preserve">
+    <value>Το επίπεδο απορρήτου αυτού του πωλητή είναι ανενεργό. Επιλέξτε άλλον πωλητή ή ενεργοποιήστε ξανά το επίπεδο.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_waits" xml:space="preserve">
+    <value>Περιμένει την έγκρισή σας σε άλλη συσκευή σας.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
+  </data>
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Τελικά σημεία</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
@@ -6513,6 +6637,22 @@
   <data name="bridge_forward" xml:space="preserve">
     <value>Προώθηση θύρας</value>
     <comment>Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.</comment>
+  </data>
+  <data name="bridge_go_apps" xml:space="preserve">
+    <value>Εφαρμογές Go: {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.</comment>
+  </data>
+  <data name="bridge_harness" xml:space="preserve">
+    <value>Περιβάλλον εκτέλεσης</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
+  </data>
+  <data name="bridge_holds_more.one" xml:space="preserve">
+    <value>{} ακόμα</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
+  </data>
+  <data name="bridge_holds_more.other" xml:space="preserve">
+    <value>{} ακόμα</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
   </data>
   <data name="bridge_label_scope" xml:space="preserve">
     <value>Αντικαθιστά την ετικέτα θύρας και τον τύπο DNS-SD. Αφήστε και τα δύο κενά για διαγραφή της ετικέτας και επαναφορά του προεπιλεγμένου τύπου.</value>
@@ -6541,6 +6681,10 @@
   <data name="bridge_named_socket" xml:space="preserve">
     <value>Επώνυμη υποδοχή</value>
     <comment>Heading and filter for a published application socket identified by name.</comment>
+  </data>
+  <data name="bridge_new_enclave" xml:space="preserve">
+    <value>Νέος θύλακας</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.</comment>
   </data>
   <data name="bridge_no_devices" xml:space="preserve">
     <value>Δεν εμφανίζονται συσκευές</value>
@@ -6783,6 +6927,10 @@
   <data name="burner_add_inbox" xml:space="preserve">
     <value>Προσθήκη εισερχομένων</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside the Inboxes heading: makes another email address.</comment>
+  </data>
+  <data name="burner_address_bounces" xml:space="preserve">
+    <value>Τα μηνύματα προς αυτή τη διεύθυνση θα επιστρέφονται από εδώ και πέρα. Δεν αναιρείται.</value>
+    <comment>The confirmation before a Burner address is deleted (Burn, Done with this login, a category's deletion, Stops now). From then on, senders get their mail back at once, and the address never works again.</comment>
   </data>
   <data name="burner_address_label" xml:space="preserve">
     <value>Διεύθυνση</value>
@@ -7088,6 +7236,10 @@
     <value>Το {0} δέχεται από τις συσκευές σας μηνύματα μόνο έως {1}, και αυτό είναι {2}. Στείλτε στο {0} μικρότερο μήνυμα· οι άλλοι παραλήπτες δεν επηρεάζονται.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email is larger than that domain's mail server takes from this person's devices. {cap} is the most it takes and {size} is the email's size, such as 1.0 MB. Also what is said of a sent email that did not go there for the same reason.</comment>
   </data>
+  <data name="burner_check_upload" xml:space="preserve">
+    <value>Η αποστολή στο {0} μεταφορτώνει περίπου {1}, επειδή ο διακομιστής του δεν δέχεται μηνύματα σε τμήματα.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.</comment>
+  </data>
   <data name="burner_choose_from" xml:space="preserve">
     <value>Επιλέξτε διεύθυνση</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
@@ -7375,6 +7527,70 @@
   <data name="burner_edit_message" xml:space="preserve">
     <value>Επεξεργασία μηνύματος</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button on an email that waits for approval on another device, which cannot be changed until it is pressed.</comment>
+  </data>
+  <data name="burner_end_account" xml:space="preserve">
+    <value>Ο λογαριασμός σας στο {} υπάρχει ακόμη. Αν θέλετε να τον διαγράψετε, ανοίξτε πρώτα τον ιστότοπο.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The app cannot delete the person's account at the website itself, and says so once. A button that opens the website is beside it. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_burn" xml:space="preserve">
+    <value>Κάψιμο του {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {address} is the login's email address.</comment>
+  </data>
+  <data name="burner_end_burn_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατό το κάψιμο της διεύθυνσης. Τα στοιχεία σύνδεσης μένουν μέχρι να γίνει.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login's email address could not be burned, so the login wasn't deleted either. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_burned" xml:space="preserve">
+    <value>Η διεύθυνση κάηκε</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
+  </data>
+  <data name="burner_end_confirm" xml:space="preserve">
+    <value>Κάψιμο διεύθυνσης και διαγραφή στοιχείων</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
+  </data>
+  <data name="burner_end_confirm_kept" xml:space="preserve">
+    <value>Διαγραφή στοιχείων σύνδεσης</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it where the address stays or is burned already: only the login is moved to the trash.</comment>
+  </data>
+  <data name="burner_end_delete" xml:space="preserve">
+    <value>Μετακίνηση των στοιχείων σύνδεσης στον κάδο για 30 ημέρες</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has.</comment>
+  </data>
+  <data name="burner_end_delete_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η μετακίνηση των στοιχείων σύνδεσης στον κάδο.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login could not be moved to the trash. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_deleted" xml:space="preserve">
+    <value>Τα στοιχεία σύνδεσης είναι στον κάδο για 30 ημέρες</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login is in the trash.</comment>
+  </data>
+  <data name="burner_end_kept" xml:space="preserve">
+    <value>Το {0} μένει, γιατί το χρησιμοποιούν και άλλα στοιχεία σύνδεσης: {1}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. Here the address stays, because other logins use the same one, so nothing is unsubscribed or burned. {address} is the email address, {logins} the other logins' names, one or more, with commas.</comment>
+  </data>
+  <data name="burner_end_open" xml:space="preserve">
+    <value>Άνοιγμα ιστότοπου</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button beside the sentence that the person's account at the website is still there: it opens the website in the browser.</comment>
+  </data>
+  <data name="burner_end_unlock" xml:space="preserve">
+    <value>Επιβεβαιώστε ότι τελειώσατε με το {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The words in the system's own prompt that asks for the person's fingerprint, face or screen lock before it is done. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe" xml:space="preserve">
+    <value>Κατάργηση εγγραφής από τις λίστες του {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_no_answer" xml:space="preserve">
+    <value>Η λίστα δεν απάντησε στην κατάργηση εγγραφής.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server gave no answer.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_offline" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τη λίστα, οπότε η εγγραφή δεν καταργήθηκε.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. This device could not reach the list.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_refused" xml:space="preserve">
+    <value>Η λίστα απέρριψε την κατάργηση εγγραφής.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server said no.</comment>
   </data>
   <data name="burner_file_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ανάγνωση του αρχείου. Δοκιμάστε ξανά.</value>
@@ -7876,9 +8092,25 @@
     <value>Αυτή η συσκευή δεν μπορεί να φορτώσει εικόνες από τον ιστό.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email whose images are on the web, on a device that has no private way to fetch them. There is no button.</comment>
   </data>
+  <data name="burner_login_back_burned" xml:space="preserve">
+    <value>Τα στοιχεία σύνδεσης επέστρεψαν. Η διεύθυνσή τους μένει καμένη.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login was taken out of the trash again. Its private email address was burned before, so mail to it stays refused.</comment>
+  </data>
+  <data name="burner_login_done" xml:space="preserve">
+    <value>Τέλος με αυτά τα στοιχεία σύνδεσης</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button on the login's card.</comment>
+  </data>
+  <data name="burner_login_done_title" xml:space="preserve">
+    <value>Τελειώσατε με το {};</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The title of the sheet that shows what will happen, before the person confirms it. {site} is the website's name.</comment>
+  </data>
   <data name="burner_login_mail_from" xml:space="preserve">
     <value>Ποιος έχει στείλει</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
+  </data>
+  <data name="burner_login_trash_ends" xml:space="preserve">
+    <value>Διαγράφεται οριστικά στις {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login in the trash, under its name. {date} is a day, such as March 3.</comment>
   </data>
   <data name="burner_logins" xml:space="preserve">
     <value>Στοιχεία σύνδεσης</value>
@@ -7920,6 +8152,10 @@
     <value>Η αλληλογραφία διακόπτεται προσωρινά όσο η εφαρμογή είναι κλειδωμένη.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_starts_at" xml:space="preserve">
+    <value>Η αλληλογραφία έρχεται από {}. Μέχρι τότε οι αποστολείς δοκιμάζουν ξανά.</value>
+    <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
+  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Εργαλεία αλληλογραφίας</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
@@ -7947,6 +8183,42 @@
   <data name="burner_mail_turn_off_here_other_receives" xml:space="preserve">
     <value>Μια άλλη συσκευή στο δίκτυό σας εξακολουθεί να λαμβάνει την αλληλογραφία.</value>
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question Turn off mail on this device?, where another device of the person's network goes on receiving. It is mail that the other device receives.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network" xml:space="preserve">
+    <value>Απενεργοποίηση αλληλογραφίας για όλο το δίκτυο</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_ask" xml:space="preserve">
+    <value>Απενεργοποίηση αλληλογραφίας για όλο το δίκτυο;</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_domains" xml:space="preserve">
+    <value>Αφαιρέστε και τις εγγραφές MX των {} στον πάροχο DNS. Μέχρι τότε οι αποστολείς προσπαθούν για ημέρες πριν σταματήσουν.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_note" xml:space="preserve">
+    <value>Από τότε η αλληλογραφία προς όλες τις διευθύνσεις του απορρίπτεται και οι κωδικοί που στέλνονται εκεί δεν φτάνουν. Ίσως δεν μπορείτε να μπείτε σε λογαριασμούς που στέλνουν κωδικούς σε αυτές τις διευθύνσεις. Οι διευθύνσεις και η αποθηκευμένη αλληλογραφία σας μένουν και λειτουργούν ξανά όταν την ενεργοποιήσετε.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again" xml:space="preserve">
+    <value>Ενεργοποίηση αλληλογραφίας ξανά</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_domains" xml:space="preserve">
+    <value>Αν αφαιρέσατε τις εγγραφές MX των {}, προσθέστε τις ξανά στον πάροχο DNS.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_note" xml:space="preserve">
+    <value>Οι διευθύνσεις του δικτύου δέχονται ξανά αλληλογραφία. Κάθε συσκευή που τη λάμβανε ρωτά ξανά αν επιτρέπεται. Η αλληλογραφία προς διευθύνσεις εκτός URnetwork περιμένει μία ημέρα.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.</comment>
+  </data>
+  <data name="burner_mail_turned_off" xml:space="preserve">
+    <value>Ένας κάτοχος ή διαχειριστής απενεργοποίησε την αλληλογραφία για αυτό το δίκτυο.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_turned_off_ask" xml:space="preserve">
+    <value>Ένας κάτοχος ή διαχειριστής μπορεί να την ενεργοποιήσει ξανά.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>Σήμανση ως ανεπιθύμητο</value>
@@ -8083,6 +8355,14 @@
   <data name="burner_outcome_queued" xml:space="preserve">
     <value>Περιμένει έναν από τους υπολογιστές σας να το στείλει.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+  </data>
+  <data name="burner_outcome_queued_here" xml:space="preserve">
+    <value>Γίνεται αποστολή…</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
+  </data>
+  <data name="burner_outcome_queued_here_size" xml:space="preserve">
+    <value>Γίνεται αποστολή… Θα μεταφορτωθούν περίπου {}.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>Δεν στάλθηκε ακόμη. Για την αποστολή χρειάζεται υπολογιστής που εκτελεί το ur, με ενεργοποιημένη την αλληλογραφία.</value>
@@ -8349,7 +8629,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_device" xml:space="preserve">
-    <value>Ανοίξτε το sidecar στο {} για επαναφορά του κλειδιού. Τα μηνύματα φτάνουν κανονικά.</value>
+    <value>Ανοίξτε το URnetwork στο {} για επαναφορά του κλειδιού. Τα μηνύματα φτάνουν κανονικά.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_dmarc" xml:space="preserve">
@@ -8624,6 +8904,170 @@
     <value>Αλλάξτε τη διεύθυνσή σας σε αυτούς τους ιστότοπους</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
   </data>
+  <data name="burner_rule_after" xml:space="preserve">
+    <value>Έπειτα ελέγχει μία φορά την ημέρα και δεν ξαναρωτά. Μπορείτε να τον απενεργοποιήσετε οποτεδήποτε.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.</comment>
+  </data>
+  <data name="burner_rule_by" xml:space="preserve">
+    <value>Ο κανόνας σας: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).</comment>
+  </data>
+  <data name="burner_rule_changed" xml:space="preserve">
+    <value>Οι λίστες σας άλλαξαν. Δείτε τις ξανά πριν από την ενεργοποίηση.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.</comment>
+  </data>
+  <data name="burner_rule_checking" xml:space="preserve">
+    <value>Έλεγχος της αλληλογραφίας σας: {0} από {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.</comment>
+  </data>
+  <data name="burner_rule_done.one" xml:space="preserve">
+    <value>Κατάργηση εγγραφής από {} λίστα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.other" xml:space="preserve">
+    <value>Κατάργηση εγγραφής από {} λίστες</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_failed" xml:space="preserve">
+    <value>Αυτό δεν λειτούργησε. Δοκιμάστε ξανά.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.</comment>
+  </data>
+  <data name="burner_rule_filter" xml:space="preserve">
+    <value>Από κανόνα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.</comment>
+  </data>
+  <data name="burner_rule_get_model" xml:space="preserve">
+    <value>Λήψη μοντέλου για αυτή τη συσκευή</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.</comment>
+  </data>
+  <data name="burner_rule_keep" xml:space="preserve">
+    <value>Διατήρηση αυτής της λίστας</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.</comment>
+  </data>
+  <data name="burner_rule_kept" xml:space="preserve">
+    <value>Διατηρείτε αυτή τη λίστα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.</comment>
+  </data>
+  <data name="burner_rule_last_run" xml:space="preserve">
+    <value>Τελευταίος έλεγχος: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.</comment>
+  </data>
+  <data name="burner_rule_leave" xml:space="preserve">
+    <value>Κατάργηση εγγραφής από αυτή τη λίστα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.</comment>
+  </data>
+  <data name="burner_rule_let" xml:space="preserve">
+    <value>Να αποφασίζει ο κανόνας</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.</comment>
+  </data>
+  <data name="burner_rule_model_unread" xml:space="preserve">
+    <value>Δεν ήταν δυνατό να ελεγχθεί αν τα μοντέλα AI μπορούν να εκτελεστούν σε αυτή τη συσκευή.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.</comment>
+  </data>
+  <data name="burner_rule_never" xml:space="preserve">
+    <value>Δεν αγγίζει ποτέ αλληλογραφία από ανθρώπους, αποδείξεις, κωδικούς σύνδεσης, κατηγορίες ή ομάδες.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.</comment>
+  </data>
+  <data name="burner_rule_no_model" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπορεί να εκτελέσει μοντέλο. Ενεργοποιήστε τον κανόνα από μια συσκευή σας που μπορεί.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.</comment>
+  </data>
+  <data name="burner_rule_no_model_on" xml:space="preserve">
+    <value>Ο κανόνας δεν εκτελείται σε αυτή τη συσκευή. Εκτελείται στις άλλες συσκευές σας.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.</comment>
+  </data>
+  <data name="burner_rule_none_today" xml:space="preserve">
+    <value>Δεν υπάρχει λίστα για αποχώρηση σήμερα.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.</comment>
+  </data>
+  <data name="burner_rule_preview_line" xml:space="preserve">
+    <value>Αφαιρέστε όσες θέλετε να κρατήσετε.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.</comment>
+  </data>
+  <data name="burner_rule_preview_title" xml:space="preserve">
+    <value>Λίστες από τις οποίες θα αποχωρούσε σήμερα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.</comment>
+  </data>
+  <data name="burner_rule_private" xml:space="preserve">
+    <value>Αποφασίζει ένα μοντέλο στη δική σας συσκευή. Τίποτα από την αλληλογραφία σας δεν φεύγει από τη συσκευή γι’ αυτό.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.</comment>
+  </data>
+  <data name="burner_rule_see_lists" xml:space="preserve">
+    <value>Προβολή λιστών</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.</comment>
+  </data>
+  <data name="burner_rule_sender_line.one" xml:space="preserve">
+    <value>{0} email, το τελευταίο {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.other" xml:space="preserve">
+    <value>{0} email, το τελευταίο {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_today.one" xml:space="preserve">
+    <value>{} σήμερα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.other" xml:space="preserve">
+    <value>{} σήμερα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.one" xml:space="preserve">
+    <value>Ενεργοποίηση και αποχώρηση από {} λίστα</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.other" xml:space="preserve">
+    <value>Ενεργοποίηση και αποχώρηση από {} λίστες</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_unopened_lists" xml:space="preserve">
+    <value>Κατάργηση εγγραφής από λίστες που δεν ανοίγω ποτέ</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.</comment>
+  </data>
+  <data name="burner_rule_unopened_lists_line" xml:space="preserve">
+    <value>Λίστες που σας έστειλαν τουλάχιστον {0} email σε {1} ημέρες και δεν ανοίξατε κανένα. Το πολύ {2} την ημέρα.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.</comment>
+  </data>
+  <data name="burner_rules" xml:space="preserve">
+    <value>Κανόνες</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
+  </data>
+  <data name="burner_rules_ask_admin" xml:space="preserve">
+    <value>Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση. Ζητήστε από έναν κάτοχο ή διαχειριστή του δικτύου να ενεργοποιήσει τις διευθύνσεις.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ενεργοποίηση των διευθύνσεων. Δοκιμάστε ξανά.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.</comment>
+  </data>
+  <data name="burner_rules_older_devices" xml:space="preserve">
+    <value>Οι συσκευές με παλαιότερη έκδοση του URnetwork σταματούν να συγχρονίζονται μέχρι να ενημερωθούν.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.</comment>
+  </data>
+  <data name="burner_rules_on.one" xml:space="preserve">
+    <value>{} ενεργός</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.other" xml:space="preserve">
+    <value>{} ενεργοί</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_policy" xml:space="preserve">
+    <value>Η πολιτική του δικτύου σας δεν σας δίνει διεύθυνση. Ένας κάτοχος ή διαχειριστής μπορεί να το αλλάξει.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_turn_on" xml:space="preserve">
+    <value>Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση. Ενεργοποιήστε τις διευθύνσεις μία φορά για όλους.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.</comment>
+  </data>
+  <data name="burner_rules_turn_on_button" xml:space="preserve">
+    <value>Ενεργοποίηση διευθύνσεων</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.</comment>
+  </data>
+  <data name="burner_rules_wait" xml:space="preserve">
+    <value>Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση, επειδή οι διακομιστές του URnetwork δεν είναι έτοιμοι. Δοκιμάστε ξανά αργότερα.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.</comment>
+  </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Αναζήτηση σε όλα τα εισερχόμενα</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
@@ -8763,6 +9207,14 @@
   <data name="burner_send_busy" xml:space="preserve">
     <value>Δεν στάλθηκε ακόμη. Δοκιμάστε ξανά σε λίγο.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
+  <data name="burner_send_keep_open" xml:space="preserve">
+    <value>Κρατήστε την εφαρμογή ανοιχτή μέχρι να σταλεί.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It is said once under an email that this phone is sending itself: the phone sends it only while the app is open.</comment>
+  </data>
+  <data name="burner_send_keep_open_page" xml:space="preserve">
+    <value>Κρατήστε αυτή τη σελίδα ανοιχτή μέχρι να σταλεί.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This is the app on the web, at ur.io. It is said once under an email that this page is sending itself: it is sent only while the page is open.</comment>
   </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Αποστολή μετά την έγκριση</value>
@@ -10485,8 +10937,8 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
-    <value>Το Team μοιράζεται υπόλοιπο για αλληλογραφία, αποθήκευση και αναζήτηση και πληρώνει ανά χρήση.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.</comment>
+    <value>Το Team μοιράζεται υπόλοιπο για αλληλογραφία, αναζήτηση και αποθήκευση πέρα από όση περιλαμβάνεται και πληρώνει ανά χρήση.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
     <value>Τα απομακρυσμένα μοντέλα και ο θύλακας αλληλογραφίας χρειάζονται υπολογιστική ισχύ.</value>
@@ -10508,9 +10960,17 @@
     <value>Τελευταίες 7 ημέρες</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
   </data>
+  <data name="confirm_private_input" xml:space="preserve">
+    <value>Αυτό που πληκτρολογήσατε χρησιμοποιείται όπως επιλέξατε. Ο πράκτοράς σας δεν το βλέπει.</value>
+    <comment>On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.</comment>
+  </data>
   <data name="confirm_save_access_rule" xml:space="preserve">
     <value>Έτσι προσθέτετε έναν κανόνα πρόσβασης στο δίκτυό σας.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
+  </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>Έτσι αλλάζετε τους κανόνες πρόσβασης της ομάδας σας.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
   </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>Όλοι οι πράκτορές σας θα μπορούν να χρησιμοποιούν περισσότερο χρόνο.</value>
@@ -10567,6 +11027,18 @@
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Αυτό αλλάζει ποιος ελέγχει τα αποτελέσματα των πρακτόρων σας προτού σταλούν.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>Έτσι υπογράφετε την αλλαγή στην ομάδα σας που φαίνεται παραπάνω.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>Έτσι η ομάδα διαγράφεται για όλα τα μέλη της.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>Έτσι ενεργοποιείτε οριστικά τους δικούς της ρόλους για την ομάδα.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>Επιβεβαίωση με το κλειδί πρόσβασης</value>
@@ -15626,8 +16098,8 @@
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>Το Google AI εκτελείται στο Antigravity της Google. Το sidecar δεν βλέπει ποτέ τα στοιχεία σύνδεσης Google.</value>
-    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
+    <value>Το Google AI εκτελείται στο Antigravity της Google. Το URnetwork δεν βλέπει ποτέ τα στοιχεία σύνδεσης Google.</value>
+    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
     <value>Συνδεδεμένος ως {}</value>
@@ -17224,6 +17696,38 @@
     <value>Αναμονή για τοποθεσία παρόχου</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_none_computer" xml:space="preserve">
+    <value>Χρήση άλλου υπολογιστή σας</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.</comment>
+  </data>
+  <data name="model_none_download" xml:space="preserve">
+    <value>Λήψη μοντέλου σε αυτή τη συσκευή</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.</comment>
+  </data>
+  <data name="model_none_network_rules" xml:space="preserve">
+    <value>Οι κανόνες του δικτύου σας δεν επιτρέπουν κανένα μοντέλο του URnetwork.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_own_settings" xml:space="preserve">
+    <value>Οι δικές σας ρυθμίσεις δεν επιτρέπουν κανένα μοντέλο του URnetwork.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_plans" xml:space="preserve">
+    <value>Σύνδεση δικής σας συνδρομής ή κλειδιού παρόχου</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
+  </data>
+  <data name="model_none_unread" xml:space="preserve">
+    <value>Τα μοντέλα του URnetwork δεν μπορούν να διαβαστούν τώρα. Δοκιμάστε ξανά αργότερα.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.</comment>
+  </data>
+  <data name="model_none_ways" xml:space="preserve">
+    <value>Τι μπορείτε να χρησιμοποιήσετε τώρα:</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.</comment>
+  </data>
+  <data name="model_none_yet" xml:space="preserve">
+    <value>Το URnetwork δεν προσφέρει ακόμη δικά του μοντέλα.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.</comment>
+  </data>
   <data name="model_tier_enterprise" xml:space="preserve">
     <value>Εταιρικό απόρρητο</value>
     <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
@@ -17269,8 +17773,8 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>Το {} είναι ανενεργό στον ΕΟΧ και στο Ηνωμένο Βασίλειο, γιατί δεν γνωρίζουμε σε ποιον ανήκουν τα μηχανήματά του. Ο κάτοχος του δικτύου σας μπορεί να το επιτρέψει.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>Το {} δεν είναι ακόμη διαθέσιμο για το δίκτυό σας, γιατί δεν γνωρίζουμε σε ποιον ανήκουν τα μηχανήματά του. Ο κάτοχος του δικτύου σας μπορεί να το επιτρέψει.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>Αναζήτηση στον ιστό από {}</value>
@@ -17653,8 +18157,8 @@
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_tee_only_scope" xml:space="preserve">
-    <value>Μόνο μοντέλα στις συσκευές σου και σε επαληθευμένο υλικό διαβάζουν την εργασία σου μέσω sidecar. Οι συνδρομές σου δεν χρησιμοποιούνται. Τα εργαλεία προγραμματισμού σου δεν λαμβάνουν εργασίες και παίρνουν αρχεία και email μέσω ur μόνο όταν καλούν μοντέλα μέσω ur. Οι πράκτορές σου σε ρωτούν πριν γράψουν στην υποστήριξη.</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
+    <value>Μόνο μοντέλα στις συσκευές σου και σε επαληθευμένο υλικό διαβάζουν την εργασία σου μέσω URnetwork. Οι συνδρομές σου δεν χρησιμοποιούνται. Τα εργαλεία προγραμματισμού σου δεν λαμβάνουν εργασίες και παίρνουν αρχεία και email μέσω ur μόνο όταν καλούν μοντέλα μέσω ur. Οι πράκτορές σου σε ρωτούν πριν γράψουν στην υποστήριξη.</value>
+    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
   </data>
   <data name="models_title" xml:space="preserve">
     <value>Μοντέλα</value>
@@ -19065,6 +19569,10 @@
     <value>Άλλη απάντηση</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
+  <data name="plan_own_storage" xml:space="preserve">
+    <value>Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Αυτό το πρόγραμμα τα χρειάζεται στο URnetwork και η μετακίνησή τους δεν είναι ακόμη δυνατή.</value>
+    <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
+  </data>
   <data name="plan_price_per_month" xml:space="preserve">
     <value>{}/μήνα</value>
     <comment>Monthly plan card label: the store-formatted price per month.</comment>
@@ -19088,6 +19596,22 @@
   <data name="plan_steer" xml:space="preserve">
     <value>Καθοδήγηση</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
+  </data>
+  <data name="plan_storage_beyond" xml:space="preserve">
+    <value>Ό,τι είναι πάνω από αυτό πληρώνεται από τις μονάδες υπολογισμού.</value>
+    <comment>Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits</comment>
+  </data>
+  <data name="plan_storage_included" xml:space="preserve">
+    <value>{} χώρου αποθήκευσης στο URnetwork</value>
+    <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_storage_pro" xml:space="preserve">
+    <value>{} χώρου αποθήκευσης στο URnetwork, μόλις μεταφέρετε εκεί τον δικό σας. Στις δικές σας συσκευές είναι δωρεάν και χωρίς όριο.</value>
+    <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
+  </data>
+  <data name="plan_storage_seat" xml:space="preserve">
+    <value>{} χώρου αποθήκευσης στο URnetwork για κάθε θέση, κοινός για όλη την ομάδα</value>
+    <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} για τον πρώτο χρόνο, μετά {1}/έτος. Ακύρωση οποιαδήποτε στιγμή.</value>
@@ -21489,6 +22013,14 @@
     <value>Να μείνει ανοιχτή</value>
     <comment>Button of quit_enclave_title: the app stays open and nothing changes.</comment>
   </data>
+  <data name="quit_mail_line" xml:space="preserve">
+    <value>Αν βγεις, τα μηνύματα που στέλνει ακόμη αυτός ο υπολογιστής περιμένουν μέχρι να ανοίξει ξανά το URnetwork.</value>
+    <comment>Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.</comment>
+  </data>
+  <data name="quit_mail_title" xml:space="preserve">
+    <value>Έξοδος τώρα; Ένα μήνυμα στέλνεται ακόμη</value>
+    <comment>Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.</comment>
+  </data>
   <data name="quit_urnetwork" xml:space="preserve">
     <value>Έξοδος από το URnetwork</value>
     <comment>Used in NetworkApp.swift.</comment>
@@ -22556,6 +23088,10 @@
   <data name="set_up_error_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ρύθμιση του Burner και του Bot. Δοκιμάστε ξανά.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_host_store" xml:space="preserve">
+    <value>Η επέκταση URnetwork στο πρόγραμμα περιήγησής σας ή μια άλλη εφαρμογή URnetwork σε αυτόν τον υπολογιστή κρατά τα στοιχεία σύνδεσης του λογαριασμού σας σε σημείο όπου μπορούν να τα διαβάσουν άλλα προγράμματα. Ενημερώστε την και δοκιμάστε ξανά.</value>
+    <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
     <value>Αυτός ο υπολογιστής δεν μπορεί να ελέγξει ότι είστε εσείς, και ο κωδικός ανάκτησης το χρειάζεται. Συνεχίστε προς το παρόν χωρίς τις λέξεις και δημιουργήστε κωδικό αργότερα σε άλλη συσκευή.</value>
@@ -23808,7 +24344,7 @@
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.</comment>
   </data>
   <data name="skills_claude" xml:space="preserve">
-    <value>Η Anthropic δεν υποστηρίζει αυτό το μοντέλο στο Claude Code. Το Sidecar το δοκιμάζει σε κάθε έκδοση.</value>
+    <value>Η Anthropic δεν υποστηρίζει αυτό το μοντέλο στο Claude Code. Το URnetwork το δοκιμάζει σε κάθε έκδοση.</value>
     <comment>Android personal skill review, claude.</comment>
   </data>
   <data name="skills_commands" xml:space="preserve">
@@ -24716,8 +25252,8 @@
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Ένα σφραγισμένο αντίγραφο όλου του χώρου του δικτύου σας σε φάκελο που επιλέγετε. Μένει κρυπτογραφημένο και ανοίγει μόνο με τα κλειδιά του δικτύου σας.</value>
-    <comment>Account &gt; Storage, Export: what it does</comment>
+    <value>Ένα σφραγισμένο αντίγραφο όλου του χώρου του δικτύου σας σε φάκελο που επιλέγετε. Μένει κρυπτογραφημένο και ανοίγει μόνο με τα κλειδιά του δικτύου σας. Μπορείτε να το επαναφέρετε μόνο όσο ο χώρος του δικτύου σας βρίσκεται στις δικές σας συσκευές, όχι αφού βρεθεί στους διακομιστές μας.</value>
+    <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
     <value>Επιλογή φακέλου</value>
@@ -24766,6 +25302,10 @@
   <data name="storage_hosted_line" xml:space="preserve">
     <value>Τα προγράμματα υπολογισμού και το Team κρατούν ένα φιλοξενούμενο αντίγραφο του χώρου αποθήκευσής σας, κρυπτογραφημένο ώστε να το διαβάζουν μόνο οι συσκευές σας.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
+  </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} από {1} στο πρόγραμμα</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Ευρετηριαστής αποθήκευσης</value>
@@ -24863,6 +25403,74 @@
     <value>Τα ονόματα συσκευών, οι ετικέτες και οι κανόνες πρόσβασης ελέγχονται πρώτα. Προστίθεται μόνο ό,τι εγκριθεί.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Μετακινούνται οι ρυθμίσεις και η λίστα των συσκευών σας</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Μετακίνηση χώρου αυτής της συσκευής</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Ό,τι βρίσκεται σε αυτήν τη συσκευή ({}) προστίθεται τότε σε ό,τι υπάρχει ήδη εκεί, κρυπτογραφημένο ώστε να μπορούν να το διαβάσουν μόνο οι συσκευές σας. Ισχύουν οι ρυθμίσεις του δικτύου σας. Οι δικοί της κανόνες, οι ετικέτες και οι ομάδες αυτής της συσκευής δεν μεταφέρονται· μπορείτε ακόμη να τα διαβάσετε σε ένα αρχείο.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Μετακίνηση και του χώρου αποθήκευσης αυτής της συσκευής στο URnetwork;</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Μια άλλη μετακίνηση δεν έχει τελειώσει ακόμη. Ολοκληρώστε την πρώτα.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Μόνο η συσκευή {} μπορεί να τον μετακινήσει. Ανοίξτε εκεί το URnetwork και επιλέξτε ξανά Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Μόνο η συσκευή {0} μπορεί να τον μετακινήσει. Ανοίξτε εκεί το URnetwork και επιλέξτε «{1}» στην ενότητα Χώρος αποθήκευσης.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Βάλτε πρώτα τη συσκευή {} στο δίκτυό σας ή καταργήστε την.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Μόνο ένας ιδιοκτήτης αυτού του δικτύου μπορεί να μετακινήσει τον χώρο αποθήκευσής του.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>Το URnetwork δεν μπορεί να αναλάβει αυτόν τον χώρο αποθήκευσης. Δεν χάθηκε τίποτα και μένει εκεί που είναι.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>Η συσκευή {} πρέπει πρώτα να επιτρέψει σε αυτήν τη συσκευή να μετακινήσει κάποια από τα αρχεία σας.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Ελευθερώστε πρώτα {} σε αυτήν τη συσκευή. Η μετακίνηση χρειάζεται τον χώρο για λίγο.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Ενημερώστε πρώτα το URnetwork στη συσκευή {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} από {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Ξεκινά όταν συμφωνήσετε εκεί</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Ξεκινά μόλις πληρώσετε</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Οι συσκευές σας</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>Μετακινήθηκαν {0} στο {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24870,6 +25478,10 @@
   <data name="storage_move_done_by" xml:space="preserve">
     <value>Τη μετακίνηση την κάνει το {}. Μπορείτε να το κλείσετε.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>Τη μετακίνηση την κάνει η συσκευή {}. Κρατήστε εκεί το URnetwork ανοιχτό.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>Μετακινήθηκαν {} σε αυτή τη συσκευή</value>
@@ -24895,6 +25507,14 @@
     <value>Από {0} σε {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Τελευταίο σήμα: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Ένα μέρος δεν μπόρεσε να διαβαστεί ή να συγκριθεί και μένει σε αυτήν τη συσκευή ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Όλα μένουν εκεί που είναι μέχρι να ελεγχθούν στον προορισμό.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -24902,6 +25522,30 @@
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Πρώτα καταγράφεται τι θα μετακινηθεί. Αν κάτι χρειάζεται έλεγχο, ερωτάστε πριν μετακινηθεί οτιδήποτε.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Η μετακίνηση σταμάτησε στη μέση και η συσκευή {0} δεν απαντά από τις {1}. Συνεχίστε μόνο αν έχει χαθεί ή δεν θα χρησιμοποιηθεί ξανά. Θα καταργηθεί από το δίκτυό σας.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Μπορεί να λείπουν και αλλαγές που έγιναν μετά τις {}: άτομα ή συσκευές που προσθέσατε ή καταργήσατε, και ρυθμίσεις. Οι άλλες συσκευές σας επαναφέρουν ό,τι έχουν δει, γι’ αυτό κρατήστε τις αναμμένες μέχρι να ολοκληρωθεί. Μετά ελέγξτε τη λίστα των συσκευών και των ατόμων σας.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Συνέχεια χωρίς αυτήν</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Ό,τι βρισκόταν μόνο στη συσκευή {} χάνεται: αλληλογραφία, συνεδρίες και αρχεία που δεν έχει καμία άλλη συσκευή σας.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Συνέχεια χωρίς τη συσκευή {};</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Συνέχιση αναμονής</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Δεν υπάρχει αρκετός χώρος στον προορισμό</value>
@@ -24923,13 +25567,137 @@
     <value>Μετακίνηση {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Μετακίνηση και συνέχεια</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Ό,τι ξεπερνά αυτό το όριο πληρώνεται από το υπόλοιπό σας: περίπου {} τον μήνα.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας ακολουθούν αφού πληρώσετε. Στο μεταξύ μπορείτε να χρησιμοποιείτε τα πάντα.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας ακολουθούν αμέσως μετά. Στο μεταξύ μπορείτε να χρησιμοποιείτε τα πάντα.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας ακολουθούν αφού πληρώσετε. Χρειάζεται περίπου {} και στο μεταξύ μπορείτε να χρησιμοποιείτε τα πάντα.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας ακολουθούν αμέσως μετά. Χρειάζεται περίπου {} και στο μεταξύ μπορείτε να χρησιμοποιείτε τα πάντα.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Ό,τι βρίσκεται στη συσκευή {0} ακολουθεί όταν ανοίξετε εκεί το URnetwork και συμφωνήσετε. Μέχρι τότε όλα εκεί συνεχίζουν να λειτουργούν όπως πριν. Ό,τι διαγράφηκε στη συσκευή {0} τις τελευταίες 7 ημέρες δεν μπορεί να επαναφερθεί μετά από αυτό.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Οι ρυθμίσεις, η αλληλογραφία, οι συνεδρίες και τα αρχεία ενός Team φυλάσσονται στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας είναι κρυπτογραφημένα, ώστε να μπορούν να τα διαβάσουν μόνο οι συσκευές σας. Τώρα βρίσκονται σε αυτήν τη συσκευή ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Το Pro περιλαμβάνει {0} στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας είναι κρυπτογραφημένα, ώστε να μπορούν να τα διαβάσουν μόνο οι συσκευές σας. Τώρα βρίσκονται σε αυτήν τη συσκευή ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>Το πρόγραμμά σας περιλαμβάνει {} χώρου αποθήκευσης στο URnetwork.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Κρατήστε αυτήν τη συσκευή αναμμένη και συνδεδεμένη μέχρι να ολοκληρωθεί.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Κρατήστε το URnetwork ανοιχτό σε αυτήν τη συσκευή μέχρι να ολοκληρωθεί. Αν κλείσει, η μετακίνηση συνεχίζεται όταν το ανοίξετε ξανά.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>Η συσκευή {} αποκτά πλήρη πρόσβαση: θα μπορεί να διαβάσει όλη την αλληλογραφία, τις συνεδρίες και τα αρχεία σας. Για να το αναιρέσετε, πρέπει να καταργήσετε τη συσκευή.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Τίποτα δεν πηγαίνει στο URnetwork μέχρι να επιλέξετε «{}», και δεν πληρώνετε τίποτα πριν φτάσουν οι ρυθμίσεις σας. Αν σταματήσετε εκεί, οι ρυθμίσεις μένουν στο URnetwork και η αλληλογραφία, οι συνεδρίες και τα αρχεία σας μένουν σε αυτήν τη συσκευή.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Οι εφαρμογές δεν μπορούν ακόμη να τον μεταφέρουν πίσω στις δικές σας συσκευές.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Τίποτα δεν πηγαίνει στο URnetwork μέχρι να επιλέξετε «{}».</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Σύζευξη στις {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Όταν λήξει το πρόγραμμά σας, ό,τι έχετε αποθηκεύσει παραμένει αναγνώσιμο, αλλά η νέα αλληλογραφία και τα νέα αρχεία χρειάζονται υπόλοιπο.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Πρέπει να το εγκρίνει και άλλος διαχειριστής.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Οι ρυθμίσεις και η λίστα των συσκευών σας μετακινούνται τώρα. Συνήθως χρειάζεται περίπου ένα λεπτό. Το URnetwork μπορεί να διαβάσει τη λίστα, αλλά όχι τα ονόματα ή τα κείμενα των ρυθμίσεών σας.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Οι ρυθμίσεις, η αλληλογραφία, οι συνεδρίες και τα αρχεία ενός Team φυλάσσονται στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας είναι κρυπτογραφημένα, ώστε να μπορούν να τα διαβάσουν μόνο οι συσκευές σας. Τώρα βρίσκονται στη συσκευή {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Το Pro περιλαμβάνει {0} στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας είναι κρυπτογραφημένα, ώστε να μπορούν να τα διαβάσουν μόνο οι συσκευές σας. Τώρα βρίσκονται στη συσκευή {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Ο χώρος αποθήκευσής σας μεταφέρεται πρώτα στο URnetwork</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Μετακινήστε τον χώρο αποθήκευσής σας στο URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Ανοίξτε το URnetwork στη συσκευή {} και κρατήστε το ανοιχτό μέχρι να μετακινηθεί ο χώρος αποθήκευσής σας.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Παύση</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Παύση</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Οι πράκτορες και οι διακομιστές που δεχόταν μόνο ο παλιός χώρος χρειάζονται νέα αποδοχή.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Συνδέστε ξανά αυτά μετά: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Καταργήσατε τη συσκευή {} σε αυτήν τη συσκευή, αλλά είναι ακόμη στη λίστα του δικτύου σας. Να φύγει και από το δίκτυό σας;</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Να μείνει στο δίκτυο</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Κατάργηση</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>Η συσκευή {} είναι ακόμη στο δίκτυό σας</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Χώρος στον προορισμό</value>
@@ -24943,9 +25711,33 @@
     <value>Μέγεθος</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Ό,τι δεν έχει μετακινηθεί ακόμη μένει σε αυτήν τη συσκευή και λειτουργεί όπως πριν.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Ό,τι δεν έχει μετακινηθεί ακόμη μένει στη συσκευή {} και λειτουργεί όπως πριν.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Η μετακίνηση σταμάτησε. Δεν χάθηκε τίποτα.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Η μετακίνηση σταμάτησε στη συσκευή {}. Ανοίξτε εκεί το URnetwork για να συνεχίσει.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Επικοινωνία με την υποστήριξη</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Η μετακίνηση του χώρου αποθήκευσής μου στο URnetwork σταμάτησε στη συσκευή {0}. Αιτία: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Αυτή η συσκευή αλλάζει τώρα, κάτι που διαρκεί περίπου ένα λεπτό. Μπορείτε να διαβάζετε τα πάντα. Ό,τι γράφετε τώρα αποθηκεύεται εδώ και αποστέλλεται μετά.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Μετακίνηση χώρου</value>
@@ -24954,6 +25746,78 @@
   <data name="storage_move_to_here" xml:space="preserve">
     <value>Από {} σε αυτή τη συσκευή</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Μετακίνηση στο URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Ενώνονται οι συνεδρίες, οι πράκτορες και η αλληλογραφία σας</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Αυτά βρίσκονται ακόμη στον κάδο αυτής της συσκευής και δεν μπορούν να επαναφερθούν μετά την αλλαγή: {}. Επαναφέρετε τώρα ό,τι θέλετε να κρατήσετε.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Οι ρυθμίσεις και η λίστα των συσκευών σας βρίσκονται πλέον στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας μένουν σε αυτήν τη συσκευή μέχρι να πληρώσετε το Team. Όλα λειτουργούν όπως πριν.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Συνέχεια στην πληρωμή</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Οι ρυθμίσεις και η λίστα των συσκευών σας βρίσκονται πλέον στο URnetwork. Η αλληλογραφία, οι συνεδρίες και τα αρχεία σας μένουν στη συσκευή {} μέχρι να πληρώσετε το Team. Όλα λειτουργούν όπως πριν.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Χρήση δεδομένων κινητής</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Αναμονή για έγκριση από άλλον διαχειριστή.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Είστε εκτός σύνδεσης. Η μετακίνηση συνεχίζεται όταν συνδεθείτε ξανά.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Το υπόλοιπό σας δεν καλύπτει ακόμη τον χώρο αποθήκευσης. Προσθέστε {} και η μετακίνηση συνεχίζεται.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Ό,τι βρίσκεται σε αυτήν τη συσκευή ακολουθεί μόλις μετακινηθεί ο χώρος αποθήκευσης της πρώτης συσκευής σας.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Το πρόγραμμά σας δεν έχει πληρωθεί. Ό,τι δεν έχει μετακινηθεί ακόμη μένει εκεί που είναι και συνεχίζει να λειτουργεί. Η μετακίνηση συνεχίζεται μόλις πληρώσετε.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Αυτή η συσκευή είναι σχεδόν γεμάτη. Ελευθερώστε λίγο χώρο και η μετακίνηση συνεχίζεται.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>Η συσκευή {} είναι σχεδόν γεμάτη. Ελευθερώστε εκεί λίγο χώρο και η μετακίνηση συνεχίζεται.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>Το URnetwork δεν απαντά αυτήν τη στιγμή. Γίνεται αυτόματα νέα προσπάθεια.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Αυτή η συσκευή αλλάζει μόλις τεθεί σε παύση ή ολοκληρωθεί αυτή η συνεδρία: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Αυτή η συσκευή αλλάζει μόλις τεθούν σε παύση ή ολοκληρωθούν αυτές οι συνεδρίες: {0} και άλλες {1}</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Αναμονή για Wi-Fi, ώστε να μη χρησιμοποιηθούν τα δεδομένα κινητής σας. Απομένουν για αποστολή: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Πού</value>
@@ -26271,6 +27135,10 @@
     <value>Υπογράφηκε με κλειδί ανάκτησης, οπότε ισχύει το νωρίτερο τρεις ημέρες μετά, όσοι διαχειριστές κι αν υπογράψουν. Ως τότε μπορεί να τη σταματήσει ένας διαχειριστής.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
   </data>
+  <data name="team_change_recovery_wait_owner" xml:space="preserve">
+    <value>Υπογράφηκε με τον κωδικό ανάκτησης ενός ιδιοκτήτη, οπότε ισχύει τρεις ημέρες μετά χωρίς άλλη υπογραφή. Ως τότε μπορεί να το σταματήσει μόνο ένας ιδιοκτήτης ή άλλη συσκευή αυτού του ατόμου.</value>
+    <comment>A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.</comment>
+  </data>
   <data name="team_change_role" xml:space="preserve">
     <value>Ρόλος</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.</comment>
@@ -26519,6 +27387,38 @@
     <value>Πελάτες OAuth</value>
     <comment>Android Account and Team: OAuth clients section; status appears on the next line.</comment>
   </data>
+  <data name="team_one_owner_advice" xml:space="preserve">
+    <value>Η ομάδα έχει μόνο έναν ιδιοκτήτη. Αν χάσει τις συσκευές του και δεν έχει κλειδί ανάκτησης, κανείς δεν μπορεί να ορίσει νέο ιδιοκτήτη. Ορίστε και δεύτερο άτομο ως ιδιοκτήτη.</value>
+    <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>Κλειδιά παρόχων των ίδιων των μελών</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>Τα μέλη μπορούν να εκτελούν πράκτορες με κλειδί από τον δικό τους λογαριασμό σε έναν πάροχο. Ο πάροχος χρεώνει τότε εκείνα και όχι την ομάδα.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>Ένας διαχειριστής μπορεί να το αλλάξει σε άλλη συσκευή.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>Ένας πράκτορας που εκτελείται με κλειδί μέλους σταματά πριν από το επόμενο αίτημά του σε μοντέλο. Τα μέλη κρατούν τα κλειδιά τους και μπορούν να τα χρησιμοποιήσουν ξανά μόλις το ενεργοποιήσετε.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>Να μην μπορούν πλέον τα μέλη να χρησιμοποιούν δικά τους κλειδιά;</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>Οι κανόνες της ομάδας σας επιτρέπουν κλειδιά μόνο ορισμένων παρόχων.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>Αυτό μπορεί να το αλλάξει ιδιοκτήτης, διαχειριστής ή διαχειριστής δικτύου.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
+  </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>Χώρος για {} συσκευές</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.</comment>
@@ -26530,6 +27430,10 @@
   <data name="team_own_role_devices" xml:space="preserve">
     <value>Για συσκευές</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.</comment>
+  </data>
+  <data name="team_own_role_for_one" xml:space="preserve">
+    <value>Ένας ρόλος είναι για άτομα, για συσκευές ή και για τα δύο.</value>
+    <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
   </data>
   <data name="team_own_role_halves" xml:space="preserve">
     <value>Όποιος προστίθεται στον ρόλο αποκτά αμέσως την πρόσβασή του. Τα δικαιώματα τα αποκτά μόνο όταν υπογράψουν ιδιοκτήτες και διαχειριστές.</value>
@@ -26582,6 +27486,10 @@
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Αυτές οι συσκευές μένουν σε παύση μέχρι να ενημερωθούν</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_more" xml:space="preserve">
+    <value>Μπαίνουν σε παύση περισσότερες συσκευές από όσες εμφανίζονται εδώ.</value>
+    <comment>A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.</comment>
   </data>
   <data name="team_own_roles_turn_on_removals" xml:space="preserve">
     <value>Μέχρι τότε, αυτές οι συσκευές δεν μαθαίνουν ποιος αφαιρέθηκε από την ομάδα.</value>
@@ -26994,6 +27902,10 @@
   <data name="team_role_not_in_team" xml:space="preserve">
     <value>Δεν είναι στην ομάδα</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.</comment>
+  </data>
+  <data name="team_role_not_let_in" xml:space="preserve">
+    <value>Κανείς δεν έχει δεχτεί ακόμη αυτό το άτομο στην ομάδα, γι’ αυτό ο ρόλος του δεν μπορεί να αλλάξει.</value>
+    <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Ποιος έχει αυτόν τον ρόλο</value>
@@ -27827,6 +28739,10 @@
     <value>Οι θέσεις που αφαιρείτε μένουν μέχρι {}. Δεν γίνεται επιστροφή χρημάτων.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
   </data>
+  <data name="team_seats_storage_less" xml:space="preserve">
+    <value>Από {0} περιλαμβάνονται {1} χώρου αποθήκευσης. Αν είναι αποθηκευμένα περισσότερα, τα υπόλοιπα πληρώνονται από τις μονάδες υπολογισμού. Χωρίς μονάδες, νέα μηνύματα και αρχεία δεν γίνονται δεκτά.</value>
+    <comment>A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB</comment>
+  </data>
   <data name="team_seats_title" xml:space="preserve">
     <value>Θέσεις</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
@@ -27895,6 +28811,10 @@
     <value>Αλλαγές προς υπογραφή</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. On the Team page, before how many changes wait for this person’s signature: “Changes to sign” and the number.</comment>
   </data>
+  <data name="team_sign_owner_needed" xml:space="preserve">
+    <value>Πρέπει να το υπογράψει και ένας ιδιοκτήτης.</value>
+    <comment>A Team’s access in the apps (TM5 in DESIGN-UI.md; owner decision 1315): in the sheet that changes a person’s role, before an Admin signs, and beside a change that waits for signatures. Admins’ signatures aren’t enough for it: one of them has to be an Owner’s. Owner is the role’s name, as in team_people_role_owner.</comment>
+  </data>
   <data name="team_sign_pending" xml:space="preserve">
     <value>Υπογράφηκε σε αυτή τη συσκευή. Δεν μπορέσαμε να επιβεβαιώσουμε ότι έφτασε, γι’ αυτό θα σταλεί ξανά μόλις συνδεθείτε.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.</comment>
@@ -27910,6 +28830,14 @@
   <data name="team_standing" xml:space="preserve">
     <value>Αυτό το δίκτυο είναι πλέον ομάδα. Συνδεθείτε ξανά για να δείτε τα άτομα και τις ρυθμίσεις του.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_storage_first" xml:space="preserve">
+    <value>Μια ομάδα έχει τις ρυθμίσεις, τα μηνύματα, τις συνεδρίες και τα αρχεία της στο URnetwork. Τα δικά σας βρίσκονται τώρα στις δικές σας συσκευές. Πρώτα μετακινούνται οι ρυθμίσεις σας, και δεν πληρώνετε τίποτα πριν φτάσουν.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
+  </data>
+  <data name="team_storage_included" xml:space="preserve">
+    <value>Χώρος αποθήκευσης που περιλαμβάνεται: {}</value>
+    <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Έτσι αποσυνδέεστε από το {} σε αυτή τη συσκευή. Μπορείτε να επιστρέψετε.</value>
@@ -28969,6 +29897,10 @@
   <data name="tuning_delete_line" xml:space="preserve">
     <value>Οι εκτελέσεις και το αποτέλεσμά της διαγράφονται από αυτή τη συσκευή. Οι ρυθμίσεις σε χρήση παραμένουν.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.</comment>
+  </data>
+  <data name="tuning_duration" xml:space="preserve">
+    <value>Διάρκεια</value>
+    <comment>The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.</comment>
   </data>
   <data name="tuning_elsewhere" xml:space="preserve">
     <value>Η βελτιστοποίηση εκτελείται στην εφαρμογή URnetwork σε υπολογιστή ή τηλέφωνο, και στο ur.</value>

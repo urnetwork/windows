@@ -146,6 +146,7 @@ struct SpaceValues {
   std::optional<bool> net_expose_server_host_names;
   std::optional<std::string> link_host_name;
   std::optional<std::string> migration_host_name;
+  std::optional<bool> session_only_network_credential;
   std::optional<std::string> store;
   std::optional<std::string> wallet;
   std::optional<bool> sso_google;
@@ -224,6 +225,8 @@ void BundledSpaceValues() {
         "the bundled space exposes the server ips and host names");
   Check(written.link_host_name == std::optional<std::string>("ur.io"), "ur.io stays the link host");
   Check(!written.migration_host_name, "no migration host: ServiceUrl would prefer it");
+  Check(written.session_only_network_credential == std::optional<bool>(true),
+        "a space of an earlier build stops keeping the network credential on the disk");
   Check(written.store == std::optional<std::string>("") &&
             written.wallet == std::optional<std::string>("circle") &&
             written.sso_google == std::optional<bool>(true) &&
@@ -235,6 +238,7 @@ void BundledSpaceValues() {
   const SpaceValues fresh = netspace::BundledSpaceValuesOver(SpaceValues{});
   Check(fresh.bundled == std::optional<bool>(true) &&
             fresh.link_host_name == std::optional<std::string>("ur.io") &&
+            fresh.session_only_network_credential == std::optional<bool>(true) &&
             !fresh.extender_dns_name && !fresh.net_extender && !fresh.extender_reset_id &&
             !fresh.vless && !fresh.control_doh_urls_ipv4,
         "a first launch writes the bundle's values and nothing else");
@@ -254,6 +258,8 @@ void ServerSpaceValues() {
   Check(custom.link_host_name == std::optional<std::string>("example.test"),
         "a custom deployment links to its own host");
   Check(!custom.migration_host_name, "no migration host for any space");
+  Check(custom.session_only_network_credential == std::optional<bool>(true),
+        "a custom deployment's network credential is kept for the session only too");
   Check(custom.api_url == std::optional<std::string>("") &&
             custom.platform_url == std::optional<std::string>("wss://connect2.example.test"),
         "the url overrides are the sheet's, an empty one deriving from the host");

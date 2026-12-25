@@ -148,11 +148,59 @@ std::string Message(const std::string& more, const std::string& last = R"({"bloc
       "headers":[{"name":"From","value":"Dana Lee <dana@example.com>"},{"name":"To","value":"sam@lee.ur.xyz"},{"name":"Message-ID","value":"<4f2a@example.com>"}]},
     "file_count":2,"file_byte_count":1240000,"file_list":)" +
       List(2) + R"(,"files":[
-      {"key":"f1","version":1,"name":"tickets.pdf","type":"application/pdf","kind":"document","byte_count":240000},
-      {"key":"f2","version":1,"name":"a photo with a long name from the station.jpg","type":"image/jpeg","kind":"image","byte_count":1000000}],
+      {"key":"f1","version":1,"number":1,"name":"tickets.pdf","type":"application/pdf","kind":"document","byte_count":240000,"format":"PDF","can_save":true,"can_open":true},
+      {"key":"f2","version":1,"number":2,"name":"a photo with a long name from the station.jpg","type":"image/jpeg","kind":"image","byte_count":1000000,"format":"JPEG","can_save":true,"can_open":true}],
     "bar":[{"act":"reply"},{"act":"archive","leaves":true},{"act":"trash","leaves":true},{"act":"unread"}],
     "menu":[{"act":"forward"},{"act":"unflag"},{"act":"spam","leaves":true}])");
 }
+
+// A message as it was sent: its blocks, and what else its snapshot says.
+std::string Sent(const std::string& blocks, const std::string& more,
+                 const std::string& leftOut = {}, const std::string& files = {}) {
+  return With(
+      R"("id":"m2","message":{"id":"m2","sender_name":"Trains Example","sender_address":"news@trains.example",
+    "sender_initial":"T","sender_color":1,"subject":"Your journey on Saturday","time_millis":)" +
+      Ago(38) + R"(,"address":"sam@lee.ur.xyz","label":"validated"},"content":{"left_out":")" +
+      leftOut + R"(","blocks":[)" + blocks +
+      R"(],"headers":[{"name":"From","value":"Trains Example <news@trains.example>"}]},
+    "bar":[{"act":"reply"},{"act":"archive","leaves":true},{"act":"trash","leaves":true},{"act":"unread"}],
+    "menu":[{"act":"forward"},{"act":"flag"},{"act":"spam","leaves":true}],"can_show_as_text":true)" +
+      more + files);
+}
+
+const char* const kSentBlocks = R"(
+  {"kind":"heading","level":1,"spans":[{"text":"Your journey on Saturday"}]},
+  {"kind":"paragraph","spans":[{"text":"Hello Sam, your train leaves at "},{"text":"08:14","bold":true},{"text":" from "},{"text":"platform 4","italic":true},{"text":", not "},{"text":"platform 2","strike":true},{"text":". See "},{"text":"trains.example/times","link":{"number":1,"url":"https://click.mailer.example/r/77","host":"click.mailer.example","other_host":"trains.example"}},{"text":" for more."}]},
+  {"kind":"picture","picture":{"number":1,"text":"The station in the morning","width":480,"height":270,"inside":true}},
+  {"kind":"heading","level":3,"spans":[{"text":"What to bring"}]},
+  {"kind":"item","list":1,"number":1,"spans":[{"text":"Your ticket, on paper or on your phone"}]},
+  {"kind":"item","list":1,"number":2,"spans":[{"text":"The code "},{"text":"KX-41 7","code":true}]},
+  {"kind":"item","list":2,"spans":[{"text":"It opens the gate, and it works for the whole day, also if you leave the station and come back later"}]},
+  {"kind":"paragraph","list":1,"spans":[{"text":"The gate closes two minutes before."}]},
+  {"kind":"rule"},
+  {"kind":"pre","spans":[{"text":"08:14  Northgate\n09:02  Lakeside\n09:41  Harbour"}]},
+  {"kind":"picture","picture":{"number":5,"text":"A map of the way to platform 4","inside":false,"host":"img.trains.example"}},
+  {"kind":"paragraph","quote":1,"spans":[{"text":"On Monday you wrote:"}]},
+  {"kind":"paragraph","quote":2,"spans":[{"text":"Is the early train still running?"}]},
+  {"kind":"paragraph","quote":1,"spans":[{"text":"I would like two seats by the window."}]},
+  {"kind":"paragraph","spans":[{"text":"Questions? "},{"text":"Write to us","link":{"number":2,"url":"","mail_to":{"to":["help@trains.example"],"subject":"My journey"}}}]})";
+const char* const kSentRightBlocks = R"(
+  {"kind":"heading","level":2,"right_to_left":true,"spans":[{"text":"رحلتك يوم السبت"}]},
+  {"kind":"paragraph","right_to_left":true,"spans":[{"text":"مرحبا سام، يغادر قطارك في الساعة "},{"text":"08:14","bold":true},{"text":" من الرصيف 4."}]},
+  {"kind":"paragraph","right_to_left":true,"spans":[{"text":"418 302"}]},
+  {"kind":"item","list":1,"number":1,"right_to_left":true,"spans":[{"text":"تذكرتك"}]},
+  {"kind":"item","list":1,"number":2,"right_to_left":true,"spans":[{"text":"بطاقة هويتك"}]},
+  {"kind":"paragraph","quote":1,"right_to_left":true,"spans":[{"text":"هل ما زال القطار المبكر يعمل؟"}]},
+  {"kind":"paragraph","quote":1,"spans":[{"text":"Is the early train still running?"}]},
+  {"kind":"paragraph","spans":[{"text":"Trains Example"}]})";
+const char* const kSentPictures = R"(
+  {"kind":"paragraph","spans":[{"text":"Three pictures from the platform."}]},
+  {"kind":"picture","picture":{"number":3,"text":"The clock","width":320,"height":200,"inside":true}},
+  {"kind":"picture","picture":{"number":2,"text":"The old engine","inside":true}},
+  {"kind":"picture","picture":{"number":4,"text":"The new timetable","inside":false,"host":"img.trains.example"},"link":{"number":1,"url":"https://trains.example/times","host":"trains.example"}})";
+const char* const kOddFiles = R"(,"file_count":2,"file_byte_count":2240000,"files":[
+      {"key":"f1","version":1,"number":1,"name":"tickets.pdf","type":"application/pdf","kind":"document","byte_count":240000,"format":"PDF","can_save":true,"can_open":true},
+      {"key":"f2","version":1,"number":2,"name":"invoice.pdf","type":"application/pdf","kind":"program","byte_count":2000000,"format":"EXE","name_format":"PDF","disagrees":true,"runs":true,"can_save":true}],"file_list":)";
 
 // ---- compose ------------------------------------------------------------------------------
 
@@ -184,7 +232,7 @@ std::string Category(const std::string& more) {
       Ago(60 * 24 * 3) + R"(,"ends_millis":)" + Ago(-60 * 24 * 27) + R"(}],
     "login_count":2,"login_list":)" +
       List(2) + R"(,"logins":[
-      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true},
+      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true,"can_end":true},
       {"key":"e2","version":1,"name":"Market","url":"https://market.example","address":"shop@p4k2.lee.ur.xyz","has_passkey":true}],
     "mail_read":{"state":"content","stale":"none"},"mail_unread":{"count":3},"mail_list":)" +
       List(1) + R"(,"mail":[)" +
@@ -271,7 +319,7 @@ std::string Standing(const std::string& more) {
       R"("indexer":"standing","domains":["lee.ur.xyz","example.com"],"inbox_count":4,"receiving":true,"serving":true,
     "can_change":true,"machine_read":{"state":"content","stale":"none"},"machines":[
       {"enclave_id":"n1","name":"mail-indexer","state":"running","shape":"cpu-1","provider":"Cathedral","label":"US East",
-       "disclosure":"Cathedral runs this machine. It can see when it runs and how much it stores.",
+       "tier_id":"enterprise",
        "month_nano_usd":4320000000,"keeper_id":"s1","keeper_name":"sam-desktop","reserved_until_millis":)" +
       Ago(-60 * 24 * 21) + R"(,"reserve_renews":true,"reserve_known":true}],
     "search_read":{"state":"content","stale":"none"},"search":[
@@ -450,6 +498,7 @@ void AddPreviews(Areas& areas) {
 
   const Route message{place::kMessage, "m2"};
   add("message", message, PreviewMessage, Message({}));
+  add("message-rule", message, PreviewMessage, R"({"unsubscribed_rule_id":"unopened_lists",)" + Message({}).substr(1));
   add("message-code", message, PreviewMessage,
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",
@@ -458,6 +507,41 @@ void AddPreviews(Areas& areas) {
   add("message-spam", message, PreviewMessage,
       Message(
           R"(,"in_spam":true,"spam_reason":"filter","spam_percent":97,"can_block_sender":true)"));
+  const std::string sentLetter = Sent(kSentBlocks, R"(,"web_pictures":"offered")", "parts");
+  add("message-sent", message, PreviewMessage, sentLetter);
+  add("message-sent-right", message, PreviewMessage, Sent(kSentRightBlocks, {}));
+  add("message-sent-pictures", message, PreviewMessage,
+      Sent(kSentPictures, R"(,"web_pictures":"failed","web_picture_load":1)", "end", kOddFiles + List(2)));
+  add("message-as-text", message, PreviewMessage,
+      Message({}).insert(1, R"("can_show_as_text":true,"as_text":true,)"));
+  const auto addFile = [&](const char* name, const char* file, const char* copy) {
+    add(
+        name, message,
+        [file, copy](const ScreenContext& context, const std::string& snapshot) {
+          return PreviewMessageFile(context, snapshot, file, copy);
+        },
+        sentLetter);
+  };
+  addFile(
+      "message-file",
+      R"({"key":"f1","number":1,"name":"a photo with a long name from the station.jpg","format":"JPEG","byte_count":1000000,"can_save":true,"can_open":true})",
+      "");
+  addFile(
+      "message-file-runs",
+      R"({"key":"f2","number":2,"name":"invoice.pdf","format":"EXE","name_format":"PDF","byte_count":2000000,"disagrees":true,"runs":true,"can_save":true})",
+      "");
+  addFile(
+      "message-file-offline",
+      R"({"key":"f3","number":3,"name":"notes.txt","format":"","byte_count":1200,"disagrees":true,"can_save":true})",
+      R"({"number":3,"error_id":"file_offline","receiver":"sam-laptop"})");
+  add(
+      "message-link-other", message,
+      [](const ScreenContext& context, const std::string& snapshot) {
+        return PreviewMessageLink(
+            context, snapshot,
+            R"({"number":1,"url":"https://click.mailer.example/r/77","host":"click.mailer.example","other_host":"trains.example"})");
+      },
+      sentLetter);
   add("message-loading", message, PreviewMessage, Only(kReading));
   add("message-failed", message, PreviewMessage, Only(kFailed));
 
@@ -505,6 +589,22 @@ void AddPreviews(Areas& areas) {
   add("compose-again", compose, PreviewCompose,
       Form(Typed() + R"(,"can_send":true,"again":true,"needs_computer":true)"));
 
+  const std::string takesFiles = R"(,"kept":true,"can_discard":true,"can_attach":true,"files_max_byte_count":35000000,"file_max_count":50)";
+  add("compose-files", compose, PreviewCompose,
+      Form(Typed() + takesFiles + R"(,"files_byte_count":240000,"files":[
+      {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000},
+      {"id":"a2","name":"a photo with a long name from the station.jpg","reading":true},
+      {"id":"a3","name":"the way to the platform.png","missing":true}])"));
+  add("compose-files-large", compose, PreviewCompose,
+      Form(
+          Typed() + takesFiles +
+          R"(,"can_send":true,"attach_error_id":"files_too_large","attach_error_name":"the whole film.mp4","files":[
+      {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000}])"));
+  add("compose-from-link", {place::kFromLink, JoinParts({"m2", "2"})}, PreviewCompose,
+      Form(
+          Typed() +
+          R"(,"kept":true,"from_link":true,"files_on_receiver":true,"receiver":"sam-laptop","can_send":true,"can_discard":true)"));
+
   const Route outbox{place::kOutbox};
   add("outbox", outbox, PreviewOutbox,
       R"({"version":1,"count":6,"state":"waiting","list":)" + List(6) + R"(,"rows":[
@@ -548,6 +648,22 @@ void AddPreviews(Areas& areas) {
       },
       Category(
           R"(,"password_rotation":{"entry_id":"e1","name":"Shop","drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":0,"can_draw":true,"can_rotate":true,"length":24,"capital":true,"digits":true,"symbols":true})"));
+  const auto end = [](const std::string& more) {
+    return Category(R"(,"end":{"entry_id":"e1","version":1,"read":{"state":"content","stale":"none"},"site":"Shop",
+      "site_url":"https://shop.example/account","address":"shop@p4k2.lee.ur.xyz","list_count":1,)" +
+                    more + "}");
+  };
+  add("category-end", category, drawCategory,
+      end(R"("can_end":true,"unsubscribe":"waiting","burn":"waiting","delete":"waiting")"));
+  add("category-end-working", category, drawCategory,
+      end(R"("unsubscribe":"failed","unsubscribe_reason_id":"no_answer","burn":"working","delete":"waiting","task":{"state":"running"})"));
+  add("category-end-done", category, drawCategory,
+      end(R"("unsubscribe":"done","burn":"done","delete":"done","task":{"state":"done"})"));
+  add("category-end-kept", category, drawCategory,
+      end(R"("can_end":true,"kept_for":["Library","Forum"],"unsubscribe":"skipped","burn":"skipped","delete":"waiting")"));
+  add("category-trash", category, drawCategory,
+      Category(R"(,"trash":[{"key":"t1","version":1,"name":"Forum","address":"forum@p4k2.lee.ur.xyz","can_put_back":true,"ends_millis":)" +
+               Ago(-60 * 24 * 12) + "}]"));
   const char* const alone = R"("label":"login:e7","name":"Library","state":"logins","can_edit_logins":true,
     "login_count":1,"login_list":)";
   const char* const library = R"(,"logins":[
@@ -585,7 +701,7 @@ void AddPreviews(Areas& areas) {
 
   const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
   add("tools", tools, PreviewMailTools,
-      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"events_mode_id":"ask",)" +
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"events_mode_id":"ask",)" +
             std::string(kCalendars)));
   add("tools-counting", tools, PreviewMailTools,
       Tools(
@@ -614,6 +730,37 @@ void AddPreviews(Areas& areas) {
   add("blocked-full", blocked, PreviewBlocked,
       Blocked(
           R"(,"full":true,"oldest":[{"key":"list:old.example","version":1,"name":"Old News","kind":"list","state":"blocked","can_unblock":true}])"));
+
+  add("blocked-rule", {place::kBlocked, urnet::SidecarMailBlockedFilterRule}, PreviewBlocked,
+      With(
+          R"("can_change":true,"blocked_count":2,"kept_count":1,"rule_count":2,"filter":"rule","can_search":true,"max_count":5000,"list":)" +
+          List(2) + R"(,"rows":[
+      {"key":"list:digest.example","version":1,"name":"Daily Digest","kind":"list","state":"unsubscribed","rule_id":"unopened_lists","can_subscribe":true,"subscribe_url":"https://digest.example/join","can_keep":true,"time_millis":)" +
+          Ago(500) + R"(},
+      {"key":"list:shop.example","version":1,"name":"Shop","kind":"list","state":"kept","rule_id":"unopened_lists","kept":true}])"));
+
+  const Route rules{place::kRules};
+  const auto rule = [](const std::string& more) {
+    return R"("rules":[{"key":"r1","version":1,"id":"unopened_lists","message_min_count":4,"window_days":60,"day_max_count":10)" +
+           more + "}]";
+  };
+  add("rules", rules, PreviewRules,
+      With(rule(R"(,"on":true,"can_turn_off":true,"done_count":14,"today_count":3,"last_run_millis":)" + Ago(180))));
+  add("rules-off", rules, PreviewRules, With(rule(R"(,"can_turn_on":true,"done_count":14)")));
+  add("rules-no-model", rules, PreviewRules, With(rule(R"(,"not_here_id":"model_not_ready","can_get_model":true)")));
+  const auto preview = [&rule](const std::string& more) {
+    return With(rule(R"(,"can_turn_on":true)") +
+                R"(,"preview":{"rule_id":"unopened_lists","version":1,"read":{"state":"content","stale":"none"},"list":)" +
+                List(3) + R"(,"rows":[
+      {"key":"l1","version":1,"name":"Daily Digest","address":"digest@example.com","message_count":41,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 4) + R"(},
+      {"key":"l2","version":1,"name":"Deals","address":"deals@example.org","message_count":12,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 9) + R"(},
+      {"key":"l3","version":1,"address":"club@example.net","message_count":5,"leave":false,"last_millis":)" +
+                Ago(60 * 24 * 20) + "}]" + more + "}");
+  };
+  add("rules-preview", rules, PreviewRules, preview(R"(,"leave_count":2,"today_count":2,"can_turn_on":true)"));
+  add("rules-checking", rules, PreviewRules, preview(R"(,"leave_count":2,"checked_count":3,"to_check_count":14)"));
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));

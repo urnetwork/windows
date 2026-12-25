@@ -200,7 +200,7 @@ class ControllerHolder {
       });
       if (!held->controller) {
         held->loops.main([held] {
-          if (const auto deliver = held->deliver) deliver(nullptr);
+          if (const auto deliver = held->deliver) held->Try("draw", [&] { deliver(nullptr); });
         });
         return;
       }
@@ -259,7 +259,13 @@ class ControllerHolder {
         if (!deliver) return;
         if (held->drawnVersion < snapshot->version) {
           held->drawnVersion = snapshot->version;
-          deliver(snapshot);
+          bool drew = false;
+          held->Try("draw", [&] {
+            deliver(snapshot);
+            drew = true;
+          });
+          // the page may not have taken what changed: the next read has all of it
+          if (!drew) held->drawnVersion = 0;
         }
         ReadEnded(held);
       });

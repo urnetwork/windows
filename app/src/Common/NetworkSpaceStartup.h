@@ -95,6 +95,11 @@ auto StartBundledSpace(Migrate&& migrate, BindBundledSpace&& bindBundledSpace) {
 // never the getters, which answer derived defaults -- as the Linux client's
 // writers do (linux StoredNetworkSpace.hpp). Every value they do not name is
 // kept as it is.
+//
+// Both keep the network credential for the session only: other programs of the same
+// user could read it on the disk. The device stays signed in by its client, which
+// can't administer the account, and the account's pages ask for a sign-in
+// (SdkHost::AccountSignInNeeded).
 
 // The web app and link host (sign-in, checkout, referrals) of the official
 // space: a site, not the operator's api/connect host.
@@ -123,6 +128,7 @@ Values BundledSpaceValuesOver(Values values) {
   values.net_expose_server_host_names = true;
   values.link_host_name = std::string(kOfficialLinkHostName);
   values.migration_host_name.reset();
+  values.session_only_network_credential = true;
   values.store = "";
   values.wallet = "circle";
   values.sso_google = true;
@@ -148,6 +154,7 @@ Values ServerSpaceValuesOver(Values values, bool official, const std::string& ho
   values.net_expose_server_host_names = true;
   values.link_host_name = official ? std::string(kOfficialLinkHostName) : hostName;
   values.migration_host_name.reset();
+  values.session_only_network_credential = true;
   values.store = "";
   values.wallet = "circle";
   values.sso_google = true;

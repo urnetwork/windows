@@ -47,6 +47,7 @@ class SupportComposer {
   void Fit(double pageHeight);
   // The draft in the field is the sdk's again: of another controller, or sent.
   void SetDraft(const std::string& draft) { field_.SetText(draft); }
+  std::string Draft() const { return field_.Text(); }
 
  private:
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);

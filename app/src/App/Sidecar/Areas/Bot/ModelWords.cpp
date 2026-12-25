@@ -72,6 +72,10 @@ hstring TaskExample(const std::string& task) {
 }
 
 hstring ModelGroupWords(const std::string& group) {
+  if (group == urnet::SidecarModelGroupEnterprise) return Loc("model_tier_enterprise");
+  if (group == urnet::SidecarModelGroupLight) return Loc("model_tier_light");
+  if (group == urnet::SidecarModelGroupNotPrivate) return Loc("model_tier_not_private");
+  // the groups of a daemon older than the tiers
   if (group == urnet::SidecarModelGroupDevice) return Loc("picker_group_device");
   if (group == urnet::SidecarModelGroupTee) return Loc("picker_group_tee");
   if (group == urnet::SidecarModelGroupPlans) return Loc("picker_group_plans");
@@ -79,6 +83,15 @@ hstring ModelGroupWords(const std::string& group) {
   if (group == urnet::SidecarModelGroupKeys) return Loc("provider_keys_title");
   if (group == urnet::SidecarModelGroupSessions) return Loc("models_harnesses");
   return Loc("picker_group_gone");
+}
+
+hstring FullNamesWords(const std::optional<urnet::StringList>& names) {
+  std::wstring all;
+  for (const std::string& name : ValuesOf(names)) {
+    if (!all.empty()) all += L"\n";
+    all += NameText(name);
+  }
+  return hstring{all};
 }
 
 hstring ModelWhyWords(const std::string& whyId) {
@@ -101,8 +114,10 @@ hstring ModelSessionWords(const urnet::SidecarModelSession& session) {
   if (session.state == urnet::SidecarModelSessionIdle) return Loc("bot_agent_status_idle");
   if (session.state == urnet::SidecarModelSessionBusy) return Loc("attached_busy");
   if (session.state == urnet::SidecarModelSessionClosed) return Loc("bot_agent_status_offline");
-  if (session.state == urnet::SidecarModelSessionTeamTeeOnly) return Loc("models_team_tee_floor");
-  if (session.state == urnet::SidecarModelSessionTeeOnly) return Loc("models_tee_only_active");
+  if (session.state == urnet::SidecarModelSessionTeamTierOff || session.state == urnet::SidecarModelSessionTeamTeeOnly) {
+    return Loc("model_tiers_model_off_team");
+  }
+  if (session.state == urnet::SidecarModelSessionTierOff) return Loc("model_tiers_model_off");
   if (session.state == urnet::SidecarModelSessionTeamNotAllowed) {
     return Say("models_team_unsupported_harness", InSentence(session.harness));
   }
@@ -129,11 +144,11 @@ hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers) {
                   PriceIn(sellers.from_output_nano_usd_per_million), sellers.count);
 }
 
-hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named) {
+hstring ModelMemberWords(const urnet::SidecarModelMember& member) {
   hstring strength;
   if (member.harness == "strong") strength = Loc("picker_strong");
   if (member.harness == "weak") strength = Loc("picker_weak");
-  return FactsLine({named ? NameText(member.name) : hstring{}, NameText(member.provider_name),
+  return FactsLine({NameText(member.provider_name),
                     NameText(member.label), member.label_signed ? hstring{} : Loc("models_unsigned"), strength,
                     strength.empty()          ? hstring{}
                     : member.harness_measured ? ModelDayText(member.harness_measured_on)
@@ -193,6 +208,30 @@ hstring LocalNoneWords(const std::string& noneId) {
   if (noneId == urnet::SidecarModelLocalNoneSystem) return Loc("models_local_none_system");
   if (noneId == urnet::SidecarModelLocalNoneUnread) return Loc("models_local_none_unread");
   return Loc("models_local_none");
+}
+
+hstring NoModelWords(const std::string& whyId) {
+  if (whyId == urnet::SidecarNoModelNoneYet) return Loc("model_none_yet");
+  if (whyId == urnet::SidecarNoModelNetworkRules) return Loc("model_none_network_rules");
+  if (whyId == urnet::SidecarNoModelOwnSettings) return Loc("model_none_own_settings");
+  return Loc("model_none_unread");
+}
+
+std::optional<kit::Row> NoModelWayRow(const urnet::SidecarNoModelWay& way) {
+  kit::Row row{.key = "way-" + way.way_id, .whole = true};
+  if (way.way_id == urnet::SidecarNoModelWayDownload) {
+    row.key += "-" + way.model;
+    row.title = Loc("model_none_download");
+  } else if (way.way_id == urnet::SidecarNoModelWayPlans) {
+    row.title = Loc("model_none_plans");
+  } else if (way.way_id == urnet::SidecarNoModelWayComputer) {
+    row.title = Loc("model_none_computer");
+  } else {
+    return std::nullopt;
+  }
+  row.supporting = FactsLine({way.model_name.empty() ? hstring{} : NameText(way.model_name),
+                              way.byte_count <= 0 ? hstring{} : SizeText(way.byte_count)});
+  return row;
 }
 
 hstring WayWords(const std::string& kind, const std::string& target) {

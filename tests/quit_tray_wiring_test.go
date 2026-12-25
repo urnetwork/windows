@@ -151,7 +151,7 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 		t.Error("AppController asks before another end than the person's Quit")
 	}
 	question := StripComments(ReadAppSource(t, "Sidecar/Host/QuitQuestion.cpp"))
-	ProvideRequireOrder(t, "MayQuit", question, "if (!urnet::quitLosesEnclave()) return true;", "TaskDialogIndirect(")
+	ProvideRequireOrder(t, "MayQuit", question, "if (!losesEnclave && !stopsMail) return true;", "TaskDialogIndirect(")
 	ProvideRequire(t, "MayQuit", question, "config.nDefaultButton = IDCANCEL;", "return pressed == kQuitAnyway;")
 	ProvideRequire(t, "app.manifest", ReadAppSource(t, "app.manifest"),
 		`name="Microsoft.Windows.Common-Controls" version="6.0.0.0"`)

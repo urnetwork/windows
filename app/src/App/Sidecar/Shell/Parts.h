@@ -31,6 +31,9 @@ const wchar_t* ToneStyleKey(kit::Tone tone);
 // Nothing for "".
 void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::hstring& text, kit::Tone tone);
 
+// The line over rows that stay folded away until it is pressed, and again after.
+kit::Row FoldRow(std::string key, const kit::hstring& title, bool open, std::function<void()> toggle);
+
 // An amount set by a press at a time: fewer and more at its end, and under it what it is or
 // comes to.
 struct Stepper {

@@ -63,6 +63,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorBusy) return Loc("compute_redeem_rate_limited");
   if (errorId == urnet::SidecarComputeErrorMayNotBuy) return Loc("compute_may_not_buy");
   if (errorId == urnet::SidecarComputeErrorSalesClosed) return Loc("compute_sales_closed");
+  if (errorId == urnet::SidecarComputeErrorOwnStorage) return Loc("plan_own_storage");
   if (errorId == urnet::SidecarComputeErrorOtherStore) return Loc("compute_plan_change_there");
   if (errorId == urnet::SidecarComputeErrorCurrentPlan) return Loc("compute_plan_yours_already");
   if (errorId == urnet::SidecarComputeErrorBalanceCap) return Loc("compute_redeem_balance_cap");
@@ -85,6 +86,7 @@ hstring ReasonWords(const std::string& reason) {
   if (reason == urnet::SidecarComputeReasonSalesClosed || reason == urnet::SidecarComputeReasonNoCredits) {
     return Loc("compute_sales_closed");
   }
+  if (reason == urnet::SidecarComputeReasonOwnStorage) return Loc("plan_own_storage");
   if (reason == urnet::SidecarComputeReasonCurrentPlan) return Loc("compute_plan_yours_already");
   if (reason == urnet::SidecarComputeReasonSmallerPlan) return Loc("compute_plan_larger_only");
   if (reason == urnet::SidecarComputeReasonBetaBuild) return Loc("compute_plan_test_build");
@@ -95,7 +97,6 @@ hstring ReasonWords(const std::string& reason) {
   if (reason == urnet::SidecarComputeReasonNameNeeded) return Loc("compute_launch_name_needed");
   if (reason == urnet::SidecarComputeReasonChooseSeller) return Loc("compute_launch_seller");
   if (reason == urnet::SidecarComputeReasonNoSellers) return Loc("compute_launch_no_sellers");
-  if (reason == urnet::SidecarComputeReasonDisclosure) return Loc("compute_launch_read_first");
   // loading shows on the button, a missing price on the plan's row, and a purchase or a
   // sent request says its own
   return {};
@@ -166,7 +167,6 @@ hstring ButtonWords(const std::string& sheet, const urnet::SidecarComputeButton&
   if (act == urnet::SidecarComputeActSignIn) return Loc("add_sign_in_method");
   if (act == urnet::SidecarComputeActPage) return Loc("compute_pay_open_page");
   if (act == urnet::SidecarComputeActRetry) return Loc("retry");
-  if (act == urnet::SidecarComputeActAcknowledge) return Loc("bot_run_understand");
   return Loc("continue_txt");
 }
 
@@ -174,6 +174,15 @@ hstring ButtonWords(const std::string& sheet, const urnet::SidecarComputeButton&
 
 hstring ClaimWords(const std::string& region) {
   return region.empty() ? hstring{} : Say("compute_holder_claim", InSentence(region));
+}
+
+hstring EnclaveWhyWords(const std::string& whyFormId) {
+  if (whyFormId == urnet::SidecarBridgeFormPrice) return Loc("bridge_enclave_price");
+  if (whyFormId == urnet::SidecarBridgeFormDisclosure) return Loc("bridge_enclave_disclosure");
+  if (whyFormId == urnet::SidecarBridgeFormNoMachine) return Loc("bridge_enclave_no_machine");
+  if (whyFormId == urnet::SidecarBridgeFormBalance) return Loc("bridge_enclave_balance");
+  if (whyFormId == urnet::SidecarBridgeFormTier) return Loc("bridge_enclave_tier");
+  return {};
 }
 
 hstring HolderWords(const std::string& provider) {

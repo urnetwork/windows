@@ -259,6 +259,7 @@ hstring NotTakenCause(const std::string& failedId) {
     return Loc("storage_being_set_up");
   }
   if (failedId == urnet::SidecarBotFailedNothingToCompact) return Loc("bot_run_compact_nothing");
+  if (failedId == urnet::SidecarBotFailedPickModel) return Loc("bot_run_pick_model");
   return {};
 }
 
@@ -290,7 +291,8 @@ bool IsFailedNotice(const std::string& id) {
 hstring HoldWords(const std::string& reason) {
   if (reason == urnet::SidecarBotHoldReview) return Loc("attached_title");
   if (reason == urnet::SidecarBotHoldTeam) return Loc("models_team_tee_floor");
-  if (reason == urnet::SidecarBotHoldTeeOnly) return Loc("models_tee_only_active");
+  if (reason == urnet::SidecarBotHoldTeamTierOff) return Loc("model_tiers_model_off_team");
+  if (reason == urnet::SidecarBotHoldTierOff) return Loc("model_tiers_model_off");
   if (reason == urnet::SidecarBotHoldRefused) return Loc("models_not_allowed");
   return {};
 }
@@ -331,6 +333,10 @@ hstring LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineSpawned) return Say("bot_run_spawned", InSentence(line.text));
   if (what == urnet::SidecarThreadLineExited) return Say("bot_run_exited", InSentence(line.text));
   if (what == urnet::SidecarThreadLinePlanLimit) return Say("plan_limit_title", InSentence(line.text));
+  if (what == urnet::SidecarThreadLineNotesNotStored) {
+    return line.detail == urnet::SidecarThreadNotesNotRead ? Loc("bot_run_notes_not_read")
+                                                           : Loc("bot_run_notes_unavailable");
+  }
   if (what == urnet::SidecarThreadLineEnded) return Loc("bot_run_ended");
   return {};
 }

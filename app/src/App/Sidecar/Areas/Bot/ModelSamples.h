@@ -13,6 +13,9 @@ urnet::SidecarModelPickerSnapshot SampleModelsAll();
 urnet::SidecarModelPickerSnapshot SampleModelsFound();
 urnet::SidecarModelPickerSnapshot SampleModelsFailed();
 urnet::SidecarModelPickerSnapshot SampleModelsLocalNone();
+// a person who has no model, and each way to one
+urnet::SidecarNoModel SampleNoModel();
+urnet::SidecarModelPickerSnapshot SampleModelsNoModel();
 // T48: a pair with its figures, and this device's own model with its file
 urnet::SidecarModelPickerSnapshot SampleModelsCombination();
 urnet::SidecarModelPickerSnapshot SampleModelsOwn();
@@ -23,5 +26,8 @@ urnet::SidecarModelPickerSnapshot SampleModelsConfirm();
 urnet::SidecarModelSettingsSnapshot SampleModelSettings();
 urnet::SidecarModelSettingsSnapshot SampleModelsAllowed();
 urnet::SidecarModelSettingsSnapshot SampleModelsReset();
+
+// T86, accepted and with every tier on
+urnet::SidecarModelTiersSnapshot SampleTiers();
 
 }  // namespace urnw::sidecar::bot

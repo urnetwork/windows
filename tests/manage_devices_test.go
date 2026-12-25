@@ -71,8 +71,8 @@ func TestManageDevicesHostWiring(t *testing.T) {
 	ProvideRequire(t, "OpenManageDevicesOnApiLocked", onApi,
 		"byJwt = refusedSignIn_->byJwt;",
 		"retry = [this] { RetryRefusedSignIn(); };",
-		"byJwt = localState_->getByJwt();",
-		"urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));")
+		"urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry))",
+		"api_->openManageDevicesViewController();")
 	start := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::StartManageDevicesLocked(")
 	listener := clientLimitBlock(t, "StartManageDevicesLocked", start, "addManageDevicesListener(", "manageDevicesVc_.start();")
 	ProvideRequire(t, "the device list's listener", listener,

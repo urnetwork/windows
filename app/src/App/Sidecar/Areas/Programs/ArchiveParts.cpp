@@ -126,22 +126,28 @@ void AddProposal(std::vector<kit::Item>& items, const urnet::SidecarProgramPropo
   items.push_back({.key = "history", .part = std::move(group)});
 }
 
-void AddAudience(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents) {
-  const LinkFor audience = LinkForOf(contents.audience);
-  if (audience == LinkFor::Unsaid) return;
+hstring AudienceWords(LinkFor audience) {
+  if (audience == LinkFor::Unsaid) return {};
+  return audience == LinkFor::Team ? Loc("your_network") : Loc("bridge_visitor_accounts");
+}
+
+hstring AnswersWords(const urnet::SidecarProgramContents& contents) {
   const std::string& warning = contents.warning;
   const hstring answers = warning.empty()                               ? hstring{}
                           : warning == urnet::SidecarShareNoneAlwaysOn ? Loc("programs_share_not_always")
                           : warning == urnet::SidecarShareNone         ? Loc("programs_share_none")
                                                                        : Loc("programs_share_unproved");
-  const hstring who = audience == LinkFor::Team ? Loc("your_network") : Loc("bridge_visitor_accounts");
-  items.push_back(
-      {.key = "audience",
-       .part = kit::Group{{{.key = "audience",
-                            .title = Loc("programs_audience"),
-                            .supporting = FactsLine(
-                                {answers, contents.until_indexer ? Loc("programs_share_until_indexer") : hstring{}}),
-                            .end = kit::End::Value(who)}}}});
+  return FactsLine({answers, contents.until_indexer ? Loc("programs_share_until_indexer") : hstring{}});
+}
+
+void AddAudience(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents) {
+  const LinkFor audience = LinkForOf(contents.audience);
+  if (audience == LinkFor::Unsaid) return;
+  items.push_back({.key = "audience",
+                   .part = kit::Group{{{.key = "audience",
+                                        .title = Loc("programs_audience"),
+                                        .supporting = AnswersWords(contents),
+                                        .end = kit::End::Value(AudienceWords(audience))}}}});
 }
 
 void AddContents(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents, bool history,

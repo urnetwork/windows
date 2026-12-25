@@ -23,6 +23,9 @@ hstring TaskWords(const std::string& task);
 hstring TaskExample(const std::string& task);
 
 hstring ModelGroupWords(const std::string& group);
+// What the catalog calls each model of a row, a line each and whole; "" where the title
+// says it.
+hstring FullNamesWords(const std::optional<urnet::StringList>& names);
 // Why a row is recommended, "" for one that isn't.
 hstring ModelWhyWords(const std::string& whyId);
 // Why a change wasn't made.
@@ -34,8 +37,8 @@ hstring ModelTagWords(const std::optional<urnet::SidecarModelTag>& tag);
 // "Local · free", the prices of a million tokens, or the catalog's words for a plan or a pair.
 hstring ModelPriceWords(const urnet::SidecarModelRow& row);
 hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers);
-// Its company, label, harness and what it is told, whole.
-hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named);
+// Its company, label, harness and what it is told, whole. Its name is its row's title.
+hstring ModelMemberWords(const urnet::SidecarModelMember& member);
 // "US$0.04 per finished task · 83% success · 12 min".
 hstring ModelFiguresWords(const urnet::SidecarModelFigures& figures);
 // A day the catalog writes as 2027-01-04, in the person's language; as it is where it is
@@ -52,6 +55,11 @@ hstring ModelFileErrorWords(const std::string& errorId);
 // Why no model runs on this computer (SidecarModelPickerSnapshot::local_none_id), "" where
 // one can.
 hstring LocalNoneWords(const std::string& noneId);
+// Why a person has no model, which is a state and no error.
+hstring NoModelWords(const std::string& whyId);
+// One way to a model, by its words and the file that it takes; what it does is the page's.
+// None for a way that this app doesn't know.
+std::optional<kit::Row> NoModelWayRow(const urnet::SidecarNoModelWay& way);
 
 // A way the calls leave, what the company sees then, and why it can't be chosen.
 hstring WayWords(const std::string& kind, const std::string& target);

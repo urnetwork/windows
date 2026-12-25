@@ -53,6 +53,7 @@ hstring Notice(const Snapshot& snapshot) {
   if (id == urnet::SidecarConnectionNoticeDisconnected) return Say("connections_disconnected", name);
   if (id == urnet::SidecarConnectionNoticeCheck) return Loc("connections_check");
   const std::string& error = snapshot.notice_error_id;
+  if (error == urnet::SidecarConnectionErrorReplaced) return Loc("sign_in_replaced");
   if (error == urnet::SidecarConnectionErrorExpired) return Loc("connections_expired");
   if (error == urnet::SidecarConnectionErrorMaxCount) return Loc("connections_max");
   if (error == urnet::SidecarConnectionErrorChanged) return Loc("connections_changed");
@@ -229,8 +230,9 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     std::vector<kit::Item> items;
     AddNotice(items);
     const bool reads = AddReadFirst(items);
-    const hstring state = StateDetail(connection.state_id);
-    if (!state.empty()) items.push_back(MessageItem("state", state));
+    if (const hstring state = StateDetail(connection.state_id); !AddSignInPage(items) && !state.empty()) {
+      items.push_back(MessageItem("state", state));
+    }
     kit::Facts facts{{{Loc("connections_service"), ServiceName(connection)}}};
     if (!connection.account_name.empty()) {
       facts.facts.push_back({Loc("account"), NameText(connection.account_name)});
@@ -301,6 +303,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     std::vector<kit::Item> items;
     AddNotice(items);
     const bool reads = AddReadFirst(items);
+    AddSignInPage(items);
     if (!service.summary.empty()) {
       items.push_back({.key = "summary", .part = kit::Note{winrt::to_hstring(service.summary)}});
     }
@@ -323,6 +326,13 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                      .enabled = std::any_of(features.begin(), features.end(),
                                             [](const Feature& feature) { return feature.on; }),
                      .busy = connecting}});
+  }
+
+  // Whether a sign-in waits in the browser, which is said then.
+  bool AddSignInPage(std::vector<kit::Item>& items) {
+    if (shown_->sign_in_page_id == urnet::SidecarSignInPageNone) return false;
+    items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
+    return true;
   }
 
   static void AddFeatures(std::vector<kit::Item>& items, std::vector<kit::Row> rows) {
@@ -412,6 +422,10 @@ void AddConnections(Areas& areas) {
   Snapshot connect = Sample();
   connect.service = connect.services->front();
   add("connect-service", connect, "");
+  Snapshot browser = connect;
+  browser.act_id = urnet::SidecarConnectionActConnect;
+  browser.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  add("connect-service-browser", browser, "");
   connect.disclosure_id = "google";
   connect.act_id = urnet::SidecarConnectionActConnect;
   add("connect-read-first", connect, "");

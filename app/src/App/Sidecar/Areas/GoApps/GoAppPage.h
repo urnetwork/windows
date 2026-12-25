@@ -33,6 +33,8 @@ class GoAppPage : public ControllerScreen<urnet::SidecarGoAppViewController, urn
   GoAppPage(const ScreenContext& context, const hstring& title);
 
   void Draw(const Snapshot* snapshot) final;
+  // The next controller's versions begin again: none of them answers an amount sent to this one.
+  void OnLeavingSidecar() override { budgetSentAt_.reset(); }
   // The page's parts, its menu and its button. `now` is null while there is nothing to show.
   virtual void AddParts(std::vector<kit::Item>& items, const Snapshot& now) = 0;
   virtual std::vector<kit::Action> MenuOf(const Snapshot& now) = 0;

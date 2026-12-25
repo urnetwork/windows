@@ -20,6 +20,11 @@ using pages::Loc;
 void AddStorageHome(Areas& areas);
 // ST7 to ST16.
 void AddStorageMove(Areas& areas);
+// ST7's argument from the page where a Team is bought: its storage has to be with
+// URnetwork first, and the page leads back there.
+inline constexpr const char* kMoveForTeam = "team";
+// ST7's argument from Storage, where a person on Pro moves theirs without buying anything.
+inline constexpr const char* kMoveForPro = "pro";
 // ST18.
 void AddPairedDevices(Areas& areas);
 
@@ -30,6 +35,8 @@ inline void AddNotice(std::vector<kit::Item>& items, const std::string& noticeId
   if (noticeId.empty()) return;
   kit::hstring words = Loc("storage_act_check");
   if (noticeId == "refused") words = text.empty() ? Loc("storage_act_refused") : winrt::to_hstring(text);
+  // no window of this computer can ask for its password, so nothing was done
+  if (noticeId == urnet::SidecarStorageNoticeNoUnlock) words = Loc("approval_unlock_unsupported");
   items.push_back(MessageItem("notice", words, kit::Action{.label = Loc("dismiss"), .run = std::move(dismiss)}));
 }
 

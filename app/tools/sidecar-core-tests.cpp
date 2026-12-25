@@ -34,6 +34,7 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Core/CodeLines.h"
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
@@ -43,6 +44,7 @@
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
+#include "Sidecar/Core/MarkedText.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
@@ -161,6 +163,12 @@ void NetworkStateCases() {
   using State = std::pair<std::string, std::string>;
   Check(NetworkState("absent", false, "") == State("set_up", ""), "network: nobody has started it");
   Check(NetworkState("absent", true, "device") == State("set_up", ""), "network: the start comes before the wait");
+  for (const char* start : {"absent", "asked", "return", "started", ""}) {
+    for (const char* restore : {"restore", "restore_words"}) {
+      Check(NetworkState(start, true, restore) == State("waiting", restore), "network: a restore comes before the start");
+      Check(NetworkState(start, false, restore).first != "waiting", "network: no restore without the wait");
+    }
+  }
   Check(NetworkState("asked", false, "") == State("set_up", "asked") &&
             NetworkState("return", false, "") == State("set_up", "asked"),
         "network: this computer starts it, until it is back in its place");
@@ -921,6 +929,24 @@ void HolderCases() {
     own->Open([record = h.record] { return FakeController(record); });
     h.Settle();
     Check(count == 1 && h.record->calls.back() == "close", "holder: a drawing may close the page");
+  }
+  {
+    // a drawing that fails is told, and the next change is drawn
+    Held h;
+    h.onDraw = [](const std::string& text) {
+      if (text == "one" || text == "none") throw std::runtime_error("synthetic");
+    };
+    h.Open();
+    h.Settle();
+    Check(h.failures == Texts{"draw"}, "holder: a drawing that throws is told, and goes no further");
+    h.Become(2, "two");
+    h.Settle();
+    Check(h.drawn == Texts({"one", "two"}), "holder: and the next snapshot is drawn");
+    Check(h.record->readsSince == std::vector<int64_t>({0, 0}),
+          "holder: with every row, since the page may not have taken the last ones");
+    h.holder->Open([] { return FakeController(); });
+    h.Settle();
+    Check(h.failures == Texts({"draw", "draw"}), "holder: also where there is no controller to draw");
   }
   {
     // no controller to hold: the page is told once
@@ -1765,6 +1791,25 @@ void TabCases() {
         "tabs: a file's first lines stand at the same stops");
 }
 
+void MarkedTextCases() {
+  // "[the] hotel [by]", with what is marked in brackets
+  const auto shown = [](std::wstring_view line, std::wstring_view words, const std::vector<int64_t>& marks) {
+    std::wstring all;
+    for (const MarkedRun& run : MarkedRuns(line, words, marks)) all += run.marked ? L"[" + run.text + L"]" : run.text;
+    return all;
+  };
+  Check(shown(L"Dana wrote \u201cthe hotel\u201d on Dec 14", L"the hotel", {4, 9}) ==
+            L"Dana wrote \u201cthe [hotel]\u201d on Dec 14",
+        "marks: the words searched for, inside the line");
+  Check(shown(L"river wrote river bank", L"river bank", {0, 5, 6, 10}) == L"river wrote [river] [bank]",
+        "marks: the words, and not the same ones in the name before them");
+  Check(shown(L"a b", L"b", {}) == L"a b", "marks: none");
+  Check(shown(L"a b", L"", {0, 1}) == L"a b", "marks: no words to be in");
+  Check(shown(L"a b", L"c", {0, 1}) == L"a b", "marks: the line doesn't have the words as they are");
+  Check(shown(L"say abc", L"abc", {-1, 2, 2, 2, 1, 9, 2}) == L"say abc", "marks: out of range, empty and half a pair");
+  Check(shown(L"say abc", L"abc", {1, 3, 0, 2}) == L"say a[bc]", "marks: one that goes back is passed over");
+}
+
 // Android's KitCodeBreaksTest, case by case.
 void CodeLinesCases() {
   const auto linesOf = [](const std::u16string& text, int columns, size_t betweenAt = 0) {
@@ -1952,7 +1997,20 @@ void WholeLinesCases() {
   Check(cutOf(30, {{0, 40, 10}}) == 30, "nor does a line that is higher than it");
 }
 
+// What changes the account asks for its sign-in; what this device's own client can do doesn't.
+void AccountSignInCases() {
+  for (const char* id : {"TM1", "TM9", "team_people", "device_approval", "A4", "A5", "set_up", "storage_restore",
+                         "take_back"}) {
+    Check(AsksAccountSignIn(id), std::string(id) + " asks for the account's sign-in");
+  }
+  for (const char* id : {"", "A1", "B1", "B12", "T1", "ST3", "S1", "BR1", "waiting", "recovery_code", "lost_keys",
+                         "needs_you", "privacy", "settings"}) {
+    Check(!AsksAccountSignIn(id), std::string(id) + " works by the device's client");
+  }
+}
+
 int main() {
+  AccountSignInCases();
   StateWordsCases();
   NetworkStateCases();
   DaemonWordsCases();
@@ -1974,6 +2032,7 @@ int main() {
   KeyedViewsCases();
   StoredSizeCases();
   CodeLinesCases();
+  MarkedTextCases();
   TabCases();
   LeftToRightCases();
   EndSeenCases();

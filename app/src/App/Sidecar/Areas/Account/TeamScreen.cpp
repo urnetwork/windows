@@ -24,6 +24,8 @@ using Snapshot = urnet::SidecarTeamSnapshot;
 using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
 using Charges = urnet::SidecarTeamCharges;
+using OwnKeys = urnet::SidecarTeamOwnKeys;
+using Deletion = urnet::SidecarTeamDeletion;
 using AskSnapshot = urnet::SidecarTeamAskSnapshot;
 using kit::hstring;
 using pages::Loc;
@@ -129,6 +131,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
       page().SetFoot({});
     }
     AskCharges(shown && snapshot->charges ? snapshot->charges->change : std::nullopt);
+    AskOwnKeys(shown && snapshot->own_keys ? snapshot->own_keys->change : std::nullopt);
+    AskDeletion(snapshot ? snapshot->deletion : std::nullopt);
   }
 
   void AddContent(std::vector<kit::Item>& items, const Snapshot& now) {
@@ -170,6 +174,16 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                       .press = [] { OpenLink(kServicesUrl); }});
     }
     items.push_back({.key = "more", .part = kit::Group{std::move(more)}});
+    if (now.show_delete) {
+      if (const hstring why = TeamReason(now.delete_reason_id); !why.empty()) {
+        items.push_back(NoteItem("delete-why", why));
+      }
+      std::vector<kit::Action> actions{{.label = Loc("team_delete_action"),
+                                        .run = [this] { Act([](const Controller& c) { c.openDeletion(); }); },
+                                        .danger = true,
+                                        .enabled = now.delete_reason_id.empty()}};
+      items.push_back({.key = "delete", .part = kit::Actions{.actions = std::move(actions)}});
+    }
   }
 
   kit::Row PageRow(const char* page, const hstring& title) {
@@ -200,16 +214,22 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddWaits(std::vector<kit::Item>& items, const Snapshot& now) {
     for (const auto& waits : ValuesOf(now.attention)) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
+      // changes of other admins that this person's signature is asked for
+      const bool changes = waits.id == "changes";
       // one of a newer sdk has no words here
-      if (!removals && waits.id != urnet::SidecarTeamAttentionWaiting) continue;
+      if (!removals && !changes && waits.id != urnet::SidecarTeamAttentionWaiting) continue;
       items.push_back(
           {.key = "waits-" + waits.id,
            .part = kit::Attention{
-               .title = FactsLine({removals ? Loc("team_removals_owed") : Loc("waiting_for_approval"),
+               .title = FactsLine({removals  ? Loc("team_removals_owed")
+                                   : changes ? Loc("team_sign_owed")
+                                             : Loc("waiting_for_approval"),
                                    CountText(waits.count)}),
                .text = removals ? Loc("team_removal_owed") : hstring{},
                .actions = {{.label = Loc("other_device_review"),
-                            .run = [this, page = removals ? kTeamPeople : kTeamWaiting] { context().open({page}); }}}}});
+                            .run = [this, page = removals ? kTeamPeople : changes ? kTeamRules : kTeamWaiting] {
+                              context().open({page});
+                            }}}}});
     }
   }
 
@@ -218,6 +238,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const TeamRow& row : ValuesOf(section.rows)) {
       if (row.id == urnet::SidecarTeamRowCharges) {
         if (now.charges) rows.push_back(ChargesRow(*now.charges));
+      } else if (row.id == urnet::SidecarTeamRowOwnKeys) {
+        if (now.own_keys) rows.push_back(OwnKeysRow(*now.own_keys));
       } else if (Leads(row.id)) {
         rows.push_back(RowOf(row));
       }
@@ -246,6 +268,16 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
+  // The end of a switch of the Team's: its word alone where the person can't change it, and
+  // neither for one that couldn't be read.
+  static kit::End SwitchEnd(const std::string& reasonId, bool allowed, const hstring& title,
+                            std::function<void(bool)> turn) {
+    if (reasonId == urnet::SidecarTeamNotBusy) return kit::End::Busy(title);
+    if (reasonId.empty()) return kit::End::Switch(allowed, std::move(turn));
+    if (reasonId == urnet::SidecarTeamNotUnread) return {};
+    return kit::End::Value(allowed ? Loc("on") : Loc("off"));
+  }
+
   // Whether the Team pays for its members' data on other people's sites. The server says
   // who may change it: for anyone else the row only shows it, and who can.
   kit::Row ChargesRow(const Charges& charges) {
@@ -266,15 +298,30 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                  .title = Loc("team_charges"),
                  .whole = true,
                  .supporting = now.empty() ? about : about + L"\n" + now};
-    if (busy) {
-      row.end = kit::End::Busy(row.title);
-    } else if (charges.reason_id.empty()) {
-      row.end = kit::End::Switch(charges.allowed,
-                                 [this](bool on) { Act([on](const Controller& c) { c.openCharges(on); }); });
-    } else if (charges.reason_id != urnet::SidecarTeamNotUnread) {
-      // of one that couldn't be read the row says neither
-      row.end = kit::End::Value(charges.allowed ? Loc("on") : Loc("off"));
+    row.end = SwitchEnd(charges.reason_id, charges.allowed, row.title,
+                        [this](bool on) { Act([on](const Controller& c) { c.openCharges(on); }); });
+    return row;
+  }
+
+  // Whether members may run agents on provider keys of their own. It is in the Team's
+  // rules, so a device that can't sign them only shows it.
+  kit::Row OwnKeysRow(const OwnKeys& keys) {
+    const std::string& reason = keys.reason_id;
+    std::vector<hstring> lines{Loc("team_own_keys_about")};
+    if (keys.some && reason != urnet::SidecarTeamNotUnread) lines.push_back(Loc("team_own_keys_some"));
+    if (keys.change && !keys.change->error_id.empty()) {
+      lines.push_back(RefusalText(keys.change->error_id, {}));
+    } else if (reason == urnet::SidecarTeamNotRole) {
+      lines.push_back(Loc("team_own_keys_who"));
+    } else if (reason == urnet::SidecarTeamNotHere) {
+      lines.push_back(Loc("team_own_keys_elsewhere"));
+    } else if (!reason.empty() && reason != urnet::SidecarTeamNotBusy) {
+      lines.push_back(TeamReason(reason));
     }
+    kit::Row row{.key = urnet::SidecarTeamRowOwnKeys, .title = Loc("team_own_keys"), .whole = true};
+    for (const hstring& line : lines) row.supporting = row.supporting.empty() ? line : row.supporting + L"\n" + line;
+    row.end = SwitchEnd(reason, keys.allowed, row.title,
+                        [this](bool on) { Act([on](const Controller& c) { c.openOwnKeys(on); }); });
     return row;
   }
 
@@ -285,23 +332,106 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const int64_t id = change->id;
-    SheetParts parts =
-        ActParts(Loc("team_charges_off_title"),
-                 {.label = Loc("turn_off"),
-                  .run = [this, id] { Act([id](const Controller& c) { c.confirmCharges(id); }); },
-                  .danger = true});
-    parts.items.push_back(WordsItem("effect", Loc("team_charges_off_effect")));
-    sheet_.Show(root(), context(), std::move(parts),
-                [this, id] { Act([id](const Controller& c) { c.closeCharges(id); }); });
+    AskOff(sheet_, Loc("team_charges_off_title"), Loc("team_charges_off_effect"),
+           [this, id] { Act([id](const Controller& c) { c.confirmCharges(id); }); },
+           [this, id] { Act([id](const Controller& c) { c.closeCharges(id); }); });
+  }
+
+  // The same for own keys: an agent that runs on one stops.
+  void AskOwnKeys(const std::optional<urnet::SidecarTeamOwnKeysChange>& change) {
+    if (!change || change->state_id != urnet::SidecarTeamStepConfirm) {
+      ownKeys_.Close();
+      return;
+    }
+    const int64_t id = change->id;
+    AskOff(ownKeys_, Loc("team_own_keys_off_title"), Loc("team_own_keys_off_effect"),
+           [this, id] { Act([id](const Controller& c) { c.confirmOwnKeys(id); }); },
+           [this, id] { Act([id](const Controller& c) { c.closeOwnKeys(id); }); });
+  }
+
+  void AskOff(SheetSlot& slot, const hstring& title, const hstring& effect, std::function<void()> turnOff,
+              std::function<void()> close) {
+    SheetParts parts = ActParts(title, {.label = Loc("turn_off"), .run = std::move(turnOff), .danger = true});
+    parts.items.push_back(WordsItem("effect", effect));
+    slot.Show(root(), context(), std::move(parts), std::move(close));
+  }
+
+  // The Team's name typed, and its key saved first where only this computer has it. The
+  // controller checks the name, the role and the sign-in again as it sends. What follows is
+  // the app's (AppController::DeletingTeam): this page may be gone by then.
+  void AskDeletion(const std::optional<Deletion>& deletion) {
+    if (!deletion) {
+      delete_.Close();
+      return;
+    }
+    const int64_t id = deletion->id;
+    if (id != deletes_) {
+      deletes_ = id;
+      needsBackup_ = host().KeyNeedsBackup(deletion->network_id);
+    }
+    const std::string& step = deletion->state_id;
+    const bool failed = step == urnet::SidecarTeamStepFailed;
+    const bool sent = step == urnet::SidecarTeamStepSending || step == urnet::SidecarTeamStepDone;
+    // where the answer was lost the Team may be gone all the same
+    if (failed && deletion->error_id != urnet::SidecarTeamErrorUnknown) host().TeamNotDeleted();
+
+    SheetParts parts{.title = Loc("team_delete_action")};
+    const std::wstring name = InSentence(deletion->network_name);
+    parts.items.push_back(WordsItem("effect", Say("team_delete_effect", name)));
+    parts.items.push_back(WordsItem("storage", Loc("team_delete_storage")));
+    if (needsBackup_ && !sent) {
+      parts.items.push_back(WordsItem("key", Loc("team_delete_key_warning")));
+      std::vector<kit::Action> actions{{.label = Loc("bittensor_key_back_up_first"), .run = [this, id] {
+                                          Act([id](const Controller& c) { c.cancelDeletion(id); });
+                                          // its page has a dialog of its own
+                                          delete_.Close([this] { host().BackUpKey(); });
+                                        }}};
+      parts.items.push_back({.key = "back-up", .part = kit::Actions{.actions = std::move(actions)}});
+    }
+    if (failed) {
+      AddSaid(parts.items, "failed", Loc("team_delete_failed"), kit::Tone::Danger);
+      // the server's own words
+      if (!deletion->error_message.empty()) {
+        parts.items.push_back(NoteItem("why", NameText(deletion->error_message)));
+      }
+    } else {
+      parts.items.push_back({.key = "name",
+                             .part = kit::Field{.label = Loc("network_name_label"),
+                                                .fill = id,
+                                                .enabled = step == urnet::SidecarTeamStepConfirm,
+                                                .line = Say("delete_account_type_network_name", name),
+                                                .edited = [this, id](std::string text) {
+                                                  Act([id, text = std::move(text)](const Controller& c) {
+                                                    c.setDeletionName(id, text);
+                                                  });
+                                                }}});
+      parts.action = {.label = Loc("team_delete_action"),
+                      .run = [this, id, network = deletion->network_id] {
+                        Act([id, deleted = host().DeletingTeam(network)](const Controller& c) {
+                          c.confirmDeletion(id, deleted);
+                        });
+                      },
+                      .danger = true,
+                      .enabled = deletion->can_confirm,
+                      .busy = sent};
+    }
+    parts.canLeave = !sent;
+    delete_.Show(root(), context(), std::move(parts),
+                 [this, id] { Act([id](const Controller& c) { c.cancelDeletion(id); }); });
   }
 
   std::optional<Snapshot> now_;
   std::optional<PlanSnapshot> plan_;
+  // the opening of the deletion that was looked at last, and whether its key isn't saved
+  int64_t deletes_ = 0;
+  bool needsBackup_ = false;
   // this device's standing with the Team's network, as the asking's controller says it
   std::string outside_;
   FootedColumn column_;
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   SheetSlot sheet_;
+  SheetSlot ownKeys_;
+  SheetSlot delete_;
 };
 
 // ---- the person's networks (A3) ------------------------------------------------
@@ -404,7 +534,7 @@ Snapshot SampleTeam(const char* role) {
   snapshot.role_id = role;
   snapshot.tier_id = "team";
   snapshot.show_services = true;
-  snapshot.show_add = owner;
+  snapshot.show_add = snapshot.show_delete = owner;
   urnet::SidecarTeamSectionList sections;
   const auto add = [&sections](const char* id, urnet::SidecarTeamRowList rows) {
     urnet::SidecarTeamSection section;
@@ -431,14 +561,18 @@ Snapshot SampleTeam(const char* role) {
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider), SampleRow(urnet::SidecarTeamRowCustomDomain, 1),
          SampleRow(urnet::SidecarTeamRowAuditLog), SampleRow(urnet::SidecarTeamRowBilling),
-         SampleRow(urnet::SidecarTeamRowCharges)});
+         SampleRow(urnet::SidecarTeamRowCharges), SampleRow(urnet::SidecarTeamRowOwnKeys)});
   } else {
-    add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
+    add(urnet::SidecarTeamSectionSettings,
+        {SampleRow(urnet::SidecarTeamRowCharges), SampleRow(urnet::SidecarTeamRowOwnKeys)});
   }
   snapshot.sections = std::move(sections);
   snapshot.charges = Charges{};
   snapshot.charges->allowed = true;
   snapshot.charges->reason_id = owner ? "" : urnet::SidecarTeamNotRole;
+  snapshot.own_keys = OwnKeys{};
+  snapshot.own_keys->allowed = snapshot.own_keys->some = true;
+  snapshot.own_keys->reason_id = snapshot.charges->reason_id;
   return snapshot;
 }
 
@@ -512,6 +646,25 @@ void AddTeam(Areas& areas) {
   asks.charges->change->id = 1;
   asks.charges->change->state_id = urnet::SidecarTeamStepConfirm;
   add("team-charges", asks);
+  Snapshot keys = SampleTeam(urnet::SidecarTeamRoleOwner);
+  keys.own_keys->change = urnet::SidecarTeamOwnKeysChange{};
+  keys.own_keys->change->id = 1;
+  keys.own_keys->change->state_id = urnet::SidecarTeamStepConfirm;
+  add("team-own-keys", keys);
+  keys.own_keys->change.reset();
+  keys.own_keys->reason_id = urnet::SidecarTeamNotHere;
+  add("team-own-keys-elsewhere", std::move(keys));
+  Snapshot deletes = SampleTeam(urnet::SidecarTeamRoleOwner);
+  deletes.deletion = Deletion{};
+  deletes.deletion->id = 1;
+  deletes.deletion->state_id = urnet::SidecarTeamStepConfirm;
+  deletes.deletion->network_name = "northwind";
+  add("team-delete", deletes);
+  deletes.deletion->state_id = urnet::SidecarTeamStepSending;
+  add("team-delete-sending", deletes);
+  deletes.deletion->state_id = urnet::SidecarTeamStepFailed;
+  deletes.deletion->error_id = urnet::SidecarTeamErrorUnknown;
+  add("team-delete-failed", deletes);
   Snapshot off = SampleTeam(urnet::SidecarTeamRoleOwner);
   off.attention.reset();
   off.add_reason_id = urnet::SidecarTeamNotOffline;

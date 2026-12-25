@@ -88,12 +88,12 @@ void AddFailed(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) 
   if (error == urnet::SidecarSignOutOffline) {
     AddLines(parts, {Loc("sign_out_offline")});
   } else if (error == urnet::SidecarSignOutLocked) {
-    AddLines(parts, {Loc("sign_out_unlock_first"), Loc("sign_out_device_stays")});
+    AddLines(parts, {Loc("sign_out_unlock_first"), Loc("sign_out_device_stays"), Loc("sign_out_found_again")});
   } else if (error == urnet::SidecarSignOutNotHere) {
     // the person's own ur runs the services: this computer stays in its network with it
     AddLines(parts, {Say("sign_out_own_ur", InSentence("ur logout"))});
   } else if (error == urnet::SidecarSignOutNotOpen || error == urnet::SidecarSignOutStartOver) {
-    AddLines(parts, {Loc("sign_out_device_stays")});
+    AddLines(parts, {Loc("sign_out_device_stays"), Loc("sign_out_found_again")});
   } else {
     // the services don't answer, so nobody can say what stays, or the sign-out failed
     AddLines(parts, {error == urnet::SidecarSignOutNoAnswer ? Loc("sign_out_no_answer") : Loc("sign_out_failed")});
@@ -123,7 +123,7 @@ SheetParts SignOutSheet(const Snapshot& now, const SignOutActs& acts) {
     if (acts.devices) AddLinks(parts, {{.label = Loc("devices"), .run = acts.devices}});
     parts.action = {.label = Loc("sign_out_leave"), .run = acts.leave};
   } else if (step == urnet::SidecarSignOutStepMoving) {
-    AddLines(parts, {Loc("sign_out_storage_moving")});
+    AddLines(parts, {Loc("sign_out_storage_moving"), Loc("sign_out_found_again")});
     parts.action = {.label = Loc("sign_out_leave"), .run = acts.leave};
   } else if (step == urnet::SidecarSignOutStepUnreadable) {
     AddLines(parts, {Loc("sign_out_storage_unreadable")});

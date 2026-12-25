@@ -148,6 +148,44 @@
         <Setter Property="FlowDirection" Value="LeftToRight" />
         <Setter Property="TextAlignment" Value="DetectFromContent" />
     </Style>
+    <!-- a message as it was sent, block by block (SentBody.cpp), which sets each one's side -->
+    <Style x:Key="BurnerMessageHeadingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitHeadingTextStyle}">
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="BurnerMessageStrongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BurnerMessageTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="BurnerMessageCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BurnerMessageTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
+    <Style x:Key="BurnerMessageQuoteTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BurnerMessageTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
+    </Style>
+    <Style x:Key="BurnerMessageDetailTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextAlignment" Value="DetectFromContent" />
+    </Style>
+    <Style x:Key="BurnerMessageRuleStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitLineBrush}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style x:Key="BurnerQuoteLineStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="Width" Value="2" />
+    </Style>
+    <!-- a picture's room, in sight while the picture is on its way -->
+    <Style x:Key="BurnerPictureStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitSkeletonBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="BurnerPictureButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
     <!-- what can be done with it, a picture over its name -->
     <Style x:Key="BurnerActStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />

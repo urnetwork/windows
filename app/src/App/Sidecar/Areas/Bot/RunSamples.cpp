@@ -10,6 +10,7 @@
 
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -92,6 +93,8 @@ RowText Search(int number) {
                     "Implementers may provide for some small leeway, usually no more than a few minutes."}};
   found.nano_usd = 5'000'000;
   found.disclosure_id = "search:web";
+  found.provider_name = "Example Search";
+  found.tier_id = urnet::SidecarModelTierNotPrivate;
   search.first.tool->search = found;
   return search;
 }
@@ -101,6 +104,8 @@ RowText Status(int number, int64_t nanoUsd) {
   row.status = urnet::SidecarThreadStatusView{};
   row.status->model = "Qwen3 Coder 480B";
   row.status->label = "A1";
+  row.status->tier_id = urnet::SidecarModelTierEnterprise;
+  row.status->provider_name = "Example Cloud";
   row.status->nano_usd = nanoUsd;
   row.status->run_nano_usd = 41'200'000;
   return {row, ""};
@@ -248,6 +253,7 @@ urnet::SidecarBotRunSnapshot Run() {
   model.name = "Qwen3 Coder 480B";
   model.short_name = "Qwen3 Coder 480B";
   model.seen = urnet::SidecarBotModelSeenTee;
+  model.tier_id = urnet::SidecarModelTierEnterprise;
   run.model = model;
   run.has_agent_count = true;
   run.agent_count = 3;
@@ -259,6 +265,7 @@ urnet::SidecarBotRunSnapshot Run() {
 urnet::SidecarBotRunSnapshot Working() {
   urnet::SidecarBotRunSnapshot run = Run();
   run.session->running = run.can_queue = run.can_stop = true;
+  run.model->stop_charged = true;
   return run;
 }
 
@@ -520,7 +527,10 @@ RunSample Approval(const char* command = nullptr) {
       "ssh deploy@staging.example.com 'cd /srv/login && git fetch origin fix-login && git checkout fix-login && make "
       "migrate && systemctl restart login && journalctl -u login -n 50 --no-pager'";
   if (command) detail.text = command;
-  detail.flags = {"It restarts a service that others use"};
+  // a warning that this build has no words for
+  urnet::SidecarApprovalNote others;
+  others.text = "It restarts a service that others use";
+  detail.warnings = urnet::SidecarApprovalNoteList{others};
   urnet::SidecarAgentApproval approval;
   approval.key = "approval-1";
   approval.version = 7;
@@ -535,6 +545,39 @@ RunSample Approval(const char* command = nullptr) {
   approvals.waiting_count = approvals.decidable_count = 1;
   sample.view.approvals = Said(std::move(approvals));
   sample.view.plan = WorkOf("approval");
+  return sample;
+}
+
+// All of it in this build's words, and a device that may have done it while it was offline.
+RunSample ApprovalAway() {
+  RunSample sample = Approval();
+  urnet::SidecarAgentApprovalsSnapshot approvals = *sample.view.approvals;
+  urnet::SidecarApprovalDetail& detail = *approvals.approvals->front().detail;
+  detail.worded = true;
+  detail.action_id = "mail_send";
+  urnet::SidecarApprovalNoteValue device;
+  device.id = "device";
+  device.kind_id = urnet::SidecarApprovalValueDevice;
+  device.text = "Workstation";
+  urnet::SidecarApprovalNote away;
+  away.id = urnet::SidecarApprovalNoteActOffline;
+  away.values = urnet::SidecarApprovalNoteValueList{device};
+  detail.warnings = urnet::SidecarApprovalNoteList{away};
+  urnet::SidecarApprovalField to;
+  to.label_id = urnet::SidecarApprovalFieldTo;
+  to.text = "billing@example.com";
+  urnet::SidecarApprovalField subject;
+  subject.label_id = urnet::SidecarApprovalFieldSubject;
+  subject.text = "Invoice 4417";
+  detail.fields = urnet::SidecarApprovalFieldList{to, subject};
+  Row row = RowOf(90, urnet::SidecarThreadApproval);
+  row.approval = urnet::SidecarThreadApprovalView{};
+  row.approval->approval_id = "approval-1";
+  row.approval->warnings = detail.warnings;
+  sample.view.approvals = Said(std::move(approvals));
+  urnet::SidecarThreadSnapshot thread = *Thread(Talk(), true, {row});
+  thread.stop_asking_id = urnet::SidecarThreadStopAskingFailed;
+  sample.view.thread = Said(std::move(thread));
   return sample;
 }
 
@@ -604,12 +647,13 @@ RunSample Offline() {
   return Sample(std::move(run), std::move(thread));
 }
 
-// The message wasn't taken: the agents' settings can't be read yet.
-RunSample NotReady() {
+// The message wasn't taken: the agents' settings can't be read yet, or no model is picked and
+// this computer has none of its own.
+RunSample NotTaken(const char* failedId) {
   urnet::SidecarBotRunSnapshot run = Run();
   run.notice = urnet::SidecarBotRunNotice{};
   run.notice->id = urnet::SidecarBotNoticeSendFailed;
-  run.notice->failed_id = urnet::SidecarBotFailedNotReady;
+  run.notice->failed_id = failedId;
   run.draft = "And add the test for a token that ended an hour ago.";
   run.draft_version = 1;
   run.can_send = true;
@@ -631,6 +675,15 @@ RunSample Empty() {
   run.agent_count = 0;
   RunSample sample = Sample(std::move(run), nullptr);
   return sample;
+}
+
+RunSample WithoutModel() {
+  urnet::SidecarBotRunSnapshot run = Run();
+  run.session.reset();
+  run.agent_count = 0;
+  run.model.reset();
+  run.no_model = SampleNoModel();
+  return Sample(std::move(run), nullptr);
 }
 
 RunSample Commands() {
@@ -831,6 +884,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-files", Files());
   add("bot.run-approval", Approval());
   add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
+  add("bot.run-approval-away", ApprovalAway());
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
   add("bot.run-question-three", Question(true));
@@ -847,10 +901,12 @@ void AddRunSamples(Areas& areas) {
   disclosing.sheet = "disclosure";
   add("bot.run-disclosure-sheet", disclosing);
   add("bot.run-offline", Offline());
-  add("bot.run-not-ready", NotReady());
+  add("bot.run-not-ready", NotTaken(urnet::SidecarBotFailedNotReady));
+  add("bot.run-no-model", NotTaken(urnet::SidecarBotFailedPickModel));
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());
+  add("bot.run-no-model", WithoutModel());
   RunSample next = Empty();
   next.sheet = "details";
   add("bot.run-next", next);
@@ -880,7 +936,6 @@ void AddRunSamples(Areas& areas) {
     add(name, sample);
   };
   send("bot.run-task-choose", urnet::SidecarAttachedSendChoose);
-  send("bot.run-task-disclosure", urnet::SidecarAttachedSendDisclosure);
   send("bot.run-task-none", urnet::SidecarAttachedSendNoSession);
   send("bot.run-task-failed", urnet::SidecarAttachedSendFailed);
 }

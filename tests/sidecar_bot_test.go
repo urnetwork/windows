@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -225,13 +226,16 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"RunCards.cpp", `.label = Loc("delivery_review_send_anyway")`, ".agrees = true}"},
 		// the same as one of a review's choices
 		{"RunCards.cpp", `.title = ChoiceWords(option)`, ".agrees = option.choice == urnet::SidecarRunChoiceSendAnyway}"},
-		{"RunCards.cpp", `Loc("yes")`, ".agrees = true}"},
+		// the Yes of a run of this computer, and of one on another device
+		{"RunCards.cpp", `c.confirm(key, true);`, ".agrees = true}"},
+		{"RunCards.cpp", `answer("confirmed", true)`, ".agrees = true}"},
 		{"RunCards.cpp", `Loc("plan_use_recommendation")`, ".agrees = true}"},
 		{"AttachedParts.cpp", `Loc("hotspot_proxy_allow")`, ".agrees = allow}"},
 		// a notice too: who sees the person's words, and a price
 		{"RunSheets.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
-		{"AttachedParts.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
-		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActAcknowledge || !now.launch) return;`,
+		// who can read the person's work, on its page and over the act that waits for it
+		{"TiersScreen.cpp", `return {.label = Loc("continue_txt")`, ".agrees = true}"},
+		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActStart || !now.launch) return;`,
 			"sheet.action.agrees = true;"},
 		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
 		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},
@@ -341,5 +345,42 @@ func TestSidecarBotReviewIsWhole(t *testing.T) {
 	}
 	if strings.Contains(text, "supportingLines") {
 		t.Error("a line under a title is cut")
+	}
+}
+
+// Who can read a person's work is the sdk's word alone: a pill is drawn from the tier that
+// a row says and never from its provider or its label, and what asked for one model or one
+// machine at a time stays gone since the page of the three tiers asks once.
+func TestSidecarTierIsTheSdksWord(t *testing.T) {
+	root := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	pill := regexp.MustCompile(`\bTierPill\(([^()]*)\)`)
+	gone := regexp.MustCompile(`\b(setTeeOnly|disclosureShown|retryDisclosure|SidecarAttachedSendDisclosure|SidecarComputeActAcknowledge|SidecarBotHoldTeeOnly)\b|"models_tee_only(?:_scope)?"`)
+	pills := 0
+	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {
+			return err
+		}
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		text := StripComments(string(source))
+		for _, call := range pill.FindAllStringSubmatch(text, -1) {
+			pills++
+			if of := call[1]; !strings.HasSuffix(of, "tier_id") && of != "tierId" && of != "const std::string& tierId" {
+				t.Errorf("%s: a pill is made of %s, which isn't a tier that the sdk says", filepath.Base(path), of)
+			}
+		}
+		for _, name := range gone.FindAllString(text, -1) {
+			t.Errorf("%s: %s is back", filepath.Base(path), name)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// a search that finds nothing would pass
+	if pills < 30 {
+		t.Errorf("found only %d pills", pills)
 	}
 }

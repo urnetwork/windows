@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/ReviewParts.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Programs/LeavingSamples.h"
 #include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -142,7 +143,11 @@ class ReviewerScreen final : public ControllerScreen<Controller, Snapshot> {
   // holds for two.
   static void AddTerms(std::vector<kit::Item>& items, const urnet::SidecarReviewerTerms& terms) {
     kit::Group group{
-        {{.key = "summary", .title = NameText(terms.summary), .whole = true, .supporting = NameText(terms.label)}}};
+        {{.key = "summary",
+          .title = NameText(terms.summary),
+          .whole = true,
+          .pill = bot::TierPill(terms.tier_id),
+          .supporting = bot::LabelWithout(terms.tier_id, terms.label)}}};
     if (terms.check_nano_usd != 0) {
       const auto exact = [](int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Exact); };
       group.rows.push_back({.key = "price",

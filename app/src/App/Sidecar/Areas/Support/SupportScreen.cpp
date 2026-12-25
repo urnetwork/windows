@@ -19,6 +19,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Support/SupportComposer.h"
+#include "Sidecar/Areas/Support/SupportDraft.h"
 #include "Sidecar/Areas/Support/SupportForm.h"
 #include "Sidecar/Areas/Support/SupportImages.h"
 #include "Sidecar/Areas/Support/SupportParts.h"
@@ -128,6 +129,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   // What was typed since the last Keep goes with the rest, to the form where there is one.
   void OnLeavingSidecar() override {
     keeping_.Stop();
+    // the next controller hears both again
+    inView_ = {};
+    noticeOpened_.clear();
     Act([kept = kept_, main = host().MakeLoops().main, weak = weak_from_this(), this](const Controller& c) {
       kept->Put(c.save());
       main([weak, this] {
@@ -136,8 +140,27 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
   void OnShell() override { ShowForm(); }
+  void OnSight(const Sight& sight) override {
+    const bool was = std::exchange(inSight_, sight.shown);
+    if (was && !inSight_) ProposedDraft().clear();
+    TakeProposed();
+  }
 
  private:
+  // What another page wrote for the person goes into the field that is there now.
+  void TakeProposed() {
+    if (!inSight_ || ProposedDraft().empty()) return;
+    if (shown_ && composerPlace_.Visibility() == xaml::Visibility::Visible && !shown_->sending) {
+      const std::string draft = WithProposed(composer_.Draft(), std::exchange(ProposedDraft(), {}));
+      composer_.SetDraft(draft);
+      ComposerActs().draft(draft);
+    } else if (formShows_) {
+      const std::string draft = WithProposed(form_.Draft(), std::exchange(ProposedDraft(), {}));
+      form_.SetDraft(draft);
+      ActForm([draft](const FormController& c) { c.setDraft(draft); });
+    }
+  }
+
   // ---- the form ----
 
   template <class Taker>
@@ -198,10 +221,12 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       });
     });
     if (formHolder_) formHolder_->Close();
+    formShows_ = false;
     form_.Hide();
   }
 
   void DrawForm(const FormSnapshot* snapshot) {
+    formShows_ = snapshot != nullptr;
     if (!snapshot) {
       form_.Hide();
       return;
@@ -213,6 +238,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       form_.SetDraft(snapshot->draft);
     }
     form_.Show(*snapshot);
+    TakeProposed();
   }
 
   // The search and the filters stay at the top, while a short conversation stands by
@@ -458,6 +484,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       composer_.SetDraft(now.draft);
     }
     composer_.Show(now);
+    TakeProposed();
   }
 
   // Puts the message by, on the worker.
@@ -629,9 +656,11 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   dispatching::DispatcherQueueTimer keeping_{nullptr};
   dispatching::DispatcherQueueTimer::Tick_revoker keepTick_;
 
+  bool inSight_ = false;
   // why there is no sidecar, as the form was told: "" while there is no form
   std::string reason_;
   SupportForm form_;
+  bool formShows_ = false;
   ControllerHolder<FormController, FormSnapshot>* formHolder_ = nullptr;
   xaml::FrameworkElement::SizeChanged_revoker formSized_;
   std::unique_ptr<NetworkWatch> network_;

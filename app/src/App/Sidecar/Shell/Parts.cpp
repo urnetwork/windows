@@ -114,6 +114,14 @@ kit::Item StepperItem(std::string key, Stepper stepper) {
   return {.key = std::move(key), .part = kit::Custom{.make = make, .update = update}};
 }
 
+kit::Row FoldRow(std::string key, const kit::hstring& title, bool open, std::function<void()> toggle) {
+  return {.key = std::move(key),
+          .title = title,
+          .whole = true,
+          .end = kit::End::Act({.label = pages::Loc(open ? "bot_run_show_less" : "bot_run_show_more"),
+                                .run = std::move(toggle)})};
+}
+
 FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {
   controls::RowDefinition foot;
   foot.Height(xaml::GridLengthHelper::Auto());

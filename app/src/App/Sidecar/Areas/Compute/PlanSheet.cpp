@@ -47,6 +47,25 @@ const PlanRow* PlanOf(const Snapshot& now, const std::string& plan) {
   return found == plans.end() ? nullptr : &*found;
 }
 
+// The storage with URnetwork that a plan has without credit. "" for none, and where the
+// service doesn't say.
+hstring StorageOf(const PlanRow& plan) {
+  if (plan.storage_byte_count <= 0) return {};
+  const std::wstring size = SizeInSentence(plan.storage_byte_count);
+  if (plan.plan == "team") return Say("plan_storage_seat", size);
+  // it lies on the person's own devices until they move it
+  if (plan.plan == "network_pro") return Say("plan_storage_pro", size);
+  return plan.compute ? Say("plan_storage_included", size) : hstring{};
+}
+
+hstring WithStorage(const hstring& words, const PlanRow& plan) {
+  const hstring storage = StorageOf(plan);
+  if (storage.empty()) return words;
+  return words.empty() ? storage : words + L"\n" + storage;
+}
+
+bool HasStorage(const PlanRow& plan) { return !StorageOf(plan).empty(); }
+
 const Purchase& PurchaseOf(const Snapshot& now) {
   static const Purchase none{};
   return now.purchase ? *now.purchase : none;
@@ -246,11 +265,17 @@ void PlanSheet::Draw() {
   const Snapshot* now = context_.plans->now();
   const std::string sheet = now && !context_.plans->isAddingSignIn() ? now->sheet : std::string();
   if (sheet != left_) left_.clear();
+  const bool needsTiers = !sheet.empty() && now->launch && now->launch->needs_tiers;
+  if (needsTiers) slot_.Close();
+  // who can read what runs there comes once before the first machine
+  const bool explains = tiers_.Show(
+      over_, context_, needsTiers, [this] { Act([](const Plans::Controller& c) { c.cancelStart(); }); },
+      [this] { Draw(); });
+  if (explains) return;
   if (sheet.empty() || sheet == left_) {
     slot_.Close();
     clock_.Stop();
     timeLeft_ = nullptr;
-    told_.clear();
     compares_ = false;
     return;
   }
@@ -262,27 +287,12 @@ void PlanSheet::Draw() {
     left_ = sheet;
     Act([](const Plans::Controller& c) { c.dismiss(); });
   });
-  TellDisclosure(*now);
 }
 
 void PlanSheet::Leave(std::function<void()> then) {
   if (const Snapshot* now = context_.plans->now()) left_ = now->sheet;
   slot_.Close(std::move(then));
   Act([](const Plans::Controller& c) { c.dismiss(); });
-}
-
-// Only a disclosure whose text is on the screen can be accepted.
-void PlanSheet::TellDisclosure(const Snapshot& now) {
-  if (!now.launch || !now.launch->disclosure) {
-    told_.clear();
-    return;
-  }
-  const urnet::SidecarComputeDisclosure& disclosure = *now.launch->disclosure;
-  const std::string showing = disclosure.id + "\n" + std::to_string(disclosure.version);
-  if (std::exchange(told_, showing) == showing) return;
-  Act([id = disclosure.id, version = disclosure.version](const Plans::Controller& c) {
-    c.disclosureShown(id, version);
-  });
 }
 
 // ---- what scrolls ------------------------------------------------------------------
@@ -314,7 +324,8 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
                     [this, role = now.launch->role] {
                       const std::string purpose = role == "indexer" ? role : urnet::SidecarCloudForAgents;
                       Leave([open = context_.open, purpose] { open({"CL1", purpose}); });
-                    }});
+                    },
+                .why = context_.plans->enclaveWhy()});
   } else if (IsUnsettled(now)) {
     AddUnsettled(items, now);
   } else if (isDone && purchase.has_balance) {
@@ -369,7 +380,8 @@ void PlanSheet::AddChoice(Items& items, const Snapshot& now) {
   kit::Group plans;
   for (const PlanRow& plan : ValuesOf(now.choices)) {
     kit::Row row{.key = "plan-" + plan.plan, .title = PlanName(plan), .whole = true};
-    row.supporting = FactsLine({PriceWords(plan), Say("compute_tier_monthly", plan.compute_credits)});
+    row.supporting =
+        WithStorage(FactsLine({PriceWords(plan), Say("compute_tier_monthly", plan.compute_credits)}), plan);
     if (plan.current) {
       row.end = kit::End::Value(Loc("compute_plan_yours"));
     } else {
@@ -379,6 +391,11 @@ void PlanSheet::AddChoice(Items& items, const Snapshot& now) {
     plans.rows.push_back(std::move(row));
   }
   items.push_back({.key = "plans", .part = std::move(plans)});
+  // the comparison names the network's Pro and the Team too
+  const std::vector<PlanRow>& named = compares_ ? ValuesOf(now.plans) : ValuesOf(now.choices);
+  if (std::any_of(named.begin(), named.end(), HasStorage)) {
+    items.push_back({.key = "storage-beyond", .part = kit::Note{Loc("plan_storage_beyond")}});
+  }
   AddElsewhere(items, now);
   AddComparison(items, now);
   // none is on sale
@@ -405,7 +422,12 @@ void PlanSheet::AddComparison(Items& items, const Snapshot& now) {
   for (const PlanRow& plan : ValuesOf(now.choices)) names.push_back(PlanName(plan));
   kit::Facts facts{{{Loc("compute_tier_community_pro"), Loc("compute_tier_local")},
                     {FactsLine(names), Loc("compute_tier_includes")}}};
-  if (const PlanRow* team = PlanOf(now, "team")) facts.facts.push_back({PlanName(*team), Loc("compute_tier_team")});
+  if (const PlanRow* pro = PlanOf(now, "network_pro"); pro && HasStorage(*pro)) {
+    facts.facts.push_back({PlanName(*pro), StorageOf(*pro)});
+  }
+  if (const PlanRow* team = PlanOf(now, "team")) {
+    facts.facts.push_back({PlanName(*team), WithStorage(Loc("compute_tier_team"), *team)});
+  }
   // a price that isn't known is 0, and isn't said
   if (0 < now.enclave_month_nano_usd) {
     facts.facts.push_back({Loc("compute_service_enclaves"), PerMonth(now.enclave_month_nano_usd)});
@@ -439,6 +461,7 @@ void PlanSheet::AddUpgrade(Items& items, const Snapshot& now) {
     row.supporting = FactsLine({plan.current ? Loc("compute_plan_yours") : hstring{},
                                 plan.compute ? Say("compute_tier_monthly", plan.compute_credits) : hstring{},
                                 isPriced ? hstring{} : PriceWords(plan)});
+    row.supporting = WithStorage(row.supporting, plan);
     if (isPriced) row.end = kit::End::Value(PriceWords(plan));
     row.selected = isNext && !plan.current;
     plans.rows.push_back(std::move(row));
@@ -446,6 +469,9 @@ void PlanSheet::AddUpgrade(Items& items, const Snapshot& now) {
   if (own && own->plan != next->plan) add(*own, false);
   add(*next, true);
   items.push_back({.key = "plans", .part = std::move(plans)});
+  if (HasStorage(*next) || (own && HasStorage(*own))) {
+    items.push_back({.key = "storage-beyond", .part = kit::Note{Loc("plan_storage_beyond")}});
+  }
   if (0 < now.change_nano_usd) {
     items.push_back({.key = "prorated", .part = kit::Note{Say("compute_tier_prorated", ExactIn(now.change_nano_usd))}});
   }
@@ -657,9 +683,8 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   sheet.leave = IsSettled(now) ? Loc("done") : Loc("not_now");
   if (button.act.empty()) return;
   sheet.action = {.label = ButtonWords(now.sheet, button), .run = next, .enabled = isReady, .busy = isBusy};
-  // Who can read what runs there is agreed to once it was in view. Start comes after that
-  // and doesn't wait a second time.
-  if (button.act != urnet::SidecarComputeActAcknowledge || !now.launch) return;
+  // a start waits until all of what it starts was in view
+  if (button.act != urnet::SidecarComputeActStart || !now.launch) return;
   sheet.action.agrees = true;
   sheet.asked = TermsKey(*now.launch);
 }

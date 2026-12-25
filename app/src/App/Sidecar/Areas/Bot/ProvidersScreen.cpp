@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -208,6 +209,7 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
       auto& group = found == sections.groups.end() ? sections.groups.back() : *found;
       group.rows.push_back({.key = row.key,
                             .title = NameText(row.name),
+                            .pill = TierPill(row.tier_id),
                             .supporting = Paragraphs({StateWords(row.state), TotalWords(row)}),
                             .end = kit::End::Go(),
                             .press = [this, key = row.key] {
@@ -262,6 +264,7 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
            .part = kit::Group{{{.key = "state-row",
                                 .title = StateWords(row.state),
                                 .whole = true,
+                                .pill = TierPill(row.tier_id),
                                 .supporting =
                                     FactsLine({NameText(row.answered_by), DateTimeText(row.answer_millis)})}}}});
       AddAnswers(items, row);
@@ -384,7 +387,7 @@ void ProviderCards::Add(std::vector<kit::Item>& items) const {
       card.actions.push_back({.label = Loc("burner_details"), .run = opens(row.key)});
       items.push_back({.key = "provider-" + row.key, .part = std::move(card)});
     } else if (row.question || 0 < row.since_answer_count) {
-      kit::Row told{.key = "provider-" + row.key, .title = NameText(row.name), .whole = true};
+      kit::Row told{.key = "provider-" + row.key, .title = NameText(row.name), .whole = true, .pill = TierPill(row.tier_id)};
       told.supporting = row.question ? Say("overrun_asked", InSentence(row.name))
                                      : Say("overrun_since", InSentence(Loc("overrun_kept")), row.since_answer_count);
       told.end = kit::End::Go();

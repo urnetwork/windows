@@ -2789,6 +2789,14 @@
     <value>Danach kann bis zum neuen Budget ausgegeben werden.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_owner" xml:space="preserve">
+    <value>Das neue Gerät bekommt drei Tage nach dem Start der Wiederherstellung Zugang, wenn kein Inhaber und kein anderes Gerät dieser Person sie stoppt.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_signed" xml:space="preserve">
+    <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Administratoren signiert haben, wenn kein Inhaber oder Administrator es stoppt.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
+  </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
     <value>Dieser Push ersetzt Commits, die der Git-Server jetzt hat.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
@@ -5054,6 +5062,38 @@
     <value>{0} von {1} geändert</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
   </data>
+  <data name="bot_file_changed_by_on" xml:space="preserve">
+    <value>{0} von {1} auf {2} geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now" xml:space="preserve">
+    <value>Gerade eben geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.</comment>
+  </data>
+  <data name="bot_file_changed_now_by" xml:space="preserve">
+    <value>Gerade eben von {} geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.</comment>
+  </data>
+  <data name="bot_file_changed_now_by_on" xml:space="preserve">
+    <value>Gerade eben von {0} auf {1} geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now_you" xml:space="preserve">
+    <value>Gerade eben von dir geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.</comment>
+  </data>
+  <data name="bot_file_changed_now_you_on" xml:space="preserve">
+    <value>Gerade eben von dir auf {} geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_you" xml:space="preserve">
+    <value>{} von dir geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".</comment>
+  </data>
+  <data name="bot_file_changed_you_on" xml:space="preserve">
+    <value>{0} von dir auf {1} geändert</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>Während der Bearbeitung geändert</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -5065,6 +5105,14 @@
   <data name="bot_file_copy_line" xml:space="preserve">
     <value>Deine Fassung kommt in eine neue Datei daneben. Die andere bleibt.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.one" xml:space="preserve">
+    <value>{} weitere aus gelöschten E-Mails</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.other" xml:space="preserve">
+    <value>{} weitere aus gelöschten E-Mails</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
   </data>
   <data name="bot_file_discard_body" xml:space="preserve">
     <value>Deine nicht gespeicherten Änderungen an dieser Datei werden gelöscht.</value>
@@ -5151,12 +5199,20 @@
     <comment>Bot file editor (T43–T46). An agent wants to change this file</comment>
   </data>
   <data name="bot_file_warning" xml:space="preserve">
-    <value>Exportierte Dateien sind nicht mehr durch sidecar geschützt.</value>
-    <comment>Bot file editor (T43–T46). Exported files are no longer protected by sidecar.</comment>
+    <value>Exportierte Dateien sind nicht mehr durch URnetwork geschützt.</value>
+    <comment>Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.</comment>
   </data>
   <data name="bot_file_which" xml:space="preserve">
     <value>Welche Datei?</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_why_mail" xml:space="preserve">
+    <value>{0} schrieb am {2} „{1}“</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.</comment>
+  </data>
+  <data name="bot_file_why_mail_you" xml:space="preserve">
+    <value>Du hast am {1} „{0}“ geschrieben</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.</comment>
   </data>
   <data name="bot_file_yours" xml:space="preserve">
     <value>Deine Fassung</value>
@@ -5590,6 +5646,10 @@
     <value>Von Anfang an</value>
     <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
+  <data name="bot_run_pick_model" xml:space="preserve">
+    <value>Wähle zuerst ein Modell.</value>
+    <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
+  </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Nachricht an den Agenten</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.</comment>
@@ -5681,6 +5741,10 @@
   <data name="bot_run_stop_asking_twice" xml:space="preserve">
     <value>Wenn es auf {} schon passiert ist, kann es zweimal passieren.</value>
     <comment>The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.</comment>
+  </data>
+  <data name="bot_run_stop_charged" xml:space="preserve">
+    <value>Wenn du eine Antwort anhältst, schreibt das Modell sie vielleicht trotzdem zu Ende, und du zahlst für alles, was es schreibt.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.</comment>
   </data>
   <data name="bot_run_stopped" xml:space="preserve">
     <value>Angehalten</value>
@@ -5951,7 +6015,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_harness" xml:space="preserve">
-    <value>Auf {} ist kein Harness mit sidecar offen.</value>
+    <value>Auf {} ist kein Harness mit URnetwork offen.</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_practice" xml:space="preserve">
@@ -6562,6 +6626,66 @@
     <value>Diese Adressen lassen sich auf einem Gerät öffnen, auf dem URnetwork läuft.</value>
     <comment>Account &gt; Bridge on ur.io, over the network’s devices and at an endpoint: a browser doesn’t reach these addresses, a device with the app or ur does</comment>
   </data>
+  <data name="bridge_enclave" xml:space="preserve">
+    <value>Enklave</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.</comment>
+  </data>
+  <data name="bridge_enclave_balance" xml:space="preserve">
+    <value>Mit einer weiteren Enklave würde dein Guthaben keinen Tag reichen. Lade es auf oder wähle einen kleineren Rechner.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_disclosure" xml:space="preserve">
+    <value>Die Angaben des Anbieters zu deinen Daten haben sich geändert. Lies sie, bevor du die Enklave erstellst.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.</comment>
+  </data>
+  <data name="bridge_enclave_month" xml:space="preserve">
+    <value>{} werden für den Monat zurückgelegt</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".</comment>
+  </data>
+  <data name="bridge_enclave_no_machine" xml:space="preserve">
+    <value>Der Anbieter hat diesen Rechner gerade nicht. Wähle einen anderen.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_price" xml:space="preserve">
+    <value>Der Preis ist gestiegen. Sieh ihn dir an, bevor du die Enklave erstellst.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_running" xml:space="preserve">
+    <value>Läuft</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.</comment>
+  </data>
+  <data name="bridge_enclave_seller" xml:space="preserve">
+    <value>Anbieter</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.</comment>
+  </data>
+  <data name="bridge_enclave_stop" xml:space="preserve">
+    <value>Anhalten</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.</comment>
+  </data>
+  <data name="bridge_enclave_stop_body" xml:space="preserve">
+    <value>Arbeit, die deine Agenten nicht in ein Repository gepusht haben, geht verloren.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.</comment>
+  </data>
+  <data name="bridge_enclave_stop_title" xml:space="preserve">
+    <value>Diese Enklave anhalten?</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.</comment>
+  </data>
+  <data name="bridge_enclave_stopped" xml:space="preserve">
+    <value>Gestoppt</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.</comment>
+  </data>
+  <data name="bridge_enclave_tier" xml:space="preserve">
+    <value>Die Datenschutzstufe dieses Anbieters ist ausgeschaltet. Wähle einen anderen Anbieter oder schalte die Stufe wieder ein.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_waits" xml:space="preserve">
+    <value>Wartet auf deine Freigabe auf einem anderen deiner Geräte.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
+  </data>
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Endpunkte</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
@@ -6581,6 +6705,22 @@
   <data name="bridge_forward" xml:space="preserve">
     <value>Portweiterleitung</value>
     <comment>Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.</comment>
+  </data>
+  <data name="bridge_go_apps" xml:space="preserve">
+    <value>Go-Apps: {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.</comment>
+  </data>
+  <data name="bridge_harness" xml:space="preserve">
+    <value>Laufzeitumgebung</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
+  </data>
+  <data name="bridge_holds_more.one" xml:space="preserve">
+    <value>{} weiteres</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
+  </data>
+  <data name="bridge_holds_more.other" xml:space="preserve">
+    <value>{} weitere</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
   </data>
   <data name="bridge_label_scope" xml:space="preserve">
     <value>Die Portbezeichnung und der DNS-SD-Typ werden ersetzt. Beide Felder leer lassen, um die Bezeichnung zu löschen und den Standardtyp wiederherzustellen.</value>
@@ -6609,6 +6749,10 @@
   <data name="bridge_named_socket" xml:space="preserve">
     <value>Benannter Socket</value>
     <comment>Heading and filter for a published application socket identified by name.</comment>
+  </data>
+  <data name="bridge_new_enclave" xml:space="preserve">
+    <value>Neue Enklave</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.</comment>
   </data>
   <data name="bridge_no_devices" xml:space="preserve">
     <value>Keine Geräte aufgelistet</value>
@@ -6851,6 +6995,10 @@ richtig auf</value>
   <data name="burner_add_inbox" xml:space="preserve">
     <value>Posteingang hinzufügen</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside the Inboxes heading: makes another email address.</comment>
+  </data>
+  <data name="burner_address_bounces" xml:space="preserve">
+    <value>E-Mails an diese Adresse kommen ab jetzt als unzustellbar zurück. Das lässt sich nicht rückgängig machen.</value>
+    <comment>The confirmation before a Burner address is deleted (Burn, Done with this login, a category's deletion, Stops now). From then on, senders get their mail back at once, and the address never works again.</comment>
   </data>
   <data name="burner_address_label" xml:space="preserve">
     <value>Adresse</value>
@@ -7156,6 +7304,10 @@ richtig auf</value>
     <value>{0} nimmt von deinen Geräten nur Nachrichten bis {1} an, und diese hat {2}. Schick {0} eine kleinere Nachricht; deine anderen Empfänger sind nicht betroffen.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email is larger than that domain's mail server takes from this person's devices. {cap} is the most it takes and {size} is the email's size, such as 1.0 MB. Also what is said of a sent email that did not go there for the same reason.</comment>
   </data>
+  <data name="burner_check_upload" xml:space="preserve">
+    <value>Beim Senden an {0} werden etwa {1} hochgeladen, weil der dortige Server E-Mails nicht in Teilen annimmt.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.</comment>
+  </data>
   <data name="burner_choose_from" xml:space="preserve">
     <value>Adresse auswählen</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
@@ -7443,6 +7595,70 @@ richtig auf</value>
   <data name="burner_edit_message" xml:space="preserve">
     <value>Nachricht bearbeiten</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button on an email that waits for approval on another device, which cannot be changed until it is pressed.</comment>
+  </data>
+  <data name="burner_end_account" xml:space="preserve">
+    <value>Dein Konto bei {} gibt es weiterhin. Wenn du es löschen willst, öffne zuerst die Website.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The app cannot delete the person's account at the website itself, and says so once. A button that opens the website is beside it. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_burn" xml:space="preserve">
+    <value>{} verbrennen</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {address} is the login's email address.</comment>
+  </data>
+  <data name="burner_end_burn_failed" xml:space="preserve">
+    <value>Die Adresse konnte nicht verbrannt werden. Die Zugangsdaten bleiben, bis das klappt.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login's email address could not be burned, so the login wasn't deleted either. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_burned" xml:space="preserve">
+    <value>Adresse verbrannt</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
+  </data>
+  <data name="burner_end_confirm" xml:space="preserve">
+    <value>Adresse verbrennen und Zugangsdaten löschen</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
+  </data>
+  <data name="burner_end_confirm_kept" xml:space="preserve">
+    <value>Zugangsdaten löschen</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it where the address stays or is burned already: only the login is moved to the trash.</comment>
+  </data>
+  <data name="burner_end_delete" xml:space="preserve">
+    <value>Zugangsdaten für 30 Tage in den Papierkorb verschieben</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has.</comment>
+  </data>
+  <data name="burner_end_delete_failed" xml:space="preserve">
+    <value>Die Zugangsdaten konnten nicht in den Papierkorb verschoben werden.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login could not be moved to the trash. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_deleted" xml:space="preserve">
+    <value>Zugangsdaten liegen 30 Tage im Papierkorb</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login is in the trash.</comment>
+  </data>
+  <data name="burner_end_kept" xml:space="preserve">
+    <value>{0} bleibt, weil auch andere Zugangsdaten sie verwenden: {1}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. Here the address stays, because other logins use the same one, so nothing is unsubscribed or burned. {address} is the email address, {logins} the other logins' names, one or more, with commas.</comment>
+  </data>
+  <data name="burner_end_open" xml:space="preserve">
+    <value>Website öffnen</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button beside the sentence that the person's account at the website is still there: it opens the website in the browser.</comment>
+  </data>
+  <data name="burner_end_unlock" xml:space="preserve">
+    <value>Bestätige, dass du mit {} fertig bist</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The words in the system's own prompt that asks for the person's fingerprint, face or screen lock before it is done. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe" xml:space="preserve">
+    <value>Von den Listen von {} abmelden</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_no_answer" xml:space="preserve">
+    <value>Die Liste hat auf die Abmeldung nicht geantwortet.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server gave no answer.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_offline" xml:space="preserve">
+    <value>Die Liste war nicht erreichbar, du bist nicht abgemeldet.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. This device could not reach the list.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_refused" xml:space="preserve">
+    <value>Die Liste hat die Abmeldung abgelehnt.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server said no.</comment>
   </data>
   <data name="burner_file_failed" xml:space="preserve">
     <value>Die Datei konnte nicht gelesen werden. Versuche es noch einmal.</value>
@@ -7944,9 +8160,25 @@ richtig auf</value>
     <value>Dieses Gerät kann keine Bilder aus dem Web laden.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email whose images are on the web, on a device that has no private way to fetch them. There is no button.</comment>
   </data>
+  <data name="burner_login_back_burned" xml:space="preserve">
+    <value>Die Zugangsdaten sind zurück. Ihre Adresse bleibt verbrannt.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login was taken out of the trash again. Its private email address was burned before, so mail to it stays refused.</comment>
+  </data>
+  <data name="burner_login_done" xml:space="preserve">
+    <value>Zugangsdaten nicht mehr nötig</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button on the login's card.</comment>
+  </data>
+  <data name="burner_login_done_title" xml:space="preserve">
+    <value>Fertig mit {}?</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The title of the sheet that shows what will happen, before the person confirms it. {site} is the website's name.</comment>
+  </data>
   <data name="burner_login_mail_from" xml:space="preserve">
     <value>Wer geschrieben hat</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
+  </data>
+  <data name="burner_login_trash_ends" xml:space="preserve">
+    <value>Wird am {} endgültig gelöscht</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login in the trash, under its name. {date} is a day, such as March 3.</comment>
   </data>
   <data name="burner_logins" xml:space="preserve">
     <value>Anmeldedaten</value>
@@ -7988,6 +8220,10 @@ richtig auf</value>
     <value>E-Mail pausiert, solange die App gesperrt ist.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_starts_at" xml:space="preserve">
+    <value>E-Mails kommen ab {} an. Bis dahin versuchen es Absender erneut.</value>
+    <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
+  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>E-Mail-Werkzeuge</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
@@ -8015,6 +8251,42 @@ richtig auf</value>
   <data name="burner_mail_turn_off_here_other_receives" xml:space="preserve">
     <value>Ein anderes Gerät in deinem Netzwerk empfängt weiterhin E-Mails.</value>
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question Turn off mail on this device?, where another device of the person's network goes on receiving. It is mail that the other device receives.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network" xml:space="preserve">
+    <value>E-Mail für das ganze Netzwerk deaktivieren</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_ask" xml:space="preserve">
+    <value>E-Mail für das ganze Netzwerk deaktivieren?</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_domains" xml:space="preserve">
+    <value>Entferne auch die MX-Einträge von {} beim DNS-Anbieter. Bis dahin versuchen es Absender tagelang, bevor sie aufgeben.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_note" xml:space="preserve">
+    <value>E-Mails an alle seine Adressen werden ab dann abgelehnt, und Codes, die dorthin geschickt werden, kommen nicht an. In Konten, die Codes an diese Adressen schicken, kommst du vielleicht nicht mehr. Deine Adressen und gespeicherten E-Mails bleiben und funktionieren wieder, wenn du E-Mail aktivierst.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again" xml:space="preserve">
+    <value>E-Mail wieder aktivieren</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_domains" xml:space="preserve">
+    <value>Wenn du die MX-Einträge von {} entfernt hast, trage sie beim DNS-Anbieter wieder ein.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_note" xml:space="preserve">
+    <value>Die Adressen des Netzwerks nehmen wieder E-Mails an. Jedes Gerät, das sie empfangen hat, fragt noch einmal, ob es darf. E-Mails an Adressen außerhalb von URnetwork warten einen Tag.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.</comment>
+  </data>
+  <data name="burner_mail_turned_off" xml:space="preserve">
+    <value>Ein Inhaber oder Admin hat E-Mail für dieses Netzwerk deaktiviert.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_turned_off_ask" xml:space="preserve">
+    <value>Ein Inhaber oder Admin kann es wieder aktivieren.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>Als Spam markieren</value>
@@ -8151,6 +8423,14 @@ richtig auf</value>
   <data name="burner_outcome_queued" xml:space="preserve">
     <value>Wartet darauf, dass einer deiner Computer sie sendet.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+  </data>
+  <data name="burner_outcome_queued_here" xml:space="preserve">
+    <value>Wird gesendet …</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
+  </data>
+  <data name="burner_outcome_queued_here_size" xml:space="preserve">
+    <value>Wird gesendet … Etwa {} werden hochgeladen.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>Noch nicht gesendet. Zum Senden wird ein Computer gebraucht, auf dem ur läuft und E-Mail aktiviert ist.</value>
@@ -8417,7 +8697,7 @@ richtig auf</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_device" xml:space="preserve">
-    <value>Öffne sidecar auf {}, um den Schlüssel wiederherzustellen. E-Mails kommen weiter an.</value>
+    <value>Öffne URnetwork auf {}, um den Schlüssel wiederherzustellen. E-Mails kommen weiter an.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_dmarc" xml:space="preserve">
@@ -8692,6 +8972,170 @@ richtig auf</value>
     <value>Ändere deine Adresse bei diesen Websites</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
   </data>
+  <data name="burner_rule_after" xml:space="preserve">
+    <value>Danach sieht sie einmal am Tag nach und fragt nicht mehr. Du kannst sie jederzeit ausschalten.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.</comment>
+  </data>
+  <data name="burner_rule_by" xml:space="preserve">
+    <value>Deine Regel: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).</comment>
+  </data>
+  <data name="burner_rule_changed" xml:space="preserve">
+    <value>Deine Verteiler haben sich geändert. Sieh sie dir noch einmal an, bevor du einschaltest.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.</comment>
+  </data>
+  <data name="burner_rule_checking" xml:space="preserve">
+    <value>Deine E-Mails werden durchgesehen: {0} von {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.</comment>
+  </data>
+  <data name="burner_rule_done.one" xml:space="preserve">
+    <value>Von {} Verteiler abgemeldet</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.other" xml:space="preserve">
+    <value>Von {} Verteilern abgemeldet</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_failed" xml:space="preserve">
+    <value>Das hat nicht geklappt. Versuch es noch einmal.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.</comment>
+  </data>
+  <data name="burner_rule_filter" xml:space="preserve">
+    <value>Durch eine Regel</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.</comment>
+  </data>
+  <data name="burner_rule_get_model" xml:space="preserve">
+    <value>Modell für dieses Gerät laden</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.</comment>
+  </data>
+  <data name="burner_rule_keep" xml:space="preserve">
+    <value>Diesen Verteiler behalten</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.</comment>
+  </data>
+  <data name="burner_rule_kept" xml:space="preserve">
+    <value>Du behältst diesen Verteiler</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.</comment>
+  </data>
+  <data name="burner_rule_last_run" xml:space="preserve">
+    <value>Zuletzt geprüft: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.</comment>
+  </data>
+  <data name="burner_rule_leave" xml:space="preserve">
+    <value>Von diesem Verteiler abmelden</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.</comment>
+  </data>
+  <data name="burner_rule_let" xml:space="preserve">
+    <value>Die Regel entscheiden lassen</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.</comment>
+  </data>
+  <data name="burner_rule_model_unread" xml:space="preserve">
+    <value>Es konnte nicht geprüft werden, ob KI-Modelle auf diesem Gerät laufen können.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.</comment>
+  </data>
+  <data name="burner_rule_never" xml:space="preserve">
+    <value>E-Mails von Menschen, Belege, Anmeldecodes, Kategorien und Gruppen rührt sie nie an.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.</comment>
+  </data>
+  <data name="burner_rule_no_model" xml:space="preserve">
+    <value>Auf diesem Gerät kann kein Modell laufen. Schalte die Regel auf einem deiner Geräte ein, auf dem das geht.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.</comment>
+  </data>
+  <data name="burner_rule_no_model_on" xml:space="preserve">
+    <value>Auf diesem Gerät läuft die Regel nicht. Sie läuft auf deinen anderen Geräten.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.</comment>
+  </data>
+  <data name="burner_rule_none_today" xml:space="preserve">
+    <value>Heute gibt es keinen Verteiler zu verlassen.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.</comment>
+  </data>
+  <data name="burner_rule_preview_line" xml:space="preserve">
+    <value>Nimm die heraus, die du behalten möchtest.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.</comment>
+  </data>
+  <data name="burner_rule_preview_title" xml:space="preserve">
+    <value>Diese Verteiler würde sie heute verlassen</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.</comment>
+  </data>
+  <data name="burner_rule_private" xml:space="preserve">
+    <value>Ein Modell auf deinem eigenen Gerät entscheidet. Dafür verlässt nichts aus deinen E-Mails das Gerät.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.</comment>
+  </data>
+  <data name="burner_rule_see_lists" xml:space="preserve">
+    <value>Verteiler ansehen</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.</comment>
+  </data>
+  <data name="burner_rule_sender_line.one" xml:space="preserve">
+    <value>{0} E-Mail, zuletzt am {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.other" xml:space="preserve">
+    <value>{0} E-Mails, zuletzt am {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_today.one" xml:space="preserve">
+    <value>{} heute</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.other" xml:space="preserve">
+    <value>{} heute</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.one" xml:space="preserve">
+    <value>Einschalten und {} Verteiler verlassen</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.other" xml:space="preserve">
+    <value>Einschalten und {} Verteiler verlassen</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_unopened_lists" xml:space="preserve">
+    <value>Von Verteilern abmelden, die ich nie öffne</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.</comment>
+  </data>
+  <data name="burner_rule_unopened_lists_line" xml:space="preserve">
+    <value>Verteiler, die dir in {1} Tagen mindestens {0} E-Mails geschickt haben, von denen du keine geöffnet hast. Höchstens {2} am Tag.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.</comment>
+  </data>
+  <data name="burner_rules" xml:space="preserve">
+    <value>Regeln</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
+  </data>
+  <data name="burner_rules_ask_admin" xml:space="preserve">
+    <value>In diesem Netzwerk kann noch niemand eine Adresse haben. Bitte einen Inhaber oder Admin dieses Netzwerks, Adressen zu aktivieren.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_failed" xml:space="preserve">
+    <value>Adressen konnten nicht aktiviert werden. Versuche es erneut.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.</comment>
+  </data>
+  <data name="burner_rules_older_devices" xml:space="preserve">
+    <value>Geräte mit einer älteren Version von URnetwork synchronisieren nicht mehr, bis sie aktualisiert werden.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.</comment>
+  </data>
+  <data name="burner_rules_on.one" xml:space="preserve">
+    <value>{} an</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.other" xml:space="preserve">
+    <value>{} an</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_policy" xml:space="preserve">
+    <value>Die Richtlinie deines Netzwerks gibt dir keine Adresse. Ein Inhaber oder Admin kann das ändern.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_turn_on" xml:space="preserve">
+    <value>In diesem Netzwerk kann noch niemand eine Adresse haben. Aktiviere Adressen einmal für alle.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.</comment>
+  </data>
+  <data name="burner_rules_turn_on_button" xml:space="preserve">
+    <value>Adressen aktivieren</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.</comment>
+  </data>
+  <data name="burner_rules_wait" xml:space="preserve">
+    <value>In diesem Netzwerk kann noch niemand eine Adresse haben, weil die Server von URnetwork dafür noch nicht bereit sind. Versuche es später erneut.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.</comment>
+  </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Alle Posteingänge durchsuchen</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
@@ -8831,6 +9275,14 @@ richtig auf</value>
   <data name="burner_send_busy" xml:space="preserve">
     <value>Noch nicht gesendet. Versuche es gleich noch einmal.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
+  <data name="burner_send_keep_open" xml:space="preserve">
+    <value>Lass die App geöffnet, bis sie gesendet ist.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It is said once under an email that this phone is sending itself: the phone sends it only while the app is open.</comment>
+  </data>
+  <data name="burner_send_keep_open_page" xml:space="preserve">
+    <value>Lass diese Seite geöffnet, bis sie gesendet ist.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This is the app on the web, at ur.io. It is said once under an email that this page is sending itself: it is sent only while the page is open.</comment>
   </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Nach Freigabe senden</value>
@@ -10553,8 +11005,8 @@ richtig auf</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
-    <value>Team teilt Guthaben für E-Mail, Speicher und Suche und zahlt nach Verbrauch.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.</comment>
+    <value>Team teilt Guthaben für E-Mail, Suche und Speicher über den enthaltenen hinaus und zahlt nach Verbrauch.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
     <value>Entfernte Modelle und deine E-Mail-Enklave brauchen Rechenleistung.</value>
@@ -10576,9 +11028,17 @@ richtig auf</value>
     <value>Letzte 7 Tage</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
   </data>
+  <data name="confirm_private_input" xml:space="preserve">
+    <value>Was du eingegeben hast, wird so verwendet, wie du es gewählt hast. Dein Agent sieht es nicht.</value>
+    <comment>On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.</comment>
+  </data>
   <data name="confirm_save_access_rule" xml:space="preserve">
     <value>Damit fügst du deinem Netzwerk eine Zugriffsregel hinzu.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
+  </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>Damit änderst du die Zugriffsregeln deines Teams.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
   </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>Alle deine Agenten dürfen sich dann mehr Zeit nehmen.</value>
@@ -10635,6 +11095,18 @@ richtig auf</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Das ändert, wer die Ergebnisse deiner Agenten prüft, bevor sie hinausgehen.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>Damit unterschreibst du die Änderung an deinem Team, die oben steht.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>Damit wird das Team für alle Mitglieder gelöscht.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>Damit schaltest du die eigenen Rollen des Teams dauerhaft ein.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>Mit deinem Passkey bestätigen</value>
@@ -15694,8 +16166,8 @@ richtig auf</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>Google AI läuft in Googles eigenem Antigravity. sidecar sieht deine Google-Anmeldedaten nie.</value>
-    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
+    <value>Google AI läuft in Googles eigenem Antigravity. URnetwork sieht deine Google-Anmeldedaten nie.</value>
+    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
     <value>Angemeldet als {}</value>
@@ -17292,6 +17764,38 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Warten auf einen Anbieter-Standort</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_none_computer" xml:space="preserve">
+    <value>Einen anderen deiner Computer nutzen</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.</comment>
+  </data>
+  <data name="model_none_download" xml:space="preserve">
+    <value>Ein Modell auf dieses Gerät laden</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.</comment>
+  </data>
+  <data name="model_none_network_rules" xml:space="preserve">
+    <value>Die Regeln deines Netzwerks lassen kein Modell von URnetwork zu.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_own_settings" xml:space="preserve">
+    <value>Deine eigenen Einstellungen lassen kein Modell von URnetwork zu.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_plans" xml:space="preserve">
+    <value>Eigenes Abo oder eigenen Anbieterschlüssel verbinden</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
+  </data>
+  <data name="model_none_unread" xml:space="preserve">
+    <value>Die Modelle von URnetwork können gerade nicht gelesen werden. Versuch es später noch einmal.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.</comment>
+  </data>
+  <data name="model_none_ways" xml:space="preserve">
+    <value>Das kannst du jetzt nutzen:</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.</comment>
+  </data>
+  <data name="model_none_yet" xml:space="preserve">
+    <value>URnetwork bietet noch keine eigenen Modelle an.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.</comment>
+  </data>
   <data name="model_tier_enterprise" xml:space="preserve">
     <value>Datenschutz für Firmen</value>
     <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
@@ -17337,8 +17841,8 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{} ist im EWR und im Vereinigten Königreich ausgeschaltet, weil wir nicht wissen, wem die Maschinen gehören. Der Inhaber deines Netzwerks kann es erlauben.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>{} ist für dein Netzwerk noch nicht verfügbar, weil wir nicht wissen, wem die Maschinen gehören. Der Inhaber deines Netzwerks kann es erlauben.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>Websuche über {}</value>
@@ -17721,8 +18225,8 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_tee_only_scope" xml:space="preserve">
-    <value>Über sidecar lesen nur Modelle auf deinen Geräten und in geprüfter Hardware deine Arbeit. Deine Abos werden nicht genutzt. Deine Programmierwerkzeuge erhalten keine Aufgaben und bekommen Dateien und E-Mails über ur nur, wenn ihre Modellaufrufe über ur laufen. Deine Agenten fragen dich, bevor sie dem Support schreiben.</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
+    <value>Über URnetwork lesen nur Modelle auf deinen Geräten und in geprüfter Hardware deine Arbeit. Deine Abos werden nicht genutzt. Deine Programmierwerkzeuge erhalten keine Aufgaben und bekommen Dateien und E-Mails über ur nur, wenn ihre Modellaufrufe über ur laufen. Deine Agenten fragen dich, bevor sie dem Support schreiben.</value>
+    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
   </data>
   <data name="models_title" xml:space="preserve">
     <value>Modelle</value>
@@ -19133,6 +19637,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Andere Antwort</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
+  <data name="plan_own_storage" xml:space="preserve">
+    <value>Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Plan braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht.</value>
+    <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
+  </data>
   <data name="plan_price_per_month" xml:space="preserve">
     <value>{}/Monat</value>
     <comment>Monthly plan card label: the store-formatted price per month.</comment>
@@ -19156,6 +19664,22 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="plan_steer" xml:space="preserve">
     <value>Steuern</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
+  </data>
+  <data name="plan_storage_beyond" xml:space="preserve">
+    <value>Was darüber liegt, wird mit Rechenpunkten bezahlt.</value>
+    <comment>Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits</comment>
+  </data>
+  <data name="plan_storage_included" xml:space="preserve">
+    <value>{} Speicher bei URnetwork</value>
+    <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_storage_pro" xml:space="preserve">
+    <value>{} Speicher bei URnetwork, sobald du deinen dorthin verschiebst. Auf deinen eigenen Geräten ist er kostenlos und unbegrenzt.</value>
+    <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
+  </data>
+  <data name="plan_storage_seat" xml:space="preserve">
+    <value>{} Speicher bei URnetwork für jeden Platz, gemeinsam für das ganze Team</value>
+    <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} im ersten Jahr, danach {1}/Jahr. Jederzeit kündbar.</value>
@@ -21561,6 +22085,14 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Geöffnet lassen</value>
     <comment>Button of quit_enclave_title: the app stays open and nothing changes.</comment>
   </data>
+  <data name="quit_mail_line" xml:space="preserve">
+    <value>Wenn du beendest, warten E-Mails, die dieser Computer noch sendet, bis URnetwork wieder geöffnet ist.</value>
+    <comment>Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.</comment>
+  </data>
+  <data name="quit_mail_title" xml:space="preserve">
+    <value>Jetzt beenden? Eine E-Mail wird noch gesendet</value>
+    <comment>Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.</comment>
+  </data>
   <data name="quit_urnetwork" xml:space="preserve">
     <value>URnetwork beenden</value>
     <comment>Used in NetworkApp.swift.</comment>
@@ -22632,6 +23164,10 @@ der Welt</value>
   <data name="set_up_error_failed" xml:space="preserve">
     <value>Burner und Bot konnten nicht eingerichtet werden. Versuche es erneut.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_host_store" xml:space="preserve">
+    <value>Die URnetwork-Erweiterung in deinem Browser oder eine andere URnetwork-App auf diesem Computer bewahrt die Anmeldung bei deinem Konto dort auf, wo andere Programme sie lesen können. Aktualisiere die Erweiterung oder die App und versuche es dann noch einmal.</value>
+    <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
     <value>Dieser Computer kann nicht prüfen, ob du es bist, und ein Wiederherstellungscode braucht das. Mach erst einmal ohne die Wörter weiter und erstelle später auf einem anderen Gerät einen Code.</value>
@@ -25420,7 +25956,7 @@ der Welt</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.</comment>
   </data>
   <data name="skills_claude" xml:space="preserve">
-    <value>Anthropic unterstützt dieses Modell in Claude Code nicht. Sidecar testet es bei jeder Version.</value>
+    <value>Anthropic unterstützt dieses Modell in Claude Code nicht. URnetwork testet es bei jeder Version.</value>
     <comment>Android personal skill review, claude.</comment>
   </data>
   <data name="skills_commands" xml:space="preserve">
@@ -26364,12 +26900,12 @@ wie es sein sollte.</value>
     <comment>Account &gt; Storage on ur.io/app: the title over the export of the storage this browser holds, a noun</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Eine versiegelte Kopie des gesamten Speichers deines Netzwerks in einem Ordner deiner Wahl. Sie bleibt verschlüsselt, nur die Schlüssel deines Netzwerks öffnen sie.</value>
-    <comment>Account &gt; Storage, Export: what it does</comment>
+    <value>Eine versiegelte Kopie des gesamten Speichers deines Netzwerks in einem Ordner deiner Wahl. Sie bleibt verschlüsselt, nur die Schlüssel deines Netzwerks öffnen sie. Du kannst sie nur wiederherstellen, solange der Speicher deines Netzwerks auf deinen eigenen Geräten liegt, nicht mehr, wenn er auf unseren Servern liegt.</value>
+    <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_about_browser" xml:space="preserve">
-    <value>Eine versiegelte Kopie des gesamten Speichers deines Netzwerks. Sie bleibt verschlüsselt und lässt sich nur mit einem Gerät deines Netzwerks oder seinem Wiederherstellungscode öffnen.</value>
-    <comment>Account &gt; Storage on ur.io/app, on the free plan, where the browser itself holds the network's storage, Export: what it does</comment>
+    <value>Eine versiegelte Kopie des gesamten Speichers deines Netzwerks. Sie bleibt verschlüsselt und lässt sich nur mit einem Gerät deines Netzwerks oder seinem Wiederherstellungscode öffnen. Du kannst sie nur wiederherstellen, solange der Speicher deines Netzwerks auf deinen eigenen Geräten liegt, nicht mehr, wenn er auf unseren Servern liegt.</value>
+    <comment>Account &gt; Storage on ur.io/app, on the free plan, where the browser itself holds the network's storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
     <value>Ordner wählen</value>
@@ -26426,6 +26962,10 @@ wie es sein sollte.</value>
   <data name="storage_hosted_line" xml:space="preserve">
     <value>Rechenpläne und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
+  </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} von {1} enthalten</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Speicherindexer</value>
@@ -26531,6 +27071,74 @@ wie es sein sollte.</value>
     <value>Gerätenamen, Tags und Zugriffsregeln werden erst geprüft. Hinzu kommt nur, was genehmigt wird.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste werden verschoben</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Speicher dieses Geräts verschieben</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Was auf diesem Gerät liegt ({}), kommt dann zu dem hinzu, was schon dort ist, so verschlüsselt, dass nur deine Geräte es lesen können. Es gelten die Einstellungen deines Netzwerks. Die eigenen Regeln, Tags und Gruppen dieses Geräts kommen nicht mit; du kannst sie weiterhin in einer Datei lesen.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Auch den Speicher dieses Geräts zu URnetwork verschieben?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Ein anderes Verschieben ist noch nicht abgeschlossen. Schließe es zuerst ab.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Nur {} kann ihn verschieben. Öffne URnetwork dort und wähle erneut Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Nur {0} kann ihn verschieben. Öffne URnetwork dort und wähle unter „Speicher“ die Option „{1}“.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Lass {} zuerst in dein Netzwerk oder entferne das Gerät.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Nur ein Inhaber dieses Netzwerks kann seinen Speicher verschieben.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork kann diesen Speicher nicht übernehmen. Nichts ist verloren, und er bleibt, wo er ist.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} muss diesem Gerät zuerst erlauben, einige deiner Dateien zu verschieben.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Gib zuerst {} auf diesem Gerät frei. Das Verschieben braucht den Platz für kurze Zeit.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Aktualisiere zuerst URnetwork auf {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} von {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Beginnt, sobald du dort zustimmst</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Beginnt, sobald du bezahlt hast</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Deine Geräte</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>{0} nach {1} verschoben</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -26538,6 +27146,10 @@ wie es sein sollte.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} übernimmt das Verschieben. Du kannst das hier schließen.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} übernimmt das Verschieben. Lass URnetwork dort geöffnet.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>{} auf dieses Gerät verschoben</value>
@@ -26563,6 +27175,14 @@ wie es sein sollte.</value>
     <value>Von {0} nach {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Zuletzt gemeldet: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Ein Teil konnte nicht gelesen oder verglichen werden und bleibt auf diesem Gerät ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Alles bleibt, wo es ist, bis es am Ziel geprüft ist.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -26570,6 +27190,30 @@ wie es sein sollte.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Zuerst wird aufgelistet, was umzieht. Muss etwas angesehen werden, wirst du gefragt, bevor etwas verschoben wird.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Das Verschieben wurde mittendrin angehalten, und {0} hat seit {1} nicht geantwortet. Fahre nur fort, wenn das Gerät verloren ist oder nicht mehr genutzt wird. Es wird aus deinem Netzwerk entfernt.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Auch Änderungen nach {} können fehlen: Personen oder Geräte, die du hinzugefügt oder entfernt hast, und Einstellungen. Deine anderen Geräte bringen zurück, was sie gesehen haben, also lass sie eingeschaltet, bis das fertig ist. Prüfe danach deine Liste der Geräte und Personen.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Ohne das Gerät fortfahren</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Was nur auf {} lag, ist dann weg: E-Mails, Sitzungen und Dateien, die kein anderes deiner Geräte hat.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Ohne {} fortfahren?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Weiter warten</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Am Ziel ist nicht genug Platz</value>
@@ -26591,13 +27235,137 @@ wie es sein sollte.</value>
     <value>{} wird verschoben</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Verschieben und fortfahren</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Was darüber hinausgeht, wird von deinem Guthaben bezahlt: etwa {} im Monat.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen, nachdem du bezahlt hast. Du kannst währenddessen alles nutzen.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen direkt danach. Du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen, nachdem du bezahlt hast. Es dauert etwa {}, und du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen direkt danach. Es dauert etwa {}, und du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Was auf {0} liegt, folgt, sobald du URnetwork dort öffnest und zustimmst. Bis dahin funktioniert dort alles wie bisher. Was auf {0} in den letzten 7 Tagen gelöscht wurde, lässt sich danach nicht wiederherstellen.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Einstellungen, E-Mails, Sitzungen und Dateien eines Teams liegen bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf diesem Gerät ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro enthält {0} bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf diesem Gerät ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>{} Speicher bei URnetwork sind in deinem Tarif enthalten.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Lass dieses Gerät eingeschaltet und online, bis es fertig ist.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Lass URnetwork auf diesem Gerät geöffnet, bis es fertig ist. Wird es geschlossen, geht es beim nächsten Öffnen weiter.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} bekommt vollen Zugriff: Das Gerät kann dann alle deine E-Mails, Sitzungen und Dateien lesen. Um das zurückzunehmen, entfernst du das Gerät.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Nichts geht an URnetwork, bevor du „{}“ wählst, und du bezahlst nichts, bevor deine Einstellungen angekommen sind. Wenn du dort aufhörst, bleiben sie bei URnetwork, und deine E-Mails, Sitzungen und Dateien bleiben auf diesem Gerät.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Die Apps können ihn noch nicht auf deine eigenen Geräte zurückverschieben.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Nichts geht an URnetwork, bevor du „{}“ wählst.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Gekoppelt am {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Wenn dein Tarif endet, bleibt alles Gespeicherte lesbar, aber neue E-Mails und Dateien brauchen Guthaben.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Ein weiterer Administrator muss ebenfalls zustimmen.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste ziehen jetzt um. Das dauert meist etwa eine Minute. URnetwork kann die Liste lesen, aber nicht die Namen oder Texte deiner Einstellungen.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Einstellungen, E-Mails, Sitzungen und Dateien eines Teams liegen bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro enthält {0} bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Dein Speicher zieht zuerst zu URnetwork um</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Deinen Speicher zu URnetwork verschieben</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Öffne URnetwork auf {} und lass es geöffnet, bis dein Speicher verschoben ist.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Pausieren</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Pausieren</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agenten und Server, die nur der alte Speicher zugelassen hat, müssen neu zugelassen werden.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Verbinde das danach neu: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Du hast {} auf diesem Gerät entfernt, aber es steht noch in der Liste deines Netzwerks. Soll es auch dein Netzwerk verlassen?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Im Netzwerk behalten</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} ist noch in deinem Netzwerk</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Platz am Ziel</value>
@@ -26611,9 +27379,33 @@ wie es sein sollte.</value>
     <value>Größe</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Was noch nicht verschoben ist, bleibt auf diesem Gerät und funktioniert wie bisher.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Was noch nicht verschoben ist, bleibt auf {} und funktioniert wie bisher.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Das Verschieben wurde angehalten. Nichts ist verloren.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Das Verschieben wurde auf {} angehalten. Öffne URnetwork dort, um fortzufahren.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Support kontaktieren</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Das Verschieben meines Speichers zu URnetwork wurde auf {0} angehalten. Grund: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Dieses Gerät wechselt gerade, das dauert etwa eine Minute. Du kannst alles lesen. Was du jetzt schreibst, wird hier gespeichert und danach gesendet.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Speicher verschieben</value>
@@ -26622,6 +27414,78 @@ wie es sein sollte.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>Von {} auf dieses Gerät</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Zu URnetwork verschieben</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Deine Sitzungen, Agenten und E-Mails werden zusammengeführt</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Das liegt auf diesem Gerät noch im Papierkorb und lässt sich nach dem Wechsel nicht wiederherstellen: {}. Stelle jetzt wieder her, was du behalten willst.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste liegen jetzt bei URnetwork. Deine E-Mails, Sitzungen und Dateien bleiben auf diesem Gerät, bis du das Team bezahlt hast. Alles funktioniert wie bisher.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Weiter zur Zahlung</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste liegen jetzt bei URnetwork. Deine E-Mails, Sitzungen und Dateien bleiben auf {}, bis du das Team bezahlt hast. Alles funktioniert wie bisher.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Mobile Daten verwenden</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Es wird auf die Zustimmung eines weiteren Administrators gewartet.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Du bist offline. Das Verschieben geht weiter, sobald du wieder verbunden bist.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Dein Guthaben reicht noch nicht für den Speicher. Lade {} auf, dann geht das Verschieben weiter.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Was auf diesem Gerät liegt, folgt, sobald der Speicher deines ersten Geräts verschoben ist.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Dein Tarif ist nicht bezahlt. Was noch nicht verschoben ist, bleibt, wo es ist, und funktioniert weiter. Das Verschieben geht weiter, sobald du bezahlt hast.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Dieses Gerät ist fast voll. Gib etwas Platz frei, dann geht das Verschieben weiter.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} ist fast voll. Gib dort etwas Platz frei, dann geht das Verschieben weiter.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork antwortet gerade nicht. Es wird automatisch erneut versucht.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Dieses Gerät wechselt, sobald diese Sitzung pausiert oder beendet ist: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Dieses Gerät wechselt, sobald diese Sitzungen pausiert oder beendet sind: {0} und {1} weitere</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Es wird auf WLAN gewartet, damit deine mobilen Daten nicht verbraucht werden. Noch zu senden: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Wohin</value>
@@ -28003,6 +28867,10 @@ wie es sein sollte.</value>
     <value>Die Änderung wurde mit einem Wiederherstellungsschlüssel unterschrieben. Sie gilt daher frühestens drei Tage danach, egal wie viele Administratoren unterschreiben. Bis dahin kann ein Administrator sie stoppen.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
   </data>
+  <data name="team_change_recovery_wait_owner" xml:space="preserve">
+    <value>Die Änderung wurde mit dem Wiederherstellungscode eines Inhabers signiert und gilt daher drei Tage danach ohne weitere Signatur. Bis dahin kann nur ein Inhaber oder ein anderes Gerät dieser Person sie stoppen.</value>
+    <comment>A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.</comment>
+  </data>
   <data name="team_change_role" xml:space="preserve">
     <value>Rolle</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.</comment>
@@ -28251,6 +29119,38 @@ wie es sein sollte.</value>
     <value>OAuth-Clients</value>
     <comment>Android Account and Team: OAuth clients section; status appears on the next line.</comment>
   </data>
+  <data name="team_one_owner_advice" xml:space="preserve">
+    <value>Dieses Team hat nur einen Inhaber. Gehen dessen Geräte verloren und gibt es keinen Wiederherstellungsschlüssel, kann niemand einen neuen Inhaber ernennen. Mach auch eine zweite Person zum Inhaber.</value>
+    <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>Eigene Anbieterschlüssel der Mitglieder</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>Mitglieder können Agenten mit einem Schlüssel aus ihrem eigenen Konto bei einem Anbieter nutzen. Der Anbieter rechnet dann mit ihnen ab, nicht mit dem Team.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>Ein Admin kann das auf einem anderen Gerät ändern.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>Ein Agent, der mit dem Schlüssel eines Mitglieds läuft, hält vor seiner nächsten Anfrage an ein Modell an. Die Mitglieder behalten ihre Schlüssel und können sie wieder nutzen, sobald du das einschaltest.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>Mitglieder ihre eigenen Schlüssel nicht mehr nutzen lassen?</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>Die Regeln deines Teams erlauben nur Schlüssel von einigen Anbietern.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>Ein Inhaber, Admin oder Netzwerkadmin kann das ändern.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
+  </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>Platz für {} Geräte</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.</comment>
@@ -28262,6 +29162,10 @@ wie es sein sollte.</value>
   <data name="team_own_role_devices" xml:space="preserve">
     <value>Für Geräte</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.</comment>
+  </data>
+  <data name="team_own_role_for_one" xml:space="preserve">
+    <value>Eine Rolle ist für Personen, für Geräte oder für beides.</value>
+    <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
   </data>
   <data name="team_own_role_halves" xml:space="preserve">
     <value>Wer in die Rolle kommt, hat ihren Zugriff sofort. Ihre Rechte bekommt die Person erst, wenn Inhaber und Admins signiert haben.</value>
@@ -28314,6 +29218,10 @@ wie es sein sollte.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Diese Geräte pausieren, bis sie aktualisiert sind</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_more" xml:space="preserve">
+    <value>Es pausieren noch mehr Geräte, als hier aufgeführt sind.</value>
+    <comment>A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.</comment>
   </data>
   <data name="team_own_roles_turn_on_removals" xml:space="preserve">
     <value>Bis dahin erfahren diese Geräte nicht, wer aus dem Team entfernt wurde.</value>
@@ -28726,6 +29634,10 @@ wie es sein sollte.</value>
   <data name="team_role_not_in_team" xml:space="preserve">
     <value>Nicht im Team</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.</comment>
+  </data>
+  <data name="team_role_not_let_in" xml:space="preserve">
+    <value>Diese Person wurde noch nicht ins Team gelassen. Ihre Rolle kann daher nicht geändert werden.</value>
+    <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Wer diese Rolle hat</value>
@@ -29559,6 +30471,10 @@ wie es sein sollte.</value>
     <value>Entfernte Plätze bleiben bis {}. Es wird nichts erstattet.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
   </data>
+  <data name="team_seats_storage_less" xml:space="preserve">
+    <value>Ab {0} sind {1} Speicher enthalten. Ist mehr gespeichert, wird der Rest mit Rechenpunkten bezahlt. Ohne Rechenpunkte werden neue E-Mails und Dateien nicht angenommen.</value>
+    <comment>A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB</comment>
+  </data>
   <data name="team_seats_title" xml:space="preserve">
     <value>Plätze</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
@@ -29627,6 +30543,10 @@ wie es sein sollte.</value>
     <value>Zu signierende Änderungen</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. On the Team page, before how many changes wait for this person’s signature: “Changes to sign” and the number.</comment>
   </data>
+  <data name="team_sign_owner_needed" xml:space="preserve">
+    <value>Ein Inhaber muss auch signieren.</value>
+    <comment>A Team’s access in the apps (TM5 in DESIGN-UI.md; owner decision 1315): in the sheet that changes a person’s role, before an Admin signs, and beside a change that waits for signatures. Admins’ signatures aren’t enough for it: one of them has to be an Owner’s. Owner is the role’s name, as in team_people_role_owner.</comment>
+  </data>
   <data name="team_sign_pending" xml:space="preserve">
     <value>Auf diesem Gerät signiert. Wir konnten nicht bestätigen, dass es angekommen ist. Es wird noch einmal gesendet, sobald du online bist.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.</comment>
@@ -29642,6 +30562,14 @@ wie es sein sollte.</value>
   <data name="team_standing" xml:space="preserve">
     <value>Dieses Netzwerk ist jetzt ein Team. Melde dich neu an, um seine Personen und Einstellungen zu sehen.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_storage_first" xml:space="preserve">
+    <value>Ein Team hat seine Einstellungen, E-Mails, Sitzungen und Dateien bei URnetwork. Deine sind jetzt auf deinen eigenen Geräten. Zuerst werden deine Einstellungen verschoben, und du zahlst nichts, bevor sie angekommen sind.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
+  </data>
+  <data name="team_storage_included" xml:space="preserve">
+    <value>Enthaltener Speicher: {}</value>
+    <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Damit wirst du auf diesem Gerät von {} abgemeldet. Du kannst zurückwechseln.</value>
@@ -30701,6 +31629,10 @@ wie es sein sollte.</value>
   <data name="tuning_delete_line" xml:space="preserve">
     <value>Seine Ausführungen und sein Ergebnis werden von diesem Gerät gelöscht. Verwendete Einstellungen bleiben.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.</comment>
+  </data>
+  <data name="tuning_duration" xml:space="preserve">
+    <value>Dauer</value>
+    <comment>The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.</comment>
   </data>
   <data name="tuning_elsewhere" xml:space="preserve">
     <value>Tuning läuft in der URnetwork-App auf einem Computer oder Handy und in ur.</value>

@@ -17,6 +17,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Kit/WindowedList.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -248,8 +249,11 @@ class AllowedPage {
     return {.key = row.key,
             .title = NameText(row.name),
             .whole = true,
+            .pill = TierPill(row.tier_id),
             .supporting =
-                FactsLine({NameText(row.provider_name), row.local ? Loc("picker_free") : NameText(row.label)}),
+                Paragraphs({FullNamesWords(row.full_names),
+                            FactsLine({NameText(row.provider_name),
+                                       row.local ? Loc("picker_free") : LabelWithout(row.tier_id, row.label)})}),
             .end = kit::End::Choice(row.allowed),
             .enabled = !saving_,
             .press = [this, key = row.key, on = !row.allowed] {
@@ -340,6 +344,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
       picks.rows.push_back(
           {.key = "pick-" + pick.task,
            .title = TaskWords(pick.task),
+           .pill = TierPill(pick.tier_id),
            .supporting =
                isNone ? Loc("models_allow_none")
                       : FactsLine({NameText(pick.worker), NameText(pick.mentor),
@@ -365,6 +370,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     group.rows.push_back(
         {.key = "default-model",
          .title = Loc("models_default"),
+         .pill = TierPill(now.tier_id),
          .supporting = now.uses == urnet::SidecarModelUsesNone
                            ? Loc("models_allow_none")
                            : FactsLine({NameText(now.name), now.local ? Loc("picker_free") : hstring{},
@@ -401,14 +407,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
   void AddRules(std::vector<kit::Item>& items) {
     const Snapshot& now = *shown_;
     kit::Group rules;
-    rules.rows.push_back({.key = "tee-only",
-                          .title = Loc("models_tee_only"),
-                          .supporting = Loc(now.team_tee_only ? "models_team_tee_floor" : "models_tee_only_scope"),
-                          .end = kit::End::Switch(now.tee_only || now.team_tee_only,
-                                                  [this](bool on) {
-                                                    Act([on](const Controller& c) { c.setTeeOnly(on); });
-                                                  }),
-                          .enabled = now.can_change && !now.team_tee_only});
+    rules.rows.push_back(TiersRow("to-tiers", now.tiers_off_count, [this] { this->context().open({"T86", ""}); }));
     if (const auto& exits = ValuesOf(now.exits); !exits.empty()) {
       const auto own = std::count_if(exits.begin() + 1, exits.end(), [](const auto& exit) { return exit.own; });
       rules.rows.push_back({.key = "to-exits",
@@ -457,7 +456,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
       shares.rows.push_back({.key = "cache-share-" + std::to_string(++number),
                              .title = NameText(share.name),
                              .whole = true,
-                             .supporting = Loc("models_cache_share"),
+                             .supporting = Paragraphs({FullNamesWords(share.full_names), Loc("models_cache_share")}),
                              .end = kit::End::Value(ShareText((share.cached_basis_points + 50) / 100))});
     }
     if (!shares.rows.empty()) items.push_back({.key = "cache-shares", .part = std::move(shares)});
@@ -526,9 +525,12 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     for (const auto& row : ValuesOf(review.rows)) {
       std::vector<hstring> facts{NameText(row.name),
                                  row.local && row.free ? Loc("picker_free") : NameText(row.price),
-                                 row.local ? hstring{} : NameText(row.privacy)};
+                                 row.local ? hstring{} : LabelWithout(row.tier_id, row.privacy)};
       for (const auto& line : ValuesOf(row.disclosures)) facts.push_back(NameText(line));
-      rows.rows.push_back({.key = "reset-" + row.task, .title = TaskWords(row.task), .supporting = FactsLine(facts)});
+      rows.rows.push_back({.key = "reset-" + row.task,
+                           .title = TaskWords(row.task),
+                           .pill = TierPill(row.tier_id),
+                           .supporting = FactsLine(facts)});
     }
     // what isn't read yet asks for nothing
     const bool asks = !rows.rows.empty();

@@ -117,6 +117,9 @@ kit::Attention MailElsewhere(const std::optional<urnet::SidecarMailReceiver>& re
 kit::Item AllMailItem(const std::optional<urnet::SidecarReadState>& read,
                       const std::optional<urnet::SidecarMailCount>& unread, const Route& route,
                       std::function<void(const Route& route)> open);
+// The list that a message came from was left by a rule of the person's, and the way to
+// undo that; nothing for "".
+std::optional<kit::Item> RuleItem(const std::string& ruleId, std::function<void(const Route& route)> open);
 // Whether something waiting for the person's approval happens as they give it: their
 // choice for this device.
 kit::Row SendWhenApprovedRow(bool on, std::function<void(bool on)> toggled);
@@ -229,8 +232,9 @@ class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
 // ---- a link --------------------------------------------------------------------
 
 // Where a link of a message or a list leads, before the person opens it: whose it is
-// and all of its address. `copy` puts the address on the clipboard.
+// and all of its address. `copy` puts the address on the clipboard. `otherHost`: the place
+// that the link's own words name, where it opens another.
 void AskLink(const ScreenContext& context, const winrt::Microsoft::UI::Xaml::XamlRoot& root, const std::string& url,
-             const std::string& host, std::function<void(const hstring& text)> copy);
+             const std::string& host, std::function<void(const hstring& text)> copy, const std::string& otherHost = {});
 
 }  // namespace urnw::sidecar::burner

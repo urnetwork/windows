@@ -25,6 +25,7 @@
 #include "Sidecar/Areas/Settings/SecretField.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/KeepsAwake.h"
 #include "Sidecar/Shell/Pickers.h"
 
 namespace urnw::sidecar::account {
@@ -81,21 +82,6 @@ hstring ExportStops(const Export& chosen) {
 }
 
 // ---- the page ----
-
-// Windows doesn't put the computer to sleep by itself while this is on: a computer that
-// sleeps reads nothing. UI thread only.
-class KeepsAwake {
- public:
-  ~KeepsAwake() { Set(false); }
-  void Set(bool on) {
-    if (on == on_) return;
-    on_ = on;
-    ::SetThreadExecutionState(on ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED : ES_CONTINUOUS);
-  }
-
- private:
-  bool on_ = false;
-};
 
 class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
  public:

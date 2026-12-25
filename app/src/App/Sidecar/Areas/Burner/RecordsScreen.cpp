@@ -162,7 +162,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     const hstring title = Loc("storage_on_this_device");
     return {.key = "here",
             .title = title,
-            .supporting = Loc(on ? "burner_mail_pauses_locked" : OffHereKey(now.others)),
+            .supporting = on ? hstring{} : Loc(OffHereKey(now.others)),
             .end = turning ? kit::End::Busy(title)
                            : kit::End::Switch(on,
                                               [this](bool turnOn) {
