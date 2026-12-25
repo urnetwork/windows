@@ -221,6 +221,10 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   void DrawForm() {
     const bool locked = held_.locked;
     std::vector<kit::Item> items;
+    // before it is written, not after
+    if (held_.needs_computer) {
+      items.push_back({.key = "needs-computer", .part = kit::Note{Loc("burner_compose_needs_computer")}});
+    }
     items.push_back({.key = "from", .part = kit::Group{{FromRow()}}});
     AddRecipients(items, fields_[0]);
     const bool copies = copiesAsked_ || Holds(fields_[1]) || Holds(fields_[2]);
@@ -354,8 +358,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                           },
                       .checked = held_.send_when_approved});
     }
-    // only its line in the Outbox goes, and it stays sent
-    if (held_.sent) menu.push_back({.label = Loc("burner_remove_outbox"), .run = [this] { Leave(); }});
+    // only its line in the Outbox goes, and what became of the message stays
+    if (held_.sent && held_.sent->can_remove) menu.push_back({.label = Loc("burner_remove_outbox"), .run = [this] { Leave(); }});
     page().SetMenu(std::move(menu));
   }
 
@@ -392,14 +396,14 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     } else if (held_.waiting) {
       AddSaid(told, "state", Loc("burner_waiting"), kit::Tone::Caution);
       told.push_back({.key = "state-more", .part = kit::Note{Loc("burner_waiting_line")}});
+    } else if (held_.again) {
+      // that this try sent nothing is sure here
+      if (held_.refused) AddRefused(told);
+      AddSaid(told, "again", Loc("burner_send_again_twice"), kit::Tone::Caution);
     } else if (held_.maybe_sent) {
       AddSaid(told, "state", Loc("burner_maybe_sent"), kit::Tone::Caution);
-    } else if (held_.refused && held_.error_id == "MAIL_BUSY") {
-      // nothing went, and nothing is wrong with the message
-      AddSaid(told, "state", Loc("burner_send_busy"), kit::Tone::Caution);
     } else if (held_.refused) {
-      AddSaid(told, "state", Loc("burner_not_sent"), kit::Tone::Danger);
-      told.push_back({.key = "state-more", .part = kit::Note{SendRefusalText(held_.error_id)}});
+      AddRefused(told);
     }
     for (const Recipients& field : fields_) {
       for (const auto& recipient : field.entered) {
@@ -429,15 +433,25 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     lines_->Show(std::move(told));
   }
 
+  void AddRefused(std::vector<kit::Item>& told) {
+    if (held_.error_id == "MAIL_BUSY") {
+      // nothing went, and nothing is wrong with the message
+      AddSaid(told, "state", Loc("burner_send_busy"), kit::Tone::Caution);
+      return;
+    }
+    AddSaid(told, "state", Loc("burner_not_sent"), kit::Tone::Danger);
+    told.push_back({.key = "state-more", .part = kit::Note{SendRefusalText(held_.error_id)}});
+  }
+
   // ---- what stands in place of the form ----
 
   void DrawOther() {
-    body_.SetFoot(nullptr);
     if (held_.sent) {
-      page().SetFoot({{.label = Loc("done"), .run = context().back}});
+      DrawSentFoot(*held_.sent);
       DrawSent(*held_.sent);
       return;
     }
+    body_.SetFoot(nullptr);
     page().SetFoot({});
     if (held_.state == urnet::SidecarMailComposeStateGone) {
       page_->Show({MessageItem("gone", Loc("burner_gone"))});
@@ -463,6 +477,34 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     if (view.body == ReadBody::Content) view = ReadView{};
     page_->Show({{.key = "read",
                   .part = kit::Read{.view = view, .skeletonRowCount = 4, .retry = [this] { Refresh(); }}}});
+  }
+
+  static bool Waits(const urnet::SidecarMailSent& sent) { return sent.can_cancel || sent.cancelling; }
+
+  kit::Action SendAgain() {
+    // the form comes back filled in, and nothing goes until the person presses Send
+    return {.label = Loc("burner_send_again"),
+            .run = [this] { Act([](const Compose& compose) { compose.sendAgain(); }); }};
+  }
+
+  // Done, and beside it what the person can still do: take back what waits for a computer,
+  // or send again what was never confirmed.
+  void DrawSentFoot(const urnet::SidecarMailSent& sent) {
+    std::vector<kit::Action> foot{{.label = Loc("done"), .run = context().back}};
+    if (Waits(sent)) {
+      foot.push_back({.label = Loc("burner_cancel_send"),
+                      .run = [this] { Act([](const Compose& compose) { compose.cancelSend(); }); },
+                      .busy = sent.cancelling});
+    } else if (sent.can_send_again) {
+      foot.push_back(SendAgain());
+    }
+    page().SetFoot(std::move(foot));
+    std::vector<kit::Item> told;
+    if (!sent.cancel_error_id.empty()) {
+      AddSaid(told, "cancel", Loc(CancelRefusalKey(sent.cancel_error_id)), kit::Tone::Danger);
+    }
+    body_.SetFoot(told.empty() ? nullptr : kit::FrameworkElement(linesScroller_));
+    lines_->Show(std::move(told));
   }
 
   // What became of a message that went out, a row for each domain and one for the
@@ -495,6 +537,12 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                 false));
     }
     if (!rows.empty()) items.push_back({.key = "rows", .part = kit::Group{std::move(rows)}});
+    // the foot has room for one act beside Done
+    if (Waits(sent) && sent.can_send_again) {
+      kit::Action again = SendAgain();
+      again.plain = true;
+      items.push_back({.key = "again", .part = kit::Actions{{std::move(again)}}});
+    }
     page_->Show(std::move(items));
   }
 

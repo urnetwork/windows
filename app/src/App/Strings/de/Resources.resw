@@ -10368,6 +10368,14 @@ richtig auf</value>
     <value>Damit akzeptierst du den gelesenen Text für jeden späteren Lauf.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
   </data>
+  <data name="confirm_save_go_app_budget" xml:space="preserve">
+    <value>Die App darf jeden Tag bis zu diesem Betrag aus deinem Guthaben ausgeben.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
+  </data>
+  <data name="confirm_save_go_app_publish" xml:space="preserve">
+    <value>Die App darf diese Adresse für die Personen öffnen, die du ausgewählt hast, bis die Zeit um ist.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs publish a web address (T74, T75). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the app may serve that address, to the people and for the time chosen above.</comment>
+  </data>
   <data name="confirm_save_instructions" xml:space="preserve">
     <value>Alle deine Agenten folgen dann diesen Anweisungen.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents &gt; Instructions (T34). It says what the passkey confirms: the person changed the text that all of their AI agents follow. It counts for every AI agent of this person, not for one.</comment>
@@ -16916,6 +16924,114 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Warten auf einen Anbieter-Standort</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_tier_enterprise" xml:space="preserve">
+    <value>Datenschutz für Firmen</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
+  </data>
+  <data name="model_tier_light" xml:space="preserve">
+    <value>Leichter Datenschutz</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The middle one: protected hardware, though part of that isn't proven.</comment>
+  </data>
+  <data name="model_tier_not_private" xml:space="preserve">
+    <value>Nicht privat</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The least: the provider reads what is sent.</comment>
+  </data>
+  <data name="model_tiers_admin_off" xml:space="preserve">
+    <value>{} hat das für dein Team ausgeschaltet.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off. {name} is the admin's name.</comment>
+  </data>
+  <data name="model_tiers_admin_off_unnamed" xml:space="preserve">
+    <value>Ein Admin hat das für dein Team ausgeschaltet.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off, whose name isn't known.</comment>
+  </data>
+  <data name="model_tiers_changed" xml:space="preserve">
+    <value>Diese Seite hat sich geändert. Lies sie noch einmal.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Shown when its texts changed since the person accepted them, or while they read.</comment>
+  </data>
+  <data name="model_tiers_company_harness" xml:space="preserve">
+    <value>Dein verbundenes {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a coding agent of the person's own that they connected. {company} is its name, as in 'Your connected Claude Code'.</comment>
+  </data>
+  <data name="model_tiers_company_key" xml:space="preserve">
+    <value>Deine eigenen Anbieterschlüssel</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the keys for AI companies that the person added themselves, whichever company each is of.</comment>
+  </data>
+  <data name="model_tiers_company_own_cloud" xml:space="preserve">
+    <value>Deine eigene {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a machine in the person's own account with a cloud. {company} is its name, as in 'Your own Google Cloud'.</comment>
+  </data>
+  <data name="model_tiers_company_own_device" xml:space="preserve">
+    <value>Lokale Modelle</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the AI models that run on the person's own devices.</comment>
+  </data>
+  <data name="model_tiers_company_plan" xml:space="preserve">
+    <value>Dein {}-Abo</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
+  </data>
+  <data name="model_tiers_company_region" xml:space="preserve">
+    <value>{} ist im EWR und im Vereinigten Königreich ausgeschaltet, weil wir nicht wissen, wem die Maschinen gehören. Der Inhaber deines Netzwerks kann es erlauben.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+  </data>
+  <data name="model_tiers_company_search" xml:space="preserve">
+    <value>Websuche über {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the company that answers web searches. {company} is its name, as in 'Web search by Parallel'.</comment>
+  </data>
+  <data name="model_tiers_enclave_off" xml:space="preserve">
+    <value>Ihre Datenschutzstufe ist ausgeschaltet, daher bekommt sie keine neue Arbeit.</value>
+    <comment>On the card of an enclave, a remote machine that runs agents, when the privacy tier it belongs to was switched off.</comment>
+  </data>
+  <data name="model_tiers_last" xml:space="preserve">
+    <value>Mindestens eine bleibt eingeschaltet.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under the switch of the only tier that is still on, which can't be turned off.</comment>
+  </data>
+  <data name="model_tiers_model_off" xml:space="preserve">
+    <value>Seine Datenschutzstufe ist ausgeschaltet</value>
+    <comment>Under an AI model or an open session that can't be picked, because the person switched its privacy tier off.</comment>
+  </data>
+  <data name="model_tiers_model_off_team" xml:space="preserve">
+    <value>Dein Team hat seine Datenschutzstufe ausgeschaltet</value>
+    <comment>Under an AI model or an open session that can't be picked, because an admin switched its privacy tier off for the team.</comment>
+  </data>
+  <data name="model_tiers_new" xml:space="preserve">
+    <value>Neu</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. A small mark after a company that joined since the person last had the page open.</comment>
+  </data>
+  <data name="model_tiers_off_count.one" xml:space="preserve">
+    <value>{} Stufe ist ausgeschaltet</value>
+    <comment>At the end of the list of AI models to choose from, and beside the row that opens the page "Who can read your work": how many of the three privacy tiers are switched off. A tap opens that page.</comment>
+  </data>
+  <data name="model_tiers_off_count.other" xml:space="preserve">
+    <value>{} Stufen sind ausgeschaltet</value>
+    <comment>At the end of the list of AI models to choose from, and beside the row that opens the page "Who can read your work": how many of the three privacy tiers are switched off. A tap opens that page.</comment>
+  </data>
+  <data name="model_tiers_page" xml:space="preserve">
+    <value>Datenschutz der Modelle</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The row in Settings, Models that opens it.</comment>
+  </data>
+  <data name="model_tiers_run_stopped" xml:space="preserve">
+    <value>Die Datenschutzstufe dieses Modells ist ausgeschaltet. Wähle ein anderes Modell.</value>
+    <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
+  </data>
+  <data name="model_tiers_search_off" xml:space="preserve">
+    <value>Die Websuche ist aus, weil „Nicht privat“ aus ist.</value>
+    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
+  </data>
+  <data name="model_tiers_see" xml:space="preserve">
+    <value>Ansehen, wer sie lesen kann</value>
+    <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
+  </data>
+  <data name="model_tiers_switch" xml:space="preserve">
+    <value>„{}“ erlauben</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. What a screen reader says for a tier's switch. {tier} is the tier's name, as in 'Allow Privacy light'.</comment>
+  </data>
+  <data name="model_tiers_title" xml:space="preserve">
+    <value>Wer deine Arbeit lesen kann</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The page's title until its own signed texts were read.</comment>
+  </data>
+  <data name="model_tiers_waits" xml:space="preserve">
+    <value>Dein Agent wartet, bis du gesehen hast, wer deine Arbeit lesen kann.</value>
+    <comment>Needs you: an agent's run waits until the person has seen the page "Who can read your work" and continued.</comment>
+  </data>
   <data name="models_allow" xml:space="preserve">
     <value>Erlaubte Modelle</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A card's title: the models agents may use.</comment>
@@ -20677,6 +20793,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Deine Anbieterschlüssel konnten nicht gelesen werden.</value>
     <comment>In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.</comment>
   </data>
+  <data name="provider_keys_in_app" xml:space="preserve">
+    <value>Füge einen Schlüssel in der App auf einem Telefon oder Computer hinzu oder ersetze ihn dort.</value>
+    <comment>Bot &gt; Plans &gt; Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key</comment>
+  </data>
   <data name="provider_keys_removed" xml:space="preserve">
     <value>Von deinen Geräten entfernt. Er funktioniert weiter, bis du ihn bei {} löschst.</value>
     <comment>After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.</comment>
@@ -22572,6 +22692,10 @@ der Welt</value>
   <data name="sidecar_thread_link_stopped_credit" xml:space="preserve">
     <value>{} ist gestoppt, bis Guthaben aufgeladen wird.</value>
     <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_update_required" xml:space="preserve">
+    <value>Dieses Netzwerk braucht eine neuere Version von URnetwork</value>
+    <comment>One line at the top of every page of the Sidecar (Bot, Burner, Storage and the others) when the network uses a feature this version of the app doesn't know, so nothing there is up to date any more. The VPN still works. Owner decision 1264. Beside it stands a button that updates the app, or on ur.io reloads the page.</comment>
   </data>
   <data name="sign_in" xml:space="preserve">
     <value>Anmelden</value>
@@ -27015,6 +27139,10 @@ wie es sein sollte.</value>
     <value>Zum Team hinzufügen</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_address_unconfirmed" xml:space="preserve">
+    <value>Der Server bestätigt nicht, dass diese Adresse dieser Person gehört. Sie kann deshalb keine Rolle und keine Rechte bekommen.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Also on a person’s page, where their role is changed. The address beside a person comes from the team’s own records, and the server’s list of members names somebody else for it, or nobody. So the person who gives a role or a right could give it to the wrong one.</comment>
+  </data>
   <data name="team_ask" xml:space="preserve">
     <value>Um Zugang bitten</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.</comment>
@@ -27635,6 +27763,10 @@ wie es sein sollte.</value>
     <value>So kann eine Rolle nicht heißen.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field: it has signs that no name can have, or is too long.</comment>
   </data>
+  <data name="team_own_role_name_first" xml:space="preserve">
+    <value>Gib der Rolle zuerst einen gültigen Namen.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Over the button that reviews the unsaved changes, which is off: a role among them has no name yet, or one that it can’t have.</comment>
+  </data>
   <data name="team_own_role_name_taken" xml:space="preserve">
     <value>Eine andere Rolle heißt schon so.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field.</comment>
@@ -27670,6 +27802,10 @@ wie es sein sollte.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Diese Geräte pausieren, bis sie aktualisiert sind</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_removals" xml:space="preserve">
+    <value>Bis dahin erfahren diese Geräte nicht, wer aus dem Team entfernt wurde.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In “Turn on the team’s own roles?” (team_own_roles_turn_on), right under the list of devices headed team_own_roles_turn_on_devices: what it means that they pause.</comment>
   </data>
   <data name="team_people" xml:space="preserve">
     <value>Personen</value>
@@ -27970,6 +28106,10 @@ wie es sein sollte.</value>
   <data name="team_right_no_people" xml:space="preserve">
     <value>Eine Rolle nur für Geräte hat keine Rechte.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights.</comment>
+  </data>
+  <data name="team_right_not_saved" xml:space="preserve">
+    <value>Speichere zuerst die Rolle.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right that can’t be given yet, because the role is only among the person’s unsaved changes to the access rules.</comment>
   </data>
   <data name="team_right_not_yours" xml:space="preserve">
     <value>Du kannst das nicht ändern, weil deine eigene Rolle es nicht hat.</value>
@@ -28551,6 +28691,14 @@ wie es sein sollte.</value>
     <value>Deine Änderungen verwerfen?</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.</comment>
   </data>
+  <data name="team_rules_effect_approve" xml:space="preserve">
+    <value>Anfragen für {0} genehmigen: {1}</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may approve what others ask for. It goes with team_rules_effect_ask, “Ask for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
+  </data>
+  <data name="team_rules_effect_approve_own" xml:space="preserve">
+    <value>Eigene Anfragen für {0} selbst genehmigen: {1}</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: what they ask for needs nobody else’s yes. It goes with team_rules_effect_approve, “Approve requests for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
+  </data>
   <data name="team_rules_effect_ask" xml:space="preserve">
     <value>Um {0} bitten: {1}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: what they may ask for.</comment>
@@ -28574,6 +28722,10 @@ wie es sein sollte.</value>
   <data name="team_rules_effect_route" xml:space="preserve">
     <value>Andere Netzwerke über {} erreichen</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
+  </data>
+  <data name="team_rules_effect_tag" xml:space="preserve">
+    <value>Geräte mit dem Tag {} hereinlassen</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may let in devices that carry this tag. {what} is the tag’s name, such as db.</comment>
   </data>
   <data name="team_rules_effects_more" xml:space="preserve">
     <value>Nicht alle sind aufgeführt. {} weitere</value>

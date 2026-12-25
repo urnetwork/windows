@@ -118,6 +118,23 @@ void TestTrash() {
   CHECK(Is(TrashKey("failed", true, ""), "burner_trash_failed"));
 }
 
+// Mail that wasn't confirmed or was taken back, and mail on this device alone.
+void TestTakenBack() {
+  CHECK(Is(OutboxState("unconfirmed").key, "burner_state_unconfirmed"));
+  CHECK(OutboxState("unconfirmed").shade == Shade::Caution);
+  CHECK(Is(OutboxState("cancelled").key, "burner_state_cancelled"));
+  CHECK(Is(CancelRefusalKey("MAIL_NOT_WAITING"), "burner_cancel_send_late"));
+  CHECK(Is(CancelRefusalKey("new_id"), "burner_group_write_unknown"));
+  CHECK(Is(TurnOffHereKey("none"), "burner_mail_turn_off_here_nobody_receives"));
+  CHECK(Is(TurnOffHereKey("some"), "burner_mail_turn_off_here_other_receives"));
+  CHECK(!TurnOffHereKey(""));
+  CHECK(!TurnOffHereKey("new_state"));
+  CHECK(Is(OffHereKey("none"), "burner_mail_off_here_nobody_receives"));
+  CHECK(Is(OffHereKey("some"), "burner_mail_off_here_other_receives"));
+  CHECK(Is(OffHereKey(""), "burner_mail_off_here"));
+  CHECK(Is(RecordsRefusalKey("MAIL_BEGUN_ELSEWHERE"), "burner_records_unfinished_unnamed"));
+}
+
 // An id this app does not know is never said to be done, sent, running or nothing.
 void TestUnknownIds() {
   const char* const kNew = "new_state";
@@ -271,6 +288,7 @@ int main() {
   TestTypedText();
   TestLists();
   TestTrash();
+  TestTakenBack();
   TestUnknownIds();
   TestWhen();
   TestNothingToSay();
