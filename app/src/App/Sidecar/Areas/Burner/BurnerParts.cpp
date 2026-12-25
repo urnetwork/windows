@@ -160,6 +160,10 @@ hstring MailTime(int64_t millis, const std::string& day) {
   return DayText(millis);
 }
 
+hstring StartsAtText(int64_t millis) {
+  return 0 < millis ? Say("burner_mail_starts_at", InSentence(MomentText(millis))) : hstring{};
+}
+
 hstring MomentText(int64_t millis) {
   SYSTEMTIME local{};
   const bool today = LocalSystemTime(millis, local) && DaysAgo(local) == 0;

@@ -607,7 +607,25 @@ inline const char* RecordsRefusalKey(std::string_view errorId) {
   if (errorId == "records_changed") return "burner_records_changed";
   if (errorId == "records_role") return "burner_records_admin";
   if (errorId == "MAIL_BEGUN_ELSEWHERE") return "burner_records_unfinished_unnamed";
+  // for the whole network, meanwhile or before this device was asked
+  if (errorId == "MAIL_TURNED_OFF") return "burner_mail_turned_off";
   return "burner_unavailable";
+}
+
+// Mail that an Owner or Admin turned off for the whole network: who can turn it on again,
+// said to everybody who can't. Null for the one who can.
+inline const char* TurnedOffAskKey(bool canTurnOn) { return canTurnOn ? nullptr : "burner_mail_turned_off_ask"; }
+
+// The network's own domains as the question names them: the first few, and how many more.
+template <class Domains>
+std::string OwnDomainsText(const Domains& domains) {
+  constexpr size_t kNamed = 8;
+  std::vector<std::string> named;
+  for (const std::string& domain : domains) {
+    if (named.size() == kNamed) break;
+    named.push_back(domain);
+  }
+  return NamesText(named, static_cast<int64_t>(domains.size() - named.size()));
 }
 
 // What turning mail off on this device alone means for the person's mail
