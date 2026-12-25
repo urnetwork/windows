@@ -283,7 +283,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // What is chosen and not signed is kept by nothing.
   bool AsksToLeave() override {
-    if (!Differs()) return false;
+    if (!shown_ || !shown_->rights_moved) return false;
     Ask({.title = Loc("team_rules_discard_title"),
          .text = Loc("team_right_discard_body"),
          .action = {.label = Loc("programs_discard"),
