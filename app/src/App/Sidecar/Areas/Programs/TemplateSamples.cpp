@@ -46,7 +46,7 @@ urnet::SidecarTemplate Evals() {
   urnet::SidecarTemplate one =
       Template("evals", "Measure your rules", "1.1.0",
                "Runs the same tasks with and without a rule of the repository, and says which one helps.");
-  one.can_draft = true;
+  one.can_draft = one.can_teach = true;
   return one;
 }
 
@@ -100,6 +100,16 @@ urnet::SidecarTemplateScore Score(const char* text, double pass, double passAll)
   score.nano_usd_per_pass = 41'200'000;
   score.minutes_per_pass = 6.5;
   return score;
+}
+urnet::SidecarTemplateOpenings Openings(int64_t opened, int64_t known, int64_t notKnown, int64_t gain = 0) {
+  urnet::SidecarTemplateOpenings openings;
+  openings.opened_count = opened;
+  openings.known_count = known;
+  openings.not_known_count = notKnown;
+  openings.rare = opened * 2 < known;
+  openings.has_gain = gain != 0;
+  openings.gain_points = gain;
+  return openings;
 }
 urnet::SidecarTemplatePull Pull(const char* name, const char* ci) {
   urnet::SidecarTemplatePull pull;
@@ -238,6 +248,57 @@ urnet::SidecarTemplatesSnapshot SampleTemplateNotYet() {
   return snapshot;
 }
 
+urnet::SidecarTemplatesSnapshot SampleTeachForm() {
+  urnet::SidecarTemplatesSnapshot snapshot = SampleTemplateForm();
+  snapshot.form->template_ = Evals();
+  snapshot.form->repository = "github.com/acme/parser";
+  snapshot.form->teach = true;
+  snapshot.form->library = "github.com/acme/widgetkit";
+  snapshot.form->needs_draft_model = true;
+  return snapshot;
+}
+
+urnet::SidecarTemplatesSnapshot SampleTeachPlan() {
+  urnet::SidecarTemplatesSnapshot snapshot = SampleTemplatePlan();
+  snapshot.form = SampleTeachForm().form;
+  snapshot.form->needs_draft_model = false;
+  snapshot.form->draft_model = "Kimi K3";
+  snapshot.form->whole = true;
+  snapshot.plan->template_ = Evals();
+  snapshot.plan->draft_model = "Kimi K3";
+  snapshot.plan->draft_label = "Private: runs where nobody else can read it";
+  snapshot.plan->draft_nano_usd = 350'000'000;
+  urnet::SidecarTemplateTeachPlan teach;
+  teach.library = "github.com/acme/widgetkit";
+  teach.skill_paths = urnet::StringList{".agents/skills/widgetkit/SKILL.md", ".claude/skills/widgetkit/SKILL.md"};
+  teach.mined_count = 22;
+  teach.own_count = 2;
+  teach.drafted_from_count = 6;
+  teach.measured_on_count = 18;
+  teach.needed_count = 9;
+  teach.run_count = 126;
+  teach.cost_nano_usd = 5'200'000'000;
+  teach.asks_over_nano_usd = 2 * kDollar;
+  teach.own_tasks_path = ".ur/evals/tasks";
+  snapshot.plan->teach = teach;
+  return snapshot;
+}
+
+urnet::SidecarTemplatesSnapshot SampleTeachTooFew() {
+  urnet::SidecarTemplatesSnapshot snapshot = SampleTeachPlan();
+  snapshot.plan->blocked = urnet::SidecarTemplateTeachTooFew;
+  urnet::SidecarTemplateTeachPlan& teach = *snapshot.plan->teach;
+  teach.mined_count = 5;
+  teach.own_count = 1;
+  teach.drafted_from_count = 1;
+  teach.measured_on_count = 5;
+  teach.run_count = 0;
+  teach.cost_nano_usd = 0;
+  teach.asks_over_nano_usd = 0;
+  snapshot.review->can_act = false;
+  return snapshot;
+}
+
 urnet::SidecarTemplateResultsSnapshot SampleTemplateChecks() {
   urnet::SidecarTemplateResultsSnapshot snapshot;
   snapshot.version = 1;
@@ -316,6 +377,7 @@ urnet::SidecarTemplateResultsSnapshot SampleTemplateReport() {
   snapshot.read = SampleRead(urnet::SidecarReadContent);
   urnet::SidecarTemplateReport report;
   report.path = "AGENTS.md";
+  report.always_read = true;
   report.sha256 = kDigest;
   report.effect = Effect(urnet::SidecarTemplateNoDifference, 3, -0.06, 0.09);
   report.scores = urnet::SidecarTemplateScoreList{
@@ -327,6 +389,7 @@ urnet::SidecarTemplateResultsSnapshot SampleTemplateReport() {
   report.run_count = 5;
   report.total_run_count = 60;
   urnet::SidecarTemplateDraft draft;
+  draft.kind_id = urnet::SidecarTemplateDraftRepository;
   draft.model = "Kimi K3";
   draft.effect = Effect(urnet::SidecarTemplateHelps, 14, 0.05, 0.22);
   draft.before = Score("", 0.61, 0.38);
@@ -339,6 +402,56 @@ urnet::SidecarTemplateResultsSnapshot SampleTemplateReport() {
   draft.pull = Pull("#57", "passing");
   report.drafts = urnet::SidecarTemplateDraftList{draft};
   snapshot.report = report;
+  return snapshot;
+}
+
+urnet::SidecarTemplateResultsSnapshot SampleSkillReport() {
+  urnet::SidecarTemplateResultsSnapshot snapshot = SampleTemplateReport();
+  urnet::SidecarTemplateReport& report = *snapshot.report;
+  report.path = ".agents/skills/widgets/SKILL.md";
+  report.skill = "widgets";
+  report.always_read = false;
+  report.effect->verdict = urnet::SidecarTemplateRarelyOpened;
+  report.scores->at(1).openings = Openings(5, 18, 2, 25);
+  report.scores->at(2).openings = Openings(12, 20, 0, 10);
+  urnet::SidecarTemplateDraft& draft = report.drafts->at(0);
+  draft.kind_id = urnet::SidecarTemplateDraftDescription;
+  draft.before->openings = Openings(3, 10, 0);
+  draft.after->openings = Openings(9, 10, 0);
+  draft.lines = urnet::SidecarDiffLineList{
+      Line(urnet::SidecarDiffRemoved, "description: About widgets."),
+      Line(urnet::SidecarDiffAdded, "description: How to build, test and ship a widget. Read it before you change one."),
+      Line(urnet::SidecarDiffFold, "", 38)};
+  report.dropped_draft_count = 1;
+  return snapshot;
+}
+
+urnet::SidecarTemplateResultsSnapshot SampleLibraryReport(const char* state) {
+  urnet::SidecarTemplateResultsSnapshot snapshot = SampleTemplateReport();
+  urnet::SidecarTemplateReport& report = *snapshot.report;
+  report.path = ".agents/skills/widgetkit/SKILL.md";
+  report.skill = "widgetkit";
+  report.always_read = false;
+  report.library = "github.com/acme/widgetkit";
+  report.teach_state_id = state;
+  report.drafted_from = urnet::StringList{"add-button", "fix-layout"};
+  report.tasks = urnet::StringList{"fix-overflow", "add-flag", "rename-type", "split-file", "add-theme", "fix-focus"};
+  report.drafts.reset();
+  if (report.teach_state_id != urnet::SidecarTemplateTeachMeasured) {
+    report.effect.reset();
+    report.sha256.clear();
+    report.scores = urnet::SidecarTemplateScoreList{Score("", 0.93, 0.88)};
+    return snapshot;
+  }
+  report.effect = Effect(urnet::SidecarTemplateHelps, 21, 0.09, 0.33);
+  report.effect->clearer_description = true;
+  report.scores = urnet::SidecarTemplateScoreList{Score("", 0.47, 0.2), Score("---\nname: widgetkit\n---", 0.68, 0.5)};
+  report.scores->at(1).openings = Openings(12, 30, 0, 38);
+  report.skill_lines = urnet::SidecarDiffLineList{
+      Line(urnet::SidecarDiffAdded, "---"), Line(urnet::SidecarDiffAdded, "name: widgetkit"),
+      Line(urnet::SidecarDiffAdded, "description: Build a window with widgetkit. Read it before you add a control."),
+      Line(urnet::SidecarDiffAdded, "---"), Line(urnet::SidecarDiffAdded, "Every control needs a name for a screen reader.")};
+  report.addition = Pull("#9", "passing");
   return snapshot;
 }
 

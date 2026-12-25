@@ -20,9 +20,17 @@ urnet::SidecarTemplatesSnapshot SampleTemplateUpdate();
 urnet::SidecarTemplatesSnapshot SampleTemplateDrafts();
 // While nobody can install one.
 urnet::SidecarTemplatesSnapshot SampleTemplateNotYet();
+// the eval suite, which writes a first skill for a library
+urnet::SidecarTemplatesSnapshot SampleTeachForm();
+urnet::SidecarTemplatesSnapshot SampleTeachPlan();
+urnet::SidecarTemplatesSnapshot SampleTeachTooFew();
 
 urnet::SidecarTemplateResultsSnapshot SampleTemplateChecks();
 urnet::SidecarTemplateResultsSnapshot SampleNoChecks();
 urnet::SidecarTemplateResultsSnapshot SampleTemplateReport();
+// a skill that few of its runs opened
+urnet::SidecarTemplateResultsSnapshot SampleSkillReport();
+// `state` is a SidecarTemplateTeach* value
+urnet::SidecarTemplateResultsSnapshot SampleLibraryReport(const char* state);
 
 }  // namespace urnw::sidecar::bot
