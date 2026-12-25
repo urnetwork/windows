@@ -2809,6 +2809,10 @@
     <value>O novo dispositivo passa a ter acesso três dias após o início da recuperação, a menos que um proprietário ou outro dispositivo desta pessoa a interrompa.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Este dispositivo obteve acesso com o mesmo código de recuperação, por isso negar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>O novo dispositivo passa a ter acesso quando passarem três dias e administradores suficientes tiverem assinado, a menos que um proprietário ou administrador o impeça.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -10317,8 +10321,8 @@ maneira certa</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Uma rede no plano gratuito não pode alugar conosco um computador na nuvem, porque as aprovações dela ficam nos seus próprios dispositivos. Você pode configurar um na sua própria conta do Google Cloud ou da AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>As configurações e os arquivos desta rede estão nos seus próprios dispositivos. Por isso, você não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Nenhum vendedor oferece esta máquina no momento.</value>
@@ -27219,7 +27223,7 @@ como ela deveria ser.</value>
     <comment>Team (TM1). The question before the switch is turned off.</comment>
   </data>
   <data name="team_charges_who" xml:space="preserve">
-    <value>Um proprietário, administrador ou administrador de cobrança pode mudar isso.</value>
+    <value>Um proprietário, administrador ou administrador de faturamento pode mudar isso.</value>
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
@@ -27543,7 +27547,7 @@ como ela deveria ser.</value>
     <comment>Team People (TM1): Team directory role: person who performs audits.</comment>
   </data>
   <data name="team_people_role_billing_admin" xml:space="preserve">
-    <value>Administrador de cobrança</value>
+    <value>Administrador de faturamento</value>
     <comment>Team People (TM1): Team directory role: administrator responsible for the Team's billing.</comment>
   </data>
   <data name="team_people_role_it_admin" xml:space="preserve">
@@ -28462,6 +28466,10 @@ como ela deveria ser.</value>
     <value>A política também tem partes que não aparecem aqui. Elas ficam como estão: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Endereços do Bridge da equipe</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Outras configurações</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28541,6 +28549,14 @@ como ela deveria ser.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>As regras só permitem isso a algumas pessoas.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Outra pessoa mudou estas configurações. Elas ainda não estão em vigor. Ao salvar, elas também entram em vigor.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Salvo junto</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Citados pela primeira vez</value>
@@ -29269,6 +29285,10 @@ como ela deveria ser.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Da URnetwork, assinado com esta versão</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Com a competência, com outra redação</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Com e sem a competência</value>
@@ -31074,6 +31094,10 @@ como ela deveria ser.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Este dispositivo foi removido da sua rede. Entre de novo nele e depois digite suas 12 palavras.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Um administrador ou outro proprietário precisa assinar antes que este dispositivo tenha acesso. Peça a um deles.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Outro dispositivo impediu isso. Este dispositivo continua aguardando.</value>

@@ -652,7 +652,10 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   const Said said = StatusOf(now);
   AddTold(foot, "money", said.money, true);
   AddTold(foot, "why", said.why, said.money.empty() || said.isPlain);
-  if (!button.act.empty() && !isReady && !isBusy) note("reason", ReasonWords(button.reason));
+  // the list of sellers says why it is empty
+  const bool isSaid = now.launch && !now.launch->terms && !button.reason.empty() &&
+                      button.reason == now.launch->sellers_reason;
+  if (!button.act.empty() && !isReady && !isBusy && !isSaid) note("reason", ReasonWords(button.reason));
   if (button.act == urnet::SidecarComputeActPlan && now.takes_over) {
     note("takes-over", TakesOverWords(*now.takes_over));
   }

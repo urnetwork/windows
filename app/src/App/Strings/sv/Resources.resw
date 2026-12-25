@@ -2666,7 +2666,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
   </data>
   <data name="approval_note_does_attached_task" xml:space="preserve">
-    <value>Hela uppgiften går till en session på den enheten. Den körs på ditt abonnemang, med den enhetens behörigheter.</value>
+    <value>Hela uppgiften går till en session på den enheten. Den körs på din plan, med den enhetens behörigheter.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
   </data>
   <data name="approval_note_does_call_service" xml:space="preserve">
@@ -2808,6 +2808,10 @@
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Den nya enheten får tillgång tre dagar efter att återställningen påbörjades, om inte en ägare eller en annan av personens enheter stoppar den.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Den här enheten fick tillgång med samma återställningskod, så att neka stoppar inte den här återställningen. Den nya enheten behöver då även en administratörs signatur. En annan ägare kan stoppa den.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Den nya enheten får tillgång när tre dagar har gått och tillräckligt många administratörer har signerat, om inte en ägare eller administratör stoppar det.</value>
@@ -3022,7 +3026,7 @@
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
   </data>
   <data name="approval_note_runs_unwatched" xml:space="preserve">
-    <value>Ingen bevakar de här körningarna. Villkoren för ditt abonnemang gäller, och det är du som ska följa dem.</value>
+    <value>Ingen bevakar de här körningarna. Villkoren för din plan gäller, och det är du som ska följa dem.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
   </data>
   <data name="approval_note_support_files" xml:space="preserve">
@@ -10317,8 +10321,8 @@ rätt sätt</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Ett nätverk med gratisplanen kan inte hyra en molndator av oss, eftersom dess godkännanden stannar på dina egna enheter. Du kan ställa in en i ditt eget Google Cloud- eller AWS-konto.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här, men du kan använda en i ditt eget moln.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Ingen säljare erbjuder den här maskinen just nu.</value>
@@ -17733,7 +17737,7 @@ skickade till dig för att verifiera din identitet.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_plans" xml:space="preserve">
-    <value>Anslut ditt eget abonnemang eller din leverantörsnyckel</value>
+    <value>Anslut din egen plan eller leverantörsnyckel</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
   </data>
   <data name="model_none_unread" xml:space="preserve">
@@ -18177,7 +18181,7 @@ skickade till dig för att verifiera din identitet.</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_tee_only_scope" xml:space="preserve">
-    <value>Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina abonnemang används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten.</value>
+    <value>Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina planer används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten.</value>
     <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
   </data>
   <data name="models_title" xml:space="preserve">
@@ -19351,7 +19355,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
   </data>
   <data name="picker_group_plans" xml:space="preserve">
-    <value>I dina abonnemang</value>
+    <value>I dina planer</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
   </data>
   <data name="picker_group_providers" xml:space="preserve">
@@ -19467,7 +19471,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
   </data>
   <data name="picker_why_plans" xml:space="preserve">
-    <value>Betalas av ett abonnemang du har</value>
+    <value>Betalas av en plan du har</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
@@ -20699,7 +20703,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>Android Programs T18, standing thread approval. Merge and push</comment>
   </data>
   <data name="programs_model_on_plan" xml:space="preserve">
-    <value>{} skulle köras på ett personligt abonnemang</value>
+    <value>{} skulle köras på en personlig plan</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.</comment>
   </data>
   <data name="programs_model_refused" xml:space="preserve">
@@ -20983,7 +20987,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>A program is a set of AI agents that work on a goal. Under its schedule, on a computer whose app starts it: the app itself does the work, so a run starts only while the app is open, in a window or in the menu bar or the notification area.</comment>
   </data>
   <data name="programs_schedule_failed_plan_limit" xml:space="preserve">
-    <value>Körningen som var planerad till {} misslyckades: ditt AI-abonnemang hade nått sin gräns.</value>
+    <value>Körningen som var planerad till {} misslyckades: din AI-plan hade nått sin gräns.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_provider" xml:space="preserve">
@@ -21035,7 +21039,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_model" xml:space="preserve">
-    <value>Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller ditt abonnemang, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen.</value>
+    <value>Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller din plan, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_program" xml:space="preserve">
@@ -23582,7 +23586,7 @@ innehåll i världen</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten.</value>
+    <value>Det här teamet är inte betalt än. När det har en Team-plan kan du konfigurera den här enheten.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -27588,15 +27592,15 @@ som det borde vara.</value>
     <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
   </data>
   <data name="team_plan_becomes_team" xml:space="preserve">
-    <value>Nätverket förblir ett team för gott, även när abonnemanget tar slut.</value>
+    <value>Nätverket förblir ett team för gott, även när planen tar slut.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.</comment>
   </data>
   <data name="team_plan_buy" xml:space="preserve">
-    <value>Köp Team-abonnemanget</value>
+    <value>Köp Team-planen</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.</comment>
   </data>
   <data name="team_plan_failed" xml:space="preserve">
-    <value>Team-abonnemanget kunde inte läsas.</value>
+    <value>Team-planen kunde inte läsas.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): nothing could be read.</comment>
   </data>
   <data name="team_plan_first_seats" xml:space="preserve">
@@ -27604,7 +27608,7 @@ som det borde vara.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.</comment>
   </data>
   <data name="team_plan_from_before" xml:space="preserve">
-    <value>Det här abonnemanget är från innan platser såldes. Priset följer antalet personer i teamet.</value>
+    <value>Den här planen är från innan platser såldes. Priset följer antalet personer i teamet.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.</comment>
   </data>
   <data name="team_plan_further_seat" xml:space="preserve">
@@ -27620,11 +27624,11 @@ som det borde vara.</value>
     <comment>Account Team (A4): neutral title for Team plan information when the current network kind is unknown.</comment>
   </data>
   <data name="team_plan_least" xml:space="preserve">
-    <value>Fler platser kan inte tas bort. Resten används eller ingår i abonnemanget.</value>
+    <value>Fler platser kan inte tas bort. Resten används eller ingår i planen.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.</comment>
   </data>
   <data name="team_plan_none" xml:space="preserve">
-    <value>Det här teamet har inget abonnemang. Gränserna för Community gäller.</value>
+    <value>Det här teamet har ingen plan. Gränserna för Community gäller.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
   </data>
   <data name="team_plan_on_web" xml:space="preserve">
@@ -27640,7 +27644,7 @@ som det borde vara.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
   </data>
   <data name="team_plan_pro_beside" xml:space="preserve">
-    <value>Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-abonnemanget är aktivt, annars betalar du för båda.</value>
+    <value>Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-planen är aktiv, annars betalar du för båda.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
@@ -27668,7 +27672,7 @@ som det borde vara.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.</comment>
   </data>
   <data name="team_plan_transfer_stops_month" xml:space="preserve">
-    <value>När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsabonnemanget fortsätter den, för {} per TiB.</value>
+    <value>När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsplanen fortsätter den, för {} per TiB.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
@@ -27764,7 +27768,7 @@ som det borde vara.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.</comment>
   </data>
   <data name="team_right_billing" xml:space="preserve">
-    <value>Se och ändra abonnemang, platser och betalning</value>
+    <value>Se och ändra plan, platser och betalning</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_change" xml:space="preserve">
@@ -28052,7 +28056,7 @@ som det borde vara.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s auditors.</comment>
   </data>
   <data name="team_rule_bad_approvers" xml:space="preserve">
-    <value>Teamets abonnemang tillåter ett godkännande, inte två.</value>
+    <value>Teamets plan tillåter ett godkännande, inte två.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_directory" xml:space="preserve">
@@ -28068,7 +28072,7 @@ som det borde vara.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_limit" xml:space="preserve">
-    <value>Teamets abonnemang har inte plats för fler regler eller grupper.</value>
+    <value>Teamets plan har inte plats för fler regler eller grupper.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_network" xml:space="preserve">
@@ -28112,7 +28116,7 @@ som det borde vara.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor and in the review: why the policy doesn’t take a rule.</comment>
   </data>
   <data name="team_rule_bad_too_long" xml:space="preserve">
-    <value>Teamets abonnemang tillåter inte så lång åtkomst.</value>
+    <value>Teamets plan tillåter inte så lång åtkomst.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_via" xml:space="preserve">
@@ -28463,6 +28467,10 @@ som det borde vara.</value>
     <value>Policyn har också delar som inte visas här. De förblir som de är: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Teamets Bridge-adresser</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Andra inställningar</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28542,6 +28550,14 @@ som det borde vara.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Reglerna låter bara vissa personer göra det här.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Någon annan har ändrat de här inställningarna. De gäller inte än. När du sparar börjar de också gälla.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Sparas samtidigt</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Nämnda för första gången</value>
@@ -28756,7 +28772,7 @@ som det borde vara.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.</comment>
   </data>
   <data name="team_seats_renewal" xml:space="preserve">
-    <value>Från {} debiteras de med abonnemanget.</value>
+    <value>Från {} debiteras de med planen.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.</comment>
   </data>
   <data name="team_seats_stay" xml:space="preserve">
@@ -28776,7 +28792,7 @@ som det borde vara.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.</comment>
   </data>
   <data name="team_seats_too_many" xml:space="preserve">
-    <value>Ett abonnemang kan inte ha så många platser.</value>
+    <value>En plan kan inte ha så många platser.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.</comment>
   </data>
   <data name="team_seats_used" xml:space="preserve">
@@ -29270,6 +29286,10 @@ som det borde vara.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Från URnetwork, signerat med den här versionen</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Med färdigheten, annorlunda formulerad</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Med och utan färdigheten</value>
@@ -30187,11 +30207,11 @@ som det borde vara.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.</comment>
   </data>
   <data name="tuning_pause_plan" xml:space="preserve">
-    <value>Väntar på abonnemangets gräns</value>
+    <value>Väntar på planens gräns</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.</comment>
   </data>
   <data name="tuning_pause_plan_until" xml:space="preserve">
-    <value>Väntar på abonnemangets gräns till {}</value>
+    <value>Väntar på planens gräns till {}</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.</comment>
   </data>
   <data name="tuning_pause_refused" xml:space="preserve">
@@ -30699,7 +30719,7 @@ som det borde vara.</value>
     <comment>A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Joins this computer's ur to the signed-in network.</comment>
   </data>
   <data name="ur_set_up_limit" xml:space="preserve">
-    <value>Det här nätverket har så många enheter som dess abonnemang tillåter</value>
+    <value>Det här nätverket har så många enheter som dess plan tillåter</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.</comment>
   </data>
   <data name="ur_set_up_unready" xml:space="preserve">
@@ -31075,6 +31095,10 @@ som det borde vara.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Den här enheten har tagits bort från ditt nätverk. Logga in på den igen och ange sedan dina 12 ord.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>En administratör eller en annan ägare måste signera innan den här enheten får tillgång. Be någon av dem.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>En annan enhet stoppade detta. Den här enheten väntar fortfarande.</value>

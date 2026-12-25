@@ -2809,6 +2809,10 @@
     <value>دستگاه جدید سه روز پس از آغاز بازیابی دسترسی پیدا می‌کند، مگر اینکه یک مالک یا دستگاه دیگری از همین شخص جلوی آن را بگیرد.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>این دستگاه با همین کد بازیابی دسترسی پیدا کرده است، پس رد کردن این بازیابی را متوقف نمی‌کند. دستگاه جدید پس از آن به امضای یک مدیر هم نیاز دارد. مالک دیگری می‌تواند آن را متوقف کند.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>دستگاه جدید وقتی دسترسی پیدا می‌کند که سه روز گذشته باشد و مدیران کافی امضا کرده باشند، مگر اینکه یک مالک یا مدیر جلوی آن را بگیرد.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -10317,8 +10321,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>شبکه‌ای با طرح رایگان نمی‌تواند از ما رایانهٔ ابری اجاره کند، چون تأییدهایش روی دستگاه‌های خودتان می‌ماند. می‌توانید یکی را در حساب Google Cloud یا AWS خودتان راه‌اندازی کنید.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظهٔ امن اجاره کنید، اما می‌توانید از محفظهٔ امنی در ابر خودتان استفاده کنید.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>اکنون هیچ فروشنده‌ای این ماشین را ارائه نمی‌کند.</value>
@@ -10877,7 +10881,7 @@
     <comment>The estimated stored data in decimal gigabytes. The amount is already formatted for the current locale.</comment>
   </data>
   <data name="compute_tier_includes" xml:space="preserve">
-    <value>شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه</value>
+    <value>شامل Pro و محفظهٔ امن ایمیل برای کل ماه</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month</comment>
   </data>
   <data name="compute_tier_indexer" xml:space="preserve">
@@ -10941,7 +10945,7 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
-    <value>تنها این محیط از رزرو استفاده می‌کند. اگر زودتر متوقف شود باقیمانده برمی‌گردد.</value>
+    <value>تنها این محفظهٔ امن از مبلغ رزروشده استفاده می‌کند. اگر زودتر متوقف شود، باقیمانده به شما برمی‌گردد.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
@@ -10961,7 +10965,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
-    <value>مدل‌های راه دور و محیط ایمیل به پردازش نیاز دارند.</value>
+    <value>مدل‌های راه دور و محفظهٔ امن ایمیل شما به پردازش نیاز دارند.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.</comment>
   </data>
   <data name="compute_window_all" xml:space="preserve">
@@ -16114,7 +16118,7 @@
     <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
   </data>
   <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>ورود طرح از محیط امن حذف می‌شود.</value>
+    <value>ورود طرح از محفظهٔ امن حذف می‌شود.</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
@@ -16130,7 +16134,7 @@
     <comment>Android account plans and the Google AI connection screen. Antigravity not found</comment>
   </data>
   <data name="google_plan_no_machine" xml:space="preserve">
-    <value>رایانه یا محیط امن واجد شرایط موجود نیست.</value>
+    <value>رایانه یا محفظهٔ امن واجد شرایطی موجود نیست.</value>
     <comment>Android account plans and the Google AI connection screen. No eligible computer or enclave is available.</comment>
   </data>
   <data name="google_plan_old" xml:space="preserve">
@@ -16154,7 +16158,7 @@
     <comment>Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.</comment>
   </data>
   <data name="google_plan_restart" xml:space="preserve">
-    <value>پس از راه‌اندازی دوبارهٔ محیط امن وارد شوید.</value>
+    <value>محفظهٔ امن شما دوباره راه‌اندازی شده است؛ دوباره وارد شوید.</value>
     <comment>Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.</comment>
   </data>
   <data name="google_plan_sandbox" xml:space="preserve">
@@ -16166,7 +16170,7 @@
     <comment>Android account plans and the Google AI connection screen. Set up</comment>
   </data>
   <data name="google_plan_setup_warning" xml:space="preserve">
-    <value>فرمان نصب Google را در محیط امن شما اجرا می‌کند.</value>
+    <value>فرمان نصب Google را در محفظهٔ امن شما اجرا می‌کند.</value>
     <comment>Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.</comment>
   </data>
   <data name="google_plan_signed_out" xml:space="preserve">
@@ -19014,7 +19018,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
   </data>
   <data name="overrun_calls_unread" xml:space="preserve">
-    <value>فراخوان‌ها خوانده نشدند.</value>
+    <value>فراخوانی‌ها خوانده نشدند.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="overrun_ceiling" xml:space="preserve">
@@ -19046,7 +19050,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
   <data name="overrun_keep_effect" xml:space="preserve">
-    <value>فراخوان‌های شبکهٔ شما می‌توانند به {} بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود.</value>
+    <value>فراخوانی‌های شبکهٔ شما می‌توانند به {} بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود.</value>
     <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
   </data>
   <data name="overrun_kept" xml:space="preserve">
@@ -24432,7 +24436,7 @@
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
   </data>
   <data name="skills_intro" xml:space="preserve">
-    <value>مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محیط امن خود راه‌اندازی می‌شود</value>
+    <value>مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محفظهٔ امن خود راه‌اندازی می‌شود</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
   <data name="skills_items_off" xml:space="preserve">
@@ -24540,7 +24544,7 @@
     <comment>Android personal skill review, reach.</comment>
   </data>
   <data name="skills_remove" xml:space="preserve">
-    <value>محیط امن و تصویر تنظیمات حذف می‌شود. سابقه برنامه، شاخه‌ها و درخواست‌های ادغام باز می‌مانند.</value>
+    <value>محفظهٔ امن و تصویر تنظیمات آن حذف می‌شود. سابقهٔ برنامه، شاخه‌ها و درخواست‌های ادغامِ باز باقی می‌مانند.</value>
     <comment>Android personal skill review, remove.</comment>
   </data>
   <data name="skills_retry" xml:space="preserve">
@@ -28463,6 +28467,10 @@
     <value>سیاست بخش‌هایی هم دارد که اینجا نشان داده نمی‌شوند. همان‌طور که هستند می‌مانند: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>نشانی‌های Bridge تیم</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>تنظیمات دیگر</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28542,6 +28550,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>قوانین فقط به بعضی افراد این اجازه را می‌دهند.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>شخص دیگری این تنظیمات را تغییر داده است. هنوز اجرا نمی‌شوند. با ذخیره کردن، آن‌ها هم اجرا می‌شوند.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>همراه این ذخیره می‌شود</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>برای نخستین بار نام برده شده</value>
@@ -29270,6 +29286,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>از URnetwork، امضاشده همراه این نسخه</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>با مهارت، با نگارشی دیگر</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>با مهارت و بدون آن</value>
@@ -31075,6 +31095,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>این دستگاه از شبکهٔ شما حذف شد. دوباره روی آن وارد شوید و سپس 12 واژهٔ خود را وارد کنید.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>پیش از آنکه این دستگاه دسترسی پیدا کند، یک مدیر یا مالک دیگری باید امضا کند. از یکی از آن‌ها بخواهید.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>دستگاه دیگری جلوی این کار را گرفت. این دستگاه هنوز در انتظار است.</value>

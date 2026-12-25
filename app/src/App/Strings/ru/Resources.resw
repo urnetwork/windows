@@ -2825,6 +2825,10 @@
     <value>Новое устройство получит доступ через три дня после начала восстановления, если его не остановит владелец или другое устройство этого человека.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Это устройство получило доступ по тому же коду восстановления, поэтому отклонение не остановит это восстановление. Новому устройству тогда понадобится ещё и подпись администратора. Остановить восстановление может другой владелец.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Новое устройство получит доступ, когда пройдут три дня и подпишет достаточно администраторов, если его не остановит владелец или администратор.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2938,7 +2942,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
   </data>
   <data name="approval_note_holder_reads_mail" xml:space="preserve">
-    <value>Владелец машины мог бы прочитать почту, которую она получает для каждого участника.</value>
+    <value>Держатель машины мог бы прочитать почту, которую она получает для каждого участника.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
   </data>
   <data name="approval_note_host_international" xml:space="preserve">
@@ -3566,7 +3570,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
-    <value>Не удалось загрузить подтверждения.</value>
+    <value>Не удалось загрузить одобрения.</value>
     <comment>Settings &gt; Pending approvals: the list could not be read</comment>
   </data>
   <data name="approvals_lasting_admin" xml:space="preserve">
@@ -5611,7 +5615,7 @@
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
   </data>
   <data name="bot_run_failed_plan_limit" xml:space="preserve">
-    <value>Ваш план у компании этой модели исчерпан, пока его лимит не обновится.</value>
+    <value>Ваш тариф у компании этой модели исчерпан, пока его лимит не обновится.</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
   </data>
   <data name="bot_run_failed_unproved" xml:space="preserve">
@@ -10633,7 +10637,7 @@
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_holder_indexer" xml:space="preserve">
-    <value>Владелец машины мог бы прочитать почту, которую она получает для каждого участника.</value>
+    <value>Держатель машины мог бы прочитать почту, которую она получает для каждого участника.</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_holder_notice" xml:space="preserve">
@@ -10681,8 +10685,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Сеть с бесплатным планом не может арендовать у нас облачный компьютер, потому что её одобрения остаются на ваших собственных устройствах. Вы можете настроить его в собственном аккаунте Google Cloud или AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя, но можно использовать анклав в вашем собственном облаке.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Сейчас ни один продавец не предлагает эту машину.</value>
@@ -10853,7 +10857,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.</comment>
   </data>
   <data name="compute_pay_offer_changed" xml:space="preserve">
-    <value>Цена или план изменились. Проверьте и продолжайте.</value>
+    <value>Цена или тариф изменились. Проверьте и продолжайте.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.</comment>
   </data>
   <data name="compute_pay_offline" xml:space="preserve">
@@ -10873,7 +10877,7 @@
     <comment>The compute plan sheets (T65 in DESIGN-UI.md), while the payment page or the invoice for compute credit is open: a row that goes back to the amount and to how it is paid, by card or in a coin. It first looks whether the payment is in, and pays for nothing.</comment>
   </data>
   <data name="compute_pay_other_plan" xml:space="preserve">
-    <value>Выбрать другой план</value>
+    <value>Выбрать другой тариф</value>
     <comment>The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.</comment>
   </data>
   <data name="compute_pay_paid_not_accepted" xml:space="preserve">
@@ -10893,19 +10897,19 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.</comment>
   </data>
   <data name="compute_pay_store_missing" xml:space="preserve">
-    <value>Магазин не предлагает этот план вашему аккаунту.</value>
+    <value>Магазин не предлагает этот тариф вашему аккаунту.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.</comment>
   </data>
   <data name="compute_pay_store_other_account" xml:space="preserve">
-    <value>Ваш план куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт.</value>
+    <value>Ваш тариф куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.</comment>
   </data>
   <data name="compute_pay_store_other_network" xml:space="preserve">
-    <value>Этот аккаунт магазина уже оплачивает план другой сети. Смените аккаунт или сначала отмените тот план.</value>
+    <value>Этот аккаунт магазина уже оплачивает тариф другой сети. Смените аккаунт или сначала отмените тот тариф.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.</comment>
   </data>
   <data name="compute_pay_store_two" xml:space="preserve">
-    <value>Этот аккаунт магазина оплачивает два плана этой сети. Отмените один в магазине и продолжайте.</value>
+    <value>Этот аккаунт магазина оплачивает два тарифа этой сети. Отмените один в магазине и продолжайте.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.</comment>
   </data>
   <data name="compute_pay_unknown" xml:space="preserve">
@@ -10933,7 +10937,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
   </data>
   <data name="compute_plan_change_there" xml:space="preserve">
-    <value>Ваш план оплачивается в другом месте. Измените его там.</value>
+    <value>Ваш тариф оплачивается в другом месте. Измените его там.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
   </data>
   <data name="compute_plan_includes_pro" xml:space="preserve">
@@ -10945,7 +10949,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.</comment>
   </data>
   <data name="compute_plan_larger_only" xml:space="preserve">
-    <value>Сейчас можно начать только план побольше.</value>
+    <value>Сейчас можно начать только тариф побольше.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.</comment>
   </data>
   <data name="compute_plan_month" xml:space="preserve">
@@ -10957,23 +10961,23 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
   </data>
   <data name="compute_plan_not_here" xml:space="preserve">
-    <value>На этом устройстве этот план не продаётся.</value>
+    <value>На этом устройстве этот тариф не продаётся.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
   </data>
   <data name="compute_plan_test_build" xml:space="preserve">
-    <value>Эта тестовая сборка не продаёт планы.</value>
+    <value>Эта тестовая сборка не продаёт тарифы.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.</comment>
   </data>
   <data name="compute_plan_yours" xml:space="preserve">
-    <value>Ваш план</value>
+    <value>Ваш тариф</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.</comment>
   </data>
   <data name="compute_plan_yours_already" xml:space="preserve">
-    <value>У вас уже есть этот план.</value>
+    <value>У вас уже есть этот тариф.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
   </data>
   <data name="compute_plans_failed" xml:space="preserve">
-    <value>Не удалось прочитать планы.</value>
+    <value>Не удалось прочитать тарифы.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
@@ -10981,7 +10985,7 @@
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
-    <value>Планы вычислений</value>
+    <value>Тарифы вычислений</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
   <data name="compute_promo_part" xml:space="preserve">
@@ -11041,7 +11045,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
   <data name="compute_request_body" xml:space="preserve">
-    <value>О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и план.</value>
+    <value>О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и тариф.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
   </data>
   <data name="compute_request_failed" xml:space="preserve">
@@ -11205,19 +11209,19 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>Дни {0} до {1} добавятся к этому плану. После покупки отключите его продление в App Store.</value>
+    <value>Дни {0} до {1} добавятся к этому тарифу. После покупки отключите его продление в App Store.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
-    <value>Дни {0} до {1} добавятся к этому плану.</value>
+    <value>Дни {0} до {1} добавятся к этому тарифу.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>{0} в Google Play не продлится, а его дни до {1} добавятся к этому плану.</value>
+    <value>{0} в Google Play не продлится, а его дни до {1} добавятся к этому тарифу.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>{0} с оплатой картой на ur.io не продлится, а его дни до {1} добавятся к этому плану.</value>
+    <value>{0} с оплатой картой на ur.io не продлится, а его дни до {1} добавятся к этому тарифу.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -11241,7 +11245,7 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Сравнить планы и узнать, на что хватит кредитов</value>
+    <value>Сравнить тарифы и узнать, на что хватит кредитов</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -11293,7 +11297,7 @@
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>Посмотреть планы</value>
+    <value>Посмотреть тарифы</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -11325,7 +11329,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>Все планы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды.</value>
+    <value>Все тарифы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
@@ -18329,7 +18333,7 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the AI models that run on the person's own devices.</comment>
   </data>
   <data name="model_tiers_company_plan" xml:space="preserve">
-    <value>Ваш план {}</value>
+    <value>Ваш тариф {}</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
@@ -20211,7 +20215,7 @@
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
   <data name="plan_own_storage" xml:space="preserve">
-    <value>Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого плана они нужны в URnetwork, а перенести их пока нельзя.</value>
+    <value>Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого тарифа они нужны в URnetwork, а перенести их пока нельзя.</value>
     <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
   </data>
   <data name="plan_price_per_month" xml:space="preserve">
@@ -23914,15 +23918,15 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут.</value>
+    <value>В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или очистите данные этого сайта, они пропадут.</value>
+    <value>В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или очистите данные этого сайта, они пропадут.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут.</value>
+    <value>В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -24010,7 +24014,7 @@
     <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
-    <value>ID подтверждения</value>
+    <value>ID одобрения</value>
     <comment>Account Settings, pending approvals for the enrolled device. Approval ID</comment>
   </data>
   <data name="settings_approval_proposal" xml:space="preserve">
@@ -24030,7 +24034,7 @@
     <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
-    <value>Ничто не ждёт вашего подтверждения.</value>
+    <value>Ничто не ждёт вашего одобрения.</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_presence" xml:space="preserve">
@@ -24170,7 +24174,7 @@
     <comment>Status of the recorded personal acknowledgment and whether it covers current use. Current version needs acknowledgment</comment>
   </data>
   <data name="settings_group_approvals" xml:space="preserve">
-    <value>Подтверждения</value>
+    <value>Одобрения</value>
     <comment>Settings, the sidecar's part: the title over Pending approvals and Automatic approvals</comment>
   </data>
   <data name="settings_group_devices" xml:space="preserve">
@@ -24182,7 +24186,7 @@
     <comment>Settings on a Mac, in the System group: the button under settings_startup_login_items. It opens the Login Items page of the Mac's System Settings.</comment>
   </data>
   <data name="settings_pending_approvals" xml:space="preserve">
-    <value>Ожидающие подтверждения</value>
+    <value>Ожидающие одобрения</value>
     <comment>Account Settings, pending approvals for the enrolled device. Pending approvals</comment>
   </data>
   <data name="settings_rate_urnetwork" xml:space="preserve">
@@ -25600,7 +25604,7 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_role" xml:space="preserve">
-    <value>Эти настройки доступны только владельцу или администратору платежей.</value>
+    <value>Эти настройки доступны только владельцу или администратору оплаты.</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
@@ -27792,7 +27796,7 @@
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>Планы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства.</value>
+    <value>Тарифы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_included" xml:space="preserve">
@@ -28104,7 +28108,7 @@
     <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_included" xml:space="preserve">
-    <value>Ваш план включает {} хранилища в URnetwork.</value>
+    <value>Ваш тариф включает {} хранилища в URnetwork.</value>
     <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_keep_on" xml:space="preserve">
@@ -28136,7 +28140,7 @@
     <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
   </data>
   <data name="storage_move_offer_plan_end" xml:space="preserve">
-    <value>Когда ваш план закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе.</value>
+    <value>Когда ваш тариф закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе.</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
@@ -28292,7 +28296,7 @@
     <comment>On the person's second device, before its part begins.</comment>
   </data>
   <data name="storage_move_wait_payment" xml:space="preserve">
-    <value>Ваш план не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите план.</value>
+    <value>Ваш тариф не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите тариф.</value>
     <comment>What a running move waits for: the plan ended meanwhile.</comment>
   </data>
   <data name="storage_move_wait_room" xml:space="preserve">
@@ -29824,7 +29828,7 @@
     <comment>Team (TM1). The question before the switch is turned off.</comment>
   </data>
   <data name="team_charges_who" xml:space="preserve">
-    <value>Это может изменить владелец, администратор или администратор платежей.</value>
+    <value>Это может изменить владелец, администратор или администратор оплаты.</value>
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
@@ -30148,7 +30152,7 @@
     <comment>Team People (TM1): Team directory role: person who performs audits.</comment>
   </data>
   <data name="team_people_role_billing_admin" xml:space="preserve">
-    <value>Администратор платежей</value>
+    <value>Администратор оплаты</value>
     <comment>Team People (TM1): Team directory role: administrator responsible for the Team's billing.</comment>
   </data>
   <data name="team_people_role_it_admin" xml:space="preserve">
@@ -31083,6 +31087,10 @@
     <value>В политике есть и части, которые здесь не показаны. Они останутся как есть: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Адреса Bridge команды</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Другие настройки</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -31162,6 +31170,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Правила разрешают это только некоторым людям.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Эти настройки изменил кто-то другой. Они ещё не действуют. При сохранении они тоже вступят в силу.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Сохранится вместе с этим</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Указаны впервые</value>
@@ -31448,7 +31464,7 @@
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. Over the button. {count} is a number of 1 or more.</comment>
   </data>
   <data name="team_sign_on_approvals" xml:space="preserve">
-    <value>Одобрите или отклоните это устройство в разделе «Подтверждения».</value>
+    <value>Одобрите или отклоните это устройство в разделе «Одобрения».</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place, for a device that waits to be let in. Approvals is the page settings_group_approvals, which a button beside it opens.</comment>
   </data>
   <data name="team_sign_owed" xml:space="preserve">
@@ -31898,6 +31914,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>От URnetwork, подписано вместе с этим выпуском</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>С навыком в другой формулировке</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>С навыком и без него</value>
@@ -33735,6 +33755,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Это устройство удалено из вашей сети. Войдите на нём снова, а затем введите свои 12 слов.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Прежде чем это устройство получит доступ, администратор или другой владелец должен поставить подпись. Попросите одного из них.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Другое устройство остановило это. Это устройство всё ещё ждёт.</value>

@@ -808,7 +808,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Choose a day</comment>
   </data>
   <data name="agent_prefs_deadline_help" xml:space="preserve">
-    <value>Kendi süresi olmayan çalıştırmalarda geçerlidir. Aracı tahminine göre daha kısa bir süre önerebilir.</value>
+    <value>Kendi süresi olmayan çalıştırmalarda geçerlidir. Ajan, tahminine göre daha kısa bir süre önerebilir.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate.</comment>
   </data>
   <data name="agent_prefs_digest" xml:space="preserve">
@@ -828,7 +828,7 @@
     <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
-    <value>Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Aracı deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir.</value>
+    <value>Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Ajan, deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
   <data name="agent_prefs_folder_refused" xml:space="preserve">
@@ -1042,7 +1042,7 @@
     <comment>The Bot terminal displays cumulative mentor consultations on the usage meter. Mentor count.</comment>
   </data>
   <data name="amp_mentor_line" xml:space="preserve">
-    <value>Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan aracıya yardım eder ve işi teslimden önce denetler.</value>
+    <value>Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan ajana yardım eder ve işi teslimden önce denetler.</value>
     <comment>The Bot shows how these amplifiers affect a run. Mentor line.</comment>
   </data>
   <data name="amp_no_mentor" xml:space="preserve">
@@ -1982,7 +1982,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
   </data>
   <data name="approval_field_pause_limit" xml:space="preserve">
-    <value>Yanıtını bekler (dakika)</value>
+    <value>Yanıtınızı bekler (dakika)</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long a run that needs the person’s answer waits before it stops.</comment>
   </data>
   <data name="approval_field_permissions" xml:space="preserve">
@@ -2698,7 +2698,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
   </data>
   <data name="approval_note_does_git_cloud" xml:space="preserve">
-    <value>Bulut bilgisayarlarındaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir.</value>
+    <value>Bulut bilgisayarlarınızdaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
   </data>
   <data name="approval_note_does_git_list" xml:space="preserve">
@@ -2770,7 +2770,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
   </data>
   <data name="approval_note_does_own_cloud" xml:space="preserve">
-    <value>Ücreti kendi bulut hesabından alınır.</value>
+    <value>Ücreti kendi bulut hesabınızdan alınır.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.</comment>
   </data>
   <data name="approval_note_does_price_unknown" xml:space="preserve">
@@ -2809,6 +2809,10 @@
     <value>Bir sahip veya bu kişinin başka bir cihazı durdurmazsa yeni cihaz, kurtarma başladıktan üç gün sonra erişim kazanır.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Bu cihaz aynı kurtarma koduyla erişim kazandı, bu yüzden reddetmek bu kurtarmayı durdurmaz. Reddederseniz yeni cihaz için bir yöneticinin imzası da gerekir. Başka bir sahip kurtarmayı durdurabilir.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Bir sahip veya yönetici durdurmazsa yeni cihaz, üç gün geçip yeterli sayıda yönetici imzaladığında erişim kazanır.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2822,7 +2826,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>Programın takvimi burada onayını istiyor.</value>
+    <value>Programın zamanlaması burada onayınızı istiyor.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -2854,11 +2858,11 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.</comment>
   </data>
   <data name="approval_note_does_share_out" xml:space="preserve">
-    <value>Bundan sonra cihazın başka bir ağa erişebilir.</value>
+    <value>Bundan sonra cihazınız başka bir ağa erişebilir.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.</comment>
   </data>
   <data name="approval_note_does_share_program" xml:space="preserve">
-    <value>Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerini görmez.</value>
+    <value>Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerinizi görmez.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
   </data>
   <data name="approval_note_does_straight" xml:space="preserve">
@@ -3274,7 +3278,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_network_members" xml:space="preserve">
-    <value>Ağının üyeleri</value>
+    <value>Ağınızın üyeleri</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it: the members of the person’s URnetwork network, signed in.</comment>
   </data>
   <data name="approval_word_new_session" xml:space="preserve">
@@ -3442,7 +3446,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.</comment>
   </data>
   <data name="approval_word_runs_search" xml:space="preserve">
-    <value>Bir kopyasını tuttuğu ağ verilerinde arama</value>
+    <value>Bir kopyasını tuttuğu ağınızın verilerinde arama</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.</comment>
   </data>
   <data name="approval_word_same_family" xml:space="preserve">
@@ -3458,7 +3462,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>Programın takvimi burada onayını istiyor</value>
+    <value>Programın zamanlaması burada onayınızı istiyor</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -3578,11 +3582,11 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
   </data>
   <data name="approvals_lasting_cloud" xml:space="preserve">
-    <value>Bulut bilgisayarlarındaki ajanlar da kullanabilir</value>
+    <value>Bulut bilgisayarlarınızdaki ajanlar da kullanabilir</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.</comment>
   </data>
   <data name="approvals_lasting_cut" xml:space="preserve">
-    <value>Burada gösterilmeyen daha eski onayların var.</value>
+    <value>Burada gösterilmeyen daha eski onaylarınız var.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.</comment>
   </data>
   <data name="approvals_lasting_device" xml:space="preserve">
@@ -3634,7 +3638,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that no request asked for: the person set it up themselves, such as a repository they added to their list.</comment>
   </data>
   <data name="approvals_lasting_not_confirmed" xml:space="preserve">
-    <value>Anahtarın bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı.</value>
+    <value>Anahtarınız bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
@@ -4943,7 +4947,7 @@
     <comment>The Bot tab shows the run's deadline. Work planned after the first pass.</comment>
   </data>
   <data name="bot_deadline_maximum" xml:space="preserve">
-    <value>Aracının önerebileceği en uzun süre</value>
+    <value>Ajanın önerebileceği en uzun süre</value>
     <comment>The Bot tab shows the run's deadline. The upper limit on an automatically proposed deadline.</comment>
   </data>
   <data name="bot_deadline_memory" xml:space="preserve">
@@ -5143,7 +5147,7 @@
     <comment>Bot file editor (T43–T46). Waiting to save</comment>
   </data>
   <data name="bot_file_wants" xml:space="preserve">
-    <value>Bir aracı bu dosyayı değiştirmek istiyor</value>
+    <value>Bir ajan bu dosyayı değiştirmek istiyor</value>
     <comment>Bot file editor (T43–T46). An agent wants to change this file</comment>
   </data>
   <data name="bot_file_warning" xml:space="preserve">
@@ -5819,7 +5823,7 @@
     <comment>Android Bot T9 and T2. Identify the active session owner. {holder} is a verified device identifier.</comment>
   </data>
   <data name="bot_sessions_join_scope" xml:space="preserve">
-    <value>Mesajları izleyin ve talimat gönderin. Aracı meşgulse talimatınız bekler.</value>
+    <value>Mesajları izleyin ve talimat gönderin. Ajan meşgulse talimatınız bekler.</value>
     <comment>Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.</comment>
   </data>
   <data name="bot_sessions_last_active" xml:space="preserve">
@@ -10177,11 +10181,11 @@ inşa edin</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.one" xml:space="preserve">
-    <value>Bakiye biterse {} enclave durur</value>
+    <value>Bakiye biterse {} enklav durur</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>Bakiye biterse {} enclave durur</value>
+    <value>Bakiye biterse {} enklav durur</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -10317,8 +10321,8 @@ inşa edin</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Ücretsiz plandaki bir ağ bizden bulut bilgisayarı kiralayamaz, çünkü onayları kendi cihazlarınızda kalır. Kendi Google Cloud veya AWS hesabınızda bir tane kurabilirsiniz.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Bu ağın ayarları ve dosyaları kendi cihazlarınızda. Bu yüzden burada enklav kiralayamazsınız, ama kendi bulutunuzdakini kullanabilirsiniz.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Şu anda bu makineyi sunan satıcı yok.</value>
@@ -10765,7 +10769,7 @@ inşa edin</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>Enclave'ler</value>
+    <value>Enklavlar</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -10797,7 +10801,7 @@ inşa edin</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enclave'ler yavaşça duruyor.</value>
+    <value>Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enklavlar kademeli olarak duruyor.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -10805,7 +10809,7 @@ inşa edin</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enclave'ler durdurulur.</value>
+    <value>Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enklavlar durdurulur.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.one" xml:space="preserve">
@@ -15210,7 +15214,7 @@ inşa edin</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.</comment>
   </data>
   <data name="git_key_bring_note" xml:space="preserve">
-    <value>Dosya veya kopyalanmış metin olarak kendi özel anahtarın.</value>
+    <value>Dosya veya kopyalanmış metin olarak kendi özel anahtarınız.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.</comment>
   </data>
   <data name="git_key_brought" xml:space="preserve">
@@ -15230,7 +15234,7 @@ inşa edin</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, while a repository is added and there is no key yet.</comment>
   </data>
   <data name="git_key_first_note" xml:space="preserve">
-    <value>{} bir SSH anahtarıyla açılır ve henüz bir anahtarın yok.</value>
+    <value>{} bir SSH anahtarıyla açılır ve henüz bir anahtarınız yok.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.</comment>
   </data>
   <data name="git_key_former" xml:space="preserve">
@@ -15354,7 +15358,7 @@ inşa edin</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.</comment>
   </data>
   <data name="git_person_note" xml:space="preserve">
-    <value>Ajanlarının commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür.</value>
+    <value>Ajanlarınızın commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.</comment>
   </data>
   <data name="git_person_wait" xml:space="preserve">
@@ -16114,7 +16118,7 @@ inşa edin</value>
     <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
   </data>
   <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>Plan oturumunu güvenli alandan siler.</value>
+    <value>Plan oturumunu enklavdan siler.</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
@@ -16130,7 +16134,7 @@ inşa edin</value>
     <comment>Android account plans and the Google AI connection screen. Antigravity not found</comment>
   </data>
   <data name="google_plan_no_machine" xml:space="preserve">
-    <value>Uygun bilgisayar veya güvenli alan yok.</value>
+    <value>Uygun bilgisayar veya enklav yok.</value>
     <comment>Android account plans and the Google AI connection screen. No eligible computer or enclave is available.</comment>
   </data>
   <data name="google_plan_old" xml:space="preserve">
@@ -16154,7 +16158,7 @@ inşa edin</value>
     <comment>Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.</comment>
   </data>
   <data name="google_plan_restart" xml:space="preserve">
-    <value>Güvenli alanınız yeniden başlatıldığı için tekrar oturum açın.</value>
+    <value>Enklavınız yeniden başlatıldığı için tekrar oturum açın.</value>
     <comment>Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.</comment>
   </data>
   <data name="google_plan_sandbox" xml:space="preserve">
@@ -16166,7 +16170,7 @@ inşa edin</value>
     <comment>Android account plans and the Google AI connection screen. Set up</comment>
   </data>
   <data name="google_plan_setup_warning" xml:space="preserve">
-    <value>Google kurulum komutunu güvenli alanınızda çalıştırır.</value>
+    <value>Google kurulum komutunu enklavınızda çalıştırır.</value>
     <comment>Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.</comment>
   </data>
   <data name="google_plan_signed_out" xml:space="preserve">
@@ -18414,7 +18418,7 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>Eşleşen cihazlar birbirlerinin hizmetlerine ve aracılarına erişir ve postayı alan cihazdan okur. Her cihaz kendi depolama alanını korur.</value>
+    <value>Eşleşen cihazlar birbirlerinin hizmetlerine ve ajanlarına erişir ve postayı alan cihazdan okur. Her cihaz kendi depolama alanını korur.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
@@ -18998,7 +19002,7 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past a budget again {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_agent" xml:space="preserve">
-    <value>Aracı</value>
+    <value>Ajan</value>
     <comment>Android Model providers and the charge summary on Compute balance. Agent</comment>
   </data>
   <data name="overrun_answered" xml:space="preserve">
@@ -19499,7 +19503,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Android T25 to T27, a live plan and the steps in it. After Followed by the numbers of steps this one waits for.</comment>
   </data>
   <data name="plan_agent_proposal" xml:space="preserve">
-    <value>Aracının önerisi</value>
+    <value>Ajanın önerisi</value>
     <comment>Android T33, a first-write summary by the agent working on a run. Agent’s proposal</comment>
   </data>
   <data name="plan_assumption" xml:space="preserve">
@@ -20059,7 +20063,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Android privacy settings and secure prompts. The outside text.</comment>
   </data>
   <data name="private_prompt" xml:space="preserve">
-    <value>Aracınız özel bilgi istiyor</value>
+    <value>Ajanınız özel bilgi istiyor</value>
     <comment>Android privacy settings and secure prompts. The prompt text.</comment>
   </data>
   <data name="private_prompt_agent" xml:space="preserve">
@@ -20259,11 +20263,11 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Last activity of an idle run. {time} is already formatted as a localized relative time.</comment>
   </data>
   <data name="program_status_agents_running.one" xml:space="preserve">
-    <value>{} aracı çalışıyor</value>
+    <value>{} ajan çalışıyor</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
   <data name="program_status_agents_running.other" xml:space="preserve">
-    <value>{} aracı çalışıyor</value>
+    <value>{} ajan çalışıyor</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
   <data name="program_status_completed" xml:space="preserve">
@@ -20587,7 +20591,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Android Programs, T13 through T18. Export</comment>
   </data>
   <data name="programs_external" xml:space="preserve">
-    <value>Harici aracılar</value>
+    <value>Harici ajanlar</value>
     <comment>Android Programs, T13 through T18. External agents</comment>
   </data>
   <data name="programs_failed" xml:space="preserve">
@@ -20783,7 +20787,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.</comment>
   </data>
   <data name="programs_place_enclave" xml:space="preserve">
-    <value>Enclave</value>
+    <value>Enklav</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.</comment>
   </data>
   <data name="programs_place_this_device" xml:space="preserve">
@@ -20923,11 +20927,11 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.</comment>
   </data>
   <data name="programs_row_agents.one" xml:space="preserve">
-    <value>{1} aracıdan {0} tanesi çalışıyor</value>
+    <value>{1} ajandan {0} tanesi çalışıyor</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.</comment>
   </data>
   <data name="programs_row_agents.other" xml:space="preserve">
-    <value>{1} aracıdan {0} tanesi çalışıyor</value>
+    <value>{1} ajandan {0} tanesi çalışıyor</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.</comment>
   </data>
   <data name="programs_row_next_run" xml:space="preserve">
@@ -20991,11 +20995,11 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_spend_limit" xml:space="preserve">
-    <value>{} için planlanan çalıştırma başarısız oldu: Harcama sınırını aşacaktı.</value>
+    <value>{} için planlanan çalıştırma başarısız oldu: Harcama sınırınızı aşacaktı.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the most that the person allows their agents to spend in a day or a month left no room for it. The next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_unanswered" xml:space="preserve">
-    <value>{} için planlanan çalıştırma durduruldu: Yanıtını çok uzun süre bekledi.</value>
+    <value>{} için planlanan çalıştırma durduruldu: Yanıtınızı çok uzun süre bekledi.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run asked the person something, for example an approval, and was ended after the time it may wait. The next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_unfinished" xml:space="preserve">
@@ -21023,7 +21027,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.</comment>
   </data>
   <data name="programs_schedule_paused_approval" xml:space="preserve">
-    <value>Duraklatıldı: Onayın artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı aç ve yeniden onayla.</value>
+    <value>Duraklatıldı: Onayınız artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı açın ve yeniden onaylayın.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.</comment>
   </data>
   <data name="programs_schedule_paused_balance" xml:space="preserve">
@@ -21155,7 +21159,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Why a program can't start yet: what is still missing, for example "Still needed: GitHub, a repository".</comment>
   </data>
   <data name="programs_stop_local" xml:space="preserve">
-    <value>Yalnız bu cihazda çalışan aracıları durdur.</value>
+    <value>Yalnız bu cihazda çalışan ajanları durdur.</value>
     <comment>Android Programs, T13 through T18. Stop only the agents running on this device.</comment>
   </data>
   <data name="programs_stop_title" xml:space="preserve">
@@ -24432,7 +24436,7 @@ içeriğine erişin</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
   </data>
   <data name="skills_intro" xml:space="preserve">
-    <value>Aracılarınız için hazır beceriler. Her birini tek dokunuşla kendi güvenli alanında kurun.</value>
+    <value>Ajanlarınız için hazır beceriler. Her birini tek dokunuşla kendi enklavında kurun.</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
   <data name="skills_items_off" xml:space="preserve">
@@ -24540,7 +24544,7 @@ içeriğine erişin</value>
     <comment>Android personal skill review, reach.</comment>
   </data>
   <data name="skills_remove" xml:space="preserve">
-    <value>Güvenli alan ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur.</value>
+    <value>Enklavı ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur.</value>
     <comment>Android personal skill review, remove.</comment>
   </data>
   <data name="skills_retry" xml:space="preserve">
@@ -25920,7 +25924,7 @@ bir internete adım atın.</value>
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
   </data>
   <data name="storage_pair_intro" xml:space="preserve">
-    <value>Eşleştirilen cihazlar birbirinin hizmet ve aracılarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun.</value>
+    <value>Eşleştirilen cihazlar birbirinin hizmet ve ajanlarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun.</value>
     <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
@@ -27140,7 +27144,7 @@ bir internete adım atın.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before how many admins every later change takes, now and then.</comment>
   </data>
   <data name="team_change_not_counted" xml:space="preserve">
-    <value>İmzan bu değişiklik için sayılmıyor.</value>
+    <value>İmzanız bu değişiklik için sayılmıyor.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it: their role has no say, or it is about them.</comment>
   </data>
   <data name="team_change_not_shown" xml:space="preserve">
@@ -27180,7 +27184,7 @@ bir internete adım atın.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): how many of them signed. Both are numbers.</comment>
   </data>
   <data name="team_change_signed" xml:space="preserve">
-    <value>Bunu bu cihazda imzaladın.</value>
+    <value>Bunu bu cihazda imzaladınız.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it.</comment>
   </data>
   <data name="team_change_suspend" xml:space="preserve">
@@ -27204,7 +27208,7 @@ bir internete adım atın.</value>
     <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
   </data>
   <data name="team_charges_about" xml:space="preserve">
-    <value>Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinden biri kabul ettiğinde ekip öder. Ekibinin kendi siteleri etkilenmez.</value>
+    <value>Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinizden biri kabul ettiğinde ekip öder. Ekibinizin kendi siteleri etkilenmez.</value>
     <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
   </data>
   <data name="team_charges_off_done" xml:space="preserve">
@@ -27212,7 +27216,7 @@ bir internete adım atın.</value>
     <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
   </data>
   <data name="team_charges_off_effect" xml:space="preserve">
-    <value>Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibin için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir.</value>
+    <value>Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibiniz için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir.</value>
     <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
   </data>
   <data name="team_charges_off_title" xml:space="preserve">
@@ -27492,7 +27496,7 @@ bir internete adım atın.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Button on a role’s page. It takes the role away, not its people.</comment>
   </data>
   <data name="team_own_role_shared" xml:space="preserve">
-    <value>Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinle birlikte kaydedilir.</value>
+    <value>Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinizle birlikte kaydedilir.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under name, people, devices and addresses: how these are saved.</comment>
   </data>
   <data name="team_own_roles" xml:space="preserve">
@@ -27644,15 +27648,15 @@ bir internete adım atın.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
-    <value>UR Pro’n sona erer. Kullanılmayan süresi, {}, bir sonraki Team faturandan düşülür.</value>
+    <value>UR Pro’nuz sona erer. Kullanılmayan süresi, {}, bir sonraki Team faturanızdan düşülür.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends_no_amount" xml:space="preserve">
-    <value>UR Pro’n sona erer. Kullanılmayan süresi bir sonraki Team faturandan düşülür.</value>
+    <value>UR Pro’nuz sona erer. Kullanılmayan süresi bir sonraki Team faturanızdan düşülür.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_goes_on" xml:space="preserve">
-    <value>UR Pro’nun kullanılmayan süresi, {}, bir sonraki Team faturandan düşülür. Apple aboneliklerinden sonlandırana kadar Apple ücretini almaya devam eder.</value>
+    <value>UR Pro’nuzun kullanılmayan süresi, {}, bir sonraki Team faturanızdan düşülür. Siz Apple aboneliklerinizden sonlandırana kadar Apple ücretini almaya devam eder.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_services" xml:space="preserve">
@@ -28056,7 +28060,7 @@ bir internete adım atın.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_directory" xml:space="preserve">
-    <value>Bu grubu kimlik sağlayıcın yönetiyor.</value>
+    <value>Bu grubu kimlik sağlayıcınız yönetiyor.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.</comment>
   </data>
   <data name="team_rule_bad_empty" xml:space="preserve">
@@ -28136,7 +28140,7 @@ bir internete adım atın.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person changed.</comment>
   </data>
   <data name="team_rule_conflict_removed" xml:space="preserve">
-    <value>Bu kuralı kaldırdın, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli.</value>
+    <value>Bu kuralı kaldırdınız, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person removed.</comment>
   </data>
   <data name="team_rule_date" xml:space="preserve">
@@ -28348,7 +28352,7 @@ bir internete adım atın.</value>
     <comment>Access rules (TM7): somebody else saved the rules while the person looked at the change, or there is nothing to change.</comment>
   </data>
   <data name="team_rules_changed_draft" xml:space="preserve">
-    <value>Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişikliklerin hâlâ burada.</value>
+    <value>Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişiklikleriniz hâlâ burada.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a save.</comment>
   </data>
   <data name="team_rules_check" xml:space="preserve">
@@ -28356,7 +28360,7 @@ bir internete adım atın.</value>
     <comment>Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.</comment>
   </data>
   <data name="team_rules_check_about" xml:space="preserve">
-    <value>Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini gör. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir.</value>
+    <value>Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini görün. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir.</value>
     <comment>Check access (TM7): what the page does. A port is a network port.</comment>
   </data>
   <data name="team_rules_check_failed" xml:space="preserve">
@@ -28404,7 +28408,7 @@ bir internete adım atın.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_discard_title.</comment>
   </data>
   <data name="team_rules_discard_title" xml:space="preserve">
-    <value>Değişikliklerinden vazgeçilsin mi?</value>
+    <value>Değişikliklerinizden vazgeçilsin mi?</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.</comment>
   </data>
   <data name="team_rules_effect_approve" xml:space="preserve">
@@ -28462,6 +28466,10 @@ bir internete adım atın.</value>
   <data name="team_rules_kept" xml:space="preserve">
     <value>İlkede burada gösterilmeyen bölümler de var. Olduğu gibi kalırlar: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
+  </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Ekibin Bridge adresleri</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
   </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Diğer ayarlar</value>
@@ -28543,6 +28551,14 @@ bir internete adım atın.</value>
     <value>Kurallar buna yalnızca bazı kişiler için izin veriyor.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
   </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Bu ayarları başka biri değiştirdi. Henüz geçerli değiller. Kaydettiğinizde onlar da geçerli olur.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Bununla birlikte kaydedilir</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
+  </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>İlk kez adı geçenler</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people whom the policy didn’t name before, with role and number of devices, so that a wrong address is noticed.</comment>
@@ -28564,7 +28580,7 @@ bir internete adım atın.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review.</comment>
   </data>
   <data name="team_rules_review" xml:space="preserve">
-    <value>Değişikliklerini incele</value>
+    <value>Değişikliklerinizi incele</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title of the page that shows what saving does.</comment>
   </data>
   <data name="team_rules_rules" xml:space="preserve">
@@ -28940,7 +28956,7 @@ bir internete adım atın.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
   </data>
   <data name="team_wait_own_device" xml:space="preserve">
-    <value>Yeni cihazın</value>
+    <value>Yeni cihazınız</value>
     <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
   </data>
   <data name="team_wait_question" xml:space="preserve">
@@ -28948,11 +28964,11 @@ bir internete adım atın.</value>
     <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
   </data>
   <data name="team_wait_reads_all" xml:space="preserve">
-    <value>O cihaz kimdeyse e-postalarını, parolalarını ve bot oturumlarını okuyabilir.</value>
+    <value>O cihaz kimdeyse e-postalarınızı, parolalarınızı ve bot oturumlarınızı okuyabilir.</value>
     <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
   </data>
   <data name="team_wait_reads_mail" xml:space="preserve">
-    <value>O cihaz kimdeyse e-postalarını ve parolalarını okuyabilir.</value>
+    <value>O cihaz kimdeyse e-postalarınızı ve parolalarınızı okuyabilir.</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
@@ -28980,7 +28996,7 @@ bir internete adım atın.</value>
     <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
   </data>
   <data name="templates_agents" xml:space="preserve">
-    <value>Taslak: aracıların çalışma şekli</value>
+    <value>Taslak: ajanların çalışma şekli</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
   </data>
   <data name="templates_all_instructions" xml:space="preserve">
@@ -29270,6 +29286,10 @@ bir internete adım atın.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>URnetwork tarafından bu sürümle birlikte imzalandı</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Beceri varken, farklı ifadeyle</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Beceri varken ve yokken</value>
@@ -31075,6 +31095,10 @@ bir internete adım atın.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Bu cihaz ağınızdan kaldırıldı. Bu cihazda yeniden oturum açın, ardından 12 kelimenizi girin.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Bu cihaz erişim kazanmadan önce bir yöneticinin veya başka bir sahibin imzalaması gerekir. Bunu onlardan birinden isteyin.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Başka bir cihaz bunu durdurdu. Bu cihaz hâlâ bekliyor.</value>

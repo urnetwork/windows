@@ -1418,7 +1418,7 @@
     <comment>What an agent asks to do: make a payment</comment>
   </data>
   <data name="approval_act_program_schedule" xml:space="preserve">
-    <value>프로그램 예약</value>
+    <value>프로그램 일정 설정</value>
     <comment>What an agent asks to do: set when a program runs by itself</comment>
   </data>
   <data name="approval_act_program_share" xml:space="preserve">
@@ -2800,6 +2800,10 @@
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>소유자나 이 사람의 다른 기기가 중지하지 않으면 복구가 시작된 지 3일 후에 새 기기가 접근하게 됩니다.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>이 기기는 같은 복구 코드로 접근 권한을 얻었으므로 거부해도 이 복구가 중지되지 않습니다. 거부하면 새 기기에 관리자의 서명도 필요해집니다. 다른 소유자는 복구를 중지할 수 있습니다.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>소유자나 관리자가 중지하지 않으면 3일이 지나고 필요한 수의 관리자가 서명했을 때 새 기기가 접근하게 됩니다.</value>
@@ -10169,8 +10173,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>무료 플랜 네트워크는 승인이 내 기기에만 남아 있으므로 URnetwork에서 클라우드 컴퓨터를 빌릴 수 없습니다. 내 Google Cloud 또는 AWS 계정에는 설정할 수 있습니다.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없지만, 내 클라우드의 엔클레이브는 사용할 수 있습니다.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>지금 이 기기를 제공하는 판매자가 없습니다.</value>
@@ -20534,7 +20538,7 @@
     <comment>Android Programs T18, standing thread approval. Update the pull request</comment>
   </data>
   <data name="programs_reach_unread" xml:space="preserve">
-    <value>이 예약이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다.</value>
+    <value>이 일정이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.</comment>
   </data>
   <data name="programs_recipients" xml:space="preserve">
@@ -20890,7 +20894,7 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.</comment>
   </data>
   <data name="programs_unschedule_title" xml:space="preserve">
-    <value>{}의 예약을 삭제할까요?</value>
+    <value>{}의 일정을 삭제할까요?</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.</comment>
   </data>
   <data name="programs_weekly" xml:space="preserve">
@@ -28022,6 +28026,10 @@
     <value>정책에는 여기에 표시되지 않는 부분도 있습니다. 그대로 유지됩니다: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>팀의 Bridge 주소</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>기타 설정</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28101,6 +28109,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>규칙은 일부 사람에게만 이를 허용합니다.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>다른 사람이 변경한 설정이며 아직 적용되지 않았습니다. 저장하면 이 설정도 적용됩니다.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>함께 저장되는 항목</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>처음으로 지정된 사람</value>
@@ -28825,6 +28841,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>URnetwork 제공, 이 릴리스와 함께 서명됨</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>스킬 있음(다른 표현)</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>스킬 있을 때와 없을 때</value>
@@ -30614,6 +30634,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>이 기기가 네트워크에서 제거되었습니다. 이 기기에서 다시 로그인한 다음 12개 단어를 입력하세요.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>이 기기가 접근 권한을 얻으려면 관리자나 다른 소유자가 서명해야 합니다. 그중 한 명에게 요청하세요.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>다른 기기가 이를 중지했습니다. 이 기기는 아직 대기 중입니다.</value>

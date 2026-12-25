@@ -118,7 +118,11 @@ void AddSellers(std::vector<kit::Item>& items, const Plans::Snapshot& now, const
                                          }}});
   }
   const std::vector<urnet::SidecarComputeSellerRow>& sellers = ValuesOf(now.sellers);
-  if (sellers.empty()) items.push_back(MessageItem("sellers-none", Loc("compute_launch_no_sellers")));
+  if (sellers.empty()) {
+    // no reason where there are some, and the search finds none of them
+    const hstring why = ReasonWords(launch.sellers_reason);
+    items.push_back(MessageItem("sellers-none", why.empty() ? Loc("compute_launch_no_sellers") : why));
+  }
   bool hasCloud = false;
   kit::Group group;
   for (const auto& seller : sellers) {

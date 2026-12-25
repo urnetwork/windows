@@ -264,9 +264,13 @@ class ResultsScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const auto& score : ValuesOf(report.scores)) {
       const size_t at = scores.rows.size();
       hstring wording = NameText(score.text);
-      // the first runs are always the ones without; a skill's text is a whole file
-      if (at == 0) wording = Loc(ofSkill ? "templates_without_skill" : "templates_without_rule");
-      if (at == 1 && ofSkill) wording = Loc("templates_with_skill");
+      // the first runs are always the ones without; a skill's text is a whole file, so the
+      // others are told apart by their place: the skill as it stands, then its rewordings
+      if (at == 0) {
+        wording = Loc(ofSkill ? "templates_without_skill" : "templates_without_rule");
+      } else if (ofSkill) {
+        wording = Loc(at == 1 ? "templates_with_skill" : "templates_skill_reworded");
+      }
       const hstring opened = at == 1 && report.always_read ? Loc("templates_always_read") : OpenedWords(score.openings);
       scores.rows.push_back(RowOf(score, wording, opened, "score-" + std::to_string(at)));
     }
