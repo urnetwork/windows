@@ -236,8 +236,10 @@ class TeamWebhooksScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(PartReadItem("read", snapshot->webhooks_read,
                                    TeamReadWords(snapshot->webhooks_read, Loc("compute_breakdown_empty"))));
     } else if (snapshot && HasContent(*snapshot)) {
-      // the Team was read, and what this person may see of it is not here yet
-      items.push_back({.key = "read", .part = kit::Read{}});
+      // the Team was read, and what this person may see of it is not here yet, or is none of these
+      const std::string& reason = snapshot->webhooks_reason_id;
+      const bool reading = reason.empty() || reason == urnet::SidecarTeamNotUnread;
+      items.push_back(reading ? kit::Item{.key = "read", .part = kit::Read{}} : MessageItem("read", TeamReason(reason)));
     } else {
       // the Team's own read says why there are none for this person
       items.push_back(ReadItem(snapshot, TeamReadWords(snapshot ? snapshot->read : std::nullopt)));
