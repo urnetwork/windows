@@ -585,7 +585,7 @@ void AddPreviews(Areas& areas) {
 
   const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
   add("tools", tools, PreviewMailTools,
-      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"events_mode_id":"ask",)" +
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"events_mode_id":"ask",)" +
             std::string(kCalendars)));
   add("tools-counting", tools, PreviewMailTools,
       Tools(
@@ -614,6 +614,36 @@ void AddPreviews(Areas& areas) {
   add("blocked-full", blocked, PreviewBlocked,
       Blocked(
           R"(,"full":true,"oldest":[{"key":"list:old.example","version":1,"name":"Old News","kind":"list","state":"blocked","can_unblock":true}])"));
+
+  add("blocked-rule", {place::kBlocked, urnet::SidecarMailBlockedFilterRule}, PreviewBlocked,
+      With(
+          R"("can_change":true,"blocked_count":2,"kept_count":1,"rule_count":2,"filter":"rule","can_search":true,"max_count":5000,"list":)" +
+          List(2) + R"(,"rows":[
+      {"key":"list:digest.example","version":1,"name":"Daily Digest","kind":"list","state":"unsubscribed","rule_id":"unopened_lists","can_subscribe":true,"subscribe_url":"https://digest.example/join","can_keep":true,"time_millis":)" +
+          Ago(500) + R"(},
+      {"key":"list:shop.example","version":1,"name":"Shop","kind":"list","state":"kept","rule_id":"unopened_lists","kept":true}])"));
+
+  const Route rules{place::kRules};
+  const auto rule = [](const std::string& more) {
+    return R"("rules":[{"key":"r1","version":1,"id":"unopened_lists","message_min_count":4,"window_days":60,"day_max_count":10)" +
+           more + "}]";
+  };
+  add("rules", rules, PreviewRules,
+      With(rule(R"(,"on":true,"can_turn_off":true,"done_count":14,"last_run_millis":)" + Ago(180))));
+  add("rules-no-model", rules, PreviewRules, With(rule(R"(,"not_here_id":"model_not_ready","can_get_model":true)")));
+  const auto preview = [&rule](const std::string& more) {
+    return With(rule(R"(,"can_turn_on":true)") +
+                R"(,"preview":{"rule_id":"unopened_lists","version":1,"read":{"state":"content","stale":"none"},"list":)" +
+                List(3) + R"(,"rows":[
+      {"key":"l1","version":1,"name":"Daily Digest","address":"digest@example.com","message_count":41,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 4) + R"(},
+      {"key":"l2","version":1,"name":"Deals","address":"deals@example.org","message_count":12,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 9) + R"(},
+      {"key":"l3","version":1,"address":"club@example.net","message_count":5,"leave":false,"last_millis":)" +
+                Ago(60 * 24 * 20) + "}]" + more + "}");
+  };
+  add("rules-preview", rules, PreviewRules, preview(R"(,"leave_count":2,"today_count":2,"can_turn_on":true)"));
+  add("rules-checking", rules, PreviewRules, preview(R"(,"leave_count":2,"checked_count":3,"to_check_count":14)"));
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));

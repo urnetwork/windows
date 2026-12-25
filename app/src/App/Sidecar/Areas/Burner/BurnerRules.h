@@ -97,7 +97,8 @@ inline constexpr const char* kGroup = "B16";      // address
 inline constexpr const char* kMailTools = "B18";  // address, and a group's repo
 inline constexpr const char* kRecords = "B21";
 inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
-inline constexpr const char* kBlocked = "B25";
+inline constexpr const char* kBlocked = "B25";  // the decisions shown first (SidecarMailBlockedFilter*)
+inline constexpr const char* kRules = "mail-rules";
 inline constexpr const char* kBlockSender = "B26";          // a message's id
 inline constexpr const char* kChangeSender = "B25-change";  // a decision's key, its choice
 inline constexpr const char* kCompose = "compose";          // the address it goes out from
@@ -469,6 +470,13 @@ inline const char* DecisionKey(std::string_view state) {
   if (state == "unsubscribe_failed") return "burner_cleanup_failed";
   if (state == "pending" || state == "queued" || state == "approval") return "burner_cleanup_wait";
   return "burner_unavailable";
+}
+
+// The name of a rule that works on the person's mail by itself; null for none, and for
+// one this app doesn't know.
+inline const char* RuleNameKey(std::string_view ruleId) {
+  if (ruleId == "unopened_lists") return "burner_rule_unopened_lists";
+  return nullptr;
 }
 
 // Why the list was not asked to stop, or did not answer.

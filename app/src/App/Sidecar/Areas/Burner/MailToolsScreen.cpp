@@ -33,9 +33,12 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
           if (tools) tools.show(PartOf(to, 0), PartOf(to, 1));
           return tools;
         },
-        // the person's cleanup may have ended on the page they come back from
+        // the person's cleanup may have ended on the page they come back from, and a rule
+        // been turned on or off
         [chosen = chosen_](const Tools& tools) {
-          if (chosen) tools.countCleanup();
+          if (!chosen) return;
+          tools.countCleanup();
+          tools.countRules();
         });
   }
 
@@ -104,15 +107,23 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
   }
 
   void AddSenders(std::vector<kit::Item>& items, const ToolsSnapshot& snapshot) {
-    items.push_back({.key = "senders",
-                     .part = kit::Group{{WizardRow(snapshot),
-                                         {.key = place::kBlocked,
-                                          .title = Loc("burner_cleanup_history"),
-                                          .end = kit::End::Go(),
-                                          .press = [this] { context().open({place::kBlocked}); }},
-                                         {.key = "unsubscribe",
-                                          .title = Loc("approval_act_mail_unsubscribe"),
-                                          .supporting = Loc("burner_cleanup_from_list")}}}});
+    std::vector<kit::Row> rows{WizardRow(snapshot),
+                               {.key = place::kBlocked,
+                                .title = Loc("burner_cleanup_history"),
+                                .end = kit::End::Go(),
+                                .press = [this] { context().open({place::kBlocked}); }}};
+    if (snapshot.can_rule) {
+      const int64_t on = snapshot.rules_on_count;
+      rows.push_back({.key = place::kRules,
+                      .title = Loc("burner_rules"),
+                      .supporting = 0 < on ? SayCount("burner_rules_on", on, std::wstring{CountText(on)}) : hstring{},
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kRules}); }});
+    }
+    rows.push_back({.key = "unsubscribe",
+                    .title = Loc("approval_act_mail_unsubscribe"),
+                    .supporting = Loc("burner_cleanup_from_list")});
+    items.push_back({.key = "senders", .part = kit::Group{std::move(rows)}});
   }
 
   // Block Wizard, with how many senders it would show.

@@ -85,6 +85,11 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts) : acts_(std::move(acts
   time_.Margin(ThicknessHelper::FromLengths(kTight, 0, 0, 0));
   time_.VerticalAlignment(VerticalAlignment::Center);
   put(time_, 0, 2, 1);
+  // in the time's place: what there is to know of the message now
+  left_ = kit::MakeChip(Loc("burner_cleanup_unsubscribed"), kit::Tone::Good);
+  left_.Margin(ThicknessHelper::FromLengths(kTight, 0, 0, 0));
+  left_.VerticalAlignment(VerticalAlignment::Center);
+  put(left_, 0, 2, 1);
   unread_ = xaml::Shapes::Ellipse();
   unread_.Style(kit::StyleOf(L"BurnerUnreadStyle"));
   unread_.Margin(ThicknessHelper::FromLengths(kTight, 0, 0, 0));
@@ -147,7 +152,9 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   SetText(sender_, from);
   SetShown(flag_, row.flagged);
   const hstring time = MailTime(row.time_millis, day);
-  SetText(time_, time);
+  const char* rule = RuleNameKey(row.unsubscribed_rule_id);
+  SetText(time_, rule ? hstring{} : time);
+  SetShown(left_, rule != nullptr);
   SetShown(unread_, row.unread);
   hstring subject = NameText(row.subject);
   if (subject.empty()) subject = Loc("burner_no_subject");
@@ -160,7 +167,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const std::wstring files{CountText(row.attachment_count)};
   const hstring facts =
       FactsLine({fact, SpamText(row.spam_reason, row.spam_percent), AddressText(row.inbox_name), WordsOf(label.key),
-                 0 < row.attachment_count ? SayCount("burner_attachments", row.attachment_count, files) : hstring{}});
+                 0 < row.attachment_count ? SayCount("burner_attachments", row.attachment_count, files) : hstring{},
+                 rule ? Say("burner_rule_by", InSentence(Loc(rule))) : hstring{}});
   facts_.Style(kit::StyleOf(!row.spam_reason.empty()          ? L"KitChipDangerTextStyle"
                             : label.shade == Shade::Caution ? L"KitChipCautionTextStyle"
                                                         : L"KitDetailTextStyle"));
@@ -187,7 +195,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   // one sentence to a screen reader, with what the dot and the flag show
   const hstring spoken =
       FactsLine({row.unread ? Loc("burner_unread_mark") : hstring{}, row.flagged ? Loc("burner_flagged") : hstring{},
-                 from, subject, snippet, facts, time});
+                 from, subject, snippet, rule ? Loc("burner_cleanup_unsubscribed") : hstring{}, facts, time});
   automation::AutomationProperties::SetName(open_, spoken);
   automation::AutomationProperties::SetAutomationId(open_, L"sidecar.mail." + winrt::to_hstring(row.key));
   automation::AutomationProperties::SetItemStatus(open_, chosen ? Loc("adv_selected") : hstring{});

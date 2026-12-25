@@ -277,6 +277,18 @@ kit::Item AllMailItem(const std::optional<urnet::SidecarReadState>& read,
                                .press = [open = std::move(open), route] { open(route); }}}}};
 }
 
+std::optional<kit::Item> RuleItem(const std::string& ruleId, std::function<void(const Route& route)> open) {
+  const char* name = RuleNameKey(ruleId);
+  if (!name) return std::nullopt;
+  const Route blocked{place::kBlocked, urnet::SidecarMailBlockedFilterRule};
+  return kit::Item{.key = "rule",
+                   .part = kit::Group{{{.key = blocked.screen,
+                                        .title = Loc("burner_cleanup_unsubscribed"),
+                                        .supporting = Say("burner_rule_by", InSentence(Loc(name))),
+                                        .end = kit::End::Go(),
+                                        .press = [open = std::move(open), blocked] { open(blocked); }}}}};
+}
+
 kit::Row SendWhenApprovedRow(bool on, std::function<void(bool on)> toggled) {
   return {.key = "send-when-approved",
           .title = Loc("burner_send_when_approved"),

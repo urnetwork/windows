@@ -26,8 +26,10 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
   explicit BlockedScreen(const ScreenContext& context) : ControllerScreen(context, Loc("burner_cleanup_history")) {}
 
   void Connect() {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      return sidecar.openMailBlockedViewController(api);
+    Open([filter = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      BlockedMail blocked = sidecar.openMailBlockedViewController(api);
+      if (blocked && !filter.empty()) blocked.show(filter);
+      return blocked;
     });
   }
 
@@ -83,15 +85,18 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
     const auto filter = [&snapshot](const char* id, const hstring& label) {
       return kit::Filter{std::string("filter:") + id, label, snapshot.filter == id};
     };
+    std::vector<kit::Filter> filters{
+        filter(urnet::SidecarMailBlockedFilterAll, Loc("burner_all")),
+        filter(urnet::SidecarMailBlockedFilterBlocked, counted("blocked", snapshot.blocked_count)),
+        filter(urnet::SidecarMailBlockedFilterKept, counted("burner_cleanup_kept", snapshot.kept_count)),
+        filter(urnet::SidecarMailBlockedFilterUnblocked, counted("burner_cleanup_unblocked", snapshot.unblocked_count))};
+    if (0 < snapshot.rule_count) {
+      filters.push_back(filter(urnet::SidecarMailBlockedFilterRule, counted("burner_rule_filter", snapshot.rule_count)));
+    }
     items.push_back(
         {.key = "filters",
          .part = kit::Filters{
-             .filters = {filter(urnet::SidecarMailBlockedFilterAll, Loc("burner_all")),
-                         filter(urnet::SidecarMailBlockedFilterBlocked, counted("blocked", snapshot.blocked_count)),
-                         filter(urnet::SidecarMailBlockedFilterKept,
-                                counted("burner_cleanup_kept", snapshot.kept_count)),
-                         filter(urnet::SidecarMailBlockedFilterUnblocked,
-                                counted("burner_cleanup_unblocked", snapshot.unblocked_count))},
+             .filters = std::move(filters),
              .toggled = [this](const std::string& key, bool on) {
                // the one that is on goes off: all
                const std::string id = on ? key.substr(key.find(':') + 1) : urnet::SidecarMailBlockedFilterAll;
@@ -103,7 +108,7 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
     const bool running = IsRunning(decision.task);
     return {.key = card + decision.key,
             .title = AddressText(decision.name),
-            .supporting = FactsLine({WordsOf(DecisionKey(decision.state)),
+            .supporting = FactsLine({WordsOf(DecisionKey(decision.state)), RuleText(decision),
                                      WordsOf(UnsubscribeFailureKey(decision.failure_id)),
                                      ChangeTaskText(decision.task)}),
             .end = running ? kit::End::Busy(Loc("burner_cleanup_unblock")) : kit::End::Go(),
@@ -111,6 +116,12 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
               opened_ = key;
               DrawDecision();
             }};
+  }
+
+  // The rule that decided it, "" for the person.
+  static hstring RuleText(const Decision& decision) {
+    const char* name = RuleNameKey(decision.rule_id);
+    return name ? Say("burner_rule_by", InSentence(Loc(name))) : hstring{};
   }
 
   const Decision* Find(const std::string& key) const {
@@ -140,6 +151,10 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
     if (!decision.failure_id.empty()) {
       items.push_back({.key = "failure", .part = kit::Note{WordsOf(UnsubscribeFailureKey(decision.failure_id))}});
     }
+    if (const hstring rule = RuleText(decision); !rule.empty()) {
+      items.push_back({.key = "rule", .part = kit::Note{rule}});
+    }
+    if (decision.kept) items.push_back({.key = "kept", .part = kit::Note{Loc("burner_rule_kept")}});
     if (decision.can_unblock && decision.kind == "list") {
       items.push_back({.key = "warning", .part = kit::Note{Loc("burner_cleanup_warning")}});
     }
@@ -155,22 +170,31 @@ class BlockedScreen final : public ControllerScreen<BlockedMail, BlockedSnapshot
                       .enabled = canChange_ && !running});
     }
     if (!decision.unsubscribe_url.empty()) ways.push_back(PageAction("burner_cleanup_website", decision.unsubscribe_url));
-    if (!decision.subscribe_url.empty() && decision.can_unblock) {
+    if (!decision.subscribe_url.empty() && (decision.can_unblock || decision.can_subscribe)) {
       ways.push_back(PageAction("burner_cleanup_subscribe", decision.subscribe_url));
     }
     if (!ways.empty()) items.push_back({.key = "ways", .part = kit::Actions{std::move(ways)}});
-    kit::Action unblock;
+    kit::Action act;
     if (decision.can_unblock) {
-      unblock = {.label = Loc("burner_cleanup_unblock"),
-                 .run =
-                     [this, key = decision.key] {
-                       CloseDecision();
-                       Act([key](const BlockedMail& mail) { mail.unblock(key); });
-                     },
-                 .enabled = canChange_ || running,
-                 .busy = running};
+      act = {.label = Loc("burner_cleanup_unblock"),
+             .run =
+                 [this, key = decision.key] {
+                   CloseDecision();
+                   Act([key](const BlockedMail& mail) { mail.unblock(key); });
+                 },
+             .enabled = canChange_ || running,
+             .busy = running};
+    } else if (decision.can_keep || decision.kept) {
+      // nothing is blocked: the rules keep this list from now on, or may leave it again
+      act = {.label = Loc(decision.kept ? "burner_rule_let" : "burner_rule_keep"),
+             .run =
+                 [this, key = decision.key, keep = !decision.kept] {
+                   CloseDecision();
+                   Act([key, keep](const BlockedMail& mail) { mail.keep(key, keep); });
+                 },
+             .enabled = canChange_ && !running};
     }
-    sheet_.Show(root(), context(), AddressText(decision.name), std::move(items), std::move(unblock),
+    sheet_.Show(root(), context(), AddressText(decision.name), std::move(items), std::move(act),
                 [this] { opened_.clear(); });
   }
 

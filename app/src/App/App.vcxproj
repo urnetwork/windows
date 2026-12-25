@@ -886,6 +886,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerParts.h" />
     <!-- header-only and WinRT-free: tools/sidecar-burner-tests.cpp runs it -->

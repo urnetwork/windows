@@ -57,6 +57,7 @@ ScreenPtr MakeRecords(const ScreenContext& context);
 // The wizard, a message's sender, or one decision to change, by the route.
 ScreenPtr MakeCleanup(const ScreenContext& context);
 ScreenPtr MakeBlocked(const ScreenContext& context);
+ScreenPtr MakeRules(const ScreenContext& context);
 
 void AddPreviews(Areas& areas);
 // Each draws a snapshot a preview wrote, as JSON, without a controller.
@@ -77,5 +78,6 @@ ScreenPtr PreviewIndexer(const ScreenContext& context, const std::string& indexe
 ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records);
 ScreenPtr PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 ScreenPtr PreviewBlocked(const ScreenContext& context, const std::string& blocked);
+ScreenPtr PreviewRules(const ScreenContext& context, const std::string& rules);
 
 }  // namespace urnw::sidecar::burner
