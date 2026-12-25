@@ -62,14 +62,21 @@ void AddAsk(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) {
                        ? Loc("sign_out_unsaved_unknown")
                        : hstring{},
                    WhereItStays(now)});
+  // what no other device has: saved first, or let go with a yes
+  std::vector<kit::Action> links;
+  if (acts.unsavedWork && (0 < now.unsaved_session_count || 0 < now.unread_session_count)) {
+    links.push_back({.label = Loc("kept_title"), .run = acts.unsavedWork});
+  }
   kit::Action signOut{.label = Loc("sign_out"), .run = acts.signOut, .danger = true, .agrees = true};
   if (!now.last_device || !acts.recoveryCode) {
+    AddLinks(parts, std::move(links));
     parts.action = std::move(signOut);
     return;
   }
   // under all the lines, so whoever comes to it has passed them
   signOut.agrees = false;
-  AddLinks(parts, {std::move(signOut)});
+  links.push_back(std::move(signOut));
+  AddLinks(parts, std::move(links));
   parts.asked.clear();
   parts.action = {.label = Loc("recovery_code_create"), .run = acts.recoveryCode};
 }
@@ -142,7 +149,7 @@ class SignOutPreview final : public Screen {
  public:
   SignOutPreview(const ScreenContext& context, const Snapshot& sample) : Screen(context, Loc("account")) {
     ShowsWithoutSidecar();
-    sheet_.Show(root(), context, SignOutSheet(sample, {.recoveryCode = [] {}, .devices = [] {}}), {});
+    sheet_.Show(root(), context, SignOutSheet(sample, {.recoveryCode = [] {}, .devices = [] {}, .unsavedWork = [] {}}), {});
   }
 
  private:

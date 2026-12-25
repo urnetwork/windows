@@ -85,7 +85,11 @@ void SignOutAsk::Draw(const Snapshot& now) {
                                                   follow(Section::Account, {{"settings"}, {account::kRecoveryCode}});
                                                 });
                                               },
-                                          .devices = [this] { Stay([&host = context_.host] { host.ShowDevices(); }); }}),
+                                          .devices = [this] { Stay([&host = context_.host] { host.ShowDevices(); }); },
+                                          .unsavedWork =
+                                              [this] {
+                                                Stay([follow = context_.follow] { follow(Section::Bot, {{"T85", ""}}); });
+                                              }}),
               [this] { Stay(); });
 }
 
