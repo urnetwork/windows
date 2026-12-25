@@ -38,6 +38,7 @@
 #include "Sidecar/Shell/MigrationBar.h"
 #include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/Screen.h"
+#include "Sidecar/Shell/SignOutAsk.h"
 #include "UrComponents.h"
 
 namespace urnw::sidecar {
@@ -92,6 +93,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void SetDeveloper(bool developer);
   // What the app's balance says of the network, at each change.
   void SetPlanAccount(const PlanAccount& account) { plans_->SetAccount(account); }
+  // The person signs out: asked first about what goes with it.
+  void SignOut(SignOutStart start) { signOut_->Begin(std::move(start)); }
   // The width of the list beside the window's destinations, 0 for none.
   double DockedWidth() const { return dockedWidth_; }
 
@@ -199,6 +202,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   int64_t paneOpenChanged_ = 0;
 
   std::unique_ptr<compute::PlanSheet> planSheet_;
+  std::unique_ptr<SignOutAsk> signOut_;
   // the question or the sheet that is open
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
   std::unique_ptr<MigrationBar> migrationBar_;

@@ -1107,6 +1107,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
+    <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
@@ -1118,12 +1119,15 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
+    <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
     <ClInclude Include="Sidecar\Areas\Account\SignOutQuestion.h" />
+    <ClInclude Include="Sidecar\Shell\SignOutAsk.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">

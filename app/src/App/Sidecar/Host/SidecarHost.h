@@ -50,27 +50,40 @@ struct Attached {
 // daemon's; nothing here closes it.
 class DesktopDaemon {
  public:
-  using View = DaemonView<Attached>;
+  struct View : DaemonView<Attached> {
+    // the daemon itself, for a controller that opens from it and needs no sidecar
+    // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
+    // signed in
+    std::shared_ptr<const urnet::SidecarDaemon> daemon;
+    // with a sidecar on a computer that isn't in the person's network yet: "set_up" or
+    // "waiting", and who can let it in (NetworkState, Core/StateWords.h)
+    std::string networkState;
+    std::string networkReason;
+  };
 
   DesktopDaemon() = default;
   DesktopDaemon(urnet::SidecarDaemon daemon, urnet::Api api)
-      : daemon_(std::move(daemon)), api_(std::make_shared<const urnet::Api>(std::move(api))) {}
-  explicit operator bool() const { return static_cast<bool>(daemon_); }
+      : daemon_(std::make_shared<const urnet::SidecarDaemon>(std::move(daemon))),
+        api_(std::make_shared<const urnet::Api>(std::move(api))) {}
+  explicit operator bool() const { return daemon_ && *daemon_; }
 
   auto addListener(std::function<void()> listener) const {
-    return daemon_.addListener([listener = std::move(listener)](auto&&...) { listener(); });
+    return daemon_->addListener([listener = std::move(listener)](auto&&...) { listener(); });
   }
   View getSnapshot() const;
   void start() const {}
   void stop() const {}
-  void close() const { daemon_.close(); }
+  void close() const { daemon_->close(); }
 
-  void retry() const { daemon_.retry(); }
-  void restart() const { daemon_.restart(); }
-  void pair() const { daemon_.pair(); }
+  void retry() const { daemon_->retry(); }
+  void restart() const { daemon_->restart(); }
+  void pair() const { daemon_->pair(); }
+  // The question before this computer is signed out: also where the daemon doesn't answer.
+  urnet::SidecarSignOutViewController openSignOut() const { return daemon_->openSignOutViewController(); }
 
  private:
-  urnet::SidecarDaemon daemon_;
+  // shared with the pages that opened from it, whose controllers end when it is closed
+  std::shared_ptr<const urnet::SidecarDaemon> daemon_;
   std::shared_ptr<const urnet::Api> api_;
   // the sidecar given last, so the same one stays the same pointer
   mutable int64_t generation_ = 0;
@@ -98,7 +111,8 @@ class SidecarHost {
     // shows the network's devices, the list the app has always had
     std::function<void()> showDevices;
     // signs this network out and in to another of the person's, by its token
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    // `stayed` runs where they keep this one after all.
+    std::function<void(const std::string& byJwt, std::function<void()> stayed)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -130,9 +144,14 @@ class SidecarHost {
   void Do(const std::string& actionId);
 
   // Team's: the network's devices, and another of the person's networks in this one's
-  // place. After the second this sign-in is over, and every page with it.
+  // place. After the second this sign-in is over, and every page with it, but where the
+  // person `stayed`: they are asked first about what this computer would lose.
   void ShowDevices() const;
-  void SwitchNetwork(const std::string& byJwt) const;
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) const;
+
+  // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
+  // null where nobody is there to ask; the caller closes what it gets, off that thread.
+  void OpenSignOut(std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened);
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.

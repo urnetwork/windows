@@ -157,7 +157,9 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   const std::string& purpose = request.purpose;
   const hstring model = ModelName(request.model_name, request.model);
   if (purpose == urnet::SidecarRunPurposeDeliveryReview) return Loc("delivery_review_failed");
-  if (purpose == urnet::SidecarRunPurposePlanLimit) return Say("plan_limit_title", InSentence(request.plan));
+  if (purpose == urnet::SidecarRunPurposePlanLimit && !request.plan.empty()) {
+    return Say("plan_limit_title", InSentence(request.plan));
+  }
   if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
     return Say("bot_run_model_stopped", InSentence(model));
   }
@@ -586,8 +588,11 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
   const urnet::SidecarThreadRequestView& request = *row.request;
   const std::string& id = request.request_id;
   const std::string key = "dialog-" + id;
-  WaitingCard card{.key = key,
-                   .title = request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title)};
+  // the harness's own question, in the same words as one of this computer
+  urnet::SidecarRunRequest named;
+  named.purpose = request.purpose;
+  named.title = request.title;
+  WaitingCard card{.key = key, .title = RequestTitle(named)};
   card.asked = request.title + "\n" + request.message;
   for (const std::string& option : ValuesOf(request.options)) card.asked += "\n" + option;
   if (row.untrusted) card.warning = Loc("bot_run_untrusted_text");
@@ -612,9 +617,16 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
     AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));
   } else if (request.method == urnet::SidecarRunRequestSelect) {
     std::vector<kit::Row> rows;
+    const std::vector<std::string> choices = ValuesOf(request.choices);
     for (const std::string& option : ValuesOf(request.options)) {
+      urnet::SidecarRunRequestOption worded;
+      worded.option = option;
+      // what a paid model is and costs stands in the option's own text alone
+      if (rows.size() < choices.size() && choices[rows.size()] != urnet::SidecarRunChoicePaidModel) {
+        worded.choice = choices[rows.size()];
+      }
       rows.push_back({.key = key + "-" + std::to_string(rows.size()),
-                      .title = NameText(option),
+                      .title = ChoiceWords(worded),
                       .whole = true,
                       .enabled = state.idle,
                       .press = answer("value", option)});

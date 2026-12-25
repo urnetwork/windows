@@ -3,9 +3,11 @@
 
 #include "Sidecar/Host/SidecarHost.h"
 
+#include <tuple>
 #include <utility>
 
 #include "Log.h"
+#include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
 
@@ -15,7 +17,8 @@ SidecarHostSettings DefaultSidecarHostSettings() {
 
 DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   View view;
-  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_.getSnapshot();
+  view.daemon = daemon_;
+  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_->getSnapshot();
   if (!snapshot) return view;
   view.version = snapshot->version;
   view.state = snapshot->state;
@@ -29,11 +32,13 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
     attached_.reset();
   } else if (!attached_ || generation_ != view.generation) {
     // gone again between the two calls: the change that took it brings a snapshot
-    urnet::Sidecar sidecar = daemon_.getSidecar();
+    urnet::Sidecar sidecar = daemon_->getSidecar();
     attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
     generation_ = view.generation;
   }
   view.sidecar = attached_;
+  std::tie(view.networkState, view.networkReason) =
+      NetworkState(snapshot->network_start, snapshot->waiting, snapshot->waiting_by);
   return view;
 }
 
@@ -76,8 +81,27 @@ void SidecarHost::ShowDevices() const {
   if (callbacks_.showDevices) callbacks_.showDevices();
 }
 
-void SidecarHost::SwitchNetwork(const std::string& byJwt) const {
-  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt);
+void SidecarHost::SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) const {
+  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt, std::move(stayed));
+}
+
+void SidecarHost::OpenSignOut(
+    std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened) {
+  const auto answer = [ui = callbacks_.ui, opened = std::move(opened)](
+                          std::shared_ptr<urnet::SidecarSignOutViewController> controller) {
+    ui([opened, controller = std::move(controller)] { opened(controller); });
+  };
+  gate_.connection().Act(
+      [answer](const DesktopDaemon& daemon) {
+        std::shared_ptr<urnet::SidecarSignOutViewController> controller;
+        try {
+          controller = std::make_shared<urnet::SidecarSignOutViewController>(daemon.openSignOut());
+        } catch (...) {
+          LogWarn("sidecar: the question before a sign-out didn't open");
+        }
+        answer(controller && *controller ? std::move(controller) : nullptr);
+      },
+      [answer] { answer(nullptr); });
 }
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {

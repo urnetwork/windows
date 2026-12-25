@@ -752,9 +752,9 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
               self->ShowDevices();
           },
       .switchNetwork =
-          [this](const std::string& byJwt) {
+          [this](const std::string& byJwt, std::function<void()> stayed) {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
-              self->SwitchNetwork(byJwt);
+              self->SwitchNetwork(byJwt, std::move(stayed));
           },
       .onChanged =
           [this] {
