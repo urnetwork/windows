@@ -29,7 +29,7 @@ kit::hstring RightNames(const std::optional<urnet::StringList>& ids);
 // Why this person can't give or take a right, "" where nothing is in the way.
 kit::hstring RightReason(const std::string& id);
 
-// Nothing was signed.
+// Why nothing was signed, or that it isn't known whether it was.
 kit::hstring SigningRefusal(const std::string& errorId, const std::string& presenceId);
 
 // What a signature on this device did: the change is in force, in the words of `done`, or

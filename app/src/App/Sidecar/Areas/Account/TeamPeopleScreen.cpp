@@ -160,14 +160,16 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       AddSigned(parts.items, change->signature_id, Loc("team_role_change_done"), change->ends_millis);
       if (change->needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     } else {
-      // they stay after a refusal too: another one may go through
+      // They stay after a refusal too: another one may go through. Not where the last one
+      // may be signed.
+      const bool unsure = change->error_id == urnet::SidecarTeamErrorUnknown;
       kit::Group roles;
       for (const std::string& role : ValuesOf(change->choices)) {
         roles.rows.push_back({.key = "role-" + role,
                               .title = TeamRole(role),
                               .whole = true,
                               .end = kit::End::Choice(role == change->to_role_id),
-                              .enabled = !sending,
+                              .enabled = !sending && !unsure,
                               .press = [this, id, role] {
                                 Act([id, role](const Controller& c) { c.chooseRole(id, role); });
                               }});
@@ -383,6 +385,9 @@ void AddTeamPeople(Areas& areas) {
   add("team-role-owner", std::move(owner));
   add("team-role-refused", SampleRoleChange(urnet::SidecarTeamStepFailed));
   add("team-role-signed", SampleRoleChange(urnet::SidecarTeamStepDone));
+  Snapshot unsure = SampleRoleChange(urnet::SidecarTeamStepFailed);
+  unsure.role_change->error_id = urnet::SidecarTeamErrorUnknown;
+  add("team-role-unsure", std::move(unsure));
   Snapshot refused;
   refused.read = SampleRead("not_allowed");
   add("team-people-refused", std::move(refused));

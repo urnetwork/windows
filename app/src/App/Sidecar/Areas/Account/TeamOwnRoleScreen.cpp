@@ -87,8 +87,11 @@ void ShowTurnOn(SheetSlot& slot, const kit::FrameworkElement& over, const Screen
       parts.items.push_back(
           {.key = "devices-title", .part = kit::SectionTitle{Loc("team_own_roles_turn_on_devices")}});
       parts.items.push_back({.key = "devices", .part = std::move(group)});
-      if (shown < turnOn->device_count) {
-        parts.items.push_back(NoteItem("more", Say("team_rules_effects_more", turnOn->device_count - shown)));
+      if (shown < turnOn->device_count || turnOn->more_devices) {
+        // the server lists some alone: then there are more than the number
+        const hstring more = CountText(std::max<int64_t>(1, turnOn->device_count - shown));
+        parts.items.push_back(NoteItem(
+            "more", Say("team_rules_effects_more", InSentence(turnOn->more_devices ? more + L"+" : more))));
       }
       parts.items.push_back(WordsItem("removals", Loc("team_own_roles_turn_on_removals")));
     }

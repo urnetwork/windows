@@ -10,6 +10,7 @@
 #include "pch.h"
 
 #include <algorithm>
+#include <set>
 #include <utility>
 
 #include "PageContext.h"
@@ -168,6 +169,9 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
+    if (shown_ && shown_->sign && shown_->sign->error_id == urnet::SidecarTeamErrorUnknown) {
+      unsure_.insert(shown_->sign->key);
+    }
     if (shown_) list_.Show(shown_->list, shown_->rows);
     list_.ShowHead(Head());
     DrawDraft();
@@ -534,8 +538,9 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     return change.change_id != "role_rights" || SaysRightsChange(change);
   }
 
-  static hstring CantSign(const Waiting& change) {
+  hstring CantSign(const Waiting& change) const {
     if (change.reason_id.empty() && !Shows(change)) return Loc("team_change_not_shown");
+    if (change.reason_id.empty() && unsure_.contains(change.key)) return Loc("connections_check");
     return ChangeReason(change);
   }
 
@@ -544,7 +549,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (change.reason_id == "on_approvals") {
       return {{.label = Loc("other_device_review"), .run = [this] { context().open({kApprovals, ""}); }}};
     }
-    if (!change.reason_id.empty() || !Shows(change)) return {};
+    if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};
     return {{.label = Loc("team_sign"),
              .run = [this, key = change.key] { Act([key](const Controller& c) { c.openSign(key); }); }}};
   }
@@ -836,6 +841,9 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
   int64_t portFill_ = 0;
   bool portLeft_ = false;
   Choosing choosing_ = Choosing::None;
+  // The changes whose signature got no answer. It may count already, so another isn't asked
+  // for until the page is opened again.
+  std::set<std::string> unsure_;
   // last, so they close while what they draw still stands
   SheetSlot choice_;
   SheetSlot new_;

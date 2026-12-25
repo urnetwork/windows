@@ -89,10 +89,15 @@ hstring SigningRefusal(const std::string& errorId, const std::string& presenceId
   if (errorId == "last_owner") return Loc("team_role_change_last_owner");
   if (errorId == "member_first") return Loc("team_role_change_member_first");
   if (errorId == "no_device") return Loc("team_role_change_no_device");
-  if (errorId == "not_admitted") return Loc("team_right_no_device");
+  if (errorId == "not_admitted") return Loc("team_role_not_let_in");
   if (errorId == "too_few_admins") return Loc("team_role_change_too_few");
   if (errorId == "address_unconfirmed") return Loc("team_address_unconfirmed");
   if (errorId == "presence") return PresenceWords(presenceId);
+  if (errorId == urnet::SidecarTeamAccessUpgrade) return Loc("agent_prefs_update");
+  // offline, or the server doesn't take a team's own roles yet
+  if (errorId == "not_yet") return Loc("sidecar_state_unavailable");
+  // no answer came: it may be signed
+  if (errorId == urnet::SidecarTeamErrorUnknown) return Loc("connections_check");
   return RefusalText(errorId, {});
 }
 
