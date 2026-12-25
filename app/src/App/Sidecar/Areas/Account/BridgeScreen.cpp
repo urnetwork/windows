@@ -596,6 +596,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // Copied or opened once the controller has checked that it is still the one shown.
   void ShowUse(const Use* use) {
+    // each controller counts its own, so the next one can have the last one's number
+    if (!use) used_ = 0;
     if (!use || use->state_id == urnet::SidecarBridgeStepWorking) {
       use_.Close();
       return;
