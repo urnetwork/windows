@@ -1404,6 +1404,10 @@ class SdkHost {
   // session nothing is selected, so it is best available, as SelectedLocation
   // answered then.
   void ConnectSelected();
+  // The launch's one connect (ConnectOnLaunch.h): ConnectSelected, but to the
+  // location the user connected to last, which the sdk keeps over a restart. No
+  // session runs then, so there is no selection yet.
+  void ConnectOnLaunch();
   void Disconnect();
   // The start-connect gate's app side; the decision is the sdk's (StartGate).
   // upgrade shows the upgrade path in place of a blocked connect, and is
@@ -1440,6 +1444,14 @@ class SdkHost {
   // Called on the UI thread, inside the gesture or the fetch's settle.
   void SetStartWaitHandler(std::function<void(StartWaitChange)> handler) {
     onStartWait_ = std::move(handler);
+  }
+  // A pass that only looks for a running session (EnsureSession) learned what the
+  // service runs: whether it adopted one, or found none. Not told while the
+  // service does not answer; the watchdog's next pass tells then. The launch's
+  // one connect waits for it (ConnectOnLaunch.h). Called on the session worker,
+  // outside every lock.
+  void SetSessionLookedForHandler(std::function<void(bool sessionRuns)> handler) {
+    onSessionLookedFor_ = std::move(handler);
   }
   // Whether a start waits on its balance now, for a window that shows after
   // it began. UI thread.
@@ -1488,7 +1500,9 @@ class SdkHost {
   // ATTACH to a live service session if one is running, off the calling
   // thread, WITHOUT connecting to anything — and WITHOUT starting a session
   // that is not already there (D8, owner decision: the tunnel starts only on
-  // an explicit Connect gesture; a reattach is not a start). `reason` names
+  // an explicit Connect gesture, or for the user's own "Connect automatically
+  // when the app starts", which presses Connect at a launch and does not come
+  // through here; a reattach is not a start). `reason` names
   // the caller in the log. Same worker, same guarantees as the connect entry
   // points above.
   //
@@ -2890,7 +2904,7 @@ class SdkHost {
   // finishing cannot be dropped.
   void SessionWorkerLoop();
   // Apply the request's connect intent, reading the selection for a Selected
-  // one (ConnectSelected). Caller holds mutex_.
+  // one (ConnectSelected, ConnectOnLaunch). Caller holds mutex_.
   void ConnectLocked(const SessionRequest& request);
   // Row-click support (see ConnectFromRow). Whether the session is already
   // driving at the clicked target: `matches` is handed the SDK's own selected
@@ -3493,6 +3507,8 @@ class SdkHost {
   std::function<void()> startWaitAgain_;
   const char* startWaitWhat_ = "";
   std::function<void(StartWaitChange)> onStartWait_;
+  // set before Initialize, whose resume pass tells it (SetSessionLookedForHandler)
+  std::function<void(bool)> onSessionLookedFor_;
   // The sdk reads a stale balance: the start waits, and its answer
   // (StartGateAnswered) runs it, unless a newer tap, a disconnect or a
   // sign-out came first. Returns the wait's token.

@@ -17,6 +17,7 @@
 #include "AppLifetime.h"
 #include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
+#include "ConnectOnLaunch.h"
 #include "CrashReports.h"
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
@@ -112,6 +113,12 @@ class AppController {
   // read once at Start and kept here, its one reader. UI thread.
   bool SlowInternetNotify() const { return slowNotify_; }
   void SetSlowInternetNotify(bool on);
+  // Settings > General: "Connect automatically when the app starts"
+  // (ConnectOnLaunch.h). A preference of this installation, in app_prefs.json
+  // beside Advanced Mode, default OFF: a change is the next launch's, and
+  // connects nothing now. UI thread.
+  bool ConnectsOnLaunch() const { return connectsOnLaunch_; }
+  void SetConnectsOnLaunch(bool on);
   // Settings > General: "Trial reminder", whether the app posts the free
   // trial's reminder (SubscriptionState.h). A preference of this installation,
   // in app_prefs.json beside Advanced Mode, default on: read once at Start and
@@ -231,6 +238,10 @@ class AppController {
   // foreground. The run's first presentation asks through the welcome back,
   // which offers the prompt when it shows nothing (MainWindow::OfferWelcomeBack).
   void ObserveProductUpdatesPrompt();
+  // A pass that only looks for a running session said what it found
+  // (SdkHost::SetSessionLookedForHandler): the first one after a launch decides
+  // whether the launch connects by itself.
+  void OnSessionLookedFor(bool sessionRuns);
   // What the tray does for one of the tracker's actions.
   void ApplyClientLimitTray(const std::string& action);
   // The window's copy of the notice (visible window only; resynced on show).
@@ -487,6 +498,10 @@ class AppController {
   // Settings > General's "Notify me when my internet is slow"
   // (SetSlowInternetNotify)
   bool slowNotify_ = true;
+  // "Connect automatically when the app starts" (SetConnectsOnLaunch), and this
+  // launch's one connect by it
+  bool connectsOnLaunch_ = false;
+  ConnectOnLaunch connectOnLaunch_;
   // The dwell's next step with no new reading (one-shot), and while the tray
   // says slow, the numbers' refresh: the listener carries them only with a
   // change of level.

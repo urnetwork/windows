@@ -117,6 +117,9 @@ std::wstring DeepLinkFromCommandLine(std::wstring_view commandLine) {
 
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
+// "Connect automatically when the app starts" in app_prefs.json
+// (AppController::ConnectsOnLaunch), by the name the Linux app gives it.
+constexpr char kConnectOnLaunchPrefKey[] = "connect_on_launch";
 // "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
 // the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
 // sdk's scheduledReminderId at the next start.
@@ -394,10 +397,15 @@ void AppController::Start() {
   });
   sdk_.SetStartWaitHandler([this](StartWaitChange change) {
     OnUi([this, change] {
+      // a pressed Connect that waits on its balance is not a recorded gesture yet
+      connectOnLaunch_.Cancel();
       if (!windowVisible_ || !window_) return;  // resynced on show
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
         self->OnStartWaitChanged(change);
     });
+  });
+  sdk_.SetSessionLookedForHandler([this](bool sessionRuns) {
+    OnUi([this, sessionRuns] { OnSessionLookedFor(sessionRuns); });
   });
 
   // SDK state -> tray + window (marshaled onto the UI thread).
@@ -454,6 +462,7 @@ void AppController::Start() {
     OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  connectsOnLaunch_ = LoadAppPrefs().value(kConnectOnLaunchPrefKey, false);
   failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
   // The trial reminder's switch (on by default) and the id of the one that
   // showed (SubscriptionState.h). Its plan is applied with each session
@@ -641,6 +650,11 @@ void AppController::Start() {
         L"notification area — quit it from there.",
         L"SdkHost::Initialize returned false; the SDK's own error is in the log.");
   }
+  // This launch's one connect, when the user turned it on. Before the resume
+  // pass's answer can run, which is posted to this thread. The preview of the
+  // signed-in screens (Startup.h) connects nothing.
+  connectOnLaunch_.Launched(connectsOnLaunch_ && PreviewUiDestination().empty(),
+                            sdk_.IsLoggedIn(), CountingMillis());
   // The theme (Theme.h), from the appearance the sdk's local state keeps, before
   // any window exists; with no local state it reads Auto. A change the sdk
   // reports (its listener, a new network space) comes back to this thread.
@@ -813,6 +827,8 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   if (state == AuthState::Authenticating || state == AuthState::LoggedOut) {
     SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
   }
+  // a sign-in later in this run connects nothing by itself
+  if (state == AuthState::LoggedOut) connectOnLaunch_.Cancel();
   UpdateTray();
   // balance store lifecycle follows the session. A repeated LoggedIn push is a
   // device re-registration (guest upgrade): restart the store so the plan
@@ -1046,6 +1062,22 @@ void AppController::ObserveSlowInternet() {
     if (refreshing && !slowRefreshTimer_.IsRunning()) slowRefreshTimer_.Start();
     if (!refreshing && slowRefreshTimer_.IsRunning()) slowRefreshTimer_.Stop();
   }
+}
+
+void AppController::SetConnectsOnLaunch(bool on) {
+  if (on == connectsOnLaunch_) return;
+  LogInfo("app: connecting when the app starts was switched {}", on ? "on" : "off");
+  connectsOnLaunch_ = on;
+  SaveAppPref(kConnectOnLaunchPrefKey, on);
+}
+
+void AppController::OnSessionLookedFor(bool sessionRuns) {
+  if (!connectOnLaunch_.Answered(sessionRuns, CountingMillis()) || !sdk_.IsLoggedIn()) return;
+  // The user's own switch stands for the press (SdkHost.cpp, D8): the Connect
+  // button's path from its gate on, so out of balance it shows the upgrade path,
+  // and with no network it shows connecting until there is one.
+  LogInfo("app: connecting, as the user has it for each start of the app");
+  sdk_.ConnectOnLaunch();
 }
 
 void AppController::SetSlowInternetNotify(bool on) {
@@ -1882,6 +1914,8 @@ std::optional<health::State> AppController::HeldTrayHealth() const {
 }
 
 void AppController::OnTapRecorded(std::uint64_t gesture, taphold::Kind kind) {
+  // a connect or a disconnect settles the launch's own (ConnectOnLaunch.h)
+  connectOnLaunch_.Cancel();
   trayTap_ = taphold::AfterTap(trayTap_, taphold::Hold{.gesture = gesture, .kind = kind});
   UpdateTray();
   if (!windowVisible_ || !window_) return;  // forwarded on show

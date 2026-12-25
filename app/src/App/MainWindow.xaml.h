@@ -864,6 +864,15 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the welcome back opened in this presentation of the window: the
   // product-updates prompt waits for the next (SetPresentationActive resets it)
   bool welcomeBackShown_ = false;
+  // ---- the offer to connect automatically (ReengageInApp.h) ----
+  // After a connection, once in the life of the installation: the sdk says
+  // whether to make it. Asked once a connection, on its first stats push with
+  // nothing else over the window.
+  void OfferAutoConnect();
+  // In the single-sheet gate. Only its Turn on turns anything on.
+  winrt::fire_and_forget ShowAutoConnectOffer();
+  // the sdk was asked for the connection that is up
+  bool autoConnectAsked_ = false;
   // ---- the product-updates prompt (ProductUpdatesPromptSheet.h) ----
   // The sheet, in the single-sheet gate; once it has closed, its Open Settings
   // is Settings at the product-updates row (OpenProductUpdatesSettings).

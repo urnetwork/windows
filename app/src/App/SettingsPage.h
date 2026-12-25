@@ -76,6 +76,10 @@ class SettingsPage {
   // A sign-out's tail runs off the UI thread (SdkHost::Logout): Sign out stays
   // disabled until it ends, so the click that started it is the only one.
   void SetSigningOut(bool signingOut);
+  // The auto-connect offer's Turn on (MainWindow::ShowAutoConnectOffer): both of
+  // General's switches it stands for, launch on system startup and connect when
+  // the app starts. Says so when Windows refused the first.
+  void TurnOnAutoConnect();
   // Manage Subscription shows only for a Stripe subscription
   // (ShowsManageSubscription): the store family from the balance snapshot.
   void ApplySubscriptionStore(std::string const& storeFamily);
@@ -226,6 +230,9 @@ class SettingsPage {
   // "Launch URnetwork on system startup", read from Windows (LaunchAtStartup.h)
   void ApplyLaunchAtStartup();
   void OnLaunchAtStartupToggled();
+  // "Connect automatically when the app starts" (ConnectOnLaunch.h), as the app
+  // keeps it
+  void ApplyConnectOnLaunch();
   // "Connection reminders", read from the sdk's switch for the network space
   // in use (ReengageInApp.h), and written back with the reminders rescheduled
   void ApplyConnectionReminders();
@@ -458,6 +465,8 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock updateStateValue_{nullptr};
   // "Launch URnetwork on system startup" (StartupRegistration.h)
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch launchAtStartup_{nullptr};
+  // "Connect automatically when the app starts" (ConnectOnLaunch.h)
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch connectOnLaunch_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button manageSubscription_{nullptr};
   // the free trial's line, in a status row that hides while it is empty
   // (ApplySubscriptionState)
@@ -547,6 +556,8 @@ class SettingsPage {
   uint64_t killSwitchWrites_ = 0;
   // and for the launch-on-startup toggle, written whenever Windows is read
   bool applyingLaunchAtStartup_ = false;
+  // and for the connect-on-launch toggle, written when the offer turns it on
+  bool applyingConnectOnLaunch_ = false;
   // and for the connection reminders toggle, written whenever the sdk is read
   bool applyingConnectionReminders_ = false;
 

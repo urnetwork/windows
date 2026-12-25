@@ -159,7 +159,7 @@ struct ReminderTimerSettings {
   // How long an autostart at sign-in waits, in milliseconds, before it looks
   // for a reminder that came due while the app was not running: long enough
   // for the service's first status to reach the app, so a tunnel the service
-  // still holds (which the launch reattaches to; it never starts one) is
+  // still holds, which the launch reattaches to, is
   // recorded as a connection first, which makes that reminder moot.
   // Non-positive looks at once.
   std::int64_t autostartDelayMillis = 0;

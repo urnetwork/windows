@@ -1045,7 +1045,9 @@ bool SdkHost::Initialize() {
       // notice channel, which exists precisely to carry "why this app is not
       // carrying traffic" without touching auth.
       //
-      // D8: "resume" REATTACHES ONLY. An app launch is not a Connect gesture,
+      // D8: "resume" REATTACHES ONLY. An app launch is not a Connect gesture
+      // (with "Connect automatically when the app starts" on, the controller
+      // presses Connect once this pass found nothing: ConnectOnLaunch.h),
       // so a launch that finds a live session adopts it (that is #40's whole
       // flow, unchanged) and a launch that finds none starts nothing — the
       // forensics have app-launch resumes installing capture routes on
@@ -5313,7 +5315,13 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
               hello.rpc_listen_hostport);
     }
     // D8, owner decision: THE TUNNEL STARTS ONLY ON AN EXPLICIT CONNECT
-    // GESTURE. An EnsureSession — the resume path at launch, a network-server
+    // GESTURE. The one exception is the user's own switch, "Connect
+    // automatically when the app starts" (off until they turn it on): once a
+    // launch it presses Connect for them (AppController::OnSessionLookedFor,
+    // ConnectOnLaunch.h), which arrives here as that press does and not as an
+    // attach. This gate is the same for it.
+    //
+    // An EnsureSession — the resume path at launch, a network-server
     // change, the service-reconnect watchdog — may ADOPT a session that is
     // already running (a reattach changes nothing on the machine), and may do
     // nothing else. The cold start below this gate installs routes, DNS and a
@@ -10271,6 +10279,17 @@ void SdkHost::ConnectSelected() {
   RequestSession(std::move(r));
 }
 
+void SdkHost::ConnectOnLaunch() {
+  if (!AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (launch)",
+                         [this] { ConnectOnLaunch(); })) {
+    return;
+  }
+  SessionRequest r;
+  r.kind = ConnectKind::Selected;
+  r.reason = "connect (launch)";
+  RequestSession(std::move(r));
+}
+
 void SdkHost::Connect(const std::string& connectLocationJson) {
   if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
                          [this, connectLocationJson] { Connect(connectLocationJson); })) {
@@ -10567,6 +10586,8 @@ void SdkHost::SessionWorkerLoop() {
     }
 
     bool ok = false;
+    // what an ensure found the service running, for the launch's one connect
+    std::optional<bool> sessionRuns;
     {
       std::scoped_lock lock(mutex_);
       // An owed sign-out first, before the pass reads or changes anything: the
@@ -10724,6 +10745,7 @@ void SdkHost::SessionWorkerLoop() {
                               req.kind == ConnectKind::Location ||
                               req.kind == ConnectKind::Selected;
       if (ok) {
+        if (req.kind == ConnectKind::None) sessionRuns = true;
         serviceRecoveryNeeded_.store(false, std::memory_order_release);
         watchdogCv_.notify_all();
         // A sign-out that began after this pass took its request: the pass
@@ -10746,6 +10768,7 @@ void SdkHost::SessionWorkerLoop() {
         // error. Fall through to the stats push, which is what puts the button
         // back to its idle label.
       } else if (bootstrapDeclined_) {
+        if (req.kind == ConnectKind::None) sessionRuns = false;
         serviceRecoveryNeeded_.store(false, std::memory_order_release);
         watchdogCv_.notify_all();
         // D8: the attach-only bootstrap found nothing to reattach to and, by
@@ -10801,6 +10824,7 @@ void SdkHost::SessionWorkerLoop() {
       std::scoped_lock lock(pendingMutex_);
       gestureInFlight_ = 0;
     }
+    if (sessionRuns && onSessionLookedFor_) onSessionLookedFor_(*sessionRuns);
     // OUTSIDE the lock. On failure this is what takes the connect button off
     // "Connecting": with no session there is no listener to push a correcting
     // status, so without it the hero says Connecting for the life of the window.
@@ -11087,7 +11111,8 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
   //
   // The connect button's selection is read here, on the worker: the
   // presented controller's own selection, else the device's location
-  // (ConnectSelected).
+  // (ConnectSelected). A session that is new has neither: then it is the
+  // location the user connected to last (ConnectOnLaunch).
   SessionRequest request = requested;
   if (request.kind == ConnectKind::Selected) {
     std::optional<urnet::ConnectLocation> selected;
@@ -11097,6 +11122,7 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
       } else if (device_) {
         selected = device_->getConnectLocation();
       }
+      if (!selected && localState_) selected = localState_->getDefaultLocation();
     } catch (const std::exception& e) {
       LogWarn("sdkhost: reading the selection for '{}' failed: {}", request.reason, e.what());
     }

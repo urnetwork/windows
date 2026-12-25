@@ -706,6 +706,7 @@
     <ClInclude Include="SystemProxy.h" />
     <ClInclude Include="SingleInstance.h" />
     <ClInclude Include="LaunchAtStartup.h" />
+    <ClInclude Include="ConnectOnLaunch.h" />
     <ClInclude Include="ProtocolHandler.h" />
     <ClInclude Include="ServiceClient.h" />
     <ClInclude Include="ServiceSetup.h" />

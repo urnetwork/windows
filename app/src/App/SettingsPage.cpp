@@ -553,6 +553,15 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+  // Connect automatically when the app starts (ConnectOnLaunch.h), as on Linux:
+  // a preference of this installation, off until the user turns it on. It
+  // changes the next launch and connects nothing now, as its note says.
+  connectOnLaunch_ = ToggleRow(card, Loc("conn_connect_on_launch"), Loc("conn_connect_on_launch_note"));
+  ApplyConnectOnLaunch();
+  connectOnLaunch_.Toggled([this](auto const&, auto const&) {
+    if (applyingConnectOnLaunch_) return;  // the read wrote it; do not echo it back
+    urnw::pages::SetConnectsOnLaunch(connectOnLaunch_.IsOn());
+  });
 }
 
 // Appearance (owner, 2026-12-07): Dark, Light or Auto in the app's segmented
@@ -1542,6 +1551,21 @@ void SettingsPage::ApplyLaunchAtStartup() {
   applyingLaunchAtStartup_ = true;
   launchAtStartup_.IsOn(urnw::LaunchAtStartupEnabled());
   applyingLaunchAtStartup_ = false;
+}
+
+void SettingsPage::ApplyConnectOnLaunch() {
+  if (!connectOnLaunch_) return;  // the section is not built yet
+  applyingConnectOnLaunch_ = true;
+  connectOnLaunch_.IsOn(urnw::pages::ConnectsOnLaunch());
+  applyingConnectOnLaunch_ = false;
+}
+
+void SettingsPage::TurnOnAutoConnect() {
+  const bool launches = urnw::SetLaunchAtStartup(true);
+  urnw::pages::SetConnectsOnLaunch(true);
+  ApplyLaunchAtStartup();
+  ApplyConnectOnLaunch();
+  if (!launches) snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
 }
 
 void SettingsPage::ApplyConnectionReminders() {
