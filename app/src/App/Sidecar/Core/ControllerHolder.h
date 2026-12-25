@@ -259,9 +259,14 @@ class ControllerHolder {
         if (!deliver) return;
         if (held->drawnVersion < snapshot->version) {
           held->drawnVersion = snapshot->version;
-          held->Try("draw", [&] { deliver(snapshot); });
+          bool drew = false;
+          held->Try("draw", [&] {
+            deliver(snapshot);
+            drew = true;
+          });
+          // the page may not have taken what changed: the next read has all of it
+          if (!drew) held->drawnVersion = 0;
         }
-        // also after a drawing that failed: the next change is drawn again
         ReadEnded(held);
       });
     }

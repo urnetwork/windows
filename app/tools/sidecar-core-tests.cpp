@@ -941,6 +941,8 @@ void HolderCases() {
     h.Become(2, "two");
     h.Settle();
     Check(h.drawn == Texts({"one", "two"}), "holder: and the next snapshot is drawn");
+    Check(h.record->readsSince == std::vector<int64_t>({0, 0}),
+          "holder: with every row, since the page may not have taken the last ones");
     h.holder->Open([] { return FakeController(); });
     h.Settle();
     Check(h.failures == Texts({"draw", "draw"}), "holder: also where there is no controller to draw");
