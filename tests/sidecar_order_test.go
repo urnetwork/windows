@@ -35,7 +35,7 @@ var (
 		"add": true, "facts.push_back": true, "facts.facts.push_back": true,
 		"about.facts.push_back": true, "kit::Facts": true, "kit::End::Value": true,
 		"kit::End::Go": true,
-		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
+		"kit::Words":   true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
 		// a waiting device's number in lines, a kit::Words in Code (TeamWaitingScreen.cpp),
