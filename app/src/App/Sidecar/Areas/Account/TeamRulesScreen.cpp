@@ -954,6 +954,19 @@ Waiting SampleRecovery(bool owner) {
   return change;
 }
 
+// The first recovery code of somebody who has rights by one of the Team's own roles, or one
+// in the place of a code that somebody else may have.
+Waiting SampleCode(bool replaces) {
+  Waiting change;
+  change.key = "waits";
+  change.change_id = urnet::SidecarTeamChangeRecoveryCode;
+  change.subject = SamplePerson("ana@northwind.example");
+  change.replaces = change.compromised = replaces;
+  change.needed_count = 1;
+  change.ends_millis = 1'798'000'000'000;
+  return change;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -1211,6 +1224,11 @@ void AddTeamRules(Areas& areas) {
   add("team-rules-recovery", recovery, Over::Change, "waits");
   recovery.waiting = std::vector<Waiting>{SampleRecovery(true)};
   add("team-rules-recovery-owner", std::move(recovery), Over::Change, "waits");
+  Snapshot code = waits;
+  code.waiting = std::vector<Waiting>{SampleCode(false)};
+  add("team-rules-code", code, Over::Change, "waits");
+  code.waiting = std::vector<Waiting>{SampleCode(true)};
+  add("team-rules-code-replaces", std::move(code), Over::Change, "waits");
   Snapshot signs = waits;
   Sign sign;
   sign.id = 1;

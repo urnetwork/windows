@@ -23928,6 +23928,14 @@ run on community devices in a large selection of countries.</value>
     <value>Use your recovery code</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
   </data>
+  <data name="recovery_code_waits" xml:space="preserve">
+    <value>An Owner or admin must approve your code first. Until then it isn’t active.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.</comment>
+  </data>
+  <data name="recovery_code_waits_replace" xml:space="preserve">
+    <value>If you create a new code, the one that waits never becomes active.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.</comment>
+  </data>
   <data name="recovery_code_word" xml:space="preserve">
     <value>Word {} isn’t on the list. Check its spelling.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.</comment>
@@ -30301,6 +30309,10 @@ as it should be.</value>
     <value>The restore from an export is waiting for you.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
+  <data name="storage_restore_new_code" xml:space="preserve">
+    <value>Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
+  </data>
   <data name="storage_restore_no_room" xml:space="preserve">
     <value>Your browser has no room for this export. Free up some space on this computer and try again.</value>
     <comment>ur.io/app, on the free plan, "Restore from an export": the browser's room for the site is spent</comment>
@@ -31294,6 +31306,14 @@ as it should be.</value>
     <value>Audit log</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_audit_mail_off" xml:space="preserve">
+    <value>Mail turned off for the network</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_on" xml:space="preserve">
+    <value>Mail turned on for the network</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_mail_records_asked" xml:space="preserve">
     <value>Mail record fix requested</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -31517,6 +31537,26 @@ as it should be.</value>
   <data name="team_change_recovery" xml:space="preserve">
     <value>With a recovery key</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
+  </data>
+  <data name="team_change_recovery_code" xml:space="preserve">
+    <value>Approve a recovery code</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.</comment>
+  </data>
+  <data name="team_change_recovery_code_body" xml:space="preserve">
+    <value>With this code, they can let in their next device. Sign only if they told you themselves that they asked for it.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.</comment>
+  </data>
+  <data name="team_change_recovery_code_compromised" xml:space="preserve">
+    <value>Somebody else may have their old code.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.</comment>
+  </data>
+  <data name="team_change_recovery_code_first" xml:space="preserve">
+    <value>They have no recovery code yet.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.</comment>
+  </data>
+  <data name="team_change_recovery_code_replaces" xml:space="preserve">
+    <value>It replaces the code they have now, which stops working.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>It was signed with a recovery key, so it takes effect three days later at the earliest, however many admins sign. An admin can stop it until then.</value>

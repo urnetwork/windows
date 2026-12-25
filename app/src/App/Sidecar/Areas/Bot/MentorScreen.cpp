@@ -40,6 +40,7 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
         link_(std::move(link)),
         terms_([this](const std::string&) { return TermsSheet(*shown_->terms); },
                [this](const std::string&) { Act([](const Controller& c) { c.back(); }); }) {
+    page().SetTitleWhole(true);
     LoadLook();
   }
 

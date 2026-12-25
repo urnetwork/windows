@@ -81,6 +81,8 @@ constexpr EventWord kEventWords[] = {
     {urnet::SidecarTeamAuditRecordsRestored, "team_audit_records_restored"},
     {urnet::SidecarTeamAuditCertificateChanged, "team_audit_certificate_changed"},
     {urnet::SidecarTeamAuditCertificateDue, "team_audit_certificate_due"},
+    {urnet::SidecarTeamAuditMailOff, "team_audit_mail_off"},
+    {urnet::SidecarTeamAuditMailOn, "team_audit_mail_on"},
     {urnet::SidecarTeamAuditMailRecordsChanged, "team_audit_mail_records_changed"},
     {urnet::SidecarTeamAuditMailRecordsFault, "team_audit_mail_records_fault"},
     {urnet::SidecarTeamAuditMailRecordsFixed, "team_audit_mail_records_fixed"},

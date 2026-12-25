@@ -168,6 +168,8 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
         AddWordsAgain(items, asked, foot, Loc("storage_restore_lapsed"));
       } else if (state == urnet::SidecarStorageRestoreAdmitted) {
         AddWordsAgain(items, asked, foot, Loc("storage_restore_admitted_app"));
+      } else if (state == urnet::SidecarStorageRestoreNewCode) {
+        AddNewCode(items, foot);
       } else if (state == urnet::SidecarStorageRestoreNone) {
         items.push_back(WordsItem("none", IsOver() ? Loc("waiting_let_in") : Loc("storage_restore_in_use_app")));
       }
@@ -387,6 +389,15 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back(NoteItem("mail", Loc("storage_restore_mail")));
   }
 
+  // ---- the last step ----
+
+  // The words no longer help, so none are asked for: the code's own page makes a new one, and
+  // that ends the restore.
+  void AddNewCode(std::vector<kit::Item>& items, std::vector<kit::Action>& foot) {
+    items.push_back(WordsItem("line", Loc("storage_restore_new_code")));
+    foot.push_back({.label = Loc("recovery_code_create_new"), .run = [this] { context().open({kRecoveryCode}); }});
+  }
+
   // What was typed is new, so the last answer about it is over.
   void Typed() {
     if (!code_.empty() || !again_.empty()) wrong_ = false;
@@ -451,8 +462,12 @@ RestoreEntry RestoreEntryOf(const Snapshot* now) {
   const bool needsPerson = now->act_id.empty() && (state == urnet::SidecarStorageRestoreStopped ||
                                                    state == urnet::SidecarStorageRestoreUnfiled ||
                                                    state == urnet::SidecarStorageRestoreLapsed ||
-                                                   state == urnet::SidecarStorageRestoreAdmitted);
-  return {.offered = now->offered, .begun = now->begun, .needsPerson = now->begun && needsPerson};
+                                                   state == urnet::SidecarStorageRestoreAdmitted ||
+                                                   state == urnet::SidecarStorageRestoreNewCode);
+  return {.offered = now->offered,
+          .begun = now->begun,
+          .needsPerson = now->begun && needsPerson,
+          .newCode = now->begun && state == urnet::SidecarStorageRestoreNewCode};
 }
 
 kit::Item RestoreItem(const ScreenContext& context, bool offers) {
@@ -514,6 +529,7 @@ void AddRestore(Areas& areas) {
   waiting.lapses_at_millis = 1'767'441'180'000;
   add("restore-waiting", std::move(waiting));
   add("restore-admitted", Sample(urnet::SidecarStorageRestoreAdmitted));
+  add("restore-new-code", Sample(urnet::SidecarStorageRestoreNewCode));
   add("restore-lapsed", Sample(urnet::SidecarStorageRestoreLapsed));
   add("restore-none", Sample(urnet::SidecarStorageRestoreNone));
 }

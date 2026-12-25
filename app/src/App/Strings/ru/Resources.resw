@@ -29563,6 +29563,14 @@
     <value>Логи аудита</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_audit_mail_off" xml:space="preserve">
+    <value>Почта для сети выключена</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_on" xml:space="preserve">
+    <value>Почта для сети включена</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_mail_records_asked" xml:space="preserve">
     <value>Запрошено исправление почтовых записей</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>

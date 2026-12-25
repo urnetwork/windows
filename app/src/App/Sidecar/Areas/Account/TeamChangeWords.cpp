@@ -59,6 +59,7 @@ hstring ChangeTitle(const Change& change) {
   if (id == urnet::SidecarTeamChangeSuspend) return Loc("team_change_suspend");
   if (id == urnet::SidecarTeamChangeUnsuspend) return Loc("team_change_unsuspend");
   if (id == "role_rights") return Loc("team_change_role_rights");
+  if (id == urnet::SidecarTeamChangeRecoveryCode) return Loc("team_change_recovery_code");
   return Loc("team_change_other");
 }
 
@@ -107,7 +108,15 @@ kit::Facts ChangeFacts(const Change& change) {
 std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
   if (change.needs_owner) notes.push_back(Loc("team_sign_owner_needed"));
-  if (change.compromised) notes.push_back(Loc("team_change_compromised"));
+  if (change.change_id == urnet::SidecarTeamChangeRecoveryCode) {
+    // whose it is stands above; the code itself is on no page
+    notes.push_back(
+        Loc(change.replaces ? "team_change_recovery_code_replaces" : "team_change_recovery_code_first"));
+    if (change.compromised) notes.push_back(Loc("team_change_recovery_code_compromised"));
+    notes.push_back(Loc("team_change_recovery_code_body"));
+  } else if (change.compromised) {
+    notes.push_back(Loc("team_change_compromised"));
+  }
   // an Owner's own recovery is one that no admin can stop
   if (change.recovery_wait) {
     notes.push_back(Loc(change.recovery_owner ? "team_change_recovery_wait_owner" : "team_change_recovery_wait"));

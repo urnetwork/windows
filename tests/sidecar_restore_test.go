@@ -40,6 +40,25 @@ func TestSidecarRestoreFromAnExport(t *testing.T) {
 	ProvideRequireOrder(t, "NetworkAction", shell, "urnet::SidecarWaitingRestoreWords", "open(account::kRestore);")
 }
 
+// A restore whose last step is a new recovery code: its page asks for no words, and leads to
+// the page that makes the code, which then stands there itself.
+func TestSidecarRestoreEndsWithANewCode(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/RestoreScreen.cpp"))
+	ProvideRequireOrder(t, "DrawNow", restoreMethod(t, page, "void DrawNow() {"),
+		"state == urnet::SidecarStorageRestoreNewCode", "AddNewCode(items, foot);")
+	step := restoreMethod(t, page, "void AddNewCode(std::vector<kit::Item>& items, std::vector<kit::Action>& foot) {")
+	ProvideRequireOrder(t, "AddNewCode", step, `Loc("storage_restore_new_code")`, `Loc("recovery_code_create_new")`)
+	ProvideRequire(t, "AddNewCode", step, "context().open({kRecoveryCode});")
+	if strings.Contains(step, "WordsField(") {
+		t.Error("the last step asks for the 12 words, which no longer help")
+	}
+	entry := DefinitionBody(t, "RestoreScreen.cpp", page, "RestoreEntry RestoreEntryOf(const Snapshot* now) {")
+	ProvideRequire(t, "RestoreEntryOf", entry, ".newCode = now->begun && state == urnet::SidecarStorageRestoreNewCode")
+
+	setUp := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/SetUpScreen.cpp"))
+	ProvideRequire(t, "SetUpScreen", setUp, "if (restore_.begun && !restore_.newCode) {")
+}
+
 // The method of the page's class at signature. definitionBody would read on to the end of a
 // function outside of it.
 func restoreMethod(t *testing.T, page, signature string) string {

@@ -4615,7 +4615,6 @@ recovery_code_free_plan
 recovery_code_leave
 recovery_code_leave_words
 recovery_code_length
-recovery_code_needs_admin
 recovery_code_not_active
 recovery_code_not_yours
 recovery_code_old_stays
@@ -4623,6 +4622,8 @@ recovery_code_old_until
 recovery_code_three_days
 recovery_code_too_many
 recovery_code_use
+recovery_code_waits
+recovery_code_waits_replace
 recovery_code_word
 recovery_code_wrong
 redeem
@@ -5376,6 +5377,7 @@ storage_restore_mail
 storage_restore_meanwhile
 storage_restore_members_app
 storage_restore_needs_you
+storage_restore_new_code
 storage_restore_no_room_app
 storage_restore_no_words
 storage_restore_none_left
@@ -5547,6 +5549,8 @@ team_audit_domain_verified
 team_audit_event
 team_audit_group_changed
 team_audit_log
+team_audit_mail_off
+team_audit_mail_on
 team_audit_mail_records_asked
 team_audit_mail_records_changed
 team_audit_mail_records_fault
@@ -5603,6 +5607,11 @@ team_change_not_counted
 team_change_not_shown
 team_change_other
 team_change_recovery
+team_change_recovery_code
+team_change_recovery_code_body
+team_change_recovery_code_compromised
+team_change_recovery_code_first
+team_change_recovery_code_replaces
 team_change_recovery_wait
 team_change_recovery_wait_owner
 team_change_role

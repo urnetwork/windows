@@ -26939,6 +26939,14 @@
     <value>ऑडिट लॉग</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_audit_mail_off" xml:space="preserve">
+    <value>नेटवर्क के लिए मेल बंद किया गया</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_on" xml:space="preserve">
+    <value>नेटवर्क के लिए मेल चालू किया गया</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_mail_records_asked" xml:space="preserve">
     <value>मेल रिकॉर्ड ठीक करने का अनुरोध किया गया</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>

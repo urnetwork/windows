@@ -145,6 +145,7 @@ class TiersScreen final : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, Loc("model_tiers_title")),
         ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }),
         body_(settings::AskedPage::Make([this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); })) {
+    page().SetTitleWhole(true);
     LoadLook();
     SetBody(body_->root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {

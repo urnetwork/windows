@@ -26943,6 +26943,14 @@ comme il devrait être.</value>
     <value>Journal d’audit</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_audit_mail_off" xml:space="preserve">
+    <value>Messagerie désactivée pour le réseau</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_on" xml:space="preserve">
+    <value>Messagerie activée pour le réseau</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_mail_records_asked" xml:space="preserve">
     <value>Correction des enregistrements de messagerie demandée</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>

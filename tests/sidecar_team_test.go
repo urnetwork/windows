@@ -90,3 +90,27 @@ func TestSidecarRemovalWhileTheStorageMoves(t *testing.T) {
 	ProvideRequireOrder(t, "WaysItem", ways, `context().open({"ST7", ""});`, "c.back();")
 	ProvideRequireOrder(t, "WaysItem", ways, "c.back();", "c.answer(urnet::SidecarRevokeCompromise);")
 }
+
+// A recovery code that an Owner or admin has to approve (decision 1406). Who signs reads whose
+// it is, whether it takes another one's place, and always what it opens; who asked reads that
+// it doesn't count yet.
+func TestSidecarRecoveryCodeThatWaits(t *testing.T) {
+	const name = "TeamChangeWords.cpp"
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	ProvideRequire(t, "ChangeTitle", DefinitionBody(t, name, words, "hstring ChangeTitle(const Change& change) {"),
+		`if (id == urnet::SidecarTeamChangeRecoveryCode) return Loc("team_change_recovery_code");`)
+	notes := DefinitionBody(t, name, words, "std::vector<hstring> ChangeNotes(const Change& change) {")
+	said := []string{"if (change.change_id == urnet::SidecarTeamChangeRecoveryCode) {",
+		`change.replaces ? "team_change_recovery_code_replaces" : "team_change_recovery_code_first"`,
+		`if (change.compromised) notes.push_back(Loc("team_change_recovery_code_compromised"));`,
+		`notes.push_back(Loc("team_change_recovery_code_body"));`,
+		"} else if (change.compromised) {"}
+	for i := range said[1:] {
+		ProvideRequireOrder(t, "ChangeNotes", notes, said[i], said[i+1])
+	}
+
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/SetUpScreen.cpp"))
+	ProvideRequire(t, "SetUpScreen.cpp", page,
+		`if (now.code_id == urnet::SidecarSetUpCodeApproval) return Loc("recovery_code_waits");`,
+		`if (waits && now.can_create_code) items.push_back(NoteItem("waits-replace", Loc("recovery_code_waits_replace")));`)
+}

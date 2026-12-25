@@ -18,6 +18,8 @@ struct RestoreEntry {
   bool begun = false;
   // the person has to pick the export again, or to enter the words
   bool needsPerson = false;
+  // all that is left is a new recovery code, which its own page makes
+  bool newCode = false;
 
   bool operator==(const RestoreEntry&) const = default;
 };

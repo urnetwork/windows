@@ -63,7 +63,7 @@ hstring SetUpErrorWords(const std::string& error) {
 // Whether the code counts; without one, what is lost with this device.
 hstring CodeWords(const SetUpSnapshot& now) {
   if (now.code_id == urnet::SidecarSetUpCodeOn) return Loc("recovery_code_active");
-  if (now.code_id == urnet::SidecarSetUpCodeApproval) return Loc("recovery_code_needs_admin");
+  if (now.code_id == urnet::SidecarSetUpCodeApproval) return Loc("recovery_code_waits");
   if (now.code_id == urnet::SidecarSetUpCodeUnknown) return Loc("recovery_code_active_unknown");
   if (now.code_id == urnet::SidecarSetUpCodeOff) return Loc("recovery_code_not_active");
   return now.own_store ? Loc("only_device_store_computer") : Loc("only_device_hosted");
@@ -187,7 +187,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     std::vector<kit::Item> items;
     settings::Asked asked;
     std::vector<kit::Action> foot;
-    if (restore_.begun) {
+    // a restore whose last step is a new code ends on this page
+    if (restore_.begun && !restore_.newCode) {
       AddRestoreBegun(items, foot, restore_, context());
       asked_->Show(std::move(items), std::move(asked), std::move(foot));
       return;
@@ -310,8 +311,10 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     kit::Action create{.label = now.code_id == urnet::SidecarSetUpCodeNone ? Loc("recovery_code_create")
                                                                            : Loc("recovery_code_create_new"),
                        .run = [this] { Act([](const SetUp& c) { c.createCode(); }); }};
-    // with a code that counts there is nothing to do here
-    const bool rests = now.code_id == urnet::SidecarSetUpCodeOn;
+    // with a code that counts, or that somebody else approves, there is nothing to do here
+    const bool waits = now.code_id == urnet::SidecarSetUpCodeApproval;
+    const bool rests = waits || now.code_id == urnet::SidecarSetUpCodeOn;
+    if (waits && now.can_create_code) items.push_back(NoteItem("waits-replace", Loc("recovery_code_waits_replace")));
     if (now.can_create_code && !rests) foot.push_back(create);
     AddDone(foot);
     if (now.can_create_code && rests) {
@@ -699,6 +702,10 @@ void AddSetUpSamples(Areas& areas) {
   add("recovery-code-off", SampleEnd(urnet::SidecarSetUpCodeOff, true));
   add("recovery-code-unknown", SampleEnd(urnet::SidecarSetUpCodeUnknown, false));
   add("recovery-code-approval", SampleEnd(urnet::SidecarSetUpCodeApproval, false));
+  // opened again while it waits, with an older one that still works
+  SetUpSnapshot waits = SampleEnd(urnet::SidecarSetUpCodeApproval, true);
+  waits.replaces = true;
+  add("recovery-code-waits", std::move(waits));
 }
 
 // What stands over Burner, Bot and Storage before this computer is in the network.

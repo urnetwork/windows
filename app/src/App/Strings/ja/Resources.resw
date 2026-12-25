@@ -26508,6 +26508,14 @@
     <value>監査ログ</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
   </data>
+  <data name="team_audit_mail_off" xml:space="preserve">
+    <value>ネットワークのメールがオフになりました</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_on" xml:space="preserve">
+    <value>ネットワークのメールがオンになりました</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_mail_records_asked" xml:space="preserve">
     <value>メールレコードの修正を依頼</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
