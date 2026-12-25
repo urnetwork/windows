@@ -540,6 +540,7 @@
     <ClInclude Include="ProviderLocationsSheet.h" />
     <ClInclude Include="ConnectCanvas.h" />
     <ClInclude Include="SdkHost.h" />
+    <ClInclude Include="ReportedValue.h" />
     <ClInclude Include="SeedOrder.h" />
     <ClInclude Include="SignOutConnectFence.h" />
     <ClInclude Include="SignOutRun.h" />
