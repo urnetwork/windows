@@ -206,6 +206,29 @@ Picker SampleModelsLocalNone() {
   return now;
 }
 
+urnet::SidecarNoModel SampleNoModel() {
+  urnet::SidecarNoModelWay download;
+  download.way_id = urnet::SidecarNoModelWayDownload;
+  download.model = "gemma-4-e4b";
+  download.model_name = "Gemma 4 E4B";
+  download.byte_count = 3'300'000'000;
+  urnet::SidecarNoModelWay plans;
+  plans.way_id = urnet::SidecarNoModelWayPlans;
+  urnet::SidecarNoModelWay computer;
+  computer.way_id = urnet::SidecarNoModelWayComputer;
+  urnet::SidecarNoModel none;
+  none.why_id = urnet::SidecarNoModelNoneYet;
+  none.ways = {download, plans, computer};
+  return none;
+}
+
+Picker SampleModelsNoModel() {
+  Picker now = Of({});
+  now.recommended.reset();
+  now.no_model = SampleNoModel();
+  return now;
+}
+
 Picker SampleModelsCombination() {
   Picker now = SampleModels();
   urnet::SidecarModelCombination open;

@@ -13,6 +13,9 @@ urnet::SidecarModelPickerSnapshot SampleModelsAll();
 urnet::SidecarModelPickerSnapshot SampleModelsFound();
 urnet::SidecarModelPickerSnapshot SampleModelsFailed();
 urnet::SidecarModelPickerSnapshot SampleModelsLocalNone();
+// a person who has no model, and each way to one
+urnet::SidecarNoModel SampleNoModel();
+urnet::SidecarModelPickerSnapshot SampleModelsNoModel();
 // T48: a pair with its figures, and this device's own model with its file
 urnet::SidecarModelPickerSnapshot SampleModelsCombination();
 urnet::SidecarModelPickerSnapshot SampleModelsOwn();

@@ -55,6 +55,11 @@ hstring ModelFileErrorWords(const std::string& errorId);
 // Why no model runs on this computer (SidecarModelPickerSnapshot::local_none_id), "" where
 // one can.
 hstring LocalNoneWords(const std::string& noneId);
+// Why a person has no model, which is a state and no error.
+hstring NoModelWords(const std::string& whyId);
+// One way to a model, by its words and the file that it takes; what it does is the page's.
+// None for a way that this app doesn't know.
+std::optional<kit::Row> NoModelWayRow(const urnet::SidecarNoModelWay& way);
 
 // A way the calls leave, what the company sees then, and why it can't be chosen.
 hstring WayWords(const std::string& kind, const std::string& target);

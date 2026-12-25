@@ -10,6 +10,7 @@
 
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -263,6 +264,7 @@ urnet::SidecarBotRunSnapshot Run() {
 urnet::SidecarBotRunSnapshot Working() {
   urnet::SidecarBotRunSnapshot run = Run();
   run.session->running = run.can_queue = run.can_stop = true;
+  run.model->stop_charged = true;
   return run;
 }
 
@@ -674,6 +676,15 @@ RunSample Empty() {
   return sample;
 }
 
+RunSample WithoutModel() {
+  urnet::SidecarBotRunSnapshot run = Run();
+  run.session.reset();
+  run.agent_count = 0;
+  run.model.reset();
+  run.no_model = SampleNoModel();
+  return Sample(std::move(run), nullptr);
+}
+
 RunSample Commands() {
   urnet::SidecarBotRunSnapshot run = Run();
   run.draft = "/";
@@ -894,6 +905,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());
+  add("bot.run-no-model", WithoutModel());
   RunSample next = Empty();
   next.sheet = "details";
   add("bot.run-next", next);

@@ -149,6 +149,12 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(NoticeItem("failed", ModelErrorWords(now.error_act, now.error_id), kit::Tone::Danger,
                                  [this] { Act([](const Controller& c) { c.clearError(); }); }));
     }
+    if (now.no_model) {
+      AddNoModel(items, *now.no_model);
+      // the person's own tiers can be what leaves none
+      AddTiersOff(items);
+      return items;
+    }
     items.push_back(ReadItem(&now, Words()));
     if (HasContent(now)) {
       AddRecommended(items);
@@ -169,15 +175,59 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                                             .press = [this] { this->context().open({"A6", ArgumentOf({"key", ""})}); }}}}});
       AddSearches(items);
     }
-    if (0 < now.tiers_off_count) {
-      items.push_back({.key = "tiers",
-                       .part = kit::Group{{{.key = "tiers-off",
-                                            .title = CountOf("model_tiers_off_count", now.tiers_off_count),
-                                            .end = kit::End::Go(),
-                                            .press = [this] { this->context().open({"T86", ""}); }}}}});
-    }
+    AddTiersOff(items);
     if (now.read && now.read->state != urnet::SidecarReadLoading) AddOptions(items);
     return items;
+  }
+
+  void AddTiersOff(std::vector<kit::Item>& items) {
+    if (shown_->tiers_off_count <= 0) return;
+    items.push_back({.key = "tiers",
+                     .part = kit::Group{{{.key = "tiers-off",
+                                          .title = CountOf("model_tiers_off_count", shown_->tiers_off_count),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { this->context().open({"T86", ""}); }}}}});
+  }
+
+  // In the list's place: why the person has no model, and what gives them one.
+  void AddNoModel(std::vector<kit::Item>& items, const urnet::SidecarNoModel& none) {
+    items.push_back(MessageItem("no-model", NoModelWords(none.why_id)));
+    kit::Group ways;
+    for (const auto& way : ValuesOf(none.ways)) {
+      std::optional<kit::Row> row = NoModelWayRow(way);
+      if (!row) continue;
+      if (way.way_id == urnet::SidecarNoModelWayDownload) {
+        // under way, or it failed: the row of its file says which
+        if (std::optional<kit::Row> file = FileAtWork(way.model)) {
+          ways.rows.push_back(std::move(*file));
+          continue;
+        }
+        row->end = kit::End::Act({.label = Loc(way.started ? "models_pull_resume" : "models_pull"),
+                                  .run = [this, key = way.model] {
+                                    Act([key](const Controller& c) { c.download(key); });
+                                  }});
+      } else {
+        const char* page = way.way_id == urnet::SidecarNoModelWayPlans ? "A6" : "T2";
+        row->end = kit::End::Go();
+        row->press = [this, page] { this->context().open({page, ""}); };
+      }
+      ways.rows.push_back(std::move(*row));
+    }
+    if (ways.rows.empty()) return;
+    items.push_back({.key = "ways-title", .part = kit::SectionTitle{Loc("model_none_ways")}});
+    items.push_back({.key = "ways", .part = std::move(ways)});
+  }
+
+  std::optional<kit::Row> FileAtWork(const std::string& key) {
+    for (const auto& row : rows_.rows()) {
+      if (row->key != key || !row->on_device) continue;
+      const std::string& state = row->on_device->state;
+      if (state == urnet::SidecarModelFileDownloading || state == urnet::SidecarModelFileRemoving ||
+          state == urnet::SidecarModelFileFailed) {
+        return FileRow(*row, "way");
+      }
+    }
+    return std::nullopt;
   }
 
   int64_t TotalCount() const { return shown_->list ? shown_->list->total_count : 0; }
@@ -679,6 +729,7 @@ void AddPicker(Areas& areas, std::shared_ptr<RunLink> link) {
   add("bot.models-confirm", SampleModelsConfirm());
   add("bot.models-failed", SampleModelsFailed());
   add("bot.models-local-none", SampleModelsLocalNone());
+  add("bot.models-no-model", SampleModelsNoModel());
   AddBotPreview(areas, "bot.models-method", {}, [](const ScreenContext& context) {
     auto screen = std::make_shared<PickerScreen>(context);
     screen->ShowSample(SampleModels());

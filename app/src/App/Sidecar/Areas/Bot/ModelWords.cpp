@@ -212,6 +212,30 @@ hstring LocalNoneWords(const std::string& noneId) {
   return Loc("models_local_none");
 }
 
+hstring NoModelWords(const std::string& whyId) {
+  if (whyId == urnet::SidecarNoModelNoneYet) return Loc("model_none_yet");
+  if (whyId == urnet::SidecarNoModelNetworkRules) return Loc("model_none_network_rules");
+  if (whyId == urnet::SidecarNoModelOwnSettings) return Loc("model_none_own_settings");
+  return Loc("model_none_unread");
+}
+
+std::optional<kit::Row> NoModelWayRow(const urnet::SidecarNoModelWay& way) {
+  kit::Row row{.key = "way-" + way.way_id, .whole = true};
+  if (way.way_id == urnet::SidecarNoModelWayDownload) {
+    row.key += "-" + way.model;
+    row.title = Loc("model_none_download");
+  } else if (way.way_id == urnet::SidecarNoModelWayPlans) {
+    row.title = Loc("model_none_plans");
+  } else if (way.way_id == urnet::SidecarNoModelWayComputer) {
+    row.title = Loc("model_none_computer");
+  } else {
+    return std::nullopt;
+  }
+  row.supporting = FactsLine({way.model_name.empty() ? hstring{} : NameText(way.model_name),
+                              way.byte_count <= 0 ? hstring{} : SizeText(way.byte_count)});
+  return row;
+}
+
 hstring WayWords(const std::string& kind, const std::string& target) {
   if (kind == urnet::SidecarModelExitDevice) return Loc("models_exits_device");
   if (kind == urnet::SidecarModelExitAuto) {

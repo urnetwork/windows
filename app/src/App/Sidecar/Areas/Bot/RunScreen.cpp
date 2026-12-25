@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
@@ -716,6 +717,7 @@ class RunScreen final : public Screen {
                                                 }}}}});
         }
       }
+      if (run.no_model) AddNoModel(items, *run.no_model);
     }
     if (view_.thread) {
       int number = 0;
@@ -736,8 +738,33 @@ class RunScreen final : public Screen {
       if (0 < view_.run->draft_over_byte_count) {
         items.push_back({.key = "too-long", .part = kit::Note{Loc("bot_run_too_long")}});
       }
+      // the last one: Stop is in the menu of the line under it
+      if (view_.run->can_stop && view_.run->model && view_.run->model->stop_charged) {
+        items.push_back({.key = "stop-charged", .part = kit::Note{Loc("bot_run_stop_charged")}});
+      }
     }
     talk_.ShowFoot(std::move(items));
+  }
+
+  // Why the person has no model, and the pages that give them one. What they write stays in
+  // the field under it.
+  void AddNoModel(std::vector<kit::Item>& items, const urnet::SidecarNoModel& none) {
+    items.push_back({.key = "no-model", .part = kit::Note{NoModelWords(none.why_id)}});
+    kit::Group ways;
+    for (const auto& way : ValuesOf(none.ways)) {
+      std::optional<kit::Row> row = NoModelWayRow(way);
+      if (!row) continue;
+      row->end = kit::End::Go();
+      row->press = [this, id = way.way_id] {
+        // the list of models downloads it
+        if (id == urnet::SidecarNoModelWayDownload) return GoToModels();
+        Go(id == urnet::SidecarNoModelWayPlans ? "A6" : "T2");
+      };
+      ways.rows.push_back(std::move(*row));
+    }
+    if (ways.rows.empty()) return;
+    items.push_back({.key = "ways-title", .part = kit::Note{Loc("model_none_ways")}});
+    items.push_back({.key = "ways", .part = std::move(ways)});
   }
 
   void StopTurn() {
