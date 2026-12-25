@@ -536,9 +536,17 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OnStartWaitChanged(urnw::StartWaitChange change);
   // A sign-out's tail is running (SdkHost::Logout): its controls are disabled.
   void SetSigningOut(bool signingOut);
+  // The person signs out, by any of the app's ways. With the sidecar's gate open they are
+  // asked first about what this computer would lose (Sidecar/Shell/SignOutAsk.h); without
+  // it `signedOut` runs at once. A sign-in that ended by itself doesn't come here.
+  void SignOut(urnw::sidecar::SignOutStart start);
+  // Whether SignOut would ask.
+  bool AsksToSignOut() const { return sidecarShell_ != nullptr; }
   // What the sidecar's Team pages ask of the window: another of the person's networks,
-  // by its token, and the list of the network's devices. `done` hears whether they are in.
-  void SwitchNetwork(std::string const& byJwt, std::function<void(bool)> done);
+  // by its token, and the list of the network's devices. The first signs out of this one,
+  // so they are asked first; `done` hears whether they are in, and false too where they
+  // stayed.
+  void SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done);
   void ShowDevices();
   // A tap the session slot recorded (TapHold.h), for the connect page.
   void OnTapRecorded(std::uint64_t gesture, urnw::taphold::Kind kind);

@@ -15,10 +15,16 @@ param(
   # the MSI ships without split tunneling until the kernel-driver build is wired
   # into the solution (driver\SplitTunnel.vcxproj is not in URnetwork.sln's build).
   [switch]$IncludeDriver,
-  # The app's own ur.exe, and on x64 ur-engine.exe, as sidecar/cli's Makefile lays
-  # them out: <UrDir>\windows\<amd64|arm64>. The app starts ur for its sidecar
-  # screens (sidecar DESIGN.md 18.4). Without it the MSI has none, and says so.
-  [string]$UrDir = "",
+  # The x64 ur-engine.exe that sidecar/cli's Makefile builds. It runs a local model
+  # apart from the app, with no network and no key (sidecar DESIGN-COMPUTE.md 6.5),
+  # only while a model that the person downloaded is in use. Without it, and on
+  # ARM64, which it isn't built for, the MSI has none and runs no local model.
+  [string]$UrEngine = "",
+  # The folder with the compiler and the standard library of Go apps: manifest.json,
+  # go-tool.wasm, LICENSE and lib. The app itself runs the compiler, on both
+  # architectures (sidecar DESIGN-COMPUTE.md 58). Without it the MSI has none, and
+  # the app builds no Go app.
+  [string]$GoApps = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
@@ -199,25 +205,30 @@ foreach ($platform in $Platforms) {
       "it was built with a test feed and must not be packaged")
   }
 
-  # The app's own ur, beside URnetwork.exe, where the sdk looks for it. In $bin
-  # before the signing step, and harvested by the installer with the runtime.
-  # An earlier build's never enters this one.
+  # The app runs its sidecar in its own process and ships no ur (sidecar
+  # DESIGN.md 18.4). The installer harvests all of $bin, so what an earlier build
+  # left there goes, or the build stops.
   foreach ($name in @("ur.exe", "ur-engine.exe")) {
-    Remove-Item (Join-Path $bin $name) -Force -ErrorAction SilentlyContinue
+    $left = Join-Path $bin $name
+    if (Test-Path $left) { Remove-Item $left -Force }
   }
-  if ($UrDir) {
-    $urArchitecture = if ($platform -eq "ARM64") { "arm64" } else { "amd64" }
-    $urSource = Join-Path $UrDir "windows\$urArchitecture"
-    # ur-engine has no Windows arm64 build (sidecar/cli/Makefile)
-    $urNames = if ($platform -eq "ARM64") { @("ur.exe") } else { @("ur.exe", "ur-engine.exe") }
-    foreach ($name in $urNames) {
-      $file = Join-Path $urSource $name
-      if (-not (Test-Path $file)) { throw "no $name for $platform at $file" }
-      Copy-Item $file $bin -Force
+  # beside URnetwork.exe, where the sdk looks for it, and before the signing step
+  $hasEngine = [bool]$UrEngine -and $platform -ne "ARM64"
+  if ($hasEngine) {
+    Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force
+  } elseif ($platform -ne "ARM64") {
+    Write-Warning "-UrEngine is not set: this MSI has no ur-engine.exe and runs no local model"
+  }
+  # as data: a native compiler or ur.io's own build program in $GoApps stays out
+  $goAppsInBin = Join-Path $bin "go-apps"
+  if (Test-Path $goAppsInBin) { Remove-Item $goAppsInBin -Recurse -Force }
+  if ($GoApps) {
+    New-Item -ItemType Directory $goAppsInBin | Out-Null
+    foreach ($name in @("manifest.json", "go-tool.wasm", "LICENSE", "lib")) {
+      Copy-Item (Join-Path $GoApps $name) $goAppsInBin -Recurse
     }
-    Write-Host "== the app's ur -> $bin ($($urNames -join ', ')) =="
   } else {
-    Write-Warning "-UrDir is not set: this MSI has no ur.exe, so the app's sidecar screens find none"
+    Write-Warning "-GoApps is not set: this MSI has no compiler and builds no Go app"
   }
 
   # The split-tunnel driver is intentionally excluded from URnetwork.sln's build
@@ -288,6 +299,8 @@ foreach ($platform in $Platforms) {
   $msi = Get-ChildItem "$bin\*.msi", "installer\bin\$platform\$Configuration\*.msi" `
     -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $msi) { throw "MSI not produced for $platform (looked in $bin and installer\bin\$platform\$Configuration)" }
+  # throws for a package that lacks a file the app needs, or holds a program it shouldn't
+  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)
 
   # 6. Sign the MSI.
   if ($SignThumbprint) {

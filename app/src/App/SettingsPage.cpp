@@ -546,6 +546,11 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+  startupSidecarLine_ = StackPanel();
+  card.Children().Append(startupSidecarLine_);
+  // whole, not a row's note, which a pane cuts to one line
+  Supporting(startupSidecarLine_, Loc("settings_startup_sidecar_line"));
+  ShowStartupSidecarLine(startupSidecarLineShown_);
 
   TextBlock unused{nullptr};
   surveyRow_ = NavRow(card, Loc("settings_rate_urnetwork"), unused);
@@ -556,6 +561,11 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
 void SettingsPage::ShowSurveyRow(bool shown) {
   surveyRowShown_ = shown;
   if (surveyRow_) surveyRow_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ShowStartupSidecarLine(bool shown) {
+  startupSidecarLineShown_ = shown;
+  if (startupSidecarLine_) startupSidecarLine_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void SettingsPage::ShowUpdateRow() {
@@ -2776,8 +2786,10 @@ winrt::fire_and_forget SettingsPage::ShowAppRulesSheet() {
 // ---- account ---------------------------------------------------------------
 
 void SettingsPage::OnSignOut(IInspectable const&, RoutedEventArgs const&) {
-  // a one-tap Bittensor key that isn't backed up asks first; otherwise it signs out at once
-  urnw::btkeysheets::RequestSignOut(w_.get_strong(), [] { Sdk().Logout(); });
+  // a one-tap Bittensor key that isn't backed up asks first
+  urnw::btkeysheets::RequestSignOut(w_.get_strong(), [weak = w_.get_weak()] {
+    if (auto self = weak.get()) self->SignOut({.signedOut = [] { Sdk().Logout(); }});
+  });
 }
 
 void SettingsPage::SetSigningOut(bool signingOut) {

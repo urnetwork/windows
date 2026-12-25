@@ -39,6 +39,8 @@
 #include "Sidecar/Shell/MigrationBar.h"
 #include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/Screen.h"
+#include "Sidecar/Shell/SignOutAsk.h"
+#include "Sidecar/Shell/TopLine.h"
 #include "UrComponents.h"
 
 namespace urnw::sidecar {
@@ -93,6 +95,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void SetDeveloper(bool developer);
   // What the app's balance says of the network, at each change.
   void SetPlanAccount(const PlanAccount& account) { plans_->SetAccount(account); }
+  // The person signs out: asked first about what goes with it.
+  void SignOut(SignOutStart start) { signOut_->Begin(std::move(start)); }
   // The width of the list beside the window's destinations, 0 for none.
   double DockedWidth() const { return dockedWidth_; }
 
@@ -151,6 +155,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void Cover();
   // The tabs' unread counts, and whether their icons move.
   void ShowTabs();
+  // The lines over every section.
+  void ShowLines();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
@@ -200,9 +206,12 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   int64_t paneOpenChanged_ = 0;
 
   std::unique_ptr<compute::PlanSheet> planSheet_;
+  std::unique_ptr<SignOutAsk> signOut_;
   std::unique_ptr<settings::PrivateInput> privateInput_;
   // the question or the sheet that is open
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
+  // the network needs a newer version than this one
+  std::unique_ptr<TopLine> updateLine_;
   std::unique_ptr<MigrationBar> migrationBar_;
   // what a screen says for a moment, over its foot
   winrt::Microsoft::UI::Xaml::Controls::InfoBar toldBar_{nullptr};

@@ -240,6 +240,10 @@ void TestTheBounds() {
   Check(kQuitCap == std::chrono::milliseconds(10000),
         "bounds: Quit returns within 10 s, the bound a sign-out of Windows waits on");
   Check(kCommandsCap < kQuitCap, "bounds: the service stop has time after the commands");
+  Check(SidecarCapFor(/*stopsService=*/true) == kQuitCap,
+        "bounds: a sidecar that closes slowly holds neither Quit nor a sign-out of Windows past 10 s");
+  Check(SidecarCapFor(/*stopsService=*/false) == kCloseRequestCap && kQuitCap < kCloseRequestCap,
+        "bounds: an installer lets the sidecar finish what it is doing");
 }
 
 void TestTheStopRoute() {

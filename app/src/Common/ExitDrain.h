@@ -27,6 +27,11 @@
 //     session lock at the cap it is sent without that lock first, as the tray's
 //     force-stop sends it (the pipe serializes calls);
 //   * Quit returns within kQuitCap whatever the service does;
+//   * the app's sidecar (mail, Bot, files) ends with the app (owner decision,
+//     2026-12-24): it takes no more work, finishes the act under way and closes
+//     its files. That runs beside the service's stop, which never waits for it,
+//     and has until SidecarCapFor. What still runs then ends with the process,
+//     as in a crash, and is taken up at the next start;
 //   * the host is destroyed at exit only when nothing runs inside it any more,
 //     else it is left to the process exit.
 //
@@ -88,6 +93,18 @@ inline constexpr std::chrono::milliseconds kCommandsCap{5000};
 // The longest Quit takes, the service stop included: the bound a sign-out of
 // Windows or a shutdown waits on in WM_ENDSESSION.
 inline constexpr std::chrono::milliseconds kQuitCap{10000};
+
+// The longest a close request takes: an installer that wants the app's files.
+// The package waits longer than this before Windows Installer ends the app by
+// force (installer/Package.wxs CloseTrayApp's Timeout), so no act is cut by an
+// update that this wait would have let finish.
+inline constexpr std::chrono::milliseconds kCloseRequestCap{20000};
+
+// How long an ending waits for the sidecar in all, from its start: with the
+// service's stop, Quit's own bound, which a sign-out of Windows waits on.
+constexpr std::chrono::milliseconds SidecarCapFor(bool stopsService) {
+  return stopsService ? kQuitCap : kCloseRequestCap;
+}
 
 // How Quit's service stop runs once the commands' wait is over.
 enum class StopRoute {

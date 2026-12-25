@@ -284,11 +284,13 @@ inline const char* IndexerKey(std::string_view indexer) {
 inline Line OutboxState(std::string_view state) {
   if (state == "not_sent") return {"burner_not_sent", Shade::Danger};
   if (state == "problem") return {"burner_state_problem", Shade::Danger};
+  if (state == "unconfirmed") return {"burner_state_unconfirmed", Shade::Caution};
   if (state == "waiting") return {"burner_waiting", Shade::Caution};
   if (state == "on_approval") return {"waiting_for_approval", Shade::Caution};
   if (state == "draft") return {"burner_state_draft"};
   if (state == "sending") return {"burner_state_sending"};
   if (state == "on_way") return {"burner_state_on_way"};
+  if (state == "cancelled") return {"burner_state_cancelled"};
   if (state == "sent") return {"burner_state_sent", Shade::Good};
   return {"burner_state_maybe_sent", Shade::Caution};
 }
@@ -363,6 +365,25 @@ inline const char* SpamKey(std::string_view reason, int64_t percent) {
   if (reason == "sender_check") return "burner_spam_sender";
   if (reason == "filter") return percent < 0 ? "burner_spam_filter_plain" : "burner_spam_filter";
   return "burner_folder_spam";
+}
+
+// Why messages stay in Trash past their 30 days (SidecarMailTrash*), and what helps; null
+// where nothing holds them there. The device that empties it may be another one, whose
+// name, where it is known, the _device words take.
+inline const char* TrashKey(std::string_view state, bool elsewhere, std::string_view device) {
+  if (state.empty()) return nullptr;
+  if (state == "clock") {
+    if (!elsewhere) return "burner_trash_clock";
+    return device.empty() ? "burner_trash_clock_other" : "burner_trash_clock_device";
+  }
+  if (state == "offline") {
+    if (!elsewhere) return "burner_trash_offline";
+    return device.empty() ? "burner_trash_offline_other" : "burner_trash_offline_device";
+  }
+  if (state == "busy") return "burner_trash_busy";
+  if (state == "queued") return "burner_trash_queued";
+  if (state == "unreadable") return "burner_trash_unreadable";
+  return "burner_trash_failed";
 }
 
 // Why a login can't be read here (SidecarMailError*).
@@ -475,7 +496,27 @@ inline const char* EventsModeKey(std::string_view modeId) {
 inline const char* RecordsRefusalKey(std::string_view errorId) {
   if (errorId == "records_changed") return "burner_records_changed";
   if (errorId == "records_role") return "burner_records_admin";
+  if (errorId == "MAIL_BEGUN_ELSEWHERE") return "burner_records_unfinished_unnamed";
   return "burner_unavailable";
+}
+
+// What turning mail off on this device alone means for the person's mail
+// (SidecarMailOthers*), before it and after it. Null where nobody knows: never a guess.
+inline const char* TurnOffHereKey(std::string_view others) {
+  if (others == "none") return "burner_mail_turn_off_here_nobody_receives";
+  if (others == "some") return "burner_mail_turn_off_here_other_receives";
+  return nullptr;
+}
+
+inline const char* OffHereKey(std::string_view others) {
+  if (others == "none") return "burner_mail_off_here_nobody_receives";
+  if (others == "some") return "burner_mail_off_here_other_receives";
+  return "burner_mail_off_here";
+}
+
+// Why a message that went to a computer couldn't be taken back.
+inline const char* CancelRefusalKey(std::string_view errorId) {
+  return errorId == "MAIL_NOT_WAITING" ? "burner_cancel_send_late" : "burner_group_write_unknown";
 }
 
 // Whether the network's mail is on (SidecarNetworkMail*).

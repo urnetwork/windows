@@ -81,7 +81,8 @@ hstring KnownFieldLabel(const std::string& label) {
   if (label == "link") return Loc("settings_calendar_link");
   if (label == "host") return Loc("bot_agent_host");
   if (label == "account") return Loc("account");
-  if (label == "audience") return Loc("settings_calendar_audience");
+  // a program, a page and a calendar's events
+  if (label == "audience") return Loc("approval_field_audience");
   if (label == "event_id") return Loc("settings_calendar_event_id");
   if (label == "occurrence") return Loc("settings_calendar_occurrence");
   if (label == "revision") return Loc("settings_calendar_revision");
@@ -149,12 +150,41 @@ hstring ApprovalOperation(const std::string& operation) {
   return winrt::to_hstring(operation);
 }
 
-hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& closed) {
+hstring ApprovalPromptWords(const urnet::SidecarApprovalDetail& detail) {
+  if (!detail.asks_unlock || detail.unlock_code.empty()) return {};
+  const hstring code = Say("approval_unlock_code", InSentence(winrt::to_hstring(detail.unlock_code)));
+  // the key's own prompt can't show the code
+  return detail.asks_key ? Loc("approval_unlock_then_key") + L"\n" + code : code;
+}
+
+namespace {
+
+// Why nothing was approved. A reason of a later core is said as a prompt that failed.
+hstring NotUnlocked(const std::string& unlock) {
+  if (urnet::sidecarUnlockKindOf(unlock) == urnet::SidecarUnlockKindQuiet) return {};
+  if (unlock == urnet::SidecarUnlockOtherAsked) return Loc("approval_unlock_other_asked");
+  if (unlock == urnet::SidecarUnlockStillOpen) return Loc("unlock_still_open");
+  if (unlock == urnet::SidecarUnlockTooMany) return Loc("unlock_too_many");
+  if (unlock == urnet::SidecarUnlockKeysLost || unlock == urnet::SidecarUnlockKeysLostOther) {
+    return Loc("approval_unlock_keys_lost");
+  }
+  if (unlock == urnet::SidecarUnlockNoDisplay) return Loc("unlock_no_display");
+  if (unlock == urnet::SidecarUnlockNotSetUp) return Loc("unlock_not_set_up");
+  if (unlock == urnet::SidecarUnlockNeverAsks) return Loc("approval_unlock_never_asks");
+  if (urnet::sidecarUnlockKindOf(unlock) == urnet::SidecarUnlockKindCannotAsk) return Loc("approval_unlock_unsupported");
+  return Loc("approval_unlock_failed");
+}
+
+}  // namespace
+
+hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& unlock,
+                        const std::string& closed) {
   if (outcome.empty()) return closed == "changed" ? Loc("settings_approvals_changed") : hstring{};
   if (outcome == "done") return Loc("settings_approvals_recorded");
   if (outcome == "cosign") return Loc("approval_outcome_cosign");
   if (outcome == "changed") return Loc("settings_approvals_changed");
   if (outcome == "presence") return Loc("settings_approvals_presence");
+  if (outcome == urnet::SidecarApprovalsOutcomeUnlock) return NotUnlocked(unlock);
   if (outcome == "not_here") return Loc("approval_outcome_not_here");
   if (outcome == "unknown") return Loc("approval_outcome_unknown");
   return text.empty() ? Loc("approval_outcome_refused") : winrt::to_hstring(text);

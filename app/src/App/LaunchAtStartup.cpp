@@ -125,4 +125,15 @@ void RefreshLaunchAtStartup() {
   }
 }
 
+void RemoveSidecarStart() {
+  for (const wchar_t* key : {ids::kStartupRunKey, ids::kStartupApprovedKey}) {
+    const LSTATUS status = ::RegDeleteKeyValueW(HKEY_CURRENT_USER, key, ids::kSidecarRunValue);
+    if (status == ERROR_SUCCESS) {
+      LogInfo("settings: removed an earlier build's start of ur at the sign-in");
+    } else if (status != ERROR_FILE_NOT_FOUND) {
+      LogWarn("settings: an earlier build's start of ur at the sign-in stays ({})", status);
+    }
+  }
+}
+
 }  // namespace urnw

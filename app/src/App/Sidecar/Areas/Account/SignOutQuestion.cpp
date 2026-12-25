@@ -21,9 +21,6 @@ using kit::hstring;
 using pages::Loc;
 using Snapshot = urnet::SidecarSignOutSnapshot;
 
-// TODO: the sdk's own constant, once its source over the daemon is there
-constexpr char kSignOutNoAnswer[] = "sign_out_no_answer";
-
 hstring CountOf(const char* key, int64_t count) { return count <= 0 ? hstring{} : SayCount(key, count, count); }
 
 // One paragraph each, less the empty ones. A yes is given to all of them.
@@ -65,14 +62,21 @@ void AddAsk(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) {
                        ? Loc("sign_out_unsaved_unknown")
                        : hstring{},
                    WhereItStays(now)});
+  // what no other device has: saved first, or let go with a yes
+  std::vector<kit::Action> links;
+  if (acts.unsavedWork && (0 < now.unsaved_session_count || 0 < now.unread_session_count)) {
+    links.push_back({.label = Loc("kept_title"), .run = acts.unsavedWork});
+  }
   kit::Action signOut{.label = Loc("sign_out"), .run = acts.signOut, .danger = true, .agrees = true};
   if (!now.last_device || !acts.recoveryCode) {
+    AddLinks(parts, std::move(links));
     parts.action = std::move(signOut);
     return;
   }
   // under all the lines, so whoever comes to it has passed them
   signOut.agrees = false;
-  AddLinks(parts, {std::move(signOut)});
+  links.push_back(std::move(signOut));
+  AddLinks(parts, std::move(links));
   parts.asked.clear();
   parts.action = {.label = Loc("recovery_code_create"), .run = acts.recoveryCode};
 }
@@ -92,7 +96,7 @@ void AddFailed(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) 
     AddLines(parts, {Loc("sign_out_device_stays")});
   } else {
     // the services don't answer, so nobody can say what stays, or the sign-out failed
-    AddLines(parts, {error == kSignOutNoAnswer ? Loc("sign_out_no_answer") : Loc("sign_out_failed")});
+    AddLines(parts, {error == urnet::SidecarSignOutNoAnswer ? Loc("sign_out_no_answer") : Loc("sign_out_failed")});
     AddLinks(parts, {std::move(leave)});
     leave = {.label = Loc("try_again"), .run = acts.tryAgain};
   }
@@ -145,7 +149,7 @@ class SignOutPreview final : public Screen {
  public:
   SignOutPreview(const ScreenContext& context, const Snapshot& sample) : Screen(context, Loc("account")) {
     ShowsWithoutSidecar();
-    sheet_.Show(root(), context, SignOutSheet(sample, {.recoveryCode = [] {}, .devices = [] {}}), {});
+    sheet_.Show(root(), context, SignOutSheet(sample, {.recoveryCode = [] {}, .devices = [] {}, .unsavedWork = [] {}}), {});
   }
 
  private:
@@ -199,7 +203,7 @@ void AddSignOutSamples(Areas& areas) {
   add("sign-out-offline", SampleFailed(urnet::SidecarSignOutOffline));
   add("sign-out-failed", SampleFailed("internal"));
   add("sign-out-own-ur", SampleFailed(urnet::SidecarSignOutNotHere));
-  add("sign-out-no-answer", SampleFailed(kSignOutNoAnswer));
+  add("sign-out-no-answer", SampleFailed(urnet::SidecarSignOutNoAnswer));
   add("sign-out-leaving", Sample(urnet::SidecarSignOutStepSigningOut));
 }
 
