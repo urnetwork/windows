@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -344,5 +345,42 @@ func TestSidecarBotReviewIsWhole(t *testing.T) {
 	}
 	if strings.Contains(text, "supportingLines") {
 		t.Error("a line under a title is cut")
+	}
+}
+
+// Who can read a person's work is the sdk's word alone: a pill is drawn from the tier that
+// a row says and never from its provider or its label, and what asked for one model or one
+// machine at a time stays gone since the page of the three tiers asks once.
+func TestSidecarTierIsTheSdksWord(t *testing.T) {
+	root := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	pill := regexp.MustCompile(`\bTierPill\(([^()]*)\)`)
+	gone := regexp.MustCompile(`\b(setTeeOnly|disclosureShown|retryDisclosure|SidecarAttachedSendDisclosure|SidecarComputeActAcknowledge|SidecarBotHoldTeeOnly)\b|"models_tee_only(?:_scope)?"`)
+	pills := 0
+	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {
+			return err
+		}
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		text := stripComments(string(source))
+		for _, call := range pill.FindAllStringSubmatch(text, -1) {
+			pills++
+			if of := call[1]; !strings.HasSuffix(of, "tier_id") && of != "tierId" && of != "const std::string& tierId" {
+				t.Errorf("%s: a pill is made of %s, which isn't a tier that the sdk says", filepath.Base(path), of)
+			}
+		}
+		for _, name := range gone.FindAllString(text, -1) {
+			t.Errorf("%s: %s is back", filepath.Base(path), name)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// a search that finds nothing would pass
+	if pills < 30 {
+		t.Errorf("found only %d pills", pills)
 	}
 }
