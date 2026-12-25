@@ -241,6 +241,7 @@ void DaemonWordsCases() {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
       {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
+      {"team_unpaid", "sidecar_state_team_unpaid"},
   };
   Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {
