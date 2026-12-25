@@ -108,7 +108,10 @@ std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
   if (change.needs_owner) notes.push_back(Loc("team_sign_owner_needed"));
   if (change.compromised) notes.push_back(Loc("team_change_compromised"));
-  if (change.recovery_wait) notes.push_back(Loc("team_change_recovery_wait"));
+  // an Owner's own recovery is one that no admin can stop
+  if (change.recovery_wait) {
+    notes.push_back(Loc(change.recovery_owner ? "team_change_recovery_wait_owner" : "team_change_recovery_wait"));
+  }
   return notes;
 }
 
