@@ -232,6 +232,7 @@ amp_text_invalid
 amp_title
 amp_tuned
 amp_unchecked
+amp_what_it_remembers
 amp_worked
 anonymous
 anything_else
