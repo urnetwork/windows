@@ -13,11 +13,14 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 	const name = "StorageMoveScreen.cpp"
 	page := stripComments(readAppSource(t, "Sidecar/Areas/Storage/"+name))
 
-	// that it can't come back and costs credit stands in the offer, whose button the
-	// controller allows
-	provideRequire(t, "OfferLines", definitionBody(t, name, page, "std::vector<hstring> OfferLines(const Move& move) {"),
-		"storage_move_offer_no_way_back", "storage_move_offer_cost", "if (!move.blocked_id.empty()) return lines;")
-	provideRequireOrder(t, "ShowAct", page, "if (!move->can_start) {", `Loc("storage_move_offer_action")`)
+	// that it can't come back, what it costs and whom it gives full access stand in the
+	// offer, whose button the controller allows
+	provideRequireOrder(t, "OfferItems", definitionBody(t, name, page, "std::vector<kit::Item> OfferItems(const Move& move) {"),
+		"storage_move_offer_cost", "storage_move_offer_plan_end", "storage_move_offer_follows", "storage_move_offer_let_in",
+		"storage_move_offer_paired", "storage_move_offer_second", "storage_move_offer_no_way_back", "storage_move_offer_no_charge")
+	provideRequireOrder(t, "ShowAct", page, "if (!move->can_start) {", ".label = OfferAct(*move)")
+	provideRequire(t, name, page, "if (controller && forTeam) controller.lookForTeam();",
+		"if (controller && forPro) controller.lookForPro();")
 
 	// going on without a device takes it out of the network: only from the question, which
 	// says so, and for the plan that it showed
@@ -35,7 +38,31 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 
 	// the core's own words are English, so a person who moves for a Team never reads them
 	provideRequireOrder(t, "FailedText", definitionBody(t, name, page, "hstring FailedText(const Move& move) {"),
-		`move.reason_id == "upgrade"`, "winrt::to_hstring(move.error_text)")
+		"if (IsForPlan(move) ||", "winrt::to_hstring(move.error_text)")
+
+	// a device that was removed here leaves the network, or stays, by the person's answer,
+	// and neither answer is the page's to propose
+	_, removed, found := strings.Cut(page, "\n  void AddRemoved(std::vector<kit::Item>& head, const Move& move) {\n")
+	if !found {
+		t.Fatal("the page doesn't ask about a device that was removed here")
+	}
+	removed, _, _ = strings.Cut(removed, "\n  }\n")
+	provideRequire(t, "AddRemoved", removed, "c.answerRemovedDevice(key, remove)", ".equal = true",
+		`answer("storage_move_removed_remove", true)`, `answer("storage_move_removed_keep", false)`)
+
+	// the text for support waits in its field: only the person sends it
+	provideRequire(t, name, page, "support::ProposedDraft() = text;", "context().follow(Section::Support, {});")
+	const supportName = "SupportScreen.cpp"
+	support := stripComments(readAppSource(t, "Sidecar/Areas/Support/"+supportName))
+	_, proposed, found := strings.Cut(support, "\n  void TakeProposed() {\n")
+	if !found {
+		t.Fatal("Support's page takes no text that another page wrote")
+	}
+	proposed, _, _ = strings.Cut(proposed, "\n  }\n")
+	provideRequire(t, "TakeProposed", proposed, "std::exchange(ProposedDraft(), {})", "if (!inSight_ ||")
+	if strings.Contains(proposed, ".send(") {
+		t.Error("Support's page sends a text that the person hasn't seen")
+	}
 
 	// the page where the Team is bought opens this one, and asks again when it is back
 	const planName = "TeamPlanScreen.cpp"
