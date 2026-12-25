@@ -114,9 +114,9 @@ hstring ModelSessionWords(const urnet::SidecarModelSession& session) {
   if (session.state == urnet::SidecarModelSessionIdle) return Loc("bot_agent_status_idle");
   if (session.state == urnet::SidecarModelSessionBusy) return Loc("attached_busy");
   if (session.state == urnet::SidecarModelSessionClosed) return Loc("bot_agent_status_offline");
-  if (session.state == urnet::SidecarModelSessionTeamTierOff || session.state == urnet::SidecarModelSessionTeamTeeOnly) {
-    return Loc("model_tiers_model_off_team");
-  }
+  if (session.state == urnet::SidecarModelSessionTeamTierOff) return Loc("model_tiers_model_off_team");
+  // a rule of the team beside its tiers
+  if (session.state == urnet::SidecarModelSessionTeamTeeOnly) return Loc("models_team_tee_floor");
   if (session.state == urnet::SidecarModelSessionTierOff) return Loc("model_tiers_model_off");
   if (session.state == urnet::SidecarModelSessionTeamNotAllowed) {
     return Say("models_team_unsupported_harness", InSentence(session.harness));

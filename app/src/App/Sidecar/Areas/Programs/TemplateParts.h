@@ -23,7 +23,7 @@ struct PlanActs {
   std::function<void(const std::string& check)> openCheck;
   std::function<void(const std::string& file)> openFile;
   std::function<void()> openInstructions;
-  // turns the model that drafts on or off, and picks another
+  // turns the model that drafts on or off, unset where one is needed, and picks another
   std::function<void(bool on)> drafts;
   std::function<void()> draftModel;
   std::function<void()> reviewer;
@@ -34,7 +34,7 @@ void AddTemplatePlan(std::vector<kit::Item>& items, const urnet::SidecarTemplate
 // Whether a template has a model that drafts changes to the rules.
 bool HasDrafts(const urnet::SidecarTemplatePlan& plan, const std::string& change);
 bool HasDrafts(const urnet::SidecarTemplateForm& form);
-// The switch, and under it the model while it is on.
+// The switch, and under it the model while it is on. Without a switch, the model alone.
 void AddDraftRows(kit::Group& group, const std::string& model, const std::string& label, bool open, const PlanActs& acts);
 
 // A check's key in this plan, for its sheet.

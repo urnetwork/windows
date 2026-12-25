@@ -31,6 +31,12 @@ hstring BlockedWords(const Plan& plan) {
   if (plan.blocked == urnet::SidecarTemplateMissingPins) return MissingPinsWords(plan);
   if (plan.blocked == urnet::SidecarTemplateNoRunner) return Loc("templates_no_runner");
   if (plan.blocked == urnet::SidecarTemplateNoModel) return Loc("templates_no_model");
+  if (plan.blocked == urnet::SidecarTemplateTeachNotUsed) return Loc("templates_teach_not_used");
+  if (plan.blocked == urnet::SidecarTemplateTeachHasSkill) return Loc("templates_teach_has_skill");
+  if (plan.blocked == urnet::SidecarTemplateTeachTooFew && plan.teach) {
+    return Paragraphs({Say("templates_teach_few", CountIn(plan.teach->measured_on_count), CountIn(plan.teach->needed_count)),
+                       Say("templates_teach_add", InSentence(PathText(plan.teach->own_tasks_path)))});
+  }
   return Loc("templates_unavailable");
 }
 
@@ -65,6 +71,37 @@ void AddWhat(std::vector<kit::Item>& items, const Plan& plan) {
                                 : hstring{std::wstring{Loc("templates_unsupported")} + L": " + std::wstring{unsupported}},
             MissingPinsWords(plan)})});
   items.push_back({.key = "what", .part = std::move(group)});
+}
+
+// The library, the tasks that its skill is written from and measured on, what that costs,
+// and what it would propose.
+void AddTeach(std::vector<kit::Item>& items, const Plan& plan) {
+  if (!plan.teach) return;
+  const urnet::SidecarTemplateTeachPlan& teach = *plan.teach;
+  std::wstring tasks{Say("templates_teach_tasks", CountIn(teach.mined_count), CountIn(teach.own_count))};
+  tasks += L"\n";
+  tasks += Say("templates_teach_split", CountIn(teach.drafted_from_count), CountIn(teach.measured_on_count));
+  kit::Group group{
+      {{.key = "library", .title = NameText(teach.library), .whole = true, .supporting = hstring{tasks}}}};
+  // where it can't teach, nothing runs and nothing is spent
+  if (0 < teach.run_count) {
+    group.rows.push_back(
+        {.key = "teach-cost",
+         .title = Say("templates_teach_cost", InSentence(ExactText(teach.cost_nano_usd)), CountIn(teach.run_count)),
+         .whole = true,
+         .supporting = teach.asks_over_nano_usd <= 0
+                           ? hstring{}
+                           : Say("templates_teach_asks", InSentence(ExactText(teach.asks_over_nano_usd)))});
+    std::wstring paths;
+    for (const std::string& path : ValuesOf(teach.skill_paths)) {
+      if (!paths.empty()) paths += L"\n";
+      paths += PathText(path);
+    }
+    group.rows.push_back(
+        {.key = "proposal", .title = Loc("templates_teach_proposal"), .whole = true, .supporting = hstring{paths}});
+  }
+  items.push_back({.key = "teach-title", .part = kit::SectionTitle{Loc("templates_teach")}});
+  items.push_back({.key = "teach", .part = std::move(group)});
 }
 
 void AddChecks(std::vector<kit::Item>& items, const Plan& plan, const PlanActs& acts) {
@@ -179,11 +216,20 @@ bool HasDrafts(const urnet::SidecarTemplateForm& form) {
 }
 
 void AddDraftRows(kit::Group& group, const std::string& model, const std::string& label, bool open, const PlanActs& acts) {
-  group.rows.push_back({.key = "drafts",
-                        .title = Loc("templates_drafts"),
-                        .supporting = Loc("templates_draft_hint"),
-                        .end = kit::End::Switch(!model.empty(), acts.drafts),
-                        .enabled = open});
+  if (acts.drafts) {
+    group.rows.push_back({.key = "drafts",
+                          .title = Loc("templates_drafts"),
+                          .supporting = Loc("templates_draft_hint"),
+                          .end = kit::End::Switch(!model.empty(), acts.drafts),
+                          .enabled = open});
+  } else if (model.empty()) {
+    group.rows.push_back({.key = "draft-model",
+                          .title = Loc("templates_drafts"),
+                          .supporting = Loc("templates_teach_model"),
+                          .end = kit::End::Go(),
+                          .enabled = open,
+                          .press = acts.draftModel});
+  }
   if (model.empty()) return;
   group.rows.push_back({.key = "draft-model",
                         .title = NameText(model),
@@ -201,6 +247,7 @@ void AddTemplatePlan(std::vector<kit::Item>& items, const Plan& plan, const std:
   if (!plan.blocked.empty()) items.push_back(MessageItem("blocked", BlockedWords(plan)));
   AddWhat(items, plan);
   AddReviewAsks(items, review, asks);
+  AddTeach(items, plan);
   if (change != urnet::SidecarTemplateDrafts) {
     AddChecks(items, plan, acts);
     AddFiles(items, plan, acts);
