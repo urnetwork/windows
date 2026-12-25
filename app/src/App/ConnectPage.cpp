@@ -83,6 +83,14 @@ static_assert(std::string_view(urnet::ProviderSpeedButtonDisabled) == advanced::
 static_assert(std::string_view(urnet::AdvancedRowReasonNone) == advanced::kReasonNone);
 static_assert(std::string_view(urnet::AdvancedRowReasonUniqueIp) == advanced::kReasonUniqueIp);
 static_assert(std::string_view(urnet::AdvancedRowReasonFixedIpOff) == advanced::kReasonFixedIpOff);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteNone) == advanced::kNewAddressNone);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteNotConnected) == advanced::kNewAddressNotConnected);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteChanging) == advanced::kNewAddressChanging);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteChanged) == advanced::kNewAddressChanged);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteRateLimited) == advanced::kNewAddressRateLimited);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteNoSupply) == advanced::kNewAddressNoSupply);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteUnconfirmed) == advanced::kNewAddressUnconfirmed);
+static_assert(std::string_view(urnet::AdvancedNewAddressNoteFailed) == advanced::kNewAddressFailed);
 
 // the pill stack's kinds, icons and tones ConnectPillStackPresentation.h reads,
 // as the sdk names them

@@ -57,11 +57,40 @@ func TestAdvancedWords(t *testing.T) {
 		"ProviderSpeedIndicatorNone", "ProviderSpeedIndicatorRing", "ProviderSpeedIndicatorSpinner",
 		"ProviderSpeedIndicatorDash", "ProviderSpeedToneNormal", "ProviderSpeedToneFaint", "ProviderSpeedToneWarning",
 		"ProviderSpeedButtonTest", "ProviderSpeedButtonStop", "ProviderSpeedButtonDisabled",
-		"AdvancedRowReasonNone", "AdvancedRowReasonUniqueIp", "AdvancedRowReasonFixedIpOff"} {
+		"AdvancedRowReasonNone", "AdvancedRowReasonUniqueIp", "AdvancedRowReasonFixedIpOff",
+		"AdvancedNewAddressNoteNone", "AdvancedNewAddressNoteNotConnected", "AdvancedNewAddressNoteChanging",
+		"AdvancedNewAddressNoteChanged", "AdvancedNewAddressNoteRateLimited", "AdvancedNewAddressNoteNoSupply",
+		"AdvancedNewAddressNoteUnconfirmed", "AdvancedNewAddressNoteFailed"} {
 		if !regexp.MustCompile(`static_assert\(std::string_view\(urnet::` + name + `\) == advanced::k\w+\);`).MatchString(page) {
 			t.Errorf("ConnectPage.cpp does not hold advanced:: to urnet::%s", name)
 		}
 	}
+}
+
+// New address under Unique IP: a hosted proxy's exit could be changed on ur.io
+// and a device's own could not. It shows only while Unique IP is on, is pressed
+// only when the controller says so, and the line under it, which says what the
+// last press came to, keeps its room so that no answer moves the rows below.
+func TestAdvancedNewAddress(t *testing.T) {
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	build := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildExitType() {")
+	signOutRequireInOrder(t, "AdvancedSheet::BuildExitType", build,
+		regexp.QuoteMeta(`uniqueIp_ = SwitchRow(`),
+		regexp.QuoteMeta(`newAddress_.Content(box_value(Loc("advanced_new_address")));`),
+		regexp.QuoteMeta("ApplySpeedTestStyle(newAddress_, "),
+		regexp.QuoteMeta("vc.requestNewAddress();"),
+		regexp.QuoteMeta("newAddressNote_.MinHeight(kNewAddressNoteHeight);"),
+		regexp.QuoteMeta("newAddressBox_.Visibility(Visibility::Collapsed);"),
+		regexp.QuoteMeta("section.Children().Append(newAddressBox_);"),
+		regexp.QuoteMeta("statusText_ = Text("))
+	render := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {")
+	signOutRequireInOrder(t, "AdvancedSheet::Render", render,
+		regexp.QuoteMeta("uniqueIp_.IsOn(snapshot.UniqueIp);"),
+		regexp.QuoteMeta("advanced::NewAddressLineFor(snapshot.NewAddressNote);"),
+		regexp.QuoteMeta("newAddressBox_.Visibility(read && uniqueIp_.IsOn() ? Visibility::Visible : Visibility::Collapsed);"),
+		regexp.QuoteMeta("newAddress_.IsEnabled(read && snapshot.NewAddressEnabled);"))
+	quitForbid(t, "AdvancedSheet::Render", render, "the line keeps its room with nothing to say",
+		"newAddressNote_.Visibility(")
 }
 
 // The settings live in the sdk's local state. The connect pane's Advanced row
@@ -588,11 +617,11 @@ func TestAdvancedSheetReadsOnlyTheController(t *testing.T) {
 			t.Errorf("AdvancedSheet.cpp asks the host's %s: the editor reads the Advanced settings view controller", match[1])
 		}
 	}
-	if calls["PostAdvancedAction"] < 12 {
-		t.Errorf("AdvancedSheet.cpp calls %d of the controller's actions, want its 12", calls["PostAdvancedAction"])
+	if calls["PostAdvancedAction"] < 13 {
+		t.Errorf("AdvancedSheet.cpp calls %d of the controller's actions, want its 13", calls["PostAdvancedAction"])
 	}
 	for _, action := range []string{"vc.stepMinProviders(by);", "vc.stepMaxProviders(by);", "vc.setResidentialOnly(on);",
-		"vc.setUniqueIp(on);", "vc.setCarrier(id, name);", "vc.setFixedIpBackup(place);", "vc.resetToDefaults();",
+		"vc.setUniqueIp(on);", "vc.requestNewAddress();", "vc.setCarrier(id, name);", "vc.setFixedIpBackup(place);", "vc.resetToDefaults();",
 		"vc.testConnectedProviders();", "vc.stopTest();", "vc.removeProvider(clientId);", "vc.removeSlowProviders();",
 		"vc.reloadCarriers();"} {
 		if !strings.Contains(sheet, action) {
