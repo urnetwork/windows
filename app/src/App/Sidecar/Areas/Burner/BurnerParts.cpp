@@ -483,10 +483,14 @@ winrt::fire_and_forget OpenMailLink(std::string url) {
 }  // namespace
 
 void AskLink(const ScreenContext& context, const xaml::XamlRoot& root, const std::string& url, const std::string& host,
-             std::function<void(const hstring& text)> copy) {
+             std::function<void(const hstring& text)> copy, const std::string& otherHost) {
   const auto column = kit::Column::Make(kit::Surface::Sheet);
   std::vector<kit::Item> items;
   if (!host.empty()) items.push_back({.key = "host", .part = kit::Words{AddressText(host)}});
+  if (!otherHost.empty()) {
+    AddSaid(items, "other", Say("burner_link_other", InSentence(AddressText(otherHost)), InSentence(AddressText(host))),
+            kit::Tone::Danger);
+  }
   items.push_back({.key = "url", .part = kit::Words{winrt::to_hstring(url), kit::WordsUse::Code}});
   items.push_back({.key = "line", .part = kit::Note{Loc("burner_link_line")}});
   items.push_back({.key = "copy",
