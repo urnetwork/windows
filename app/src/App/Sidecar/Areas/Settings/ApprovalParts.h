@@ -34,6 +34,11 @@ kit::Fact ApprovalFact(const urnet::SidecarApprovalField& field);
 void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, const ApprovalFields& fields,
                       kit::Facts facts = {});
 
+// What a yes means, what to look out for and the lines, each item's key with `key` before
+// it. `outsideSaid`: that the agent read text from outside stands over them already.
+void AddApprovalAsked(std::vector<kit::Item>& items, const std::string& key, const ApprovalNotes& meanings,
+                      const ApprovalNotes& warnings, const ApprovalFields& fields, bool outsideSaid,
+                      kit::Facts facts = {});
 // What is asked, from what a yes means to its last line, as it is read before a decision.
 void AddApprovalRequest(std::vector<kit::Item>& items, const urnet::SidecarApprovalDetail& detail);
 // What stands over the buttons while some of the page is out of sight: why there is no
