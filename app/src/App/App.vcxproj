@@ -1176,6 +1176,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\SecretField.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalKeyPart.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
@@ -1189,6 +1190,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeyPart.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeys.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalParts.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
