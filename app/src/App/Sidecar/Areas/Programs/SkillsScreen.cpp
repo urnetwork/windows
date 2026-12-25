@@ -290,7 +290,9 @@ class SkillGetScreen final
   void AddPreview(std::vector<kit::Item>& items, const urnet::SidecarSkillPreview& preview, const urnet::SidecarReview& review) {
     const bool open = !review.acting && !review.reviewing;
     if (preview.values) items.push_back({.key = "source", .part = kit::Group{{SourceRow(*preview.values)}}});
-    items.push_back({.key = "values-title", .part = kit::SectionTitle{Loc("programs_how")}});
+    // one without commands of its own says here what it is
+    const bool plain = !shown_->skill || ValuesOf(shown_->skill->commands).empty();
+    items.push_back({.key = "values-title", .part = kit::SectionTitle{Loc(plain ? "skills_what" : "programs_how")}});
     kit::Group values = ValuesOfPreview(preview);
     const auto& fields = ValuesOf(shown_->fields);
     const bool edits = !fields.empty() && (editing_ || shown_->changed);
