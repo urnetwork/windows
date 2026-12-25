@@ -141,6 +141,10 @@ hstring ChangeReason(const Change& change) {
   if (change.reason_id == "superseded") return Loc("team_sign_superseded");
   if (change.reason_id == "all_admins") return Loc("team_sign_all_admins");
   if (change.reason_id == "on_approvals") return Loc("team_sign_on_approvals");
+  // somebody who would gain by it has none in the team yet
+  if (change.reason_id == "no_device") return Loc("team_right_no_device");
+  // before this person can
+  if (change.reason_id == "owner_first") return Loc("team_sign_owner_needed");
   return TeamReason(change.reason_id);
 }
 
