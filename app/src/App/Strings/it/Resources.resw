@@ -3276,10 +3276,6 @@ modo giusto</value>
     <value>I log stanno registrando il tuo traffico reale</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Ancora nessun guasto dei provider. Blocca un’uscita qui sotto per provocarne uno.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Misure</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

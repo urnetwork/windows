@@ -3340,10 +3340,6 @@
     <value>Логи записують ваш реальний трафік</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Збоїв провайдерів поки немає. Заблокуйте вихід нижче, щоб спричинити збій.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Вимірювання</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

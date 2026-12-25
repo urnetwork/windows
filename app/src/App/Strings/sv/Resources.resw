@@ -3276,10 +3276,6 @@ rätt sätt</value>
     <value>Loggarna registrerar din riktiga trafik</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Inga leverantörsfel än. Lås en utgång nedan för att orsaka ett.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Mätningar</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

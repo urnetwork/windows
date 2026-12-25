@@ -3244,10 +3244,6 @@ cách đúng đắn</value>
     <value>Nhật ký đang ghi lại lưu lượng thực của bạn</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Chưa có sự cố nhà cung cấp nào. Làm kẹt một điểm thoát bên dưới để gây ra một sự cố.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Đo lường</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

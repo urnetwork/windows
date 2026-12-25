@@ -3344,10 +3344,6 @@ de la manera correcta</value>
     <value>Los registros están guardando tu tráfico real</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Aún no hay fallos de proveedores. Bloquea una salida abajo para provocar uno.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Mediciones</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

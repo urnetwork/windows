@@ -3312,10 +3312,6 @@
     <value>日志正在记录您的真实流量</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>暂无提供商故障。在下方让某个出口停滞即可制造一次。</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>测量</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

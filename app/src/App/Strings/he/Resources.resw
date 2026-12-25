@@ -3340,10 +3340,6 @@
     <value>הלוגים מתעדים את התעבורה האמיתית שלכם</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>עדיין אין כשלי ספקים. תקעו יציאה למטה כדי לגרום לכשל.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>מדידות</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

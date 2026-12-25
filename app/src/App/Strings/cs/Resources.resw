@@ -3339,10 +3339,6 @@ správným způsobem</value>
     <value>Logy zaznamenávají váš skutečný provoz</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Zatím žádná selhání poskytovatelů. Jedno vyvoláte zaseknutím výstupu níže.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Měření</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

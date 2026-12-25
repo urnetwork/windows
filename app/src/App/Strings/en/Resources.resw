@@ -3487,10 +3487,6 @@ right way</value>
     <value>Logs are recording your real traffic</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>No provider failures yet. Stall an exit below to cause one.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Measurements</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

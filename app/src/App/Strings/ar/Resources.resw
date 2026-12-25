@@ -3472,10 +3472,6 @@
     <value>السجلات تسجّل حركة بياناتك الفعلية</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>لا توجد أعطال في المزودين بعد. أوقف مخرجًا أدناه لإحداث عطل.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>القياسات</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

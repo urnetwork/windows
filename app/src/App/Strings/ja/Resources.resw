@@ -3244,10 +3244,6 @@
     <value>ログに実際のトラフィックが記録されています</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>プロバイダー障害はまだありません。下の出口を停止させると障害を発生させられます。</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>測定</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

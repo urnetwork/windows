@@ -3276,10 +3276,6 @@ kwa njia sahihi</value>
     <value>Kumbukumbu zinarekodi trafiki yako halisi</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Bado hakuna hitilafu za watoa huduma. Kwamisha njia ya kutoka hapa chini ili kusababisha moja.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Vipimo</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

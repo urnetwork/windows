@@ -3244,10 +3244,6 @@
     <value>로그에 실제 트래픽이 기록되고 있습니다</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>아직 제공자 장애가 없습니다. 아래에서 출구를 멈추게 해 장애를 일으켜 보세요.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>측정</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>

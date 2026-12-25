@@ -3275,10 +3275,6 @@
     <value>लॉग आपका असली ट्रैफ़िक रिकॉर्ड कर रहे हैं</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>अभी तक कोई प्रदाता विफलता नहीं। एक विफलता पैदा करने के लिए नीचे किसी एग्ज़िट को अटकाएँ।</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>माप</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>
