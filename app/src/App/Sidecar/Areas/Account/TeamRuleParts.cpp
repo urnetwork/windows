@@ -144,6 +144,8 @@ hstring ProblemWords(const urnet::SidecarTeamRuleProblem& problem) {
   if (id == urnet::SidecarTeamRuleProblemLimit) return Loc("team_rule_bad_limit");
   if (id == urnet::SidecarTeamRuleProblemDirectory) return Loc("team_rule_bad_directory");
   if (id == urnet::SidecarTeamRuleProblemRole) return Loc("team_rule_bad_role");
+  if (id == urnet::SidecarTeamRuleProblemName) return Loc("team_own_role_name_bad");
+  if (id == urnet::SidecarTeamRuleProblemRoleRights) return Loc("team_own_role_has_rights");
   if (id == "address_unconfirmed") return Loc("team_address_unconfirmed");
   return Loc("team_rule_bad_other");
 }

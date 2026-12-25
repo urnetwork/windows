@@ -64,6 +64,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorMayNotBuy) return Loc("compute_may_not_buy");
   if (errorId == urnet::SidecarComputeErrorSalesClosed) return Loc("compute_sales_closed");
   if (errorId == urnet::SidecarComputeErrorOwnStorage) return Loc("plan_own_storage");
+  if (errorId == urnet::SidecarComputeErrorTierOff) return Loc("model_tiers_enclave_off");
   if (errorId == urnet::SidecarComputeErrorOtherStore) return Loc("compute_plan_change_there");
   if (errorId == urnet::SidecarComputeErrorCurrentPlan) return Loc("compute_plan_yours_already");
   if (errorId == urnet::SidecarComputeErrorBalanceCap) return Loc("compute_redeem_balance_cap");
