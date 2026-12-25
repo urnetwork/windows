@@ -141,6 +141,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
 
  protected:
   void Draw(const SetUpSnapshot* snapshot) override {
+    unavailable_ = !snapshot;
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     const bool has = shown_ && shown_->has_words;
     if (!has) {
@@ -191,7 +192,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
       return;
     }
     if (!shown_) {
-      items.push_back({.key = "reading", .part = kit::Read{}});
+      items.push_back(unavailable_ ? PartReadItem("reading", std::optional<urnet::SidecarReadState>{}, {})
+                                   : kit::Item{.key = "reading", .part = kit::Read{}});
       asked_->Show(std::move(items), std::move(asked), std::move(foot));
       return;
     }
@@ -347,6 +349,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
 
   const std::shared_ptr<settings::AskedPage> asked_;
   std::optional<SetUpSnapshot> shown_;
+  // there is no set-up to be had, which is not one that is still read
+  bool unavailable_ = false;
   std::optional<storage::KeptSnapshot> kept_;
   ControllerHolder<storage::KeptController, storage::KeptSnapshot>* left_ = nullptr;
   // while they show
@@ -430,6 +434,7 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   void Draw(const WaitSnapshot* snapshot) override {
     // an entry that was used up empties the field; a typing mistake stays, to be corrected
     if (!snapshot || (shown_ && shown_->codes_used != snapshot->codes_used)) apikeys::Wipe(typed_);
+    unavailable_ = !snapshot;
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     DrawNow();
   }
@@ -441,7 +446,8 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     if (restore_.begun) {
       AddRestoreBegun(items, foot, restore_, context());
     } else if (!shown_) {
-      items.push_back({.key = "reading", .part = kit::Read{}});
+      items.push_back(unavailable_ ? PartReadItem("reading", std::optional<urnet::SidecarReadState>{}, {})
+                                   : kit::Item{.key = "reading", .part = kit::Read{}});
     } else if (shown_->state_id == urnet::SidecarWaitingToBeLetIn) {
       AddWho(items);
       AddCode(items, foot);
@@ -597,6 +603,8 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   }
 
   std::optional<WaitSnapshot> shown_;
+  // nothing to wait on is to be had, which is not one that is still read
+  bool unavailable_ = false;
   // a secret: only this page's memory has it
   std::string typed_;
   // the person asked for the field
