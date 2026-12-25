@@ -94,8 +94,9 @@ hstring AnswerOnWords(const std::optional<urnet::StringList>& devices, bool more
 // Why a run or its compacting failed, by the id of the cause. "" for one without words:
 // the core's own text is for a log.
 hstring RunFailedWords(const std::string& failedId);
-// What a call waits for, or was refused for want of. "" for none.
-hstring NeedsWords(const urnet::SidecarThreadToolView& tool);
+// What a call waits for, or was refused for want of. "" for none. `device`: the name of
+// the one that runs it, "" for this one.
+hstring NeedsWords(const urnet::SidecarThreadToolView& tool, const std::string& device);
 hstring ParkedOutcomeWords(const std::string& outcome);
 hstring StepWords(const std::string& state);
 hstring SeverityWords(const std::string& severity);
