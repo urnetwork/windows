@@ -67,6 +67,8 @@ hstring RefusalText(const std::string& errorId, const std::string& message) {
   if (errorId == urnet::SidecarTeamErrorUnknown) return Loc("product_updates_email_outcome_unknown");
   if (errorId == urnet::SidecarTeamErrorChanged) return Loc("team_error_changed");
   if (errorId == urnet::SidecarTeamErrorSignedOut) return Loc("sidecar_state_not_signed_in");
+  // nothing was done, and the same press works after a new sign-in
+  if (errorId == urnet::SidecarTeamErrorSignInAgain) return Loc("api_error_sign_in_again");
   if (errorId == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
   return Loc("storage_act_refused");
 }

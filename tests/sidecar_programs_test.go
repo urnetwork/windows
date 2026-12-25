@@ -83,6 +83,21 @@ func TestSidecarProgramsRejects(t *testing.T) {
 	}
 }
 
+// A skill's report names its runs by their place: without the skill, with it, and with each
+// of its rewordings. What a score carries as its text is the whole file (T53).
+func TestSidecarSkillReportNamesItsRuns(t *testing.T) {
+	const name = "TemplateResultsScreen.cpp"
+	page := stripComments(readAppSource(t, "Sidecar/Areas/Programs/"+name))
+	_, scores, found := strings.Cut(page, "for (const auto& score : ValuesOf(report.scores)) {")
+	if !found {
+		t.Fatalf("%s doesn't list the scores of a report", name)
+	}
+	scores, _, _ = strings.Cut(scores, "scores.rows.push_back(")
+	provideRequireOrder(t, name, scores, "if (at == 0) {", `"templates_without_skill"`)
+	provideRequireOrder(t, name, scores, "} else if (ofSkill) {",
+		`wording = Loc(at == 1 ? "templates_with_skill" : "templates_skill_reworded");`)
+}
+
 // While nobody provides what templates and skills run in, their pages can be read and
 // nothing on them can be pressed (T51, T54 to T56). Both draw their button from ReviewOf,
 // which knows that; the snapshot's own review doesn't always say it.
