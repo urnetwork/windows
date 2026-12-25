@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -23,6 +24,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileCards.h"
 #include "Sidecar/Areas/Bot/FileField.h"
+#include "Sidecar/Areas/Burner/BurnerRules.h"
 #include "Sidecar/Areas/GoApps/GoAppRules.h"
 #include "Sidecar/Areas/Programs/DiffParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -125,7 +127,8 @@ hstring FileStands(const View& view) {
   if (!file.read_only.empty()) return FactsLine({Loc("calendar_links_read_only"), NameText(file.read_only)});
   if (file.state == "waiting") return Loc("bot_file_waiting");
   if (view.dirty) return Loc("bot_file_draft");
-  const hstring changed = ChangedWords(file.writer, file.changed_at_millis);
+  const hstring changed = ChangedWords(
+      {file.changed_by_id, file.writer, file.writer_device, file.changed_at_millis, file.changed_now});
   if (file.state == "merged") return FactsLine({Loc("bot_file_merged"), changed});
   return FactsLine({PathText(FolderOf(file.path)), changed});
 }
@@ -201,10 +204,12 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     std::vector<kit::Item> items;
     const std::string& looking = now.path.empty() ? now.words : now.path;
     if (!typedWords_) typedWords_ = looking;
+    // what a deleted mail found is folded away again for other words
+    if (std::exchange(foundFor_, looking) != looking) deletedShown_ = false;
     items.push_back({.key = "search-field",
                      .part = kit::Field{.label = Loc("bot_sessions_search_action"),
                                         .text = winrt::to_hstring(looking),
-                                        .edited = [this](std::string words) { typedWords_ = std::move(words); },
+                                        .edited = [this](std::string words) { Type(std::move(words)); },
                                         .entered = [this] { Look(); }}});
     if (!now.failed.empty()) {
       items.push_back(MessageItem("failed", Loc(now.offline ? "bot_file_find_offline" : "load_failed"),
@@ -220,16 +225,18 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     for (const auto& gap : ValuesOf(now.coverage)) {
       items.push_back({.key = "coverage-" + std::to_string(++number), .part = kit::Note{NameText(gap)}});
     }
-    if (!now.cards) {
-      if (now.busy) items.push_back({.key = "looking", .part = kit::Read{.skeletonRowCount = 3}});
-    } else if (now.cards->empty()) {
-      items.push_back({.key = "no-match", .part = kit::Note{Say("search_none_found", InSentence(looking))}});
-    } else if (now.names_only) {
-      items.push_back({.key = "names", .part = NamesByPlace(*now.cards)});
-    } else {
-      for (const Card& card : *now.cards) {
-        AddFileCard(items, card, !now.busy, [this, key = card.key](const std::string& draft) { Opens(key, draft)(); });
+    const std::vector<Card>& cards = ValuesOf(now.cards);
+    if (cards.empty() && (now.busy || now.reading)) {
+      items.push_back({.key = "looking", .part = kit::Read{.skeletonRowCount = 3}});
+    } else if (cards.empty()) {
+      // one that only a deleted mail names is said under this
+      if (now.cards && now.deleted_count == 0) {
+        items.push_back({.key = "no-match", .part = kit::Note{Say("search_none_found", InSentence(looking))}});
       }
+    } else if (now.names_only) {
+      items.push_back({.key = "names", .part = NamesByPlace(cards)});
+    } else {
+      for (const Card& card : cards) AddCard(items, card);
     }
     if (0 < now.more_count) {
       items.push_back(
@@ -240,7 +247,46 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
                             .run = [this] { Act([](const FileEditor& c) { c->search("", true); }); },
                             .enabled = now.can_search}}}});
     }
+    if (0 < now.deleted_count) {
+      items.push_back({.key = "deleted",
+                       .part = kit::Group{{FoldRow("deleted-mail", CountOf("bot_file_deleted_mail", now.deleted_count),
+                                                   deletedShown_, [this] {
+                                                     deletedShown_ = !deletedShown_;
+                                                     if (shown_ && !shown_->file) Show(ListItems());
+                                                   })}}});
+      if (deletedShown_) {
+        for (const Card& card : ValuesOf(now.deleted_cards)) AddCard(items, card);
+      }
+    }
     return items;
+  }
+
+  // The first press shows a file's first lines, and one on those opens it.
+  void AddCard(std::vector<kit::Item>& items, const Card& card) {
+    const std::string& key = card.key;
+    FileCardActs acts{.open = [this, key](const std::string& draft) { Opens(key, draft)(); },
+                      .openMail =
+                          [this](const std::string& messageId) {
+                            namespace place = burner::place;
+                            context().follow(Section::Burner, {{place::kAllInboxes}, {place::kMessage, messageId}});
+                          },
+                      .enabled = !shown_->busy,
+                      .shown = linesShown_.contains(key)};
+    // while the contents are looked in, its lines are still to come
+    if (shown_->reading || !card.preview.empty()) {
+      acts.toggle = [this, key] {
+        if (!linesShown_.insert(key).second) linesShown_.erase(key);
+        if (shown_ && !shown_->file) Show(ListItems());
+      };
+    }
+    AddFileCard(items, card, acts);
+  }
+
+  // Names answer at each letter; the sdk looks in the rest once the typing rests.
+  void Type(std::string words) {
+    typedWords_ = std::move(words);
+    if (typedWords_->find_first_not_of(" \t") == std::string::npos) return;
+    Act([words = *typedWords_](const FileEditor& c) { c->type(words); });
   }
 
   void Look() {
@@ -270,8 +316,20 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
 
   std::function<void()> Opens(std::string card, std::string draft) {
     return [this, card = std::move(card), draft = std::move(draft)] {
-      Act([card, draft](const FileEditor& c) { c->choose(card, draft); });
+      Act([card, draft = draft.empty() ? OnlyDraft(card) : draft](const FileEditor& c) { c->choose(card, draft); });
     };
+  }
+
+  // The one draft that a file has, "" for none and for several.
+  std::string OnlyDraft(const std::string& key) const {
+    if (!shown_) return {};
+    for (const auto* cards : {&shown_->cards, &shown_->deleted_cards}) {
+      for (const Card& card : ValuesOf(*cards)) {
+        const std::vector<std::string>& drafts = ValuesOf(card.draft_ids);
+        if (card.key == key) return drafts.size() == 1 ? drafts.front() : std::string();
+      }
+    }
+    return {};
   }
 
   // ---- the editor (T44) ----
@@ -487,8 +545,9 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
                      .part = kit::Group{{{.key = "file-name",
                                           .title = NameText(NameOf(now.file->path)),
                                           .whole = true,
-                                          .supporting = ChangedWords(now.conflict->writer,
-                                                                     now.conflict->changed_at_millis)}}}});
+                                          .supporting = ChangedWords(
+                                              {now.conflict->changed_by_id, now.conflict->writer,
+                                               now.conflict->writer_device, now.conflict->changed_at_millis})}}}});
     const auto& changes = ValuesOf(now.conflict->changes);
     if (changes.empty()) {
       items.push_back({.key = "unseen", .part = kit::Note{Loc("bot_file_unseen")}});
@@ -519,6 +578,11 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
   // the controller's first state is closed too, before it was asked for a file
   bool wasOpen_ = false;
   std::optional<std::string> typedWords_;
+  // the files whose first lines show
+  std::set<std::string> linesShown_;
+  // whether the files of deleted mail show, and the words they were found by
+  bool deletedShown_ = false;
+  std::string foundFor_;
   std::shared_ptr<FileField> field_;
   controls::Grid editor_;
   controls::TextBlock stands_{nullptr};
@@ -559,6 +623,24 @@ FileShown SampleList() {
   binary.byte_count = 183'204;
   now.view.cards = {draft, binary};
   now.view.more_count = 31;
+  Card mailed = SampleCard("c3", "itinerary.md", "This device", "");
+  mailed.why_kind_id = urnet::FileEditorWhyMail;
+  mailed.why_from = "Dana";
+  mailed.why_words = "the hotel by the river";
+  mailed.why_marks = {4, 9, 17, 22};
+  mailed.why_millis = 1'766'000'000'000;
+  mailed.why_message_id = "m2";
+  mailed.changed_by_id = urnet::FileEditorByAgent;
+  mailed.writer = "Codex";
+  mailed.writer_device = "laptop";
+  now.view.cards->push_back(mailed);
+  mailed.key = "c4";
+  mailed.name = "packing.md";
+  mailed.why_kind_id = urnet::FileEditorWhyMailYou;
+  mailed.changed_by_id = urnet::FileEditorByYou;
+  mailed.changed_now = true;
+  now.view.deleted_cards = {mailed};
+  now.view.deleted_count = 1;
   now.view.coverage = {"build1 is offline"};
   now.view.can_search = true;
   return now;

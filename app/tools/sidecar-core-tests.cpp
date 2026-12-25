@@ -43,6 +43,7 @@
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
+#include "Sidecar/Core/MarkedText.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
@@ -1765,6 +1766,25 @@ void TabCases() {
         "tabs: a file's first lines stand at the same stops");
 }
 
+void MarkedTextCases() {
+  // "[the] hotel [by]", with what is marked in brackets
+  const auto shown = [](std::wstring_view line, std::wstring_view words, const std::vector<int64_t>& marks) {
+    std::wstring all;
+    for (const MarkedRun& run : MarkedRuns(line, words, marks)) all += run.marked ? L"[" + run.text + L"]" : run.text;
+    return all;
+  };
+  Check(shown(L"Dana wrote \u201cthe hotel\u201d on Dec 14", L"the hotel", {4, 9}) ==
+            L"Dana wrote \u201cthe [hotel]\u201d on Dec 14",
+        "marks: the words searched for, inside the line");
+  Check(shown(L"river wrote river bank", L"river bank", {0, 5, 6, 10}) == L"river wrote [river] [bank]",
+        "marks: the words, and not the same ones in the name before them");
+  Check(shown(L"a b", L"b", {}) == L"a b", "marks: none");
+  Check(shown(L"a b", L"", {0, 1}) == L"a b", "marks: no words to be in");
+  Check(shown(L"a b", L"c", {0, 1}) == L"a b", "marks: the line doesn't have the words as they are");
+  Check(shown(L"say abc", L"abc", {-1, 2, 2, 2, 1, 9, 2}) == L"say abc", "marks: out of range, empty and half a pair");
+  Check(shown(L"say abc", L"abc", {1, 3, 0, 2}) == L"say a[bc]", "marks: one that goes back is passed over");
+}
+
 // Android's KitCodeBreaksTest, case by case.
 void CodeLinesCases() {
   const auto linesOf = [](const std::u16string& text, int columns, size_t betweenAt = 0) {
@@ -1974,6 +1994,7 @@ int main() {
   KeyedViewsCases();
   StoredSizeCases();
   CodeLinesCases();
+  MarkedTextCases();
   TabCases();
   LeftToRightCases();
   EndSeenCases();
