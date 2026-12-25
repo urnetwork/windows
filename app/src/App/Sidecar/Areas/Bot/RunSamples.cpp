@@ -253,6 +253,7 @@ urnet::SidecarBotRunSnapshot Run() {
   model.name = "Qwen3 Coder 480B";
   model.short_name = "Qwen3 Coder 480B";
   model.seen = urnet::SidecarBotModelSeenTee;
+  model.tier_id = urnet::SidecarModelTierEnterprise;
   run.model = model;
   run.has_agent_count = true;
   run.agent_count = 3;
