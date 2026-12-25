@@ -262,6 +262,16 @@
     <Style x:Key="KitChipGoodTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitGoodBrush}" />
     </Style>
+    <Style x:Key="KitPillPlainTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style x:Key="KitPillGoodTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitPillPlainTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitGoodBrush}" />
+    </Style>
+    <Style x:Key="KitPillQuietTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitPillPlainTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
+    </Style>
     <Style x:Key="KitChipCautionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
     </Style>
@@ -388,6 +398,21 @@
     </Style>
     <Style x:Key="KitChipDangerStyle" TargetType="Border" BasedOn="{StaticResource KitChipStyle}">
         <Setter Property="Background" Value="{ThemeResource KitDangerTintBrush}" />
+    </Style>
+    <!-- a pill: words in an outline, and no fill -->
+    <Style x:Key="KitPillPlainStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitMutedBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="8,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="KitPillGoodStyle" TargetType="Border" BasedOn="{StaticResource KitPillPlainStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitGoodBrush}" />
+    </Style>
+    <Style x:Key="KitPillQuietStyle" TargetType="Border" BasedOn="{StaticResource KitPillPlainStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
     </Style>
     <Style x:Key="KitStripNeutralStyle" TargetType="Border" BasedOn="{StaticResource KitTrackStyle}">
         <Setter Property="Background" Value="{ThemeResource KitFaintBrush}" />

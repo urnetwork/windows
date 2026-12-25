@@ -26,6 +26,7 @@
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Kit/CodeText.h"
 #include "Sidecar/Kit/FlowPanel.h"
+#include "Sidecar/Kit/PillPanel.h"
 #include "StatsFormat.h"
 #include "Strings.h"
 #include "Theme.h"
@@ -186,6 +187,18 @@ const wchar_t* ChipTextStyleKey(Tone tone) {
   return L"KitChipNeutralTextStyle";
 }
 
+const wchar_t* PillStyleKey(PillTone tone) {
+  return tone == PillTone::Good    ? L"KitPillGoodStyle"
+         : tone == PillTone::Quiet ? L"KitPillQuietStyle"
+                                   : L"KitPillPlainStyle";
+}
+
+const wchar_t* PillTextStyleKey(PillTone tone) {
+  return tone == PillTone::Good    ? L"KitPillGoodTextStyle"
+         : tone == PillTone::Quiet ? L"KitPillQuietTextStyle"
+                                   : L"KitPillPlainTextStyle";
+}
+
 const wchar_t* StripStyleKey(Tone tone) {
   switch (tone) {
     case Tone::Info:
@@ -312,7 +325,7 @@ bool LooksSame(const std::optional<Under>& a, const std::optional<Under>& b) {
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole &&
+  return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole && a.pill == b.pill && a.spoken == b.spoken &&
          a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
          a.selected == b.selected && a.enabled == b.enabled && a.says == b.says &&
          static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
@@ -456,6 +469,13 @@ FrameworkElement MakeChip(const hstring& text, Tone tone) {
   chip.Style(StyleOf(ChipStyleKey(tone)));
   chip.Child(MakeText(ChipTextStyleKey(tone), text));
   return chip;
+}
+
+FrameworkElement MakePill(const Pill& pill) {
+  Border mark;
+  mark.Style(StyleOf(PillStyleKey(pill.tone)));
+  mark.Child(MakeText(PillTextStyleKey(pill.tone), pill.text));
+  return mark;
 }
 
 Button MakeButton(const Action& action, Weight weight) {
@@ -824,7 +844,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
     supporting_ = MakeText(L"KitDetailTextStyle");
     supporting_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
     texts_.VerticalAlignment(VerticalAlignment::Center);
-    texts_.Children().Append(title_);
+    titles_.Children().Append(title_);
+    texts_.Children().Append(titles_);
     texts_.Children().Append(supporting_);
     texts_.Children().Append(under_);
     beside_.Margin(ThicknessHelper::FromLengths(kEdge, 0, 0, 0));
@@ -1004,7 +1025,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       }
       SetText(title_, row_.title);
     }
-    kit::SetShown(title_, !row_.code);
+    ShowPill();
+    kit::SetShown(title_, !row_.code && !row_.title.empty());
     if (code_) kit::SetShown(code_->root(), row_.code);
     // with the last fact once its width is known (LaySides)
     all_ = row_.ifRoom.empty() ? row_.supporting
@@ -1019,7 +1041,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const bool endSpoken = row_.end.kind != End::Kind::None && row_.end.kind != End::Kind::Menu;
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (IsAct()) end = row_.end.actions[0].label;
-    name_ = JoinSpoken({row_.title, row_.supporting, row_.ifRoom, end});
+    const bool named = !row_.spoken.empty();
+    name_ = JoinSpoken({named ? row_.spoken : row_.title, named ? hstring{} : row_.pill.text, row_.supporting, row_.ifRoom, end});
     const FrameworkElement title = row_.code ? code_->words() : FrameworkElement(title_);
     if (kind_ == Touch::None) {
       SetName(touch_, {});
@@ -1037,6 +1060,17 @@ class RowView : public std::enable_shared_from_this<RowView> {
     if (isNews) Announce(kind_ == Touch::None ? title : touch_);
     automation::AutomationProperties::SetAutomationId(touch_, hstring{L"sidecar."} + winrt::to_hstring(row_.key));
     automation::AutomationProperties::SetItemStatus(touch_, row_.selected ? Loc("adv_selected") : hstring{});
+  }
+
+  // The title's pill, which the row's name says.
+  void ShowPill() {
+    if (shownPill_ == row_.pill) return;
+    shownPill_ = row_.pill;
+    if (1 < titles_.Children().Size()) titles_.Children().RemoveAtEnd();
+    if (row_.pill.text.empty()) return;
+    const FrameworkElement pill = MakePill(row_.pill);
+    HideFromReader(pill.as<Border>().Child());
+    titles_.Children().Append(pill);
   }
 
   // The row's one action, which a press anywhere on it does: its end is only its words.
@@ -1294,7 +1328,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const double mark = mark_.Children().Size() == 0 ? 0 : mark_.ActualWidth() + 12;
     double room = width - lead - mark;
     if (endWords_) {
-      const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
+      const double pill =
+          row_.pill.text.empty() ? 0 : kTight + 2 * 9 + WidthOfText(PillTextStyleKey(row_.pill.tone), row_.pill.text);
+      const double start = std::max(WidthOfText(TitleStyleKey(), row_.title) + pill,
                                     WidthOfText(L"KitDetailTextStyle", row_.supporting));
       double end = WidthOfText(EndStyleKey(), EndText());
       if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
@@ -1316,6 +1352,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Grid body_;
   FontIcon icon_{nullptr};
   StackPanel texts_;
+  // the title with its pill
+  const controls::Panel titles_ = winrt::make<PillPanel>(kTight);
+  Pill shownPill_;
   // the title stands in one of these two
   TextBlock title_{nullptr};
   std::shared_ptr<CodeText> code_;
@@ -1541,7 +1580,9 @@ class FactsView final : public ItemView {
       PutAt(line, label, 0, 0);
       TextBlock value = MakeText(L"KitDetailStrongTextStyle");
       value.IsTextSelectionEnabled(true);
-      PutAt(line, value, 0, 1);
+      const controls::Panel withPill = winrt::make<PillPanel>(kTight);
+      withPill.Children().Append(value);
+      PutAt(line, withPill, 0, 1);
       lines_.Children().Append(line);
       values_.push_back(value);
     }
@@ -1551,12 +1592,21 @@ class FactsView final : public ItemView {
       if (facts_[i].code != (i < before.size() && before[i].code)) values_[i].Style(StyleOf(ValueStyleKey(facts_[i])));
       SetText(values_[i], facts_[i].value);
       // the value alone says nothing
-      SetName(values_[i], JoinSpoken({facts_[i].label, facts_[i].value}));
+      SetName(values_[i], JoinSpoken({facts_[i].label, facts_[i].value, facts_[i].pill.text}));
+      if (facts_[i].pill == (i < before.size() ? before[i].pill : Pill{})) continue;
+      const auto children = PlaceOfValue(i).Children();
+      if (1 < children.Size()) children.RemoveAtEnd();
+      if (facts_[i].pill.text.empty()) continue;
+      const FrameworkElement pill = MakePill(facts_[i].pill);
+      HideFromReader(pill.as<Border>().Child());
+      children.Append(pill);
     }
     Split();
   }
 
  private:
+  // What holds a value and its pill.
+  controls::Panel PlaceOfValue(size_t i) const { return values_[i].Parent().as<controls::Panel>(); }
   static const wchar_t* ValueStyleKey(const Fact& fact) {
     return fact.code ? L"KitFactCodeTextStyle" : L"KitDetailStrongTextStyle";
   }
@@ -1564,13 +1614,17 @@ class FactsView final : public ItemView {
     const double width = lines_.ActualWidth();
     if (width <= 0) return;
     for (size_t i = 0; i < facts_.size(); ++i) {
+      const kit::Pill& pill = facts_[i].pill;
+      const double pillWidth =
+          pill.text.empty() ? 0 : kTight + 2 * 9 + WidthOfText(PillTextStyleKey(pill.tone), pill.text);
       const bool under = SplitFor(WidthOfText(L"KitDetailTextStyle", facts_[i].label),
-                                  WidthOfText(ValueStyleKey(facts_[i]), facts_[i].value), kEdge,
+                                  WidthOfText(ValueStyleKey(facts_[i]), facts_[i].value) + pillWidth, kEdge,
                                   width) == kit::Split::Under;
-      Grid::SetRow(values_[i], under ? 1 : 0);
-      Grid::SetColumn(values_[i], under ? 0 : 1);
-      Grid::SetColumnSpan(values_[i], under ? 2 : 1);
-      values_[i].Margin(ThicknessHelper::FromLengths(under ? 0 : kEdge, 0, 0, 0));
+      const controls::Panel place = PlaceOfValue(i);
+      Grid::SetRow(place, under ? 1 : 0);
+      Grid::SetColumn(place, under ? 0 : 1);
+      Grid::SetColumnSpan(place, under ? 2 : 1);
+      place.Margin(ThicknessHelper::FromLengths(under ? 0 : kEdge, 0, 0, 0));
     }
   }
 

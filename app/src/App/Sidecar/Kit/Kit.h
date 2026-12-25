@@ -90,6 +90,20 @@ enum class Tone { Neutral, Info, Good, Caution, Danger };
 // indicator, told apart by shape too, and only Working moves.
 enum class Dot { Working, Waiting, Idle, Offline, Good, Caution, Failed };
 
+// How a pill's outline and words are drawn. The words say the same, so nothing is told by
+// the colour alone.
+enum class PillTone { Good, Plain, Quiet };
+
+// The class that a thing belongs to, in an outline: who can read what a model is given
+// (Areas/Bot/TierParts.h). It is no button: what it stands on is one. Without words there is
+// none.
+struct Pill {
+  hstring text;
+  PillTone tone = PillTone::Plain;
+
+  bool operator==(const Pill&) const = default;
+};
+
 // What a row ends with: one thing.
 struct End {
   enum class Kind { None, Go, Value, Status, Chip, Switch, Choice, Act, Menu, Busy };
@@ -167,6 +181,11 @@ struct Row {
   bool whole = false;
   // the lines it may take before it is cut; 0 for the kit's own number
   int titleLines = 0;
+  // after the title, or under it where the two don't fit on one line. Never cut
+  Pill pill;
+  // what a screen reader says in the place of the title and its pill, for a row whose
+  // title is the pill alone
+  hstring spoken;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
@@ -217,6 +236,8 @@ struct Fact {
   hstring value;
   // an id or a hash, in letters of equal width
   bool code = false;
+  // after the value
+  Pill pill;
 };
 struct Facts {
   std::vector<Fact> facts;
@@ -508,6 +529,7 @@ winrt::Microsoft::UI::Xaml::Controls::Button MakeBackButton(std::function<void()
 winrt::Microsoft::UI::Xaml::Controls::Button MakeMenuButton(std::vector<Action> actions);
 FrameworkElement MakeDot(Dot dot);
 FrameworkElement MakeChip(const hstring& text, Tone tone);
+FrameworkElement MakePill(const Pill& pill);
 // A Read outside a Column: the outline, or a sentence with what helps.
 FrameworkElement MakeReadPart(const Read& read, Surface surface = Surface::Page);
 // Puts `text` on the clipboard. A secret stays out of its history and off the

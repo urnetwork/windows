@@ -820,6 +820,7 @@
     <ClInclude Include="Sidecar\Kit\CodeText.h" />
     <ClInclude Include="Sidecar\Kit\FlowPanel.h" />
     <ClInclude Include="Sidecar\Kit\Kit.h" />
+    <ClInclude Include="Sidecar\Kit\PillPanel.h" />
     <!-- header-only and WinRT-free: tools/sidecar-kit-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Kit\KitRules.h" />
     <ClInclude Include="Sidecar\Kit\WindowedList.h" />
