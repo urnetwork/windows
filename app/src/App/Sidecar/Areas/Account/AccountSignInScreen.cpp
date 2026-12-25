@@ -20,7 +20,8 @@ static_assert(AsksAccountSignIn(kTeam) && AsksAccountSignIn(kTeamNetworks) && As
               AsksAccountSignIn(kTeamRules) && AsksAccountSignIn(kTeamAuthKeys) &&
               AsksAccountSignIn(kTeamOauthClients) && AsksAccountSignIn(kTeamSignIn) &&
               AsksAccountSignIn(kTeamDomains) && AsksAccountSignIn(kTeamAudit) && AsksAccountSignIn(kTeamWebhooks) &&
-              AsksAccountSignIn(kDeviceApproval) && AsksAccountSignIn(kSetUp));
+              AsksAccountSignIn(kDeviceApproval) && AsksAccountSignIn(kSetUp) && AsksAccountSignIn(kRestore) &&
+              AsksAccountSignIn(kTakeBack));
 
 class AccountSignInScreen final : public Screen {
  public:

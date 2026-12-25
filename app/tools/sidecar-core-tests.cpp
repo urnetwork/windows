@@ -1961,11 +1961,12 @@ void WholeLinesCases() {
 
 // What changes the account asks for its sign-in; what this device's own client can do doesn't.
 void AccountSignInCases() {
-  for (const char* id : {"TM1", "TM9", "team_people", "device_approval", "A4", "A5", "set_up"}) {
+  for (const char* id : {"TM1", "TM9", "team_people", "device_approval", "A4", "A5", "set_up", "storage_restore",
+                         "take_back"}) {
     Check(AsksAccountSignIn(id), std::string(id) + " asks for the account's sign-in");
   }
   for (const char* id : {"", "A1", "B1", "B12", "T1", "ST3", "S1", "BR1", "waiting", "recovery_code", "lost_keys",
-                         "take_back", "needs_you", "privacy", "settings"}) {
+                         "needs_you", "privacy", "settings"}) {
     Check(!AsksAccountSignIn(id), std::string(id) + " works by the device's client");
   }
 }
