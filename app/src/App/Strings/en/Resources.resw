@@ -26409,6 +26409,10 @@ world's content</value>
     <value>Paste the whole binding payload: JSON with binding and client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>The first epoch has to be {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>Calldata appears once the device signature and the hotkey signature both verify.</value>
     <comment>App top200: binding not complete</comment>
@@ -26532,6 +26536,18 @@ world's content</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>{count} devices added</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Your spot starts with epoch {0}, around {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Your spot starts with epoch {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Your spot starts with the next epoch.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Each provider device signs its own binding. Build the bindings below from your fleet manifest and copy each one to its device. In the URnetwork app, open Earnings › Top 200 › Sign fleet binding, paste the binding, check the fleet ID, hotkey and epochs, sign, and paste the payload the app shows here. On a CLI provider, run provider fleet sign with the fleet manifest, the device's client key seed (~/.urnetwork/.provider.key) and the validity epochs instead, and paste the JSON it prints. Neither sends anything and the seeds stay on the device. provider fleet bind instead signs and submits in one step from your own EVM key.</value>
@@ -32946,9 +32962,37 @@ as it should be.</value>
     <value>Tests that run before each save: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.</comment>
   </data>
+  <data name="team_rules_tests_fail" xml:space="preserve">
+    <value>A test in the policy fails, so nothing can be saved. Change the test or the rule first.</value>
+    <comment>Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.</comment>
+  </data>
   <data name="team_rules_unknown" xml:space="preserve">
     <value>This device can’t tell</value>
     <comment>Check access (TM7): the answer, over its reason: neither yes nor no.</comment>
+  </data>
+  <data name="team_rules_unlock" xml:space="preserve">
+    <value>People can approve what an agent on their own computer asks for with that computer’s unlock.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_off" xml:space="preserve">
+    <value>A computer’s unlock then approves nothing, open requests included. Those stay open for the person’s other devices.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_on" xml:space="preserve">
+    <value>People can then approve with their computer’s unlock. It counts for the one request that they see.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.</comment>
+  </data>
+  <data name="team_rules_unlock_note" xml:space="preserve">
+    <value>This is Windows Hello, Touch ID or the computer’s password, for one request at a time. When it’s off, another device of the person has to approve.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.</comment>
+  </data>
+  <data name="team_rules_unlock_on_except" xml:space="preserve">
+    <value>Some rules name their own proofs, and those take no unlock. The switch doesn’t change them.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.</comment>
+  </data>
+  <data name="team_rules_unlock_some" xml:space="preserve">
+    <value>Some rules still take a computer’s unlock. The switch doesn’t change them.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.</comment>
   </data>
   <data name="team_rules_unsaved" xml:space="preserve">
     <value>Changes not saved: {}</value>

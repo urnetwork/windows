@@ -5949,7 +5949,14 @@ team_rules_test_refuse
 team_rules_test_remove
 team_rules_test_unknown
 team_rules_tests
+team_rules_tests_fail
 team_rules_unknown
+team_rules_unlock
+team_rules_unlock_ask_off
+team_rules_unlock_ask_on
+team_rules_unlock_note
+team_rules_unlock_on_except
+team_rules_unlock_some
 team_rules_unsaved
 team_rules_via
 team_rules_warn_admins

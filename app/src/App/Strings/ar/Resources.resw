@@ -26082,6 +26082,10 @@
     <value>الصق بيانات الربط كاملة: JSON يحتوي على binding و client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>يجب أن تكون الحقبة الأولى {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>تظهر بيانات calldata بعد التحقق من توقيع الجهاز وتوقيع hotkey كليهما.</value>
     <comment>App top200: binding not complete</comment>
@@ -26205,6 +26209,18 @@
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>الأجهزة المضافة: {count}</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>يبدأ مكانك مع الحقبة {0}، في حوالي {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>يبدأ مكانك مع الحقبة {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>يبدأ مكانك مع الحقبة التالية.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>يوقّع كل جهاز مزوّد ربطه الخاص. أنشئ الروابط أدناه من بيان أسطولك وانسخ كل ربط إلى جهازه. في تطبيق URnetwork، افتح الأرباح › أفضل 200 › توقيع ربط الأسطول، والصق الربط، وتحقّق من معرّف الأسطول والمفتاح الساخن والحِقَب، ثم وقّع والصق هنا البيانات التي يعرضها التطبيق. أما على مزوّد يعمل بسطر الأوامر، فشغّل بدلًا من ذلك provider fleet sign مع بيان الأسطول وبذرة مفتاح العميل للجهاز (~/.urnetwork/.provider.key) وحقب الصلاحية، والصق JSON الذي يطبعه. لا يرسل أيّ منهما شيئًا وتبقى البذور على الجهاز. أما provider fleet bind فيوقّع ويرسل في خطوة واحدة من مفتاح EVM الخاص بك.</value>
