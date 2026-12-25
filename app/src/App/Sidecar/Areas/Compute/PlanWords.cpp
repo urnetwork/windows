@@ -141,17 +141,6 @@ hstring PriceWords(const urnet::SidecarComputePlanRow& plan) {
   return PerMonth(plan.month_nano_usd);
 }
 
-hstring IncludedStorageWords(const urnet::SidecarComputePlanRow& plan) {
-  if (plan.storage_byte_count <= 0) return {};
-  if (plan.plan == "team") return SeatStorageWords(plan.storage_byte_count);
-  const std::wstring size = SizeInSentence(plan.storage_byte_count);
-  return plan.plan == "network_pro" ? Say("plan_storage_pro", size) : Say("plan_storage_included", size);
-}
-
-hstring SeatStorageWords(int64_t byteCount) {
-  return byteCount <= 0 ? hstring{} : Say("plan_storage_seat", SizeInSentence(byteCount));
-}
-
 hstring ForWords(const std::string& action) {
   if (action == "model") return Loc("compute_for_models");
   if (action == "storage") return Loc("compute_for_storage");

@@ -26,7 +26,6 @@ urnet::SidecarComputePlanRow SamplePlan(const char* id, const char* name, int64_
   plan.price_state = dollars == 0 ? urnet::SidecarComputePriceFree : urnet::SidecarComputePriceMonth;
   plan.month_nano_usd = dollars * kDollar;
   plan.compute_credits = credits;
-  if (plan.compute || plan.plan == "team") plan.storage_byte_count = 10'000'000'000;
   return plan;
 }
 

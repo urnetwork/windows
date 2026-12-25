@@ -361,8 +361,7 @@ void PlanSheet::AddChoice(Items& items, const Snapshot& now) {
   kit::Group plans;
   for (const PlanRow& plan : ValuesOf(now.choices)) {
     kit::Row row{.key = "plan-" + plan.plan, .title = PlanName(plan), .whole = true};
-    row.supporting = FactsLine({PriceWords(plan), Say("compute_tier_monthly", plan.compute_credits),
-                                IncludedStorageWords(plan)});
+    row.supporting = FactsLine({PriceWords(plan), Say("compute_tier_monthly", plan.compute_credits)});
     if (plan.current) {
       row.end = kit::End::Value(Loc("compute_plan_yours"));
     } else {
@@ -372,11 +371,6 @@ void PlanSheet::AddChoice(Items& items, const Snapshot& now) {
     plans.rows.push_back(std::move(row));
   }
   items.push_back({.key = "plans", .part = std::move(plans)});
-  // also of Pro and Team, which the comparison has
-  const std::vector<PlanRow>& sold = ValuesOf(now.plans);
-  if (std::any_of(sold.begin(), sold.end(), [](const PlanRow& plan) { return !IncludedStorageWords(plan).empty(); })) {
-    items.push_back({.key = "beyond", .part = kit::Note{Loc("plan_storage_beyond")}});
-  }
   AddElsewhere(items, now);
   AddComparison(items, now);
   // none is on sale
@@ -403,12 +397,7 @@ void PlanSheet::AddComparison(Items& items, const Snapshot& now) {
   for (const PlanRow& plan : ValuesOf(now.choices)) names.push_back(PlanName(plan));
   kit::Facts facts{{{Loc("compute_tier_community_pro"), Loc("compute_tier_local")},
                     {FactsLine(names), Loc("compute_tier_includes")}}};
-  if (const PlanRow* pro = PlanOf(now, "network_pro"); pro && !IncludedStorageWords(*pro).empty()) {
-    facts.facts.push_back({PlanName(*pro), IncludedStorageWords(*pro)});
-  }
-  if (const PlanRow* team = PlanOf(now, "team")) {
-    facts.facts.push_back({PlanName(*team), FactsLine({Loc("compute_tier_team"), IncludedStorageWords(*team)})});
-  }
+  if (const PlanRow* team = PlanOf(now, "team")) facts.facts.push_back({PlanName(*team), Loc("compute_tier_team")});
   // a price that isn't known is 0, and isn't said
   if (0 < now.enclave_month_nano_usd) {
     facts.facts.push_back({Loc("compute_service_enclaves"), PerMonth(now.enclave_month_nano_usd)});
@@ -441,7 +430,6 @@ void PlanSheet::AddUpgrade(Items& items, const Snapshot& now) {
     kit::Row row{.key = "plan-" + plan.plan, .title = PlanName(plan), .whole = true};
     row.supporting = FactsLine({plan.current ? Loc("compute_plan_yours") : hstring{},
                                 plan.compute ? Say("compute_tier_monthly", plan.compute_credits) : hstring{},
-                                IncludedStorageWords(plan),
                                 isPriced ? hstring{} : PriceWords(plan)});
     if (isPriced) row.end = kit::End::Value(PriceWords(plan));
     row.selected = isNext && !plan.current;
@@ -450,9 +438,6 @@ void PlanSheet::AddUpgrade(Items& items, const Snapshot& now) {
   if (own && own->plan != next->plan) add(*own, false);
   add(*next, true);
   items.push_back({.key = "plans", .part = std::move(plans)});
-  if (!IncludedStorageWords(*next).empty() || (own && !IncludedStorageWords(*own).empty())) {
-    items.push_back({.key = "beyond", .part = kit::Note{Loc("plan_storage_beyond")}});
-  }
   if (0 < now.change_nano_usd) {
     items.push_back({.key = "prorated", .part = kit::Note{Say("compute_tier_prorated", ExactIn(now.change_nano_usd))}});
   }

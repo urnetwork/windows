@@ -192,11 +192,6 @@ hstring ButtonText(const Snapshot& now) {
   return compute::ButtonWords({}, button);
 }
 
-// The storage that all the seats include together, "" where the service doesn't say.
-hstring IncludedText(int64_t byteCount) {
-  return byteCount <= 0 ? hstring{} : Say("team_storage_included", SizeInSentence(byteCount));
-}
-
 bool Buys(const urnet::SidecarComputeButton& button) {
   return button.act == urnet::SidecarComputeActPlan || button.act == urnet::SidecarTeamActSeats;
 }
@@ -351,14 +346,6 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     items.push_back(
         {.key = "further",
          .part = kit::Facts{{{Loc("team_plan_further_seat"), compute::ExactText(chosen->seat_nano_usd)}}}});
-    if (const hstring words = compute::SeatStorageWords(now.seat_storage_byte_count); !now.plan_on && !words.empty()) {
-      items.push_back({.key = "storage",
-                       .part = kit::Group{{{.key = "storage",
-                                            .title = words,
-                                            .whole = true,
-                                            .supporting = IncludedText(now.storage_byte_count)}}}});
-      items.push_back(NoteItem("beyond", Loc("plan_storage_beyond")));
-    }
   }
 
   // What came of the payment and the button that goes on with it.
@@ -413,8 +400,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
         FactsLine({0 < seats.waiting_count ? Say("team_seats_waiting", seats.waiting_count) : hstring{},
                    seats.next != seats.paid && moves != subscriptions.end()
                        ? Say("team_seats_from", InSentence(DayText(moves->end_millis)), seats.next)
-                       : hstring{},
-                   IncludedText(seats.storage_byte_count)});
+                       : hstring{}});
     items.push_back({.key = "seats", .part = kit::Group{{std::move(row)}}});
     AddChange(items, foot, ChangeOf(now), seats);
     AddOffer(items, now);
@@ -548,17 +534,10 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
       parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
     } else if (fewer) {
       parts.items.push_back(WordsItem("next-seats", Say("team_seats_stay", renews)));
-      if (0 < change.storage_byte_count) {
-        parts.items.push_back(WordsItem(
-            "storage", Say("team_seats_storage_less", renews, SizeInSentence(change.storage_byte_count))));
-      }
     } else {
       parts.items.push_back(WordsItem("now", price.empty() ? Loc("team_seats_no_charge")
                                                            : Say("team_seats_charge_now", InSentence(price))));
       parts.items.push_back(WordsItem("renewal", Say("team_seats_renewal", renews)));
-      if (const hstring storage = IncludedText(change.storage_byte_count); !storage.empty()) {
-        parts.items.push_back(WordsItem("storage", storage));
-      }
     }
     sheet_.Show(root(), context(), std::move(parts),
                 [this] { Act([](const PlanController& c) { c.cancelSeats(); }); });
@@ -634,7 +613,6 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
 
 constexpr int64_t kSampleDollar = 1'000'000'000;
 constexpr int64_t kSampleRenew = 1'800'000'000'000;
-constexpr int64_t kSampleSeatBytes = 10'000'000'000;
 
 // Amounts that are nobody's price.
 Snapshot SampleOffer(const char* term) {
@@ -668,8 +646,6 @@ Snapshot SampleOffer(const char* term) {
   snapshot.buy_seats = 5;
   snapshot.buy_seats_least = 3;
   snapshot.buy_seats_most = 100;
-  snapshot.seat_storage_byte_count = kSampleSeatBytes;
-  snapshot.storage_byte_count = snapshot.buy_seats * kSampleSeatBytes;
   snapshot.button = urnet::SidecarComputeButton{};
   snapshot.button->act = urnet::SidecarComputeActPlan;
   snapshot.button->state = urnet::SidecarComputeButtonReady;
@@ -717,7 +693,6 @@ Snapshot SampleSeats(int64_t waiting) {
   seats.used = 0 < waiting ? 6 : 4;
   seats.least = 0 < waiting ? 5 : 4;
   seats.most = 500;
-  seats.storage_byte_count = seats.paid * kSampleSeatBytes;
   seats.waiting_count = waiting;
   seats.needed_seats = seats.used + waiting;
   if (0 < waiting) {
@@ -747,7 +722,6 @@ Snapshot SampleChange(const char* step, int64_t seats, int64_t amount, const cha
   change.currency = "usd";
   change.renew_millis = kSampleRenew;
   change.quote_id = "sample";
-  change.storage_byte_count = seats * kSampleSeatBytes;
   change.error_id = error;
   snapshot.change = std::move(change);
   return snapshot;

@@ -47,10 +47,6 @@ hstring ProRenewalWords(const urnet::SidecarComputeProRenewal& renewal);
 // What a plan's row says of its price: only Community is free, and a price that the
 // service did not say is not 0.
 hstring PriceWords(const urnet::SidecarComputePlanRow& plan);
-// The storage with URnetwork that a plan includes without credit, "" for none and where the
-// service doesn't say. On the Team plan each paid seat adds it.
-hstring IncludedStorageWords(const urnet::SidecarComputePlanRow& plan);
-hstring SeatStorageWords(int64_t byteCount);
 // Its name, as the service gives it.
 hstring PlanName(const urnet::SidecarComputePlanRow& plan);
 // What a plan or credits are asked for, by the action that needs them.
