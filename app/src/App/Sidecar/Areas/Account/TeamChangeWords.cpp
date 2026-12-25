@@ -117,7 +117,7 @@ std::vector<hstring> ChangeNotes(const Change& change) {
 
 hstring ChangeEnds(const Change& change) {
   if (change.ends_millis <= 0) return {};
-  return Say("team_change_ends", std::wstring{DateTimeText(change.ends_millis)});
+  return Say("team_change_ends", InSentence(DateTimeText(change.ends_millis)));
 }
 
 kit::Group SignerRows(const Change& change) {
