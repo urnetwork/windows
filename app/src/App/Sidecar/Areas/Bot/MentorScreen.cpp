@@ -104,6 +104,7 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
       pair.rows.push_back({.key = "suggestion",
                            .title = NameText(other.model),
                            .whole = true,
+                           .pill = TierPill(other.tier_id),
                            .supporting = FactsLine({PairTag(other), NameText(other.reason), NameText(other.tests),
                                                     NameText(other.price)}),
                            .end = kit::End::Act({.label = Loc("amp_add"),
@@ -140,7 +141,8 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
       who.rows.push_back({.key = "terms-worker",
                           .title = NameText(shown_->worker),
                           .whole = true,
-                          .supporting = NameText(terms.worker_label)});
+                          .pill = TierPill(terms.worker_tier_id),
+                          .supporting = LabelWithout(terms.worker_tier_id, terms.worker_label)});
     }
     sheet.items.push_back({.key = "who", .part = std::move(who)});
     const ReviewActs acts{
@@ -156,7 +158,8 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
     sheet.action = ReviewButton(shown_->review, Loc("amp_add"), acts);
     // its price, and who sees the work from then on
     sheet.action.agrees = IsReviewed(shown_->review);
-    sheet.asked = terms.model + "\n" + terms.label + "\n" + terms.tier_id + "\n" + terms.price + "\n" + terms.worker_label;
+    sheet.asked = terms.model + "\n" + terms.label + "\n" + terms.tier_id + "\n" + terms.price + "\n" + terms.worker_label +
+                  "\n" + terms.worker_tier_id;
     if (shown_->review) {
       for (const auto& ask : ValuesOf(shown_->review->asks)) {
         if (ask.disclosure) sheet.asked += "\n" + DisclosureKey(*ask.disclosure);

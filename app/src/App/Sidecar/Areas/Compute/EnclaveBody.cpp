@@ -88,7 +88,9 @@ kit::Row SellerRow(const urnet::SidecarComputeSellerRow& seller, const EnclaveLi
   const bool isCloud = !seller.cloud.empty();
   kit::Row row{.key = "seller-" + seller.key, .whole = true, .pill = bot::TierPill(seller.tier_id)};
   row.supporting = FactsLine({PerHour(seller.hour_nano_usd), more, ClaimWords(seller.region_claim),
-                              isCloud ? CloudWords(seller.cloud_line) : HolderWords(seller.provider)});
+                              isCloud ? CloudWords(seller.cloud_line) : HolderWords(seller.provider),
+                              seller.tier_off ? Loc("model_tiers_model_off") : hstring{}});
+  row.enabled = !seller.tier_off;
   if (isCloud) {
     row.title = FactsLine({NameText(seller.label), NameText(seller.cloud_holder)});
     row.end = kit::End::Go();

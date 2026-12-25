@@ -157,7 +157,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     if (needsTiers) pick_.Show(root(), context(), "");
     // who can read what runs there comes once before the first machine
     const bool explains = tiers_.Show(
-        root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.back(); }); },
+        root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.cancelCreate(); }); },
         [this] { DrawSheets(); });
     if (!explains) pick_.Show(root(), context(), picks_);
   }

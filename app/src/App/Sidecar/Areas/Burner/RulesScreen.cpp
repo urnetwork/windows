@@ -30,9 +30,11 @@ std::wstring Count(int64_t count) { return std::wstring{CountText(count)}; }
 // Why the rule doesn't run on this device, "" where it does. It stands on a rule that is
 // on too, which then runs on the person's other devices.
 hstring NotHereText(const Rule& rule) {
-  if (rule.not_here_id.empty()) return {};
-  if (rule.not_here_id == urnet::SidecarMailRuleModelUnread) return Loc("burner_rule_model_unread");
-  return Loc(rule.on ? "burner_rule_no_model_on" : "burner_rule_no_model");
+  if (rule.not_here_id.empty() || rule.not_here_id == urnet::SidecarMailRuleModelUnread) return {};
+  if (rule.on) return Loc("burner_rule_no_model_on");
+  // the row that downloads one says it
+  if (rule.not_here_id == urnet::SidecarMailRuleModelNotReady) return {};
+  return Loc("burner_rule_no_model");
 }
 
 class RulesScreen final : public ControllerScreen<Rules, RulesSnapshot> {
@@ -97,6 +99,10 @@ class RulesScreen final : public ControllerScreen<Rules, RulesSnapshot> {
     const auto note = [&items, &key](const char* part, const hstring& words) {
       if (!words.empty()) items.push_back({.key = key + part, .part = kit::Note{words}});
     };
+    if (rule.not_here_id == urnet::SidecarMailRuleModelUnread) {
+      items.push_back(MessageItem(key + ":unread", Loc("burner_rule_model_unread"),
+                                  kit::Action{.label = Loc("try_again"), .run = [this] { Refresh(); }}));
+    }
     note(":here", NotHereText(rule));
     note(":does", Say("burner_rule_unopened_lists_line", Count(rule.message_min_count), Count(rule.window_days),
                       Count(rule.day_max_count)));

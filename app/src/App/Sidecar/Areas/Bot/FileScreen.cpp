@@ -282,10 +282,10 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     AddFileCard(items, card, acts);
   }
 
-  // Names answer at each letter; the sdk looks in the rest once the typing rests.
+  // Names answer at each letter; the sdk looks in the rest once the typing rests, and
+  // takes the answer away where nothing is left to look for.
   void Type(std::string words) {
     typedWords_ = std::move(words);
-    if (typedWords_->find_first_not_of(" \t") == std::string::npos) return;
     Act([words = *typedWords_](const FileEditor& c) { c->type(words); });
   }
 

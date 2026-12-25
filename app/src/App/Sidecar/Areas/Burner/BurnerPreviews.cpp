@@ -498,6 +498,7 @@ void AddPreviews(Areas& areas) {
 
   const Route message{place::kMessage, "m2"};
   add("message", message, PreviewMessage, Message({}));
+  add("message-rule", message, PreviewMessage, R"({"unsubscribed_rule_id":"unopened_lists",)" + Message({}).substr(1));
   add("message-code", message, PreviewMessage,
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",

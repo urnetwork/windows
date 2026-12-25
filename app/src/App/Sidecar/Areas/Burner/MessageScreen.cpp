@@ -204,6 +204,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
                      .part = kit::Custom{.make = [this] { return kit::FrameworkElement(from_); },
                                          .update = [this](const kit::FrameworkElement&) { DrawFrom(); }}});
     AddStanding(items, message);
+    if (auto rule = RuleItem(held_.unsubscribed_rule_id, context().open)) items.push_back(std::move(*rule));
     AddUnsubscribe(items, held_.unsubscribe.value_or(urnet::SidecarMailUnsubscribe{}));
     if (!message.code.empty()) {
       items.push_back({.key = "code",

@@ -225,7 +225,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"RunCards.cpp", `.label = Loc("delivery_review_send_anyway")`, ".agrees = true}"},
 		// the same as one of a review's choices
 		{"RunCards.cpp", `.title = ChoiceWords(option)`, ".agrees = option.choice == urnet::SidecarRunChoiceSendAnyway}"},
-		{"RunCards.cpp", `Loc("yes")`, ".agrees = true}"},
+		// the Yes of a run of this computer, and of one on another device
+		{"RunCards.cpp", `c.confirm(key, true);`, ".agrees = true}"},
+		{"RunCards.cpp", `answer("confirmed", true)`, ".agrees = true}"},
 		{"RunCards.cpp", `Loc("plan_use_recommendation")`, ".agrees = true}"},
 		{"AttachedParts.cpp", `Loc("hotspot_proxy_allow")`, ".agrees = allow}"},
 		// a notice too: who sees the person's words, and a price

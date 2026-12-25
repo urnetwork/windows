@@ -250,7 +250,7 @@ void PlanSheet::Draw() {
   if (needsTiers) slot_.Close();
   // who can read what runs there comes once before the first machine
   const bool explains = tiers_.Show(
-      over_, context_, needsTiers, [this] { Act([](const Plans::Controller& c) { c.dismiss(); }); },
+      over_, context_, needsTiers, [this] { Act([](const Plans::Controller& c) { c.cancelStart(); }); },
       [this] { Draw(); });
   if (explains) return;
   if (sheet.empty() || sheet == left_) {
