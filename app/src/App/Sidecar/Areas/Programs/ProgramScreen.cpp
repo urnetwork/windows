@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/Programs/ArchiveParts.h"
 #include "Sidecar/Areas/Programs/ProgramGraph.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Programs/ProgramRules.h"
@@ -445,8 +446,9 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     kit::Row row{.key = "T18", .title = Loc("programs_schedule"), .end = kit::End::Go()};
     if (now.times) {
       const int64_t saved = now.times->month_saving_nano_usd;
-      row.supporting = FactsLine({NextRunWords(now.times->paused, now.times->next_run_at_millis),
-                                  saved == 0 ? hstring{} : Say("programs_local_month_saving", SpentIn(saved))});
+      const hstring facts = FactsLine({NextRunWords(now.times->paused, now.times->next_run_at_millis),
+                                       saved == 0 ? hstring{} : Say("programs_local_month_saving", SpentIn(saved))});
+      row.supporting = Paragraphs({facts, ScheduleOutcomeWords(*now.times)});
     } else {
       row.end = kit::End::Go(Loc("none"));
     }
@@ -506,7 +508,10 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
            .end = kit::End::Go(),
            .press = [this, key = problem.key] { context().open({"T35", ArgumentOf({id_, key})}); }});
     }
-    for (const auto& link : ValuesOf(now.links)) group.rows.push_back(RowOf(link));
+    for (const auto& link : ValuesOf(now.links)) {
+      group.rows.push_back(RowOf(link));
+      if (LinkForOf(link.audience) != LinkFor::Unsaid) group.rows.push_back(AudienceRow(link, now.can_share));
+    }
     items.push_back({.key = "about-title", .part = kit::SectionTitle{Loc("programs_about")}});
     items.push_back({.key = "about", .part = std::move(group)});
   }
@@ -526,6 +531,31 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
             .whole = true,
             .supporting = FactsLine({shared.history ? Loc("epoch_history") : hstring{}, DateTimeText(shared.created_at_millis)}),
             .end = ends ? kit::End::Busy(revoke) : kit::End::Act({.label = revoke, .run = ask, .danger = true})};
+  }
+
+  // Whom a link was made for, and what the network's own setting makes of it now. One for
+  // any account can be left to the network's members only, and never the other way.
+  kit::Row AudienceRow(const urnet::SidecarProgramLink& shared, bool canShare) {
+    const LinkFor who = LinkForOf(shared.audience);
+    const hstring now = shared.audience_now == shared.audience ? hstring{}
+                        : shared.audience_now.empty()          ? Loc("programs_share_closed")
+                                                               : Loc("programs_share_held");
+    kit::Row row{.key = "audience:" + shared.key,
+                 .title = Loc("programs_audience"),
+                 .whole = true,
+                 .supporting = FactsLine({AudienceWords(who), now})};
+    if (Makes(urnet::SidecarProgramActNarrow) && shown_->making_key == shared.key) {
+      row.end = kit::End::Busy(Loc("programs_share_narrow"));
+    } else if (who == LinkFor::AnyAccount && canShare) {
+      row.end = kit::End::Act({.label = Loc("programs_share_narrow"), .run = [this, key = shared.key] {
+                                 Ask({.title = Loc("programs_share_narrow_title"),
+                                      .text = Loc("programs_share_narrow_body"),
+                                      .action = {.label = Loc("programs_share_narrow"), .run = [this, key] {
+                                                   Act([key](const Controller& c) { c.narrow(key); });
+                                                 }}});
+                               }});
+    }
+    return row;
   }
 
   // ---- the sheets ----

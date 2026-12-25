@@ -108,10 +108,6 @@
     <value>Det gick inte att spara inloggningen. Försök igen.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The sign-in itself went well, but the app couldn't keep it for the time that it runs, so the pages stay closed.</comment>
   </data>
-  <data name="account_sign_in_other" xml:space="preserve">
-    <value>Det är ett annat konto. Inget har ändrats.</value>
-    <comment>A sign-in to the account again, on a computer whose device stays signed in (AccountSignIn.swift): the person signed in to another account than this device's, or with a name that has none. The sign-in page stays open for another try, and the device keeps what it had.</comment>
-  </data>
   <data name="account_sign_in_other_account" xml:space="preserve">
     <value>Det är ett annat konto. Logga in med kontot som den här enheten använder, eller logga ut först.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.</comment>
@@ -4830,6 +4826,38 @@
     <value>Ändrad {0} av {1}</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
   </data>
+  <data name="bot_file_changed_by_on" xml:space="preserve">
+    <value>Ändrad {0} av {1} på {2}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now" xml:space="preserve">
+    <value>Ändrad alldeles nyss</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.</comment>
+  </data>
+  <data name="bot_file_changed_now_by" xml:space="preserve">
+    <value>Ändrad alldeles nyss av {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.</comment>
+  </data>
+  <data name="bot_file_changed_now_by_on" xml:space="preserve">
+    <value>Ändrad alldeles nyss av {0} på {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now_you" xml:space="preserve">
+    <value>Ändrad alldeles nyss av dig</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.</comment>
+  </data>
+  <data name="bot_file_changed_now_you_on" xml:space="preserve">
+    <value>Ändrad alldeles nyss av dig på {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_you" xml:space="preserve">
+    <value>Ändrad {} av dig</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".</comment>
+  </data>
+  <data name="bot_file_changed_you_on" xml:space="preserve">
+    <value>Ändrad {0} av dig på {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>Filen ändrades under redigeringen</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -4841,6 +4869,14 @@
   <data name="bot_file_copy_line" xml:space="preserve">
     <value>Din version hamnar i en ny fil bredvid. Den andra finns kvar.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.one" xml:space="preserve">
+    <value>{} till från raderad e-post</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.other" xml:space="preserve">
+    <value>{} till från raderad e-post</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
   </data>
   <data name="bot_file_discard_body" xml:space="preserve">
     <value>Dina osparade ändringar i den här filen raderas.</value>
@@ -4933,6 +4969,14 @@
   <data name="bot_file_which" xml:space="preserve">
     <value>Vilken fil?</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_why_mail" xml:space="preserve">
+    <value>{0} skrev ”{1}” den {2}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.</comment>
+  </data>
+  <data name="bot_file_why_mail_you" xml:space="preserve">
+    <value>Du skrev ”{0}” den {1}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.</comment>
   </data>
   <data name="bot_file_yours" xml:space="preserve">
     <value>Din version</value>
@@ -5365,6 +5409,10 @@
   <data name="bot_run_output_start" xml:space="preserve">
     <value>Från början</value>
     <comment>The Bot’s run (T1): reads the output from its start.</comment>
+  </data>
+  <data name="bot_run_pick_model" xml:space="preserve">
+    <value>Välj en modell för att börja.</value>
+    <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Skriv till agenten</value>
@@ -8555,6 +8603,142 @@ rätt sätt</value>
   <data name="burner_rotate_update_sites" xml:space="preserve">
     <value>Ändra din adress på de här webbplatserna</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
+  <data name="burner_rule_after" xml:space="preserve">
+    <value>Sedan tittar den en gång om dagen och frågar inte igen. Du kan stänga av den när som helst.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.</comment>
+  </data>
+  <data name="burner_rule_by" xml:space="preserve">
+    <value>Din regel: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).</comment>
+  </data>
+  <data name="burner_rule_changed" xml:space="preserve">
+    <value>Dina listor har ändrats. Titta igen innan du slår på den.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.</comment>
+  </data>
+  <data name="burner_rule_checking" xml:space="preserve">
+    <value>Går igenom din e-post: {0} av {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.</comment>
+  </data>
+  <data name="burner_rule_done.one" xml:space="preserve">
+    <value>Prenumerationen avslutad på {} lista</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.other" xml:space="preserve">
+    <value>Prenumerationen avslutad på {} listor</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_failed" xml:space="preserve">
+    <value>Det fungerade inte. Försök igen.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.</comment>
+  </data>
+  <data name="burner_rule_filter" xml:space="preserve">
+    <value>Av en regel</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.</comment>
+  </data>
+  <data name="burner_rule_get_model" xml:space="preserve">
+    <value>Ladda ner en modell till den här enheten</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.</comment>
+  </data>
+  <data name="burner_rule_keep" xml:space="preserve">
+    <value>Behåll den här listan</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.</comment>
+  </data>
+  <data name="burner_rule_kept" xml:space="preserve">
+    <value>Du behåller den här listan</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.</comment>
+  </data>
+  <data name="burner_rule_last_run" xml:space="preserve">
+    <value>Senast kontrollerat: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.</comment>
+  </data>
+  <data name="burner_rule_leave" xml:space="preserve">
+    <value>Avsluta prenumerationen på den här listan</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.</comment>
+  </data>
+  <data name="burner_rule_let" xml:space="preserve">
+    <value>Låt regeln avgöra</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.</comment>
+  </data>
+  <data name="burner_rule_model_unread" xml:space="preserve">
+    <value>Det gick inte att kontrollera om AI-modeller kan köras på den här enheten.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.</comment>
+  </data>
+  <data name="burner_rule_never" xml:space="preserve">
+    <value>Den rör aldrig mejl från personer, kvitton, inloggningskoder, kategorier eller grupper.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.</comment>
+  </data>
+  <data name="burner_rule_no_model" xml:space="preserve">
+    <value>Den här enheten kan inte köra en modell. Slå på regeln från en av dina enheter som kan.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.</comment>
+  </data>
+  <data name="burner_rule_no_model_on" xml:space="preserve">
+    <value>Regeln körs inte på den här enheten. Den körs på dina andra enheter.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.</comment>
+  </data>
+  <data name="burner_rule_none_today" xml:space="preserve">
+    <value>Det finns ingen lista att lämna i dag.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.</comment>
+  </data>
+  <data name="burner_rule_preview_line" xml:space="preserve">
+    <value>Ta bort dem du vill behålla.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.</comment>
+  </data>
+  <data name="burner_rule_preview_title" xml:space="preserve">
+    <value>Listor den skulle lämna i dag</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.</comment>
+  </data>
+  <data name="burner_rule_private" xml:space="preserve">
+    <value>En modell på din egen enhet avgör. Inget av din e-post lämnar enheten för det här.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.</comment>
+  </data>
+  <data name="burner_rule_see_lists" xml:space="preserve">
+    <value>Visa listorna</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.</comment>
+  </data>
+  <data name="burner_rule_sender_line.one" xml:space="preserve">
+    <value>{0} mejl, det senaste {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.other" xml:space="preserve">
+    <value>{0} mejl, det senaste {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_today.one" xml:space="preserve">
+    <value>{} i dag</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.other" xml:space="preserve">
+    <value>{} i dag</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.one" xml:space="preserve">
+    <value>Slå på och lämna {} lista</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.other" xml:space="preserve">
+    <value>Slå på och lämna {} listor</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_unopened_lists" xml:space="preserve">
+    <value>Avsluta prenumerationen på listor jag aldrig öppnar</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.</comment>
+  </data>
+  <data name="burner_rule_unopened_lists_line" xml:space="preserve">
+    <value>Listor som har skickat dig minst {0} mejl på {1} dagar utan att du har öppnat något. Högst {2} om dagen.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.</comment>
+  </data>
+  <data name="burner_rules" xml:space="preserve">
+    <value>Regler</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
+  </data>
+  <data name="burner_rules_on.one" xml:space="preserve">
+    <value>{} på</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.other" xml:space="preserve">
+    <value>{} på</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Sök i alla inkorgar</value>
@@ -18766,6 +18950,10 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Annat</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
+  <data name="plan_own_storage" xml:space="preserve">
+    <value>Det här nätverkets inställningar och filer finns på dina egna enheter. Den här planen behöver ha dem hos URnetwork, och det går inte att flytta dem än.</value>
+    <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
+  </data>
   <data name="plan_price_per_month" xml:space="preserve">
     <value>{}/månad</value>
     <comment>Monthly plan card label: the store-formatted price per month.</comment>
@@ -21186,6 +21374,14 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Håll öppen</value>
     <comment>Button of quit_enclave_title: the app stays open and nothing changes.</comment>
   </data>
+  <data name="quit_mail_line" xml:space="preserve">
+    <value>Om du avslutar väntar e-post som den här datorn fortfarande skickar tills URnetwork är öppet igen.</value>
+    <comment>Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.</comment>
+  </data>
+  <data name="quit_mail_title" xml:space="preserve">
+    <value>Avsluta nu? Ett mejl skickas fortfarande</value>
+    <comment>Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.</comment>
+  </data>
   <data name="quit_urnetwork" xml:space="preserve">
     <value>Avsluta URnetwork</value>
     <comment>Used in NetworkApp.swift.</comment>
@@ -22252,6 +22448,10 @@ innehåll i världen</value>
   <data name="set_up_error_failed" xml:space="preserve">
     <value>Det gick inte att konfigurera Burner och Bot. Försök igen.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_host_store" xml:space="preserve">
+    <value>URnetwork-tillägget i din webbläsare, eller en annan URnetwork-app på den här datorn, sparar inloggningen till ditt konto där andra program kan läsa den. Uppdatera tillägget eller appen och försök igen.</value>
+    <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
     <value>Den här datorn kan inte kontrollera att det är du, och det krävs för en återställningskod. Fortsätt utan orden så länge och skapa en kod senare på en annan enhet.</value>
@@ -26187,6 +26387,10 @@ som det borde vara.</value>
     <value>För enheter</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.</comment>
   </data>
+  <data name="team_own_role_for_one" xml:space="preserve">
+    <value>En roll är för personer, för enheter eller för båda.</value>
+    <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
+  </data>
   <data name="team_own_role_halves" xml:space="preserve">
     <value>Den som läggs till i rollen får dess åtkomst direkt. Rättigheterna kommer först när ägare och administratörer har signerat.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.</comment>
@@ -26238,6 +26442,10 @@ som det borde vara.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>De här enheterna pausas tills de är uppdaterade</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_more" xml:space="preserve">
+    <value>Fler enheter pausas än de som visas här.</value>
+    <comment>A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.</comment>
   </data>
   <data name="team_own_roles_turn_on_removals" xml:space="preserve">
     <value>Till dess får de här enheterna inte veta vem som har tagits bort från teamet.</value>
@@ -26650,6 +26858,10 @@ som det borde vara.</value>
   <data name="team_role_not_in_team" xml:space="preserve">
     <value>Inte i teamet</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.</comment>
+  </data>
+  <data name="team_role_not_let_in" xml:space="preserve">
+    <value>Ingen har släppt in personen i teamet än, så rollen kan inte ändras.</value>
+    <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Vem som har den här rollen</value>
@@ -27554,6 +27766,10 @@ som det borde vara.</value>
   <data name="team_standing" xml:space="preserve">
     <value>Det här nätverket är nu ett team. Logga in igen för att se personer och inställningar.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_storage_first" xml:space="preserve">
+    <value>Ett team har sina inställningar, sin e-post, sina sessioner och sina filer hos URnetwork. Dina finns nu på dina egna enheter. Först flyttas dina inställningar, och du betalar inget innan de har kommit fram.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Det här loggar ut dig från {} på den här enheten. Du kan byta tillbaka.</value>

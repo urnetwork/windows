@@ -108,10 +108,6 @@
     <value>Toto přihlášení se nepodařilo uložit. Zkuste to znovu.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The sign-in itself went well, but the app couldn't keep it for the time that it runs, so the pages stay closed.</comment>
   </data>
-  <data name="account_sign_in_other" xml:space="preserve">
-    <value>To je jiný účet. Nic se nezměnilo.</value>
-    <comment>A sign-in to the account again, on a computer whose device stays signed in (AccountSignIn.swift): the person signed in to another account than this device's, or with a name that has none. The sign-in page stays open for another try, and the device keeps what it had.</comment>
-  </data>
   <data name="account_sign_in_other_account" xml:space="preserve">
     <value>To je jiný účet. Přihlaste se k účtu, který toto zařízení používá, nebo se nejdřív odhlaste.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.</comment>
@@ -4894,6 +4890,38 @@
     <value>Změněno {0}, autor: {1}</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
   </data>
+  <data name="bot_file_changed_by_on" xml:space="preserve">
+    <value>Změněno {0}, autor: {1}, zařízení: {2}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now" xml:space="preserve">
+    <value>Změněno právě teď</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.</comment>
+  </data>
+  <data name="bot_file_changed_now_by" xml:space="preserve">
+    <value>Změněno právě teď, autor: {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.</comment>
+  </data>
+  <data name="bot_file_changed_now_by_on" xml:space="preserve">
+    <value>Změněno právě teď, autor: {0}, zařízení: {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now_you" xml:space="preserve">
+    <value>Právě teď změněno vámi</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.</comment>
+  </data>
+  <data name="bot_file_changed_now_you_on" xml:space="preserve">
+    <value>Právě teď změněno vámi na zařízení {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_you" xml:space="preserve">
+    <value>Změněno vámi {}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".</comment>
+  </data>
+  <data name="bot_file_changed_you_on" xml:space="preserve">
+    <value>Změněno vámi {0} na zařízení {1}</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>Soubor se během úprav změnil</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -4905,6 +4933,22 @@
   <data name="bot_file_copy_line" xml:space="preserve">
     <value>Vaše verze se uloží do nového souboru vedle. Druhá zůstane.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.one" xml:space="preserve">
+    <value>{} další ze smazané pošty</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.few" xml:space="preserve">
+    <value>{} další ze smazané pošty</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.many" xml:space="preserve">
+    <value>{} dalšího ze smazané pošty</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.other" xml:space="preserve">
+    <value>{} dalších ze smazané pošty</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
   </data>
   <data name="bot_file_discard_body" xml:space="preserve">
     <value>Vaše neuložené změny v tomto souboru se smažou.</value>
@@ -4997,6 +5041,14 @@
   <data name="bot_file_which" xml:space="preserve">
     <value>Který soubor?</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_why_mail" xml:space="preserve">
+    <value>{0} – „{1}“, {2}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.</comment>
+  </data>
+  <data name="bot_file_why_mail_you" xml:space="preserve">
+    <value>Vaše slova „{0}“, {1}</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.</comment>
   </data>
   <data name="bot_file_yours" xml:space="preserve">
     <value>Vaše verze</value>
@@ -5437,6 +5489,10 @@
   <data name="bot_run_output_start" xml:space="preserve">
     <value>Od začátku</value>
     <comment>The Bot’s run (T1): reads the output from its start.</comment>
+  </data>
+  <data name="bot_run_pick_model" xml:space="preserve">
+    <value>Nejdřív vyberte model.</value>
+    <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Napište agentovi</value>
@@ -8746,6 +8802,182 @@ správným způsobem</value>
   <data name="burner_rotate_update_sites" xml:space="preserve">
     <value>Změňte si na těchto webech adresu</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
+  <data name="burner_rule_after" xml:space="preserve">
+    <value>Potom se dívá jednou denně a už se neptá. Kdykoli je můžete vypnout.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.</comment>
+  </data>
+  <data name="burner_rule_by" xml:space="preserve">
+    <value>Vaše pravidlo: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).</comment>
+  </data>
+  <data name="burner_rule_changed" xml:space="preserve">
+    <value>Vaše seznamy se změnily. Než pravidlo zapnete, podívejte se znovu.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.</comment>
+  </data>
+  <data name="burner_rule_checking" xml:space="preserve">
+    <value>Prochází se vaše pošta: {0} z {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.</comment>
+  </data>
+  <data name="burner_rule_done.one" xml:space="preserve">
+    <value>Odběr zrušen u {} seznamu</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.few" xml:space="preserve">
+    <value>Odběr zrušen u {} seznamů</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.many" xml:space="preserve">
+    <value>Odběr zrušen u {} seznamu</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_done.other" xml:space="preserve">
+    <value>Odběr zrušen u {} seznamů</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_failed" xml:space="preserve">
+    <value>Nepovedlo se to. Zkuste to znovu.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.</comment>
+  </data>
+  <data name="burner_rule_filter" xml:space="preserve">
+    <value>Podle pravidla</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.</comment>
+  </data>
+  <data name="burner_rule_get_model" xml:space="preserve">
+    <value>Stáhnout model do tohoto zařízení</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.</comment>
+  </data>
+  <data name="burner_rule_keep" xml:space="preserve">
+    <value>Ponechat tento seznam</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.</comment>
+  </data>
+  <data name="burner_rule_kept" xml:space="preserve">
+    <value>Tento seznam si ponecháváte</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.</comment>
+  </data>
+  <data name="burner_rule_last_run" xml:space="preserve">
+    <value>Poslední kontrola: {}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.</comment>
+  </data>
+  <data name="burner_rule_leave" xml:space="preserve">
+    <value>Zrušit odběr tohoto seznamu</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.</comment>
+  </data>
+  <data name="burner_rule_let" xml:space="preserve">
+    <value>Nechat rozhodnout pravidlo</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.</comment>
+  </data>
+  <data name="burner_rule_model_unread" xml:space="preserve">
+    <value>Nepodařilo se ověřit, zda na tomto zařízení mohou běžet modely AI.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.</comment>
+  </data>
+  <data name="burner_rule_never" xml:space="preserve">
+    <value>Nikdy se nedotkne pošty od lidí, účtenek, přihlašovacích kódů, kategorií ani skupin.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.</comment>
+  </data>
+  <data name="burner_rule_no_model" xml:space="preserve">
+    <value>Na tomto zařízení nemůže model běžet. Zapněte pravidlo na některém ze svých zařízení, kde to jde.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.</comment>
+  </data>
+  <data name="burner_rule_no_model_on" xml:space="preserve">
+    <value>Na tomto zařízení pravidlo neběží. Běží na vašich ostatních zařízeních.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.</comment>
+  </data>
+  <data name="burner_rule_none_today" xml:space="preserve">
+    <value>Dnes není žádný seznam, který by opustilo.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.</comment>
+  </data>
+  <data name="burner_rule_preview_line" xml:space="preserve">
+    <value>Vyjměte ty, které si chcete nechat.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.</comment>
+  </data>
+  <data name="burner_rule_preview_title" xml:space="preserve">
+    <value>Seznamy, které by dnes opustilo</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.</comment>
+  </data>
+  <data name="burner_rule_private" xml:space="preserve">
+    <value>Rozhoduje model na vašem vlastním zařízení. Nic z vaší pošty kvůli tomu zařízení neopustí.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.</comment>
+  </data>
+  <data name="burner_rule_see_lists" xml:space="preserve">
+    <value>Zobrazit seznamy</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.</comment>
+  </data>
+  <data name="burner_rule_sender_line.one" xml:space="preserve">
+    <value>{0} e-mail, poslední {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.few" xml:space="preserve">
+    <value>{0} e-maily, poslední {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.many" xml:space="preserve">
+    <value>{0} e-mailu, poslední {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_sender_line.other" xml:space="preserve">
+    <value>{0} e-mailů, poslední {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_today.one" xml:space="preserve">
+    <value>{} dnes</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.few" xml:space="preserve">
+    <value>{} dnes</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.many" xml:space="preserve">
+    <value>{} dnes</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_today.other" xml:space="preserve">
+    <value>{} dnes</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.one" xml:space="preserve">
+    <value>Zapnout a opustit {} seznam</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.few" xml:space="preserve">
+    <value>Zapnout a opustit {} seznamy</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.many" xml:space="preserve">
+    <value>Zapnout a opustit {} seznamu</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.other" xml:space="preserve">
+    <value>Zapnout a opustit {} seznamů</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_unopened_lists" xml:space="preserve">
+    <value>Rušit odběr seznamů, které nikdy neotvírám</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.</comment>
+  </data>
+  <data name="burner_rule_unopened_lists_line" xml:space="preserve">
+    <value>Seznamy, které vám za {1} dní poslaly aspoň {0} e-maily a žádný jste neotevřeli. Nejvýše {2} denně.</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.</comment>
+  </data>
+  <data name="burner_rules" xml:space="preserve">
+    <value>Pravidla</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
+  </data>
+  <data name="burner_rules_on.one" xml:space="preserve">
+    <value>{} zapnuté</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.few" xml:space="preserve">
+    <value>{} zapnutá</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.many" xml:space="preserve">
+    <value>{} zapnutého</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_on.other" xml:space="preserve">
+    <value>{} zapnutých</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Hledat ve všech schránkách</value>
@@ -19252,6 +19484,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Jiná odpověď</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
+  <data name="plan_own_storage" xml:space="preserve">
+    <value>Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Tento plán je potřebuje mít u URnetwork a přesunout je zatím nejde.</value>
+    <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
+  </data>
   <data name="plan_price_per_month" xml:space="preserve">
     <value>{}/měsíc</value>
     <comment>Monthly plan card label: the store-formatted price per month.</comment>
@@ -21792,6 +22028,14 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Nechat otevřené</value>
     <comment>Button of quit_enclave_title: the app stays open and nothing changes.</comment>
   </data>
+  <data name="quit_mail_line" xml:space="preserve">
+    <value>Pokud aplikaci ukončíte, pošta, kterou tento počítač ještě odesílá, počká, dokud nebude URnetwork znovu otevřený.</value>
+    <comment>Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.</comment>
+  </data>
+  <data name="quit_mail_title" xml:space="preserve">
+    <value>Ukončit teď? Ještě se odesílá zpráva</value>
+    <comment>Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.</comment>
+  </data>
   <data name="quit_urnetwork" xml:space="preserve">
     <value>Opustit URnetwork</value>
     <comment>Used in NetworkApp.swift.</comment>
@@ -22898,6 +23142,10 @@ kontent světa</value>
   <data name="set_up_error_failed" xml:space="preserve">
     <value>Burner a Bot se nepodařilo nastavit. Zkuste to znovu.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_host_store" xml:space="preserve">
+    <value>Rozšíření URnetwork v prohlížeči nebo jiná aplikace URnetwork v tomto počítači uchovává přihlášení k vašemu účtu tam, kde ho mohou číst jiné programy. Aktualizujte rozšíření nebo aplikaci a zkuste to znovu.</value>
+    <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
     <value>Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov a kód si vytvořte později na jiném zařízení.</value>
@@ -26985,6 +27233,10 @@ jaký by měl být.</value>
     <value>Pro zařízení</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.</comment>
   </data>
+  <data name="team_own_role_for_one" xml:space="preserve">
+    <value>Role je pro lidi, pro zařízení nebo pro obojí.</value>
+    <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
+  </data>
   <data name="team_own_role_halves" xml:space="preserve">
     <value>Kdo je do role přidán, má hned její přístup. Její práva dostane, až podepíšou vlastníci a správci.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.</comment>
@@ -27036,6 +27288,10 @@ jaký by měl být.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Tato zařízení se pozastaví, dokud se neaktualizují</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_more" xml:space="preserve">
+    <value>Pozastaví se i další zařízení, která tu nejsou uvedena.</value>
+    <comment>A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.</comment>
   </data>
   <data name="team_own_roles_turn_on_removals" xml:space="preserve">
     <value>Do té doby se tato zařízení nedozvědí, kdo byl z týmu odebrán.</value>
@@ -27448,6 +27704,10 @@ jaký by měl být.</value>
   <data name="team_role_not_in_team" xml:space="preserve">
     <value>Není v týmu</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.</comment>
+  </data>
+  <data name="team_role_not_let_in" xml:space="preserve">
+    <value>Zatím ho nikdo nevpustil do týmu, takže jeho roli nelze změnit.</value>
+    <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Kdo má tuto roli</value>
@@ -28368,6 +28628,10 @@ jaký by měl být.</value>
   <data name="team_standing" xml:space="preserve">
     <value>Tato síť je teď tým. Přihlaste se znovu, abyste viděli její lidi a nastavení.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_storage_first" xml:space="preserve">
+    <value>Tým má svá nastavení, poštu, relace a soubory u URnetwork. Vaše jsou teď na vašich vlastních zařízeních. Nejdřív se přesunou vaše nastavení, a dokud nedorazí, nic neplatíte.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Tím se na tomto zařízení odhlásíte ze sítě {}. Můžete se přepnout zpět.</value>

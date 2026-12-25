@@ -8,7 +8,6 @@
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/GoApps/GoCompilerRow.h"
-#include "Sidecar/Areas/Storage/CapChoices.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -21,16 +20,6 @@ using Snapshot = urnet::SidecarStorageSnapshot;
 using kit::hstring;
 
 bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
-
-// Where the data lives isn't known before the network's plan is, and nothing failed. From
-// sdk 0bcd534c3 on the snapshot says so.
-bool WhereNotKnown(const auto& storage) {
-  if constexpr (requires { storage.where_not_known; }) {
-    return storage.where_not_known;
-  } else {
-    return false;
-  }
-}
 
 hstring CapWords(int64_t byteCount) {
   return byteCount == 0 ? Loc("storage_cap_none") : Say("storage_cap_of", SizeInSentence(byteCount));
@@ -72,6 +61,7 @@ std::vector<hstring> About(const Snapshot& storage) {
   const auto& where = *storage.where;
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<hstring> lines;
+  if (storage.joined_after_start_over) lines.push_back(Say("storage_start_joined", InSentence(where.holder_name)));
   if (where.id == urnet::SidecarStorageWhereHosted) {
     lines.push_back(Say("storage_hosted_line"));
   } else if (where.id == urnet::SidecarStorageWhereIsland) {
@@ -89,6 +79,16 @@ std::vector<hstring> About(const Snapshot& storage) {
   if (ends != 0) lines.push_back(Say("storage_ends_on", InSentence(DayText(ends))));
   if (storage.can_pair) lines.push_back(Loc("storage_devices_own"));
   return lines;
+}
+
+// This device changes over to the network's store: until it has, its reads and saves fail
+// and none is lost.
+hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
+  if (moving.state_id == urnet::SidecarStorageMovingWaits) {
+    return Say("storage_moving_waits", InSentence(moving.holder_name));
+  }
+  if (moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed) return Loc("storage_moving_waits_unnamed");
+  return Loc("storage_moving");
 }
 
 hstring WaitsLine(const Snapshot& storage) {
@@ -141,6 +141,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  protected:
+  void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // what the open page was of is no longer there
@@ -169,6 +170,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
+    AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
     const std::wstring failed{Loc("storage_unread")};
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     // what is left here is there also while the network's own storage can't be read
@@ -178,6 +180,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Snapshot& storage = *shown_;
+    if (storage.moving) items.push_back(MessageItem("moving", MovingWords(*storage.moving)));
     if (storage.keys_missing) {
       items.push_back({.key = "attention", .part = kit::Attention{.title = Loc("sidecar_state_keystore_lost")}});
     } else if (!storage.full_holder_name.empty()) {
@@ -200,7 +203,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
       }
-    } else if (WhereNotKnown(storage)) {
+    } else if (storage.where_not_known) {
       items.push_back(MessageItem("where-not-known", Loc("storage_where_not_known")));
     } else {
       items.push_back(Unread("where-unread", Loc("storage_unread")));
@@ -308,7 +311,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     AddActNotice(items);
     items.push_back({.key = "used", .part = kit::Note{Say("storage_used_now", SizeInSentence(part.used_byte_count))}});
     std::vector<kit::Row> rows;
-    for (const int64_t size : CapChoices(part.cap_byte_count, part.disk_byte_count)) {
+    for (const int64_t size : ValuesOf(part.cap_choices)) {
       rows.push_back({.key = "cap-" + std::to_string(size),
                       .title = size == 0 ? Loc("storage_cap_none") : SizeText(size),
                       .end = kit::End::Choice(size == chosen_),
@@ -396,6 +399,16 @@ Snapshot Sample(const char* where) {
   storage.part->id = urnet::SidecarStoragePartStore;
   storage.part->used_byte_count = 12'400'000'000;
   storage.part->cap_byte_count = 50'000'000'000;
+  storage.part->cap_choices = urnet::Int64List{0,
+                                               1'000'000'000,
+                                               2'000'000'000,
+                                               5'000'000'000,
+                                               10'000'000'000,
+                                               20'000'000'000,
+                                               50'000'000'000,
+                                               100'000'000'000,
+                                               200'000'000'000,
+                                               500'000'000'000};
   storage.part->disk_byte_count = 512'000'000'000;
   storage.part->disk_free_byte_count = 201'000'000'000;
   storage.can_export = true;
@@ -420,6 +433,9 @@ void AddSamples(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  Snapshot joined = island;
+  joined.joined_after_start_over = true;
+  add("storage-joined", MakesSample<StorageScreen>(joined));
   add("storage-compiler", [island](const ScreenContext& context) {
     auto screen = std::make_shared<StorageScreen>(context);
     bot::GoCompilerRow::Snapshot compiler;
@@ -442,6 +458,7 @@ void AddSamples(Areas& areas) {
   indexer.part->cap_byte_count = 0;
   indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
   indexer.full_holder_name = "nas";
+  indexer.moving = urnet::SidecarStorageMoving{urnet::SidecarStorageMovingWaits, "nas"};
   indexer.can_export = false;
   indexer.read = SampleRead("content", "offline", true);
   add("storage-indexer", MakesSample<StorageScreen>(indexer));
@@ -458,9 +475,7 @@ void AddSamples(Areas& areas) {
   Snapshot starting;
   starting.read = SampleRead("content", "offline", true);
   starting.part = island.part;
-  [](auto& storage) {
-    if constexpr (requires { storage.where_not_known; }) storage.where_not_known = true;
-  }(starting);
+  starting.where_not_known = true;
   add("storage-starting", MakesSample<StorageScreen>(starting));
   Snapshot loading;
   loading.read = SampleRead("loading");

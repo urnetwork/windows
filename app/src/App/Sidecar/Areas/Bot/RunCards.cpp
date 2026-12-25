@@ -499,17 +499,8 @@ double WaitingCards::least(int lines) {
 
 namespace {
 
-// All a person decides by: with another word in it, it is another request.
-std::string AskedOf(const urnet::SidecarApprovalDetail& detail) {
-  std::string asked = detail.action_id + "\n" + detail.text;
-  for (const std::string& flag : ValuesOf(detail.flags)) asked += "\n" + flag;
-  for (const auto& field : ValuesOf(detail.fields)) {
-    asked += "\n" + field.label_id + "\n" + field.text + "\n" + field.before;
-  }
-  return asked;
-}
-
-// The same of what a run asks. A review is another one when it was made again.
+// All a person decides by: with another word in it, it is another request. A review is
+// another one when it was made again.
 std::string AskedOf(const urnet::SidecarRunRequest& request) {
   return request.title + "\n" + request.message + "\n" +
          (request.review ? std::to_string(request.review->created_millis) : std::string());
@@ -528,6 +519,15 @@ std::string AskedOf(const std::vector<urnet::SidecarRunQuestionPart>& parts) {
   return asked;
 }
 
+// How often it can be done, where that isn't once.
+kit::Facts UsesOf(const auto& approval) {
+  kit::Facts facts;
+  if (approval.template_ || 1 < approval.use_count) {
+    facts.facts.push_back({Loc("settings_approval_uses"), CountText(approval.use_count)});
+  }
+  return facts;
+}
+
 }  // namespace
 
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts) {
@@ -539,23 +539,21 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   }
   if (!approval.detail) return card;
   const urnet::SidecarApprovalDetail& detail = *approval.detail;
-  card.asked = AskedOf(detail);
+  card.asked = settings::ApprovalAsked(detail);
   std::vector<kit::Item>& items = card.items;
-  // what to look out for comes before what it is about: that can be longer than the card
-  std::vector<hstring> notes;
-  for (const std::string& flag : ValuesOf(detail.flags)) notes.push_back(NameText(flag));
-  AddNote(items, key + "-notes", Paragraphs(notes));
+  // what a yes means and what to look out for come before what it is about: that can be
+  // longer than the card
   AddNote(items, key + "-act", settings::ApprovalActWords(detail.action_id));
-  if (!detail.text.empty()) {
+  settings::AddApprovalAsked(items, key + "-", detail.meanings, detail.warnings, detail.fields, approval.tainted,
+                             UsesOf(detail));
+  // the core's own text, where this build's words don't say it all. The events of a calendar,
+  // the machines of a removal and the number to compare have words on the approval's page alone
+  const bool wholeHere = settings::ApprovalIsWorded(detail) && ValuesOf(detail.events).empty() &&
+                         ValuesOf(detail.workers).empty() && detail.safety_number.empty();
+  if (!wholeHere && !detail.text.empty()) {
     items.push_back({.key = key + "-text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
   }
-  // the parts of what it does, where it has any beside its text
-  kit::Facts facts;
-  for (const auto& field : ValuesOf(detail.fields)) {
-    facts.facts.push_back({settings::ApprovalFieldLabel(field.label_id),
-                           settings::ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
-  }
-  items.push_back({.key = key + "-facts", .part = std::move(facts)});
+  settings::AddApprovalLines(items, key + "-ids", detail.support_fields);
 
   const bool idle = approval.deciding_id.empty();
   const auto decision = [&](const char* label, const char* decision) {
@@ -573,7 +571,6 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
   if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
   if (detail.can_approve) {
-    if (detail.asks_key) settings::AddApprovalMeanings(items, key + "-key", detail.meanings);
     AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
   }
   std::vector<kit::Action> actions;
@@ -603,8 +600,15 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
 
 WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval) {
   WaitingCard card{.key = "elsewhere-" + key, .title = Loc("bot_run_approval_title")};
-  card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
   if (approval.tainted) card.warning = Loc("private_outside");
+  AddNote(card.items, "act", settings::ApprovalActWords(approval.approval_kind));
+  settings::AddApprovalAsked(card.items, {}, approval.meanings, approval.warnings, approval.fields, approval.tainted,
+                             UsesOf(approval));
+  if (!settings::ApprovalIsWorded(approval)) {
+    card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
+  }
+  settings::AddApprovalLines(card.items, "ids", approval.support_fields);
+  settings::AddApprovalWarnings(card.items, "reason", approval.reasons);
   AddNote(card.items, "notes", Paragraphs({approval.parked ? Loc("bot_run_carries_on") : hstring{},
                                            AnswerOnWords(approval.answer_devices, approval.answer_devices_more),
                                            approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));

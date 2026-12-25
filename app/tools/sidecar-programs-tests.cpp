@@ -111,6 +111,9 @@ void ArchiveCases() {
 
   Check(LinkForOf("team") == LinkFor::Team, "a link for the team says so");
   Check(LinkForOf("anyone") == LinkFor::AnyAccount, "and one for any account");
+  Check(PicksAudience(true, false, 2), "the person picks whom a link is for");
+  Check(!PicksAudience(true, false, 1) && !PicksAudience(true, false, 0), "not where the network leaves one or none");
+  Check(!PicksAudience(true, true, 2) && !PicksAudience(false, false, 2), "nor once it was sent, nor for a file");
   for (const char* const other : {"", "Team", "anyone ", "friends"}) {
     Check(LinkForOf(other) == LinkFor::Unsaid, "any other word claims nothing about who can read it");
   }

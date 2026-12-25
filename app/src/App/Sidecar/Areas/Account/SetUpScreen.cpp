@@ -466,6 +466,15 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
     if (shown_ && shown_->offline && !restore_.begun) {
       items.push_back(NoteItem("offline", Loc("sidecar_state_offline")));
     }
+    // the network was started over from here, and the old device is still there to go back to
+    if (shown_ && !restore_.begun && shown_->has_old_device &&
+        (shown_->state_id == urnet::SidecarWaitingToBeLetIn || shown_->state_id == urnet::SidecarWaitingLetIn)) {
+      items.push_back({.key = "old",
+                       .part = kit::Group{{{.key = kTakeBack,
+                                            .title = Loc("take_back_title"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kTakeBack}); }}}}});
+    }
     Show(std::move(items));
     page().SetFoot(std::move(foot));
   }
@@ -720,6 +729,9 @@ void AddWaitingSamples(Areas& areas) {
                      {.section = Section::Account, .detail = MakesSample<WaitingScreen>(std::move(sample))});
   };
   add("waiting", SampleWait(urnet::SidecarWaitingByDevice));
+  WaitSnapshot old = SampleWait(urnet::SidecarWaitingByDevice);
+  old.has_old_device = true;
+  add("waiting-old", std::move(old));
   add("waiting-admin", SampleWait(urnet::SidecarWaitingByAdmin));
   add("waiting-code", SampleWait(urnet::SidecarWaitingByCode));
   WaitSnapshot nobody = SampleWait(urnet::SidecarWaitingByNobody);

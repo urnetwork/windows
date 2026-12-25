@@ -93,6 +93,7 @@ hstring CloudErrorWords(const std::string& errorId, const std::string& text, con
   if (errorId == urnet::SidecarCloudErrorNotOffered) return Loc("cloud_error_not_offered");
   if (errorId == urnet::SidecarCloudErrorSignIn) return Loc("cloud_error_sign_in");
   if (errorId == urnet::SidecarCloudErrorHoldsStore) return Loc("cloud_error_holds_store");
+  if (errorId == urnet::SidecarCloudErrorReplaced) return Loc("sign_in_replaced");
   if (errorId == urnet::SidecarCloudErrorEnroll) return Loc("cloud_error_enroll");
   if (errorId == urnet::SidecarCloudErrorConsole) return Loc("cloud_error_console");
   if (errorId == urnet::SidecarCloudErrorRevokeFirst) return Loc("cloud_error_revoke_first");
