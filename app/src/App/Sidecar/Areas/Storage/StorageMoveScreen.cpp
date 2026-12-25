@@ -182,14 +182,21 @@ kit::Item CardItem(const std::string& key, const hstring& words) {
 
 // ---- the offer: what goes to URnetwork, before anything is paid ----
 
-// At `offer` alone: later it is a move as any other.
+// The plan it is offered for, and after the offer the one that the network has.
 bool IsForPro(const Move& move) { return move.plan_id == urnet::SidecarStorageMovePlanPro; }
 
-hstring OfferTitle(const Move& move) {
+bool IsOffer(const Move& move) { return move.step_id == urnet::SidecarStorageMoveStepOffer; }
+// The person's second device: what is on it goes nowhere before their yes on it.
+bool IsAsk(const Move& move) { return move.step_id == urnet::SidecarStorageMoveStepAsk; }
+
+hstring TitleOf(const Move& move) {
+  if (IsAsk(move)) return Loc("storage_move_ask_title");
+  if (!IsOffer(move)) return Loc("storage_move_title");
   return IsForPro(move) ? Loc("storage_move_offer_title_pro") : Loc("storage_move_offer_title");
 }
-// What its button says, and the sentence that names it.
+// What the button of an offer or of `ask` says, and the sentence that names it.
 hstring OfferAct(const Move& move) {
+  if (IsAsk(move)) return Loc("storage_move_ask_action");
   return IsForPro(move) ? Loc("storage_move_title") : Loc("storage_move_offer_action");
 }
 
@@ -222,6 +229,11 @@ hstring ThereText(const Move& move) {
   return Say("storage_move_offer_there_pro", SizeInSentence(move.included_byte_count), device);
 }
 
+// Where the app has the storage itself, it goes on only while the app is open.
+hstring KeepText(const Move& move) {
+  return move.keep_open ? Loc("storage_move_offer_keep_open") : Loc("storage_move_offer_keep_on");
+}
+
 // All that the yes says yes to, in this order. The devices stand in it whole: it is the
 // yes that gives them full access.
 std::vector<kit::Item> OfferItems(const Move& move) {
@@ -243,8 +255,7 @@ std::vector<kit::Item> OfferItems(const Move& move) {
   } else {
     add(Say(pro ? "storage_move_offer_files_time_pro" : "storage_move_offer_files_time", InSentence(length)));
   }
-  // where the app has the storage itself, it goes on only while the app is open
-  add(move.keep_open ? Loc("storage_move_offer_keep_open") : Loc("storage_move_offer_keep_on"));
+  add(KeepText(move));
   if (!pro && 0 < move.included_byte_count) add(Say("storage_move_offer_included", included));
   if (0 < move.month_nano_usd) {
     add(Say("storage_move_offer_cost", InSentence(kit::MoneyText(move.month_nano_usd, kit::MoneyForm::Price))));
@@ -360,9 +371,7 @@ std::string SupportText(const Move& move) {
 std::vector<hstring> NotesOf(const Move& move) {
   std::vector<hstring> notes;
   // these say all of it themselves
-  if (move.step_id == urnet::SidecarStorageMoveStepOffer || move.step_id == urnet::SidecarStorageMoveStepUnpaid) {
-    return notes;
-  }
+  if (IsOffer(move) || IsAsk(move) || move.step_id == urnet::SidecarStorageMoveStepUnpaid) return notes;
   if (move.step_id == urnet::SidecarStorageMoveStepNew) {
     if (move.can_start) notes.push_back(Loc("storage_move_listed_first"));
   } else if (move.step_id == urnet::SidecarStorageMoveStepReview) {
@@ -492,8 +501,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   void ShowMove() {
     const Move* move = this->move();
     const Clash* clash = this->clash();
-    const bool offers = move && move->step_id == urnet::SidecarStorageMoveStepOffer;
-    SetTitle(offers ? OfferTitle(*move) : Loc("storage_move_title"));
+    SetTitle(move ? TitleOf(*move) : Loc("storage_move_title"));
     KeepAwake();
     // neither choice outlives what it was made of
     const std::string of = move ? move->key + "/" + (move->to ? move->to->key : std::string()) : std::string();
@@ -521,13 +529,14 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
         shown_ ? &*shown_ : nullptr,
         {.empty = std::wstring(Loc("storage_move_none")), .failed = std::wstring(Loc("storage_unread"))}));
     // the one that is offered is what was asked for
-    if (!offers) AddMoves(head);
+    if (!move || !IsOffer(*move)) AddMoves(head);
     if (move && clash) {
       head.push_back({.key = "clash", .part = ClashFacts(*clash, *move)});
       AddChoices(head, *clash, *move);
     } else if (move) {
       AddState(head, *move);
       AddNames(head, *move);
+      if (IsAsk(*move)) head.push_back({.key = "keep", .part = kit::Words{KeepText(*move)}});
       AddDevices(head, *move);
       AddPlaces(head, *move);
     }
@@ -599,12 +608,13 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                                          .equal = true}});
   }
 
-  // What this device alone has to say before and after it changes over.
+  // What this device alone has to say before and after it changes over. At `ask` the person
+  // loses it with the yes.
   void AddNames(std::vector<kit::Item>& head, const Move& move) {
     const std::string& phase = move.phase_id;
-    const bool before = move.step_id == urnet::SidecarStorageMoveStepMoving &&
-                        (phase.empty() || phase == urnet::SidecarStorageMovePhaseWait ||
-                         phase == urnet::SidecarStorageMovePhaseFiles);
+    const bool before = IsAsk(move) || (move.step_id == urnet::SidecarStorageMoveStepMoving &&
+                                        (phase.empty() || phase == urnet::SidecarStorageMovePhaseWait ||
+                                         phase == urnet::SidecarStorageMovePhaseFiles));
     if (before && !ValuesOf(move.trash_names).empty()) {
       head.push_back(CardItem("trash", Say("storage_move_trash", std::wstring(bot::NamesText(move.trash_names)))));
     }
@@ -617,7 +627,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   // Each device that brings a storage in, once there is more than the one that moves.
   void AddDevices(std::vector<kit::Item>& head, const Move& move) {
     const std::vector<Device> devices = ValuesOf(move.devices);
-    if (move.step_id == urnet::SidecarStorageMoveStepOffer || devices.size() < 2) return;
+    if (IsOffer(move) || IsAsk(move) || devices.size() < 2) return;
     std::vector<kit::Row> rows;
     for (const Device& device : devices) rows.push_back(DeviceRowOf(device));
     head.push_back({.key = "devices-title", .part = kit::SectionTitle{Loc("storage_move_devices_title")}});
@@ -654,13 +664,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     if (!IsAway(move) && move.waits_for_id == urnet::SidecarStorageMoveWaitsForPayment) {
       head.push_back({.key = "payment",
-                      .part = kit::Actions{{{.label = Loc("storage_move_unpaid_action"), .run = [this] {
-                                               if (ForPro()) {
-                                                 context().plans->Open(urnet::SidecarComputeSheetPlans, "storage");
-                                               } else {
-                                                 GoToPayment();
-                                               }
-                                             }}}}});
+                      .part = kit::Actions{{{.label = Loc("storage_move_unpaid_action"),
+                                             .run = [this, plan = move.plan_id] { GoToPayment(plan); }}}}});
     }
     if (!IsElsewhere(move) && move.waits_for_id == urnet::SidecarStorageMoveWaitsForSession) {
       head.push_back({.key = "pause-session",
@@ -723,8 +728,15 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                                      TimeLeft(move)});
     const kit::Progress bar = kit::ProgressOfCount(move.moved_byte_count, 0, move.byte_count);
     const auto isAt = [&move](const char* step) { return move.step_id == step; };
-    if (isAt(urnet::SidecarStorageMoveStepOffer)) {
+    if (IsOffer(move)) {
       AddOffer(head, move);
+      return;
+    }
+    if (IsAsk(move)) {
+      if (0 < move.byte_count) {
+        const hstring words = Say("storage_move_ask_body", SizeInSentence(move.byte_count));
+        head.push_back({.key = "ask", .part = kit::Words{words}});
+      }
       return;
     }
     if (isAt(urnet::SidecarStorageMoveStepUnpaid)) {
@@ -833,7 +845,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                            },
                        .enabled = !choice_.empty(),
                        .busy = waiting}});
-    } else if (move->step_id == urnet::SidecarStorageMoveStepOffer) {
+    } else if (IsOffer(*move) || IsAsk(*move)) {
       if (!move->can_start) {
         page().SetFoot({});
         return;
@@ -846,7 +858,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                        .busy = waiting},
                       {.label = Loc("not_now"), .run = [this] { Leave(); }, .plain = true}});
     } else if (move->step_id == urnet::SidecarStorageMoveStepUnpaid) {
-      page().SetFoot({{.label = Loc("storage_move_unpaid_action"), .run = [this] { GoToPayment(); }}});
+      page().SetFoot({{.label = Loc("storage_move_unpaid_action"),
+                       .run = [this, plan = move->plan_id] { GoToPayment(plan); }}});
     } else if (move->can_start) {
       // a yes names what was shown, so one to an older plan does nothing
       page().SetFoot({{.label = Loc("migration_bar_move"),
@@ -870,10 +883,13 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     if (canGoBack()) context().back();
   }
 
-  // The page where the Team is bought, under this one where it was opened from there.
-  void GoToPayment() {
+  // Where `plan` is paid: the page where the Team is bought, under this one where it was opened
+  // from there, or Account's plans for Pro. A network without a plan goes by what opened the page.
+  void GoToPayment(const std::string& plan) {
     if (ForTeam() && canGoBack()) {
       context().back();
+    } else if (plan.empty() ? ForPro() : plan == urnet::SidecarStorageMovePlanPro) {
+      context().plans->Open(urnet::SidecarComputeSheetPlans, "storage");
     } else {
       context().follow(Section::Account, {{account::kTeam, ""}, {account::kTeamPlan, ""}});
     }
@@ -1013,8 +1029,21 @@ void AddTeamSamples(Areas& areas) {
           move.need_byte_count = 1'200'000'000;
         }));
   }
+  const char* ask = urnet::SidecarStorageMoveStepAsk;
+  add("ask", SampleForTeam(ask, [](Move& move) { move.can_start = true; }));
+  add("ask-names", SampleForTeam(ask, [](Move& move) {
+        move.can_start = true;
+        move.keep_open = false;
+        move.trash_names = urnet::StringList{"old-notes", "site"};
+        move.reconnect_names = urnet::StringList{"checker", "build1"};
+      }));
   add("account", SampleForTeam(urnet::SidecarStorageMoveStepAccount));
   add("unpaid", SampleForTeam(urnet::SidecarStorageMoveStepUnpaid));
+  add("unpaid-pro", SampleForTeam(urnet::SidecarStorageMoveStepUnpaid, pro));
+  // no window of this computer could ask for its password, so the yes did nothing
+  Snapshot locked = SampleForTeam(ask, [](Move& move) { move.can_start = true; });
+  locked.notice_id = urnet::SidecarStorageNoticeNoUnlock;
+  add("no-unlock", std::move(locked));
   add("moving", SampleForTeam(moving, [](Move& move) {
         move.can_pause = true;
         move.now_repo_name = "limiter-fix";
