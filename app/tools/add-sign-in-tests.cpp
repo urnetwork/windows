@@ -159,8 +159,8 @@ void TestOptions() {
 
 // The single sign-on stack: the sdk's order, the providers' names in the api,
 // the build's list (every provider: each runs in the browser), the same
-// label on both screens, and the sdk's SignInStack answer as the buttons to
-// show, in its order.
+// label on both screens, and the sdk's default stack as the buttons to show
+// while its rows are not open, in its order.
 void TestSsoStack() {
   Expect("four providers", sso::kProviderCount == 4);
   Expect("stack order: google, apple, microsoft, x",
@@ -194,8 +194,8 @@ void TestSsoStack() {
          sso::StackProviders({"google", "apple", "microsoft", "x"}) ==
              std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::Apple,
                                         sso::Provider::Microsoft, sso::Provider::X});
-  // the sdk's default before the api answers: Microsoft and X have no button
-  Expect("the default stack",
+  // a default of two services: Microsoft and X have no button
+  Expect("a stack of two",
          sso::StackProviders({"google", "apple"}) ==
              std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::Apple});
   // exactly the sdk's answer, in its order: nothing is added or reordered
@@ -206,16 +206,47 @@ void TestSsoStack() {
          sso::StackProviders({"google", "facebook", "google", "x"}) ==
              std::vector<sso::Provider>{sso::Provider::Google, sso::Provider::X});
   Expect("an empty stack", sso::StackProviders({}).empty());
+  Expect("service names", sso::ServiceNameKey(sso::Provider::Google) == "google" &&
+                              sso::ServiceNameKey(sso::Provider::Apple) == "apple" &&
+                              sso::ServiceNameKey(sso::Provider::Microsoft) == "microsoft" &&
+                              sso::ServiceNameKey(sso::Provider::X) == "x");
+}
+
+// A row as the sdk hands it over (urnet::SignInMethodRow).
+struct SdkRow {
+  std::string Method;
+  bool Off{};
+};
+
+// The sdk's rows as the buttons to show: a service the server switched off
+// keeps its place in the stack.
+void TestSignInRows() {
+  using P = sso::Provider;
+  const std::vector<SdkRow> all{{"google"}, {"apple"}, {"microsoft"}, {"x"}};
+  Expect("nothing off", sso::StackRows(all) == std::vector<sso::Row>{
+                            {P::Google, false}, {P::Apple, false}, {P::Microsoft, false}, {P::X, false}});
+  const auto rows = sso::StackRows(
+      std::vector<SdkRow>{{"google"}, {"apple", true}, {"microsoft"}, {"x"}});
+  Expect("one off keeps its place",
+         sso::ProvidersOf(rows) == sso::ProvidersOf(sso::StackRows(all)));
+  Expect("only it is off", sso::IsOff(rows, P::Apple) && !sso::IsOff(rows, P::Google) &&
+                               !sso::IsOff(rows, P::Microsoft) && !sso::IsOff(rows, P::X));
+  Expect("an unknown or repeated row draws no button",
+         sso::StackRows(std::vector<SdkRow>{
+             {"google", true}, {"facebook", true}, {"google"}, {"x"}}) ==
+             std::vector<sso::Row>{{P::Google, true}, {P::X, false}});
+  Expect("a service with no row is not off",
+         !sso::IsOff(sso::StackRows(std::vector<SdkRow>{{"google", true}}), P::Apple));
+  Expect("no rows", sso::StackRows(std::vector<SdkRow>{}).empty() && !sso::IsOff({}, P::Google));
 }
 
 // The add sheet offers a provider only while the sign-on stack lists it, in
 // the stack's order, and always a wallet and an email after them.
 void TestSheetMethodsFollowTheStack() {
   using M = asi::Method;
-  // the sdk's default (before the api answers, or an api that does not list
-  // them): Microsoft and X are not offered
+  // an api that has no Microsoft and no X client: they are not offered
   const auto defaults = asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple});
-  Expect("default stack: google, apple, wallet, email",
+  Expect("google and apple: google, apple, wallet, email",
          defaults == std::vector<M>{M::Google, M::Apple, M::Wallet, M::Email});
   // an api that completes all four
   Expect("full stack", asi::SheetMethods({sso::Provider::Google, sso::Provider::Apple,
@@ -442,6 +473,7 @@ void TestBodies() {
 int main() {
   TestOptions();
   TestSsoStack();
+  TestSignInRows();
   TestSheetMethodsFollowTheStack();
   TestSsoReturnRoute();
   TestProvider(asi::Method::Google, "google");

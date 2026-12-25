@@ -4418,6 +4418,9 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   const bool showHome = loggedIn || previewUi_;
   LoginRoot().Visibility(showHome ? Visibility::Collapsed : Visibility::Visible);
   HomeNav().Visibility(showHome ? Visibility::Visible : Visibility::Collapsed);
+  // the sign-in services belong to the sign-in screen: nothing of them is open,
+  // and the server is not asked about them, while the app is signed in
+  login_->ShowSignInMethods(!showHome);
   if (!error.empty()) {
     // surface the error on the sign-in step the user is looking at (raw: the
     // page maps the machine tokens it knows to their friendly copy)

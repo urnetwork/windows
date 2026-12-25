@@ -9,7 +9,9 @@
 // text colour. The content is built here: the provider's logo in a fixed
 // kLogoSize box immediately left of the label, kLogoGap between them, the two
 // centred together as one group. While the provider's flow is in flight a
-// spinner takes the logo's box, so the label does not move.
+// spinner takes the logo's box, so the label does not move. A service the server
+// switched off for now is dimmed as a disabled button is, but takes the click:
+// the screen answers it with SsoOffLine.
 //
 // The logos keep their brand colours on the white: Google's four-colour G,
 // Apple's black mark (the app's apple glyph, SessionGlyphs.h), Microsoft's four
@@ -21,6 +23,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <memory>
+
 #include <winrt/Microsoft.UI.Xaml.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
@@ -28,12 +32,18 @@
 
 namespace urnw::kit {
 
+// What a click on a service that is off says: its sign-in is off, and what to
+// do instead.
+winrt::hstring SsoOffLine(sso::Provider provider);
+
 class SsoButton {
  public:
   // the logo's box and the gap between it and the label, in device-independent
   // pixels
   static constexpr double kLogoSize = 18;
   static constexpr double kLogoGap = 8;
+  // the disabled state's opacity (UrButtonBaseTemplate), for a service that is off
+  static constexpr double kOffOpacity = 0.38;
 
   explicit SsoButton(sso::Provider provider);
 
@@ -45,9 +55,14 @@ class SsoButton {
   void ApplyStrings();
   // The spinner in the logo's box while the provider's flow is in flight.
   void SetInFlight(bool inFlight);
+  // The server switched the service off for now, or on again: dimmed, still
+  // clickable, and a screen reader hears the line a click shows.
+  void SetOff(bool off);
 
  private:
   sso::Provider provider_;
+  // shared with every copy and with the enabled-change handler
+  std::shared_ptr<bool> off_ = std::make_shared<bool>(false);
   winrt::Microsoft::UI::Xaml::Controls::Button root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Viewbox logo_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring_{nullptr};

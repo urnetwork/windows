@@ -329,6 +329,8 @@
     <ClCompile Include="Startup.cpp" />
     <!-- the crash reports kept and their question; the sdk decides all of it -->
     <ClCompile Include="CrashReports.cpp" />
+    <!-- which sign-in services a sign-in surface offers, and which are off -->
+    <ClCompile Include="SignInMethods.cpp" />
     <ClCompile Include="SubscriptionBalance.cpp" />
     <ClCompile Include="ProFeaturesNoticeText.cpp" />
     <ClCompile Include="SubscriptionStateText.cpp" />
@@ -572,6 +574,7 @@
     <ClInclude Include="CrashHandler.h" />
     <ClInclude Include="CrashRecord.h" />
     <ClInclude Include="CrashReports.h" />
+    <ClInclude Include="SignInMethods.h" />
     <ClInclude Include="SubscriptionBalance.h" />
     <ClInclude Include="SupportContact.h" />
     <ClInclude Include="CloudProxyLink.h" />

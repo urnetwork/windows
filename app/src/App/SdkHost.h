@@ -1068,13 +1068,12 @@ class SdkHost {
   bool HasPendingAuthJwt();
 
   // ---- the single sign-on stack (SsoStack.h, sdk sso_sign_in_methods.go) ----
-  // The stack both screens show: the sdk's SignInStack with no api list
-  // (urnet::signInStack(nullopt, ...)), its default providers that this build
-  // runs (sso::BuildMethods), in the stack's order: Google, Apple, Microsoft
-  // and X once the sdk's default lists all four. No screen asks the api which
-  // providers it completes (owner, 2026-12-07: "assume microsoft and x will be
-  // there on the next app release. we can't ping the api when the app
-  // opens"). Empty if the sdk answers nothing (logged once).
+  // The stack of the Add sign-in method sheet, and of the sign-in screen while
+  // the sdk's rows are not open (SignInMethods.h, which asks the server once
+  // that screen shows): the sdk's SignInStack with no api list (urnet::signInStack(nullopt, ...)), its
+  // default providers that this build runs (sso::BuildMethods), in the stack's
+  // order. Nothing is asked here. Empty if the sdk answers nothing (logged
+  // once).
   static std::vector<sso::Provider> SignInStack();
 
   // ---- network server (iOS NetworkServerSheet parity) ----------------------
