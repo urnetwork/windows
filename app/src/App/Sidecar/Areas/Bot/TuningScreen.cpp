@@ -298,8 +298,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   std::vector<kit::Item> ModelItems(const ModelSnapshot* now) {
     std::vector<kit::Item> items;
     if (now && !now->full_name.empty()) items.push_back({.key = "full", .part = kit::Note{NameText(now->full_name)}});
-    // the form that is over the page says its own
-    if (now && !now->failed_act.empty() && !now->start) {
+    // the form that is over the page says its own, and a limit's field too
+    if (now && !now->failed_act.empty() && !now->start && !IsLimitWrong(*now)) {
       items.push_back(NoticeItem("failed", TuningFailedWords(*now), kit::Tone::Danger, ClearsFailed()));
     }
     items.push_back(ModelRead(now ? now->read : std::nullopt,
@@ -350,8 +350,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!now.busy_name.empty()) {
       items.push_back({.key = "busy", .part = kit::Note{Say("tuning_busy", InSentence(now.busy_name))}});
     }
-    // the page's one filled button, unless something found stands over it
-    if (now.state != urnet::SidecarTuningBetter) AddStart(items, now, true);
+    // the page's one filled button, unless something found or Continue stands over it
+    if (now.state != urnet::SidecarTuningBetter) AddStart(items, now, !GoesOn(now));
   }
 
   static void AddAct(std::vector<kit::Item>& items, const std::string& key, kit::Action action, bool primary = false) {
@@ -366,14 +366,19 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
            primary);
   }
 
+  // Whether Continue stands on the page.
+  static bool GoesOn(const ModelSnapshot& now) {
+    return now.state == urnet::SidecarTuningPaused && (now.can_go_on || now.act == urnet::SidecarTuningActGoOn);
+  }
+  // Whether the limit of a paused tuning is refused, which its field says.
+  static bool IsLimitWrong(const ModelSnapshot& now) {
+    return GoesOn(now) && now.needs_limit && now.failed_reason == urnet::SidecarTuningLimitInvalid;
+  }
+
   // Goes on with a paused tuning, under a higher limit where it reached the one it had.
   void AddGoOn(std::vector<kit::Item>& items, const ModelSnapshot& now) {
-    const bool goesOn = now.act == urnet::SidecarTuningActGoOn;
-    if (!goesOn && !now.can_go_on) return;
-    if (now.needs_limit) {
-      AddLimit(items, goOn_, now.progress && now.progress->charged,
-               now.failed_reason == urnet::SidecarTuningLimitInvalid);
-    }
+    if (!GoesOn(now)) return;
+    if (now.needs_limit) AddLimit(items, goOn_, now.progress && now.progress->charged, IsLimitWrong(now));
     AddAct(items, "go-on",
            {.label = Loc("continue_txt"),
             .run =
@@ -381,7 +386,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                   ActModel([id, limit = needsLimit ? goOn_.text : std::string()](const Model& m) { m.goOn(id, limit); });
                 },
             .enabled = now.can_go_on,
-            .busy = goesOn},
+            .busy = now.act == urnet::SidecarTuningActGoOn},
            true);
   }
 
@@ -469,8 +474,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       }
       if (result.careful) {
         facts.facts.push_back({Loc("tuning_fact_careful"),
-                               Say("tuning_careful", CountIn(result.careful->solved), CountIn(result.careful->by_before),
-                                   CountIn(result.careful->runs))});
+                               Say("tuning_careful", CountIn(result.careful->solved), CountIn(result.careful->runs),
+                                   CountIn(result.careful->by_before))});
       }
       items.push_back({.key = "facts", .part = std::move(facts)});
       kit::Group settings;
@@ -563,8 +568,10 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                     .enabled = start.can_start,
                     .busy = now.act == urnet::SidecarTuningActBegin,
                     .agrees = true};
-    // other amounts are another question; the limit that the person types isn't
-    sheet.asked = now.tuning_id + "\n" + (start.read ? start.read->state : std::string());
+    // other amounts, or that something else pays, are another question; the limit that the
+    // person types isn't
+    sheet.asked = now.tuning_id + "\n" + (start.read ? start.read->state : std::string()) + "\n" + now.pays + "\n" +
+                  now.plan_name;
     for (const int64_t amount : {start.likely_nano_usd, start.most_nano_usd, start.likely_runs, start.most_runs}) {
       sheet.asked += "\n" + std::to_string(amount);
     }

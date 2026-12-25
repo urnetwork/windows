@@ -1136,7 +1136,10 @@
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRolesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRuleWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TakeBackScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\RestoreScreen.cpp" />
@@ -1155,6 +1158,8 @@
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
     <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitWords.h" />
