@@ -2817,6 +2817,10 @@
     <value>يحصل الجهاز الجديد على الوصول بعد ثلاثة أيام من بدء الاسترداد، ما لم يوقفه أحد المالكين أو جهاز آخر لهذا الشخص.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>حصل هذا الجهاز على الوصول برمز الاسترداد نفسه، لذا لا يؤدي الرفض إلى إيقاف هذا الاسترداد. بعد الرفض يحتاج الجهاز الجديد أيضًا إلى توقيع أحد المشرفين. ويمكن لمالك آخر إيقافه.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>يحصل الجهاز الجديد على الوصول بعد مرور ثلاثة أيام وتوقيع عدد كافٍ من المشرفين، ما لم يوقفه أحد المالكين أو المشرفين.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -10605,27 +10609,27 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.zero" xml:space="preserve">
-    <value>سيتوقف {} إنكليف إذا نفد الرصيد</value>
+    <value>ستتوقف {} بيئة معزولة إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.one" xml:space="preserve">
-    <value>سيتوقف إنكليف واحد إذا نفد الرصيد</value>
+    <value>ستتوقف بيئة معزولة واحدة إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.two" xml:space="preserve">
-    <value>سيتوقف إنكليفان إذا نفد الرصيد</value>
+    <value>ستتوقف بيئتان معزولتان إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.few" xml:space="preserve">
-    <value>ستتوقف {} إنكليفات إذا نفد الرصيد</value>
+    <value>ستتوقف {} بيئات معزولة إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.many" xml:space="preserve">
-    <value>سيتوقف {} إنكليفًا إذا نفد الرصيد</value>
+    <value>ستتوقف {} بيئة معزولة إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>سيتوقف {} إنكليف إذا نفد الرصيد</value>
+    <value>ستتوقف {} بيئة معزولة إذا نفد الرصيد</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -10777,8 +10781,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>لا يمكن لشبكة على الخطة المجانية استئجار حاسوب سحابي منّا، لأن موافقاتها تبقى على أجهزتك أنت. يمكنك إعداد واحد في حسابك على Google Cloud أو AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>إعدادات هذه الشبكة وملفاتها موجودة على أجهزتك أنت. لذلك لا يمكنك استئجار بيئة معزولة هنا، لكن يمكنك استخدام واحدة في سحابتك الخاصة.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>لا يوجد بائع يعرض هذا الجهاز الآن.</value>
@@ -11241,7 +11245,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>الإنكليفات</value>
+    <value>البيئات المعزولة</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -11273,7 +11277,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف الإنكليفات العاملة تدريجيًا.</value>
+    <value>نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف البيئات المعزولة العاملة تدريجيًا.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -11281,7 +11285,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف الإنكليفات حتى يُضاف رصيد.</value>
+    <value>الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف البيئات المعزولة حتى يُضاف رصيد.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.zero" xml:space="preserve">
@@ -19776,11 +19780,11 @@
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_calls_none" xml:space="preserve">
-    <value>لم تتجاوز أي مكالمة ميزانيتها في آخر ثلاثين يومًا.</value>
+    <value>لم يتجاوز أي استدعاء الميزانية في آخر ثلاثين يومًا.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
   </data>
   <data name="overrun_calls_unread" xml:space="preserve">
-    <value>تعذّرت قراءة المكالمات.</value>
+    <value>تعذّرت قراءة الاستدعاءات.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="overrun_ceiling" xml:space="preserve">
@@ -19812,7 +19816,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
   <data name="overrun_keep_effect" xml:space="preserve">
-    <value>يمكن أن تذهب مكالمات شبكتك إلى {}. وإذا تجاوزت إحداها الميزانية مجددًا فسيتم إعلامك.</value>
+    <value>يمكن أن تذهب استدعاءات شبكتك إلى {}. وإذا تجاوز أحدها الميزانية مجددًا فسيتم إعلامك.</value>
     <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
   </data>
   <data name="overrun_kept" xml:space="preserve">
@@ -31486,6 +31490,10 @@
     <value>في السياسة أيضًا أجزاء لا تظهر هنا، وتبقى كما هي: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>عناوين Bridge الخاصة بالفريق</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>إعدادات أخرى</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -31565,6 +31573,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>لا تسمح القواعد بذلك إلا لبعض الأشخاص.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>غيّر شخص آخر هذه الإعدادات، وهي ليست سارية بعد. سيجعلها الحفظ سارية أيضًا.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>يُحفظ مع هذا التغيير</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>مذكورون للمرة الأولى</value>
@@ -32293,6 +32309,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>من URnetwork، موقّع مع هذا الإصدار</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>مع المهارة بصياغة أخرى</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>مع المهارة ومن دونها</value>
@@ -33838,6 +33858,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>تمت إزالة هذا الجهاز من شبكتك. سجّل الدخول عليه مرة أخرى، ثم أدخل كلماتك الـ 12.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>يجب أن يوقّع مشرف أو مالك آخر قبل أن يحصل هذا الجهاز على الوصول. اطلب ذلك من أحدهم.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>أوقف جهاز آخر ذلك. ما زال هذا الجهاز في الانتظار.</value>

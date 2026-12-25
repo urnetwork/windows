@@ -2801,6 +2801,10 @@
     <value>Nowe urządzenie dostanie dostęp trzy dni po rozpoczęciu odzyskiwania, chyba że zatrzyma je właściciel lub inne urządzenie tej osoby.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>To urządzenie dostało dostęp za pomocą tego samego kodu odzyskiwania, więc odrzucenie nie zatrzyma tego odzyskiwania. Nowe urządzenie będzie wtedy potrzebować też podpisu administratora. Inny właściciel może je zatrzymać.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Nowe urządzenie dostanie dostęp, gdy miną trzy dni i podpisze się wystarczająco wielu administratorów, chyba że zatrzyma to właściciel lub administrator.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -10417,8 +10421,8 @@ właściwy sposób</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Sieć z bezpłatnym planem nie może wynająć od nas komputera w chmurze, bo jej zatwierdzenia zostają na twoich własnych urządzeniach. Możesz skonfigurować taki komputer na własnym koncie Google Cloud lub AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Ustawienia i pliki tej sieci są na Twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Żaden sprzedawca nie oferuje teraz tej maszyny.</value>
@@ -12225,7 +12229,7 @@ właściwy sposób</value>
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>Jeśli w twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych twoich urządzeniach, aplikacja nie będzie już mogła otworzyć.</value>
+    <value>Jeśli w Twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych Twoich urządzeniach, aplikacja nie będzie już mogła otworzyć.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
@@ -12233,7 +12237,7 @@ właściwy sposób</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>Twoja poczta, zapisane loginy, sesje bota i pliki są na twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć.</value>
+    <value>Twoja poczta, zapisane loginy, sesje bota i pliki są na Twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych Twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -19734,7 +19738,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
   <data name="plan_own_storage" xml:space="preserve">
-    <value>Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Ten plan wymaga, żeby były w URnetwork, a przenieść ich jeszcze nie można.</value>
+    <value>Ustawienia i pliki tej sieci są na Twoich własnych urządzeniach. Ten plan wymaga, żeby były w URnetwork, a przenieść ich jeszcze nie można.</value>
     <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
   </data>
   <data name="plan_price_per_month" xml:space="preserve">
@@ -19774,7 +19778,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
   </data>
   <data name="plan_storage_pro" xml:space="preserve">
-    <value>{} miejsca na dane w URnetwork, gdy przeniesiesz tam swoje dane. Na twoich własnych urządzeniach jest bezpłatne i bez limitu.</value>
+    <value>{} miejsca na dane w URnetwork, gdy przeniesiesz tam swoje dane. Na Twoich własnych urządzeniach jest bezpłatne i bez limitu.</value>
     <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
   </data>
   <data name="plan_storage_seat" xml:space="preserve">
@@ -25631,7 +25635,7 @@ takiego, jakim powinien być.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Zapieczętowana kopia całej pamięci twojej sieci w wybranym folderze. Pozostaje zaszyfrowana, więc otwierają ją tylko klucze twojej sieci. Możesz ją przywrócić tylko, dopóki pamięć twojej sieci jest na twoich własnych urządzeniach, a nie gdy jest już na naszych serwerach.</value>
+    <value>Zapieczętowana kopia całej pamięci Twojej sieci w wybranym folderze. Pozostaje zaszyfrowana, więc otwierają ją tylko klucze Twojej sieci. Możesz ją przywrócić tylko, dopóki pamięć Twojej sieci jest na Twoich własnych urządzeniach, a nie gdy jest już na naszych serwerach.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -26239,7 +26243,7 @@ takiego, jakim powinien być.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_on_enclave" xml:space="preserve">
-    <value>W twojej enklawie magazynu</value>
+    <value>W Twojej enklawie magazynu</value>
     <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
   </data>
   <data name="storage_on_indexer" xml:space="preserve">
@@ -26279,7 +26283,7 @@ takiego, jakim powinien być.</value>
     <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
-    <value>Odbiera twoją pocztę</value>
+    <value>Odbiera Twoją pocztę</value>
     <comment>Paired devices: under the name of the device that receives the network's mail</comment>
   </data>
   <data name="storage_pair_match" xml:space="preserve">
@@ -26603,7 +26607,7 @@ takiego, jakim powinien być.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.</comment>
   </data>
   <data name="storage_where_devices_only" xml:space="preserve">
-    <value>Twoje dane są na twoich urządzeniach.</value>
+    <value>Twoje dane są na Twoich urządzeniach.</value>
     <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
   </data>
   <data name="storage_where_not_known" xml:space="preserve">
@@ -27611,7 +27615,7 @@ takiego, jakim powinien być.</value>
     <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
   </data>
   <data name="team_charges_about" xml:space="preserve">
-    <value>Niektóre witryny proszą odwiedzających o płacenie za własne dane. Gdy ktoś z twojego zespołu się zgodzi, płaci zespół. Własnych witryn zespołu to nie dotyczy.</value>
+    <value>Niektóre witryny proszą odwiedzających o płacenie za własne dane. Gdy ktoś z Twojego zespołu się zgodzi, płaci zespół. Własnych witryn zespołu to nie dotyczy.</value>
     <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
   </data>
   <data name="team_charges_off_done" xml:space="preserve">
@@ -27619,7 +27623,7 @@ takiego, jakim powinien być.</value>
     <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
   </data>
   <data name="team_charges_off_effect" xml:space="preserve">
-    <value>Wyłączenie kończy też to, na co członkowie już się zgodzili. Ponowne włączenie tego nie przywraca. Witryny, które wymagają płatności od odwiedzających, nie otworzą się twojemu zespołowi. Witryna otwarta teraz może zatrzymać się dopiero po około 10 minutach.</value>
+    <value>Wyłączenie kończy też to, na co członkowie już się zgodzili. Ponowne włączenie tego nie przywraca. Witryny, które wymagają płatności od odwiedzających, nie otworzą się Twojemu zespołowi. Witryna otwarta teraz może zatrzymać się dopiero po około 10 minutach.</value>
     <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
   </data>
   <data name="team_charges_off_title" xml:space="preserve">
@@ -28886,6 +28890,10 @@ takiego, jakim powinien być.</value>
     <value>Zasady mają też części, których tu nie widać. Pozostaną takie, jakie są: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Adresy Bridge zespołu</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Inne ustawienia</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28965,6 +28973,14 @@ takiego, jakim powinien być.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Reguły pozwalają na to tylko niektórym osobom.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Te ustawienia zmienił ktoś inny. Jeszcze nie obowiązują. Po zapisaniu też zaczną obowiązywać.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Zapisuje się też</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Wymienione po raz pierwszy</value>
@@ -29263,7 +29279,7 @@ takiego, jakim powinien być.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
   <data name="team_storage_first" xml:space="preserve">
-    <value>Zespół ma swoje ustawienia, pocztę, sesje i pliki w URnetwork. Twoje są teraz na twoich własnych urządzeniach. Najpierw zostaną przeniesione twoje ustawienia i dopóki nie dotrą, nic nie płacisz.</value>
+    <value>Zespół ma swoje ustawienia, pocztę, sesje i pliki w URnetwork. Twoje są teraz na Twoich własnych urządzeniach. Najpierw zostaną przeniesione Twoje ustawienia i dopóki nie dotrą, nic nie płacisz.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_storage_included" xml:space="preserve">
@@ -29355,11 +29371,11 @@ takiego, jakim powinien być.</value>
     <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
   </data>
   <data name="team_wait_reads_all" xml:space="preserve">
-    <value>Kto ma to urządzenie, będzie mógł czytać twoją pocztę, hasła i sesje bota.</value>
+    <value>Kto ma to urządzenie, będzie mógł czytać Twoją pocztę, hasła i sesje bota.</value>
     <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
   </data>
   <data name="team_wait_reads_mail" xml:space="preserve">
-    <value>Kto ma to urządzenie, będzie mógł czytać twoją pocztę i hasła.</value>
+    <value>Kto ma to urządzenie, będzie mógł czytać Twoją pocztę i hasła.</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
@@ -29685,6 +29701,10 @@ takiego, jakim powinien być.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Od URnetwork, podpisano wraz z tym wydaniem</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Z umiejętnością, inaczej sformułowaną</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Z umiejętnością i bez niej</value>
@@ -31214,6 +31234,10 @@ takiego, jakim powinien być.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>To urządzenie zostało usunięte z Twojej sieci. Zaloguj się na nim ponownie, a potem wpisz swoje 12 słów.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Zanim to urządzenie dostanie dostęp, musi podpisać administrator lub inny właściciel. Poproś o to jedną z tych osób.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Inne urządzenie to zatrzymało. To urządzenie nadal czeka.</value>

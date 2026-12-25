@@ -2777,6 +2777,10 @@
     <value>除非所有者或此人的另一台设备将其停止，否则新设备将在恢复开始三天后获得访问权限。</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>此设备是用同一个恢复码获得访问权限的，因此拒绝并不会停止这次恢复。拒绝后，新设备还需要一位管理员签名。另一位所有者可以停止恢复。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>除非所有者或管理员将其停止，否则在三天过后并且有足够的管理员签名时，新设备将获得访问权限。</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2790,7 +2794,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>程序的计划在此需要你批准。</value>
+    <value>程序的日程在此需要你批准。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -3134,7 +3138,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
   </data>
   <data name="approval_word_draft_settings" xml:space="preserve">
-    <value>只更改草稿设置。计划保持不变，现在不会运行任何任务。</value>
+    <value>只更改草稿设置。日程保持不变，现在不会运行任何任务。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.</comment>
   </data>
   <data name="approval_word_every_day" xml:space="preserve">
@@ -3426,7 +3430,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>程序的计划在此需要你批准</value>
+    <value>程序的日程在此需要你批准</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -4607,7 +4611,7 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when it has no conversations.</comment>
   </data>
   <data name="bot_agent_program" xml:space="preserve">
-    <value>计划</value>
+    <value>程序</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the program it belongs to, a group of agents working toward one goal (Coming soon for now).</comment>
   </data>
   <data name="bot_agent_retired" xml:space="preserve">
@@ -5119,11 +5123,11 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_programs_line" xml:space="preserve">
-    <value>你的智能体运行的每个计划，以及它的来源、日程、进度和花费。</value>
+    <value>你的智能体运行的每个程序，以及它的来源、日程、进度和花费。</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
-    <value>计划</value>
+    <value>程序</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.</comment>
   </data>
   <data name="bot_question_answer_by" xml:space="preserve">
@@ -9925,7 +9929,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>余额用尽时将停止 {} 个隔离区</value>
+    <value>余额用尽时将停止 {} 个飞地</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -10025,7 +10029,7 @@
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_holder_notice" xml:space="preserve">
-    <value>持有这台机器的人可能通过任何检查都无法发现的攻击，读取您设备上的全部内容。</value>
+    <value>持有这台机器的人可能通过任何检查都无法发现的攻击，读取你设备上的全部内容。</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_inference_models.other" xml:space="preserve">
@@ -10057,8 +10061,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>使用免费方案的网络无法向我们租用云端电脑，因为它的批准记录保留在你自己的设备上。你可以在自己的 Google Cloud 或 AWS 账号中设置一台。</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地，但可以使用你自己云中的飞地。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>目前没有卖家提供这种机器。</value>
@@ -10501,7 +10505,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>隔离区</value>
+    <value>飞地</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -10533,7 +10537,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>余额已用完：新的模型调用和搜索会被拒绝，运行中的隔离区将逐步停止。</value>
+    <value>余额已用完：新的模型调用和搜索会被拒绝，运行中的飞地将逐步停止。</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -10541,7 +10545,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>计算已暂停：在充值之前，远程模型会被拒绝，隔离区也会停止。</value>
+    <value>计算已暂停：在充值之前，远程模型会被拒绝，飞地也会停止。</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.other" xml:space="preserve">
@@ -10609,7 +10613,7 @@
     <comment>The estimated stored data in decimal gigabytes. The amount is already formatted for the current locale.</comment>
   </data>
   <data name="compute_tier_includes" xml:space="preserve">
-    <value>包含 Pro 和整月邮件安全区</value>
+    <value>包含 Pro 和整月邮件飞地</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month</comment>
   </data>
   <data name="compute_tier_indexer" xml:space="preserve">
@@ -10673,7 +10677,7 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
-    <value>预留费用仅供此安全区使用。提前停止时会退回余额。</value>
+    <value>预留费用仅供此飞地使用。提前停止时会退回余额。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
@@ -10693,7 +10697,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
-    <value>远程模型和邮件安全区需要计算资源。</value>
+    <value>远程模型和邮件飞地需要计算资源。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.</comment>
   </data>
   <data name="compute_window_all" xml:space="preserve">
@@ -15706,7 +15710,7 @@
     <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
   </data>
   <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>这将移除安全区中该方案的登录信息。</value>
+    <value>这将移除飞地中该方案的登录信息。</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
@@ -15722,7 +15726,7 @@
     <comment>Android account plans and the Google AI connection screen. Antigravity not found</comment>
   </data>
   <data name="google_plan_no_machine" xml:space="preserve">
-    <value>没有可用的合格电脑或安全区。</value>
+    <value>没有可用的合格电脑或飞地。</value>
     <comment>Android account plans and the Google AI connection screen. No eligible computer or enclave is available.</comment>
   </data>
   <data name="google_plan_old" xml:space="preserve">
@@ -15746,7 +15750,7 @@
     <comment>Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.</comment>
   </data>
   <data name="google_plan_restart" xml:space="preserve">
-    <value>安全区已重启，请重新登录。</value>
+    <value>飞地已重启，请重新登录。</value>
     <comment>Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.</comment>
   </data>
   <data name="google_plan_sandbox" xml:space="preserve">
@@ -15758,7 +15762,7 @@
     <comment>Android account plans and the Google AI connection screen. Set up</comment>
   </data>
   <data name="google_plan_setup_warning" xml:space="preserve">
-    <value>在你的安全区中运行 Google 的安装命令。</value>
+    <value>在你的飞地中运行 Google 的安装命令。</value>
     <comment>Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.</comment>
   </data>
   <data name="google_plan_signed_out" xml:space="preserve">
@@ -18751,7 +18755,7 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_explanation" xml:space="preserve">
-    <value>N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取令牌费用，只计算电费。</value>
+    <value>N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取词元费用，只计算电费。</value>
     <comment>The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.</comment>
   </data>
   <data name="picker_files" xml:space="preserve">
@@ -19643,7 +19647,7 @@
     <comment>Android Programs (T13 in DESIGN-UI.md). Last activity of an idle run. {time} is already formatted as a localized relative time.</comment>
   </data>
   <data name="program_status_agents_running.other" xml:space="preserve">
-    <value>{} 个代理正在运行</value>
+    <value>{} 个智能体正在运行</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
   <data name="program_status_completed" xml:space="preserve">
@@ -20223,7 +20227,7 @@
     <comment>Program refinement, T14. Each run is tried in copies that act on nothing, then once for real.</comment>
   </data>
   <data name="programs_refine_estimate" xml:space="preserve">
-    <value>令牌用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。</value>
+    <value>词元用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。</value>
     <comment>Program refinement, T14. About 6 to 8 times as many tokens and three times the wait. Not measured for this model.</comment>
   </data>
   <data name="programs_refine_off" xml:space="preserve">
@@ -20283,7 +20287,7 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.</comment>
   </data>
   <data name="programs_row_agents.other" xml:space="preserve">
-    <value>{1} 个代理中有 {0} 个正在运行</value>
+    <value>{1} 个智能体中有 {0} 个正在运行</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.</comment>
   </data>
   <data name="programs_row_next_run" xml:space="preserve">
@@ -20371,31 +20375,31 @@
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
   </data>
   <data name="programs_schedule_notice_failed" xml:space="preserve">
-    <value>一次定时运行失败了。排程会继续。</value>
+    <value>一次定时运行失败了。日程会继续。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.</comment>
   </data>
   <data name="programs_schedule_notice_paused" xml:space="preserve">
-    <value>排程已暂停。打开程序查看需要做什么。</value>
+    <value>日程已暂停。打开程序查看需要做什么。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.</comment>
   </data>
   <data name="programs_schedule_paused_approval" xml:space="preserve">
-    <value>已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开排程并重新确认。</value>
+    <value>已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开日程并重新确认。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.</comment>
   </data>
   <data name="programs_schedule_paused_balance" xml:space="preserve">
-    <value>已暂停：算力余额已用完。请充值，然后打开排程并重新确认。</value>
+    <value>已暂停：算力余额已用完。请充值，然后打开日程并重新确认。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_budget" xml:space="preserve">
-    <value>已暂停：此排程的预算已用完。请打开排程，提高预算并重新确认。</value>
+    <value>已暂停：此日程的预算已用完。请打开日程，提高预算并重新确认。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_model" xml:space="preserve">
-    <value>已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开排程并重新确认。</value>
+    <value>已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开日程并重新确认。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_program" xml:space="preserve">
-    <value>已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开排程并重新确认。</value>
+    <value>已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开日程并重新确认。</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.</comment>
   </data>
   <data name="programs_schedule_skipped_busy" xml:space="preserve">
@@ -22622,7 +22626,7 @@
     <comment>Account Settings, native calendar write approval card. Before</comment>
   </data>
   <data name="settings_calendar_claimed_source" xml:space="preserve">
-    <value>代理声称的来源</value>
+    <value>智能体声称的来源</value>
     <comment>Account Settings, native calendar write approval card. Source claimed by the agent</comment>
   </data>
   <data name="settings_calendar_description" xml:space="preserve">
@@ -25208,7 +25212,7 @@
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
   </data>
   <data name="skills_intro" xml:space="preserve">
-    <value>为智能体准备的即用技能，轻点一下即可在各自独立的安全区中设置。</value>
+    <value>为智能体准备的即用技能，轻点一下即可在各自独立的飞地中设置。</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
   <data name="skills_items_off" xml:space="preserve">
@@ -25316,7 +25320,7 @@
     <comment>Android personal skill review, reach.</comment>
   </data>
   <data name="skills_remove" xml:space="preserve">
-    <value>将移除安全区和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。</value>
+    <value>将移除飞地和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。</value>
     <comment>Android personal skill review, remove.</comment>
   </data>
   <data name="skills_retry" xml:space="preserve">
@@ -27164,7 +27168,7 @@
     <comment>Navigation: the Support tab, page or section, where users send feedback and contact the URnetwork support team. Customer support, not backing; use the word the language uses for a support team.</comment>
   </data>
   <data name="support_agents" xml:space="preserve">
-    <value>您的智能体</value>
+    <value>你的智能体</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. The sheet's title, and what a screen reader says for the button that opens it.</comment>
   </data>
   <data name="support_agents_logs" xml:space="preserve">
@@ -27224,7 +27228,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. An item could not be deleted at support. The app's own message is beneath it. {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_delete_text" xml:space="preserve">
-    <value>客户支持会删除其保存的消息、文件和日志副本。您保险库中的记录会保留。</value>
+    <value>客户支持会删除其保存的消息、文件和日志副本。你保险库中的记录会保留。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The dialog that asks before an item is deleted: what goes, at support, and what stays, the person's own sealed record of what they sent. The vault is where the person's devices keep it.</comment>
   </data>
   <data name="support_delete_title" xml:space="preserve">
@@ -27352,7 +27356,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
-    <value>您的消息未发送</value>
+    <value>你的消息未发送</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Used where the app has no words for the reason; the app's own message is beneath it.</comment>
   </data>
   <data name="support_refused_hidden" xml:space="preserve">
@@ -27364,15 +27368,15 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The message is longer than support takes.</comment>
   </data>
   <data name="support_refused_not_found" xml:space="preserve">
-    <value>该条目已不在您的对话中。</value>
+    <value>该条目已不在你的对话中。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The item the message was to continue is gone from the conversation.</comment>
   </data>
   <data name="support_refused_off" xml:space="preserve">
-    <value>您的网络已关闭发给客户支持的消息。</value>
+    <value>你的网络已关闭发给客户支持的消息。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The network's Owners or Admins turned messages to support off.</comment>
   </data>
   <data name="support_refused_paused" xml:space="preserve">
-    <value>客户支持已暂停接收您网络的消息。</value>
+    <value>客户支持已暂停接收你网络的消息。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Support itself paused messages from the person's network.</comment>
   </data>
   <data name="support_refused_queue" xml:space="preserve">
@@ -27380,7 +27384,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Too many earlier messages still wait on the device to be sent.</comment>
   </data>
   <data name="support_refused_rate" xml:space="preserve">
-    <value>您发送的消息过多，请稍后再试。</value>
+    <value>你发送的消息过多，请稍后再试。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The person reached the hourly or daily limit on messages.</comment>
   </data>
   <data name="support_reply_on" xml:space="preserve">
@@ -27404,7 +27408,7 @@
     <comment>The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.</comment>
   </data>
   <data name="support_secret_text" xml:space="preserve">
-    <value>您的消息似乎包含密码、密钥或验证码。客户支持可以读取您发送的一切内容。</value>
+    <value>你的消息似乎包含密码、密钥或验证码。客户支持可以读取你发送的一切内容。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's text. What was found and where is beneath it.</comment>
   </data>
   <data name="support_secret_title" xml:space="preserve">
@@ -29287,6 +29291,10 @@
     <value>策略中还有未在此显示的部分，它们保持不变：{}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>团队的 Bridge 地址</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>其他设置</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -29366,6 +29374,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>规则只允许部分人这样做。</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>这些设置由其他人更改，尚未生效。保存后，它们也会生效。</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>将一并保存</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>首次出现</value>
@@ -30074,6 +30090,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>由 URnetwork 提供，随此版本一起签名</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>有该技能时（另一种措辞）</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>有该技能与没有该技能</value>
@@ -31579,6 +31599,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>此设备已从你的网络中移除。请在此设备上重新登录，然后输入你的 12 个单词。</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>需要一位管理员或另一位所有者签名，此设备才能获得访问权限。请联系其中一位。</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>另一台设备阻止了此操作。此设备仍在等待。</value>

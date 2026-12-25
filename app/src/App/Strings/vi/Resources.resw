@@ -2777,6 +2777,10 @@
     <value>Thiết bị mới có quyền truy cập ba ngày sau khi bắt đầu khôi phục, trừ khi một Chủ sở hữu hoặc thiết bị khác của người này dừng việc đó.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Thiết bị này có quyền truy cập nhờ cùng mã khôi phục đó, nên việc từ chối không dừng lần khôi phục này. Khi đó thiết bị mới còn cần chữ ký của một quản trị viên. Một Chủ sở hữu khác có thể dừng việc này.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Thiết bị mới có quyền truy cập khi đã qua ba ngày và đủ số quản trị viên đã ký, trừ khi một Chủ sở hữu hoặc quản trị viên dừng việc đó.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -4503,7 +4507,7 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
   </data>
   <data name="bot_agent_gone" xml:space="preserve">
-    <value>Tác tử này không còn khả dụng</value>
+    <value>Tác nhân này không còn khả dụng</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.</comment>
   </data>
   <data name="bot_agent_harness" xml:space="preserve">
@@ -4619,7 +4623,7 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
   </data>
   <data name="bot_agents_all_agents" xml:space="preserve">
-    <value>Tất cả tác tử</value>
+    <value>Tất cả tác nhân</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Who a message goes to when it goes to every agent, after To:; also beside @all in the @mention list.</comment>
   </data>
   <data name="bot_agents_closed" xml:space="preserve">
@@ -4627,11 +4631,11 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On a conversation that was closed.</comment>
   </data>
   <data name="bot_agents_compose_hint" xml:space="preserve">
-    <value>Nhắn cho tất cả tác tử, hoặc @ để nhắc một tác tử</value>
+    <value>Nhắn cho tất cả tác nhân, hoặc @ để nhắc một tác nhân</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In the empty message box at the bottom of the feed.</comment>
   </data>
   <data name="bot_agents_feed_empty" xml:space="preserve">
-    <value>Chưa có gì từ các tác tử của bạn</value>
+    <value>Chưa có gì từ các tác nhân của bạn</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the feed when the agents have reported nothing yet.</comment>
   </data>
   <data name="bot_agents_goes_to" xml:space="preserve">
@@ -4659,7 +4663,7 @@
     <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_none_active" xml:space="preserve">
-    <value>Không có tác tử nào đang hoạt động</value>
+    <value>Không có tác nhân nào đang hoạt động</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
   </data>
   <data name="bot_agents_not_sent" xml:space="preserve">
@@ -4691,11 +4695,11 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Beside an agent's name in the feed: the item is the agent's newest summary of its work.</comment>
   </data>
   <data name="bot_agents_title" xml:space="preserve">
-    <value>Tác tử</value>
+    <value>Tác nhân</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The feed's title.</comment>
   </data>
   <data name="bot_agents_to_unknown" xml:space="preserve">
-    <value>Không có tác tử này: {}</value>
+    <value>Không có tác nhân này: {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Beside the message box when the message @mentions names that are no agent's; names is the @names, comma-separated. Send waits until they are fixed.</comment>
   </data>
   <data name="bot_agents_too_long" xml:space="preserve">
@@ -4983,7 +4987,7 @@
     <comment>The Bot run and model picker. A weak harness gives a model less structure.</comment>
   </data>
   <data name="bot_harnesses_agents.other" xml:space="preserve">
-    <value>{} tác tử</value>
+    <value>{} tác nhân</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
   </data>
   <data name="bot_harnesses_create" xml:space="preserve">
@@ -5047,7 +5051,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_programs_line" xml:space="preserve">
-    <value>Mọi chương trình tác tử của bạn chạy, kèm nguồn gốc, lịch chạy, tiến độ và chi tiêu.</value>
+    <value>Mọi chương trình tác nhân của bạn chạy, kèm nguồn gốc, lịch chạy, tiến độ và chi tiêu.</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
@@ -5059,11 +5063,11 @@
     <comment>The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.</comment>
   </data>
   <data name="bot_run_agents_active" xml:space="preserve">
-    <value>Tác tử đang hoạt động: {}</value>
+    <value>Tác nhân đang hoạt động: {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.</comment>
   </data>
   <data name="bot_run_agents_waiting" xml:space="preserve">
-    <value>Tác tử đang hoạt động: {}. Một tác tử đang chờ bạn.</value>
+    <value>Tác nhân đang hoạt động: {}. Một tác nhân đang chờ bạn.</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.</comment>
   </data>
   <data name="bot_run_another_model" xml:space="preserve">
@@ -5383,7 +5387,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the same card when the app could not read that notice's text: the person can only decline for now.</comment>
   </data>
   <data name="bot_run_open_failed" xml:space="preserve">
-    <value>Không thể chuẩn bị thiết bị này để chạy tác tử</value>
+    <value>Không thể chuẩn bị thiết bị này để chạy tác nhân</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
   <data name="bot_run_output" xml:space="preserve">
@@ -5399,7 +5403,7 @@
     <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
-    <value>Nhắn cho tác tử</value>
+    <value>Nhắn cho tác nhân</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.</comment>
   </data>
   <data name="bot_run_private" xml:space="preserve">
@@ -5443,7 +5447,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On a request card this screen cannot answer (such as connecting an account): the person can answer it on another device, or cancel it.</comment>
   </data>
   <data name="bot_run_request_title" xml:space="preserve">
-    <value>Tác tử hỏi</value>
+    <value>Tác nhân hỏi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent asks the person something (a choice, yes or no, or some text) and gave no title of its own.</comment>
   </data>
   <data name="bot_run_retrying" xml:space="preserve">
@@ -5699,7 +5703,7 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under the title: what Switch does.</comment>
   </data>
   <data name="bot_sessions_switch_live" xml:space="preserve">
-    <value>Tác tử của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng.</value>
+    <value>Tác nhân của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
   </data>
   <data name="bot_sessions_switch_live_on" xml:space="preserve">
@@ -5707,7 +5711,7 @@
     <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
-    <value>Không đọc được tác tử của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang.</value>
+    <value>Không đọc được tác nhân của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.</comment>
   </data>
   <data name="bot_sessions_switch_model_elsewhere" xml:space="preserve">
@@ -7581,7 +7585,7 @@ cách đúng đắn</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the admin@ address. The two placeholders are the addresses postmaster@ and abuse@, which the app gives.</comment>
   </data>
   <data name="burner_inbox_agent" xml:space="preserve">
-    <value>Một trong các tác tử của bạn</value>
+    <value>Một trong các tác nhân của bạn</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
   <data name="burner_inbox_delete" xml:space="preserve">
@@ -9777,7 +9781,7 @@ cách đúng đắn</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>Không thể hoàn tất enclave này. Nó có thể tốn tiền trong tài khoản {} của bạn cho đến khi bạn xóa.</value>
+    <value>Không thể hoàn tất vùng bảo mật này. Nó có thể tốn tiền trong tài khoản {} của bạn cho đến khi bạn xóa.</value>
     <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
@@ -9813,7 +9817,7 @@ cách đúng đắn</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
   <data name="coming_bot_line" xml:space="preserve">
-    <value>Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong enclave bảo mật, với công việc của mọi tác tử luôn hiển thị rõ.</value>
+    <value>Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong vùng bảo mật, với công việc của mọi tác nhân luôn hiển thị rõ.</value>
     <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
   </data>
   <data name="coming_compute_balance_line" xml:space="preserve">
@@ -9853,7 +9857,7 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>{} enclave sẽ dừng nếu hết số dư</value>
+    <value>{} vùng bảo mật sẽ dừng nếu hết số dư</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -9873,7 +9877,7 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
   </data>
   <data name="compute_by_agent" xml:space="preserve">
-    <value>Theo tác tử</value>
+    <value>Theo tác nhân</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.</comment>
   </data>
   <data name="compute_by_agent_month" xml:space="preserve">
@@ -9985,8 +9989,8 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Mạng dùng gói miễn phí không thể thuê máy tính đám mây của chúng tôi, vì các phê duyệt của mạng nằm trên thiết bị của chính bạn. Bạn có thể thiết lập một máy trong tài khoản Google Cloud hoặc AWS của chính mình.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Cài đặt và tệp của mạng này nằm trên thiết bị của chính bạn. Vì vậy bạn không thể thuê vùng bảo mật ở đây, nhưng có thể dùng một vùng trong đám mây của riêng bạn.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Hiện không có người bán nào cung cấp máy này.</value>
@@ -10429,7 +10433,7 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>Enclave</value>
+    <value>Vùng bảo mật</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -10461,7 +10465,7 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các enclave đang chạy sẽ dần dừng.</value>
+    <value>Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các vùng bảo mật đang chạy sẽ dần dừng.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -10469,7 +10473,7 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và enclave bị dừng cho đến khi nạp thêm tín dụng.</value>
+    <value>Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và vùng bảo mật bị dừng cho đến khi nạp thêm tín dụng.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.other" xml:space="preserve">
@@ -21287,7 +21291,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Button of quit_enclave_title: quits the app although the enclave is lost.</comment>
   </data>
   <data name="quit_enclave_line" xml:space="preserve">
-    <value>Nếu thoát, bạn không thể hoàn tất enclave này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn.</value>
+    <value>Nếu thoát, bạn không thể hoàn tất vùng bảo mật này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn.</value>
     <comment>Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_enclave_title" xml:space="preserve">
@@ -25456,7 +25460,7 @@ như nó vốn phải thế.</value>
     <comment>Navigation: the Support tab, page or section, where users send feedback and contact the URnetwork support team. Customer support, not backing; use the word the language uses for a support team.</comment>
   </data>
   <data name="support_agents" xml:space="preserve">
-    <value>Các tác tử của bạn</value>
+    <value>Các tác nhân của bạn</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. The sheet's title, and what a screen reader says for the button that opens it.</comment>
   </data>
   <data name="support_agents_logs" xml:space="preserve">
@@ -25712,7 +25716,7 @@ như nó vốn phải thế.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: a fixed report the app made by itself, with no words in it.</comment>
   </data>
   <data name="support_sent_by_agent" xml:space="preserve">
-    <value>do tác tử gửi</value>
+    <value>do tác nhân gửi</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.</comment>
   </data>
   <data name="support_sent_by_agent_approved" xml:space="preserve">
@@ -27579,6 +27583,10 @@ như nó vốn phải thế.</value>
     <value>Chính sách còn có những phần không hiển thị ở đây. Chúng vẫn giữ nguyên: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Địa chỉ Bridge của nhóm</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Cài đặt khác</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -27658,6 +27666,14 @@ như nó vốn phải thế.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Quy tắc chỉ cho một số người làm việc này.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Người khác đã thay đổi các cài đặt này. Chúng chưa có hiệu lực. Khi bạn lưu, chúng cũng có hiệu lực.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Được lưu cùng lúc</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Được nêu tên lần đầu</value>
@@ -28366,6 +28382,10 @@ như nó vốn phải thế.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Từ URnetwork, được ký cùng bản phát hành này</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Khi có kỹ năng, diễn đạt khác</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Có và không có kỹ năng</value>
@@ -29871,6 +29891,10 @@ như nó vốn phải thế.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Thiết bị này đã bị xóa khỏi mạng của bạn. Hãy đăng nhập lại trên thiết bị này, rồi nhập 12 từ của bạn.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Một quản trị viên hoặc Chủ sở hữu khác phải ký thì thiết bị này mới có quyền truy cập. Hãy nhờ một trong số họ.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Một thiết bị khác đã chặn việc này. Thiết bị này vẫn đang chờ.</value>
