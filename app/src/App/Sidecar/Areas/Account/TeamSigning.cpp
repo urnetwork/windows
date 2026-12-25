@@ -4,6 +4,7 @@
 #include "Sidecar/Areas/Account/TeamSigning.h"
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/TeamChangeWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -54,11 +55,25 @@ hstring RightReason(const std::string& id) {
   return TeamReason(id);
 }
 
+hstring WhoElse(const std::string& roleId, const std::optional<urnet::SidecarTeamAccessSubjectList>& devices) {
+  std::vector<hstring> facts;
+  if (!roleId.empty()) facts.push_back(TeamRole(roleId));
+  for (const auto& device : ValuesOf(devices)) facts.push_back(SubjectName(device));
+  return FactsLine(facts);
+}
+
+hstring AddressWords(const std::string& addressId) {
+  return addressId.empty() ? hstring{} : Loc("team_address_unconfirmed");
+}
+
+hstring MeWords(bool me) { return me ? Loc("team_people_you") : hstring{}; }
+
 hstring SigningRefusal(const std::string& errorId, const std::string& presenceId) {
   if (errorId == "last_owner") return Loc("team_role_change_last_owner");
   if (errorId == "member_first") return Loc("team_role_change_member_first");
   if (errorId == "no_device") return Loc("team_role_change_no_device");
   if (errorId == "too_few_admins") return Loc("team_role_change_too_few");
+  if (errorId == "address_unconfirmed") return Loc("team_address_unconfirmed");
   if (errorId == "presence") return PresenceWords(presenceId);
   return RefusalText(errorId, {});
 }

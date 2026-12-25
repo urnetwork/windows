@@ -218,7 +218,15 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // What can be done with a role of the Team's own.
   std::vector<kit::Action> MenuOf(const Role& role) {
-    if (!IsOwn(role) || !CanEdit() || role.mark_id == urnet::SidecarTeamRulesMarkRemoved) return {};
+    if (!IsOwn(role) || !CanEdit()) return {};
+    if (role.mark_id == urnet::SidecarTeamRulesMarkRemoved) {
+      return {{.label = Loc("burner_undo"), .run = [this, key = role.key] {
+                 ActEdit([key](const EditController& c) {
+                   c.openRole(key);
+                   c.restoreRole();
+                 });
+               }}};
+    }
     return {{.label = Loc("programs_edit"), .run = [this, key = role.key] { context().open({kTeamOwnRole, key}); }},
             // it goes into the draft, which is reviewed and can be thrown away
             {.label = Loc("team_own_role_remove"),

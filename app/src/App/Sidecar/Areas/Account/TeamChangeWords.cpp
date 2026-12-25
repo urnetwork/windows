@@ -74,6 +74,8 @@ kit::Facts ChangeFacts(const Change& change) {
     facts.facts.push_back({subject.device_id.empty() ? Loc("approval_field_member") : Loc("approval_field_device"),
                            FactsLine({SubjectName(subject), SubjectFacts(subject)})});
   }
+  // a role of the Team's own, whose rights change
+  if (!change.role_name.empty()) facts.facts.push_back({Loc("team_change_role"), NameText(change.role_name)});
   if (!change.role_id.empty()) facts.facts.push_back({Loc("team_change_role"), TeamRole(change.role_id)});
   if (const hstring tags = Selectors(change.tags); !tags.empty()) {
     facts.facts.push_back({Loc("team_change_tags"), tags});

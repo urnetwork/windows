@@ -40,17 +40,28 @@ void AddSigned(std::vector<kit::Item>& items, const std::string& signatureId, co
 // place of one that waits.
 void AddSignatures(std::vector<kit::Item>& items, int64_t needed, bool replacesWaiting);
 
+// The person's role now and their devices: whoever signs sees by more than the address
+// whom it is about.
+kit::hstring WhoElse(const std::string& roleId, const std::optional<urnet::SidecarTeamAccessSubjectList>& devices);
+// The address beside a person is the Team's own word. Where the server's list of members
+// doesn't name the same person for it, nothing can be given to it. "" where it does.
+kit::hstring AddressWords(const std::string& addressId);
+// "You", "" for anybody else.
+kit::hstring MeWords(bool me);
+
 // Each person with the rights that they get and lose.
 template <class People>
 kit::Group RightsRows(const People& people) {
   kit::Group group;
   for (const auto& person : ValuesOf(people)) {
-    kit::hstring lines = PersonId(person.email, person.member_id);
+    kit::hstring lines = FactsLine({MeWords(person.me), PersonId(person.email, person.member_id),
+                                    WhoElse(person.role_id, person.devices)});
     const auto add = [&lines](const kit::hstring& line) { lines = lines.empty() ? line : lines + L"\n" + line; };
     const std::wstring gains{RightNames(person.gains)};
     const std::wstring loses{RightNames(person.loses)};
     if (!gains.empty()) add(Say("team_right_gains", gains));
     if (!loses.empty()) add(Say("team_right_loses", loses));
+    if (const kit::hstring address = AddressWords(person.address_id); !address.empty()) add(address);
     group.rows.push_back({.key = "rights-" + person.member_id,
                           .title = PersonName(person.email),
                           .whole = true,

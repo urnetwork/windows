@@ -151,6 +151,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     }
     SheetParts parts = ActParts(PersonName(change->email), std::move(act));
     if (change->email.empty()) parts.items.push_back(NoteItem("who", ShortId(change->member_id)));
+    if (!done) AddWhose(parts.items, *change);
     if (done) {
       AddSigned(parts.items, change->signature_id, Loc("team_role_change_done"), change->ends_millis);
     } else {
@@ -178,6 +179,16 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     }
     role_.Show(root(), context(), std::move(parts),
                [this, id] { Act([id](const Controller& c) { c.cancelRoleChange(id); }); });
+  }
+
+  // Whom it is about, by more than the address.
+  static void AddWhose(std::vector<kit::Item>& items, const RoleChange& change) {
+    if (const hstring devices = WhoElse({}, change.devices); !devices.empty()) {
+      items.push_back({.key = "devices", .part = kit::Facts{{kit::Fact{Loc("devices"), devices}}}});
+    }
+    const hstring address = AddressWords(change.address_id);
+    // a refusal says the same
+    if (!address.empty() && change.error_id.empty()) AddSaid(items, "address", address, kit::Tone::Caution);
   }
 
   static void AddRoleEffect(std::vector<kit::Item>& items, const RoleChange& change) {
@@ -325,7 +336,11 @@ Snapshot SampleRoleChange(const char* step) {
   change.replaces_waiting = true;
   change.signature_id = urnet::SidecarTeamSignatureProposed;
   change.ends_millis = 1'798'000'000'000;
-  change.error_id = "no_device";
+  if (change.state_id == urnet::SidecarTeamStepFailed) change.error_id = "no_device";
+  urnet::SidecarTeamAccessSubject device;
+  device.device_id = "1";
+  device.device_name = "Studio";
+  change.devices = urnet::SidecarTeamAccessSubjectList{std::move(device)};
   snapshot.role_change = std::move(change);
   return snapshot;
 }
