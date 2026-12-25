@@ -14,6 +14,7 @@ namespace {
 
 using Snapshot = urnet::SidecarPresenceKeySnapshot;
 using kit::hstring;
+using pages::Loc;
 
 hstring UntilText(int64_t atMillis) {
   return atMillis == 0 ? hstring{} : Say("approval_key_until", InSentence(DateTimeText(atMillis)));
