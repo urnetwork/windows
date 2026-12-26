@@ -120,7 +120,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
             .supporting = FactsLine({StartOf(item.subject), NameText(item.device_name), AgoText(item.at_millis),
-                                     item.refused ? Loc("approval_refused_here") : hstring{}}),
+                                     item.refused ? Loc("approval_refused_here") : hstring{},
+                                     item.retired ? Loc("approval_retired") : hstring{}}),
             .end = kit::End::Go(),
             .press = [this, key = item.key] { Act([key](const Controller& c) { c.open(key); }); }};
   }
@@ -190,6 +191,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       AddApprovalLines(items, "ids", detail.support_fields, std::move(ids));
     }
     Asked asked{.endsBefore = kIdsTitle};
+    // its run ended: a yes does nothing any more, a no takes it off the list
+    if (detail.retired) asked.said.push_back({.key = "retired", .part = kit::Note{Loc("approval_retired")}});
     if (detail.offers_approve) {
       asked.warnings = ApprovalWarningsOf(detail);
       asked.request = ApprovalAsked(detail);
@@ -463,6 +466,11 @@ void AddSamples(Areas& areas) {
   for (int i = 1; i <= 24; ++i) outside.detail->text += "\nLine " + std::to_string(i) + " of a long message.";
   outside.detail->fields = urnet::SidecarApprovalFieldList{SampleField(urnet::SidecarApprovalFieldTainted, "true")};
   add("approval-outside", outside);
+  Snapshot retired = mail;
+  retired.rows->front().retired = retired.detail->retired = true;
+  add("approval-retired", retired);
+  retired.outcome_id = urnet::SidecarApprovalsOutcomeEnded;
+  add("approval-ended", retired);
 
   // the parts by their ids, which say all of it
   Snapshot record = Sample(5);

@@ -590,6 +590,8 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   const std::vector<hstring> reasons = settings::ApprovalNoteTexts(detail.reasons);
   settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
   if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
+  // its run ended: a yes does nothing any more, a no takes it off the list
+  if (detail.retired) AddNote(items, key + "-retired", Loc("approval_retired"));
   if (detail.can_approve) {
     AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
   }

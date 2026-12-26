@@ -191,6 +191,7 @@ hstring ApprovalOutcome(const std::string& outcome, const std::string& text, con
   if (outcome == urnet::SidecarApprovalsOutcomeUnlock) return NotUnlocked(unlock);
   if (outcome == "not_here") return Loc("approval_outcome_not_here");
   if (outcome == "unknown") return Loc("approval_outcome_unknown");
+  if (outcome == urnet::SidecarApprovalsOutcomeEnded) return Loc("approval_outcome_ended");
   return text.empty() ? Loc("approval_outcome_refused") : winrt::to_hstring(text);
 }
 

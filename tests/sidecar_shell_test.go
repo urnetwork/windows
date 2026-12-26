@@ -531,6 +531,31 @@ func TestSidecarOldVersionsAreDeletedByThePersonAlone(t *testing.T) {
 	}
 }
 
+// A request whose run ended keeps both its buttons and says that nobody waits for it, on the
+// list of approvals and in the run (PORTING-LOST-DEVICE, part G).
+func TestSidecarRetiredApprovalSaysSoAndKeepsItsButtons(t *testing.T) {
+	for path, wants := range map[string][]string{
+		"Sidecar/Areas/Settings/ApprovalsScreen.cpp": {
+			`item.retired ? Loc("approval_retired")`, `if (detail.retired) asked.said.push_back(`,
+			".enabled = detail.can_approve && idle", ".enabled = detail.can_deny && idle",
+		},
+		"Sidecar/Areas/Bot/RunCards.cpp": {
+			`if (detail.retired) AddNote(items, key + "-retired", Loc("approval_retired"))`,
+			"if (detail.can_deny) actions.push_back(", "if (detail.can_approve) {",
+		},
+		"Sidecar/Areas/Settings/ApprovalWords.cpp": {
+			`if (outcome == urnet::SidecarApprovalsOutcomeEnded) return Loc("approval_outcome_ended")`,
+		},
+	} {
+		source := StripComments(ReadAppSource(t, path))
+		for _, want := range wants {
+			if !strings.Contains(source, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+	}
+}
+
 // What an admin signs is what this app can say: a change without words is listed, and no
 // Sign stands beside it (decision QD-1533).
 func TestSidecarNoSignWithoutWords(t *testing.T) {
