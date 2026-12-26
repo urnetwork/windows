@@ -21628,6 +21628,42 @@ Claim your bonus by creating a network!</value>
     <value>{} no longer has access.</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
   </data>
+  <data name="other_device_files_body" xml:space="preserve">
+    <value>This device brought them in when its storage moved to us. If it was already lost or stolen then, nobody can open them any more, on any device. That can’t be undone.</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: under other_device_files_title. The rows with how many follow. The device brought them in when its storage moved to our servers.</comment>
+  </data>
+  <data name="other_device_files_choose" xml:space="preserve">
+    <value>Choose another time</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: the button back to the question when the person last had the device.</comment>
+  </data>
+  <data name="other_device_files_confirm" xml:space="preserve">
+    <value>Remove it and lose these files</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: the button that removes the device all the same.</comment>
+  </data>
+  <data name="other_device_files_foreign" xml:space="preserve">
+    <value>If you didn’t add this device, these aren’t your files.</value>
+    <comment>Other devices, removing one that an alarm named, where files would no longer open: under the rows, in place of other_device_files_keep and its button. The device may have been let in by somebody else.</comment>
+  </data>
+  <data name="other_device_files_keep" xml:space="preserve">
+    <value>Did you still have it after the move? Then choose {} or later, and all of them still open.</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: under the rows, before the button other_device_files_choose. {time} = a date and time, just after the move.</comment>
+  </data>
+  <data name="other_device_files_other" xml:space="preserve">
+    <value>Agents, programs and mail</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many stores of agents, programs and mail.</comment>
+  </data>
+  <data name="other_device_files_projects" xml:space="preserve">
+    <value>Projects</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many projects.</comment>
+  </data>
+  <data name="other_device_files_title" xml:space="preserve">
+    <value>These files would no longer open</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: the warning's title, above everything else the removal does.</comment>
+  </data>
+  <data name="other_device_files_vaults" xml:space="preserve">
+    <value>Vaults</value>
+    <comment>Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many vaults of passwords.</comment>
+  </data>
   <data name="other_device_gone" xml:space="preserve">
     <value>Lost or stolen</value>
     <comment>Other devices, removing one: the answer for a device the person no longer has.</comment>

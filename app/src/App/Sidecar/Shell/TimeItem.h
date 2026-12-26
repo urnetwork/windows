@@ -17,7 +17,9 @@ enum class TimeRange { Past, Future };
 
 // The question on a card with the pickers. `atMillis` is shown, 0 for no day chosen
 // yet; `changed` gets what the person picks, which for the past is never later than now.
+// `firstMillis`: on its day the clock begins there and not at the day's start, 0 for none.
+// The person may still pick an earlier time.
 kit::Item TimeItem(std::string key, const kit::hstring& question, int64_t atMillis, TimeRange range,
-                   std::function<void(int64_t atMillis)> changed);
+                   std::function<void(int64_t atMillis)> changed, int64_t firstMillis = 0);
 
 }  // namespace urnw::sidecar

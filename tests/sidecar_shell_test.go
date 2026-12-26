@@ -470,6 +470,34 @@ func TestSidecarUncheckedServerIsOnlyForgotten(t *testing.T) {
 	}
 }
 
+// Taking a lost device away can make files unreadable for good (decision 1439). The page shows
+// how many before it asks, and the yes to that names the plan and the files the person read. A
+// plan that loses nothing never says that it may.
+func TestSidecarRemovalThatLosesFilesSaysSoFirst(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/OtherDevicesScreen.cpp"))
+	plan := DefinitionBody(t, "OtherDevicesScreen.cpp", page, "void ShowPlan(const Revocation& revocation) {")
+	if !strings.Contains(plan, "if (!revocation.loss_id.empty()) AddLoss(head, revocation);") {
+		t.Error("the plan doesn't show the files that no longer open")
+	}
+	loss := DefinitionBody(t, "OtherDevicesScreen.cpp", page, "void AddLoss(std::vector<kit::Item>& head, const Revocation& revocation) {")
+	for _, want := range []string{
+		`Loc("other_device_files_body")`, "revocation.lost_project_count", "revocation.lost_vault_count", "revocation.lost_other_count",
+		`Loc("other_device_files_foreign")`,
+	} {
+		if !strings.Contains(loss, want) {
+			t.Errorf("the files that a removal loses are shown without %s", want)
+		}
+	}
+	asks := DefinitionBody(t, "OtherDevicesScreen.cpp", page, "void AskRevoke(int64_t version) {")
+	if strings.Count(page, "c.revokeLosing(") != 1 || !strings.Contains(asks, "c.revokeLosing(version, loss);") {
+		t.Error("files are lost without the person's yes to exactly those")
+	}
+	approvals := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalsScreen.cpp"))
+	if !strings.Contains(approvals, "bot::ArgumentOf({snapshot.outcome_alarm_id, snapshot.outcome_device_key})") {
+		t.Error("an alarm whose answer loses files doesn't lead to the page that shows them")
+	}
+}
+
 // Old versions are deleted by the person alone (owner decision 1451): no file and no time is
 // chosen for them, the button is on where the sdk says so, and it sends once what was typed.
 func TestSidecarOldVersionsAreDeletedByThePersonAlone(t *testing.T) {

@@ -56,6 +56,15 @@ int64_t MomentOf(const DateTime& day, const TimeSpan& time) {
   return MillisOf(calendar.GetDateTime());
 }
 
+// What the clock shows for a day alone: its start, or the first full minute from
+// `firstMillis` on where that is on the same day.
+TimeSpan StartOf(const DateTime& day, int64_t firstMillis) {
+  constexpr TimeSpan kLast = std::chrono::hours(23) + std::chrono::minutes(59);
+  if (firstMillis <= MomentOf(day, TimeSpan::zero()) || MomentOf(day, kLast) < firstMillis) return TimeSpan::zero();
+  const TimeSpan first = TimeOfDay(firstMillis);
+  return MomentOf(day, first) < firstMillis ? std::min(first + TimeSpan(std::chrono::minutes(1)), kLast) : first;
+}
+
 // The two pickers, and the question over them.
 controls::TextBlock QuestionOf(const controls::StackPanel& panel) {
   return panel.Children().GetAt(0).as<controls::TextBlock>();
@@ -90,7 +99,8 @@ kit::FrameworkElement MakeTime(TimeRange range, const std::function<void(int64_t
     if (!day) return;
     // the day alone means from its start, which is then what the clock shows
     if (!time) {
-      ClockOf(panel).SelectedTime(IReference<TimeSpan>(TimeSpan::zero()));
+      ClockOf(panel).SelectedTime(
+          IReference<TimeSpan>(StartOf(day.Value(), winrt::unbox_value_or<int64_t>(panel.Tag(), 0))));
       return;
     }
     const int64_t picked = MomentOf(day.Value(), time.Value());
@@ -131,10 +141,11 @@ void ShowTime(const controls::StackPanel& panel, const kit::hstring& question, i
 }  // namespace
 
 kit::Item TimeItem(std::string key, const kit::hstring& question, int64_t atMillis, TimeRange range,
-                   std::function<void(int64_t atMillis)> changed) {
+                   std::function<void(int64_t atMillis)> changed, int64_t firstMillis) {
   return {.key = std::move(key),
           .part = kit::Custom{.make = [range, changed = std::move(changed)] { return MakeTime(range, changed); },
-                              .update = [question, atMillis, range](const kit::FrameworkElement& element) {
+                              .update = [question, atMillis, range, firstMillis](const kit::FrameworkElement& element) {
+                                PanelOf(element).Tag(winrt::box_value(firstMillis));
                                 ShowTime(PanelOf(element), question, atMillis, range);
                               }}};
 }

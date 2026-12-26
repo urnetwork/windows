@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
@@ -94,6 +95,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     // the list holds them
     if (shown_) shown_->rows.reset();
+    if (snapshot && snapshot->outcome_id == urnet::SidecarApprovalsOutcomeLosesFiles) return OpenLoss(*snapshot);
+    lossOpened_ = false;
     ShowList(snapshot, Head());
     if (snapshot && snapshot->detail) {
       ShowDetail(*snapshot, *snapshot->detail);
@@ -105,6 +108,14 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   }
 
  private:
+  // To answer the alarm takes files with it: nothing was signed. The page of the other devices
+  // shows them and asks again. Told before the page goes, so that coming back doesn't open it.
+  void OpenLoss(const Snapshot& snapshot) {
+    if (std::exchange(lossOpened_, true)) return;
+    Act([](const Controller& c) { c.dismissOutcome(); });
+    context().open({"other_devices", bot::ArgumentOf({snapshot.outcome_alarm_id, snapshot.outcome_device_key})});
+  }
+
   kit::Row RowOf(const Item& item) {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
@@ -301,6 +312,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   }
 
   std::optional<Snapshot> shown_;
+  bool lossOpened_ = false;
   std::string itemKey_;
   std::shared_ptr<AskedPage> item_;
   Plans::Listening listening_;

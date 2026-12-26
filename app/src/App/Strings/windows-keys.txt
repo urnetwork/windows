@@ -4154,6 +4154,15 @@ other_device_confirm
 other_device_confirm_body
 other_device_cosign
 other_device_done
+other_device_files_body
+other_device_files_choose
+other_device_files_confirm
+other_device_files_foreign
+other_device_files_keep
+other_device_files_other
+other_device_files_projects
+other_device_files_title
+other_device_files_vaults
 other_device_gone
 other_device_have
 other_device_inactive

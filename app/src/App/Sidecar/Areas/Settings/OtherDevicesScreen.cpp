@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
@@ -77,7 +78,10 @@ hstring RefusalWords(const Revocation& revocation) {
   if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf) {
     return revocation.another_can_revoke ? Loc("other_device_parks_self_another") : Loc("other_device_parks_self");
   }
-  if (revocation.refusal_id == urnet::SidecarCodeRevokeStale) return Loc("other_device_stale_plan");
+  if (revocation.refusal_id == urnet::SidecarCodeRevokeStale ||
+      revocation.refusal_id == urnet::SidecarCodeRevokeLosesFiles) {
+    return Loc("other_device_stale_plan");
+  }
   if (revocation.refusal_id == urnet::SidecarCodeUnavailable) return Loc("other_device_unreachable");
   return revocation.refusal_text.empty() ? Loc("other_device_refused") : winrt::to_hstring(revocation.refusal_text);
 }
@@ -125,6 +129,10 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openOtherDevicesViewController(api);
     });
+    // from an alarm whose answer takes files with it
+    if (const std::vector<std::string> ids = bot::IdsOf(route().argument); ids.size() == 2) {
+      Act([alarm = ids[0], device = ids[1]](const Controller& c) { c.chooseAlarm(alarm, device); });
+    }
     waitingHolder_ = &Hold<WaitingController, Waiting>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openWaitingDevicesViewController(api);
@@ -330,7 +338,9 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     }
     if (revocation.reason_id == urnet::SidecarRevokeCompromise) {
       items.push_back(TimeItem("held", Loc("other_device_last_held"), revocation.held_at_millis, TimeRange::Past,
-                               [this](int64_t held) { Act([held](const Controller& c) { c.setHeldAt(held); }); }));
+                               [this](int64_t held) { Act([held](const Controller& c) { c.setHeldAt(held); }); },
+                               // a time that nobody chose takes no files with it
+                               revocation.keeps_from_millis));
       items.push_back({.key = "not-sure", .part = kit::Note{Loc("other_device_not_sure")}});
     }
     ShowInner(std::move(items));
@@ -360,17 +370,44 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     if (cosigned) head.push_back({.key = "cosign", .part = kit::Note{Loc("other_device_admin_approval")}});
     if (!used) head.push_back({.key = "lost", .part = kit::Note{Loc("other_device_lost_effect")}});
     if (revocation.asks_keep) AddKeep(head, revocation);
+    if (!revocation.loss_id.empty()) AddLoss(head, revocation);
 
     // on the page before its rows, for a list that isn't in a window measures nothing
     OpenOver(plan_.root());
     plan_.ShowHead(std::move(head));
     plan_.Show(revocation.list, revocation.rows);
     if (std::exchange(drawnRevoking_, Revoking()) != Revoking()) plan_.Redraw();
-    inner().SetFoot({{.label = Loc("agent_prefs_revoke"),
+    inner().SetFoot({{.label = revocation.loss_id.empty() ? Loc("agent_prefs_revoke") : Loc("other_device_files_confirm"),
                      .run = [this, version = revocation.version] { AskRevoke(version); },
                      .danger = true,
                      .enabled = revocation.can_revoke,
                      .busy = Revoking()}});
+  }
+
+  // What no device opens any more once it is gone, for good (decision 1439).
+  void AddLoss(std::vector<kit::Item>& head, const Revocation& revocation) {
+    kit::Attention lost{.title = Loc("other_device_files_title"), .text = Loc("other_device_files_body")};
+    const bool later = revocation.loss_hint_id == urnet::SidecarRevokeLossHintLater;
+    if (later) {
+      lost.actions.push_back({.label = Loc("other_device_files_choose"),
+                              .run = [this] { Act([](const Controller& c) { c.back(); }); },
+                              .enabled = !Revoking()});
+    }
+    head.push_back({.key = "loss", .part = std::move(lost)});
+    kit::Facts counts;
+    const auto count = [&counts](const hstring& what, int64_t number) {
+      if (0 < number) counts.facts.push_back({what, CountText(number)});
+    };
+    count(Loc("other_device_files_projects"), revocation.lost_project_count);
+    count(Loc("other_device_files_vaults"), revocation.lost_vault_count);
+    count(Loc("other_device_files_other"), revocation.lost_other_count);
+    head.push_back({.key = "loss-counts", .part = std::move(counts)});
+    if (later) {
+      head.push_back({.key = "loss-keep",
+                      .part = kit::Words{Say("other_device_files_keep", InSentence(DateTimeText(revocation.keeps_from_millis)))}});
+    } else if (revocation.loss_hint_id == urnet::SidecarRevokeLossHintForeign) {
+      head.push_back({.key = "loss-foreign", .part = kit::Words{Loc("other_device_files_foreign")}});
+    }
   }
 
   // What it wrote last of the person's notes and settings counts no more once it is gone,
@@ -427,6 +464,17 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   void AskRevoke(int64_t version) {
     if (!open_) return;
     const bool removed = open_->removed;
+    if (const std::string loss = open_->loss_id; !loss.empty()) {
+      // the plan and the files that the person read
+      Ask({.title = Say("other_device_confirm", InSentence(DeviceName(open_->device_name))),
+           .text = Loc("other_device_files_body"),
+           .action = {.label = Loc("other_device_files_confirm"),
+                      .run = [this, version, loss] {
+                        Act([version, loss](const Controller& c) { c.revokeLosing(version, loss); });
+                      },
+                      .danger = true}});
+      return;
+    }
     Ask({.title = removed ? Loc("other_device_was_gone")
                           : Say("other_device_confirm", InSentence(DeviceName(open_->device_name))),
          .text = removed ? Loc("other_device_compromise_effect") : Loc("other_device_confirm_body"),
@@ -559,6 +607,16 @@ void AddSamples(Areas& areas) {
   line(urnet::SidecarRevokeEffectKey, "key", "Laptop key", true);
   SampleRows(plan.revocation->list, plan.revocation->rows, std::move(lines));
   add("device-plan", plan);
+  Snapshot loses = plan;
+  loses.revocation->loss_id = "1";
+  loses.revocation->lost_project_count = 3;
+  loses.revocation->lost_vault_count = 1;
+  loses.revocation->loss_hint_id = urnet::SidecarRevokeLossHintLater;
+  loses.revocation->keeps_from_millis = 1'765'990'000'000;
+  add("device-loses-files", loses);
+  loses.revocation->loss_hint_id = urnet::SidecarRevokeLossHintForeign;
+  loses.revocation->keeps_from_millis = 0;
+  add("device-loses-files-alarm", loses);
   Snapshot keep = SampleStep(urnet::SidecarRevokeStepPlan, urnet::SidecarRevokeLost);
   keep.revocation->asks_keep = true;
   keep.revocation->keep_at_millis = 1'765'900'000'000;
