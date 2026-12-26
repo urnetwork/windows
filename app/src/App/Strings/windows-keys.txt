@@ -4141,6 +4141,7 @@ private_kept
 private_local
 private_more_waiting
 private_network
+private_no_matches
 private_none
 private_outside
 private_prompt
@@ -5633,8 +5634,6 @@ team_charges_off_title
 team_charges_who
 team_create_continuity
 team_create_features
-team_create_storage
-team_create_upgrade
 team_custom_domain
 team_delete_action
 team_delete_effect

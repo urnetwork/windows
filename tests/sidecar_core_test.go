@@ -72,8 +72,13 @@ func sidecarCoreProgram(t *testing.T, header string, mutate func(string) string)
 		}
 	}
 	program := filepath.Join(dir, "sidecar-core-tests")
-	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-pthread", "-I"+dir,
-		filepath.Join(root, "app", "tools", "sidecar-core-tests.cpp"), "-o", program)
+	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-pthread", "-I" + dir}
+	if mutate != nil {
+		// a rule taken out leaves what it read unused
+		arguments = append(arguments, "-Wno-unused-parameter", "-Wno-unused-variable")
+	}
+	build := exec.Command(compiler, append(arguments,
+		filepath.Join(root, "app", "tools", "sidecar-core-tests.cpp"), "-o", program)...)
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build sidecar-core-tests.cpp: %v\n%s", err, output)
 	}

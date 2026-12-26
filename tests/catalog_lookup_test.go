@@ -136,9 +136,21 @@ var catalogFallbackFunctionNames = map[string]bool{
 // Functions that take a key of something other than the catalog. The release
 // list's JSON is read by Common/ReleaseJson.h, outside the app.
 var catalogNonLookupFunctionReasons = map[string]string{
-	"IsMarkKey": "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
-	"PrefInt":   "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
-	"lines":     "the name of a list in a plan's step, beside its title (Sidecar/Areas/Bot/PlansScreen.cpp)",
+	"IsMarkKey":    "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
+	"PrefInt":      "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
+	"lines":        "the name of a list in a plan's step, beside its title (Sidecar/Areas/Bot/PlansScreen.cpp)",
+	"AddHolder":    "a row's key; the holder's words are HolderWords' (Sidecar/Areas/Account/BridgeEnclave.cpp)",
+	"AddStep":      "a row's key; the words after it are found as literals (Sidecar/Areas/Burner/LoginEnd.cpp)",
+	"SampleChoice": "a preview's made-up role, group or device (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
+	"SampleDevice": "a preview's made-up device (Sidecar/Areas/Storage/StorageMoveScreen.cpp)",
+	"SamplePerson": "a preview's made-up person (Sidecar/Areas/Account/TeamGroupScreen.cpp)",
+	"SampleRole":   "a preview's made-up role (Sidecar/Areas/Account/TeamRolesScreen.cpp)",
+	"SampleRule":   "a preview's made-up rule (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
+	"add":          "a row's key, beside its words (Sidecar/Areas/Settings/LastingApprovalsScreen.cpp)",
+	"company":      "a preview's made-up company (Sidecar/Areas/Bot/ModelSamples.cpp)",
+	"leads":        "a row's key, beside its words (Sidecar/Areas/Bot/GitScreen.cpp)",
+	"price":        "a field's key, beside its words (Sidecar/Areas/Bot/ProviderKeys.cpp)",
+	"row":          "a row's key, beside its words (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
 }
 
 // One lookup a source makes, at the line of its call.
@@ -238,7 +250,6 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 	"upd_manual_install_message": "it calls a download in the user's folder verified and tells the user " +
 		"to run it after a declined elevation; an installed copy now retries through the update helper, " +
 		"and a portable copy's download is described as checked against GitHub's SHA-256",
-	"bot_thr_reports": "\"Runs reporting this problem · 3\"; the plural bot_thr_run_reports took its place",
 	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 }
@@ -246,9 +257,7 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 // The words of sidecar screens that are not in the app yet, by the prefix of
 // their keys, each with the area that adds them. The store has them before the
 // screens. A prefix goes with the last screen that needed it.
-var catalogComingKeyPrefixReasons = map[string]string{
-	"bot_work_not_known": "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
-}
+var catalogComingKeyPrefixReasons = map[string]string{}
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.
 func catalogComingKeyPrefix(key string) string {

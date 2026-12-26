@@ -13,7 +13,10 @@ import (
 // The rules of Support's screens (App/Sidecar/Areas/Support/SupportRules.h) as a C++
 // spec, with negative controls that rewrite a copy of the header.
 
-const sidecarSupportRules = "app/src/App/Sidecar/Areas/Support/SupportRules.h"
+const (
+	sidecarSupportRules = "app/src/App/Sidecar/Areas/Support/SupportRules.h"
+	sidecarSupportDraft = "app/src/App/Sidecar/Areas/Support/SupportDraft.h"
+)
 
 func sidecarSupportProgram(t *testing.T, mutate func(string) string) string {
 	t.Helper()
@@ -36,6 +39,13 @@ func sidecarSupportProgram(t *testing.T, mutate func(string) string) string {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(copied, "SupportRules.h"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	draft, err := os.ReadFile(filepath.Join(root, sidecarSupportDraft))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(copied, "SupportDraft.h"), draft, 0600); err != nil {
 		t.Fatal(err)
 	}
 	program := filepath.Join(dir, "sidecar-support-tests")
