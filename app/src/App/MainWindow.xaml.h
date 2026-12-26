@@ -41,6 +41,8 @@
 #include "SessionsPage.h"
 #include "SettingsPage.h"
 #include "Sidecar/Areas/Account/DeletedNetworkPane.h"
+#include "Sidecar/Areas/Compute/ComputeBar.h"
+#include "Sidecar/Shell/LonePage.h"
 #include "Sidecar/Shell/SidecarShell.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
@@ -965,6 +967,24 @@ struct MainWindow : MainWindowT<MainWindow> {
   // (OnSidecarChanged). `sidecarShown_` is set before it is made: the navigation is
   // the shell's from then on.
   std::shared_ptr<urnw::sidecar::SidecarShell> sidecarShell_;
+  // ---- the compute balance (Sidecar/Areas/Compute/ComputeBar.h) ----
+  // Its page, from a bar of it: over the destination in the shell, or by itself where there
+  // is none or the introduction covers it. `returned` runs once Back has closed it.
+  void OpenComputeBalance(std::function<void()> returned);
+  void OpenComputePage(urnw::sidecar::Areas::Factory const& make, std::function<void()> returned);
+  void CloseComputePage(bool returns);
+  // A shell opened: its plans take the place of the window's own.
+  void MoveComputePage();
+  // Signed out, or somebody else is in: nothing of the last one's stays open.
+  void EndComputeOfOthers();
+  urnw::sidecar::Plans::Callbacks ComputePlansCallbacks();
+  urnw::sidecar::PlanAccount ComputePlanAccount() const;
+  std::shared_ptr<urnw::sidecar::compute::ComputeBar> accountComputeBar_;
+  // while there is no shell: they outlive their page, since a payment goes on without it
+  std::shared_ptr<urnw::sidecar::Plans> computePlans_;
+  std::shared_ptr<urnw::sidecar::LonePage> computePage_;
+  std::function<void()> computeReturned_;
+  std::optional<uint64_t> computeSignIn_;
   bool sidecarShown_ = false;
   // Over the sign-in page while nobody is signed in: what this computer still keeps of an
   // account or a team that was deleted (Areas/Account/DeletedNetworkPane.h). The sign-in

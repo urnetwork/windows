@@ -37,6 +37,7 @@
 #include "OnboardingRouting.h"
 #include "PlanPicker.h"
 #include "ReferralCard.h"
+#include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
 
@@ -56,6 +57,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
     // coin's invoice (`method` is cryptopay::kMethodCard or a coin's asset)
     std::function<void(bool yearly, std::string const& method)> startCheckout;
     std::function<void()> redeemCode;  // the redeem balance code sheet
+    // the compute balance's page over this one; `returned` runs once it is closed
+    std::function<void(std::function<void()> returned)> openCompute;
   };
 
   static std::shared_ptr<Onboarding> Create(winrt::Microsoft::UI::Xaml::Controls::Grid host,
@@ -71,6 +74,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   void ShowOffer(std::string paywallEntryPoint, std::string offerSurface);
   void Hide();
   bool Visible() const { return visible_; }
+  // --preview-ui: the bandwidth page, with nothing recorded or asked for
+  void ShowBandwidthPreview();
 
   // Balance-store push, forwarded by the window: page 2's numbers and page 4's
   // referral code follow the store.
@@ -203,6 +208,7 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
 
   // page 2
   std::unique_ptr<class UsageBar> usageBar_;
+  std::shared_ptr<sidecar::compute::ComputeBar> computeBar_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock dailyValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock dailyLine_{nullptr};
   BalanceSnapshot balance_;

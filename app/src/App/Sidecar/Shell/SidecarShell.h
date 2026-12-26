@@ -68,6 +68,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     // the window's single-sheet gate: one ContentDialog at a time
     std::function<bool()> sheetOpen;
     std::function<void(bool open)> setSheetOpen;
+    // A link of the plans' sheet leads to a screen of the shell: what stands over the shell
+    // goes, the introduction or a page opened from it (LonePage.h).
+    std::function<void()> uncover;
     // keeps the window out of screenshots, recordings and shared screens, or no more
     std::function<void(bool leave)> leaveOutOfCapture;
     // what the plans need of the app around the sidecar (Plans.h)
@@ -111,9 +114,15 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // One of the window's destinations, opened by the window's own code.
   void OpenDestination(const std::string& tag);
   void Follow(Section section, std::vector<Route> routes);
+  // A screen opened by one of the window's destinations, over it. `returned` runs once
+  // Back has shown that destination again: the keyboard goes on where it was.
+  void OpenOver(Route route, std::function<void()> returned);
   // The sdk's landing of a notification, an email or the tray (the shell
   // controller's Land). False where it names a screen this shell has no route for.
   bool Land(const urnet::SidecarShellLanding& landing);
+
+  // The plans with their sheet, which stands over a page beside the shell too (LonePage.h).
+  const std::shared_ptr<Plans>& plans() const { return plans_; }
 
   // The sidecar's rows of Settings, for the page as it ships.
   std::vector<SettingsGroup> SettingsGroups() const;
@@ -192,6 +201,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   double dockedWidth_ = 0;
   // the destination on show, empty for none
   Route destination_;
+  // what a destination opened over itself, and what it does once that is closed
+  std::optional<Route> openedOver_;
+  std::function<void()> returned_;
 
   // what the window had
   std::vector<winrt::Windows::Foundation::IInspectable> menuItems_;

@@ -580,13 +580,15 @@ StackPanel MakeDataInfoRow(hstring const& name, colors::ThemeColor const& dot,
 }  // namespace
 
 std::shared_ptr<DataInfoSheet> DataInfoSheet::Create(XamlRoot const& root,
-                                                     BalanceSnapshot const& balance) {
+                                                     BalanceSnapshot const& balance,
+                                                     sidecar::ComputeBalance& compute) {
   auto sheet = std::shared_ptr<DataInfoSheet>(new DataInfoSheet());
-  sheet->Build(root, balance);
+  sheet->Build(root, balance, compute);
   return sheet;
 }
 
-void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance) {
+void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance,
+                          sidecar::ComputeBalance& compute) {
   dialog_ = MakeDialog(root, Loc("data_info_title"));
 
   StackPanel content;
@@ -619,6 +621,15 @@ void DataInfoSheet::Build(XamlRoot const& root, BalanceSnapshot const& balance) 
   Grid::SetColumn(dailyValue, 1);
   daily.Children().Append(dailyValue);
   content.Children().Append(daily);
+
+  // the compute balance under the transfer balance's figures. A dialog can't have its page
+  // over it, so the sheet goes, and the window brings it back after the page.
+  computeBar_ = sidecar::compute::ComputeBar::Make(
+      compute, {.barHeight = 12, .gap = 4, .keyGap = 8, .insetX = 8, .insetY = 8, .outset = true}, [this] {
+        asksForCompute_ = true;
+        dialog_.Hide();
+      });
+  content.Children().Append(computeBar_->root());
 
   // Pro gets no free daily grant, so no refresh line
   if (datainfo::ShowsFreeRefresh(balance.isPro)) {

@@ -27198,10 +27198,6 @@ takiego, jakim powinien być.</value>
     <value>Przywracanie z eksportu czeka na Ciebie.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
-  <data name="storage_restore_new_code" xml:space="preserve">
-    <value>Twoja pamięć wróciła i został jeden krok. Ten eksport zawiera otwartą prośbę o wpuszczenie urządzenia za pomocą Twoich 12 słów. Utwórz nowy kod, aby ją zamknąć.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
-  </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>Na tym urządzeniu nie ma miejsca na ten eksport. Zwolnij trochę miejsca i spróbuj ponownie.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full</comment>

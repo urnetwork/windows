@@ -4,8 +4,9 @@
      and only names these styles, so a change of theme or a high contrast theme
      needs no code.
 
-     It is merged into the app's resources when the gate first opens (kit::Load),
-     never before, so the shipped app does not read it.
+     It is merged into the app's resources when the gate first opens, or the compute
+     balance's bar first shows (kit::Load), never before: an app with neither does not
+     read it.
 
      The dark and light values are UrColors.h's tokens, held to them by
      tests/sidecar_kit_test.go. High contrast has the system's own colours only:
@@ -64,6 +65,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="#87FB67" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="#E6EA23" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="#FF6C58" />
+            <SolidColorBrush x:Key="KitComputeUsedBrush" Color="#ED8FFF" />
+            <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="#F5C242" />
+            <SolidColorBrush x:Key="KitComputeTrackBrush" Color="#5A5A5A" />
             <LinearGradientBrush x:Key="KitStripesBrush" MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="0,0" EndPoint="6,6">
                 <GradientStop Offset="0" Color="#1F638BFC" />
                 <GradientStop Offset="0.5" Color="#1F638BFC" />
@@ -116,6 +120,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="#1B8308" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="#9C7000" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="#E5351D" />
+            <SolidColorBrush x:Key="KitComputeUsedBrush" Color="#C320D9" />
+            <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="#9C7000" />
+            <SolidColorBrush x:Key="KitComputeTrackBrush" Color="#5C6066" />
             <LinearGradientBrush x:Key="KitStripesBrush" MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="0,0" EndPoint="6,6">
                 <GradientStop Offset="0" Color="#1F2A60FF" />
                 <GradientStop Offset="0.5" Color="#1F2A60FF" />
@@ -165,6 +172,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="KitComputeUsedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="KitComputeTrackBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
             <LinearGradientBrush x:Key="KitStripesBrush" MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="0,0" EndPoint="6,6">
                 <GradientStop Offset="0" Color="{ThemeResource SystemColorWindowColor}" />
                 <GradientStop Offset="0.5" Color="{ThemeResource SystemColorWindowColor}" />
@@ -457,6 +467,25 @@
     <Style x:Key="KitDotOfflineStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
         <Setter Property="Stroke" Value="{ThemeResource KitFaintBrush}" />
         <Setter Property="StrokeThickness" Value="1.6" />
+    </Style>
+    <!-- the compute balance's bar and its key, under the transfer balance's -->
+    <Style x:Key="KitComputeUsedStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitComputeUsedBrush}" />
+    </Style>
+    <Style x:Key="KitComputeSetAsideStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitComputeSetAsideBrush}" />
+    </Style>
+    <Style x:Key="KitComputeTrackStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitComputeTrackBrush}" />
+    </Style>
+    <Style x:Key="KitDotComputeUsedStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
+        <Setter Property="Fill" Value="{ThemeResource KitComputeUsedBrush}" />
+    </Style>
+    <Style x:Key="KitDotComputeSetAsideStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
+        <Setter Property="Fill" Value="{ThemeResource KitComputeSetAsideBrush}" />
+    </Style>
+    <Style x:Key="KitDotComputeTrackStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
+        <Setter Property="Fill" Value="{ThemeResource KitComputeTrackBrush}" />
     </Style>
     <Style x:Key="KitDotSlashStyle" TargetType="Line">
         <Setter Property="Stroke" Value="{ThemeResource KitFaintBrush}" />

@@ -683,6 +683,7 @@ approval_note_request_unread
 approval_note_runs_unwatched
 approval_note_support_files
 approval_note_support_readers
+approval_note_support_readers_own
 approval_note_support_readers_person
 approval_note_support_readers_triage
 approval_note_unlock_lasting
@@ -773,6 +774,7 @@ approval_word_pull_updated
 approval_word_push_asks
 approval_word_question
 approval_word_reaches_people
+approval_word_read_by_own
 approval_word_read_by_person
 approval_word_read_by_triage
 approval_word_read_outside
@@ -2306,6 +2308,7 @@ compute_at_risk_enclaves
 compute_auto_renew_turn_on
 compute_balance_as_of
 compute_balance_unread
+compute_bar_label
 compute_breakdown_empty
 compute_by_agent
 compute_by_agent_month
@@ -2316,7 +2319,20 @@ compute_charge_overrun
 compute_chart_day
 compute_cloud_checked
 compute_cloud_partly_checked
+compute_credit_adjustment
+compute_credit_bought
+compute_credit_expired
+compute_credit_left
+compute_credit_plan
+compute_credit_promotion
+compute_credit_refunded
+compute_credit_reversed
+compute_credit_used
+compute_credits
 compute_credits_lowered
+compute_credits_none
+compute_credits_not_allowed
+compute_credits_unread
 compute_for_enclaves
 compute_for_models
 compute_for_named
@@ -2487,6 +2503,7 @@ compute_tier_suggest
 compute_tier_switch
 compute_tier_team
 compute_tier_why
+compute_used_since
 compute_window_all
 compute_window_days
 compute_window_month

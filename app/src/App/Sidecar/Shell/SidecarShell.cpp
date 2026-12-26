@@ -106,7 +106,17 @@ void SidecarShell::Build() {
   BuildNavigation();
   BuildContent();
   BuildKeys();
-  planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, ContextFor({}));
+  ScreenContext overAll = ContextFor({});
+  overAll.open = [uncover = callbacks_.uncover, open = overAll.open](Route next) {
+    uncover();
+    open(std::move(next));
+  };
+  overAll.follow = [uncover = callbacks_.uncover, follow = overAll.follow](Section section,
+                                                                           std::vector<Route> routes) {
+    uncover();
+    follow(section, std::move(routes));
+  };
+  planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, std::move(overAll));
   signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
   privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
   privateInput_->OnHost();
@@ -588,6 +598,11 @@ void SidecarShell::Back() {
   const std::optional<Route> closed = navigator_.Back();
   if (!closed) return;
   Show();
+  if (openedOver_ == closed && !destination_.screen.empty()) {
+    openedOver_.reset();
+    if (const auto returned = std::exchange(returned_, nullptr)) returned();
+    return;
+  }
   const std::shared_ptr<Screen> now = inSight_.page() ? inSight_.page() : inSight_.list();
   if (!now || now->FocusRow(*closed)) return;
   // a row of the side screen's
@@ -614,6 +629,14 @@ void SidecarShell::OpenDestination(const std::string& tag) {
 void SidecarShell::Follow(Section section, std::vector<Route> routes) {
   navigator_.Follow(section, std::move(routes));
   Show();
+}
+
+void SidecarShell::OpenOver(Route route, std::function<void()> returned) {
+  openedOver_ = route;
+  returned_ = std::move(returned);
+  navigator_.OpenOver(std::move(route));
+  Show();
+  if (const std::shared_ptr<Screen> opened = inSight_.page()) opened->TakeFocus();
 }
 
 bool SidecarShell::Land(const urnet::SidecarShellLanding& landing) {
@@ -663,6 +686,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
   OnHost();
   Follow(preview.section, std::move(routes));
   if (preview.plans) plans_->ShowSample(*preview.plans);
+  if (preview.bar) host_.compute().ShowSample(*preview.bar);
 }
 
 // ---- what the host says ------------------------------------------------------------

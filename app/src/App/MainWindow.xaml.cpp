@@ -35,6 +35,7 @@
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Host/QuitQuestion.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
@@ -279,6 +280,19 @@ MainWindow::MainWindow() {
   // plan + usage card (Account; Home's copy of it is gone - spec §5)
   accountUsageBar_ = std::make_unique<urnw::UsageBar>(AccountUsageBarHost(),
                                                       AccountUsageLegend());
+  accountComputeBar_ = urnw::sidecar::compute::ComputeBar::Make(
+      urnw::App().sidecarHost().compute(), {},
+      [weak = get_weak()] {
+        auto self = weak.get();
+        if (!self) return;
+        self->OpenComputeBalance([weak] {
+          if (auto self = weak.get()) self->accountComputeBar_->Focus();
+        });
+      },
+      [row = AccountComputeBarRow()](bool shown) {
+        row.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+      });
+  AccountComputeBarRow().Child(accountComputeBar_->root());
   // The crypto rows of the plan pane (crypto-pay §6.2): "Does not renew"
   // under a crypto year, the term notice with Renew, and "Payment in
   // progress" for a saved invoice. First in the plan's extra host, so they
@@ -745,6 +759,7 @@ MainWindow::MainWindow() {
       self->RefreshServiceSetup();
       self->login_->OnWindowReactivated();
       if (self->sidecarShell_) self->sidecarShell_->OnActivated();
+      if (self->computePlans_) self->computePlans_->OnReturn();
       self->wallet_->OnWindowActivated();
     }
   });
@@ -844,6 +859,8 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 
 MainWindow::~MainWindow() {
   // its screens' controllers close first
+  computePage_.reset();
+  computePlans_.reset();
   sidecarShell_.reset();
   deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
@@ -891,6 +908,7 @@ void MainWindow::SetPresentationActive(bool active) {
 void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   sidecarSight_ = sight;
   if (sidecarShell_) sidecarShell_->SetSight(sight);
+  if (computePage_) computePage_->SetSight(sight);
   if (deletedNetwork_) deletedNetwork_->SetSight(sight);
 }
 
@@ -2135,9 +2153,31 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     if (took(".wide")) resize(1200, 740);
     // the smallest the window can be
     if (took(".low")) resize(urnw::shell::kMinWidthDips, urnw::shell::kMinHeightDips);
+    // the compute balance's bar in its other places, and its page without the shell
+    const bool introduces = took(".introduction");
+    const bool informs = took(".sheet");
+    if (took(".alone")) {
+      const urnw::sidecar::Areas areas = urnw::sidecar::MakeAreas();
+      const auto* preview = areas.FindPreview(name);
+      SelectDestination(L"account");
+      if (preview && preview->bar) urnw::App().sidecarHost().compute().ShowSample(*preview->bar);
+      if (preview && preview->detail) OpenComputePage(preview->detail, {});
+      return;
+    }
     OpenSidecarShell();
     sidecarShell_->ShowPreview(name);
     settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
+    if (introduces) {
+      EnsureOnboarding();
+      onboarding_->ShowBandwidthPreview();
+    }
+    // a dialog needs the window's content to be laid out
+    if (informs) {
+      DispatcherQueue().TryEnqueue(winrt::Microsoft::UI::Dispatching::DispatcherQueuePriority::Low,
+                                   [weak = get_weak()] {
+                                     if (auto self = weak.get()) self->ShowDataInfoSheet();
+                                   });
+    }
     return;
   }
 
@@ -2446,6 +2486,7 @@ void MainWindow::ShowDestination(hstring const& tag) {
 
 // Opens a destination as a press on its item does.
 void MainWindow::SelectDestination(hstring const& tag) {
+  CloseComputePage(false);
   if (sidecarShell_) {
     sidecarShell_->OpenDestination(urnw::Narrow(tag));
     return;
@@ -2488,6 +2529,8 @@ void MainWindow::OnSidecarChanged() {
   if (previewUi_) return;  // no session, so no gate; a preview opens its own
   if (!urnw::App().sidecarHost().isOpen()) {
     if (!sidecarShell_) return;
+    // it may have the shell's plans
+    CloseComputePage(false);
     const hstring tag = H(sidecarShell_->End());
     sidecarShell_.reset();
     sidecarShown_ = false;
@@ -2504,6 +2547,8 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  MoveComputePage();
+  if (computePage_) computePage_->OnHost();
   settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
   if (urnw::App().sidecarHost().AsksToBeLetIn()) {
@@ -2542,37 +2587,47 @@ void MainWindow::OpenSidecarShell() {
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
            },
+       .uncover =
+           [weak] {
+             auto self = weak.get();
+             if (!self) return;
+             self->CloseComputePage(false);
+             self->HideOnboarding();
+           },
        .leaveOutOfCapture =
            [weak](bool leave) {
              if (auto self = weak.get()) self->LeaveOutOfCapture(leave);
            },
-       .plans =
-           {.readAccount =
-                [weak](std::function<void()> then) {
-                  Balance().FetchThen([weak, then = std::move(then)] {
-                    // it was told already where the read changed it
-                    if (auto self = weak.get()) self->TellSidecarBalance();
-                    if (then) then();
-                  });
-                  Balance().RefreshSubscriptionState();
-                },
-            .addSignIn =
-                [weak](std::function<void(bool)> ended) {
-                  auto self = weak.get();
-                  // the step says nothing where it can't open
-                  if (!self || self->sheetOpen_) {
-                    ended(false);
-                    return;
-                  }
-                  self->login_->OpenGuestConversion(std::move(ended));
-                }}},
+       .plans = ComputePlansCallbacks()},
       urnw::sidecar::MakeAreas(), advancedMode_, sidecarSight_, urnw::Narrow(currentTag_));
   TellSidecarBalance();
 }
 
+urnw::sidecar::Plans::Callbacks MainWindow::ComputePlansCallbacks() {
+  auto weak = get_weak();
+  return {.readAccount =
+              [weak](std::function<void()> then) {
+                Balance().FetchThen([weak, then = std::move(then)] {
+                  // it was told already where the read changed it
+                  if (auto self = weak.get()) self->TellSidecarBalance();
+                  if (then) then();
+                });
+                Balance().RefreshSubscriptionState();
+              },
+          .addSignIn =
+              [weak](std::function<void(bool)> ended) {
+                auto self = weak.get();
+                // the step says nothing where it can't open
+                if (!self || self->sheetOpen_) {
+                  ended(false);
+                  return;
+                }
+                self->login_->OpenGuestConversion(std::move(ended));
+              }};
+}
+
 // What a compute plan is judged by, and what else still renews beside it.
-void MainWindow::TellSidecarBalance() {
-  if (!sidecarShell_) return;
+urnw::sidecar::PlanAccount MainWindow::ComputePlanAccount() const {
   urnw::sidecar::PlanAccount account{.proStore = balance_.subscriptionStoreFamily};
   if (balance_.loaded) account.guest = balance_.guest ? urnet::SidecarComputeGuestYes : urnet::SidecarComputeGuestNo;
   if (balance_.proWindowsRead) {
@@ -2583,7 +2638,106 @@ void MainWindow::TellSidecarBalance() {
       }
     }
   }
-  sidecarShell_->SetPlanAccount(account);
+  return account;
+}
+
+void MainWindow::TellSidecarBalance() {
+  if (sidecarShell_) sidecarShell_->SetPlanAccount(ComputePlanAccount());
+  if (computePlans_) computePlans_->SetAccount(ComputePlanAccount());
+}
+
+// ---- the compute balance's page, from its bars ---------------------------------
+
+void MainWindow::OpenComputeBalance(std::function<void()> returned) {
+  CloseComputePage(false);
+  // what was paid for by itself is done: the shell's plans from here on
+  if (sidecarShell_ && computePlans_ && !computePlans_->isPaying()) computePlans_.reset();
+  const bool introduces = onboarding_ && onboarding_->Visible();
+  if (sidecarShell_ && !introduces && !computePlans_) {
+    sidecarShell_->OpenOver({"T7", ""}, std::move(returned));
+  } else {
+    OpenComputePage(urnw::sidecar::compute::MakeBalance, std::move(returned));
+  }
+}
+
+void MainWindow::OpenComputePage(urnw::sidecar::Areas::Factory const& make, std::function<void()> returned) {
+  CloseComputePage(false);
+  auto weak = get_weak();
+  std::shared_ptr<urnw::sidecar::Plans> plans;
+  if (sidecarShell_ && !computePlans_) {
+    plans = sidecarShell_->plans();
+  } else {
+    if (!computePlans_) {
+      auto callbacks = ComputePlansCallbacks();
+      // one dialog at a time: the step waits until the plans' sheet is gone
+      callbacks.addSignIn = [weak, addSignIn = callbacks.addSignIn](std::function<void(bool)> ended) {
+        auto self = weak.get();
+        if (!self) return;
+        const auto next = [addSignIn, ended = std::move(ended)] { addSignIn(ended); };
+        if (self->computePage_) {
+          self->computePage_->CloseSheet(next);
+        } else {
+          next();
+        }
+      };
+      computePlans_ = std::make_shared<urnw::sidecar::Plans>(urnw::App().sidecarHost(), std::move(callbacks));
+      computePlans_->SetAccount(ComputePlanAccount());
+    }
+    plans = computePlans_;
+  }
+  computeReturned_ = std::move(returned);
+  computePage_ = urnw::sidecar::LonePage::Open(
+      urnw::App().sidecarHost(), ComputePageOverlay(), make, plans, plans == computePlans_,
+      {.back =
+           [weak] {
+             if (auto self = weak.get()) self->CloseComputePage(true);
+           },
+       .follow =
+           [weak](urnw::sidecar::Section section, std::vector<urnw::sidecar::Route> routes) {
+             auto self = weak.get();
+             if (!self) return;
+             self->CloseComputePage(false);
+             self->HideOnboarding();
+             if (self->sidecarShell_) {
+               self->sidecarShell_->Follow(section, std::move(routes));
+             } else if (section == urnw::sidecar::Section::Support) {
+               self->SelectDestination(L"support");
+             }
+           },
+       .sheetOpen =
+           [weak] {
+             auto self = weak.get();
+             return !self || self->sheetOpen_;
+           },
+       .setSheetOpen =
+           [weak](bool opened) {
+             if (auto self = weak.get()) self->sheetOpen_ = opened;
+           }},
+      sidecarSight_);
+}
+
+void MainWindow::CloseComputePage(bool returns) {
+  const auto page = std::exchange(computePage_, nullptr);
+  const auto returned = std::exchange(computeReturned_, nullptr);
+  if (!page) return;
+  page->Leave();
+  // the press that closed it may be a button of its own, still in its handler
+  DispatcherQueue().TryEnqueue([page] {});
+  if (returns && returned) returned();
+}
+
+void MainWindow::MoveComputePage() {
+  // a payment goes on where it began, and what follows waits for its end
+  if (!sidecarShell_ || !computePlans_ || computePlans_->isPaying()) return;
+  computePlans_.reset();
+  if (computePage_) OpenComputeBalance(std::exchange(computeReturned_, nullptr));
+}
+
+void MainWindow::EndComputeOfOthers() {
+  const auto signIn = urnw::App().sidecarHost().signIn();
+  if (std::exchange(computeSignIn_, signIn) == signIn) return;
+  CloseComputePage(false);
+  computePlans_.reset();
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.
@@ -2901,6 +3055,9 @@ void MainWindow::EnsureOnboarding() {
     };
     actions.redeemCode = [weak] {
       if (auto self = weak.get()) self->ShowRedeemSheet();
+    };
+    actions.openCompute = [weak](std::function<void()> returned) {
+      if (auto self = weak.get()) self->OpenComputeBalance(std::move(returned));
     };
     onboarding_ = urnw::Onboarding::Create(OnboardingOverlay(), std::move(actions));
   }
@@ -4388,12 +4545,19 @@ winrt::fire_and_forget MainWindow::ShowDataInfoSheet() {
   auto self = get_strong();
   self->sheetOpen_ = true;
   try {
-    self->dataInfoSheet_ = urnw::DataInfoSheet::Create(Content().XamlRoot(), balance_);
+    self->dataInfoSheet_ = urnw::DataInfoSheet::Create(Content().XamlRoot(), balance_,
+                                                       urnw::App().sidecarHost().compute());
     co_await self->dataInfoSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
+  const bool asksForCompute = self->dataInfoSheet_ && self->dataInfoSheet_->asksForCompute();
   self->dataInfoSheet_.reset();
   self->sheetOpen_ = false;
+  if (!asksForCompute) co_return;
+  // back from the page, the sheet is up again as it was
+  self->OpenComputeBalance([weak = get_weak()] {
+    if (auto self = weak.get()) self->ShowDataInfoSheet();
+  });
 }
 
 winrt::fire_and_forget MainWindow::ShowRedeemSheet() {
@@ -4568,6 +4732,7 @@ void MainWindow::OnAuthStateChanged(urnw::AuthState state, std::string const& er
 
 void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error) {
   const bool loggedIn = (state == urnw::AuthState::LoggedIn);
+  EndComputeOfOthers();
   // the account's sign-in page stands in its place while the device stays signed in
   const bool wasVisible = HomeNav().Visibility() == Visibility::Visible || accountSignInOpen_;
   if (!loggedIn) CloseAccountSignIn(false);

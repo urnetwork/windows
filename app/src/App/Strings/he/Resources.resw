@@ -27199,10 +27199,6 @@
     <value>השחזור מייצוא מחכה לך.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
-  <data name="storage_restore_new_code" xml:space="preserve">
-    <value>האחסון שלך חזר, ונשאר שלב אחד. הייצוא הזה כולל בקשה פתוחה להכניס מכשיר באמצעות 12 המילים שלך. יש ליצור קוד חדש כדי לסגור אותה.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
-  </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>אין במכשיר הזה מקום לייצוא הזה. יש לפנות מקום ולנסות שוב.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full</comment>

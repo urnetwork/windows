@@ -182,13 +182,22 @@ class Screen : public std::enable_shared_from_this<Screen> {
   ControllerHolder<Controller, Snapshot>& Hold(
       std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open,
       std::function<void(const Snapshot*)> draw, std::function<void(const Controller&)> beforeStart = {}) {
-    auto held = std::make_unique<Held<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
-                                                             std::move(draw), std::move(beforeStart));
-    ControllerHolder<Controller, Snapshot>& holder = held->holder;
-    held->SetSight(sight_, showsSecret_);
-    held->Attach(host().attached());
-    held_.push_back(std::move(held));
-    return holder;
+    return HoldOn<Controller, Snapshot>(std::move(open), {}, std::move(draw), std::move(beforeStart));
+  }
+  // For a controller that is on the sidecar where there is one, and on the Api alone
+  // where there is none: the other opens in its place as the sidecar comes and goes.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldAnywhere(
+      std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open,
+      std::function<Controller(const urnet::Api&)> openAlone, std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    return HoldOn<Controller, Snapshot>(
+        std::move(open),
+        [openApi = host().ApiOpener(), openAlone = std::move(openAlone)] {
+          const urnet::Api api = openApi();
+          return api ? openAlone(api) : Controller{};
+        },
+        std::move(draw), std::move(beforeStart));
   }
   // For a controller that is there without a sidecar: `open` gets the Api alone, and
   // the controller's attachSidecar, where it has one, is told of the sidecar as it comes
@@ -229,6 +238,20 @@ class Screen : public std::enable_shared_from_this<Screen> {
   }
 
  private:
+  // `openAlone` is for where there is no sidecar, null for a controller that has to have one.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldOn(
+      std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open, std::function<Controller()> openAlone,
+      std::function<void(const Snapshot*)> draw, std::function<void(const Controller&)> beforeStart) {
+    auto held = std::make_unique<Held<Controller, Snapshot>>(
+        host().MakeLoops(), std::move(open), std::move(openAlone), std::move(draw), std::move(beforeStart));
+    ControllerHolder<Controller, Snapshot>& holder = held->holder;
+    held->SetSight(sight_, showsSecret_);
+    held->Attach(host().attached());
+    held_.push_back(std::move(held));
+    return holder;
+  }
+
   struct HeldBase {
     virtual ~HeldBase() = default;
     // the sidecar went, or is another now
@@ -247,9 +270,10 @@ class Screen : public std::enable_shared_from_this<Screen> {
   struct Held final : HeldBase {
     using Opener = std::function<Controller(const urnet::Sidecar&, const urnet::Api&)>;
 
-    Held(Loops loops, Opener opener, std::function<void(const Snapshot*)> draw,
+    Held(Loops loops, Opener opener, std::function<Controller()> aloneOpener, std::function<void(const Snapshot*)> draw,
          std::function<void(const Controller&)> beforeStart)
         : open(std::move(opener)),
+          openAlone(std::move(aloneOpener)),
           holder(
               std::move(loops),
               [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); },
@@ -257,6 +281,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
     void Attach(const std::shared_ptr<const Attached>& attached) override {
       if (attached) {
         holder.Open([attached, open = open] { return open(attached->sidecar, *attached->api); });
+      } else if (openAlone) {
+        holder.Open(openAlone);
       } else {
         holder.Close();
       }
@@ -264,6 +290,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
     void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
     const Opener open;
+    const std::function<Controller()> openAlone;
     ControllerHolder<Controller, Snapshot> holder;
   };
 

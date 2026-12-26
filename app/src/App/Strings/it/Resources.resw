@@ -26383,10 +26383,6 @@ come dovrebbe essere.</value>
     <value>Il ripristino da un’esportazione ti aspetta.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
-  <data name="storage_restore_new_code" xml:space="preserve">
-    <value>Il tuo spazio di archiviazione è tornato e manca un passaggio. Questa esportazione contiene una richiesta aperta di ammettere un dispositivo con le tue 12 parole. Crea un nuovo codice per chiuderla.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
-  </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>Questo dispositivo non ha spazio per questa esportazione. Libera un po’ di spazio e riprova.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full</comment>

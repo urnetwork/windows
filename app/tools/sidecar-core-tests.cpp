@@ -45,6 +45,7 @@
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/MarkedText.h"
+#include "Sidecar/Core/ComputeBarLook.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Core/Posting.h"
@@ -481,6 +482,8 @@ struct Gated {
   std::vector<std::shared_ptr<FakeShellState>> shells;
   std::vector<std::shared_ptr<FakeDaemonState>> daemons;
   int changeCount = 0;
+  // a controller beside the gate's, which holds the sidecar too
+  std::function<void(const std::shared_ptr<const FakeSidecar>&)> onSidecar;
   std::unique_ptr<Shown> gate = std::make_unique<Shown>(
       Loops{worker.Poster(), ui.Poster(), {}},
       Shown::Callbacks{
@@ -504,7 +507,11 @@ struct Gated {
                          .tellForeground = {},
                          .attached = {},
                          .onChanged = {}},
-          .onChanged = [this] { ++changeCount; }});
+          .onChanged = [this] { ++changeCount; },
+          .onSidecar =
+              [this](const std::shared_ptr<const FakeSidecar>& sidecar) {
+                if (onSidecar) onSidecar(sidecar);
+              }});
 
   void Turn() {
     while (worker.Turn() + ui.Turn() != 0) {
@@ -558,6 +565,28 @@ void GateCases() {
     Check(!g.gate->isOpen() && !g.gate->connection().sidecar() &&
               g.Calls() == Calls({"shell attach 0", "daemon close"}),
           "gate: closed again, and the shell lets go of the sidecar before it is closed");
+  }
+  {
+    // the compute balance's bar holds the sidecar beside the shell
+    Gated g;
+    const Post beside = g.worker.Poster();
+    g.onSidecar = [&](const std::shared_ptr<const FakeSidecar>& sidecar) {
+      beside([&calls = g.calls, number = sidecar ? sidecar->number : 0] {
+        calls.push_back("bar attach " + std::to_string(number));
+      });
+    };
+    g.gate->SetSignIn(1);
+    g.Turn();
+    g.shells[0]->Say(true);
+    g.Turn();
+    g.Calls();
+    g.daemons[0]->Say("ready", 7);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell attach 7", "bar attach 7"}), "gate: what is beside it hears of the sidecar too");
+    g.gate->SetSignIn(std::nullopt);
+    g.Turn();
+    Check(g.Calls() == Calls({"shell attach 0", "bar attach 0", "daemon close", "shell close"}),
+          "gate: and lets go of it before it is closed");
   }
   {
     // another person: closed at once, whatever the last one had
@@ -1295,6 +1324,101 @@ void NavigatorCases() {
     n.Select(Section::Account);
     Check(!n.Current().detail, "nav: with nothing of the last one's open");
   }
+  {
+    // the compute balance, from its bar on a destination of the app's
+    const Route balance{"T7", ""};
+    const Route account{"account", ""};
+    Navigator n;
+    n.SetTwoPanes(true);
+    n.Select(Section::Account);
+    n.OpenOver(balance);
+    Check(n.Current().detail == balance && n.Current().canGoBack, "over: the page beside the list has a way back");
+    n.SetTwoPanes(false);
+    Check(n.Current().detail == balance && n.Current().canGoBack, "over: a narrower window keeps it");
+    Check(n.Back() == balance && n.Current().detail == account, "over: Back returns to the destination it came from");
+    n.OpenOver(balance);
+    n.OpenOver(balance);
+    Check(n.Opened(Section::Account).size() == 2, "over: pressed twice it is open once");
+    n.SetTwoPanes(true);
+    Check(n.Back() == balance && n.Current().detail == account && !n.Current().canGoBack,
+          "over: and wider, that one stands beside its list again");
+    n.FollowAppPage({"wallet", ""});
+    n.OpenOver(balance);
+    Check(n.Back() == balance && n.Current().detail == Route{"wallet", ""}, "over: any destination does the same");
+    n.Select(Section::Connect);
+    n.OpenOver(balance);
+    Check(n.section() == Section::Connect && StandsOf(n.Current()).page == Standing::Detail && n.Current().canGoBack,
+          "over: from Connect it stays in that section");
+    Check(n.Back() == balance && StandsOf(n.Current()).destination == Route{"connect", ""},
+          "over: and Back is Connect again");
+  }
+}
+
+// ---- the compute balance's bar --------------------------------------------------
+
+struct FakeBalanceRead {
+  std::string state;
+  bool can_retry = false;
+};
+
+// the sdk's SidecarComputeBarSnapshot, as urnetwork_sdk.hpp has it
+struct FakeBalance {
+  int64_t version = 1;
+  bool shown = true;
+  std::optional<FakeBalanceRead> read = {};
+  std::string period_start_day = {};
+  int64_t used_nano_usd = 0;
+  int64_t set_aside_nano_usd = 0;
+  int64_t available_nano_usd = 0;
+  int64_t used_points = 0;
+  int64_t set_aside_points = 0;
+  int64_t available_points = 0;
+};
+
+void ComputeBarCases() {
+  using Figure = ComputeBarLook::Figure;
+  const auto isTrackAlone = [](const ComputeBarLook& look) {
+    return look.usedPoints == 0 && look.setAsidePoints == 0 && look.availablePoints == 0;
+  };
+  Check(!ComputeBarLookOf<FakeBalance>(nullptr).shown, "bar: nothing before the first answer, nor signed out");
+  FakeBalance balance{.read = FakeBalanceRead{"content"},
+                      .period_start_day = "2026-12-14",
+                      .used_nano_usd = 3'100'000'000,
+                      .set_aside_nano_usd = 4'320'000'000,
+                      .available_nano_usd = 12'400'000'000,
+                      .used_points = 1'564,
+                      .set_aside_points = 2'180,
+                      .available_points = 6'256};
+  const ComputeBarLook full = ComputeBarLookOf(&balance);
+  Check(full.shown && full.figure == Figure::Amount && full.availableNanoUsd == 12'400'000'000 &&
+            full.usedPoints == 1'564 && full.setAsidePoints == 2'180 && full.availablePoints == 6'256 &&
+            full.sinceDay == "2026-12-14" && !full.isBelowZero(),
+        "bar: the three parts and what is available, as the sdk has them");
+  Check(full == ComputeBarLookOf(&balance), "bar: the same again is nothing to draw");
+  balance.shown = false;
+  Check(ComputeBarLookOf(&balance) == ComputeBarLook{}, "bar: not shown, whatever else the snapshot says");
+  balance.shown = true;
+  balance.read.reset();
+  Check(ComputeBarLookOf(&balance).figure == Figure::Loading, "bar: no read yet is one on its way");
+  balance.read = FakeBalanceRead{"loading"};
+  const ComputeBarLook loading = ComputeBarLookOf(&balance);
+  Check(loading.shown && loading.figure == Figure::Loading && isTrackAlone(loading),
+        "bar: loading, the track alone and never an amount");
+  balance.read = FakeBalanceRead{"failed", true};
+  const ComputeBarLook failed = ComputeBarLookOf(&balance);
+  Check(failed.shown && failed.figure == Figure::None && isTrackAlone(failed) && failed.canRetry,
+        "bar: failed, no amount, and a press may ask again");
+  const FakeBalance nothing{.read = FakeBalanceRead{"empty"}};
+  const ComputeBarLook empty = ComputeBarLookOf(&nothing);
+  Check(empty.figure == Figure::Amount && empty.availableNanoUsd == 0 && isTrackAlone(empty) && !empty.isBelowZero(),
+        "bar: nothing was ever bought, which is $0.00");
+  const FakeBalance below{.read = FakeBalanceRead{"content"},
+                          .used_nano_usd = 20'000'000'000,
+                          .available_nano_usd = -1'200'000'000,
+                          .used_points = 10'000};
+  const ComputeBarLook under = ComputeBarLookOf(&below);
+  Check(under.isBelowZero() && under.usedPoints == 10'000 && under.availablePoints == 0,
+        "bar: below nothing, what was used is all of it");
 }
 
 // ---- a read -----------------------------------------------------------------
@@ -2074,6 +2198,7 @@ int main() {
   TextGrowthCases();
   ListEdgeCases();
   NavigatorCases();
+  ComputeBarCases();
   SectionDrawingCases();
   SpiralCases();
   WheelCases();

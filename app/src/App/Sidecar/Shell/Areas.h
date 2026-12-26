@@ -92,6 +92,8 @@ class Areas {
     urnet::SidecarShellSnapshot shell;
     // the plans, with the sheet that is open over the screens
     std::optional<urnet::SidecarComputePlansSnapshot> plans;
+    // the compute balance that every bar of it draws
+    std::optional<urnet::SidecarComputeBarSnapshot> bar;
     // the routes that open `detail`, its own last, so the list marks the row
     // and Back leads where it does; empty where no row opens it
     std::vector<Route> at;
