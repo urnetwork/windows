@@ -330,7 +330,9 @@ struct PerformanceSettings {
   ConnectionMode mode = ConnectionMode::Auto;
   bool fixedIp = false;       // window size pinned to [1,1]
   bool allowDirect = false;   // inverse of the "Strong Anonymization" toggle
-  bool postQuantum = false;   // "Post Quantum Encryption" toggle (not inverted)
+  // "Post Quantum Encryption" as stored, to show: the Advanced editor's switch
+  // writes it, and SetPerformanceSettings leaves it as it is
+  bool postQuantum = false;
 };
 
 // The sdk's window type for a mode: Web is quality, Streaming speed, Auto auto.
@@ -1792,10 +1794,13 @@ class SdkHost {
   void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
 
   // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
-  // One controller, open while the window presents with a session, as the
-  // connect screen is (SubscribeDrawer, ClosePresentationLocked): the connect
-  // pane's Advanced row draws its chips from it, and the editor all of it while
-  // it shows. Every rule of the panel is the controller's: the settings with
+  // One controller: the session device's while the window presents with a
+  // session, as the connect screen is (SubscribeDrawer,
+  // ClosePresentationLocked), and with none the space's saved settings' (sdk
+  // Api.OpenAdvancedSettingsViewController), so they can be changed before a
+  // connect. The connect pane's Advanced row draws its chips from it, and the
+  // editor all of it while it shows. Every rule of the panel is the
+  // controller's: the settings with
   // their steppers' bounds and the row's chips, which rows pick and why one is
   // greyed, the carriers (asked only while the picker wants them), Fixed IP's
   // backup, the exit filter status, and the speed check with its button and
@@ -1803,8 +1808,9 @@ class SdkHost {
   // the api: the settings, their bounds and chips are local reads made as it
   // opens, so its snapshot read right after is loaded, and goes to the page at
   // once. Then each snapshot its listener hears, on the sdk's thread, under no
-  // lock of this host's: the page marshals. A session that ends closes it, and
-  // the page hears an empty snapshot (not Loaded).
+  // lock of this host's: the page marshals. A session that ends closes its
+  // own, and the page shows on until the saved settings' first; with none to
+  // open it hears an empty snapshot (not Loaded).
   void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);
   // The newest snapshot handed on, empty (not Loaded) with none: a copy, safe
   // on the UI thread, for a row or an editor built before the next push.
@@ -2261,12 +2267,16 @@ class SdkHost {
   // bootstraps and connect passes) and a DeviceRemote setter holds the
   // device's state lock through its rpc, up to the rpc timeout. What a write
   // changes comes back through the handlers below, from that worker.
-  // Connection mode / fixed ip / strong anonymization / post quantum -> device
-  // performance profile. Always writes a profile — Auto carries window_type
-  // "auto" with no window size — so the orthogonal settings (allowDirect,
-  // postQuantum) persist and apply in every mode (macOS DeviceManager
-  // createPerformanceProfile parity). Persisted in the app LocalState.
+  // Connection mode / fixed ip / strong anonymization -> device performance
+  // profile, with the Advanced settings as they are. Always writes a profile —
+  // Auto carries window_type "auto" with no window size — so the orthogonal
+  // settings (allow direct, post quantum) persist and apply in every mode
+  // (macOS DeviceManager createPerformanceProfile parity). Persisted in the
+  // app LocalState.
   void SetPerformanceSettings(const PerformanceSettings& settings);
+  // The no-post-quantum-exits notice's second choice: the Advanced editor's
+  // Post Quantum Encryption switch off (sdk LocalState.SetPostQuantumEncryption).
+  void TurnOffPostQuantum();
   // Ad/tracker blocker: the device applies and persists it; the app stores nothing.
   void SetBlockerEnabled(bool on);
   // Always use extenders (sdk EXTENDER-ALWAYS.md), the extender panel's
@@ -3529,12 +3539,12 @@ class SdkHost {
   // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
   // tells its controller
   std::atomic<bool> advancedCarriersWanted_{false};
-  // opens it on the session's device, closing one before it; caller holds
-  // mutex_ (SubscribeDrawer)
+  // opens it on the session's device, or over the saved settings with none,
+  // closing one before it; caller holds mutex_ (SubscribeDrawer, a space's
+  // first read, a session's end)
   void OpenAdvancedSettingsLocked();
-  // closes the open one, and with `tellPage` hands the page an empty
-  // snapshot; caller holds mutex_ (ClosePresentationLocked, an open)
-  void CloseAdvancedSettingsLocked(bool tellPage);
+  // closes the open one; caller holds mutex_ (ClosePresentationLocked, an open)
+  void CloseAdvancedSettingsLocked();
   // hands the page `snapshot` of the controller of `generation`, unless it
   // closed since; `heard` is the listener's, the open's read is not
   void PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard);

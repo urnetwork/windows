@@ -49,7 +49,7 @@ func TestAdvancedWords(t *testing.T) {
 	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	for _, name := range []string{"AdvancedSummaryKindProviders", "AdvancedSummaryKindResidentialOnly",
 		"AdvancedSummaryKindUniqueIp", "AdvancedSummaryKindCarrier", "AdvancedSummaryKindExcludedLocations",
-		"AdvancedSummaryKindFixedIpBackup", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
+		"AdvancedSummaryKindFixedIpBackup", "AdvancedSummaryKindPostQuantumOff", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
 		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusCarrierUnsupported",
 		"ExitFilterStatusNoUniqueSupply", "ExitFilterStatusUniqueRateLimited",
 		"ProviderSpeedStateWaiting", "ProviderSpeedStateTestingLatency", "ProviderSpeedStateTestingSpeed",
@@ -93,8 +93,7 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 	profile := DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {")
 	quitRequireSequence(t, "SdkHost::WritePerformanceProfileLocked", profile,
-		regexp.QuoteMeta("localState_->buildPerformanceProfile("),
-		regexp.QuoteMeta("localState_->setPerformanceProfile(profile);"),
+		regexp.QuoteMeta("localState_->saveConnectOptionsPerformanceProfile(windowType, settings.fixedIp,"),
 		regexp.QuoteMeta("device_->setPerformanceProfile(profile);"),
 		regexp.QuoteMeta("ReadStoredSettings();"))
 	quitForbid(t, "SdkHost::WritePerformanceProfileLocked", profile,
@@ -104,7 +103,9 @@ func TestAdvancedSettingsAreTheSdks(t *testing.T) {
 		regexp.QuoteMeta("PostWrite("),
 		regexp.QuoteMeta("std::scoped_lock lock(mutex_);"),
 		regexp.QuoteMeta("localState_->getPerformanceProfile();"),
-		regexp.QuoteMeta("WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));"))
+		regexp.QuoteMeta("WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));"),
+		// the no-device location list follows post-quantum encryption
+		regexp.QuoteMeta("locationsOpener_.Request();"))
 	from := DefinitionBody(t, "SdkHost.cpp", host, "PerformanceSettings PerformanceSettingsFrom(")
 	ProvideRequire(t, "PerformanceSettingsFrom", from, "s.fixedIp = urnet::isFixedIpPerformanceProfile(profile);")
 }
@@ -140,32 +141,38 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	// the panel's controller: opened on the session's device by the drawer's
 	// bring-up and kept open with the connect screen, its loaded snapshot
 	// handed on at once and then each change its listener hears; closed with
-	// the presentation, the page told when the session ends
+	// the presentation, the page told when the session ends. With no session
+	// it is over the space's saved settings
+	// (TestAdvancedSettingsOpenWithNoSession)
 	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
-	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
-		// the comments are blanked: tellPage false
-		`CloseAdvancedSettingsLocked\(\s*false\);`,
-		regexp.QuoteMeta("if (!device_) return;"),
+	signOutRequireInOrder(t, "SdkHost::OpenAdvancedSettingsLocked", open,
+		regexp.QuoteMeta("CloseAdvancedSettingsLocked();"),
 		regexp.QuoteMeta("generation = ++advancedVcGeneration_;"),
 		regexp.QuoteMeta("advancedVcHeard_ = false;"),
+		// none to open: the page hears an empty snapshot
+		regexp.QuoteMeta("if (!device_ && (!api_ || !localState_)) {"),
+		`PushAdvancedSettings\(generation, \{\},\s*false\);`,
 		regexp.QuoteMeta("device_->openAdvancedSettingsViewController()"),
 		regexp.QuoteMeta("advancedVc_ = vc;"),
 		regexp.QuoteMeta("sub = vc->addListener("),
 		// heard: the listener's
 		`PushAdvancedSettings\(generation, std::move\(\*snapshot\),\s*true\);`,
+		regexp.QuoteMeta("if (!vc) {"),
+		`PushAdvancedSettings\(generation, \{\},\s*false\);`,
 		regexp.QuoteMeta("vc->getSnapshot()"),
 		// not heard: the open's read
 		`PushAdvancedSettings\(generation, std::move\(\*snapshot\),\s*false\);`)
-	closeLocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {")
+	closeLocked := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::CloseAdvancedSettingsLocked() {")
 	quitRequireSequence(t, "SdkHost::CloseAdvancedSettingsLocked", closeLocked,
 		regexp.QuoteMeta("++advancedVcGeneration_;"),
 		regexp.QuoteMeta("vc.swap(advancedVc_);"),
 		regexp.QuoteMeta("sub.swap(advancedVcSub_);"),
 		regexp.QuoteMeta("sub.reset();"),
-		regexp.QuoteMeta("vc->close();"),
-		regexp.QuoteMeta("if (!tellPage) return;"),
-		regexp.QuoteMeta("advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};"),
-		regexp.QuoteMeta("if (handler) handler(urnet::AdvancedSettingsSnapshot{});"))
+		regexp.QuoteMeta("vc->close();"))
+	// the page keeps what it shows between two controllers: an open that
+	// follows a close draws no empty editor in between
+	quitForbid(t, "SdkHost::CloseAdvancedSettingsLocked", closeLocked,
+		"the open tells the page when there is no controller", "advancedSnapshot_", "handler")
 	// a push is of the open controller, in order, and the snapshot read at the
 	// open never lands after one the listener handed on
 	push := DefinitionBody(t, "SdkHost.cpp", host,
@@ -183,7 +190,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	presentation := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", presentation,
 		regexp.QuoteMeta("CloseProxyDevicesLocked("),
-		`CloseAdvancedSettingsLocked\(\s*sessionEnding \|\| !device_\);`)
+		regexp.QuoteMeta("if (device_) CloseAdvancedSettingsLocked();"))
 	action := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostAdvancedAction(const char* what,")
 	quitRequireSequence(t, "SdkHost::PostAdvancedAction", action,
 		regexp.QuoteMeta("PostWrite(what,"),
@@ -204,9 +211,35 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 			t.Errorf("SdkHost.cpp has %s %d times, want 2 (the destructor and the quit)", reader, got)
 		}
 	}
-	if !strings.Contains(host, "panel.swap(advancedVcSub_);") {
-		t.Error("SdkHost.cpp's destructor does not drop the panel controller's listener before its workers stop")
+	// the panel's listener goes with the host after the workers whose last job
+	// can end a session, which opens the saved settings' controller
+	quitRequireSequence(t, "SdkHost::~SdkHost", DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost() {"),
+		regexp.QuoteMeta("writer_.Stop();"),
+		regexp.QuoteMeta("signOutWorker_.Stop();"),
+		regexp.QuoteMeta("StopSyncWatchdog();"),
+		regexp.QuoteMeta("panel.swap(advancedVcSub_);"))
+}
+
+// With no session the row and the editor are the space's saved settings': the
+// controller opens on the Api as a space is read or changed, and again once a
+// session's device is gone, so a setting can be changed before a connect. A
+// session's own opens with its drawer and closes with its presentation; the
+// saved settings' stays open through a hide.
+func TestAdvancedSettingsOpenWithNoSession(t *testing.T) {
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {"),
+		regexp.QuoteMeta("device_ ? device_->openAdvancedSettingsViewController()"),
+		regexp.QuoteMeta(": api_->openAdvancedSettingsViewController(*localState_)"))
+	if got := len(regexp.MustCompile(`OpenStoredSplitControllersLocked\(\);\s*OpenAdvancedSettingsLocked\(\);`).FindAllString(host, -1)); got != 2 {
+		t.Errorf("SdkHost.cpp opens the Advanced settings as it reads a space %d times, want 2 "+
+			"(Initialize and ApplyNetworkServer)", got)
 	}
+	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {"),
+		`ClosePresentationLocked\(\s*true\);`,
+		regexp.QuoteMeta("device_.reset();"),
+		regexp.QuoteMeta("OpenAdvancedSettingsLocked();"))
 }
 
 // The row under the provider controls: the sdk's summary as chips, the exit
@@ -229,8 +262,8 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 			t.Errorf("MainWindow.xaml is missing %s", needle)
 		}
 	}
-	// under the provider controls: after Post Quantum, before the blocker
-	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="PostQuantumToggle"`, `x:Name="AdvancedRow"`)
+	// under the provider controls: after Strong Anonymization, before the blocker
+	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="StrongAnonToggle"`, `x:Name="AdvancedRow"`)
 	ProvideRequireOrder(t, "MainWindow.xaml", xaml, `x:Name="AdvancedRow"`, `x:Name="BlockerLabel"`)
 
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
@@ -308,6 +341,55 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 		quitForbid(t, name, source, "the settings and the profile are the sdk's, through SdkHost",
 			"LocalState", "localState", "PerformanceProfile")
 	}
+}
+
+// Post-quantum encryption is the editor's last row, a switch of the sdk's
+// controller wherever its snapshot has the row, and no longer one of the
+// drawer's: the profile the page writes leaves it to the sdk's build. The
+// notice's "Turn off post-quantum" writes the same setting, and the pill's
+// readout follows each snapshot.
+func TestAdvancedPostQuantumIsTheEditorsSwitch(t *testing.T) {
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	quitRequireSequence(t, "AdvancedSheet::BuildEditor",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {"),
+		regexp.QuoteMeta("content.Children().Append(BuildBackup());"),
+		regexp.QuoteMeta("content.Children().Append(BuildPostQuantum());"))
+	quitRequireSequence(t, "AdvancedSheet::BuildPostQuantum",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildPostQuantum() {"),
+		regexp.QuoteMeta(`Loc("post_quantum_encryption")`),
+		regexp.QuoteMeta("if (!self || self->applying_) return;"),
+		regexp.QuoteMeta("vc.setPostQuantumEncryption(on);"))
+	quitRequireSequence(t, "AdvancedSheet::Render",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {"),
+		regexp.QuoteMeta("applying_ = true;"),
+		regexp.QuoteMeta("postQuantumSection_.Visibility(snapshot.PostQuantumEncryptionAvailable ? Visibility::Visible"),
+		regexp.QuoteMeta("postQuantum_.IsOn(snapshot.PostQuantumEncryption);"),
+		regexp.QuoteMeta("applying_ = false;"))
+
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	quitForbid(t, "ConnectPage.cpp", page, "the switch is the Advanced editor's",
+		"PostQuantumToggle", `Loc("post_quantum_encryption")`, "settings.postQuantum =")
+	quitForbid(t, "MainWindow.xaml", ReadAppSource(t, "MainWindow.xaml"), "the switch is the Advanced editor's",
+		"PostQuantumToggle", "PostQuantumLabel")
+	ProvideRequire(t, "ConnectPage::OnPostQuantumNoticeTurnOff",
+		DefinitionBody(t, "ConnectPage.cpp", page,
+			"void ConnectPage::OnPostQuantumNoticeTurnOff(IInspectable const&, RoutedEventArgs const&) {"),
+		"Sdk().TurnOffPostQuantum();")
+	handler := handlerSource(t, "ConnectPage.cpp",
+		DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::BuildAdvancedRow() {"),
+		"Sdk().SetAdvancedSettingsHandler(")
+	quitRequireSequence(t, "the Advanced settings handler", handler,
+		regexp.QuoteMeta("if (page.advanced_.Loaded) {"),
+		regexp.QuoteMeta("page.postQuantumEncryption_ = page.advanced_.PostQuantumEncryption;"),
+		regexp.QuoteMeta("page.ApplyPillStack();"))
+
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::TurnOffPostQuantum",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TurnOffPostQuantum() {"),
+		regexp.QuoteMeta("PostWrite("),
+		regexp.QuoteMeta("localState_->setPostQuantumEncryption(false);"))
+	quitForbid(t, "SdkHost.cpp", host, "the sdk's build reads the switch as stored",
+		"localState_->buildPerformanceProfile(", "localState_->setPerformanceProfile(", "settings.postQuantum")
 }
 
 // The speed check's button stops a running test (owner, 2026-12-08: ""speed

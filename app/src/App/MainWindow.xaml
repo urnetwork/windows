@@ -1460,25 +1460,6 @@
                                                       Toggled="OnStrongAnonToggled" />
                                     </Grid>
                                 </Border>
-                                <!-- Post quantum: opportunistic e2e; providers without
-                                     support fall back to plaintext at this layer -->
-                                <Border Style="{StaticResource UrPaneRowStyle}">
-                                    <Grid ColumnSpacing="10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <FontIcon Glyph="&#xE72E;" FontSize="14"
-                                                  Style="{StaticResource UrRowIconStyle}" />
-                                        <TextBlock x:Name="PostQuantumLabel" Grid.Column="1"
-                                                   Style="{StaticResource UrRowTitleStyle}" />
-                                        <ToggleSwitch x:Name="PostQuantumToggle" Grid.Column="2" Width="44"
-                                                      Style="{StaticResource UrSwitchToggleStyle}"
-                                                      AutomationProperties.LabeledBy="{Binding ElementName=PostQuantumLabel}"
-                                                      Toggled="OnPostQuantumToggled" />
-                                    </Grid>
-                                </Border>
                                 <!-- the Advanced settings (AdvancedSheet.h; owner, 2026-12-07):
                                      the sdk's chips for the ones that are not the
                                      default, opening the editor, and the exit

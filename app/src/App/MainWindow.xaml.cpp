@@ -4906,9 +4906,6 @@ void MainWindow::OnFixedIpToggled(IInspectable const& s, RoutedEventArgs const& 
 void MainWindow::OnStrongAnonToggled(IInspectable const& s, RoutedEventArgs const& e) {
   connect_->OnStrongAnonToggled(s, e);
 }
-void MainWindow::OnPostQuantumToggled(IInspectable const& s, RoutedEventArgs const& e) {
-  connect_->OnPostQuantumToggled(s, e);
-}
 void MainWindow::OnBlockerToggled(IInspectable const& s, RoutedEventArgs const& e) {
   connect_->OnBlockerToggled(s, e);
 }
