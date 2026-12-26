@@ -18,7 +18,12 @@ inline const char* NetworkShareBlockedKey(std::string_view blocked) {
 }
 
 // Why a share is paused, refused or ended. The one for "renewal" takes a device's name.
-inline const char* NetworkShareReasonKey(std::string_view reason) {
+// One that is paused for its maker's sake goes on once they are an admin again: on the side
+// that takes it that is the person who accepted it.
+inline const char* NetworkShareReasonKey(std::string_view reason, std::string_view state, std::string_view side) {
+  if (reason == "maker_left" && state == "paused") {
+    return side == "taken" ? "netshare_reason_accepter_no_admin" : "netshare_reason_maker_no_admin";
+  }
   if (reason == "own_plan") return "netshare_reason_own_plan";
   if (reason == "own_standing") return "netshare_reason_own_standing";
   if (reason == "other_network") return "netshare_reason_other_network";

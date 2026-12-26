@@ -3931,6 +3931,7 @@ netshare_look_own
 netshare_look_reading
 netshare_look_too_large
 netshare_make_code
+netshare_network_id
 netshare_no_code
 netshare_notice_accepted
 netshare_notice_changed
@@ -3945,9 +3946,11 @@ netshare_notice_withdrawn
 netshare_offline
 netshare_other_network
 netshare_pick
+netshare_reason_accepter_no_admin
 netshare_reason_addresses_changed
 netshare_reason_ended_there
 netshare_reason_maker_left
+netshare_reason_maker_no_admin
 netshare_reason_no_room
 netshare_reason_other_network
 netshare_reason_own_plan

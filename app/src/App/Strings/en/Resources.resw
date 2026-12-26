@@ -12399,6 +12399,10 @@ right way</value>
     <value>Your agents will choose their models by these settings.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in Settings &gt; Models: the person changed which AI models their agents may use and in which order.</comment>
   </data>
+  <data name="confirm_save_network_share" xml:space="preserve">
+    <value>This changes what your network shares with other networks, or what it uses of theirs.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where an admin invites another network to a share, accepts one, turns one on or ends one (netshare_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.</comment>
+  </data>
   <data name="confirm_save_parallel" xml:space="preserve">
     <value>All of your agents may do more at the same time.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person allowed more runs or attempts beside each other than before. It counts for every AI agent of this person, not for one.</comment>
@@ -20383,6 +20387,10 @@ sent you to verify your identity.</value>
     <value>Make the code</value>
     <comment>Shared with other networks (netshare_title): the button that makes the invite for what was picked.</comment>
   </data>
+  <data name="netshare_network_id" xml:space="preserve">
+    <value>Network ID {}</value>
+    <comment>Shared with other networks (netshare_title): stands beside or under the other network's name, which that network chose itself, so that two people can compare it. {id} is the network's number, as text.</comment>
+  </data>
   <data name="netshare_no_code" xml:space="preserve">
     <value>This code doesn’t work. Ask for a new one.</value>
     <comment>Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.</comment>
@@ -20439,6 +20447,10 @@ sent you to verify your identity.</value>
     <value>What do you share?</value>
     <comment>Shared with other networks (netshare_title): the title over the list of devices, services and subnets to pick from.</comment>
   </data>
+  <data name="netshare_reason_accepter_no_admin" xml:space="preserve">
+    <value>The person who accepted it isn’t an admin now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network takes: it goes on by itself once that person is an admin again.</comment>
+  </data>
   <data name="netshare_reason_addresses_changed" xml:space="preserve">
     <value>Your network’s addresses changed. Share it again.</value>
     <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.</comment>
@@ -20448,8 +20460,12 @@ sent you to verify your identity.</value>
     <comment>Shared with other networks (netshare_title): the reason on a share's line: ended by a person of the other network.</comment>
   </data>
   <data name="netshare_reason_maker_left" xml:space="preserve">
-    <value>The person who set it up isn’t an admin any more</value>
-    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.</comment>
+    <value>The person who set it up left your network</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because the person who made or accepted it left the network. Where they only lost the role it is paused: netshare_reason_maker_no_admin.</comment>
+  </data>
+  <data name="netshare_reason_maker_no_admin" xml:space="preserve">
+    <value>The person who made it isn’t an admin now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network gives: it goes on by itself once that person is an admin again.</comment>
   </data>
   <data name="netshare_reason_no_room" xml:space="preserve">
     <value>The other network has no room for it</value>
@@ -26278,6 +26294,42 @@ world's content</value>
   <data name="share_urnetwork" xml:space="preserve">
     <value>Share URnetwork</value>
     <comment>Used in Shared/Views/AccountMenu.swift.</comment>
+  </data>
+  <data name="sheet_copied_secret" xml:space="preserve">
+    <value>Copied. It’s taken off the clipboard in a minute while this stays open. If you close this, clear the clipboard yourself.</value>
+    <comment>The same sheet, after the button that copies a password or another secret. The browser lets only an open sheet clear the clipboard.</comment>
+  </data>
+  <data name="sheet_copy_cleared" xml:space="preserve">
+    <value>Taken off the clipboard.</value>
+    <comment>The same sheet, a minute after a password was copied.</comment>
+  </data>
+  <data name="sheet_copy_failed" xml:space="preserve">
+    <value>Your browser didn’t allow copying.</value>
+    <comment>The same sheet, after a button that copies: nothing was copied.</comment>
+  </data>
+  <data name="sheet_covered" xml:space="preserve">
+    <value>Something on this page covers this. Close it to go on.</value>
+    <comment>A sheet that the site's own key origin draws over ur.io, with a password, an SSH key or a decision: something of the page or of a browser extension lies over it, so its buttons answer nothing.</comment>
+  </data>
+  <data name="sheet_passkey" xml:space="preserve">
+    <value>Confirm with your passkey.</value>
+    <comment>The same sheet, beside the browser's own passkey prompt.</comment>
+  </data>
+  <data name="sheet_window_blocked" xml:space="preserve">
+    <value>Your browser didn’t open the window. Allow windows from ur.io, then try again.</value>
+    <comment>The same sheet, after its button: the browser refused to open the window.</comment>
+  </data>
+  <data name="sheet_window_open" xml:space="preserve">
+    <value>Open the window</value>
+    <comment>The same sheet: the button that opens the window.</comment>
+  </data>
+  <data name="sheet_window_text" xml:space="preserve">
+    <value>This opens in its own window, so that nothing on this page can cover it or read it. The window’s address starts with sidecar.ur.io.</value>
+    <comment>The same sheet: why it opens a window, and how to tell that the window is the right one. sidecar.ur.io isn't translated.</comment>
+  </data>
+  <data name="sheet_window_title" xml:space="preserve">
+    <value>Go on in a window of its own</value>
+    <comment>A sheet that the site's own key origin draws over ur.io in a browser that can't tell what lies over it (Safari, Firefox): its title. The password, SSH key or decision itself is shown in the new window.</comment>
   </data>
   <data name="shortcut_connect_long" xml:space="preserve">
     <value>Connect to URnetwork</value>

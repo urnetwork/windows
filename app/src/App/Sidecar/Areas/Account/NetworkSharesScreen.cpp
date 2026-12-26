@@ -45,6 +45,10 @@ std::wstring NetworkIn(const std::string& name) {
   return name.empty() ? InSentence(Loc("netshare_other_network")) : InSentence(name);
 }
 
+hstring NetworkIdWords(const std::string& id) {
+  return id.empty() ? hstring{} : Say("netshare_network_id", InSentence(id));
+}
+
 // The other network, its id under its name: the name is only what the server says.
 void AddNetwork(std::vector<kit::Item>& items, const std::string& name, const std::string& id) {
   if (name.empty() && id.empty()) return;
@@ -52,7 +56,7 @@ void AddNetwork(std::vector<kit::Item>& items, const std::string& name, const st
                    .part = kit::Group{{{.key = "network",
                                         .title = name.empty() ? Loc("netshare_other_network") : NameText(name),
                                         .whole = true,
-                                        .supporting = NameText(id)}}}});
+                                        .supporting = NetworkIdWords(id)}}}});
 }
 
 hstring WordsOr(const char* key) { return key ? Loc(key) : hstring{}; }
@@ -61,7 +65,7 @@ hstring ReasonWords(const Share& share) {
   if (share.reason_id == "renewal") {
     return share.key_device_name.empty() ? hstring{} : Say("netshare_reason_renewal", InSentence(share.key_device_name));
   }
-  return WordsOr(NetworkShareReasonKey(share.reason_id));
+  return WordsOr(NetworkShareReasonKey(share.reason_id, share.state_id, share.side_id));
 }
 
 // Where a share stands. A state this app doesn't know says nothing.
@@ -232,7 +236,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
       const bool named = !share.network_name.empty();
       group.rows.push_back({.key = "share-" + share.key,
                             .title = named ? NameText(share.network_name) : names,
-                            .supporting = FactsLine({StateWords(share), named ? names : hstring{}, NameText(share.network_id)}),
+                            .supporting = FactsLine({StateWords(share), named ? names : hstring{}, NetworkIdWords(share.network_id)}),
                             .end = share.is_acting ? kit::End::Busy(StateWords(share)) : kit::End::Go(),
                             .press = [this, key = share.key] { Act([key](const Controller& c) { c.select(key); }); }});
     }

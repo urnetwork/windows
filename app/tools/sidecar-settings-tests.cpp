@@ -226,9 +226,13 @@ void TestNetworkShareWords() {
   CHECK(!NetworkShareBlockedKey("") && !NetworkShareBlockedKey(kNew));
   for (const char* id : {"own_plan", "own_standing", "other_network", "renewal", "time", "ended_there", "maker_left",
                          "addresses_changed", "targets_gone", "no_room", "too_large"}) {
-    CHECK(Is(NetworkShareReasonKey(id), (std::string("netshare_reason_") + id).c_str()));
+    CHECK(Is(NetworkShareReasonKey(id, "ended", "given"), (std::string("netshare_reason_") + id).c_str()));
   }
-  CHECK(!NetworkShareReasonKey(kNew));
+  CHECK(!NetworkShareReasonKey(kNew, "ended", "given") && !NetworkShareReasonKey(kNew, "paused", "taken"));
+  // paused for its maker's sake it goes on by itself: it doesn't say that they left
+  CHECK(Is(NetworkShareReasonKey("maker_left", "paused", "given"), "netshare_reason_maker_no_admin"));
+  CHECK(Is(NetworkShareReasonKey("maker_left", "paused", "taken"), "netshare_reason_accepter_no_admin"));
+  CHECK(Is(NetworkShareReasonKey("time", "paused", "given"), "netshare_reason_time"));
   // while it is read, and once it is good, nothing is wrong
   CHECK(!NetworkShareLookErrorKey("") && !NetworkShareLookErrorKey("reading") && !NetworkShareLookErrorKey("ready"));
   CHECK(Is(NetworkShareLookErrorKey("own"), "netshare_look_own"));
