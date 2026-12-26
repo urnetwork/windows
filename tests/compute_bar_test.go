@@ -467,7 +467,7 @@ func TestComputePaygo(t *testing.T) {
 		"AddForm(sheet, look, paygo);", ".enabled = look.canSend()", `Loc("site_compute_paygo_owed")`,
 		`isAgain ? Loc("try_again") : Loc("turn_off")`, ".enabled = look.canSend()")
 	form := body("void PaygoPage::AddForm(SheetParts& sheet, const PaygoAskLook& look, const Paygo& paygo) {")
-	inOrder("AddForm", form, ".text = winrt::to_hstring(text)", ".fill = 1,", ".enabled = !look.busy", "if (look.limit == limit) {",
+	inOrder("AddForm", form, ".text = winrt::to_hstring(text)", ".fill = look.busy ? 2 : 1,", ".enabled = !look.busy", "if (look.limit == limit) {",
 		"typed.line = LimitWords(look);", "c.setPaygoLimit(limitId, text);",
 		"ask.threshold_text, Limit::Threshold,", "urnet::SidecarComputePaygoThreshold", "ask.bill_at_text, Limit::BillAt,",
 		"urnet::SidecarComputePaygoBillAt", "ask.cap_text, Limit::Cap, urnet::SidecarComputePaygoCap",
