@@ -842,6 +842,7 @@
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
+    <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />

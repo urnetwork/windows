@@ -4,7 +4,8 @@
 // are called (App/Sidecar/Core/CalendarWords.h), why the person can't leave their Team
 // (App/Sidecar/Areas/Account/TeamLeaveWords.h), and the words of a file's link and of a share
 // with another network (App/Sidecar/Core/FileLinkWords.h, NetworkShareWords.h), and of the
-// git repositories on Storage (App/Sidecar/Core/RepositoryWords.h).
+// git repositories on Storage (App/Sidecar/Core/RepositoryWords.h), and what a machine in the
+// person's own cloud offers after a refusal (App/Sidecar/Core/CloudRules.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-settings-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -23,6 +24,7 @@
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
 #include "Sidecar/Core/CalendarWords.h"
+#include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
@@ -371,6 +373,29 @@ void TestRepositoryWords() {
   CHECK(RepositoryNameOf("  ").empty());
 }
 
+void TestCloudSignIn() {
+  using namespace urnw::sidecar;
+  for (const char* id : {"CLOUD_SIGN_IN", "CLOUD_ACCESS_REMOVED", "CLOUD_SIGN_IN_ENDED", "CLOUD_OTHER_ACCOUNT"}) {
+    CHECK(CloudAsksSignIn(id));
+  }
+  CHECK(!CloudAsksSignIn("") && !CloudAsksSignIn("CLOUD_DENIED") && !CloudAsksSignIn("CLOUD_SIGN"));
+  // these say that nothing was lost, or that it was another account
+  CHECK(CloudSaysWhySignIn("CLOUD_SIGN_IN_ENDED") && CloudSaysWhySignIn("CLOUD_OTHER_ACCOUNT"));
+  CHECK(!CloudSaysWhySignIn("CLOUD_SIGN_IN") && !CloudSaysWhySignIn("CLOUD_ACCESS_REMOVED"));
+
+  const auto foot = [](bool signingIn, bool failed, bool again, bool first) {
+    const CloudMakingFoot made = CloudMakingFootOf(signingIn, failed, again, first);
+    return std::string(made.cancels ? "cancel " : "") + (made.again ? made.again : "") + (made.deletes ? " delete" : "");
+  };
+  CHECK(foot(false, true, true, true) == "cloud_step_account delete");
+  CHECK(foot(false, true, true, false) == "try_again delete");
+  // one that was denied can only go, whether or not that signs in first
+  CHECK(foot(false, true, false, true) == " delete" && foot(false, true, false, false) == " delete");
+  // the cloud's page is open: only the way out of it
+  CHECK(foot(true, true, true, true) == "cancel " && foot(true, true, false, false) == "cancel ");
+  CHECK(foot(false, false, true, true).empty());
+}
+
 void TestTeamRepositoryWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
@@ -413,6 +438,7 @@ int main() {
   TestPublicNameWords();
   TestRepositoryWords();
   TestTeamRepositoryWords();
+  TestCloudSignIn();
   TestFileLinkWords();
   TestNetworkShareWords();
   TestSettingToConfirmWords();

@@ -92,6 +92,7 @@ kit::End CloudStateEnd(const std::string& state, bool goes) {
 hstring CloudErrorWords(const std::string& errorId, const std::string& text, const std::string& cloud) {
   if (errorId == urnet::SidecarCloudErrorNotOffered) return Loc("cloud_error_not_offered");
   if (errorId == urnet::SidecarCloudErrorSignIn) return Loc("cloud_error_sign_in");
+  if (errorId == urnet::SidecarCloudErrorSignInEnded) return Loc("cloud_error_sign_in_ended");
   if (errorId == urnet::SidecarCloudErrorOtherAccount) return Loc("cloud_error_other_account");
   if (errorId == urnet::SidecarCloudErrorHoldsStore) return Loc("cloud_error_holds_store");
   if (errorId == urnet::SidecarCloudErrorReplaced) return Loc("sign_in_replaced");

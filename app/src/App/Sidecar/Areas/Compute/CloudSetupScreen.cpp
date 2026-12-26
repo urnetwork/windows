@@ -21,6 +21,7 @@
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::compute {
@@ -228,9 +229,14 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
                .enabled = !Choice().kind_id.empty()}};
     }
     if (step == urnet::SidecarCloudSetupMaking) {
-      if (!now.machine || now.machine->state_id != urnet::SidecarCloudMachineFailed) return {};
+      const CloudMakingFoot foot = CloudMakingFootOf(
+          now.act_id == urnet::SidecarCloudSetupActSignIn,
+          now.machine && now.machine->state_id == urnet::SidecarCloudMachineFailed, now.can_try_again, now.signs_in_first);
+      if (foot.cancels) return {{.label = Loc("cancel"), .run = run(&Controller::cancelSignIn), .plain = true}};
+      if (!foot.deletes) return {};
       std::vector<kit::Action> acts;
-      if (now.can_try_again) acts.push_back({.label = Loc("try_again"), .run = run(&Controller::tryAgain)});
+      // it goes on by itself once the person signed in
+      if (foot.again) acts.push_back({.label = Loc(foot.again), .run = run(&Controller::tryAgain)});
       acts.push_back({.label = Loc("cloud_delete_made"),
                       .run = run(&Controller::deleteMade),
                       .danger = true,
@@ -452,6 +458,9 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Machine& machine = *now.machine;
+    if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
+      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
+    }
     if (now.waits_for_console) {
       items.push_back({.key = "console",
                        .part = kit::Attention{.title = Loc("cloud_waits_console"),
@@ -481,7 +490,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       manage.press = [this, key = machine.key] { context().open({"CL10", key}); };
       items.push_back({.key = "manage", .part = kit::Group{{std::move(manage)}}});
       AddNotes(items, {Loc("cloud_key_keeps"), CloudBills(machine.cloud_id)});
-    } else if (!now.act_id.empty()) {
+    } else if (!now.act_id.empty() && now.act_id != urnet::SidecarCloudSetupActSignIn) {
       AddNotes(items, {Loc("cloud_making_goes_on")});
     }
   }
@@ -641,6 +650,14 @@ void AddCloudSetup(Areas& areas) {
   add("account.cloud-regions", SampleRegions(), kRegion);
   add("account.cloud-making", SampleMaking(false));
   add("account.cloud-failed", SampleMaking(true));
+  // Google ended the sign-in in the middle of it, and then its page is open
+  Snapshot ended = SampleMaking(true);
+  ended.machine->error_id = urnet::SidecarCloudErrorSignInEnded;
+  ended.signs_in_first = true;
+  add("account.cloud-failed-signed-out", ended);
+  ended.act_id = urnet::SidecarCloudSetupActSignIn;
+  ended.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  add("account.cloud-failed-browser", ended);
   add("account.cloud-done", SampleDone());
 }
 

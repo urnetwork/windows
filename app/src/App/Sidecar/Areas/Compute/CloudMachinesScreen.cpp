@@ -21,6 +21,7 @@
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 
@@ -123,11 +124,11 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     const bool isOpen = now.machine_key == machine.key;
     const bool isIdle = now.act_id.empty();
     // the read after a refused delete may succeed, and then only the notice still has it
-    const bool refusedForSignIn = now.notice_error_id == urnet::SidecarCloudErrorSignIn ||
-                                  now.notice_error_id == urnet::SidecarCloudErrorAccessRemoved;
+    const bool refusedForSignIn = CloudAsksSignIn(now.notice_error_id);
     const bool asksSignIn =
         isOpen && now.act_id != urnet::SidecarCloudMachineActDelete && (now.needs_sign_in || refusedForSignIn);
-    if (isOpen && !refusedForSignIn) AddNotice(items, machine.cloud_id);
+    // the card says the rest of them itself
+    if (isOpen && (!refusedForSignIn || CloudSaysWhySignIn(now.notice_error_id))) AddNotice(items, machine.cloud_id);
     const std::wstring cloud = InSentence(CloudName(machine.cloud_id));
     std::wstring text{asksSignIn ? Say("cloud_unfinished_signin", cloud) : Say("cloud_unfinished_line", cloud)};
     text += L"\n" + FactsLine({CloudKindWords(machine.kind_id), NameText(machine.region_id),
@@ -610,6 +611,14 @@ Snapshot SampleUnchecked() {
   return now;
 }
 
+// Google ended the sign-in in the middle of its delete.
+Snapshot SampleSignInEnded() {
+  Snapshot now = SampleShutOut();
+  now.notice_id = urnet::SidecarCloudMachineNoticeRefused;
+  now.notice_error_id = urnet::SidecarCloudErrorSignInEnded;
+  return now;
+}
+
 Snapshot SampleSignIn() {
   Snapshot now = SampleOpen(1);
   now.needs_sign_in = now.can_sign_in = true;
@@ -641,6 +650,7 @@ void AddCloudMachines(Areas& areas) {
   add("account.cloud-machine-sign-in", SampleSignIn());
   add("account.cloud-unfinished", SampleUnfinished());
   add("account.cloud-unfinished-sign-in", SampleShutOut());
+  add("account.cloud-unfinished-signed-out", SampleSignInEnded());
   add("account.cloud-machine-delete", SampleStore(), kDelete);
   Snapshot unchecked = SampleUnchecked();
   add("account.cloud-unchecked", unchecked);
