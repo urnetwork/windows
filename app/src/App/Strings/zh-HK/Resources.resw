@@ -6405,10 +6405,6 @@
     <value>無需電郵、電話或密碼。你的帳戶由助記詞保護。</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>找不到 EthOs 錢包</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>仍未有排除的位置。搜尋國家、地區或城市即可排除。</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -10966,7 +10962,7 @@
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>無法確認登入。請使用錢包重新簽署。</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>簽名的錢包與你輸入的地址不一致。</value>

@@ -6481,10 +6481,6 @@ Ontvang je bonus door een netwerk aan te maken.</value>
     <value>Geen e-mail, telefoonnummer of wachtwoord nodig. Je account wordt beveiligd met een seedphrase.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Geen EthOs-wallet gevonden</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Nog geen uitgesloten locaties. Zoek een land, regio of stad om die uit te sluiten.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -11130,7 +11126,7 @@ zoals het hoort te zijn.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>We konden de aanmelding niet bevestigen. Onderteken opnieuw met je wallet.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>De wallet die heeft ondertekend is niet het adres dat je hebt ingevoerd.</value>

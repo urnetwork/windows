@@ -6548,10 +6548,6 @@ enviamos para verificar tu identidad.</value>
     <value>No necesitas correo, teléfono ni contraseña. Tu cuenta se protege con una frase semilla.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>No se encontró ninguna billetera EthOs</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Aún no hay ubicaciones excluidas. Busca un país, región o ciudad para excluirlo.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -12650,7 +12646,7 @@ como debería ser.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>No pudimos confirmar el inicio de sesión. Vuelve a firmar con tu billetera.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>La billetera que firmó no corresponde a la dirección que introdujiste.</value>

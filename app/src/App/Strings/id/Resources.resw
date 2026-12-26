@@ -6405,10 +6405,6 @@ Klaim bonus Anda dengan membuat jaringan!</value>
     <value>Tanpa email, nomor telepon, atau kata sandi. Akun Anda diamankan dengan frasa pemulihan.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Dompet EthOs tidak ditemukan</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Belum ada lokasi yang dikecualikan. Cari negara, wilayah, atau kota untuk mengecualikannya.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -10966,7 +10962,7 @@ sebagaimana mestinya.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Kami tidak dapat memastikan proses masuk. Tanda tangani lagi dengan dompet Anda.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Dompet yang menandatangani bukan alamat yang Anda masukkan.</value>

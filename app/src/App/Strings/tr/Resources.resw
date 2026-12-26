@@ -6481,10 +6481,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>E-posta, telefon veya şifre gerekmez. Hesabınız bir kurtarma ifadesiyle korunur.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>EthOs cüzdanı bulunamadı</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Henüz hariç tutulan konum yok. Hariç tutmak için bir ülke, bölge veya şehir arayın.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -11130,7 +11126,7 @@ bir internete adım atın.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Girişi doğrulayamadık. Cüzdanınızla tekrar imzalayın.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>İmzalayan cüzdan, girdiğiniz adresle aynı değil.</value>

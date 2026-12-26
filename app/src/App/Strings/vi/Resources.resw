@@ -6405,10 +6405,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <value>Không cần email, số điện thoại hay mật khẩu. Tài khoản của bạn được bảo vệ bằng cụm từ khôi phục.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Không tìm thấy ví EthOs</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Chưa có vị trí nào bị loại trừ. Tìm một quốc gia, khu vực hoặc thành phố để loại trừ.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -10966,7 +10962,7 @@ như nó vốn phải thế.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Chúng tôi không thể xác nhận việc đăng nhập. Hãy ký lại bằng ví của bạn.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Ví đã ký không phải là địa chỉ bạn đã nhập.</value>

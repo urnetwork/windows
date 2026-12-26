@@ -6632,10 +6632,6 @@ który wysłaliśmy, aby zweryfikować twoją tożsamość.</value>
     <value>Nie potrzebujesz e-maila, telefonu ani hasła. Twoje konto chroni fraza seed.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Nie znaleziono portfela EthOs</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Brak wykluczonych lokalizacji. Wyszukaj kraj, region lub miasto, aby je wykluczyć.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -11457,7 +11453,7 @@ takiego, jakim powinien być.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Nie udało się potwierdzić logowania. Podpisz ponownie portfelem.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Portfel, który złożył podpis, nie odpowiada wpisanemu adresowi.</value>

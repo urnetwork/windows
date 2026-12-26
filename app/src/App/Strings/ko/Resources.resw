@@ -6404,10 +6404,6 @@
     <value>이메일, 전화번호, 비밀번호가 필요 없습니다. 계정은 시드 문구로 보호됩니다.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>EthOs 지갑을 찾을 수 없습니다</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>아직 제외된 위치가 없습니다. 제외할 국가, 지역 또는 도시를 검색하세요.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -10965,7 +10961,7 @@
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>로그인을 확인할 수 없습니다. 지갑으로 다시 서명하세요.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>서명한 지갑이 입력한 주소와 다릅니다.</value>

@@ -6481,10 +6481,6 @@
     <value>به ایمیل، شماره تلفن یا رمز عبور نیازی نیست. حساب شما با عبارت بازیابی ایمن می‌شود.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>هیچ کیف پول EthOs یافت نشد</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>هنوز مکانی مستثنا نشده است. برای مستثنا کردن، یک کشور، منطقه یا شهر را جست‌وجو کنید.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -11130,7 +11126,7 @@
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>نتوانستیم ورود را تأیید کنیم. دوباره با کیف پول خود امضا کنید.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>کیف پولی که امضا کرد، همان نشانی‌ای نیست که وارد کردید.</value>
