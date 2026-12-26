@@ -58,7 +58,8 @@ fi
 export URNETWORK_WINDOWS_TESTS_STRICT="${URNETWORK_WINDOWS_TESTS_STRICT:-1}"
 
 # The C++ specification and mutation census is two packages, ./tests, in three
-# parts, and ./tests/sdkpresentation (below); each part has its own alarm.
+# parts, and ./tests/sdkpresentation (below), in two; each part has its own
+# alarm.
 # Declare their aggregate budgets and one compiler slot per CPU the suite is
 # granted: GOMAXPROCS when it is set (RUN-ALL sets it to the suite's share of
 # the host), else the host's CPU count (nproc or getconf; Windows'
@@ -75,7 +76,7 @@ compiler_slots="$(positive_count "${GOMAXPROCS:-}" ||
 # failures, so the json.hpp skips went unseen.
 #
 # ./tests runs in three parts by test name: in one it took 1,715 of its alarm's
-# 1,800 seconds at host load 32 to 43 with a GOMAXPROCS of 4, nearly all of it
+# 1,800 seconds at host load 32 to 53 with a GOMAXPROCS of 4, nearly all of it
 # C++ compiles with every slot busy. The first runs the tests named from A to K,
 # the second those from L to Si, and the last every other name. Each part names
 # what it leaves out, so a caller's -run still selects.
@@ -87,11 +88,12 @@ compiler_slots="$(positive_count "${GOMAXPROCS:-}" ||
 (cd "$root/build/all/windows" && go test -v "$@" ./...)
 
 # The census's specs that build against the sdk's generated header or the
-# committed nlohmann/json have their own package and alarm: they are half its
-# compile time, and with them ./tests outran 30 minutes. 35 minutes is twice
-# what they take, about 17 minutes, at host load 16 to 22 with RUN-ALL's
-# GOMAXPROCS of 3.
-(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -v "$@" ./tests/sdkpresentation)
+# committed nlohmann/json have their own package: they are half its compile
+# time, and with them ./tests outran 30 minutes. They run in two parts by test
+# name, A to O and every other name: in one they took 1,311 of their alarm's
+# 2,100 seconds at host load 34 to 53 with a GOMAXPROCS of 4.
+(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -skip '^([^T]|Test([^A-O]|$))' -v "$@" ./tests/sdkpresentation)
+(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -skip '^Test[A-O]' -v "$@" ./tests/sdkpresentation)
 
 # License drift: the Go modules and vendored libraries (sdk/licenses/extra.yml)
 # the windows app ships must match sdk/license.yml, which the SDK embeds and the

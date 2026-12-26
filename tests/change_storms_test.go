@@ -135,7 +135,7 @@ func TestShareLimitsWaitForTheSync(t *testing.T) {
 		regexp.QuoteMeta("BeginProvideShare(generation);"),
 		regexp.QuoteMeta("NoteProvideShareRemote(generation, remoteConnected);"),
 		regexp.QuoteMeta("device_->setRpcServer(clientPem, serverCertPem, hostPort);"),
-		regexp.QuoteMeta("remoteChanged(device_->getRemoteConnected());"))
+		regexp.QuoteMeta("remoteChanged->Answered(device_->getRemoteConnected());"))
 	drawer := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer()")
 	if strings.Contains(drawer, "onProvideShareStatus_(") {
 		t.Fatal("SubscribeDrawer hands the page a sharing status past the gate")
