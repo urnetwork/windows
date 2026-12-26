@@ -50,6 +50,7 @@
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
 #include "RemoteFeed.h"
+#include "ReportedValue.h"
 #include "Sdk.h"
 #include "ServiceClient.h"
 #include "ServiceRecoveryPolicy.h"
@@ -1722,7 +1723,7 @@ class SdkHost {
     onAccountSignInRequired_ = std::move(h);
   }
   void SetJwtRefreshedHandler(JwtRefreshedHandler h) { onJwtRefreshed_ = std::move(h); }
-  void SetTunnelStateHandler(TunnelStateHandler h) { onTunnel_ = std::move(h); }
+  void SetTunnelStateHandler(TunnelStateHandler h) { toldTunnel_.SetTell(std::move(h)); }
   // Live stats push (connection/throughput/provide). Fired on SDK listener
   // callbacks and on this object's own threads, never on the UI thread; the UI
   // marshals to its thread, applies the snapshots in read order
@@ -4672,7 +4673,9 @@ class SdkHost {
   AuthInvalidHandler onAuthInvalid_;
   AccountSignInRequiredHandler onAccountSignInRequired_;
   JwtRefreshedHandler onJwtRefreshed_;
-  TunnelStateHandler onTunnel_;
+  // The tunnel's state as the handler was told it last (ReportedValue.h): told
+  // on the control-pipe reader and on the SDK's threads.
+  ToldState<proto::TunnelStatus> toldTunnel_;
   StatsHandler onStats_;
   ThroughputHandler onThroughput_;
   ContractRowsHandler onContractRows_;

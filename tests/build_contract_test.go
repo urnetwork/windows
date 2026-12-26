@@ -717,7 +717,8 @@ func TestHostUnitRunnerOwnsPortableWindowsContracts(t *testing.T) {
 	}
 	source := string(data)
 	for _, required := range []string{
-		`(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -v "$@" ./tests/sdkpresentation)`,
+		`(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -skip '^([^T]|Test([^A-O]|$))' -v "$@" ./tests/sdkpresentation)`,
+		`(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -skip '^Test[A-O]' -v "$@" ./tests/sdkpresentation)`,
 		`run-all run-all-windows-host`,
 		`--verify-held run-all`,
 		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^([^T]|Test([^A-K]|$))' -v "$@" ./tests)`,

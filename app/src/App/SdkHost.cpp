@@ -923,7 +923,7 @@ bool SdkHost::Initialize() {
       if (auto due = owedIngressDns_.TakeDue(st.state)) {
         QueueIngressDnsResend(std::move(*due));
       }
-      if (onTunnel_) onTunnel_(st);
+      toldTunnel_.Tell(st);
       // Terminal activation failure may close the SDK feed before another
       // stats event arrives. Publish the service truth without an SDK getter
       // on the control-pipe reader, where a blocking getter could deadlock RPC.
@@ -5158,7 +5158,7 @@ void SdkHost::OnServiceDisconnected() {
   // strip still says which KIND of session this was.
   proto::TunnelStatus st;
   st.mode = sessionMode_.load();
-  if (onTunnel_) onTunnel_(st);
+  toldTunnel_.Tell(st);
   // ...and the connect surface, which does not read TunnelStatus at all. See the
   // control-channel clamp at the end of ReadStats.
   PublishStats();
@@ -5676,9 +5676,11 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
 
     // Register BEFORE setRpcServer: a loopback sync may complete immediately,
     // and a transition-only listener installed afterwards would miss the only
-    // event that confirms the pending credential record.
-    auto remoteChanged = [this, generation,
-                          record = persistenceRecord](bool remoteConnected) mutable {
+    // event that confirms the pending credential record. A change that comes
+    // while the level check at the end is answered wins over its answer
+    // (ReportedValue.h).
+    auto remoteChanged = std::make_shared<ReportedValue<bool>>(
+        [this, generation, record = persistenceRecord](const bool& remoteConnected) mutable {
       if (remoteConnected) {
         std::scoped_lock persistenceLock(rpcPersistenceMutex_);
         if (activeRpcPersistenceGeneration_.load(std::memory_order_acquire) ==
@@ -5705,8 +5707,9 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       NoteClientLimitRemote(generation, remoteConnected);
       NoteProvideShareRemote(generation, remoteConnected);
       if (onRemoteChanged_) onRemoteChanged_(remoteConnected);
-    };
-    subs_.push_back(device_->addRemoteChangeListener(remoteChanged));
+    });
+    subs_.push_back(device_->addRemoteChangeListener(
+        [remoteChanged](bool remoteConnected) { remoteChanged->Reported(remoteConnected); }));
     // The exit filter status (AdvancedSheet.h), functional like the notice
     // below: the Advanced row says it whatever the window shows. Registered
     // here, and read once off this pass (BeginExitFilterStatus above): the
@@ -5740,7 +5743,7 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     device_->setRpcServer(clientPem, serverCertPem, hostPort);
     // Listener APIs are edge-triggered. Perform the level check as well so an
     // already-connected remote cannot remain pending forever.
-    remoteChanged(device_->getRemoteConnected());
+    remoteChanged->Answered(device_->getRemoteConnected());
     {
       std::scoped_lock lock(wfpStateMutex_);
       sessionRpcHostPort_ = hostPort;
@@ -5770,15 +5773,20 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       ReadStoredSignIn();
       if (onJwtRefreshed_) onJwtRefreshed_();
     }));
+    // Whether there is a destination, for the tray: this listener's reports and
+    // the answer read at the end of this pass, which a report that comes
+    // meanwhile wins over (ReportedValue.h).
+    auto hasDestination = std::make_shared<ReportedValue<bool>>([this](const bool& has) {
+      toldTunnel_.TellComposed([this, has] { return SessionStatus(has); });
+    });
     subs_.push_back(device_->addConnectLocationChangeListener(
-        [this](std::optional<urnet::ConnectLocation> location) {
+        [this, hasDestination](std::optional<urnet::ConnectLocation> location) {
           // what a held reconnect returns to (ReconnectHeldSession)
           if (location) {
             std::scoped_lock lock(selectedLocationMutex_);
             lastConnectLocation_ = location;
           }
-          if (!onTunnel_) return;
-          onTunnel_(SessionStatus(location.has_value()));
+          hasDestination->Reported(location.has_value());
         }));
     // The slow-internet feed (SlowInternet.h), functional for the same reason:
     // the tray follows it while the window is hidden. Registered first, then
@@ -5862,7 +5870,7 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       lastHasProviderStats_ = hasProviderStats;
     }
 
-    if (onTunnel_) onTunnel_(SessionStatus(device_->getConnectLocation().has_value()));
+    hasDestination->Answered(device_->getConnectLocation().has_value());
 
     // Raise the persistent notice LAST, once the session is actually usable, so
     // it can never appear on a bootstrap that then failed. It is deliberately
@@ -5900,8 +5908,6 @@ void SdkHost::SubscribeStats() {
   if (!device_ || connectVc_) return;
   connectVc_ = device_->openConnectViewController();
   connectVc_->start();
-  // the selection the sheets read, kept by the listener below from here on
-  KeepSelectedLocation(connectVc_->getSelectedLocation());
   contractVc_ = device_->openContractViewController();  // live throughput feed
   auto pub = [this] { PublishStats(); };
   // ConnectViewController: status, provider grid/window size, selected location.
@@ -5914,11 +5920,19 @@ void SdkHost::SubscribeStats() {
       connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
+  // The selection the sheets read (KeepSelectedLocation). The listener first,
+  // then the question, so no change is missed; a report that comes while it is
+  // answered wins over the answer (ReportedValue.h).
+  auto selection = std::make_shared<ReportedValue<std::optional<urnet::ConnectLocation>>>(
+      [this](const std::optional<urnet::ConnectLocation>& location) {
+        KeepSelectedLocation(location);
+      });
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
-      [this](std::optional<urnet::ConnectLocation> location) {
-        KeepSelectedLocation(std::move(location));
+      [this, selection](std::optional<urnet::ConnectLocation> location) {
+        selection->Reported(std::move(location));
         PublishStats();
       }));
+  selection->Answered(connectVc_->getSelectedLocation());
   presentationSubs_.push_back(device_->addConnectLocationChangeListener(
       [this](std::optional<urnet::ConnectLocation>) { PublishStats(); }));
   // ContractViewController: throughput points (bytes/bit rate up/down).
