@@ -46,7 +46,14 @@ void OpenLink(const std::string& url) { Open(url, false); }
 void OpenOnNetwork(const std::string& url) { Open(url, true); }
 
 urnet::SidecarPageOpener PageOpener(Post ui) {
-  return [ui = std::move(ui)](std::string address) { return OpenPageOn(ui, address, kPageWait, LaunchPage); };
+  return [ui = std::move(ui)](std::string address) {
+    // the one reason of its own that a person can't see: a browser would get the address cut short
+    if (kPageAddressLimit < address.size()) {
+      LogWarn("sidecar: a sign-in's page was not opened: its address has {} characters, and a browser takes {}",
+              address.size(), kPageAddressLimit);
+    }
+    return OpenPageOn(ui, address, kPageWait, LaunchPage);
+  };
 }
 
 }  // namespace urnw::sidecar
