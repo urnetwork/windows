@@ -84,6 +84,17 @@ static_assert(std::string_view(urnet::AdvancedRowReasonNone) == advanced::kReaso
 static_assert(std::string_view(urnet::AdvancedRowReasonUniqueIp) == advanced::kReasonUniqueIp);
 static_assert(std::string_view(urnet::AdvancedRowReasonFixedIpOff) == advanced::kReasonFixedIpOff);
 
+// the Optimize row's states and results OptimizePresentation.h reads, as the
+// sdk names them
+static_assert(std::string_view(urnet::OptimizeStateHidden) == optimize::kStateHidden);
+static_assert(std::string_view(urnet::OptimizeStateWaiting) == optimize::kStateWaiting);
+static_assert(std::string_view(urnet::OptimizeStateReady) == optimize::kStateReady);
+static_assert(std::string_view(urnet::OptimizeStateRunning) == optimize::kStateRunning);
+static_assert(std::string_view(urnet::OptimizeStateDone) == optimize::kStateDone);
+static_assert(std::string_view(urnet::OptimizeResultRemoved) == optimize::kResultRemoved);
+static_assert(std::string_view(urnet::OptimizeResultNone) == optimize::kResultNone);
+static_assert(std::string_view(urnet::OptimizeResultFailed) == optimize::kResultFailed);
+
 // the pill stack's kinds, icons and tones ConnectPillStackPresentation.h reads,
 // as the sdk names them
 static_assert(std::string_view(urnet::ConnectPillKindMode) == pillstack::kKindMode);
@@ -148,6 +159,7 @@ void ConnectPage::Initialize() {
   BuildSlowPill();
   BuildPillStack();
   BuildAdvancedRow();
+  BuildOptimizeRow();
 
   // the '?' at the end of the provide group's header: what providing is
   w_.ProvideHeaderRow().Children().Append(
@@ -293,6 +305,7 @@ void ConnectPage::ApplyStrings() {
   w_.PaneBTitle().Text(Loc("activity"));
   w_.PaneCTitle().Text(Loc("client_statistics"));
   if (slowPill_) slowPill_->ApplyStrings();
+  if (optimizeRow_) optimizeRow_->ApplyStrings();
   // the pill stack's words and names, and the toast's
   DrawPillStack();
   ApplyPillToast();
@@ -1648,12 +1661,16 @@ void ConnectPage::ApplyStats(urnw::LiveStats const& stats) {
   // "Connecting to providers" empty line) — android/apple parity, where the
   // status label is the tap target in both states.
   const bool providersConnecting = stats.health == urnw::health::State::Connecting;
-  urnw::kit::SetTextOrCollapse(
-      w_.ProviderCountText(),
+  const hstring providerCount =
       stats.connected && stats.health == urnw::health::State::Connected
           ? hstring{urnw::Plural("connected_provider_count", stats.providerCount)}
-          : providersConnecting ? hstring{Loc("connecting_status_indicator")}
-                                : hstring{L""});
+          : hstring{};
+  urnw::kit::SetTextOrCollapse(
+      w_.ProviderCountText(),
+      providersConnecting ? hstring{Loc("connecting_status_indicator")} : providerCount);
+  // the first pane's count line, under the headline that already says
+  // "Connecting to providers": only the count
+  ApplyStatusCount(providerCount);
 
   // Live throughput feed: down / up bit rate. This is the ACTIVITY PANE's own
   // header figure now — the pane whose chart and connections table it describes
@@ -1983,6 +2000,10 @@ void ConnectPage::BuildFoldDoors() {
 
 void ConnectPage::ApplyPaneCFolded(bool folded) {
   paneCFolded_ = folded;
+  // one provider count: pane C's row, or pane A's line over Optimize
+  if (statusCountLine_) {
+    statusCountLine_.Visibility(folded ? Visibility::Visible : Visibility::Collapsed);
+  }
   if (!foldDoorHost_) return;  // not built yet; BuildFoldDoors replays the state
   foldDoorHost_.Visibility(folded ? Visibility::Visible : Visibility::Collapsed);
 }
@@ -5456,6 +5477,15 @@ void ConnectPage::ApplyPreviewSample() {
   w_.LiveStatsGroup().Visibility(Visibility::Visible);
   w_.ProviderCountText().Text(
       hstring{urnw::Plural("connected_provider_count", providerCount_)});
+  ApplyStatusCount(hstring{urnw::Plural("connected_provider_count", providerCount_)});
+  if (optimizeRow_) {
+    optimize::Snapshot ready;
+    ready.shown = true;
+    ready.state = optimize::kStateReady;
+    ready.canTap = true;
+    ready.textKey = optimize::kKeyOptimize;
+    optimizeRow_->Apply(ready);
+  }
   // the provide block: ApplyStats normally paints these and is gated off here
   w_.DiscoverableText().Text(Loc("device_discoverable"));
   w_.ProvideModeDot().Fill(urnw::colors::MakeBrush(urnw::colors::kUrGreen));
@@ -5776,6 +5806,81 @@ void ConnectPage::BuildAdvancedRow() {
   advanced_ = Sdk().AdvancedSnapshot();
   exitFilterStatus_ = Sdk().ExitFilterStatus();
   ApplyAdvancedRow();
+}
+
+// The status block has no x:Name (a new one is a stale-object startup crash
+// without a full .obj wipe), so it is reached through its headline.
+void ConnectPage::BuildOptimizeRow() {
+  auto status = w_.StatusText().Parent().try_as<Controls::StackPanel>();
+  if (!status) return;
+
+  statusCountLine_ = Controls::Button();
+  if (auto style = rows::Lookup(L"UrQuietLineButtonStyle")) statusCountLine_.Style(style);
+  statusCountLine_.MinHeight(20);
+  statusCountLine_.Visibility(paneCFolded_ ? Visibility::Visible : Visibility::Collapsed);
+  Controls::Grid content;
+  Controls::ColumnDefinition textColumn, chevronColumn;
+  textColumn.Width(GridLength{1, GridUnitType::Star});
+  chevronColumn.Width(GridLength{0, GridUnitType::Auto});
+  content.ColumnDefinitions().Append(textColumn);
+  content.ColumnDefinitions().Append(chevronColumn);
+  content.ColumnSpacing(4);
+  statusCountText_ = Controls::TextBlock();
+  statusCountText_.LineHeight(16);
+  statusCountText_.TextWrapping(TextWrapping::NoWrap);
+  statusCountText_.TextTrimming(TextTrimming::CharacterEllipsis);
+  statusCountText_.VerticalAlignment(VerticalAlignment::Center);
+  content.Children().Append(statusCountText_);
+  // the caret says the line opens the provider details, as pane C's row does
+  Controls::FontIcon chevron;
+  chevron.Glyph(L"\uE76C");
+  chevron.FontSize(12);
+  chevron.VerticalAlignment(VerticalAlignment::Center);
+  chevron.Foreground(colors::FaintBrush());
+  Automation::AutomationProperties::SetAccessibilityView(
+      chevron, Automation::Peers::AccessibilityView::Raw);
+  Controls::Grid::SetColumn(chevron, 1);
+  content.Children().Append(chevron);
+  statusCountLine_.Content(content);
+  statusCountLine_.Click([weak = w_.get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->connect().OnProviderCountClick(nullptr, nullptr);
+  });
+  status.Children().Append(statusCountLine_);
+  ApplyStatusCount(hstring{});
+
+  optimizeRow_ = std::make_unique<urnw::OptimizeRow>([] { Sdk().StartOptimize(); });
+  status.Children().Append(optimizeRow_->root());
+  // the controller's snapshots: the handler first, so a change between the two
+  // is not missed
+  auto queue = w_.DispatcherQueue();
+  Sdk().SetOptimizeHandler([queue, weak = w_.get_weak()](urnet::OptimizeSnapshot snapshot) {
+    queue.TryEnqueue([weak, snapshot = std::move(snapshot)] {
+      if (auto self = weak.get()) self->connect().ApplyOptimize(snapshot);
+    });
+  });
+  ApplyOptimize(Sdk().Optimize());
+}
+
+// The sdk's snapshot, whole: it decides everything the row shows.
+void ConnectPage::ApplyOptimize(urnet::OptimizeSnapshot const& snapshot) {
+  if (!optimizeRow_ || PreviewSampleActive()) return;
+  optimize::Snapshot row;
+  row.shown = snapshot.Shown;
+  row.state = snapshot.State;
+  row.canTap = snapshot.CanTap;
+  row.progress = snapshot.Progress;
+  row.automatic = snapshot.Automatic;
+  row.result = snapshot.Result;
+  row.removedCount = static_cast<std::int64_t>(snapshot.RemovedCount);
+  row.textKey = snapshot.TextKey;
+  optimizeRow_->Apply(row);
+}
+
+void ConnectPage::ApplyStatusCount(hstring const& count) {
+  if (!statusCountLine_) return;
+  statusCountText_.Text(count);
+  Automation::AutomationProperties::SetName(statusCountLine_, count);
+  urnw::OptimizeRow::SetLineShows(statusCountLine_, !count.empty());
 }
 
 void ConnectPage::ApplyAdvancedRow() {

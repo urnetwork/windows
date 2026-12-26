@@ -35,6 +35,7 @@
 #include "ProviderLocationsSheet.h"
 #include "SdkHost.h"
 #include "ServiceSetup.h"
+#include "OptimizeRow.h"
 #include "SlowInternetPill.h"
 #include "StatsSheets.h"
 #include "SeedOrder.h"
@@ -967,6 +968,20 @@ class ConnectPage {
   std::string exitFilterStatus_;
   std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
   std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;
+
+  // ---- the Optimize row (owner, 2026-12-26; OptimizeRow.h) ----
+  // The last lines of the first pane's status block at every width, so a run's
+  // ring never changes panes: the provider count, only while the statistics
+  // pane that carries it is folded (ApplyPaneCFolded), so it never shows twice,
+  // and Optimize, from the sdk's optimize view controller kept open with the
+  // connect screen (SdkHost::SetOptimizeHandler). The page decides nothing.
+  void BuildOptimizeRow();
+  void ApplyOptimize(urnet::OptimizeSnapshot const& snapshot);
+  // the count line's words; "" keeps its box empty
+  void ApplyStatusCount(winrt::hstring const& count);
+  std::unique_ptr<urnw::OptimizeRow> optimizeRow_;
+  winrt::Microsoft::UI::Xaml::Controls::Button statusCountLine_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock statusCountText_{nullptr};
 };
 
 }  // namespace urnw

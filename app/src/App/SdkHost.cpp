@@ -517,8 +517,8 @@ SdkHost::~SdkHost() {
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
   // and the Advanced settings' listener, which rebuilds the profile, and the
-  // Advanced panel's controller's and the earnings email row's controller's,
-  // which tell the page; then the exit filter status's reader
+  // Advanced panel's, the Optimize row's and the earnings email row's
+  // controllers', which tell the page; then the exit filter status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
@@ -530,6 +530,12 @@ SdkHost::~SdkHost() {
       std::scoped_lock lock(advancedVcMutex_);
       panel.swap(advancedVcSub_);
       advancedVcHandler_ = nullptr;
+    }
+    std::optional<urnet::Sub> optimize;
+    {
+      std::scoped_lock lock(optimizeVcMutex_);
+      optimize.swap(optimizeVcSub_);
+      optimizeHandler_ = nullptr;
     }
     std::optional<urnet::Sub> earningsEmail;
     {
@@ -2582,6 +2588,135 @@ void SdkHost::PostAdvancedAction(const char* what,
       action(*vc);
     } catch (const std::exception& e) {
       LogWarn("sdkhost: {} failed: {}", what, e.what());
+    }
+  });
+}
+
+// ---- the Optimize row (sdk Device.OpenOptimizeViewController) ----------------
+
+void SdkHost::SetOptimizeHandler(std::function<void(urnet::OptimizeSnapshot)> handler) {
+  std::scoped_lock lock(optimizeVcMutex_);
+  optimizeHandler_ = std::move(handler);
+}
+
+urnet::OptimizeSnapshot SdkHost::Optimize() {
+  std::scoped_lock publishLock(optimizePublishMutex_);
+  return optimizeSnapshot_;
+}
+
+void SdkHost::OpenOptimizeLocked() {
+  // caller holds mutex_. the page keeps what it shows until the new one's
+  // snapshot comes
+  CloseOptimizeLocked(/*tellPage=*/false);
+  if (!device_) return;
+  std::uint64_t generation = 0;
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    generation = ++optimizeGeneration_;
+    optimizeHeard_ = false;
+  }
+  std::shared_ptr<urnet::OptimizeViewController> vc;
+  std::optional<urnet::Sub> sub;
+  try {
+    vc = std::make_shared<urnet::OptimizeViewController>(device_->openOptimizeViewController());
+    // held before anything else can throw, so a close always finds it
+    {
+      std::scoped_lock lock(optimizeVcMutex_);
+      optimizeVc_ = vc;
+    }
+    // each snapshot that changes, on the controller's goroutine
+    sub = vc->addListener([this, generation](std::optional<urnet::OptimizeSnapshot> snapshot) {
+      if (snapshot) PushOptimize(generation, std::move(*snapshot), /*heard=*/true);
+    });
+    vc->start();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the optimize controller failed: {}", e.what());
+  }
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    optimizeVcSub_.swap(sub);
+  }
+  sub.reset();
+  if (!vc) return;
+  // the snapshot at once, complete from the open: a run that goes on shows
+  try {
+    if (auto snapshot = vc->getSnapshot()) PushOptimize(generation, std::move(*snapshot), /*heard=*/false);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the optimize controller failed: {}", e.what());
+  }
+}
+
+void SdkHost::CloseOptimizeLocked(bool tellPage) {
+  // caller holds mutex_. a snapshot in flight of the controller closing here
+  // is not handed on
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    ++optimizeGeneration_;
+  }
+  std::shared_ptr<urnet::OptimizeViewController> vc;
+  std::optional<urnet::Sub> sub;
+  std::function<void(urnet::OptimizeSnapshot)> handler;
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    vc.swap(optimizeVc_);
+    sub.swap(optimizeVcSub_);
+    handler = optimizeHandler_;
+  }
+  sub.reset();
+  if (vc) {
+    // a run goes on in the device
+    try {
+      vc->stop();
+      vc->close();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: closing the optimize controller failed: {}", e.what());
+    }
+  }
+  // the page hears there is no controller now
+  if (!tellPage) return;
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    optimizeSnapshot_ = urnet::OptimizeSnapshot{};
+  }
+  if (handler) handler(urnet::OptimizeSnapshot{});
+}
+
+void SdkHost::PushOptimize(std::uint64_t generation, urnet::OptimizeSnapshot snapshot, bool heard) {
+  std::function<void(urnet::OptimizeSnapshot)> handler;
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    handler = optimizeHandler_;
+  }
+  // one push at a time, in order: the listener's are in the controller's
+  // order, and the open's read is dropped once the listener has spoken
+  std::scoped_lock publishLock(optimizePublishMutex_);
+  if (generation != optimizeGeneration_) return;
+  if (heard) {
+    optimizeHeard_ = true;
+  } else if (optimizeHeard_) {
+    return;
+  }
+  optimizeSnapshot_ = snapshot;
+  if (handler) handler(std::move(snapshot));
+}
+
+void SdkHost::StartOptimize() {
+  PostWrite("optimize", [this] {
+    // through a reference, so a close that drops the host's cannot release
+    // the handle under the call; the controller returns at once
+    std::shared_ptr<urnet::OptimizeViewController> vc;
+    {
+      std::scoped_lock lock(optimizeVcMutex_);
+      vc = optimizeVc_;
+    }
+    if (!vc) {
+      LogInfo("sdkhost: 'optimize' dropped: its controller is closed");
+      return;
+    }
+    try {
+      vc->optimize();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: optimize failed: {}", e.what());
     }
   });
 }
@@ -6292,6 +6427,8 @@ void SdkHost::SubscribeDrawer() {
   // row's chips and the editor (it asks the api nothing until the carrier
   // picker wants carriers)
   OpenAdvancedSettingsLocked();
+  // and the Optimize row's, open with the connect screen the same way
+  OpenOptimizeLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -11485,6 +11622,8 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // And the Advanced panel's controller, which the drawer opens again; the
   // page hears it gone with the session.
   CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding || !device_);
+  // And the Optimize row's, the same way; a run goes on in the service.
+  CloseOptimizeLocked(/*tellPage=*/sessionEnding || !device_);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
