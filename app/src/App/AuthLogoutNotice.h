@@ -49,6 +49,7 @@ enum class Notice {
   SignedOutRemotely,  // "This session was signed out from another device."
   NetworkDeleted,     // "Your account or team was deleted"
   NotErased,          // "Something couldn't be erased. You can't open it any more."
+  LeftTeam,           // "You left {team}."
 };
 
 constexpr Notice NoticeFor(std::string_view cause) {
@@ -71,6 +72,8 @@ constexpr const char* NoticeKey(Notice notice) {
       return "deleted_network_either";
     case Notice::NotErased:
       return "deleted_network_failed";
+    case Notice::LeftTeam:
+      return "team_left";
     case Notice::None:
       break;
   }
@@ -90,6 +93,12 @@ class SignedOutNotice {
   }
   // The app signs out after a deletion the person confirmed here.
   void Deleted(Notice notice) { pending_ = notice; }
+  // The same after the person left the Team called `team`.
+  void Left(std::string team) {
+    pending_ = Notice::LeftTeam;
+    team_ = std::move(team);
+  }
+  const std::string& team() const { return team_; }
   // The sign-in page is showing: what it says, once.
   Notice Take() { return std::exchange(pending_, Notice::None); }
   // Signed in again: a sign-out the page never showed is not explained later.
@@ -97,6 +106,7 @@ class SignedOutNotice {
 
  private:
   Notice pending_ = Notice::None;
+  std::string team_;
 };
 
 // A deletion that the person confirmed here, from its request until its sign-out. The

@@ -996,7 +996,7 @@ func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
 		"login_->ResetToInitialStep();",
 		"if(showHome){login_->HideSignedOutNotice();}",
 		"elseif(constchar*notice=urnw::authlogout::NoticeKey(urnw::App().TakeSignedOutNotice());*notice){"+
-			"login_->ShowSignedOutNotice(Loc(notice));}")
+			"login_->ShowSignedOutNotice(urnw::sidecar::Say(notice,urnw::sidecar::InSentence(urnw::App().leftTeam())));}")
 	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	loginBody := func(signature string) string {
 		return sessionsCode(DefinitionBody(t, "LoginPage.cpp", login, signature))

@@ -1538,6 +1538,17 @@ void TestSignedOutNotice() {
   CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true),
             al::NoticeKey(al::Notice::SignedOutRemotely),
             "the sign-in page says what a sessions screen still up says");
+  {
+    // the person left their Team here: the sign-in page says which, once
+    al::SignedOutNotice left;
+    left.Left("northwind");
+    Check(left.team() == "northwind", "the Team that was left has its name");
+    Check(left.Take() == al::Notice::LeftTeam, "the sign-in page says that they left it");
+    Check(left.Take() == al::Notice::None, "and not again");
+    CheckText("team_left", al::NoticeKey(al::Notice::LeftTeam), "in the words of that");
+    // it isn't what a deletion says: the Team is still there
+    Check(al::NoticeFor("network_deleted") != al::Notice::LeftTeam, "a deleted Team is not one that was left");
+  }
 
   // Another device signed this session out while a session was up: the Api's
   // listener reports the rejection, then the device's, built on that Api,

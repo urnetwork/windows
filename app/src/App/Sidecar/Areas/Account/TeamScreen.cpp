@@ -9,6 +9,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/TeamLeaveSheet.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamPlan.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
@@ -107,6 +108,9 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
 
   bool FocusRow(const Route& closed) override { return column_.FocusRow(closed); }
 
+  // For a preview.
+  void ShowLeaving(const TeamLeaveSheet::Snapshot& sample) { leave_.Draw(sample); }
+
  protected:
   void Draw(const Snapshot* snapshot) override {
     now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
@@ -174,6 +178,16 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                       .press = [] { OpenLink(kServicesUrl); }});
     }
     items.push_back({.key = "more", .part = kit::Group{std::move(more)}});
+    if (now.show_leave) {
+      if (const hstring why = TeamReason(now.leave_reason_id); !why.empty()) {
+        items.push_back(NoteItem("leave-why", why));
+      }
+      std::vector<kit::Action> actions{{.label = Loc("team_leave_action"),
+                                        .run = [this] { leave_.Open(); },
+                                        .danger = true,
+                                        .enabled = now.leave_reason_id.empty()}};
+      items.push_back({.key = "leave", .part = kit::Actions{.actions = std::move(actions)}});
+    }
     if (now.show_delete) {
       if (const hstring why = TeamReason(now.delete_reason_id); !why.empty()) {
         items.push_back(NoteItem("delete-why", why));
@@ -432,6 +446,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   SheetSlot sheet_;
   SheetSlot ownKeys_;
   SheetSlot delete_;
+  TeamLeaveSheet leave_{root(), context()};
 };
 
 // ---- the person's networks (A3) ------------------------------------------------
@@ -535,6 +550,7 @@ Snapshot SampleTeam(const char* role) {
   snapshot.tier_id = "team";
   snapshot.show_services = true;
   snapshot.show_add = snapshot.show_delete = owner;
+  snapshot.show_leave = true;
   urnet::SidecarTeamSectionList sections;
   const auto add = [&sections](const char* id, urnet::SidecarTeamRowList rows) {
     urnet::SidecarTeamSection section;
@@ -665,9 +681,42 @@ void AddTeam(Areas& areas) {
   deletes.deletion->state_id = urnet::SidecarTeamStepFailed;
   deletes.deletion->error_id = urnet::SidecarTeamErrorUnknown;
   add("team-delete-failed", deletes);
+  const auto addLeave = [&areas](const char* name, const TeamLeaveSheet::Snapshot& leaving) {
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail =
+                                [sample = SampleTeam(urnet::SidecarTeamRoleAdmin), leaving](const ScreenContext& context) {
+                                  auto screen = std::make_shared<TeamScreen>(context);
+                                  screen->ShowSample(sample);
+                                  screen->ShowLeaving(leaving);
+                                  return screen;
+                                },
+                            .at = {{kTeam, ""}}});
+  };
+  TeamLeaveSheet::Snapshot leaving;
+  leaving.state_id = urnet::SidecarTeamStepChecking;
+  addLeave("team-leave-checking", leaving);
+  leaving.state_id = urnet::SidecarTeamStepConfirm;
+  leaving.network_name = "northwind";
+  leaving.can_confirm = true;
+  addLeave("team-leave", leaving);
+  leaving.signs_for_admins = true;
+  leaving.waiting_count = 2;
+  addLeave("team-leave-admin", leaving);
+  leaving.can_confirm = false;
+  leaving.error_id = "last_owner";
+  addLeave("team-leave-last-owner", leaving);
+  leaving.error_id = "";
+  leaving.state_id = urnet::SidecarTeamStepSending;
+  addLeave("team-leave-sending", leaving);
+  leaving.state_id = urnet::SidecarTeamStepFailed;
+  leaving.error_id = "admins_unsigned";
+  addLeave("team-leave-failed", leaving);
+  leaving.state_id = urnet::SidecarTeamStepUnknown;
+  leaving.error_id = "unknown";
+  addLeave("team-leave-unknown", leaving);
   Snapshot off = SampleTeam(urnet::SidecarTeamRoleOwner);
   off.attention.reset();
-  off.add_reason_id = urnet::SidecarTeamNotOffline;
+  off.add_reason_id = off.leave_reason_id = urnet::SidecarTeamNotOffline;
   off.charges->allowed = false;
   off.charges->change = asks.charges->change;
   off.charges->change->state_id = urnet::SidecarTeamStepDone;

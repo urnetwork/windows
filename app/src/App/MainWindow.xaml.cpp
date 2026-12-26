@@ -37,6 +37,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Host/QuitQuestion.h"
+#include "Sidecar/Shell/Words.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
@@ -4831,7 +4832,8 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   } else if (const char* notice =
                  urnw::authlogout::NoticeKey(urnw::App().TakeSignedOutNotice());
              *notice) {
-    login_->ShowSignedOutNotice(Loc(notice));
+    // the one that names a Team, whose name is a person's words
+    login_->ShowSignedOutNotice(urnw::sidecar::Say(notice, urnw::sidecar::InSentence(urnw::App().leftTeam())));
   }
   // a new account whose recovery phrase was never confirmed: Show recovery
   // phrase while it is the one signed in (owner decision 10)

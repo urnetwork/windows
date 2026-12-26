@@ -840,6 +840,8 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
       .backUpKey = [this] { OpenEarningsKeyScreen(); },
       .deletingTeam = [this](const std::string& networkId) { return DeletingTeam(networkId); },
       .teamNotDeleted = [this] { TeamNotDeleted(); },
+      .leavingTeam = [this](const std::string& networkId,
+                            const std::string& name) { return LeavingTeam(networkId, name); },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
@@ -904,6 +906,18 @@ std::function<void(std::string)> AppController::DeletingTeam(const std::string& 
   return [this, signIn = sidecar_.signIn()](std::string deleted) {
     OnUi([this, signIn, deleted = std::move(deleted)] {
       if (signIn && sdk_.AuthEventIsCurrent(*signIn) && sdk_.IsLoggedIn()) DeletedTeam(deleted);
+    });
+  };
+}
+
+std::function<void(std::string)> AppController::LeavingTeam(const std::string& networkId, const std::string& name) {
+  return [this, signIn = sidecar_.signIn(), networkId, name](std::string left) {
+    OnUi([this, signIn, networkId, name, left = std::move(left)] {
+      // not somebody who signed in meanwhile, and not another Team
+      if (left != networkId || !signIn || !sdk_.AuthEventIsCurrent(*signIn) || !sdk_.IsLoggedIn()) return;
+      LogInfo("app: the person left their team; signing out");
+      signedOutNotice_.Left(name);
+      sdk_.Logout();
     });
   };
 }

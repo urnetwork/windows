@@ -136,6 +136,9 @@ class SidecarHost {
     // AppController::DeletingTeam and TeamNotDeleted
     std::function<std::function<void(std::string networkId)>(const std::string& networkId)> deletingTeam;
     std::function<void()> teamNotDeleted;
+    // AppController::LeavingTeam
+    std::function<std::function<void(std::string networkId)>(const std::string& networkId, const std::string& name)>
+        leavingTeam;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -166,12 +169,12 @@ class SidecarHost {
   // The daemon's action for the person, by its id: the ones DaemonActionKey has a
   // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
-  // Once a Team's plan is on: tries again to set this computer up where that was refused
-  // because nobody had bought it yet (kTeamUnpaid, Core/StateWords.h). True if it tries;
-  // false, and nothing done, in every other state.
   // Opens this computer's keys, as the person pressed it: with the passphrase they typed,
   // or with none, by what Windows keeps for them. It goes to the daemon and nowhere else.
   void Unlock(std::shared_ptr<const settings::SecretBytes> pass);
+  // Once a Team's plan is on: tries again to set this computer up where that was refused
+  // because nobody had bought it yet (kTeamUnpaid, Core/StateWords.h). True if it tries;
+  // false, and nothing done, in every other state.
   bool SetUpUnpaidTeam();
 
   // Team's: the network's devices, and another of the person's networks in this one's
@@ -197,6 +200,10 @@ class SidecarHost {
   // it and signs out. TeamNotDeleted where the server refused.
   std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId) const;
   void TeamNotDeleted() const;
+  // The person confirmed that they leave the Team. What comes back is for the sdk to call
+  // once they are out, on any thread: the app then signs out, and says that they left. It
+  // erases nothing: the Team is still there, and nobody asked for that.
+  std::function<void(std::string networkId)> LeavingTeam(const std::string& networkId, const std::string& name) const;
 
   // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
   // null where nobody is there to ask; the caller closes what it gets, off that thread.

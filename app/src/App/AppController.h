@@ -158,6 +158,8 @@ class AppController {
   // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
   // so a window opened after the sign-out still says it. UI thread.
   authlogout::Notice TakeSignedOutNotice() { return signedOutNotice_.Take(); }
+  // The Team that Notice::LeftTeam speaks of.
+  const std::string& leftTeam() const { return signedOutNotice_.team(); }
   // The person's account or team was deleted from here, and the server said so: the
   // sidecar erases what this computer kept of it, while the sign-in is still there to
   // ask with, and then the app signs out. `done` runs right before that, at once where there
@@ -174,6 +176,10 @@ class AppController {
   std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId);
   // The server refused it. UI thread.
   void TeamNotDeleted() { deletingTeam_.clear(); }
+  // The person confirmed on the Team page that they leave the Team `networkId`, called
+  // `name`. The answer is for the sdk, on any thread, once they are out: this sign-in ends,
+  // and what this computer keeps of the Team stays as at any other sign-out.
+  std::function<void(std::string networkId)> LeavingTeam(const std::string& networkId, const std::string& name);
   // It was refused, or nobody answered. True where the report that waited says the account
   // is gone all the same; any other report signs out now, as it would have. UI thread.
   bool DeletionFailed();

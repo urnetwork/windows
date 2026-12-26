@@ -162,6 +162,10 @@ std::function<void(std::string)> SidecarHost::DeletingTeam(const std::string& ne
   return callbacks_.deletingTeam ? callbacks_.deletingTeam(networkId) : [](std::string) {};
 }
 
+std::function<void(std::string)> SidecarHost::LeavingTeam(const std::string& networkId, const std::string& name) const {
+  return callbacks_.leavingTeam ? callbacks_.leavingTeam(networkId, name) : [](std::string) {};
+}
+
 void SidecarHost::TeamNotDeleted() const {
   if (callbacks_.teamNotDeleted) callbacks_.teamNotDeleted();
 }
