@@ -892,7 +892,8 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 		quote("localState_->setByJwt(byJwt);"),
 		quote("localState_->setByClientJwt(*result->by_client_jwt);"),
 		quote("ReadStoredSignIn();"),
-		quote("RemoveAbandonedClientLocked(result->client_id);"),
+		// not the client that administers the account, which goes before anything is stored
+		`if \(signedOutMeanwhile \|\| !persistenceError\.empty\(\)\) \{\s*RemoveAbandonedClientLocked\(result->client_id\);`,
 		quote("complete(AuthResult{false, false, persistenceError});"),
 		quote(`AuthResult r{true, false, ""};`))
 
