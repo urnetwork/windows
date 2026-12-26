@@ -85,8 +85,12 @@ std::optional<kit::End> EnclaveEnd(const std::string& stateId) {
   return state ? kit::End::Go(state->dot, state->words) : kit::End::Go();
 }
 
+kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave) {
+  return enclave.delete_loses_work ? Loc("bridge_enclave_delete_body_work") : Loc("bridge_enclave_delete_body");
+}
+
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
-                     std::function<void()> stop) {
+                     std::function<void()> stop, std::function<void()> deletes) {
   const hstring title = Loc("bridge_enclave");
   items.push_back({.key = "enclave-title", .part = kit::SectionTitle{title}});
   const std::optional<State> stands = EnclaveState(enclave.state_id);
@@ -115,6 +119,16 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
   }
   if (!facts.facts.empty()) items.push_back({.key = "enclave-facts", .part = std::move(facts)});
   AddHolder(items, "enclave-holder", enclave.holder_id);
+  const bool deleting = enclave.delete_step_id == urnet::SidecarBridgeStepWorking;
+  const bool failed = enclave.delete_step_id == urnet::SidecarBridgeStepFailed;
+  if (!enclave.can_delete && !deleting && !failed) return;
+  items.push_back({.key = "enclave-delete",
+                   .part = kit::Actions{{{.label = Loc("bridge_enclave_delete"),
+                                          .run = std::move(deletes),
+                                          .danger = true,
+                                          .busy = deleting}}}});
+  if (deleting) items.push_back(NoteItem("enclave-delete-waits", Loc("bridge_enclave_delete_waits")));
+  if (failed) items.push_back(NoteItem("enclave-delete-failed", Loc("compute_launch_failed")));
 }
 
 void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,
@@ -223,7 +237,7 @@ void SampleEnclaves(urnet::SidecarBridgeSnapshot& snapshot) {
   enclave.seller_name = "Example Cloud";
   enclave.tier_id = urnet::SidecarModelTierEnterprise;
   enclave.hour_nano_usd = 120'000'000;
-  enclave.can_stop = true;
+  enclave.can_stop = enclave.can_delete = enclave.delete_loses_work = true;
   snapshot.enclave = enclave;
   urnet::SidecarBridgeHarness own;
   own.key = "own";

@@ -1507,6 +1507,11 @@ bridge_destination
 bridge_device_suspended
 bridge_enclave
 bridge_enclave_balance
+bridge_enclave_delete
+bridge_enclave_delete_body
+bridge_enclave_delete_body_work
+bridge_enclave_delete_title
+bridge_enclave_delete_waits
 bridge_enclave_disclosure
 bridge_enclave_failed
 bridge_enclave_month

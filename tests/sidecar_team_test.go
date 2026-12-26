@@ -2,7 +2,10 @@
 
 package tests
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // An act that takes a recent sign-in was not done, and the person is still signed in: the
 // Team's pages say to sign in again (TeamWords.cpp), and not that the role doesn't have it.
@@ -115,4 +118,55 @@ func TestSidecarRecoveryCodeThatWaits(t *testing.T) {
 	ProvideRequire(t, "SetUpScreen.cpp", page,
 		`if (now.code_id == urnet::SidecarSetUpCodeApproval) return Loc("recovery_code_waits");`,
 		`if (waits && now.can_create_code) items.push_back(NoteItem("waits-replace", Loc("recovery_code_waits_replace")));`)
+}
+
+// Deleting an enclave is asked first, says what is lost with it, and stands by itself under
+// Stop (PORTING-DELETE-COMPUTER). The approval is the core's to ask for: nothing here opens
+// or answers it, and one that was denied says nothing.
+func TestSidecarEnclaveDeletionAsksFirst(t *testing.T) {
+	facts := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeEnclave.cpp"))
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeScreen.cpp"))
+
+	text := DefinitionBody(t, "BridgeEnclave.cpp", facts, "kit::hstring EnclaveDeletionText(")
+	if !strings.Contains(text, `enclave.delete_loses_work ? Loc("bridge_enclave_delete_body_work") : Loc("bridge_enclave_delete_body")`) {
+		t.Error("the question before an enclave is deleted doesn't say whether work is lost")
+	}
+	rows := DefinitionBody(t, "BridgeEnclave.cpp", facts, "void AddEnclaveFacts(")
+	offered := strings.Index(rows, "if (!enclave.can_delete && !deleting && !failed) return;")
+	row := strings.Index(rows, `Loc("bridge_enclave_delete")`)
+	if offered < 0 || row < offered || strings.Count(rows, `Loc("bridge_enclave_delete")`) != 1 {
+		t.Error("an enclave shows Delete where the core doesn't offer it")
+	}
+	if stop := strings.Index(rows, `Loc("bridge_enclave_stop")`); stop < 0 || offered < stop {
+		t.Error("Delete stands beside Stop, not by itself under it")
+	}
+	for _, want := range []string{
+		`if (deleting) items.push_back(NoteItem("enclave-delete-waits", Loc("bridge_enclave_delete_waits")));`,
+		`if (failed) items.push_back(NoteItem("enclave-delete-failed", Loc("compute_launch_failed")));`,
+	} {
+		if !strings.Contains(rows, want) {
+			t.Errorf("AddEnclaveFacts lacks %q", want)
+		}
+	}
+
+	_, asks, found := strings.Cut(page, "void ShowDelete(const urnet::SidecarBridgeEnclave* enclave) {")
+	asks, _, _ = strings.Cut(asks, "\n  }\n")
+	if !found || !strings.Contains(asks, "enclave->delete_step_id != urnet::SidecarBridgeStepConfirm") ||
+		!strings.Contains(asks, "EnclaveDeletionText(*enclave)") {
+		t.Error("an enclave's deletion has no question that says what is lost")
+	}
+	for call, want := range map[string]int{
+		// with the version that is shown
+		"[id, version](const Controller& c) { c.deleteEnclave(id, version); }": 1,
+		"c.deleteEnclave(": 1,
+		// the question's yes, and its close
+		"c.confirmDeleteEnclave(id);": 1, "c.cancelDeleteEnclave(id);": 1,
+	} {
+		if got := strings.Count(page, call); got != want {
+			t.Errorf("BridgeScreen.cpp has %q %d times, want %d", call, got, want)
+		}
+	}
+	if yes, no := strings.Index(asks, "confirmDeleteEnclave"), strings.Index(asks, "cancelDeleteEnclave"); yes < 0 || no < yes {
+		t.Error("closing the question doesn't cancel the deletion")
+	}
 }

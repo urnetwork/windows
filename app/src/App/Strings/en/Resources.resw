@@ -7345,6 +7345,26 @@
     <value>With another enclave, your balance wouldn’t last a day. Add credit, or choose a smaller machine.</value>
     <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.</comment>
   </data>
+  <data name="bridge_enclave_delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button and the row that delete an enclave, a rented computer for the person's agents.</comment>
+  </data>
+  <data name="bridge_enclave_delete_body" xml:space="preserve">
+    <value>Its name and settings are deleted. This can’t be undone.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted that failed or was stopped: its machine is gone already.</comment>
+  </data>
+  <data name="bridge_enclave_delete_body_work" xml:space="preserve">
+    <value>Its machine, name and settings are deleted, and work that your agents haven’t pushed to a repository is lost. This can’t be undone.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted, while its machine is there. Push is git's word.</comment>
+  </data>
+  <data name="bridge_enclave_delete_title" xml:space="preserve">
+    <value>Delete this enclave?</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is deleted.</comment>
+  </data>
+  <data name="bridge_enclave_delete_waits" xml:space="preserve">
+    <value>It’s deleted once you approve the request.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the row that deletes an enclave, while the request for the person's approval is open, on this device or on another of theirs.</comment>
+  </data>
   <data name="bridge_enclave_disclosure" xml:space="preserve">
     <value>What the seller says about your data changed. Read it before you create the enclave.</value>
     <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.</comment>

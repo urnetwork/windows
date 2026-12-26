@@ -378,9 +378,14 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (device && snapshot.enclave) {
       const urnet::SidecarBridgeEnclave& enclave = *snapshot.enclave;
-      AddEnclaveFacts(head, enclave, [this, id = enclave.id, version = enclave.version] {
-        Act([id, version](const Controller& c) { c.stopEnclave(id, version); });
-      });
+      AddEnclaveFacts(
+          head, enclave,
+          [this, id = enclave.id, version = enclave.version] {
+            Act([id, version](const Controller& c) { c.stopEnclave(id, version); });
+          },
+          [this, id = enclave.id, version = enclave.version] {
+            Act([id, version](const Controller& c) { c.deleteEnclave(id, version); });
+          });
     }
     if (device) {
       AddHarnesses(head, ValuesOf(snapshot.harnesses), [this](const urnet::SidecarBridgeHarness& harness) {
@@ -706,6 +711,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     if (needsTiers) {
       use_.Close();
       stop_.Close();
+      delete_.Close();
       change_.Close();
     }
     // who can read what runs there comes once before the first machine
@@ -714,7 +720,9 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
         [this] { DrawSheets(); });
     if (explains) return;
     ShowUse(snapshot && snapshot->use ? &*snapshot->use : nullptr);
-    ShowStop(snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr);
+    const urnet::SidecarBridgeEnclave* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
+    ShowStop(enclave);
+    ShowDelete(enclave);
     ShowChange(snapshot);
   }
 
@@ -732,6 +740,22 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     parts.items.push_back(WordsItem("stop", Loc("bridge_enclave_stop_body")));
     stop_.Show(root(), context(), std::move(parts),
                [this, id] { Act([id](const Controller& c) { c.cancelStopEnclave(id); }); });
+  }
+
+  // The yes files the request that the person approves; until they did, nothing is deleted.
+  void ShowDelete(const urnet::SidecarBridgeEnclave* enclave) {
+    if (!enclave || enclave->delete_step_id != urnet::SidecarBridgeStepConfirm) {
+      delete_.Close();
+      return;
+    }
+    const std::string id = enclave->id;
+    SheetParts parts = ActParts(Loc("bridge_enclave_delete_title"),
+                                {.label = Loc("bridge_enclave_delete"),
+                                 .run = [this, id] { Act([id](const Controller& c) { c.confirmDeleteEnclave(id); }); },
+                                 .danger = true});
+    parts.items.push_back(WordsItem("delete", EnclaveDeletionText(*enclave)));
+    delete_.Show(root(), context(), std::move(parts),
+                 [this, id] { Act([id](const Controller& c) { c.cancelDeleteEnclave(id); }); });
   }
 
   // Copied or opened once the controller has checked that it is still the one shown.
@@ -841,6 +865,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   SheetSlot use_;
   SheetSlot change_;
   SheetSlot stop_;
+  SheetSlot delete_;
   bot::TiersOverAct tiers_;
 };
 
@@ -998,7 +1023,15 @@ void AddBridge(Areas& areas) {
   SampleEnclaves(enclave);
   add("bridge-enclave", enclave);
   enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
-  add("bridge-enclave-stop", std::move(enclave));
+  add("bridge-enclave-stop", enclave);
+  enclave.enclave->stop_step_id.clear();
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-enclave-delete", enclave);
+  // one that failed: a name and its settings are left of it
+  enclave.enclave->state_id = urnet::SidecarBridgeEnclaveFailed;
+  enclave.enclave->can_stop = enclave.enclave->delete_loses_work = false;
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepFailed;
+  add("bridge-enclave-failed", std::move(enclave));
 }
 
 }  // namespace urnw::sidecar::account
