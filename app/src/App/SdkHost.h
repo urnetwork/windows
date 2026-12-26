@@ -3128,9 +3128,10 @@ class SdkHost {
   // Puts the stored user jwt back on api_. A session's DeviceRemote owns the
   // api's credential, and its close leaves the api with none (sdk
   // Api.closeDeviceOwner), so every teardown that leaves the person signed in
-  // calls this right after it: the balance, the referral code, the
-  // preferences and the wallet are read with no session too. A sign-out and a
-  // quit don't, and a network switch and a registration install their own.
+  // calls this right after it, even one that failed: the balance, the referral
+  // code, the preferences and the wallet are read with no session too. It names
+  // the store the jwt is renewed in again, which setByJwt drops. A sign-out and
+  // a quit don't, and a network switch and a registration install their own.
   // The published sign-in (storedSignIn_), so it waits on no sdk lock; none is
   // never installed. Caller holds mutex_.
   void RestoreApiAuthorizationLocked();
