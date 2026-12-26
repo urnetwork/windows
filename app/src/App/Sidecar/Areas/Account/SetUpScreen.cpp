@@ -303,8 +303,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     const SetUpSnapshot& now = *shown_;
     AddSaid(items, "line", CodeWords(now), kit::Tone::Neutral);
     if (now.replaces) {
-      items.push_back(WordsItem("old", now.code_id == urnet::SidecarSetUpCodeOff ? Loc("recovery_code_old_stays")
-                                                                                : Loc("recovery_code_old_until")));
+      items.push_back(NoteItem("old", now.code_id == urnet::SidecarSetUpCodeOff ? Loc("recovery_code_old_stays")
+                                                                               : Loc("recovery_code_old_until")));
     }
     AddWordList(items);
     AddError(items);
