@@ -2621,7 +2621,12 @@ void MainWindow::OpenSidecarShell() {
                     return;
                   }
                   self->login_->OpenGuestConversion(std::move(ended));
-                }}},
+                }},
+       .settingsGroups =
+           [weak] {
+             auto self = weak.get();
+             if (self && self->sidecarShell_) self->settings_->ShowSidecarRows(self->sidecarShell_->SettingsGroups());
+           }},
       urnw::sidecar::MakeAreas(), advancedMode_, sidecarSight_, urnw::Narrow(currentTag_));
   TellSidecarBalance();
 }

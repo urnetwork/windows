@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/TextCard.h"
 
@@ -150,6 +151,7 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceWaitForReset) return Loc("plan_limit_wait");
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
+  if (choice == urnet::SidecarRunChoiceConfirmSettings) return Loc("settings_confirm_do");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
   return NameText(option.label.empty() ? option.option : option.label);
 }
@@ -193,6 +195,7 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
     return Say("bot_run_provider_for", InSentence(request.provider), InSentence(model));
   }
   if (purpose == urnet::SidecarRunPurposePaidModel) return Loc("bot_run_choose_paid");
+  if (purpose == urnet::SidecarRunPurposeSettings) return Loc("settings_confirm_run_title");
   return request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title);
 }
 
@@ -212,7 +215,8 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
                     .press = [requests = acts.requests, key = request.key, answer = option.option] {
                       requests([key, answer](const auto& c) { c.choose(key, answer); });
                     },
-                    .agrees = option.choice == urnet::SidecarRunChoiceSendAnyway});
+                    .agrees = option.choice == urnet::SidecarRunChoiceSendAnyway ||
+                              option.choice == urnet::SidecarRunChoiceConfirmSettings});
   }
   return rows;
 }
@@ -505,11 +509,21 @@ double WaitingCards::least(int lines) {
 
 namespace {
 
+// What a run that waits for the person's settings asks them to confirm.
+std::string SettingsOf(const urnet::SidecarRunRequest& request) {
+  std::string asked;
+  for (const auto& setting : ValuesOf(request.settings)) {
+    asked += "\n" + setting.key + "\n" + setting.reason;
+    if (setting.value) asked += "\n" + winrt::to_string(settings::SettingValueWords(setting.key, *setting.value));
+  }
+  return asked;
+}
+
 // All a person decides by: with another word in it, it is another request. A review is
 // another one when it was made again.
 std::string AskedOf(const urnet::SidecarRunRequest& request) {
   return request.title + "\n" + request.message + "\n" +
-         (request.review ? std::to_string(request.review->created_millis) : std::string());
+         (request.review ? std::to_string(request.review->created_millis) : std::string()) + SettingsOf(request);
 }
 
 // The same of a question: what the person chose and typed in it doesn't make it another.
@@ -779,6 +793,9 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   if (review) {
     AddReviewRequest(items, request, enabled, acts);
     card.lastAsked = ReadingKey(key);
+  } else if (request.purpose == urnet::SidecarRunPurposeSettings) {
+    // its message is `ur`'s
+    settings::AddSettingsToConfirm(items, key, ValuesOf(request.settings));
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
     // why a model failed, in the person's language where the cause has words. Of a key the

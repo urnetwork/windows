@@ -11075,6 +11075,22 @@ right way</value>
     <value>This device isn’t signed in to manage it.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_forget" xml:space="preserve">
+    <value>Take it off the list</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button, and the one that confirms it. It deletes nothing in the cloud.</comment>
+  </data>
+  <data name="cloud_forget_ask" xml:space="preserve">
+    <value>Take this server off the list?</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the title of the confirmation.</comment>
+  </data>
+  <data name="cloud_forget_done" xml:space="preserve">
+    <value>It’s off the list. If it still runs, it goes on costing money until you delete it in the cloud’s console.</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): after cloud_forget was confirmed.</comment>
+  </data>
+  <data name="cloud_forget_means" xml:space="preserve">
+    <value>This deletes nothing. If the server still runs, it goes on costing money until you delete it in the cloud’s console.</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the text of the confirmation.</comment>
+  </data>
   <data name="cloud_google" xml:space="preserve">
     <value>Google Cloud</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.</comment>
@@ -11346,6 +11362,22 @@ right way</value>
   <data name="cloud_store_switch" xml:space="preserve">
     <value>Hold your network’s storage</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
+  </data>
+  <data name="cloud_unchecked_console" xml:space="preserve">
+    <value>Look at it in the cloud’s console</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button that opens the cloud company's own page of the server in the browser.</comment>
+  </data>
+  <data name="cloud_unchecked_line" xml:space="preserve">
+    <value>Set up on {}, which was removed. Nobody has checked it since, and it may still run and cost money.</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): under cloud_unchecked_title. {device} is the removed device's name, or settings_confirm_no_device.</comment>
+  </data>
+  <data name="cloud_unchecked_removed_line" xml:space="preserve">
+    <value>Set up on {}, which was removed, and taken off the list there. Nobody has checked it since, and it may still run and cost money.</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): in place of cloud_unchecked_line where that device had taken it off its list.</comment>
+  </data>
+  <data name="cloud_unchecked_title" xml:space="preserve">
+    <value>Nobody has checked this server</value>
+    <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the machine's state, in the list and on its page.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
     <value>It can’t be finished. It may cost money in your {} account until you delete it.</value>
@@ -12442,6 +12474,10 @@ right way</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>This changes who checks your agents’ results before they go out.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_settings" xml:space="preserve">
+    <value>This keeps the settings shown above as yours. All of your agents will follow them.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.</comment>
   </data>
   <data name="confirm_save_team_change" xml:space="preserve">
     <value>This signs the change to your team that’s shown above.</value>
@@ -21264,6 +21300,50 @@ Claim your bonus by creating a network!</value>
     <value>Inactive</value>
     <comment>Android Settings L18 other-device revocation review. Inactive</comment>
   </data>
+  <data name="other_device_keep_done" xml:space="preserve">
+    <value>Its notes and settings are yours now.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.</comment>
+  </data>
+  <data name="other_device_keep_elsewhere" xml:space="preserve">
+    <value>ur.io can’t keep notes and settings from a removed device. To be asked about them, remove it in the app or with ur.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): on ur.io only, beside the button that removes the device. ur.io and ur are names.</comment>
+  </data>
+  <data name="other_device_keep_line" xml:space="preserve">
+    <value>It last changed them {}. Once it’s removed, they no longer count unless you keep them.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under the question. {date} is a date with its time, or a relative one.</comment>
+  </data>
+  <data name="other_device_keep_no" xml:space="preserve">
+    <value>Don’t keep</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.</comment>
+  </data>
+  <data name="other_device_keep_no_line" xml:space="preserve">
+    <value>They stay in the history, and nothing uses them.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under other_device_keep_no.</comment>
+  </data>
+  <data name="other_device_keep_not" xml:space="preserve">
+    <value>The notes and settings from {} weren’t kept, because another removal of it came first.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): on the removed device's row, for 30 days.</comment>
+  </data>
+  <data name="other_device_keep_not_now" xml:space="preserve">
+    <value>Its notes and settings weren’t kept.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.</comment>
+  </data>
+  <data name="other_device_keep_question" xml:space="preserve">
+    <value>Keep the notes and settings from {}?</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): the question over its two answers, other_device_keep_yes and other_device_keep_no. Neither is chosen in advance. Never asked of a lost or stolen device. {device} is the device's name.</comment>
+  </data>
+  <data name="other_device_keep_saving" xml:space="preserve">
+    <value>Its notes and settings are still being saved.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, and on the removed device's row, until they are saved.</comment>
+  </data>
+  <data name="other_device_keep_unread" xml:space="preserve">
+    <value>The notes and settings from {} couldn’t be read, so they can’t be kept now. Try again, or remove it without them.</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): in place of the question's line, with a button to read again. Only other_device_keep_no can be chosen.</comment>
+  </data>
+  <data name="other_device_keep_yes" xml:space="preserve">
+    <value>Keep</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.</comment>
+  </data>
   <data name="other_device_key" xml:space="preserve">
     <value>Registered key</value>
     <comment>Android Settings L18 other-device revocation review. Registered key</comment>
@@ -21363,6 +21443,10 @@ Claim your bonus by creating a network!</value>
   <data name="other_device_sending" xml:space="preserve">
     <value>Signed. The revocation of {} is still being sent.</value>
     <comment>Settings &gt; Other devices: the revocation is signed and on its way to the network. {name} is the device</comment>
+  </data>
+  <data name="other_device_set_again" xml:space="preserve">
+    <value>These settings are looser than yours, so they weren’t kept. Set them again if you want them:</value>
+    <comment>Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, over the names of those settings.</comment>
   </data>
   <data name="other_device_signatures" xml:space="preserve">
     <value>Signatures required</value>
@@ -26386,6 +26470,106 @@ world's content</value>
   <data name="settings_calendar_zone" xml:space="preserve">
     <value>Time zone</value>
     <comment>Account Settings, native calendar write approval card. Time zone</comment>
+  </data>
+  <data name="settings_confirm_changed" xml:space="preserve">
+    <value>These settings changed meanwhile. Look again.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): after Confirm, when the settings were written by another device in between. The new ones are shown already.</comment>
+  </data>
+  <data name="settings_confirm_do" xml:space="preserve">
+    <value>Confirm</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the button that saves the chosen values as the person's own.</comment>
+  </data>
+  <data name="settings_confirm_line" xml:space="preserve">
+    <value>A removed device may have set these. Each one stays at its stricter value until you confirm it.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): under the page's title.</comment>
+  </data>
+  <data name="settings_confirm_list_none" xml:space="preserve">
+    <value>None</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the value of a setting that is an empty list, such as no allowed model.</comment>
+  </data>
+  <data name="settings_confirm_models_wait" xml:space="preserve">
+    <value>The Bot can’t use any model until you confirm these.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen.</comment>
+  </data>
+  <data name="settings_confirm_name_deadlines" xml:space="preserve">
+    <value>Deadlines</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the default deadline, the longest one an agent may propose, and its notification (deadline_defaults).</comment>
+  </data>
+  <data name="settings_confirm_name_disclosures" xml:space="preserve">
+    <value>Acknowledged disclosures</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the services whose disclosure the person acknowledged (compute.disclosures).</comment>
+  </data>
+  <data name="settings_confirm_name_egress" xml:space="preserve">
+    <value>How providers are reached</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the exit that each provider's calls take (models.egress).</comment>
+  </data>
+  <data name="settings_confirm_name_indexer" xml:space="preserve">
+    <value>Indexer access</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for what the indexer may read (compute.indexer_grant).</comment>
+  </data>
+  <data name="settings_confirm_name_mcp_mail" xml:space="preserve">
+    <value>Your mail in MCP sessions</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lets MCP sessions read the person's mail (models.mcp_mail).</comment>
+  </data>
+  <data name="settings_confirm_name_programs" xml:space="preserve">
+    <value>Programs a model improves</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the programs a model refines (programs).</comment>
+  </data>
+  <data name="settings_confirm_name_sign_in_mail" xml:space="preserve">
+    <value>Sign-in mail for agents</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for mail with sign-in codes and links: withheld from agents, or allowed (models.sign_in_mail).</comment>
+  </data>
+  <data name="settings_confirm_no_device" xml:space="preserve">
+    <value>a device that was removed</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): in place of {device} where the removed device has no name, so it stands inside a sentence.</comment>
+  </data>
+  <data name="settings_confirm_not_used" xml:space="preserve">
+    <value>Not used any more</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a list of settings from the removed device that no longer count. Nothing in it can be pressed.</comment>
+  </data>
+  <data name="settings_confirm_not_used_line" xml:space="preserve">
+    <value>Set each one again on its own page if you want it.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): under settings_confirm_not_used.</comment>
+  </data>
+  <data name="settings_confirm_reason_other" xml:space="preserve">
+    <value>Written differently on {}, which was removed.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): beside the person's instructions, whose text on the removed device is only shown. {device} as in settings_confirm_reason_written.</comment>
+  </data>
+  <data name="settings_confirm_reason_reset" xml:space="preserve">
+    <value>Your settings were last saved on {}, which was removed, so this is back at its strict value, even if it wasn’t changed there.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} as in settings_confirm_reason_written.</comment>
+  </data>
+  <data name="settings_confirm_reason_unclear" xml:space="preserve">
+    <value>Set differently on {}, which was removed, and neither value is clearly the stricter one.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits. Under it are both values, settings_confirm_yours and settings_confirm_theirs, with neither chosen. {device} as in settings_confirm_reason_written.</comment>
+  </data>
+  <data name="settings_confirm_reason_unread" xml:space="preserve">
+    <value>Not all older versions of your settings could be read, so a stricter value may be missing here.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value.</comment>
+  </data>
+  <data name="settings_confirm_reason_written" xml:space="preserve">
+    <value>Set on {}, which was removed. It holds until you confirm it.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} is the removed device's name, or settings_confirm_no_device.</comment>
+  </data>
+  <data name="settings_confirm_remote_wait" xml:space="preserve">
+    <value>Until you confirm these, the Bot uses only models on your devices.</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen, where only remote models wait.</comment>
+  </data>
+  <data name="settings_confirm_run_title" xml:space="preserve">
+    <value>Confirm your model settings</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a run's question, over the settings it waits for. Its buttons are settings_confirm_do and bot_run_stop.</comment>
+  </data>
+  <data name="settings_confirm_theirs" xml:space="preserve">
+    <value>Set on {}</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value from the removed device, the other of the two. {device} as in settings_confirm_reason_written.</comment>
+  </data>
+  <data name="settings_confirm_title" xml:space="preserve">
+    <value>Settings to confirm</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the page's title, and the row in "Needs you" and in Settings that opens it. Shown only while something waits.</comment>
+  </data>
+  <data name="settings_confirm_yours" xml:space="preserve">
+    <value>In use now</value>
+    <comment>A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value that holds now, one of the two to choose from.</comment>
   </data>
   <data name="settings_connected_services" xml:space="preserve">
     <value>Connected services</value>

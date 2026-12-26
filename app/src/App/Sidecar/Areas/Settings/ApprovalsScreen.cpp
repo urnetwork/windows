@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -83,6 +84,9 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     listening_ = context.plans->Listen([this] { ShowList(nullptr, Head()); });
     // a member may have asked since the plans were read
     context.plans->Act([](const Plans::Controller& c) { c.refresh(); });
+    if (context.settingsWaiting) {
+      waiting_ = context.settingsWaiting->Listen([this] { ShowList(nullptr, Head()); });
+    }
   }
 
  protected:
@@ -286,6 +290,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   std::vector<kit::Item> Head() {
     const Snapshot* now = shown_ ? &*shown_ : nullptr;
     std::vector<kit::Item> head;
+    AddSettingsWaiting(head, context().settingsWaiting.get(), [this] { context().open({kSettingsToConfirm, ""}); });
     compute::AddPlanRequests(head, context());
     // on the open item, where there is one
     if (now && !now->detail) AddOutcome(head, *now);
@@ -299,6 +304,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   std::string itemKey_;
   std::shared_ptr<AskedPage> item_;
   Plans::Listening listening_;
+  SettingsWaiting::Listening waiting_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -627,6 +633,11 @@ void AddSamples(Areas& areas) {
   revoke.detail->offers_approve = false;
   revoke.outcome_id = "refused";
   add("approval-revoke", revoke);
+
+  areas.AddPreview("settings-to-confirm-needs-you", {.section = Section::Account,
+                                                     .detail = MakesSample<ApprovalsScreen>(Sample(2)),
+                                                     .at = {{"pending_approvals", ""}},
+                                                     .waiting = SampleSettingsToConfirm()});
 }
 
 }  // namespace

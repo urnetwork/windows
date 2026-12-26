@@ -35,7 +35,8 @@ struct SettingsGroup {
 
 // The groups of the snapshot's rows, with each row that opens a page of this app. A
 // row of a group without a title stays where the app as it ships has it, and is not
-// among these.
-std::vector<SettingsGroup> SettingsGroupsOf(const urnet::SidecarShellSnapshot& shell, const Areas& areas);
+// among these. `toConfirm`: settings wait for the person, whose page then comes first.
+std::vector<SettingsGroup> SettingsGroupsOf(const urnet::SidecarShellSnapshot& shell, const Areas& areas,
+                                            bool toConfirm);
 
 }  // namespace urnw::sidecar

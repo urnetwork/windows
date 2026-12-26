@@ -392,6 +392,33 @@ func TestSidecarSuspendingAPersonAsksFirst(t *testing.T) {
 	}
 }
 
+// What a removed device may have loosened is confirmed by the person alone (owner decision
+// 1452): the page confirms what it shows and no other, a setting that can't be judged has no
+// answer chosen for it, and a run's question shows what it asks to confirm and not `ur`'s text.
+func TestSidecarSettingsToConfirmAreThePersonsToConfirm(t *testing.T) {
+	areas := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas")
+	page := StripComments(readFileOrFail(t, filepath.Join(areas, "Settings", "SettingsToConfirmScreen.cpp")))
+	for _, want := range []string{
+		"revision = snapshot->revision", "c.confirm(revision);", ".enabled = snapshot->can_confirm", ".agrees = true",
+		"kit::End::Choice(row.choice == id)", "if (row.can_choose_theirs) {",
+	} {
+		if strings.Count(page, want) != 1 {
+			t.Errorf("the page of the settings to confirm has %d of %q, want one", strings.Count(page, want), want)
+		}
+	}
+	_, card, found := strings.Cut(StripComments(readFileOrFail(t, filepath.Join(areas, "Bot", "RunCards.cpp"))),
+		"} else if (request.purpose == urnet::SidecarRunPurposeSettings) {")
+	card, _, _ = strings.Cut(card, "} else {")
+	if !found || !strings.Contains(card, "settings::AddSettingsToConfirm(items, key, ValuesOf(request.settings));") ||
+		strings.Contains(card, "message") {
+		t.Error("a run that waits for the person's settings doesn't show them, or shows its message")
+	}
+	parts := StripComments(readFileOrFail(t, filepath.Join(areas, "Settings", "SettingsToConfirm.cpp")))
+	if !strings.Contains(parts, "if (!waiting || waiting->count() == 0) return;") {
+		t.Error("a row leads to the settings to confirm where none waits")
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {

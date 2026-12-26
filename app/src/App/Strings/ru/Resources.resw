@@ -11668,6 +11668,10 @@
     <value>Это меняет, кто проверяет результаты ваших агентов перед отправкой.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
   </data>
+  <data name="confirm_save_settings" xml:space="preserve">
+    <value>Показанные выше настройки останутся как ваши. Все ваши агенты будут следовать им.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.</comment>
+  </data>
   <data name="confirm_save_team_change" xml:space="preserve">
     <value>Так вы подписываете показанное выше изменение в своей команде.</value>
     <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>

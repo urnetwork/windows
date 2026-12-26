@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -417,6 +418,16 @@ RunSample PlanLimit() {
   paid.input_nano_usd_per_million = 1'250'000'000;
   paid.output_nano_usd_per_million = 10'000'000'000;
   request.options = {Choice(urnet::SidecarRunChoiceWaitForReset, "wait"), paid, Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+RunSample SettingsWait() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeSettings);
+  urnet::SidecarSettingToConfirmList waits;
+  for (const auto& row : ValuesOf(settings::SampleSettingsToConfirm().settings)) waits.push_back(*row.setting);
+  request.settings = std::move(waits);
+  request.options = {Choice(urnet::SidecarRunChoiceConfirmSettings, "confirm"),
+                     Choice(urnet::SidecarRunChoiceStop, "stop")};
   return WithRequests({request});
 }
 
@@ -894,6 +905,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-two", two);
   add("bot.run-limit", PlanLimit());
   add("bot.run-key", ProviderKeyStopped());
+  add("bot.run-settings", SettingsWait());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());
   add("bot.run-disclosure", Disclosure());

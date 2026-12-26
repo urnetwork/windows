@@ -33,6 +33,9 @@ namespace urnw::sidecar {
 
 class Plans;
 class Screen;
+namespace settings {
+class SettingsWaiting;
+}
 
 // What a screen may ask of the shell. Every call is safe after the screen or the
 // shell went: it then does nothing.
@@ -57,6 +60,9 @@ struct ScreenContext {
   std::function<void()> secret;
   // The compute plans and their sheet, which the shell shows over any screen (Plans.h).
   std::shared_ptr<Plans> plans;
+  // How many settings wait for the person since a device was removed; null in a page that
+  // leads to none of the shell's (SettingsToConfirm.h).
+  std::shared_ptr<settings::SettingsWaiting> settingsWaiting = {};
 };
 
 // Goes on with the session of one of this device's agents, in Bot.
@@ -97,6 +103,8 @@ class Areas {
     // the routes that open `detail`, its own last, so the list marks the row
     // and Back leads where it does; empty where no row opens it
     std::vector<Route> at;
+    // the settings that wait for the person
+    std::optional<urnet::SidecarSettingsToConfirmSnapshot> waiting;
   };
   void AddPreview(const std::string& name, Preview preview) { previews_[name] = std::move(preview); }
   // The list of the previews of `section` that bring none.

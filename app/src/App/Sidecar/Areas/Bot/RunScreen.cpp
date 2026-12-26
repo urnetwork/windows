@@ -23,6 +23,7 @@
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -100,6 +101,7 @@ class RunScreen final : public Screen {
         compute::UseFirstSuggestion(this->context(), urnet::SidecarComputeSuggestionBot);
       }
     });
+    if (context.settingsWaiting) waiting_ = context.settingsWaiting->Listen([this] { DrawFoot(); });
     Draw();
   }
 
@@ -715,6 +717,11 @@ class RunScreen final : public Screen {
     if (view_.thread && view_.thread->follow == urnet::SidecarThreadReconnecting) {
       items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
     }
+    // why no agent answers, with the way to change it
+    if (const auto& waiting = context().settingsWaiting; waiting && waiting->modelsWait()) {
+      settings::AddSettingsWaiting(items, waiting.get(), [this] { Go(settings::kSettingsToConfirm); },
+                                   Loc("settings_confirm_models_wait"));
+    }
     if (view_.run) {
       const urnet::SidecarBotRunSnapshot& run = *view_.run;
       if (const urnet::SidecarBotRunSession* session = Session(); session && session->cut_off) {
@@ -1197,6 +1204,7 @@ class RunScreen final : public Screen {
       nullptr;
   ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;
   Plans::Listening listening_;
+  settings::SettingsWaiting::Listening waiting_;
   // last, so they close while what they draw still stands
   OneSheet sheet_;
   TiersOverAct tiers_;

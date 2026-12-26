@@ -11,6 +11,7 @@ void AddSettings(Areas& areas) {
   settings::AddApprovals(areas);
   settings::AddAutoApprovals(areas);
   settings::AddLastingApprovals(areas);
+  settings::AddSettingsToConfirmPage(areas);
   settings::AddDisclosures(areas);
   settings::AddOtherDevices(areas);
   settings::AddConnections(areas);

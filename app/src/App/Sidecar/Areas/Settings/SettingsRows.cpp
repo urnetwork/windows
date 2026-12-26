@@ -4,6 +4,7 @@
 #include "Sidecar/Areas/Settings/SettingsRows.h"
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Areas.h"
 #include "urnetwork_sdk.hpp"
 
@@ -41,10 +42,16 @@ hstring RowTitle(const std::string& id) {
 
 }  // namespace
 
-std::vector<SettingsGroup> SettingsGroupsOf(const urnet::SidecarShellSnapshot& shell, const Areas& areas) {
+std::vector<SettingsGroup> SettingsGroupsOf(const urnet::SidecarShellSnapshot& shell, const Areas& areas,
+                                            bool toConfirm) {
   std::vector<SettingsGroup> groups;
-  if (!shell.settings_rows) return groups;
   std::string last;
+  if (toConfirm) {
+    // over the approvals, which are among what may wait
+    last = "approvals";
+    groups.push_back({GroupTitle(last), {{Loc("settings_confirm_title"), settings::kSettingsToConfirm}}});
+  }
+  if (!shell.settings_rows) return groups;
   for (const urnet::SidecarShellRow& row : *shell.settings_rows) {
     const hstring group = GroupTitle(row.group_id);
     const hstring title = RowTitle(row.id);

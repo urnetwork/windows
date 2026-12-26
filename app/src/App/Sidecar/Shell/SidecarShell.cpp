@@ -14,6 +14,7 @@
 
 #include "Log.h"
 #include "PageContext.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
@@ -122,6 +123,7 @@ void SidecarShell::Build() {
   privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
   privateInput_->OnHost();
   plans_->OnHost();
+  settingsWaiting_->OnHost();
   Fit();
   ShowLines();
 }
@@ -325,6 +327,10 @@ void SidecarShell::MakePlans() {
     self->planSheet_->Close([addSignIn, ended = std::move(ended)] { addSignIn(ended); });
   };
   plans_ = std::make_shared<Plans>(host_, std::move(callbacks));
+  settingsWaiting_ = std::make_shared<settings::SettingsWaiting>(host_);
+  settingsListening_ = settingsWaiting_->Listen([this] {
+    if (!ended_ && callbacks_.settingsGroups) callbacks_.settingsGroups();
+  });
 }
 
 std::string SidecarShell::End() {
@@ -432,6 +438,7 @@ ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
             if (const auto self = weak.lock()) self->OnSecret();
           },
       .plans = plans_,
+      .settingsWaiting = settingsWaiting_,
   };
 }
 
@@ -693,6 +700,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
   OnHost();
   Follow(preview.section, std::move(routes));
   if (preview.plans) plans_->ShowSample(*preview.plans);
+  if (preview.waiting) settingsWaiting_->ShowSample(*preview.waiting);
   if (preview.bar) host_.compute().ShowSample(*preview.bar);
 }
 
@@ -710,6 +718,7 @@ void SidecarShell::ShowUnlock() { unlockBar_->Show(host_.daemon(), destination_.
 
 void SidecarShell::OnHost() {
   plans_->OnHost();
+  settingsWaiting_->OnHost();
   if (privateInput_) privateInput_->OnHost();
   ShowTabs();
   ShowLines();
@@ -720,7 +729,9 @@ void SidecarShell::OnHost() {
   }
 }
 
-std::vector<SettingsGroup> SidecarShell::SettingsGroups() const { return SettingsGroupsOf(Snapshot(), areas_); }
+std::vector<SettingsGroup> SidecarShell::SettingsGroups() const {
+  return SettingsGroupsOf(Snapshot(), areas_, settingsWaiting_->any());
+}
 
 void SidecarShell::ShowTabs() {
   // a window that nobody sees has nothing to move

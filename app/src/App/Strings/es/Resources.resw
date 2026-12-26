@@ -11348,6 +11348,10 @@ de la manera correcta</value>
     <value>Esto cambia quién revisa los resultados de tus agentes antes de que salgan.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
   </data>
+  <data name="confirm_save_settings" xml:space="preserve">
+    <value>Esto conserva los ajustes que se muestran arriba como tuyos. Todos tus agentes los seguirán.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.</comment>
+  </data>
   <data name="confirm_save_team_change" xml:space="preserve">
     <value>Con esto firmas el cambio en tu equipo que se muestra arriba.</value>
     <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>

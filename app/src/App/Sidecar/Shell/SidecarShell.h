@@ -76,6 +76,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     std::function<void(bool leave)> leaveOutOfCapture;
     // what the plans need of the app around the sidecar (Plans.h)
     Plans::Callbacks plans;
+    // SettingsGroups says something new
+    std::function<void()> settingsGroups;
   };
 
   // Opens over `frame`, at the destination on show, `tag`.
@@ -197,6 +199,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   // before the screens, which listen to it
   std::shared_ptr<Plans> plans_;
+  std::shared_ptr<settings::SettingsWaiting> settingsWaiting_;
+  std::shared_ptr<const std::function<void()>> settingsListening_;
 
   Navigator navigator_;
   std::array<Place, kSections.size()> places_;

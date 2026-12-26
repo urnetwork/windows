@@ -27,6 +27,7 @@
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
+#include "Sidecar/Core/SettingToConfirmWords.h"
 
 namespace {
 
@@ -218,6 +219,35 @@ void TestFileLinkWords() {
   CHECK(!FileLinkUsesKey(3));
 }
 
+// Each setting has the name of its own page, and each reason a sentence. A newer one shows by
+// its own name, and a reason that this app doesn't know says nothing.
+void TestSettingToConfirmWords() {
+  using namespace urnw::sidecar;
+  const std::pair<const char*, const char*> kNames[] = {
+      {"approvals", "settings_auto_approval_title"},
+      {"models.allow", "models_allow"},
+      {"models.tiers", "model_tiers_title"},
+      {"models.tee_only", "models_tee_only"},
+      {"models.residency", "models_residency"},
+      {"models.egress", "settings_confirm_name_egress"},
+      {"models.any_seller", "models_any_seller"},
+      {"models.mcp_mail", "settings_confirm_name_mcp_mail"},
+      {"models.sign_in_mail", "settings_confirm_name_sign_in_mail"},
+      {"harness.cache_longer", "models_cache_longer"},
+      {"deadline_defaults", "settings_confirm_name_deadlines"},
+      {"compute.disclosures", "settings_confirm_name_disclosures"},
+      {"compute.indexer_grant", "settings_confirm_name_indexer"},
+      {"programs", "settings_confirm_name_programs"},
+      {"instructions", "agent_prefs_instructions"},
+  };
+  for (const auto& [setting, key] : kNames) CHECK(Is(SettingNameKey(setting), key));
+  CHECK(!SettingNameKey("models.newer") && !SettingNameKey(""));
+  for (const char* id : {"written", "reset", "unread", "unclear", "other"}) {
+    CHECK(Is(SettingReasonKey(id), (std::string("settings_confirm_reason_") + id).c_str()));
+  }
+  CHECK(!SettingReasonKey("a_newer_one") && !SettingReasonKey(""));
+}
+
 void TestNetworkShareWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
@@ -317,6 +347,7 @@ int main() {
   TestRepositoryWords();
   TestFileLinkWords();
   TestNetworkShareWords();
+  TestSettingToConfirmWords();
   TestLeaveWords();
   TestCalendarWords();
   TestOneRequest();
