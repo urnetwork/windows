@@ -366,6 +366,16 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="KitDotBadgeStyle" TargetType="muxc:InfoBadge">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="muxc:InfoBadge">
+                    <Ellipse Width="8" Height="8" Fill="{ThemeResource KitFillBrush}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="KitTopBarStyle" TargetType="Grid">
         <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource KitLineBrush}" />

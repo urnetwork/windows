@@ -741,10 +741,12 @@ void SidecarShell::ShowTabs() {
     const SectionInfo info = InfoFor(section);
     std::wstring text;
     bool working = false;
+    bool needsYou = false;
     if (tabs) {
       for (const auto& tab : *tabs) {
         if (tab.id != info.id) continue;
         working = tab.working;
+        needsYou = tab.needs_you;
         if (tab.has_badge) text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
       }
     }
@@ -752,18 +754,20 @@ void SidecarShell::ShowTabs() {
     const controls::NavigationViewItem& item = items_[static_cast<size_t>(section)];
     hstring name = Loc(info.titleKey);
     if (!text.empty()) name = name + L", " + text;
+    if (needsYou) name = name + L", " + Loc("programs_group_needs_you");
     if (working) name = name + L", " + Loc("program_status_working");
     automation::AutomationProperties::SetName(item, name);
-    if (text.empty()) {
+    if (text.empty() && !needsYou) {
       item.InfoBadge(nullptr);
       continue;
     }
     controls::InfoBadge badge = item.InfoBadge();
     if (!badge) {
       badge = controls::InfoBadge();
-      badge.Style(kit::StyleOf(L"KitBadgeStyle"));
       item.InfoBadge(badge);
     }
+    // a dot says that an agent waits for the person, and has no number
+    badge.Style(kit::StyleOf(text.empty() ? L"KitDotBadgeStyle" : L"KitBadgeStyle"));
     badge.FontSize(kit::BadgeTextSize(kit::TextScale(), frame_.nav.IsPaneOpen()));
     badge.Tag(winrt::box_value(hstring(text)));
   }

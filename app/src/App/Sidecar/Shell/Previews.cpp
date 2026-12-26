@@ -420,6 +420,12 @@ void AddPreviews(Areas& areas) {
   bar.action_id = "move";
   bar.screen_id = "storage";
   shell.shell.bar = std::move(bar);
+  Areas::Preview needsYou = shell;
+  needsYou.shell.bar.reset();
+  urnet::SidecarShellTab& bot = (*needsYou.shell.tabs)[1];
+  bot.has_badge = false;
+  bot.needs_you = bot.working = true;
+  areas.AddPreview("shell-needs-you", std::move(needsYou));
   areas.AddPreview("shell", std::move(shell));
 
   // today's Settings with the sidecar's rows

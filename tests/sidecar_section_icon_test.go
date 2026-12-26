@@ -118,6 +118,24 @@ func TestSidecarSectionIconFaces(t *testing.T) {
 	}
 }
 
+// An agent that waits for the person puts a dot on Bot's icon by the sdk's word alone, beside
+// the work's movement and without a number, and the tab's name says it (PORTING-LOST-DEVICE, H).
+func TestSidecarSectionNeedsYouIsADot(t *testing.T) {
+	shell := StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	sectionIconInOrder(t, "the tabs", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::ShowTabs()"),
+		"bool needsYou = false;",
+		"needsYou = tab.needs_you;",
+		"SetWorking(working && seen);",
+		`if (needsYou) name = name + L", " + Loc("programs_group_needs_you");`,
+		"AutomationProperties::SetName(item, name);",
+		"if (text.empty() && !needsYou) {",
+		"item.InfoBadge(nullptr);",
+		`text.empty() ? L"KitDotBadgeStyle" : L"KitBadgeStyle"`)
+	if kit := ReadAppSource(t, "Sidecar/Kit/Kit.xaml"); !strings.Contains(kit, `x:Key="KitDotBadgeStyle"`) {
+		t.Error("the dot has no style")
+	}
+}
+
 // Movement means work, so an icon moves by the sdk's word alone, only in a window that can
 // be seen, and never where the system's animations are off. The tab says it in words too.
 func TestSidecarSectionIconMotion(t *testing.T) {
