@@ -26066,6 +26066,82 @@ run on community devices in a large selection of countries.</value>
   <data name="remove_this_sign_in_method" xml:space="preserve">
     <value>Remove this sign-in method?</value>
   </data>
+  <data name="removed_access_calendar_address" xml:space="preserve">
+    <value>Anyone who has its address can still read it until you change the address at the calendar’s provider.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.</comment>
+  </data>
+  <data name="removed_access_calendar_again" xml:space="preserve">
+    <value>After that, set this calendar up again.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.</comment>
+  </data>
+  <data name="removed_access_devices" xml:space="preserve">
+    <value>Removed devices</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.</comment>
+  </data>
+  <data name="removed_access_dismiss" xml:space="preserve">
+    <value>Take off this list</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.</comment>
+  </data>
+  <data name="removed_access_dismiss_body" xml:space="preserve">
+    <value>URnetwork can’t check that the old access ended. If it didn’t, whoever has the device can still use it.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.</comment>
+  </data>
+  <data name="removed_access_dismiss_title" xml:space="preserve">
+    <value>Take {} off this list?</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.</comment>
+  </data>
+  <data name="removed_access_elsewhere" xml:space="preserve">
+    <value>Replace it in the app on a device where this service is connected.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.</comment>
+  </data>
+  <data name="removed_access_failed" xml:space="preserve">
+    <value>Couldn’t check what removed devices can still open.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_access_gone" xml:space="preserve">
+    <value>You removed this calendar here, but a removed device may still be able to open it.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.</comment>
+  </data>
+  <data name="removed_access_held" xml:space="preserve">
+    <value>A removed device had access to this.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.</comment>
+  </data>
+  <data name="removed_access_intro" xml:space="preserve">
+    <value>Removing a device doesn’t end its sign-ins at other services. Check each of these.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.</comment>
+  </data>
+  <data name="removed_access_maybe" xml:space="preserve">
+    <value>A removed device may have had access to this.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
+  </data>
+  <data name="removed_access_not_ended" xml:space="preserve">
+    <value>The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+  </data>
+  <data name="removed_access_page_first" xml:space="preserve">
+    <value>{} can’t end just one sign-in. First remove URnetwork in your account there. Then sign in again here.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.</comment>
+  </data>
+  <data name="removed_access_renewed" xml:space="preserve">
+    <value>You signed in again since, but the old sign-in may still work.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.</comment>
+  </data>
+  <data name="removed_access_replace_unfinished" xml:space="preserve">
+    <value>{}: the old sign-ins have ended, but you haven’t signed in again. Your agents can’t use it until you do.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced" xml:space="preserve">
+    <value>{}: you’re signed in again, and the old sign-ins have ended.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced_old_stands" xml:space="preserve">
+    <value>{}: you’re signed in again. If you didn’t remove URnetwork in your account there first, the old sign-in still works. Remove it there, then sign in here once more.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_title" xml:space="preserve">
+    <value>Removed devices may still have access</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Resend link</value>
     <comment>Reset link sent</comment>

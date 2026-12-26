@@ -1,4 +1,5 @@
-// Connected services: what the person's agents may use, connecting one, and ending it.
+// Connected services: what the person's agents may use, connecting one, and ending it; and
+// what a removed device may still open (ConnectionReplaces.h).
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -6,6 +7,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Settings/ConnectionReplaces.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -43,22 +45,40 @@ hstring StateDetail(const std::string& state) {
   return {};
 }
 
-// How the last act went, "" for nothing to say.
-hstring Notice(const Snapshot& snapshot) {
-  const std::string& id = snapshot.notice_id;
-  if (id.empty()) return {};
-  const std::wstring name = InSentence(snapshot.notice_name);
-  if (id == urnet::SidecarConnectionNoticeConnected) return Say("connections_connected", name);
-  if (id == urnet::SidecarConnectionNoticeFeaturesOff) return Say("connections_features_off", name);
-  if (id == urnet::SidecarConnectionNoticeDisconnected) return Say("connections_disconnected", name);
-  if (id == urnet::SidecarConnectionNoticeCheck) return Loc("connections_check");
+// Why it didn't go through.
+hstring ErrorWords(const Snapshot& snapshot) {
   const std::string& error = snapshot.notice_error_id;
   if (error == urnet::SidecarConnectionErrorReplaced) return Loc("sign_in_replaced");
   if (error == urnet::SidecarConnectionErrorExpired) return Loc("connections_expired");
   if (error == urnet::SidecarConnectionErrorMaxCount) return Loc("connections_max");
   if (error == urnet::SidecarConnectionErrorChanged) return Loc("connections_changed");
   if (error == urnet::SidecarConnectionErrorNoBrowser) return Loc("connections_no_browser");
+  if (error == urnet::SidecarConnectionErrorNotRevoked) return Loc("removed_access_not_ended");
   return snapshot.notice_text.empty() ? Loc("connections_refused") : winrt::to_hstring(snapshot.notice_text);
+}
+
+// How the last act went, "" for nothing to say.
+hstring Notice(const Snapshot& snapshot) {
+  const std::string& id = snapshot.notice_id;
+  if (id.empty()) return {};
+  const std::wstring name = InSentence(snapshot.notice_name);
+  if (id == urnet::SidecarConnectionNoticeReplaced) return Say("removed_access_replaced", name);
+  if (id == urnet::SidecarConnectionNoticeReplacedOldStands) return Say("removed_access_replaced_old_stands", name);
+  if (id == urnet::SidecarConnectionNoticeReplaceUnfinished) {
+    const hstring unfinished = Say("removed_access_replace_unfinished", name);
+    return snapshot.notice_error_id.empty() ? unfinished : unfinished + L"\n" + ErrorWords(snapshot);
+  }
+  if (id == urnet::SidecarConnectionNoticeConnected) return Say("connections_connected", name);
+  if (id == urnet::SidecarConnectionNoticeFeaturesOff) return Say("connections_features_off", name);
+  if (id == urnet::SidecarConnectionNoticeDisconnected) return Say("connections_disconnected", name);
+  if (id == urnet::SidecarConnectionNoticeCheck) return Loc("connections_check");
+  return ErrorWords(snapshot);
+}
+
+// An act on what a removed device may still open. Its key is a connection's too.
+bool OnReplace(const Snapshot& snapshot) {
+  return snapshot.act_id == urnet::SidecarConnectionActReplace ||
+         snapshot.act_id == urnet::SidecarConnectionActDismissReplace;
 }
 
 // What ending it does, and what the service couldn't be told.
@@ -89,10 +109,14 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     open_ = key;
     ShowPage();
   }
+  void OpenReplaceSample(const std::string& key) {
+    openReplace_ = key;
+    ShowPage();
+  }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    const std::string acting = snapshot ? snapshot->act_key : std::string();
+    const std::string acting = snapshot && !OnReplace(*snapshot) ? snapshot->act_key : std::string();
     const bool marks = std::exchange(acting_, acting) != acting;
     if (snapshot) list().Show(snapshot->list, snapshot->rows);
     if (marks) list().Redraw();
@@ -100,7 +124,13 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     // the rows are the list's
     if (shown_) shown_->rows.reset();
     // what waits on its disclosure says so on its own page
-    if (shown_ && !shown_->disclosure_id.empty() && !shown_->service && open_.empty()) open_ = acting_;
+    if (shown_ && !shown_->disclosure_id.empty() && !shown_->service && open_.empty()) {
+      if (OnReplace(*shown_)) {
+        openReplace_ = shown_->act_key;
+      } else {
+        open_ = acting_;
+      }
+    }
     ShowPage();
     AskDisconnect();
   }
@@ -117,6 +147,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                  .end = kit::End::Go(),
                  .press = [this, key = connection.key] {
                    Act([](const Controller& c) { c.closeService(); });
+                   openReplace_.clear();
                    open_ = key;
                    ShowPage();
                  }};
@@ -171,6 +202,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                       .end = kit::End::Go(),
                       .press = [this, id = service.id] {
                         open_.clear();
+                        openReplace_.clear();
                         Act([id](const Controller& c) { c.chooseService(id); });
                       }});
     }
@@ -183,17 +215,41 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     std::vector<kit::Item> head;
     if (!open) AddNotice(head);
     AddProviderPage(head);
+    if (shown_) {
+      AddReplaces(head, shown_->replaces_read, ValuesOf(shown_->replaces),
+                  PartReadItem("replaces-read", shown_->replaces_read, ReplacesWords()),
+                  OnReplace(*shown_) ? shown_->act_key : std::string(), [this](const std::string& key) {
+                    Act([](const Controller& c) { c.closeService(); });
+                    open_.clear();
+                    openReplace_ = key;
+                    ShowPage();
+                  });
+    }
     AddServices(head);
     head.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = std::wstring(Loc("connections_none")),
                                                           .failed = std::wstring(Loc("connections_failed"))}));
     list().ShowHead(std::move(head));
   }
 
-  // The service being connected, or the connection that is open, or neither.
+  // The entry whose page is open, null for none.
+  const Replace* OpenReplace() const {
+    if (!shown_ || openReplace_.empty()) return nullptr;
+    const std::vector<Replace>& replaces = ValuesOf(shown_->replaces);
+    const auto found = std::find_if(replaces.begin(), replaces.end(),
+                                    [this](const Replace& replace) { return replace.key == openReplace_; });
+    return found == replaces.end() ? nullptr : &*found;
+  }
+
+  // The service being connected, or what a removed device may still open, or the connection
+  // that is open, or none of them.
   void ShowPage() {
-    ShowHead(shown_ && (shown_->service || list().Find(open_)));
+    const Replace* replace = OpenReplace();
+    if (!replace) openReplace_.clear();
+    ShowHead(shown_ && (shown_->service || replace || list().Find(open_)));
     if (shown_ && shown_->service) {
       ShowConnect(*shown_->service);
+    } else if (replace) {
+      ShowReplace(*replace);
     } else if (const Connection* connection = shown_ ? list().Find(open_) : nullptr) {
       ShowConnection(*connection);
     } else {
@@ -268,6 +324,60 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
                            .enabled = idle}}}});
     ShowInner(std::move(items));
     if (!reads) ShowConnectionActs(connection);
+  }
+
+  // Nothing is done to it without a question, and it stays listed until the person replaced
+  // it or takes it off themselves.
+  void ShowReplace(const Replace& replace) {
+    const std::string key = replace.key;
+    const bool idle = Idle();
+    OpenInner("replace-" + key, NameText(replace.label), [this] {
+      if (!shown_->disclosure_id.empty()) Act([](const Controller& c) { c.cancelSignIn(); });
+      openReplace_.clear();
+      ShowPage();
+    });
+    std::vector<kit::Item> items;
+    AddNotice(items);
+    const bool reads = AddReadFirst(items);
+    AddSignInPage(items);
+    AddReplaceWords(items, replace);
+    ShowInner(std::move(items));
+    if (reads) return;
+    std::vector<kit::Action> foot;
+    if (ReplacesHere(replace)) {
+      foot.push_back({.label = Loc("plans_replace"),
+                      .run = [this, replace] { AskReplace(replace); },
+                      .enabled = idle,
+                      .busy = shown_->act_id == urnet::SidecarConnectionActReplace && shown_->act_key == key});
+    } else if (SetsAgain(replace)) {
+      // on the calendars' own page, which has the password's field
+      foot.push_back({.label = Loc("calendar_row_set_again"),
+                      .run = [this, key] { context().open({"calendars", key}); },
+                      .enabled = idle});
+    }
+    foot.push_back({.label = Loc("removed_access_dismiss"),
+                    .run = [this, replace] { AskDismiss(replace); },
+                    .enabled = idle,
+                    .busy = shown_->act_id == urnet::SidecarConnectionActDismissReplace && shown_->act_key == key,
+                    .plain = true});
+    inner().SetFoot(std::move(foot));
+  }
+
+  void AskReplace(const Replace& replace) {
+    const std::wstring service = InSentence(replace.service_name.empty() ? replace.service_id : replace.service_name);
+    Ask({.title = Say("plans_replace_title", service),
+         .text = ReplaceQuestion(replace),
+         .action = {.label = Loc("plans_replace"), .run = [this, key = replace.key] {
+                      Act([key](const Controller& c) { c.replace(key); });
+                    }}});
+  }
+
+  void AskDismiss(const Replace& replace) {
+    Ask({.title = Say("removed_access_dismiss_title", InSentence(replace.label)),
+         .text = Loc("removed_access_dismiss_body"),
+         .action = {.label = Loc("removed_access_dismiss"), .run = [this, key = replace.key] {
+                      Act([key](const Controller& c) { c.dismissReplace(key); });
+                    }}});
   }
 
   void ShowConnectionActs(const Connection& connection) {
@@ -367,6 +477,8 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
   // the connection that is acted on, and the one that is open
   std::string acting_;
   std::string open_;
+  // what a removed device may still open, where its page is open
+  std::string openReplace_;
   SheetSlot ending_;
 };
 
@@ -397,6 +509,44 @@ Snapshot Sample() {
     rows.push_back(connection);
   }
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
+  return snapshot;
+}
+
+Replace SampleReplace(const char* key, const char* label) {
+  Replace replace;
+  replace.key = key;
+  replace.kind_id = urnet::SidecarReplaceConnection;
+  replace.label = label;
+  replace.service_id = "google";
+  replace.service_name = "Google";
+  replace.account_name = "sam@example.com";
+  replace.device_names = urnet::StringList{"Old laptop"};
+  replace.held = replace.can_replace = true;
+  return replace;
+}
+
+// Two accounts, one at a service that ends no single sign-in, and two calendars.
+Snapshot SampleReplaces() {
+  Snapshot snapshot = Sample();
+  snapshot.replaces_read = SampleRead("content");
+  Replace page = SampleReplace("r2", "Office");
+  page.service_id = "microsoft";
+  page.service_name = "Microsoft";
+  page.page_url = "https://account.example.com/consent";
+  page.held = false;
+  page.renewed = page.lost_or_stolen = true;
+  Replace server = SampleReplace("r3", "Family");
+  server.kind_id = urnet::SidecarReplaceCalendar;
+  server.form_id = urnet::SidecarCalendarFormCaldav;
+  server.host = "caldav.example.com";
+  server.reach_id = urnet::SidecarCalendarReachIcloud;
+  server.device_names.reset();
+  Replace address = server;
+  address.key = "r4";
+  address.label = "Holidays";
+  address.form_id = urnet::SidecarCalendarFormIcs;
+  address.gone = true;
+  snapshot.replaces = urnet::SidecarConnectionReplaceList{SampleReplace("r1", "Work 1"), page, server, address};
   return snapshot;
 }
 
@@ -432,6 +582,24 @@ void AddConnections(Areas& areas) {
   Snapshot unavailable;
   unavailable.read = SampleRead("unavailable");
   add("connections-unavailable", unavailable, "");
+  add("removed-access", SampleReplaces(), "");
+  for (const char* key : {"r1", "r2", "r3", "r4"}) {
+    areas.AddPreview(std::string("removed-access-") + key,
+                     {.section = Section::Account, .detail = [key = std::string(key)](const ScreenContext& context) {
+                        auto screen = std::make_shared<ConnectionsScreen>(context);
+                        screen->ShowSample(SampleReplaces());
+                        screen->OpenReplaceSample(key);
+                        return screen;
+                      }});
+  }
+  Snapshot unread = Sample();
+  unread.replaces_read = SampleRead("failed");
+  add("removed-access-failed", unread, "");
+  Snapshot stands = SampleReplaces();
+  stands.notice_id = urnet::SidecarConnectionNoticeReplacedOldStands;
+  stands.notice_name = "Office";
+  stands.page_url = "https://account.example.com/consent";
+  add("removed-access-replaced", stands, "");
 }
 
 }  // namespace urnw::sidecar::settings

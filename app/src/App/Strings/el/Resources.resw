@@ -22755,6 +22755,82 @@
   <data name="remove_this_sign_in_method" xml:space="preserve">
     <value>Αφαίρεση αυτής της μεθόδου σύνδεσης;</value>
   </data>
+  <data name="removed_access_calendar_address" xml:space="preserve">
+    <value>Όποιος έχει τη διεύθυνσή του μπορεί να το διαβάζει, μέχρι να αλλάξετε τη διεύθυνση στον πάροχο του ημερολογίου.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.</comment>
+  </data>
+  <data name="removed_access_calendar_again" xml:space="preserve">
+    <value>Μετά ρυθμίστε ξανά αυτό το ημερολόγιο.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.</comment>
+  </data>
+  <data name="removed_access_devices" xml:space="preserve">
+    <value>Συσκευές που καταργήσατε</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.</comment>
+  </data>
+  <data name="removed_access_dismiss" xml:space="preserve">
+    <value>Αφαίρεση από τη λίστα</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.</comment>
+  </data>
+  <data name="removed_access_dismiss_body" xml:space="preserve">
+    <value>Το URnetwork δεν μπορεί να ελέγξει αν τερματίστηκε η παλιά πρόσβαση. Αν όχι, όποιος έχει τη συσκευή μπορεί ακόμη να τη χρησιμοποιεί.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.</comment>
+  </data>
+  <data name="removed_access_dismiss_title" xml:space="preserve">
+    <value>Αφαίρεση του {} από αυτή τη λίστα;</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.</comment>
+  </data>
+  <data name="removed_access_elsewhere" xml:space="preserve">
+    <value>Αντικαταστήστε την στην εφαρμογή, σε συσκευή όπου είναι συνδεδεμένη αυτή η υπηρεσία.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.</comment>
+  </data>
+  <data name="removed_access_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατός ο έλεγχος του τι μπορούν ακόμη να ανοίξουν οι συσκευές που καταργήσατε.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_access_gone" xml:space="preserve">
+    <value>Αφαιρέσατε αυτό το ημερολόγιο από εδώ, αλλά μια συσκευή που καταργήσατε ίσως μπορεί ακόμη να το ανοίξει.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.</comment>
+  </data>
+  <data name="removed_access_held" xml:space="preserve">
+    <value>Μια συσκευή που καταργήσατε είχε πρόσβαση εδώ.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.</comment>
+  </data>
+  <data name="removed_access_intro" xml:space="preserve">
+    <value>Η κατάργηση μιας συσκευής δεν τερματίζει τις συνδέσεις της σε άλλες υπηρεσίες. Ελέγξτε κάθε στοιχείο.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.</comment>
+  </data>
+  <data name="removed_access_maybe" xml:space="preserve">
+    <value>Μια συσκευή που καταργήσατε ίσως είχε πρόσβαση εδώ.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
+  </data>
+  <data name="removed_access_not_ended" xml:space="preserve">
+    <value>Η υπηρεσία δεν επιβεβαίωσε ότι τερματίστηκαν όλες οι παλιές συνδέσεις. Δοκιμάστε ξανά ή αφαιρέστε το URnetwork από τον λογαριασμό σας εκεί.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+  </data>
+  <data name="removed_access_page_first" xml:space="preserve">
+    <value>Στην {} δεν τερματίζεται μία μόνο σύνδεση. Αφαιρέστε πρώτα το URnetwork από τον λογαριασμό σας εκεί. Μετά συνδεθείτε ξανά εδώ.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.</comment>
+  </data>
+  <data name="removed_access_renewed" xml:space="preserve">
+    <value>Συνδεθήκατε ξανά από τότε, αλλά η παλιά σύνδεση ίσως λειτουργεί ακόμη.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.</comment>
+  </data>
+  <data name="removed_access_replace_unfinished" xml:space="preserve">
+    <value>{}: οι παλιές συνδέσεις τερματίστηκαν, αλλά δεν συνδεθήκατε ξανά. Μέχρι τότε οι πράκτορές σας δεν μπορούν να το χρησιμοποιούν.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced" xml:space="preserve">
+    <value>{}: συνδεθήκατε ξανά και οι παλιές συνδέσεις τερματίστηκαν.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced_old_stands" xml:space="preserve">
+    <value>{}: συνδεθήκατε ξανά. Αν δεν αφαιρέσατε πρώτα το URnetwork από τον λογαριασμό σας εκεί, η παλιά σύνδεση λειτουργεί ακόμη. Αφαιρέστε το εκεί και συνδεθείτε εδώ άλλη μία φορά.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_title" xml:space="preserve">
+    <value>Συσκευές που καταργήσατε ίσως έχουν ακόμη πρόσβαση</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Επανάληψη αποστολής συνδέσμου</value>
     <comment>Reset link sent</comment>

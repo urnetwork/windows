@@ -22404,6 +22404,82 @@
   <data name="remove_this_sign_in_method" xml:space="preserve">
     <value>移除此登入方式？</value>
   </data>
+  <data name="removed_access_calendar_address" xml:space="preserve">
+    <value>在你到日曆供應商處更改地址之前，任何擁有該地址的人都能讀取它。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.</comment>
+  </data>
+  <data name="removed_access_calendar_again" xml:space="preserve">
+    <value>之後，請重新設定此日曆。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.</comment>
+  </data>
+  <data name="removed_access_devices" xml:space="preserve">
+    <value>已移除的裝置</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.</comment>
+  </data>
+  <data name="removed_access_dismiss" xml:space="preserve">
+    <value>從清單中移走</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.</comment>
+  </data>
+  <data name="removed_access_dismiss_body" xml:space="preserve">
+    <value>URnetwork 無法檢查舊的存取權限是否已終止。如果沒有，持有該裝置的人仍可使用。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.</comment>
+  </data>
+  <data name="removed_access_dismiss_title" xml:space="preserve">
+    <value>要從此清單中移走 {} 嗎？</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.</comment>
+  </data>
+  <data name="removed_access_elsewhere" xml:space="preserve">
+    <value>請在已連接此服務的裝置上，透過應用程式替換。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.</comment>
+  </data>
+  <data name="removed_access_failed" xml:space="preserve">
+    <value>無法檢查已移除的裝置還能開啟甚麼。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_access_gone" xml:space="preserve">
+    <value>你已在此處移除此日曆，但已移除的裝置可能仍能開啟它。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.</comment>
+  </data>
+  <data name="removed_access_held" xml:space="preserve">
+    <value>有一部已移除的裝置曾能存取此項。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.</comment>
+  </data>
+  <data name="removed_access_intro" xml:space="preserve">
+    <value>移除裝置並不會結束它在其他服務上的登入。請逐項檢查。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.</comment>
+  </data>
+  <data name="removed_access_maybe" xml:space="preserve">
+    <value>可能有已移除的裝置曾能存取此項。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
+  </data>
+  <data name="removed_access_not_ended" xml:space="preserve">
+    <value>該服務未確認所有舊的登入都已結束。請重試，或在該服務的帳戶中移除 URnetwork。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+  </data>
+  <data name="removed_access_page_first" xml:space="preserve">
+    <value>{} 無法只結束一個登入。請先在該服務的帳戶中移除 URnetwork，然後在此處重新登入。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.</comment>
+  </data>
+  <data name="removed_access_renewed" xml:space="preserve">
+    <value>此後你已重新登入，但舊的登入可能仍然有效。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.</comment>
+  </data>
+  <data name="removed_access_replace_unfinished" xml:space="preserve">
+    <value>{}：舊的登入已結束，但你尚未重新登入。在此之前，你的智能體無法使用它。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced" xml:space="preserve">
+    <value>{}：你已重新登入，舊的登入已結束。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_replaced_old_stands" xml:space="preserve">
+    <value>{}：你已重新登入。如果你沒有先在該服務的帳戶中移除 URnetwork，舊的登入仍然有效。請在那裡移除，然後在此處再登入一次。</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.</comment>
+  </data>
+  <data name="removed_access_title" xml:space="preserve">
+    <value>已移除的裝置可能仍有存取權限</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>重新發送連結</value>
     <comment>Reset link sent</comment>

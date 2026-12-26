@@ -64,3 +64,61 @@ func TestSidecarPrivateInputWiring(t *testing.T) {
 	ProvideRequire(t, "SidecarShell::OnSecret", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnSecret() {"),
 		"privateInput_->isOpen()")
 }
+
+// What a removed device may still open (PORTING-unbound-c): replacing one and taking it off
+// the list are asked first and are done nowhere else, a list that couldn't be read says so,
+// and an old sign-in is said to have ended only where the service said it.
+func TestSidecarRemovedAccessAsksFirst(t *testing.T) {
+	read := func(name string) string { return StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/"+name)) }
+	page, words := read("ConnectionsScreen.cpp"), read("ConnectionReplaces.cpp")
+
+	for _, question := range []struct{ body, title, text, call string }{
+		{"void AskReplace(const Replace& replace) {", `Say("plans_replace_title",`, "ReplaceQuestion(replace)", "c.replace(key);"},
+		{"void AskDismiss(const Replace& replace) {", `Say("removed_access_dismiss_title",`, `Loc("removed_access_dismiss_body")`, "c.dismissReplace(key);"},
+	} {
+		_, asks, found := strings.Cut(page, question.body)
+		asks, _, _ = strings.Cut(asks, "\n  }\n")
+		if !found || !strings.Contains(asks, "Ask({") {
+			t.Errorf("%s asks nothing", question.body)
+		}
+		for _, want := range []string{question.title, question.text, question.call} {
+			if !strings.Contains(asks, want) {
+				t.Errorf("%s lacks %q", question.body, want)
+			}
+		}
+		if got := strings.Count(page, question.call); got != 1 {
+			t.Errorf("ConnectionsScreen.cpp calls %s %d times, want the question alone", question.call, got)
+		}
+	}
+	// only the notice that the sdk names so says that the old sign-ins have ended
+	if strings.Count(page, "removed_access_replaced\"") != 1 ||
+		!strings.Contains(page, `if (id == urnet::SidecarConnectionNoticeReplaced) return Say("removed_access_replaced", name);`) {
+		t.Error("ConnectionsScreen.cpp says that old sign-ins have ended where the service didn't say so")
+	}
+	if !strings.Contains(page, `Loc("removed_access_not_ended")`) {
+		t.Error("a service that confirmed nothing isn't told from another refusal")
+	}
+
+	// not read is not "none", and only what is read and empty shows nothing
+	shows := DefinitionBody(t, "ConnectionReplaces.cpp", words, "bool ShowsReplaces(")
+	if !strings.Contains(shows, "read->state != urnet::SidecarReadLoading && read->state != urnet::SidecarReadEmpty") {
+		t.Error("a list that couldn't be read is hidden")
+	}
+	if !strings.Contains(words, `Loc("removed_access_failed")`) {
+		t.Error("a list that couldn't be read says nothing")
+	}
+	// one of a kind that this app doesn't know has no button but the last
+	for signature, want := range map[string]string{
+		"bool ReplacesHere(": "IsConnection(replace) && replace.can_replace",
+		"bool SetsAgain(":    "!replace.gone && (IsCalendar(",
+	} {
+		if !strings.Contains(DefinitionBody(t, "ConnectionReplaces.cpp", words, signature), want) {
+			t.Errorf("%s lacks %q", signature, want)
+		}
+	}
+	// Other devices leads there and does nothing itself
+	devices := read("OtherDevicesScreen.cpp")
+	if !strings.Contains(devices, "AddReplacesRow(") || strings.Contains(devices, "dismissReplace(") || strings.Contains(devices, ".replace(") {
+		t.Error("Other devices does more than lead to Connected services")
+	}
+}

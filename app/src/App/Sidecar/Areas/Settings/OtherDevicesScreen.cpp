@@ -10,6 +10,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Settings/ConnectionReplaces.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/TimeItem.h"
@@ -167,6 +168,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     outcome_ = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
     kept_ = snapshot ? KeptWords(snapshot->outcome_kept_id) : hstring{};
     setAgain_ = snapshot ? ValuesOf(snapshot->outcome_set_again) : std::vector<std::string>{};
+    replacesRead_ = snapshot ? snapshot->replaces_read : std::nullopt;
+    replaces_ = snapshot ? ValuesOf(snapshot->replaces) : std::vector<Replace>{};
     ShowList(snapshot, Head());
 
     if (!snapshot || !snapshot->revocation) {
@@ -202,6 +205,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
       head.push_back({.key = "set-again", .part = kit::Note{Loc("other_device_set_again")}});
       head.push_back({.key = "set-again-names", .part = kit::Words{bot::RowLines(names)}});
     }
+    AddReplacesRow(head, replacesRead_, replaces_, PartReadItem("replaces-read", replacesRead_, ReplacesWords()),
+                   [this] { context().open({"connected_services", ""}); });
     AddWaiting(head);
     head.push_back(PartReadItem("read", read_,
                                 {.empty = std::wstring(Loc("other_devices_none")),
@@ -489,6 +494,9 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   hstring outcome_;
   hstring kept_;
   std::vector<std::string> setAgain_;
+  // what a removed device may still open, which Connected services sees to
+  std::optional<urnet::SidecarReadState> replacesRead_;
+  std::vector<Replace> replaces_;
   ControllerHolder<WaitingController, Waiting>* waitingHolder_ = nullptr;
   std::optional<Waiting> waiting_;
   // the request whose page was opened

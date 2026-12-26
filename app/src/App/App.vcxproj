@@ -1287,6 +1287,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\AskedPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\CalendarsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ConnectionReplaces.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
@@ -1304,6 +1305,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
     <ClInclude Include="Sidecar\Areas\Settings\MemoryRows.h" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivacyReading.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\ConnectionReplaces.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsToConfirm.h" />

@@ -131,11 +131,19 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (shown_ && HasContent(*shown_)) SetAgainOfRoute();
     DrawList();
     ShowPage();
   }
 
  private:
+  // One that Connected services led here for: its form, once.
+  void SetAgainOfRoute() {
+    if (std::exchange(cameFor_, true) || !Find(ValuesOf(shown_->calendars), route().argument)) return;
+    open_ = route().argument;
+    Act([key = open_](const Controller& c) { c.setAgain(key); });
+  }
+
   bool Idle() const { return shown_->act_id == urnet::SidecarCalendarActNone; }
 
   template <class Row>
@@ -597,6 +605,8 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<Snapshot> shown_;
   // the calendar or the event that is open
   std::string open_;
+  // what the route names was looked for
+  bool cameFor_ = false;
   // only while one is added
   std::shared_ptr<SecretField> secret_;
   // the controller has the secret
