@@ -41,6 +41,8 @@ constexpr EventWord kEventWords[] = {
     {urnet::SidecarTeamAuditPersonAdded, "team_audit_person_added"},
     {urnet::SidecarTeamAuditPersonApproved, "team_audit_person_approved"},
     {urnet::SidecarTeamAuditPersonRemoved, "team_audit_person_removed"},
+    {urnet::SidecarTeamAuditPersonSuspended, "team_audit_person_suspended"},
+    {urnet::SidecarTeamAuditPersonRestored, "team_audit_person_restored"},
     {urnet::SidecarTeamAuditPersonAsked, "team_audit_person_asked"},
     {urnet::SidecarTeamAuditPersonWithdrawn, "team_audit_person_withdrawn"},
     {urnet::SidecarTeamAuditGroupChanged, "team_audit_group_changed"},

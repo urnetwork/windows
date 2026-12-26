@@ -1,5 +1,6 @@
-// Why the person can't leave their Team, or didn't (owner decision 1431), by the id of the
-// sdk's leave controller, as a key of the words.
+// Why the person can't leave their Team, or didn't (owner decision 1431), why a removal waits,
+// and what a Team still needs of somebody who deletes their account (1446), by the sdk's ids,
+// as keys of the words.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -20,6 +21,23 @@ inline const char* LeaveErrorKey(std::string_view error) {
   if (error == "unknown" || error == "ambiguous") return "team_leave_error_unknown";
   if (error == "sign_in_again") return "api_error_sign_in_again";
   return "team_leave_error_failed";
+}
+
+// Why nobody was removed, for a removal that waits: null for any other failure, which has the
+// server's own words.
+inline const char* RemovalWaitsKey(std::string_view error) {
+  if (error == "admins_unsigned") return "team_remove_waits_unsigned";
+  if (error == "too_few_admins") return "team_remove_waits_too_few";
+  if (error == "log_unread") return "team_remove_waits_log";
+  return nullptr;
+}
+
+// What the person does in a Team before they delete their account, with the Team's name in it.
+// A reason that this app doesn't know says to look there first.
+inline const char* DeletionTeamKey(std::string_view reason) {
+  if (reason == "admins_unsigned") return "delete_account_team_unsigned";
+  if (reason == "too_few_admins") return "delete_account_team_too_few";
+  return "delete_account_team_unread";
 }
 
 }  // namespace urnw::sidecar::account

@@ -363,6 +363,35 @@ func TestSidecarPublicNamesLinkIsASecret(t *testing.T) {
 	}
 }
 
+// The end of a person's access is asked before it is sent, with what it does and what it
+// leaves as it is (owner decision 1446). What a Team still needs of somebody who deletes
+// their account is told and holds nothing back.
+func TestSidecarSuspendingAPersonAsksFirst(t *testing.T) {
+	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	people := readFileOrFail(t, filepath.Join(app, "Sidecar", "Areas", "Account", "TeamPeopleScreen.cpp"))
+	_, asks, found := strings.Cut(people, "void AskSuspension(const Removal& removal) {")
+	asks, _, _ = strings.Cut(asks, "\n  }\n")
+	if !found || !strings.Contains(asks, "c.suspendPerson(member);") || !strings.Contains(asks, "AddSuspensionEffect(parts.items);") {
+		t.Error("the question before a person's access ends doesn't say what that does")
+	}
+	if got := strings.Count(people, "suspendPerson("); got != 1 {
+		t.Errorf("a person's access is ended in %d places, want the one that asks", got)
+	}
+	_, effect, _ := strings.Cut(people, "static void AddSuspensionEffect(")
+	effect, _, _ = strings.Cut(effect, "\n  }\n")
+	for _, want := range []string{`Loc("team_suspend_effect")`, `Loc("team_suspend_keeps")`} {
+		if !strings.Contains(effect, want) {
+			t.Errorf("the question before a person's access ends lacks %s", want)
+		}
+	}
+	sheets := readFileOrFail(t, filepath.Join(app, "SettingsSheets.cpp"))
+	_, gate, found := strings.Cut(sheets, "void DeleteAccountSheet::UpdateGate() {")
+	gate, _, _ = strings.Cut(gate, "\n}")
+	if !found || strings.Contains(strings.ToLower(gate), "team") {
+		t.Error("an account's deletion waits for a Team")
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {

@@ -2862,9 +2862,13 @@ winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet() {
   }
   // Back up first: the one-tap key's Key screen, before anything is deleted
   const bool backUpFirst = deleteSheet_ && deleteSheet_->BackUpFirstChosen();
+  // or the Team that still needs them
+  const std::string team = deleteSheet_ ? deleteSheet_->TeamChosen() : std::string();
+  const bool current = deleteSheet_ && deleteSheet_->TeamIsCurrent();
   deleteSheet_.reset();
   w_.SetSheetOpen(false);
   if (backUpFirst) self->OpenEarningsKeyScreen();
+  if (!team.empty()) self->OpenSidecarTeam(team, current);
 }
 
 // ---- split tunnel ----------------------------------------------------------

@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamPlan.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -226,6 +227,10 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   // The most urgent first. A person removed at the server keeps their devices' access
   // until this one signs it, and a device waits for someone to look at it.
   void AddWaits(std::vector<kit::Item>& items, const Snapshot& now) {
+    // said by itself, whether or not a removal is listed
+    if (now.admins_standing_id == urnet::SidecarTeamAdminsShort) {
+      AddSaid(items, "admins-short", Loc("team_admins_short"), kit::Tone::Caution);
+    }
     for (const auto& waits : ValuesOf(now.attention)) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
       // changes of other admins that this person's signature is asked for
@@ -239,7 +244,11 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                                    : changes ? Loc("team_sign_owed")
                                              : Loc("waiting_for_approval"),
                                    CountText(waits.count)}),
-               .text = removals ? Loc("team_removal_owed") : hstring{},
+               .text = removals ? bot::Paragraphs({Loc("team_removal_owed"),
+                                                   now.admins_standing_id == urnet::SidecarTeamAdminsOneLeft
+                                                       ? Loc("team_admins_one_left")
+                                                       : hstring{}})
+                                : hstring{},
                .actions = {{.label = Loc("other_device_review"),
                             .run = [this, page = removals ? kTeamPeople : changes ? kTeamRules : kTeamWaiting] {
                               context().open({page});
@@ -481,6 +490,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
     read.retry = [this] { Act([](const Controller& c) { c.openNetworks(); }); };
     const bool shown = snapshot && read.view.body == ReadBody::Content;
     items.push_back({.key = "read", .part = std::move(read)});
+    if (shown) AskOfRoute(*snapshot);
     if (change) AddSaid(items, "refused", RefusalText(change->error_id, change->error_message), kit::Tone::Danger);
     if (shown) {
       const bool going = went_ || (change && change->error_id.empty());
@@ -510,6 +520,14 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
             }};
   }
 
+  // One that a page led here for (kTeamNetworks) is asked about by itself, once.
+  void AskOfRoute(const Snapshot& now) {
+    if (std::exchange(asked_, true) || route().argument.empty()) return;
+    for (const Network& network : ValuesOf(now.networks)) {
+      if (network.network_id == route().argument && !network.current) AskSwitch(network, now.network_name);
+    }
+  }
+
   void AskSwitch(const Network& network, const std::string& leaves) {
     Ask({.title = NameText(network.name),
          .text = Say("team_switch_effect", InSentence(leaves)),
@@ -520,6 +538,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // to another network: this one's pages are on their way out
   bool went_ = false;
+  bool asked_ = false;
 };
 
 // ---- to look at with no account ------------------------------------------------

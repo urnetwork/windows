@@ -2798,6 +2798,10 @@ delete_account_subscription_not_cancelled
 delete_account_subscription_stripe
 delete_account_subscriptions_check_failed
 delete_account_subscriptions_checking
+delete_account_team_too_few
+delete_account_team_unread
+delete_account_team_unsigned
+delete_account_teams_unread
 delete_account_type_network_name
 deleted_network_account
 deleted_network_body
@@ -5816,6 +5820,8 @@ take_back_wrong_pass
 team_access
 team_add
 team_address_unconfirmed
+team_admins_one_left
+team_admins_short
 team_ask
 team_ask_about
 team_ask_again
@@ -5863,6 +5869,8 @@ team_audit_person_approved
 team_audit_person_asked
 team_audit_person_invited
 team_audit_person_removed
+team_audit_person_restored
+team_audit_person_suspended
 team_audit_person_withdrawn
 team_audit_preapproval_added
 team_audit_project_not_restored
@@ -6071,7 +6079,11 @@ team_remove_invites
 team_remove_key_admits
 team_remove_pending
 team_remove_projects
+team_remove_waits_log
+team_remove_waits_too_few
+team_remove_waits_unsigned
 team_removed
+team_restore
 team_right_access_only
 team_right_billing
 team_right_change
@@ -6351,6 +6363,11 @@ team_sign_waits
 team_standing
 team_storage_first
 team_storage_included
+team_suspend
+team_suspend_effect
+team_suspend_keeps
+team_suspended
+team_suspended_removal_waits
 team_switch_effect
 team_sync
 team_sync_new_token

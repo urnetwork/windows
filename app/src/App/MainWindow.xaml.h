@@ -172,6 +172,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OpenSidecarProvider(std::string const& provider);
   // The same for the weekly digest: the Bot's "Left open" (DESIGN-UI.md T35).
   void OpenSidecarLeftOpen();
+  // A Team of the person's: its people, where the app is signed in to it, else the question
+  // whether to switch to it.
+  void OpenSidecarTeam(std::string const& networkId, bool current);
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.

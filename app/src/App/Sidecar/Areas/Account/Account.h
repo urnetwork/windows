@@ -14,6 +14,7 @@ namespace urnw::sidecar::account {
 
 // The Team's pages. Those with a DESIGN-UI.md id go by it.
 inline constexpr const char* kTeam = "TM1";
+// the person's networks; its argument is the one to ask about by itself, or none
 inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 // what the plan costs, and its seats once a Team has it

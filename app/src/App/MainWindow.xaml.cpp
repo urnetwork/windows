@@ -2519,6 +2519,13 @@ void MainWindow::OpenSidecarLeftOpen() {
   if (sidecarShell_) sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T35", ""}});
 }
 
+void MainWindow::OpenSidecarTeam(std::string const& networkId, bool current) {
+  using namespace urnw::sidecar;
+  if (!sidecarShell_) return;
+  sidecarShell_->Follow(Section::Account, {{account::kTeam, ""}, current ? Route{account::kTeamPeople, ""}
+                                                                         : Route{account::kTeamNetworks, networkId}});
+}
+
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as
 // the app ships, and then nothing here runs but the first test.

@@ -2436,6 +2436,10 @@
     <value>This device has no passcode, so it can’t check that it’s you. Set one in Settings, then try again.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone has no passcode, so it can check nobody.</comment>
   </data>
+  <data name="approval_key_no_passkey" xml:space="preserve">
+    <value>This phone can’t make a passkey right now.</value>
+    <comment>Settings, Privacy (T41), the approval key of a phone with the app from Google Play: Google can’t make a passkey on it now, for want of its services, of a screen lock or of a newer version. Below it stands the button that uses the phone’s own lock instead.</comment>
+  </data>
   <data name="approval_key_no_screen_lock" xml:space="preserve">
     <value>This device has no screen lock, so it can’t check that it’s you. Turn one on in Settings, then try again.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.</comment>
@@ -2475,6 +2479,10 @@
   <data name="approval_key_passcode" xml:space="preserve">
     <value>If you turn off your passcode, this key is gone, and only another device can replace it.</value>
     <comment>Settings &gt; Privacy on the iPhone and iPad, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. A warning before the person makes the first key: the phone destroys the key when its passcode is turned off, and can't make a new one by itself. Passcode is the word iOS uses in Settings. Android's text for the same will say screen lock.</comment>
+  </data>
+  <data name="approval_key_passkey_not_made" xml:space="preserve">
+    <value>No passkey was made.</value>
+    <comment>Settings, Privacy (T41), the approval key of a phone with the app from Google Play: the person left Google’s page, so there is no passkey. Below it stands the button that uses the phone’s own lock instead.</comment>
   </data>
   <data name="approval_key_reason_change" xml:space="preserve">
     <value>Confirm a change to your network</value>
@@ -2527,6 +2535,10 @@
   <data name="approval_key_until" xml:space="preserve">
     <value>Works until {}.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.</comment>
+  </data>
+  <data name="approval_key_use_lock" xml:space="preserve">
+    <value>Use this phone’s lock</value>
+    <comment>Settings, Privacy (T41): the button of a phone that has no passkey. It makes the approval key in the phone itself, which finger, face or the lock’s PIN then opens.</comment>
   </data>
   <data name="approval_key_why" xml:space="preserve">
     <value>This browser doesn’t have one yet. The key confirms that it’s you.</value>
@@ -13586,6 +13598,22 @@ right way</value>
   <data name="delete_account_subscriptions_checking" xml:space="preserve">
     <value>Checking your subscriptions…</value>
     <comment>Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.</comment>
+  </data>
+  <data name="delete_account_team_too_few" xml:space="preserve">
+    <value>Without you, too few admins are left in {} to change its admins. Let somebody else there become an Owner or Admin first.</value>
+    <comment>The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.</comment>
+  </data>
+  <data name="delete_account_team_unread" xml:space="preserve">
+    <value>We couldn’t check {} just now. Look there first whether something waits for your signature.</value>
+    <comment>The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The Team's log couldn't be read.</comment>
+  </data>
+  <data name="delete_account_team_unsigned" xml:space="preserve">
+    <value>{} still needs your signature. Sign the removals that wait there before you delete your account. Otherwise it can’t change its admins any more.</value>
+    <comment>The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.</comment>
+  </data>
+  <data name="delete_account_teams_unread" xml:space="preserve">
+    <value>We couldn’t check your Teams just now. If you are an Owner or Admin of one, look there first whether something waits for your signature.</value>
+    <comment>The page that deletes the person's account, before the delete button. Whether one of the person's Teams still needs them couldn't be read.</comment>
   </data>
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>Type {} to confirm.</value>
@@ -32506,6 +32534,14 @@ as it should be.</value>
     <value>The server doesn’t confirm that this address belongs to this person, so they can’t get a role or rights.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Also on a person’s page, where their role is changed. The address beside a person comes from the team’s own records, and the server’s list of members names somebody else for it, or nobody. So the person who gives a role or a right could give it to the wrong one.</comment>
   </data>
+  <data name="team_admins_one_left" xml:space="preserve">
+    <value>If another admin goes before this is signed, the Team can’t change its admins any more.</value>
+    <comment>Team, one more sentence on the card of removals to sign (team_removals_owed), only while one more loss would do it.</comment>
+  </data>
+  <data name="team_admins_short" xml:space="preserve">
+    <value>Too few admins are left to sign. The Team, its data and its members go on. Its admins, their number of signatures and the removals that wait can’t be changed any more. For that you need a new Team.</value>
+    <comment>Team, a notice for its Owners and Admins. Too few of them are left to sign, and nobody can repair that, support included.</comment>
+  </data>
   <data name="team_ask" xml:space="preserve">
     <value>Ask to be let in</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.</comment>
@@ -32692,6 +32728,14 @@ as it should be.</value>
   </data>
   <data name="team_audit_person_removed" xml:space="preserve">
     <value>Person removed</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_restored" xml:space="preserve">
+    <value>Person’s access given back</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_suspended" xml:space="preserve">
+    <value>Person’s access suspended</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_audit_person_withdrawn" xml:space="preserve">
@@ -33570,9 +33614,25 @@ as it should be.</value>
     <value>Projects that get a new key</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
   </data>
+  <data name="team_remove_waits_log" xml:space="preserve">
+    <value>Nobody was removed. The Team’s log couldn’t be read just now. Please try again.</value>
+    <comment>Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. Buttons under it: Try again, and team_suspend.</comment>
+  </data>
+  <data name="team_remove_waits_too_few" xml:space="preserve">
+    <value>Nobody was removed. Without this person, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures.</value>
+    <comment>Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.</comment>
+  </data>
+  <data name="team_remove_waits_unsigned" xml:space="preserve">
+    <value>Nobody was removed. An admin who left or was removed still counts in this Team. Sign that removal first.</value>
+    <comment>Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.</comment>
+  </data>
   <data name="team_removed" xml:space="preserve">
     <value>Removed. Their access has ended.</value>
     <comment>Team. After a person was removed.</comment>
+  </data>
+  <data name="team_restore" xml:space="preserve">
+    <value>Give access back</value>
+    <comment>Team, one person's page: the button that gives a suspended person their access back.</comment>
   </data>
   <data name="team_right_access_only" xml:space="preserve">
     <value>Has the access, not the rights</value>
@@ -34749,6 +34809,26 @@ as it should be.</value>
   <data name="team_storage_included" xml:space="preserve">
     <value>Storage included: {}</value>
     <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
+  </data>
+  <data name="team_suspend" xml:space="preserve">
+    <value>Suspend access</value>
+    <comment>Team, under a removal that has to wait: the button that ends the person's access now. They stay in the Team, and it can be taken back.</comment>
+  </data>
+  <data name="team_suspend_effect" xml:space="preserve">
+    <value>Their access ends now, on all their devices. They stay in the Team, and you can give their access back.</value>
+    <comment>Team, under the question whether to suspend a person's access.</comment>
+  </data>
+  <data name="team_suspend_keeps" xml:space="preserve">
+    <value>The Team’s keys don’t change: only a removal does that. Apps they approved for the Team, and sites they let the Team pay at, have to be approved again.</value>
+    <comment>Team, under the question whether to suspend a person's access, after team_suspend_effect. What a suspension doesn't do, and what doesn't come back by itself.</comment>
+  </data>
+  <data name="team_suspended" xml:space="preserve">
+    <value>Suspended</value>
+    <comment>Team, People. The status of a person whose access was suspended, on their row and their page.</comment>
+  </data>
+  <data name="team_suspended_removal_waits" xml:space="preserve">
+    <value>Your identity provider removed this person. They have no access any more. The removal goes on by itself once enough admins are left to sign.</value>
+    <comment>Team, one person's page, under team_suspended: the company's identity provider removed the person, which waits since too few admins would be left to sign.</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>This signs you out of {} on this device. You can switch back.</value>

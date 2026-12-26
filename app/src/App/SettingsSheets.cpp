@@ -37,6 +37,8 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // FormatLocalDate: a subscription's renewal day
 #include "SubscriptionBalance.h"
+#include "Sidecar/Areas/Account/TeamLeaveWords.h"
+#include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 #include "Theme.h"  // every sheet takes the app's theme (MakeSheet)
 #include "UrColors.h"
@@ -3195,12 +3197,48 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
   add(Loc("delete_account_save_first"));
 }
 
+// The Teams that can't do without the person yet (owner decision 1446): what to do in each
+// first, and the way there. It is told, and the deletion stays the person's own.
+void DeleteAccountSheet::ApplyTeams(urnet::AccountDeletionSnapshot const& snapshot) {
+  teamsPanel_.Children().Clear();
+  const auto add = [this](hstring const& words) {
+    TextBlock line;
+    line.Text(words);
+    line.FontSize(13);
+    line.TextWrapping(TextWrapping::Wrap);
+    teamsPanel_.Children().Append(line);
+  };
+  if (!snapshot.checking && snapshot.teams) {
+    for (auto const& team : *snapshot.teams) {
+      // a person wrote the name
+      const hstring name = urnw::sidecar::NameText(team.name);
+      add(urnw::sidecar::Say(urnw::sidecar::account::DeletionTeamKey(team.reason_id), urnw::sidecar::InSentence(name)));
+      HyperlinkButton open;
+      open.Content(winrt::box_value(Loc("widget_open")));
+      // which of them, for a screen reader
+      winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+          open, urnw::sidecar::FactsLine({Loc("widget_open"), name}));
+      open.Padding(Thickness{0, 0, 0, 0});
+      open.Click([weak = weak_from_this(), id = team.network_id](auto const&, auto const&) {
+        auto self = weak.lock();
+        if (!self || self->deleting_) return;
+        self->teamChosen_ = id;
+        self->Close();
+      });
+      teamsPanel_.Children().Append(open);
+    }
+  }
+  if (!snapshot.checking && snapshot.teams_unread) add(Loc("delete_account_teams_unread"));
+  teamsPanel_.Visibility(teamsPanel_.Children().Size() == 0 ? Visibility::Collapsed : Visibility::Visible);
+}
+
 // Draws the controller's snapshot: "checking" while the primary waits, the
 // general caution when the check failed, and each subscription's lines with
 // its Cancel subscription link.
 void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot) {
   checking_ = snapshot.checking;
   ApplyStorage(snapshot);
+  ApplyTeams(snapshot);
   subscriptionPanel_.Children().Clear();
   if (snapshot.checking) {
     TextBlock line;
@@ -3365,6 +3403,12 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   storagePanel_.Spacing(8);
   storagePanel_.Visibility(Visibility::Collapsed);
   content.Children().Append(storagePanel_);
+
+  // then the Teams that still need the person (ApplyTeams)
+  teamsPanel_ = StackPanel();
+  teamsPanel_.Spacing(6);
+  teamsPanel_.Visibility(Visibility::Collapsed);
+  content.Children().Append(teamsPanel_);
 
   // the store subscriptions that will bill the network again, the sdk's
   // (ApplySubscriptions), and a cancel page that did not open

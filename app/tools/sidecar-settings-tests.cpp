@@ -250,6 +250,23 @@ void TestNetworkShareWords() {
   CHECK(Is(NetworkShareNoticeKey(kNew), "netshare_notice_unsure"));
 }
 
+// A removal that waits, and an account whose deletion a Team still needs the person for
+// (owner decision 1446).
+void TestTeamStillNeedsWords() {
+  using namespace urnw::sidecar::account;
+  CHECK(Is(RemovalWaitsKey("admins_unsigned"), "team_remove_waits_unsigned"));
+  CHECK(Is(RemovalWaitsKey("too_few_admins"), "team_remove_waits_too_few"));
+  CHECK(Is(RemovalWaitsKey("log_unread"), "team_remove_waits_log"));
+  // any other failure has the server's own words
+  CHECK(!RemovalWaitsKey(""));
+  CHECK(!RemovalWaitsKey("error"));
+  CHECK(Is(DeletionTeamKey("admins_unsigned"), "delete_account_team_unsigned"));
+  CHECK(Is(DeletionTeamKey("too_few_admins"), "delete_account_team_too_few"));
+  CHECK(Is(DeletionTeamKey("log_unread"), "delete_account_team_unread"));
+  // never that nothing is needed
+  CHECK(Is(DeletionTeamKey("a_newer_one"), "delete_account_team_unread"));
+}
+
 void TestPublicNameWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
@@ -294,6 +311,7 @@ void TestRepositoryWords() {
 }  // namespace
 
 int main() {
+  TestTeamStillNeedsWords();
   TestPublicNameWords();
   TestRepositoryWords();
   TestFileLinkWords();

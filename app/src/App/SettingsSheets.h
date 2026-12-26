@@ -738,6 +738,10 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // The network's one-tap Bittensor key isn't backed up, and the user chose
   // Back up first: the page opens Earnings with the Key screen.
   bool BackUpFirstChosen() const { return backUpFirstChosen_; }
+  // A Team that still needs the person, which they chose to open first: "" for none. The page
+  // opens it.
+  std::string const& TeamChosen() const { return teamChosen_; }
+  bool TeamIsCurrent() const { return teamChosen_ == networkId_; }
 
  private:
   explicit DeleteAccountSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -751,6 +755,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void CloseSubscriptions();
   void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
   void ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot);
+  void ApplyTeams(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
   // deleted: what this computer kept of the account is being erased, and then the app
   // signs out (AppController::SignOutOfDeletedNetwork)
@@ -772,6 +777,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // the network the sheet opened over, whose one-tap key goes with the account
   std::string networkId_;
   bool backUpFirstChosen_ = false;
+  std::string teamChosen_;
   // the sdk's AccountDeletionViewController and its listener while the sheet shows
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
   std::optional<urnet::Sub> deletionSub_;
@@ -780,6 +786,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // a cancel page is on its way
   bool openingPage_ = false;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel storagePanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel teamsPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
 };
