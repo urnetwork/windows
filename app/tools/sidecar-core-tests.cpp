@@ -482,6 +482,8 @@ struct Gated {
   std::vector<std::shared_ptr<FakeShellState>> shells;
   std::vector<std::shared_ptr<FakeDaemonState>> daemons;
   int changeCount = 0;
+  // what the compute balance's bar is told at each change (SidecarHost::OnChanged)
+  std::vector<bool> opens;
   // a controller beside the gate's, which holds the sidecar too
   std::function<void(const std::shared_ptr<const FakeSidecar>&)> onSidecar;
   std::unique_ptr<Shown> gate = std::make_unique<Shown>(
@@ -507,7 +509,11 @@ struct Gated {
                          .tellForeground = {},
                          .attached = {},
                          .onChanged = {}},
-          .onChanged = [this] { ++changeCount; },
+          .onChanged =
+              [this] {
+                ++changeCount;
+                if (opens.empty() || opens.back() != gate->isOpen()) opens.push_back(gate->isOpen());
+              },
           .onSidecar =
               [this](const std::shared_ptr<const FakeSidecar>& sidecar) {
                 if (onSidecar) onSidecar(sidecar);
@@ -565,6 +571,38 @@ void GateCases() {
     Check(!g.gate->isOpen() && !g.gate->connection().sidecar() &&
               g.Calls() == Calls({"shell attach 0", "daemon close"}),
           "gate: closed again, and the shell lets go of the sidecar before it is closed");
+  }
+  {
+    // the compute balance shows only while it is open: nothing says so before the network
+    // does, and each change after that is heard of, also of another sign-in
+    using Opens = std::vector<bool>;
+    Gated g;
+    g.gate->SetSignIn(1);
+    g.Turn();
+    g.shells[0]->Say(false);
+    // who may ask, waits or is paused: more is said, and it stays closed
+    g.shells[0]->Say(false, 1);
+    g.Turn();
+    Check(std::find(g.opens.begin(), g.opens.end(), true) == g.opens.end(), "gate: a preview turns nothing on");
+    g.opens.clear();
+    g.shells[0]->Say(true);
+    g.Turn();
+    g.shells[0]->Say(true, 2);
+    g.Turn();
+    Check(g.opens == Opens({true}), "gate: open is said once it is");
+    g.shells[0]->Say(false);
+    g.Turn();
+    Check(g.opens == Opens({true, false}), "gate: and closed as soon as it is no more");
+    g.shells[0]->Say(true);
+    g.Turn();
+    g.gate->SetSignIn(2);
+    Check(g.opens == Opens({true, false, true, false}), "gate: another sign-in is closed before it says a word");
+    g.Turn();
+    g.shells[1]->Say(true);
+    g.Turn();
+    g.gate->SetSignIn(std::nullopt);
+    g.Turn();
+    Check(g.opens == Opens({true, false, true, false, true, false}), "gate: and so is nobody");
   }
   {
     // the compute balance's bar holds the sidecar beside the shell

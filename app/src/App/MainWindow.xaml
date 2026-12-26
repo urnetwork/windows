@@ -4635,8 +4635,8 @@
         <Grid x:Name="OnboardingOverlay" Grid.Row="1" Grid.RowSpan="3"
               Visibility="Collapsed" Background="{StaticResource UrBackgroundBrush}" />
 
-        <!-- the compute balance's page over all of it, where the sidecar's shell is not
-             there to show it, or the introduction covers it (Sidecar/Shell/LonePage.h) -->
+        <!-- the compute balance's page over all of it, where the introduction covers the
+             shell that shows it (Sidecar/Shell/LonePage.h) -->
         <Grid x:Name="ComputePageOverlay" Grid.Row="1" Grid.RowSpan="3"
               Visibility="Collapsed" />
 

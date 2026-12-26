@@ -22,7 +22,15 @@ void ComputeBalance::Open(std::function<urnet::Api()> openApi) {
 }
 
 void ComputeBalance::Close() {
+  on_ = false;
   holder_.Close();
+  Changed();
+}
+
+void ComputeBalance::SetOn(bool on) {
+  if (std::exchange(on_, on) == on) return;
+  holder_.Act([on](const Controller& controller) { controller.setOn(on); });
+  // off, the bars go now and not with the controller's next word
   Changed();
 }
 

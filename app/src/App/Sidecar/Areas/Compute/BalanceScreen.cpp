@@ -326,11 +326,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
                      .title = Loc("compute_storage_included"),
                      .whole = true,
                      .supporting = Loc("compute_storage_first"),
-                     .end = kit::End::Value(StoredOfIncluded(bar))};
-    if (context().hasPages()) {
-      storage.end = kit::End::Go(StoredOfIncluded(bar));
-      storage.press = [this] { context().open({"ST3", ""}); };
-    }
+                     .end = kit::End::Go(StoredOfIncluded(bar))};
+    storage.press = [this] { context().open({"ST3", ""}); };
     items.push_back({.key = "included-storage", .part = kit::Group{{std::move(storage)}}});
   }
 

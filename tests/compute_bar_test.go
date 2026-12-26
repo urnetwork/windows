@@ -153,18 +153,68 @@ func TestComputeBarHasOneController(t *testing.T) {
 		"balance_.SetVisible(active);", "sidecar_.compute().SetShown(active);")
 }
 
-// A press opens the compute balance's page from each place, in every state of the app, and
-// Back is the same place again: the bar itself, the introduction's step, or the sheet.
+// The compute balance shows only while the gate is open, which is while Burner and Bot are:
+// one place says so to the controller, at each change, and without it nothing is read, no
+// bar is drawn and nothing leads to the page. When it is said is the gate's spec
+// (sidecar-core-tests.cpp GateCases).
+func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
+	calls := map[string]int{}
+	for path, source := range appSourceFiles(t, ".cpp", ".h") {
+		source = StripComments(source)
+		if n := strings.Count(source, ".setOn("); 0 < n {
+			calls[filepath.Base(path)+" setOn"] = n
+		}
+		if n := len(regexp.MustCompile(`\bcompute(?:_|\(\))\.SetOn\(`).FindAllString(source, -1)); 0 < n {
+			calls[filepath.Base(path)+" SetOn"] = n
+		}
+	}
+	if len(calls) != 2 || calls["ComputeBalance.cpp setOn"] != 1 || calls["SidecarHost.cpp SetOn"] != 1 {
+		t.Errorf("the bar's switch is told from %v, expected the host's one place", calls)
+	}
+	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
+	ProvideRequireOrder(t, "SidecarHost::OnChanged", DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::OnChanged() {"),
+		"compute_.SetOn(isOpen());", "callbacks_.onChanged();")
+	store := StripComments(ReadAppSource(t, "Sidecar/Host/ComputeBalance.cpp"))
+	// off while it is drawn: the bars hear of it at once, and find nothing
+	ProvideRequireOrder(t, "ComputeBalance::SetOn", DefinitionBody(t, "ComputeBalance.cpp", store, "void ComputeBalance::SetOn(bool on) {"),
+		"controller.setOn(on);", "Changed();")
+	ProvideRequireOrder(t, "ComputeBalance::Close", DefinitionBody(t, "ComputeBalance.cpp", store, "void ComputeBalance::Close() {"),
+		"on_ = false;", "holder_.Close();")
+	ProvideRequire(t, "ComputeBalance.h", StripComments(ReadAppSource(t, "Sidecar/Host/ComputeBalance.h")), "bool on_ = false;",
+		"return sample_ ? &*sample_ : on_ ? holder_.snapshot().get() : nullptr;")
+
+	// the page: from the shell, which stands exactly while it is open, and over the introduction with it
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	ProvideRequireOrder(t, "OpenComputeBalance", DefinitionBody(t, "MainWindow.xaml.cpp", window,
+		"void MainWindow::OpenComputeBalance(std::function<void()> returned) {"), "if (!sidecarShell_) return;", "OpenComputePage(")
+	changed := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnSidecarChanged() {")
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "if (!urnw::App().sidecarHost().isOpen()) {", "CloseComputePage(false);")
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "CloseComputePage(false);", "sidecarShell_->End()")
+	ProvideRequireOrder(t, "OpenSidecarProvider", DefinitionBody(t, "MainWindow.xaml.cpp", window,
+		"void MainWindow::OpenSidecarProvider(std::string const& provider) {"), "if (!sidecarShell_) return;", `{"T7", ""}`)
+	for path, source := range appSourceFiles(t, ".cpp", ".h") {
+		name := filepath.Base(path)
+		if strings.Contains(filepath.ToSlash(path), "Sidecar/") || name == "MainWindow.xaml.cpp" {
+			continue
+		}
+		if strings.Contains(StripComments(source), `"T7"`) {
+			t.Errorf("%s has a way to the compute balance's page past the shell", name)
+		}
+	}
+	// a tray, a notification or a link has none either
+	if count := strings.Count(window, "compute::MakeBalance"); count != 1 {
+		t.Errorf("MainWindow.xaml.cpp opens the page by itself in %d places, expected OpenComputeBalance alone", count)
+	}
+}
+
+// A press opens the compute balance's page from each place, and Back is the same place again: the bar itself, the introduction's step, or the sheet.
 func TestComputeBarOpensItsPageAndComesBack(t *testing.T) {
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenComputeBalance(std::function<void()> returned) {")
-	// over the destination in the shell; by itself without one, and over the introduction
-	ProvideRequireOrder(t, "OpenComputeBalance", open,
-		"if (sidecarShell_ && computePlans_ && !computePlans_->isPaying()) computePlans_.reset();", "if (sidecarShell_ && !introduces")
-	ProvideRequire(t, "OpenComputeBalance", open, "const bool introduces = onboarding_ && onboarding_->Visible();",
-		"if (sidecarShell_ && !introduces && !computePlans_) {",
-		`sidecarShell_->OpenOver({"T7", ""}, std::move(returned));`,
+	// over the destination in the shell, and by itself over the introduction, which covers that
+	ProvideRequireOrder(t, "OpenComputeBalance", open, "if (onboarding_ && onboarding_->Visible()) {",
 		"OpenComputePage(urnw::sidecar::compute::MakeBalance, std::move(returned));")
+	ProvideRequire(t, "OpenComputeBalance", open, `sidecarShell_->OpenOver({"T7", ""}, std::move(returned));`)
 	// Account
 	ProvideRequire(t, "MainWindow.xaml.cpp", window, "if (auto self = weak.get()) self->accountComputeBar_->Focus();")
 	// the introduction stays on its step under the page
@@ -189,14 +239,11 @@ func TestComputeBarOpensItsPageAndComesBack(t *testing.T) {
 	page := StripComments(ReadAppSource(t, "Sidecar/Shell/LonePage.cpp"))
 	ProvideRequire(t, "LonePage.cpp", page, "VirtualKey::Escape", "VirtualKey::Left", "VirtualKey::GoBack", "IsXButton1Pressed()",
 		"KeyboardNavigationMode::Cycle", "SetIsDialog(root_, true);")
-	// nothing of one person's stays over the next one's window
-	ProvideRequireOrder(t, "ApplyAuthState", DefinitionBody(t, "MainWindow.xaml.cpp", window,
-		"void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error) {"), "EndComputeOfOthers();", "ApplyLoginRoot();")
 	ProvideRequireOrder(t, "~MainWindow", DefinitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::~MainWindow() {"),
 		"computePage_.reset();", "sidecarShell_.reset();")
 }
 
-// The page and what it sells are there with no sidecar set up; only a machine of the
+// The page and what it sells are there with no sidecar on this computer; only a machine of the
 // network's own waits for one.
 func TestComputeBalanceWithoutASidecar(t *testing.T) {
 	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
@@ -218,9 +265,6 @@ func TestComputeBalanceWithoutASidecar(t *testing.T) {
 	// a payment is not cut by the sidecar that comes meanwhile
 	ProvideRequireOrder(t, "Plans::OnHost", DefinitionBody(t, "Plans.cpp", plans, "void Plans::OnHost() {"),
 		"if (openedAlone_ && isPaying()) return;", "openedFor_ = generation;")
-	ProvideRequireOrder(t, "MoveComputePage", DefinitionBody(t, "MainWindow.xaml.cpp",
-		StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")), "void MainWindow::MoveComputePage() {"),
-		"computePlans_->isPaying()) return;", "computePlans_.reset();")
 }
 
 // The storage that the plan includes is the bar's first part and the key's first word, in
@@ -263,10 +307,7 @@ func TestComputeBarBeginsWithTheIncludedStorage(t *testing.T) {
 	begins := DefinitionBody(t, "BalanceScreen.cpp", screen, "void AddBar(Items& items, const ComputeBarLook& bar) {")
 	ProvideRequireOrder(t, "BalanceScreen::AddBar", begins, "parts_->Draw(bar);", "if (!bar.storageShown) return;")
 	ProvideRequire(t, "BalanceScreen::AddBar", begins, `Loc("compute_storage_included")`, `Loc("compute_storage_first")`)
-	// a page by itself has no Storage to open, and shows no way there
-	ProvideRequireOrder(t, "BalanceScreen::AddBar", begins, "if (context().hasPages()) {", `context().open({"ST3", ""});`)
-	ProvideRequire(t, "OpenComputePage", DefinitionBody(t, "MainWindow.xaml.cpp", StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")),
-		"void MainWindow::OpenComputePage("), "return self && self->sidecarShell_;")
+	ProvideRequireOrder(t, "BalanceScreen::AddBar", begins, "kit::End::Go(StoredOfIncluded(bar))", `context().open({"ST3", ""});`)
 }
 
 // The credits are a page of T7 beside the activity: read only while open, each kind and
