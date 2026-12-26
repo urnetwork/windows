@@ -969,6 +969,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\FileScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\LeftOpenNotice.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\MentorScreen.cpp" />
@@ -1012,6 +1013,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\LeftOpenNotice.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\MentorScreen.h" />

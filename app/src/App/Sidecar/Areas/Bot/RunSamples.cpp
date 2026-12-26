@@ -906,6 +906,11 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());
+  RunSample weekly = Empty();
+  urnet::SidecarLeftOpenNoticeSnapshot digest;
+  digest.notice = urnet::SidecarLeftOpenNotice{"week", 4, 2};
+  weekly.view.weekly = Said(digest);
+  add("bot.run-weekly", weekly);
   add("bot.run-no-model", WithoutModel());
   RunSample next = Empty();
   next.sheet = "details";

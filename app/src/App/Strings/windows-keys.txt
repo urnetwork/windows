@@ -1447,6 +1447,8 @@ bot_thr_unsure
 bot_thr_until
 bot_thr_untrusted
 bot_thr_waiting
+bot_thr_weekly_new
+bot_thr_weekly_waiting
 bot_thr_why
 bot_thr_zero
 bot_wait_holds_run

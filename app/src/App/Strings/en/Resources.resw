@@ -855,6 +855,10 @@
     <value>Only changes since the last digest are included.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
   </data>
+  <data name="agent_prefs_digest_page" xml:space="preserve">
+    <value>ur.io shows it in the Bot at this time, or when you next open ur.io.</value>
+    <comment>Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the switch of the weekly digest of what’s left open: ur.io isn’t running while its page is closed, so the notice shows in the page, and never as a notification of the browser.</comment>
+  </data>
   <data name="agent_prefs_digest_time" xml:space="preserve">
     <value>Time</value>
     <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
@@ -874,6 +878,10 @@
   <data name="agent_prefs_folders_help" xml:space="preserve">
     <value>Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read.</comment>
+  </data>
+  <data name="agent_prefs_folders_page" xml:space="preserve">
+    <value>A web page can’t watch folders on this computer. The URnetwork app can.</value>
+    <comment>Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the row Folders, which can’t be used here: a web page can’t watch a folder on the person’s computer, as the URnetwork app can.</comment>
   </data>
   <data name="agent_prefs_hedge" xml:space="preserve">
     <value>Hedge slow first tokens</value>
@@ -6912,6 +6920,54 @@
   <data name="bot_thr_waiting" xml:space="preserve">
     <value>Waiting on you</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.zero" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.one" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.two" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.few" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.many" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_new.other" xml:space="preserve">
+    <value>{} new</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.zero" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.one" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.two" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.few" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.many" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
+  </data>
+  <data name="bot_thr_weekly_waiting.other" xml:space="preserve">
+    <value>{} waiting for over a week</value>
+    <comment>In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.</comment>
   </data>
   <data name="bot_thr_why" xml:space="preserve">
     <value>Why it’s open</value>
@@ -35849,6 +35905,14 @@ as it should be.</value>
     <value>Update URnetwork on {} to tune models there.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.</comment>
   </data>
+  <data name="tuning_old_page" xml:space="preserve">
+    <value>ur.io has a newer version. Reload the page to tune.</value>
+    <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t go on in this page, since ur.io was updated after the page was opened. The button "Reload the page" stands under it.</comment>
+  </data>
+  <data name="tuning_page_open" xml:space="preserve">
+    <value>It runs while this page is open. If you close it, the tuning pauses and nothing paid is lost.</value>
+    <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under the costs before a tuning starts, and while it runs: this browser runs it, so it goes on only while the page is open. After it was closed, the person goes on with it where it stopped.</comment>
+  </data>
   <data name="tuning_pause_away" xml:space="preserve">
     <value>Paused while you were away</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.</comment>
@@ -36016,6 +36080,14 @@ as it should be.</value>
   <data name="tuning_title" xml:space="preserve">
     <value>Tuning</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.</comment>
+  </data>
+  <data name="tuning_unfinished" xml:space="preserve">
+    <value>What it measured until then is kept, and you can send it.</value>
+    <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.</comment>
+  </data>
+  <data name="tuning_updated" xml:space="preserve">
+    <value>ur.io was updated since. The runs already done still count.</value>
+    <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under a paused tuning, once ur.io was updated since it paused. A run is one try of a task, and the runs that were paid for are used when the person goes on.</comment>
   </data>
   <data name="tuning_use" xml:space="preserve">
     <value>Use these settings</value>

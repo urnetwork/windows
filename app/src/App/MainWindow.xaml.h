@@ -170,6 +170,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OpenSidecarProgram(std::string const& programId);
   // One of the model providers, over the compute balance.
   void OpenSidecarProvider(std::string const& provider);
+  // The same for the weekly digest: the Bot's "Left open" (DESIGN-UI.md T35).
+  void OpenSidecarLeftOpen();
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.

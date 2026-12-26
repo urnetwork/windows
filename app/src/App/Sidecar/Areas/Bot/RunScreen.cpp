@@ -11,9 +11,11 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include "ReengageInApp.h"
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/LeftOpenNotice.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
 #include "Sidecar/Areas/Bot/RunSecrets.h"
@@ -33,6 +35,7 @@ namespace {
 using RunController = urnet::SidecarBotRunViewController;
 using ThreadController = urnet::SidecarSessionThreadViewController;
 using AttachedController = urnet::SidecarAttachedRunsViewController;
+using WeeklyController = urnet::SidecarLeftOpenNoticeViewController;
 
 class RunScreen final : public Screen {
  public:
@@ -165,6 +168,14 @@ class RunScreen final : public Screen {
         },
         [this](const auto*) {
           view_.unfinished = unfinished_->snapshot();
+          DrawThreadHead();
+        });
+    weekly_ = &Hold<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openLeftOpenNoticeViewController(api);
+        },
+        [this](const auto*) {
+          view_.weekly = ReengageNotificationsPermitted() ? nullptr : weekly_->snapshot();
           DrawThreadHead();
         });
     files_ = &Hold<FileNames, FileNames::Nothing>(
@@ -539,6 +550,25 @@ class RunScreen final : public Screen {
             .output = std::move(output)};
   }
 
+  // The weekly digest: a press opens what is left open.
+  void AddWeekly(std::vector<kit::Item>& items) {
+    if (!view_.weekly || !view_.weekly->notice) return;
+    const auto& notice = *view_.weekly->notice;
+    const auto told = [this, key = notice.key] {
+      if (weekly_) weekly_->Act([key](const WeeklyController& c) { c.told(key); });
+    };
+    items.push_back({.key = "weekly",
+                     .part = kit::Group{{{.key = "weekly",
+                                          .title = Loc("agent_prefs_digest"),
+                                          .whole = true,
+                                          .supporting = LeftOpenNoticeWords(notice),
+                                          .end = kit::End::Act({.label = Loc("got_it"), .run = told}),
+                                          .press = [this, told] {
+                                            told();
+                                            Go("T35");
+                                          }}}}});
+  }
+
   void DrawThreadHead() {
     std::vector<kit::Item> items;
     const auto read = [&items](std::string key, const urnet::SidecarReadState& state, const ReadWords& words,
@@ -589,6 +619,7 @@ class RunScreen final : public Screen {
     } else if (view_.thread && view_.thread->incomplete) {
       items.push_back({.key = "incomplete", .part = kit::Note{Loc("bot_run_incomplete")}});
     }
+    AddWeekly(items);
     thread_.ShowHead(std::move(items));
   }
 
@@ -1164,6 +1195,7 @@ class RunScreen final : public Screen {
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
+  ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;
   Plans::Listening listening_;
   // last, so they close while what they draw still stands
   OneSheet sheet_;

@@ -2515,6 +2515,10 @@ void MainWindow::OpenSidecarProvider(std::string const& provider) {
   sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T7", ""}, {"T60", provider}});
 }
 
+void MainWindow::OpenSidecarLeftOpen() {
+  if (sidecarShell_) sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T35", ""}});
+}
+
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as
 // the app ships, and then nothing here runs but the first test.

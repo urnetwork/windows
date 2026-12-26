@@ -84,6 +84,9 @@ constexpr int kBalloonProgram = 10;
 // A model provider charged past a budget (Sidecar/Areas/Bot/ProviderNotices.h): its click
 // opens the provider.
 constexpr int kBalloonProvider = 11;
+// The weekly digest of what is left open (Sidecar/Areas/Bot/LeftOpenNotice.h): its click
+// opens the list.
+constexpr int kBalloonLeftOpen = 12;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -265,6 +268,7 @@ void AppController::Start() {
     if (tag == kBalloonTop200Claim) OpenTop200Screen();
     if (tag == kBalloonProgram) OpenProgram(noticedProgram_);
     if (tag == kBalloonProvider) OpenProvider(noticedProvider_);
+    if (tag == kBalloonLeftOpen) OpenLeftOpen();
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -383,6 +387,13 @@ void AppController::Start() {
                           return tray_.ShowBalloon(title, text, kBalloonProvider);
                         },
                     .withdraw = [this] { tray_.HideBalloon(kBalloonProvider); },
+                    .isPermitted = [] { return ReengageNotificationsPermitted(); }});
+  leftOpenNotice_ = std::make_unique<sidecar::bot::LeftOpenNotice>(
+      sidecar_, sidecar::bot::LeftOpenNotice::Callbacks{
+                    .show =
+                        [this](const std::wstring& title, const std::wstring& text) {
+                          return tray_.ShowBalloon(title, text, kBalloonLeftOpen);
+                        },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
 
   // Every connect entry point (button, hero, tray, location and peer rows)
@@ -763,6 +774,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   windowHwnd_ = nullptr;
   programNotices_.reset();
   providerNotices_.reset();
+  leftOpenNotice_.reset();
   // The sidecar's work ends with the app, once its pages are gone, which hold its
   // controllers. It ends on its own threads, beside the service's stop, and is
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
@@ -849,6 +861,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             // after the tray, which shows them, and not once the app is quitting
             if (programNotices_) programNotices_->OnHost();
             if (providerNotices_) providerNotices_->OnHost();
+            if (leftOpenNotice_) leftOpenNotice_->OnHost();
           },
   };
 }
@@ -1595,6 +1608,11 @@ void AppController::OpenProgram(const std::string& programId) {
 void AppController::OpenProvider(const std::string& provider) {
   ShowWindow(nullptr);
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarProvider(provider);
+}
+
+void AppController::OpenLeftOpen() {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarLeftOpen();
 }
 
 void AppController::OpenAccountPlan() {
