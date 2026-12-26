@@ -45,6 +45,16 @@ std::wstring NetworkIn(const std::string& name) {
   return name.empty() ? InSentence(Loc("netshare_other_network")) : InSentence(name);
 }
 
+// The other network, its id under its name: the name is only what the server says.
+void AddNetwork(std::vector<kit::Item>& items, const std::string& name, const std::string& id) {
+  if (name.empty() && id.empty()) return;
+  items.push_back({.key = "network",
+                   .part = kit::Group{{{.key = "network",
+                                        .title = name.empty() ? Loc("netshare_other_network") : NameText(name),
+                                        .whole = true,
+                                        .supporting = NameText(id)}}}});
+}
+
 hstring WordsOr(const char* key) { return key ? Loc(key) : hstring{}; }
 
 hstring ReasonWords(const Share& share) {
@@ -73,11 +83,17 @@ hstring StateWords(const Share& share) {
   return {};
 }
 
+// A target without a name is told by its device and its address.
+std::string NameOf(const Target& target) {
+  if (!target.name.empty()) return target.name;
+  return target.device_name.empty() ? target.address : target.device_name;
+}
+
 // "sam-laptop, nas"
 hstring TargetNames(const std::optional<Targets>& targets) {
   std::vector<hstring> names;
   for (const Target& target : ValuesOf(targets)) {
-    if (names.size() < 3) names.push_back(NameText(target.name));
+    if (names.size() < 3) names.push_back(NameText(NameOf(target)));
   }
   return FactsLine(names);
 }
@@ -87,7 +103,7 @@ hstring TargetFacts(const Target& target) {
                          : target.protocol.empty() ? target.ports
                                                    : target.protocol + " " + target.ports;
   return FactsLine({target.is_gone ? Loc("netshare_target_gone") : hstring{}, WordsOr(NetworkShareKindKey(target.kind_id)),
-                    target.device_name == target.name ? hstring{} : NameText(target.device_name), NameText(target.address),
+                    target.device_name == NameOf(target) ? hstring{} : NameText(target.device_name), NameText(target.address),
                     NameText(at)});
 }
 
@@ -96,7 +112,7 @@ kit::Group TargetRows(const std::optional<Targets>& targets) {
   kit::Group group;
   for (const Target& target : ValuesOf(targets)) {
     group.rows.push_back(
-        {.key = "target-" + target.key, .title = NameText(target.name), .whole = true, .supporting = TargetFacts(target)});
+        {.key = "target-" + target.key, .title = NameText(NameOf(target)), .whole = true, .supporting = TargetFacts(target)});
   }
   return group;
 }
@@ -107,9 +123,13 @@ void AddTargets(std::vector<kit::Item>& items, const std::optional<Targets>& tar
 }
 
 // What a yes agrees to: another text has to be seen to its end again.
-std::string AskedOf(const char* what, int64_t revision, const std::optional<Targets>& targets) {
-  std::string asked = std::string(what) + " " + std::to_string(revision);
-  for (const Target& target : ValuesOf(targets)) asked += "\n" + target.key + " " + target.name + " " + target.address;
+std::string AskedOf(const char* what, int64_t revision, const std::string& name, const std::string& id,
+                    const std::optional<Targets>& targets) {
+  std::string asked = std::string(what) + " " + std::to_string(revision) + "\n" + name + " " + id;
+  for (const Target& target : ValuesOf(targets)) {
+    asked += "\n" + target.key + " " + target.name + " " + target.device_name + " " + target.address + " " +
+             target.protocol + " " + target.ports;
+  }
   return asked;
 }
 
@@ -212,7 +232,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
       const bool named = !share.network_name.empty();
       group.rows.push_back({.key = "share-" + share.key,
                             .title = named ? NameText(share.network_name) : names,
-                            .supporting = FactsLine({StateWords(share), named ? names : hstring{}}),
+                            .supporting = FactsLine({StateWords(share), named ? names : hstring{}, NameText(share.network_id)}),
                             .end = share.is_acting ? kit::End::Busy(StateWords(share)) : kit::End::Go(),
                             .press = [this, key = share.key] { Act([key](const Controller& c) { c.select(key); }); }});
     }
@@ -228,6 +248,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
               share.network_name.empty() ? Loc("netshare_other_network") : NameText(share.network_name),
               [this] { Act([](const Controller& c) { c.select(""); }); });
     std::vector<kit::Item> items;
+    AddNetwork(items, share.network_name, share.network_id);
     if (const hstring state = StateWords(share); !state.empty()) AddSaid(items, "state", state, kit::Tone::Neutral);
     if (0 < share.due_at_millis) {
       AddSaid(items, "due", Say("netshare_due", DateIn(share.due_at_millis), InSentence(share.key_device_name)),
@@ -293,13 +314,15 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     kit::Group rows;
     for (const Target& target : ValuesOf(draft.candidates)) {
       rows.rows.push_back({.key = "pick-" + target.key,
-                           .title = NameText(target.name),
+                           .title = NameText(NameOf(target)),
                            .supporting = TargetFacts(target),
                            .end = kit::End::Switch(target.is_on, [this, key = target.key](bool on) {
                              Act([key, on](const Controller& c) { c.setTarget(key, on); });
                            })});
     }
-    if (rows.rows.empty() && !draft.query.empty()) {
+    if (draft.is_reading) {
+      parts.items.push_back(NoteItem("reading", Loc("loading")));
+    } else if (rows.rows.empty() && !draft.query.empty()) {
       parts.items.push_back(NoteItem("none", Say("search_none_found", InSentence(draft.query))));
     }
     if (!rows.rows.empty()) parts.items.push_back({.key = "picks", .part = std::move(rows)});
@@ -367,12 +390,13 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     SheetParts parts{.title = Loc("netshare_enter_code")};
     if (state == "ready") {
       parts.items.push_back(WordsItem("from", Say("netshare_look_from", NetworkIn(look->network_name))));
+      AddNetwork(parts.items, look->network_name, look->network_id);
       AddTargets(parts.items, look->targets);
       if (0 < look->ends_at_millis) {
         parts.items.push_back(NoteItem("until", Say("bot_thr_until", DateIn(look->ends_at_millis))));
       }
       parts.items.push_back(WordsItem("line", Say("netshare_accept_line", NetworkIn(look->network_name))));
-      parts.asked = AskedOf("accept", look->revision, look->targets);
+      parts.asked = AskedOf("accept", look->revision, look->network_name, look->network_id, look->targets);
       parts.action = {.label = Loc("netshare_accept"),
                       .run = [this, revision = look->revision] {
                         Act([revision](const Controller& c) { c.accept(revision); });
@@ -417,6 +441,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     }
     const bool turnsOn = review.act_id == "turn_on";
     SheetParts parts{.title = Loc(act.label)};
+    AddNetwork(parts.items, share.network_name, share.network_id);
     if (turnsOn) {
       parts.items.push_back(WordsItem("line", Say("netshare_turn_on_line", NetworkIn(share.network_name))));
     }
@@ -431,7 +456,8 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
       parts.items.push_back(NoteItem("lives-name", lives.name));
       parts.items.push_back({.key = "lives", .part = std::move(lives)});
       if (!share.check_number.empty()) AddCheckNumber(parts.items, share.check_number);
-      parts.asked = AskedOf("turn_on", review.revision, share.targets) + "\n" + share.check_number;
+      parts.asked = AskedOf("turn_on", review.revision, share.network_name, share.network_id, share.targets) + "\n" +
+                    share.check_number;
     }
     parts.action = {.label = Loc(act.label),
                     .run = [this, revision = review.revision] {
@@ -488,6 +514,7 @@ Share SampleShare(const char* key, const char* side, const char* state, const ch
   share.side_id = side;
   share.state_id = state;
   share.network_name = network;
+  if (*network) share.network_id = "019b2f4e-6c1a-7d30-8a51-3f0c9e27b614";
   share.targets = Targets{SampleTarget("1", "nas", "device", "100.64.12.12"),
                           SampleTarget("2", "Postgres for the reporting team", "service", "100.64.12.9", "5432")};
   share.ends_at_millis = share.invite_ends_at_millis = InDays(6);
@@ -568,6 +595,7 @@ void AddNetworkShares(Areas& areas) {
   add("network-shares-no-code", look, true);
   look.look->state_id = "ready";
   look.look->network_name = "northwind";
+  look.look->network_id = "019b2f4e-6c1a-7d30-8a51-3f0c9e27b614";
   look.look->targets = shares.given->at(0).targets;
   add("network-shares-accept", look, true);
   Snapshot asks = one;
