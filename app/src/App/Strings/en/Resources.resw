@@ -21592,6 +21592,30 @@ Claim your bonus by creating a network!</value>
     <value>Unnamed ({})</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): a place that keeps files, such as a Team’s notes, that nobody gave a name. {id} is the beginning of its number, as text.</comment>
   </data>
+  <data name="old_versions_unsent.zero" xml:space="preserve">
+    <value>{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
+  <data name="old_versions_unsent.one" xml:space="preserve">
+    <value>{} change to a deleted file that was made on this device and never got into your storage goes too. No other device has it.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
+  <data name="old_versions_unsent.two" xml:space="preserve">
+    <value>{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
+  <data name="old_versions_unsent.few" xml:space="preserve">
+    <value>{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
+  <data name="old_versions_unsent.many" xml:space="preserve">
+    <value>{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
+  <data name="old_versions_unsent.other" xml:space="preserve">
+    <value>{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.</comment>
+  </data>
   <data name="old_versions_when" xml:space="preserve">
     <value>When</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.</comment>

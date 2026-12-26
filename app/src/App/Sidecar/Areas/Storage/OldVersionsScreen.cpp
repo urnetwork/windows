@@ -278,6 +278,8 @@ class OldVersionsScreen final : public ControllerScreen<Controller, Snapshot> {
          .part = kit::Words{bot::RowLines(
              {FactsLine({CountWords("old_versions_count", choice.version_count),
                          choice.is_folder ? CountWords("old_versions_files", choice.file_count) : hstring{}}),
+              // what only this device has goes too
+              CountWords("old_versions_unsent", choice.unsent_count),
               dated ? Say("old_versions_check_dates", InSentence(DayText(choice.oldest_at_millis)),
                           InSentence(DayText(choice.newest_at_millis)))
                     : hstring{},
@@ -472,6 +474,7 @@ Snapshot SampleCheck(const char* when) {
   choice.newest_at_millis = kSampleTime;
   choice.freed_byte_count = 3'000 * kMegabyte;
   choice.shared_byte_count = 40 * kMegabyte;
+  choice.unsent_count = 3;
   urnet::SidecarOldVersionsCheckedFileList files;
   for (int i = 1; i <= 14; ++i) {
     urnet::SidecarOldVersionsCheckedFile file;
