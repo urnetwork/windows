@@ -350,6 +350,9 @@
          what a monthly card plan pays today for a year, and the payment. -->
     <ClCompile Include="PlanChangeSheet.cpp" />
     <ClCompile Include="OfferCard.cpp" />
+    <!-- the connect page's Optimize row; what it draws of the sdk's snapshot is
+         OptimizePresentation.h, which tools/optimize-tests.cpp runs -->
+    <ClCompile Include="OptimizeRow.cpp" />
     <ClCompile Include="TransferChart.cpp" />
     <ClCompile Include="TransportBar.cpp" />
     <!-- The IP-family counting and ranking is WinRT-free (no pch) so
@@ -672,6 +675,9 @@
     <ClInclude Include="Appearance.h" />
     <!-- header-only and WinRT-free: tools/data-colors-tests.cpp runs it -->
     <ClInclude Include="DataColors.h" />
+    <ClInclude Include="OptimizeRow.h" />
+    <!-- header-only and WinRT-free: tools/optimize-tests.cpp runs it -->
+    <ClInclude Include="OptimizePresentation.h" />
     <ClInclude Include="AdvancedSheet.h" />
     <!-- header-only and WinRT-free: tools/advanced-tests.cpp runs it -->
     <ClInclude Include="AdvancedPresentation.h" />

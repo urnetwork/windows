@@ -1820,6 +1820,24 @@ class SdkHost {
   // wants them too. Posted only when it changes. Any thread.
   void SetAdvancedCarriersWanted(bool wanted);
 
+  // ---- the Optimize row (sdk Device.OpenOptimizeViewController) ----
+  // One controller, open while the window presents with a session, as the
+  // connect screen is (SubscribeDrawer, ClosePresentationLocked). The run is
+  // the device's, in the service: it starts by itself for a new window with no
+  // screen open, and closing the controller never ends one, so a window shown
+  // again reads the run that goes on. The snapshot is complete right from the
+  // open and goes to the page at once, then each one its listener hears, on the
+  // sdk's thread, under no lock of this host's: the page marshals. Each handing
+  // on is a whole snapshot; a session that ends hands on an empty one (not
+  // Shown), which is also what a service without Optimize gives.
+  void SetOptimizeHandler(std::function<void(urnet::OptimizeSnapshot)> handler);
+  // The newest snapshot handed on, empty with none: a copy, safe on the UI
+  // thread, for a row built before the next push.
+  urnet::OptimizeSnapshot Optimize();
+  // The tap: starts a run on the write worker. The sdk drops it where it takes
+  // none (a run goes on, or there is nothing to choose between).
+  void StartOptimize();
+
   // ---- the earnings email row (sdk Api.OpenAccountPreferencesViewController) ----
   // The account Settings switch for the epoch earnings email, beside product
   // updates (owner, 2026-12-09: "Keep it, add a toggle (Recommended)"). One
@@ -3490,6 +3508,23 @@ class SdkHost {
   std::uint64_t advancedVcGeneration_ = 0;
   bool advancedVcHeard_ = false;
   urnet::AdvancedSettingsSnapshot advancedSnapshot_;
+  // The Optimize row's controller, its listener and the page's handler, held
+  // and published the same way: optimizeVcMutex_ a leaf lock, and
+  // optimizePublishMutex_ ordering the pushes with the open's generation,
+  // whether its listener has spoken, and the newest snapshot handed on.
+  std::mutex optimizeVcMutex_;
+  std::shared_ptr<urnet::OptimizeViewController> optimizeVc_;
+  std::optional<urnet::Sub> optimizeVcSub_;
+  std::function<void(urnet::OptimizeSnapshot)> optimizeHandler_;
+  std::mutex optimizePublishMutex_;
+  std::uint64_t optimizeGeneration_ = 0;
+  bool optimizeHeard_ = false;
+  urnet::OptimizeSnapshot optimizeSnapshot_;
+  // Open on the session's device, its snapshot handed to the page at once, and
+  // close, the page told there is none when `tellPage`; caller holds mutex_
+  void OpenOptimizeLocked();
+  void CloseOptimizeLocked(bool tellPage);
+  void PushOptimize(std::uint64_t generation, urnet::OptimizeSnapshot snapshot, bool heard);
   // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
   // tells its controller
   std::atomic<bool> advancedCarriersWanted_{false};
