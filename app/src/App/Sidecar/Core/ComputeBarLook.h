@@ -18,7 +18,15 @@ struct ComputeBarLook {
 
   // false: nothing is drawn, and no room is kept
   bool shown = false;
-  // the parts' widths, together the whole bar; all 0 for the empty track
+  // the bar begins with the storage that the plan includes, which is used before any of
+  // the balance
+  bool storageShown = false;
+  // what is stored may be more than what is included
+  int64_t storageUsedByteCount = 0;
+  int64_t storageIncludedByteCount = 0;
+  // the parts' widths in their order, together the whole bar; all 0 for the empty track
+  int64_t storageUsedPoints = 0;
+  int64_t storageLeftPoints = 0;
   int64_t usedPoints = 0;
   int64_t setAsidePoints = 0;
   int64_t availablePoints = 0;
@@ -56,6 +64,13 @@ ComputeBarLook ComputeBarLookOf(const Snapshot* snapshot) {
   }
   if (snapshot->read->state != "content") return look;
   look.figure = ComputeBarLook::Figure::Amount;
+  if (snapshot->storage_shown) {
+    look.storageShown = true;
+    look.storageUsedByteCount = snapshot->storage_used_byte_count;
+    look.storageIncludedByteCount = snapshot->storage_included_byte_count;
+    look.storageUsedPoints = snapshot->storage_used_points;
+    look.storageLeftPoints = snapshot->storage_left_points;
+  }
   look.usedPoints = snapshot->used_points;
   look.setAsidePoints = snapshot->set_aside_points;
   look.availablePoints = snapshot->available_points;

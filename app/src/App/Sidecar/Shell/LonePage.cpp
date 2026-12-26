@@ -141,6 +141,11 @@ ScreenContext LonePage::Context() {
       // this page has none
       .secret = [] {},
       .plans = plans_,
+      .hasPages =
+          [weak] {
+            const auto self = weak.lock();
+            return self && self->callbacks_.hasShell();
+          },
   };
 }
 

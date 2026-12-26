@@ -57,6 +57,9 @@ struct ScreenContext {
   std::function<void()> secret;
   // The compute plans and their sheet, which the shell shows over any screen (Plans.h).
   std::shared_ptr<Plans> plans;
+  // Whether `open` leads to the sidecar's other screens: not from one that stands by
+  // itself, without the shell (LonePage.h).
+  std::function<bool()> hasPages = [] { return true; };
 };
 
 // Goes on with the session of one of this device's agents, in Bot.

@@ -1373,12 +1373,18 @@ struct FakeBalance {
   int64_t used_points = 0;
   int64_t set_aside_points = 0;
   int64_t available_points = 0;
+  bool storage_shown = false;
+  int64_t storage_used_byte_count = 0;
+  int64_t storage_included_byte_count = 0;
+  int64_t storage_used_points = 0;
+  int64_t storage_left_points = 0;
 };
 
 void ComputeBarCases() {
   using Figure = ComputeBarLook::Figure;
   const auto isTrackAlone = [](const ComputeBarLook& look) {
-    return look.usedPoints == 0 && look.setAsidePoints == 0 && look.availablePoints == 0;
+    return look.storageUsedPoints == 0 && look.storageLeftPoints == 0 && look.usedPoints == 0 &&
+           look.setAsidePoints == 0 && look.availablePoints == 0;
   };
   Check(!ComputeBarLookOf<FakeBalance>(nullptr).shown, "bar: nothing before the first answer, nor signed out");
   FakeBalance balance{.read = FakeBalanceRead{"content"},
@@ -1419,6 +1425,36 @@ void ComputeBarCases() {
   const ComputeBarLook under = ComputeBarLookOf(&below);
   Check(under.isBelowZero() && under.usedPoints == 10'000 && under.availablePoints == 0,
         "bar: below nothing, what was used is all of it");
+
+  // the storage that the plan includes comes first
+  FakeBalance stored = balance;
+  stored.read = FakeBalanceRead{"content"};
+  const ComputeBarLook before = ComputeBarLookOf(&stored);
+  Check(!before.storageShown && before == full, "bar: no storage in the plan, the three as they were");
+  stored.storage_used_byte_count = 3'200'000'000;
+  stored.storage_included_byte_count = 10'000'000'000;
+  stored.storage_used_points = 384;
+  stored.storage_left_points = 816;
+  Check(ComputeBarLookOf(&stored) == full, "bar: nothing of the storage counts while it isn't shown");
+  stored.storage_shown = true;
+  stored.used_points = 1'376;
+  stored.set_aside_points = 1'918;
+  stored.available_points = 5'506;
+  const ComputeBarLook storage = ComputeBarLookOf(&stored);
+  Check(storage.storageShown && storage.storageUsedPoints == 384 && storage.storageLeftPoints == 816 &&
+            storage.storageUsedByteCount == 3'200'000'000 && storage.storageIncludedByteCount == 10'000'000'000,
+        "bar: the storage's two parts and its bytes, as the sdk has them");
+  Check(storage.storageUsedPoints + storage.storageLeftPoints + storage.usedPoints + storage.setAsidePoints +
+                storage.availablePoints == 10'000 && storage.availableNanoUsd == 12'400'000'000,
+        "bar: all five are the whole of it, and the amount stays the money's");
+  stored.storage_used_byte_count = 12'500'000'000;
+  Check(ComputeBarLookOf(&stored).storageUsedByteCount == 12'500'000'000, "bar: more than is included is said as it is");
+  stored.read = FakeBalanceRead{"loading"};
+  Check(!ComputeBarLookOf(&stored).storageShown && isTrackAlone(ComputeBarLookOf(&stored)),
+        "bar: no storage before it was read");
+  stored.read = FakeBalanceRead{"failed", true};
+  Check(!ComputeBarLookOf(&stored).storageShown && isTrackAlone(ComputeBarLookOf(&stored)),
+        "bar: nor where it couldn't be");
 }
 
 // ---- a read -----------------------------------------------------------------

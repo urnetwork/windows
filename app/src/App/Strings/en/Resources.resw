@@ -11123,6 +11123,10 @@ right way</value>
     <value>Compute balance: {0} used, {1} set aside, {2} available</value>
     <comment>The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What a screen reader says for the whole bar, which is one button. Each placeholder is a dollar amount such as "$5.00".</comment>
   </data>
+  <data name="compute_bar_label_storage" xml:space="preserve">
+    <value>Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available</value>
+    <comment>The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as "3.2 GB" and "10 GB"; the others are dollar amounts such as "$5.00".</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Nothing to show.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -11843,6 +11847,14 @@ right way</value>
     <value>Hosted files will be deleted in {} days.</value>
     <comment>The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.</comment>
   </data>
+  <data name="compute_storage_first" xml:space="preserve">
+    <value>This is used first. Your balance pays only for what’s stored above it.</value>
+    <comment>The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.</comment>
+  </data>
+  <data name="compute_storage_included" xml:space="preserve">
+    <value>Included storage</value>
+    <comment>The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).</comment>
+  </data>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>These files are read-only. To move them to local storage islands, run {} on your computer.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
@@ -11850,6 +11862,10 @@ right way</value>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Reserved for storage retention</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
+  <data name="compute_storage_used_of" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as "3.2 GB" and "10 GB".</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store.</value>

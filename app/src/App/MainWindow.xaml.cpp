@@ -2704,6 +2704,11 @@ void MainWindow::OpenComputePage(urnw::sidecar::Areas::Factory const& make, std:
                self->SelectDestination(L"support");
              }
            },
+       .hasShell =
+           [weak] {
+             auto self = weak.get();
+             return self && self->sidecarShell_;
+           },
        .sheetOpen =
            [weak] {
              auto self = weak.get();

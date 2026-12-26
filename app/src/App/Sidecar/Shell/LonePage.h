@@ -35,6 +35,8 @@ class LonePage : public std::enable_shared_from_this<LonePage> {
     std::function<void()> back;
     // A link of the page's leads elsewhere, so it asks to be taken away for good.
     std::function<void(Section, std::vector<Route>)> follow;
+    // whether there is a shell that such a link opens in
+    std::function<bool()> hasShell;
     // the window's single-sheet gate: one ContentDialog at a time
     std::function<bool()> sheetOpen;
     std::function<void(bool open)> setSheetOpen;

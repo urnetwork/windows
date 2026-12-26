@@ -65,6 +65,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="#87FB67" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="#E6EA23" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="#FF6C58" />
+            <SolidColorBrush x:Key="KitComputeStorageUsedBrush" Color="#87FB67" />
+            <SolidColorBrush x:Key="KitComputeStorageLeftBrush" Color="#1B8308" />
+            <SolidColorBrush x:Key="KitComputeStorageEdgeBrush" Color="#1B8308" />
             <SolidColorBrush x:Key="KitComputeUsedBrush" Color="#ED8FFF" />
             <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="#F5C242" />
             <SolidColorBrush x:Key="KitComputeTrackBrush" Color="#5A5A5A" />
@@ -120,6 +123,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="#1B8308" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="#9C7000" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="#E5351D" />
+            <SolidColorBrush x:Key="KitComputeStorageUsedBrush" Color="#185710" />
+            <SolidColorBrush x:Key="KitComputeStorageLeftBrush" Color="#1B8308" />
+            <SolidColorBrush x:Key="KitComputeStorageEdgeBrush" Color="#1B8308" />
             <SolidColorBrush x:Key="KitComputeUsedBrush" Color="#C320D9" />
             <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="#9C7000" />
             <SolidColorBrush x:Key="KitComputeTrackBrush" Color="#5C6066" />
@@ -172,6 +178,9 @@
             <SolidColorBrush x:Key="KitGoodMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KitCautionMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KitFailedMarkBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="KitComputeStorageUsedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="KitComputeStorageLeftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="KitComputeStorageEdgeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KitComputeUsedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="KitComputeSetAsideBrush" Color="{ThemeResource SystemColorHotlightColor}" />
             <SolidColorBrush x:Key="KitComputeTrackBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
@@ -469,6 +478,16 @@
         <Setter Property="StrokeThickness" Value="1.6" />
     </Style>
     <!-- the compute balance's bar and its key, under the transfer balance's -->
+    <Style x:Key="KitComputeStorageUsedStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitComputeStorageUsedBrush}" />
+    </Style>
+    <!-- in a contrast theme it is that one's outline -->
+    <Style x:Key="KitComputeStorageLeftStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitComputeStorageLeftBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource KitComputeStorageEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
+    </Style>
     <Style x:Key="KitComputeUsedStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource KitComputeUsedBrush}" />
     </Style>
@@ -477,6 +496,9 @@
     </Style>
     <Style x:Key="KitComputeTrackStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource KitComputeTrackBrush}" />
+    </Style>
+    <Style x:Key="KitDotComputeStorageUsedStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
+        <Setter Property="Fill" Value="{ThemeResource KitComputeStorageUsedBrush}" />
     </Style>
     <Style x:Key="KitDotComputeUsedStyle" TargetType="Ellipse" BasedOn="{StaticResource KitDotStyle}">
         <Setter Property="Fill" Value="{ThemeResource KitComputeUsedBrush}" />

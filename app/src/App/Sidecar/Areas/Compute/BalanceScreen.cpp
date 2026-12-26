@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ProvidersScreen.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
@@ -289,6 +290,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       files.command = kMigrateCommand;
       items.push_back({.key = "storage-warning", .part = std::move(files)});
     }
+    const ComputeBarLook bar = ComputeBarLookOf(host().compute().now());
+    if (bar.shown) AddBar(items, bar);
     items.push_back(
         {.key = "balance", .part = kit::Words{BalanceText(now.balance_nano_usd), kit::WordsUse::Figure}});
     const auto note = [&items](const char* id, const hstring& words) {
@@ -301,13 +304,34 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     // a part of the balance above, never an amount beside it
     if (0 < now.promo_nano_usd) note("promo", Say("compute_promo_part", BalanceIn(now.promo_nano_usd)));
     kit::Facts figures{{{Loc("available"), BalanceText(now.available_nano_usd)}}};
-    const ComputeBarLook bar = ComputeBarLookOf(host().compute().now());
     if (bar.figure == ComputeBarLook::Figure::Amount && !bar.sinceDay.empty()) {
       figures.facts.push_back(
           {Say("compute_used_since", InSentence(bot::ModelDayText(bar.sinceDay))), BalanceText(bar.usedNanoUsd)});
     }
     if (now.held_nano_usd != 0) figures.facts.push_back({Loc("compute_held"), BalanceText(now.held_nano_usd)});
     items.push_back({.key = "figures", .part = std::move(figures)});
+  }
+
+  // The bar that led here, from the same snapshot, and what is used before the balance.
+  void AddBar(Items& items, const ComputeBarLook& bar) {
+    items.push_back({.key = "bar", .part = kit::Custom{.make =
+                                                           [this] {
+                                                             parts_ = std::make_unique<ComputeParts>(
+                                                                 ComputeParts::Place{.speaks = true});
+                                                             return parts_->root();
+                                                           },
+                                                       .update = [this, bar](const auto&) { parts_->Draw(bar); }}});
+    if (!bar.storageShown) return;
+    kit::Row storage{.key = "included-storage",
+                     .title = Loc("compute_storage_included"),
+                     .whole = true,
+                     .supporting = Loc("compute_storage_first"),
+                     .end = kit::End::Value(StoredOfIncluded(bar))};
+    if (context().hasPages()) {
+      storage.end = kit::End::Go(StoredOfIncluded(bar));
+      storage.press = [this] { context().open({"ST3", ""}); };
+    }
+    items.push_back({.key = "included-storage", .part = kit::Group{{std::move(storage)}}});
   }
 
   void AddPay(Items& items) {
@@ -580,6 +604,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       nullptr;
   bool redeeming_ = false;
   std::string code_;
+  // the bar's drawing, as long as its item stands
+  std::unique_ptr<ComputeParts> parts_;
   Plans::Listening listening_;
   ComputeBalance::Listening listeningBar_;
   // last, so they close while what they draw still stands
@@ -807,6 +833,22 @@ urnet::SidecarComputeBarSnapshot SampleBar() {
   return now;
 }
 
+constexpr int64_t kGb = 1'000'000'000;
+
+// The same with storage in the plan, which leaves the rest of the bar to the money.
+urnet::SidecarComputeBarSnapshot SampleBarStorage(int64_t usedByteCount, int64_t usedPoints) {
+  urnet::SidecarComputeBarSnapshot now = SampleBar();
+  now.storage_shown = true;
+  now.storage_used_byte_count = usedByteCount;
+  now.storage_included_byte_count = 10 * kGb;
+  now.storage_used_points = usedPoints;
+  now.storage_left_points = 1'200 - usedPoints;
+  now.used_points = 1'376;
+  now.set_aside_points = 1'918;
+  now.available_points = 5'506;
+  return now;
+}
+
 urnet::SidecarComputeBarSnapshot SampleBarRead(const char* state, bool canRetry = false) {
   urnet::SidecarComputeBarSnapshot now;
   now.version = 1;
@@ -844,16 +886,41 @@ void AddBarPreviews(Areas& areas) {
   urnet::SidecarComputeBarSnapshot none = SampleBar();
   none.shown = false;
   add("account.bar-none", none);
+  add("account.bar-storage", SampleBarStorage(3'200'000'000, 384));
+  add("account.bar-storage-unused", SampleBarStorage(0, 0));
+  add("account.bar-storage-full", SampleBarStorage(10 * kGb, 1'200));
+  add("account.bar-storage-above", SampleBarStorage(12'500'000'000, 1'200));
+  // nothing but the storage: it is the whole bar, beside $0.00
+  urnet::SidecarComputeBarSnapshot alone = SampleBarStorage(3'200'000'000, 3'200);
+  alone.storage_left_points = 6'800;
+  alone.used_nano_usd = alone.set_aside_nano_usd = alone.available_nano_usd = alone.total_nano_usd = 0;
+  alone.used_points = alone.set_aside_points = alone.available_points = 0;
+  add("account.bar-storage-alone", alone);
+  // the longest words: a large Team's pool beside the largest amounts
+  urnet::SidecarComputeBarSnapshot pool = large;
+  pool.storage_shown = true;
+  pool.storage_used_byte_count = 1'234 * kGb;
+  pool.storage_included_byte_count = 2'500 * kGb;
+  pool.storage_used_points = 2'468;
+  pool.storage_left_points = 2'532;
+  pool.used_points = 2'189;
+  pool.set_aside_points = 150;
+  pool.available_points = 2'661;
+  add("account.bar-storage-pool", pool);
 }
 
 template <class Then>
-Areas::Preview PreviewOf(Snapshot sample, Then then) {
-  return {.section = Section::Account, .detail = [sample = std::move(sample), then](const ScreenContext& context) {
-            auto screen = std::make_shared<BalanceScreen>(context);
-            screen->ShowSample(sample);
-            then(*screen);
-            return screen;
-          }};
+Areas::Preview PreviewOf(Snapshot sample, Then then,
+                         std::optional<urnet::SidecarComputeBarSnapshot> bar = std::nullopt) {
+  return {.section = Section::Account,
+          .detail =
+              [sample = std::move(sample), then](const ScreenContext& context) {
+                auto screen = std::make_shared<BalanceScreen>(context);
+                screen->ShowSample(sample);
+                then(*screen);
+                return screen;
+              },
+          .bar = std::move(bar)};
 }
 
 }  // namespace
@@ -868,7 +935,9 @@ void AddBalance(Areas& areas) {
   areas.AddScreen("T7", MakeBalance);
   AddBarPreviews(areas);
   const auto nothing = [](BalanceScreen&) {};
-  areas.AddPreview("account.balance", PreviewOf(Sample(), nothing));
+  areas.AddPreview("account.balance", PreviewOf(Sample(), nothing, SampleBar()));
+  areas.AddPreview("account.balance-storage",
+                   PreviewOf(Sample(), nothing, SampleBarStorage(3'200'000'000, 384)));
   areas.AddPreview("account.balance-low", PreviewOf(SampleLow(), nothing));
   areas.AddPreview("account.balance-unread", PreviewOf(SampleUnread(), nothing));
   areas.AddPreview("account.balance-providers", PreviewOf(Sample(), [](BalanceScreen& screen) {

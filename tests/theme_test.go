@@ -214,6 +214,9 @@ var themeShippedDark = map[string]string{
 	// the compute balance's bar, at the dark kUrPink and kUrAmber
 	"kComputeUsed":     "#ED8FFF",
 	"kComputeSetAside": "#F5C242",
+	// the storage a plan includes: kUrGreen, and a green of its own for what is left
+	"kComputeStorageUsed": "#87FB67",
+	"kComputeStorageLeft": "#1B8308",
 }
 
 // The light theme's surfaces (Palette.dc.html, dim): the page, the raised

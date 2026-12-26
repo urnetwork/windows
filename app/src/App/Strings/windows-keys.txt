@@ -2309,6 +2309,7 @@ compute_auto_renew_turn_on
 compute_balance_as_of
 compute_balance_unread
 compute_bar_label
+compute_bar_label_storage
 compute_breakdown_empty
 compute_by_agent
 compute_by_agent_month
@@ -2466,8 +2467,11 @@ compute_state_grace
 compute_state_low
 compute_state_suspended
 compute_storage_delete_days
+compute_storage_first
+compute_storage_included
 compute_storage_move_files
 compute_storage_reserve
+compute_storage_used_of
 compute_takes_over_app_store
 compute_takes_over_ended
 compute_takes_over_google_play

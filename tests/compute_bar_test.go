@@ -82,7 +82,7 @@ func TestComputeBarKeepsItsRoomOnlyWhileShown(t *testing.T) {
 	draw := DefinitionBody(t, "ComputeBar.cpp", bar, "void ComputeBar::Draw() {")
 	ProvideRequire(t, "ComputeBar::Draw", draw, "if (onShown_) onShown_(look.shown);",
 		"root_.Visibility(look.shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);")
-	ProvideRequireOrder(t, "ComputeBar::Draw", draw, "if (!look.shown) return;", "DrawParts(look);")
+	ProvideRequireOrder(t, "ComputeBar::Draw", draw, "if (!look.shown) return;", "parts_->Draw(look);")
 	// an app that has none reads nothing of the kit
 	ProvideRequire(t, "ComputeBar::Draw", draw, "if (look.shown && !amount_) Build();")
 	if strings.Count(bar, "kit::Load();") != 1 ||
@@ -90,16 +90,26 @@ func TestComputeBarKeepsItsRoomOnlyWhileShown(t *testing.T) {
 		t.Error("the bar reads the kit's styles before it shows")
 	}
 	words := DefinitionBody(t, "ComputeBar.cpp", bar, "void ComputeBar::DrawWords(const ComputeBarLook& look) {")
-	for name, body := range map[string]string{"ComputeBar::DrawParts": DefinitionBody(t, "ComputeBar.cpp", bar,
-		"void ComputeBar::DrawParts(const ComputeBarLook& look) {"), "ComputeBar::DrawWords": words} {
+	parts := DefinitionBody(t, "ComputeBar.cpp", bar, "void ComputeParts::Draw(const ComputeBarLook& look) {")
+	// but for the storage's key: a plan has it or has not
+	parts = strings.Replace(parts, "storageKey_.Visibility(look.storageShown ?", "", 1)
+	for name, body := range map[string]string{"ComputeParts::Draw": parts, "ComputeBar::DrawWords": words} {
 		if strings.Contains(body, "Visibility(") {
 			t.Errorf("%s hides a part of the bar, and the page moves when it comes back", name)
 		}
 	}
 	// one button with one name; every word in it is hidden from a screen reader
-	ProvideRequire(t, "ComputeBar::DrawWords", words, `Say("compute_bar_label",`, "SetName(root_, name);", `Loc("loading")`)
-	if made, hidden := strings.Count(bar, "kit::MakeText("), strings.Count(bar, "HideFromReader(block);"); made != 1 || hidden != 1 {
+	ProvideRequire(t, "ComputeBar::DrawWords", words, "SetName(root_, ComputeParts::Spoken(look));", `Loc("loading")`)
+	spoken := DefinitionBody(t, "ComputeBar.cpp", bar, "hstring ComputeParts::Spoken(const ComputeBarLook& look) {")
+	ProvideRequireOrder(t, "ComputeParts::Spoken", spoken, `if (!look.storageShown) return Say("compute_bar_label", used, setAside, available);`,
+		`Say("compute_bar_label_storage", SizeInSentence(look.storageUsedByteCount),`)
+	// but for the words over T7's own bar, which is no button
+	made, hidden := strings.Count(bar, "kit::MakeText("), strings.Count(bar, "HideFromReader(block);")
+	if speaks := strings.Count(bar, "spoken_ = kit::MakeText("); made-speaks != 1 || speaks != 1 || hidden != 1 {
 		t.Errorf("the bar makes text in %d places and hides it in %d", made, hidden)
+	}
+	if strings.Contains(DefinitionBody(t, "ComputeBar.cpp", bar, "void ComputeBar::Build() {"), ".speaks") {
+		t.Error("the button's bar speaks beside the button's own name")
 	}
 	if count := strings.Count(bar, "controls::Button"); count != 0 {
 		t.Errorf("the bar makes %d more buttons than itself", count)
@@ -211,6 +221,52 @@ func TestComputeBalanceWithoutASidecar(t *testing.T) {
 	ProvideRequireOrder(t, "MoveComputePage", DefinitionBody(t, "MainWindow.xaml.cpp",
 		StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")), "void MainWindow::MoveComputePage() {"),
 		"computePlans_->isPaying()) return;", "computePlans_.reset();")
+}
+
+// The storage that the plan includes is the bar's first part and the key's first word, in
+// bytes as Storage writes them, and T7 begins with the same bar and a row to Storage.
+func TestComputeBarBeginsWithTheIncludedStorage(t *testing.T) {
+	bar := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/ComputeBar.cpp"))
+	draw := DefinitionBody(t, "ComputeBar.cpp", bar, "void ComputeParts::Draw(const ComputeBarLook& look) {")
+	order := []string{`{L"KitComputeStorageUsedStyle", look.storageUsedPoints}`, `{L"KitComputeStorageLeftStyle", look.storageLeftPoints}`,
+		`{L"KitComputeUsedStyle", look.usedPoints}`, `{L"KitComputeSetAsideStyle", look.setAsidePoints}`,
+		`{L"KitComputeTrackStyle", look.availablePoints}`}
+	for i := 1; i < len(order); i++ {
+		ProvideRequireOrder(t, "ComputeParts::Draw", draw, order[i-1], order[i])
+	}
+	key := DefinitionBody(t, "ComputeBar.cpp", bar, "ComputeParts::ComputeParts(const Place& place) {")
+	ProvideRequireOrder(t, "ComputeParts", key, "keys.Children().Append(storageKey_);", `add(L"KitDotComputeUsedStyle", Loc("used_data_key"));`)
+	sizes := DefinitionBody(t, "ComputeBar.cpp", bar, "hstring StoredOfIncluded(const ComputeBarLook& look) {")
+	ProvideRequire(t, "StoredOfIncluded", sizes, `Say("compute_storage_used_of", SizeInSentence(look.storageUsedByteCount),`)
+	if strings.Contains(bar, "FormatByteCount") {
+		t.Error("the storage is written in the transfer balance's units, and Storage says another number")
+	}
+	// the storage's own green, no part's color twice in any theme
+	kit := stripXamlComments(ReadAppSource(t, "Sidecar/Kit/Kit.xaml"))
+	brushes := regexp.MustCompile(`x:Key="KitCompute(StorageUsed|StorageLeft|Used|SetAside|Track)Brush" Color="([^"]+)"`).FindAllStringSubmatch(kit, -1)
+	if len(brushes) != 15 {
+		t.Fatalf("Kit.xaml has %d brushes for the bar's five parts, expected them in three dictionaries", len(brushes))
+	}
+	for theme := 0; theme < 3; theme++ {
+		seen := map[string]string{}
+		for _, brush := range brushes[5*theme : 5*theme+5] {
+			if other, twice := seen[brush[2]]; twice {
+				t.Errorf("dictionary %d draws %s and %s in the same color %s", theme, other, brush[1], brush[2])
+			}
+			seen[brush[2]] = brush[1]
+		}
+	}
+
+	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
+	balance := DefinitionBody(t, "BalanceScreen.cpp", screen, "void AddBalance(Items& items) {")
+	ProvideRequireOrder(t, "BalanceScreen::AddBalance", balance, "if (bar.shown) AddBar(items, bar);", `{.key = "balance",`)
+	begins := DefinitionBody(t, "BalanceScreen.cpp", screen, "void AddBar(Items& items, const ComputeBarLook& bar) {")
+	ProvideRequireOrder(t, "BalanceScreen::AddBar", begins, "parts_->Draw(bar);", "if (!bar.storageShown) return;")
+	ProvideRequire(t, "BalanceScreen::AddBar", begins, `Loc("compute_storage_included")`, `Loc("compute_storage_first")`)
+	// a page by itself has no Storage to open, and shows no way there
+	ProvideRequireOrder(t, "BalanceScreen::AddBar", begins, "if (context().hasPages()) {", `context().open({"ST3", ""});`)
+	ProvideRequire(t, "OpenComputePage", DefinitionBody(t, "MainWindow.xaml.cpp", StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")),
+		"void MainWindow::OpenComputePage("), "return self && self->sidecarShell_;")
 }
 
 // The credits are a page of T7 beside the activity: read only while open, each kind and
