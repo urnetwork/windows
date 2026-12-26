@@ -10,6 +10,7 @@
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 
 #include <algorithm>
+#include <any>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -18,6 +19,7 @@
 #include "AppRuleRows.h"  // the app split rules sheet's list: one row per app
 #include "AppSplitPresentation.h"  // the app split rules sheet where the driver does not load
 #include "ConnectionRegion.h"  // the DNS editor's region picker
+#include "DialogDismiss.h"
 #include "DnsPresetPresentation.h"  // the DNS editor's sdk keys
 #include "FastDnsOnConnect.h"
 #include "Localization.h"
@@ -239,6 +241,7 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   return dialog;
 }
 
@@ -1326,6 +1329,13 @@ bool DnsDraftSame(std::optional<urnet::DnsResolverSettings> const& a,
   return json(*a) == json(*b);
 }
 
+// What a dismissed editor held (dismiss::KeepDraft), with the reading it was of.
+struct DnsEdits {
+  std::optional<urnet::DnsResolverSettings> opened;
+  std::optional<urnet::DnsResolverSettings> draft;
+};
+constexpr const char* kDnsDraft = "custom-dns";
+
 // Settings from one of the sdk's helpers, or none when the call failed
 // (ReadSdkList's guard; each call site logs once).
 template <typename Fn>
@@ -1388,7 +1398,17 @@ std::shared_ptr<DnsEditorSheet> DnsEditorSheet::Create(
   sheet->draft_ = current;
   sheet->original_ = current;
   sheet->status_ = status;
+  // the edits a dismissed editor held, while the settings are still those they
+  // were made to
+  const std::any kept = dismiss::TakeDraft(kDnsDraft);
+  const auto* edits = std::any_cast<DnsEdits>(&kept);
+  if (edits != nullptr && DnsDraftSame(edits->opened, current)) sheet->draft_ = edits->draft;
   sheet->Build(root);
+  dismiss::KeepDraft(sheet->dialog_, kDnsDraft, [weak = sheet->weak_from_this()]() -> std::any {
+    auto self = weak.lock();
+    if (!self || DnsDraftSame(self->draft_, self->original_)) return {};
+    return DnsEdits{self->original_, self->draft_};
+  });
   return sheet;
 }
 

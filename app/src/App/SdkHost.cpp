@@ -10342,6 +10342,7 @@ void SdkHost::SessionWorkerLoop() {
                 req.reason);
         try {
           TeardownSessionLocked();
+          RestoreApiAuthorizationLocked();
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the dead session failed: {}", e.what());
         }
@@ -10452,6 +10453,7 @@ void SdkHost::SessionWorkerLoop() {
       if (plan.tearDownDevice && device_) {
         try {
           TeardownSessionLocked(/*stopTunnel=*/false);
+          RestoreApiAuthorizationLocked();
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the stale session failed: {}", e.what());
         }
@@ -11149,6 +11151,7 @@ SdkHost::RpcSyncState SdkHost::CheckSessionSync(std::uint64_t generation,
     // kill switch on or off (owner rule, 2026-12-16), until the user presses
     // Connect again or Disconnect.
     TeardownSessionLocked(/*stopTunnel=*/!reattached, /*hold=*/!reattached);
+    RestoreApiAuthorizationLocked();
   } catch (const std::exception& e) {
     LogError("sdkhost: teardown of the refused rpc session failed: {}", e.what());
   }
@@ -11559,6 +11562,16 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   // and there is no control to remove it. device_ is already cleared above, so
   // this publishes an INACTIVE notice — which is the retraction.
   PublishModeNotice();
+}
+
+void SdkHost::RestoreApiAuthorizationLocked() {
+  if (!api_) return;
+  std::string byJwt;
+  {
+    std::scoped_lock lock(storedSignInMutex_);
+    byJwt = storedSignIn_.byJwt;
+  }
+  if (!byJwt.empty()) api_->setByJwt(byJwt);
 }
 
 // Past the sdk's own 2 s bound for its sign-out: the tail's local half runs at

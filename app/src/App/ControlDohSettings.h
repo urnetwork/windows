@@ -54,6 +54,9 @@ class ControlDohBlock : public std::enable_shared_from_this<ControlDohBlock> {
 
   // The block's root, for the host to place under its title.
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Root() const { return root_; }
+  // Keeps what was typed when `dialog`, which holds the block, is dismissed, for
+  // the next one that opens on the same list. Before Load().
+  void KeepDraft(winrt::Microsoft::UI::Xaml::Controls::ContentDialog const& dialog);
 
   // Reads the space's servers off the UI thread into the box. After a save it
   // is the read-back: the sdk stores the list normalized, repeats dropped and
@@ -84,6 +87,9 @@ class ControlDohBlock : public std::enable_shared_from_this<ControlDohBlock> {
   // the servers could be read, so there is something to edit and save
   bool loaded_ = false;
   bool busy_ = false;
+  // the box as the last read filled it
+  winrt::hstring read_;
+  bool keepsDraft_ = false;
 
   winrt::Microsoft::UI::Xaml::Controls::StackPanel root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock description_{nullptr};

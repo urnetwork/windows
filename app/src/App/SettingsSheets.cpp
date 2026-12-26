@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
@@ -22,6 +23,7 @@
 #include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
 #include "CallFailureWords.h"
+#include "DialogDismiss.h"
 #include "SignInMethodChange.h"  // an added sign-in method that did not go through
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
@@ -547,7 +549,8 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   return panel;
 }
 
-ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {
+ContentDialog MakeSheet(XamlRoot const& root, hstring const& title,
+                        dismiss::Dismissal dismissal) {
   ContentDialog dialog;
   dialog.XamlRoot(root);
   dialog.Title(winrt::box_value(title));
@@ -555,6 +558,7 @@ ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // a dialog is hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -1246,6 +1250,7 @@ void AddAuthSheet::Build(XamlRoot const& root) {
   authBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "add-sign-in", authBox_);
   signInPanel_.Children().Append(authBox_);
   passwordBox_ = PasswordBox();
   passwordBox_.Style(Lookup(L"UrPasswordInputStyle"));
@@ -1618,6 +1623,7 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
   emailBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "email-change", emailBox_);
   newEmailPanel_.Children().Append(emailBox_);
   content.Children().Append(newEmailPanel_);
 
@@ -2132,6 +2138,7 @@ void GuestConversionSheet::Build(XamlRoot const& root, SubscriptionBalanceStore&
   authBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "guest-conversion", authBox_);
   signInPanel_.Children().Append(authBox_);
   passwordBox_ = PasswordBox();
   passwordBox_.Style(Lookup(L"UrPasswordInputStyle"));
@@ -2273,6 +2280,7 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
     self->ApplyGate();
     if (self->sdk_.IsLoggedIn()) self->errorText_.Visibility(Visibility::Collapsed);
   });
+  dismiss::KeepDraft(dialog_, "referral-network", codeBox_);
   content.Children().Append(codeBox_);
 
   // Unlink lives below the update field and only appears when there is

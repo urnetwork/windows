@@ -169,8 +169,9 @@ struct PaymentTabView {
   std::string id;  // the asset of a tab of one coin, or kTabMoreCoins
   std::string label;
   std::string labelKey;
-  // the marks the tab shows, in order: for More coins each coin's, as separate
-  // marks with space between them, never one badge
+  // the marks that stand for the tab's coins, in order: for More coins each
+  // coin's. The row draws each beside its coin in the list under the tabs, and
+  // none in the tab, whose words need the room.
   std::vector<std::string> iconKeys;
   std::vector<PaymentCoinView> coins;  // in the sub-selector's order
   bool available = false;              // one of its coins is
@@ -213,6 +214,23 @@ inline std::string MethodToSelect(const std::vector<PaymentTabView>& tabs, std::
 // A tab opens a sub-selector of its coins (More coins); a tab of one coin is
 // that coin.
 inline bool TabOpensCoins(const PaymentTabView& tab) { return tab.id == kTabMoreCoins; }
+
+// The first tab of each line of the row, for tabs this wide in `room`: a line
+// takes tabs while they fit, and one at least, so the row goes on on another
+// line where they do not fit one, and no way to pay is cut or left out (owner,
+// 2026-12-23). One line while the room is not known (before the first layout).
+inline std::vector<size_t> TabLineStarts(const std::vector<double>& widths, double room) {
+  std::vector<size_t> starts;
+  double used = 0;
+  for (size_t index = 0; index < widths.size(); ++index) {
+    used += widths[index];
+    if (index == 0 || (0 < room && room < used)) {
+      starts.push_back(index);
+      used = widths[index];
+    }
+  }
+  return starts;
+}
 
 // The coin chosen last in each tab of a row while it is up, by tab id: the
 // `lastChosen` a tap on that tab hands the sdk, which chooses it again while

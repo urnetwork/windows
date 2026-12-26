@@ -59,6 +59,8 @@ class Top200ClaimSheet : public std::enable_shared_from_this<Top200ClaimSheet> {
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   void BuildClaim();
   void BuildLeave();
+  // From the question back to the claim; false from the claim.
+  bool StepBack();
   void Draw();
   void DrawAction();
   void DrawDevice();

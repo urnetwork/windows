@@ -39,7 +39,7 @@
 #include "BittensorKeyPlatform.h"
 #include "BittensorKeyPresentation.h"
 #include "Sdk.h"
-#include "StillWorkingLine.h"  // "Still working" under Claim now while it runs long
+#include "StillWorkingLine.h"  // "Still working" while a signing or Claim now runs long
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -74,6 +74,9 @@ class BittensorKeySheet : public std::enable_shared_from_this<BittensorKeySheet>
                     std::shared_ptr<urnet::BittensorLocalKeyFlow> flow);
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
+  // One step back, from what deleting means or from the two words; false from
+  // the main step, which has none.
+  bool StepBack();
   void BuildMain();
   void BuildDeleteExplained();
   void BuildConfirm();
@@ -125,6 +128,8 @@ class BittensorKeySheet : public std::enable_shared_from_this<BittensorKeySheet>
   winrt::Microsoft::UI::Xaml::Controls::Button confirmButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing confirmRing_{nullptr};
   bool wordsReady_ = false;
+  // under the signing notice and the two words' button, while a signing runs long
+  StillWorkingLine stillWorking_;
 };
 
 // Claim now through URnetwork's relay, from the settlement v2 tile: the
