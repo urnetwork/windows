@@ -91,6 +91,15 @@ class Plans : public std::enable_shared_from_this<Plans> {
   const std::string& enclaveWhy() const { return enclaveWhy_; }
   // What a member asked for (T66).
   void OpenRequest(const std::string& key);
+  // Pay as you go, whose page T7 shows (Areas/Compute/PaygoPage.h). Null before the first
+  // snapshot.
+  const urnet::SidecarComputePaygo* paygo() const;
+  // T7 is on the screen, and its row of pay as you go is this controller's: where no
+  // sidecar brings one, it opens on the member's Api.
+  void OpenForBalance();
+  void OpenPaygo();
+  // What was sent goes on.
+  void ClosePaygo();
   // The page where a renewal is ended, by its market. It ends nothing by itself.
   void ManageRenewal(const std::string& market);
 
@@ -118,7 +127,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // `open` runs off the UI thread.
   void OpenController(std::function<Opened()> open);
   void OpenAlone();
-  // A sheet is open, or something paid for is still on its way.
+  bool isPaygoOpen() const;
+  // A sheet or pay as you go is open, or something paid for is still on its way.
   bool isPaying() const;
   // A press that needs the sidecar while that is still on its way isn't lost, for a moment.
   void Ask(std::function<void(const Controller&)> open, Needs needs);

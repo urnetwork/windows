@@ -25116,8 +25116,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>计费阈值和每月上限须为 {block} 的整数倍。</value>
-    <comment>Account, compute billing</comment>
+    <value>计费阈值和每月上限须为 {} 的整数倍。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>每月上限（美元）</value>
@@ -25136,8 +25136,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>在首张账单支付前，计费阈值不得超过 {max}。</value>
-    <comment>Account, compute billing</comment>
+    <value>在首张账单支付前，计费阈值不得超过 {}。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>请检查限额，每月上限须涵盖本月已充值的额度。</value>
@@ -25168,8 +25168,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>余额低于设定值时，我们将充值 {block} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。</value>
-    <comment>Account, compute billing</comment>
+    <value>余额低于设定值时，我们将充值 {} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>在 Stripe 中设置</value>

@@ -2310,6 +2310,8 @@ compute_balance_as_of
 compute_balance_unread
 compute_bar_label
 compute_bar_label_storage
+compute_billing_none
+compute_billing_open
 compute_breakdown_empty
 compute_by_agent
 compute_by_agent_month
@@ -2405,6 +2407,16 @@ compute_pay_store_two
 compute_pay_unknown
 compute_pay_unknown_still
 compute_pay_waiting_store
+compute_paygo_changed
+compute_paygo_limit_added
+compute_paygo_limit_amount
+compute_paygo_limit_max
+compute_paygo_off_failed
+compute_paygo_off_unknown
+compute_paygo_on_web
+compute_paygo_opened
+compute_paygo_page_failed
+compute_paygo_pay
 compute_paygo_state
 compute_per_month
 compute_plan_change_there

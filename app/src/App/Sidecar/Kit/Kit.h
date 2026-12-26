@@ -190,6 +190,8 @@ struct Row {
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
+  // Danger where that line says what is wrong
+  Tone supportingTone = Tone::Neutral;
   // a last fact of that line, drawn only where the whole line fits: when it was. A
   // screen reader always says it
   hstring ifRoom;

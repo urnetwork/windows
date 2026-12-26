@@ -26280,8 +26280,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>Задайте порог оплаты и месячный лимит, кратные {block}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Задайте порог оплаты и месячный лимит, кратные {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>Лимит на месяц (USD)</value>
@@ -26300,8 +26300,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>До оплаты первого счёта порог оплаты не может превышать {max}.</value>
-    <comment>Account, compute billing</comment>
+    <value>До оплаты первого счёта порог оплаты не может превышать {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>Проверьте лимиты. Лимит на месяц должен покрывать уже начисленные средства.</value>
@@ -26332,8 +26332,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>Когда баланс падает ниже порога, мы добавляем {block} на вычисления. Stripe выставляет счёт при достижении порога оплаты или в конце месяца.</value>
-    <comment>Account, compute billing</comment>
+    <value>Когда баланс падает ниже порога, мы добавляем {} на вычисления. Stripe выставляет счёт при достижении порога оплаты или в конце месяца.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>Настроить в Stripe</value>

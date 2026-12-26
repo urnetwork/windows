@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -417,4 +418,119 @@ func TestComputeCreditRefund(t *testing.T) {
 	// Return alone refunds nothing: the kit's sheet has no default button
 	ProvideRequire(t, "Kit.cpp", StripComments(ReadAppSource(t, "Sidecar/Kit/Kit.cpp")),
 		"dialog.DefaultButton(controls::ContentDialogButton::None);")
+}
+
+// Pay as you go over T7 (DESIGN-COMPUTE 48.9). What each state offers and says is
+// Core/PaygoLook.h, run by sidecar-core-tests.cpp; this is how the page draws it, what it
+// calls, and when the shared controller reads and closes.
+func TestComputePaygo(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PaygoPage.cpp"))
+	body := func(signature string) string { return DefinitionBody(t, "PaygoPage.cpp", page, signature) }
+	inOrder := func(name, source string, steps ...string) {
+		t.Helper()
+		at := 0
+		for _, step := range steps {
+			next := strings.Index(source[at:], step)
+			if next < 0 {
+				t.Errorf("%s: no %q after what stands before it", name, step)
+				return
+			}
+			at += next + len(step)
+		}
+	}
+
+	// from top to bottom, each part by its own field
+	inOrder("Items", body("std::vector<kit::Item> PaygoPage::Items() {"), "ViewOfRead(paygo->read, words)", "c.refresh();",
+		"if (look.state == PaygoState::None) return items;", "PaygoStateSays(", "if (look.paysInvoice) {",
+		`Loc("compute_paygo_pay")`, `Say("site_compute_paygo_rule", BalanceIn(paygo->block_nano_usd))`,
+		"paygo->threshold_nano_usd", "paygo->bill_at_nano_usd", "paygo->cap_nano_usd",
+		"if (look.turnsOn) {", `Loc("site_compute_paygo_setup")`, "Open(urnet::SidecarComputePaygoOn);",
+		"if (look.turnsOff) {", `Loc("site_compute_paygo_stop")`, "Open(urnet::SidecarComputePaygoOff);",
+		"if (look.onWeb) {", `Loc("compute_paygo_on_web")`, "c.openPaygoWeb();",
+		"if (look.reason != PaygoLook::Reason::None) {", `Loc("site_compute_paygo_role")`, `Loc("site_compute_paygo_closed")`,
+		"if (look.opensBilling) {", `Loc("compute_billing_open")`, "if (look.billingBusy) {",
+		"if (look.pageFailed != PaygoLook::PageFailed::None) {", `Loc("compute_billing_none")`, `Loc("compute_manage_failed")`)
+	// and none of those words anywhere else, where a store's build could show them
+	for word, count := range map[string]int{`"compute_paygo_on_web"`: 1, `"compute_paygo_pay"`: 1,
+		`"compute_billing_open"`: 2, `"site_compute_paygo_setup"`: 2} {
+		if got := strings.Count(page, word); got != count {
+			t.Errorf("PaygoPage.cpp says %s in %d places, want %d", word, got, count)
+		}
+	}
+
+	// it goes by itself once it is done, and says nothing of success
+	inOrder("DrawAsk", body("void PaygoPage::DrawAsk() {"), `if (look.ends) context_.plans->Act([](const Controller& c) { c.askPaygo(""); });`,
+		"look.kind != PaygoAskLook::Kind::None && !look.ends;", "ask_.Show(over_, context_,")
+	inOrder("AskSheet", body("SheetParts PaygoPage::AskSheet() {"), "PaygoErrorWords(look.kind, look.errorId), kit::Tone::Danger",
+		`Loc("compute_paygo_opened"), kit::Tone::Info`, `Loc("compute_paygo_off_unknown"), kit::Tone::Caution`,
+		"revision = look.revision", "c.sendPaygo(revision);", "sheet.canLeave = !look.busy;",
+		"AddForm(sheet, look, paygo);", ".enabled = look.canSend()", `Loc("site_compute_paygo_owed")`,
+		`isAgain ? Loc("try_again") : Loc("turn_off")`, ".enabled = look.canSend()")
+	form := body("void PaygoPage::AddForm(SheetParts& sheet, const PaygoAskLook& look, const Paygo& paygo) {")
+	inOrder("AddForm", form, ".text = winrt::to_hstring(text)", ".fill = 1,", ".enabled = !look.busy", "if (look.limit == limit) {",
+		"typed.line = LimitWords(look);", "c.setPaygoLimit(limitId, text);",
+		"ask.threshold_text, Limit::Threshold,", "urnet::SidecarComputePaygoThreshold", "ask.bill_at_text, Limit::BillAt,",
+		"urnet::SidecarComputePaygoBillAt", "ask.cap_text, Limit::Cap, urnet::SidecarComputePaygoCap",
+		`Say("site_compute_paygo_blocks"`)
+	errors := body("hstring PaygoErrorWords(PaygoAskLook::Kind kind, const std::string& errorId) {")
+	for id, key := range map[string]string{"OfferChanged": "compute_paygo_changed", "MayNotBuy": "site_compute_paygo_role",
+		"SalesClosed": "site_compute_paygo_closed", "InvoiceUnpaid": "site_compute_paygo_failed", "Guest": "compute_pay_guest",
+		"SignInAgain": "api_error_sign_in_again", "Offline": "compute_pay_offline", "Busy": "compute_redeem_rate_limited",
+		"NoBrowser": "compute_manage_failed"} {
+		ProvideRequire(t, "PaygoErrorWords", errors, "if (errorId == urnet::SidecarComputeError"+id+`) return Loc("`+key+`");`)
+	}
+
+	// T7 opens the page from its row, shows it alone, and closes it with itself
+	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
+	inOrder("BalanceScreen.cpp", screen, "~BalanceScreen() override {", "if (paygoShown_) context().plans->ClosePaygo();",
+		"void OpenController() {", "context().plans->OpenForBalance();", "void ShowList(OpenList list) {",
+		"if (list != OpenList::None && paygoShown_) context().plans->ClosePaygo();",
+		"PaygoRowOf(now.paygo_state, paygo && paygo->shows_off);", "if (state == PaygoState::None) return;",
+		"context().plans->OpenPaygo();", "void DrawPaygo() {",
+		`OpenInner("paygo", Loc("compute_tier_paygo"), [this] { context().plans->ClosePaygo(); });`)
+
+	// what the person did on the card company's page is asked for as they come back, and a
+	// sidecar that comes meanwhile takes nothing of the page away
+	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
+	inOrder("Plans::OnReturn", DefinitionBody(t, "Plans.cpp", plans, "void Plans::OnReturn() {"),
+		"if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;", "controller.refresh();")
+	ProvideRequire(t, "Plans::isPaying", DefinitionBody(t, "Plans.cpp", plans, "bool Plans::isPaying() const {"),
+		"isPaygoOpen()")
+	for signature, does := range map[string]string{"void Plans::OpenPaygo() {": "controller.openPaygo(); }, Needs::SignIn);",
+		"void Plans::ClosePaygo() {":     "Act([](const Controller& controller) { controller.closePaygo(); });",
+		"void Plans::OpenForBalance() {": "if (!openedFor_ && !openedAlone_) OpenAlone();"} {
+		ProvideRequire(t, signature, DefinitionBody(t, "Plans.cpp", plans, signature), does)
+	}
+}
+
+// A sentence with an amount in it has its place for one in every language: std::vformat
+// throws at a place with a name, and the app would end as the page opens.
+func TestComputeSentencesTakeTheirAmounts(t *testing.T) {
+	keys := map[string]bool{}
+	for _, name := range []string{"PaygoPage.cpp", "BalanceScreen.cpp"} {
+		source := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/"+name))
+		for _, said := range regexp.MustCompile(`\bSay\("([a-z0-9_]+)"`).FindAllStringSubmatch(source, -1) {
+			keys[said[1]] = true
+		}
+	}
+	if len(keys) < 20 {
+		t.Fatalf("found %d sentences with a value in them, want at least 20", len(keys))
+	}
+	files, err := filepath.Glob(filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "*", "Resources.resw"))
+	if err != nil || len(files) < 30 {
+		t.Fatalf("found %d languages: %v", len(files), err)
+	}
+	entry := regexp.MustCompile(`(?s)<data name="([a-z0-9_]+)"[^>]*>\s*<value>(.*?)</value>`)
+	named := regexp.MustCompile(`\{[^}0-9]`)
+	for _, file := range files {
+		source, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, text := range entry.FindAllStringSubmatch(string(source), -1) {
+			if keys[text[1]] && (named.MatchString(text[2]) || !strings.Contains(text[2], "{")) {
+				t.Errorf("%s, %s: %q has no place that Say fills", filepath.Base(filepath.Dir(file)), text[1], text[2])
+			}
+		}
+	}
 }

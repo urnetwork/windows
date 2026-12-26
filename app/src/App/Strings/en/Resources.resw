@@ -11127,6 +11127,14 @@ right way</value>
     <value>Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available</value>
     <comment>The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as "3.2 GB" and "10 GB"; the others are dollar amounts such as "$5.00".</comment>
   </data>
+  <data name="compute_billing_none" xml:space="preserve">
+    <value>No card has paid for anything yet, so there are no invoices.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After the row "Invoices, card and plans": no card has paid for anything yet, so the card company has no such page for this network.</comment>
+  </data>
+  <data name="compute_billing_open" xml:space="preserve">
+    <value>Invoices, card and plans</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. A row that opens the card company Stripe’s page of the network’s invoices, its card and the plans that the card pays.</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Nothing to show.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -11558,6 +11566,46 @@ right way</value>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>The store is still finishing this purchase. It shows here once it’s done, so don’t buy it again.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
+  </data>
+  <data name="compute_paygo_changed" xml:space="preserve">
+    <value>This changed since you opened it. Check it, then continue.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The limits or the state changed on another device while the person looked at the question, so nothing was sent. The question shows what holds now.</comment>
+  </data>
+  <data name="compute_paygo_limit_added" xml:space="preserve">
+    <value>{} was already added this month, so the cap can’t be lower.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field for the monthly cap, when it is less than what was already added this month. {added} is a dollar amount such as "$35.00".</comment>
+  </data>
+  <data name="compute_paygo_limit_amount" xml:space="preserve">
+    <value>Enter an amount above $0, such as 5 or 2.50.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under a field for one of the limits, when what was typed is no amount of dollars above zero with at most two decimals.</comment>
+  </data>
+  <data name="compute_paygo_limit_max" xml:space="preserve">
+    <value>This can be at most {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under a field for one of the limits, when the amount is too high. {max} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_paygo_off_failed" xml:space="preserve">
+    <value>It wasn’t turned off. Try again.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After "Turn off": it was refused or never sent, so it is still on. The button is still below.</comment>
+  </data>
+  <data name="compute_paygo_off_unknown" xml:space="preserve">
+    <value>We don’t know yet if it was turned off. Trying again is safe.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After "Turn off": the answer was lost, so nobody knows yet whether it is off. Below it is the button "Try again".</comment>
+  </data>
+  <data name="compute_paygo_on_web" xml:space="preserve">
+    <value>Change this on ur.io</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. A row that opens the page of the compute balance on the website ur.io, where this is turned on, changed and turned off.</comment>
+  </data>
+  <data name="compute_paygo_opened" xml:space="preserve">
+    <value>Finish on Stripe’s page. This updates when you come back.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After the button "Set up in Stripe": the card company Stripe’s page is open in the browser, and what is done there shows here once the person is back. It is not on yet.</comment>
+  </data>
+  <data name="compute_paygo_page_failed" xml:space="preserve">
+    <value>Stripe’s page didn’t open. Nothing was changed.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After the button "Set up in Stripe": the card company Stripe’s page could not be made, so nothing was turned on or changed. The button is still below.</comment>
+  </data>
+  <data name="compute_paygo_pay" xml:space="preserve">
+    <value>Pay the invoice</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After an unpaid invoice stopped it: the button that opens the card company’s page, where the invoice is paid.</comment>
   </data>
   <data name="compute_paygo_state" xml:space="preserve">
     <value>Adding {0} as you use it · {1} of {2} this month</value>
@@ -27298,8 +27346,8 @@ world's content</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>Set the threshold for billing and the monthly cap in multiples of {block}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Set the threshold for billing and the monthly cap in multiples of {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>Monthly cap (USD)</value>
@@ -27318,8 +27366,8 @@ world's content</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>Until the first invoice is paid, the billing threshold cannot exceed {max}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Until the first invoice is paid, the billing threshold cannot exceed {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>Check the limits. The monthly cap must cover credits already added this month.</value>
@@ -27350,8 +27398,8 @@ world's content</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>When the balance falls below your limit, we add {block} in compute credit. Stripe bills for these credits at the billing threshold or at month end.</value>
-    <comment>Account, compute billing</comment>
+    <value>When the balance falls below your limit, we add {} in compute credit. Stripe bills for these credits at the billing threshold or at month end.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>Set up in Stripe</value>

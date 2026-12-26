@@ -27055,8 +27055,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>حدّد حد الفوترة والحد الشهري بمضاعفات {block}.</value>
-    <comment>Account, compute billing</comment>
+    <value>حدّد حد الفوترة والحد الشهري بمضاعفات {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>الحد الشهري (دولار أمريكي)</value>
@@ -27075,8 +27075,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>لا يمكن أن يتجاوز حد الفوترة {max} حتى تُدفع الفاتورة الأولى.</value>
-    <comment>Account, compute billing</comment>
+    <value>لا يمكن أن يتجاوز حد الفوترة {} حتى تُدفع الفاتورة الأولى.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>تحقّق من الحدود. يجب أن يغطي الحد الشهري المبالغ المضافة هذا الشهر.</value>
@@ -27107,8 +27107,8 @@
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>عندما يقل الرصيد عن الحد نضيف {block} إلى رصيد الحوسبة. تصدر Stripe فاتورة عند بلوغ حد الفوترة أو في نهاية الشهر.</value>
-    <comment>Account, compute billing</comment>
+    <value>عندما يقل الرصيد عن الحد نضيف {} إلى رصيد الحوسبة. تصدر Stripe فاتورة عند بلوغ حد الفوترة أو في نهاية الشهر.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>إعداد في Stripe</value>

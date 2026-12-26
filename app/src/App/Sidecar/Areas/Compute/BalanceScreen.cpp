@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/ProvidersScreen.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Compute/ComputeBar.h"
+#include "Sidecar/Areas/Compute/PaygoPage.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
@@ -209,10 +210,12 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
         redeem_([this](const std::string&) { return RedeemSheet(); }, [this](const std::string&) { EndRedeem(); }),
         refund_([this](const std::string&) { return RefundSheet(); }, [this](const std::string&) { EndRefund(); }),
         store_([this](const std::string& by) { return StoreSheet(by); },
-               [this](const std::string&) { ShowStore({}); }) {
+               [this](const std::string&) { ShowStore({}); }),
+        paygo_(root(), context) {
     listening_ = context.plans->Listen([this] {
-      // only what renews beside the plan is drawn here
+      // what renews beside the plan, and pay as you go
       if (shown_ && open_->load() == OpenList::None) DrawPage();
+      DrawPaygo();
     });
     // what was used, as the bar that leads here says it
     listeningBar_ = host().compute().Listen([this] {
@@ -220,7 +223,13 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  // It is open for as long as somebody looks at it.
+  ~BalanceScreen() override {
+    if (paygoShown_) context().plans->ClosePaygo();
+  }
+
   void OpenController() {
+    context().plans->OpenForBalance();
     const auto built = [](Controller controller) {
       if (controller) controller.setBuild(urnet::ClientDistributionWindows, false);
       return controller;
@@ -243,6 +252,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_) DrawPage();
   }
   void ShowList(OpenList list) {
+    // one page at a time
+    if (list != OpenList::None && paygoShown_) context().plans->ClosePaygo();
     open_->store(list);
     Act([list](const Controller& c) { TellOpen(c, list); });
     if (list == OpenList::None) CloseInner();
@@ -273,6 +284,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     DrawLists();
     DrawRedeem();
     DrawRefund();
+    DrawPaygo();
   }
 
  private:
@@ -395,8 +407,14 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void AddPlan(Items& items) {
     const Snapshot& now = *shown_;
-    if (now.plan_name.empty()) return;
     kit::Group group;
+    if (!now.plan_name.empty()) AddPlanRows(group);
+    AddPaygo(group);
+    if (!group.rows.empty()) items.push_back({.key = "plan", .part = std::move(group)});
+  }
+
+  void AddPlanRows(kit::Group& group) {
+    const Snapshot& now = *shown_;
     kit::Row plan{.key = "plan", .title = NameText(now.plan_name), .whole = true, .end = kit::End::Go()};
     plan.supporting =
         FactsLine({now.plan_credits == 0 ? hstring{} : Say("compute_tier_monthly", now.plan_credits),
@@ -412,13 +430,40 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       market.press = [this, id = now.plan_market] { context().plans->ManageRenewal(id); };
       group.rows.push_back(std::move(market));
     }
-    if (now.paygo_state == "on") {
-      group.rows.push_back({.key = "paygo",
-                            .title = Loc("compute_tier_paygo"),
-                            .supporting = Say("compute_paygo_state", BalanceIn(now.paygo_block_nano_usd),
-                                              BalanceIn(now.paygo_added_nano_usd), BalanceIn(now.paygo_cap_nano_usd))});
+  }
+
+  // Pay as you go, which opens its page.
+  void AddPaygo(kit::Group& group) {
+    const Snapshot& now = *shown_;
+    const urnet::SidecarComputePaygo* paygo = context().plans->paygo();
+    const PaygoState state = PaygoRowOf(now.paygo_state, paygo && paygo->shows_off);
+    if (state == PaygoState::None) return;
+    const PaygoSays says =
+        PaygoStateSays(state, now.paygo_block_nano_usd, now.paygo_added_nano_usd, now.paygo_cap_nano_usd);
+    kit::Row row{.key = "paygo",
+                 .title = Loc("compute_tier_paygo"),
+                 .whole = true,
+                 .supporting = says.words,
+                 .supportingTone = says.tone,
+                 .end = kit::End::Go()};
+    row.press = [this] {
+      if (open_->load() != OpenList::None) ShowList(OpenList::None);
+      context().plans->OpenPaygo();
+    };
+    group.rows.push_back(std::move(row));
+  }
+
+  // Its page, for as long as the plans' controller has it open.
+  void DrawPaygo() {
+    const bool isOpen = paygo_.shown() && open_->load() == OpenList::None;
+    if (isOpen) {
+      paygoShown_ = true;
+      OpenInner("paygo", Loc("compute_tier_paygo"), [this] { context().plans->ClosePaygo(); });
+      ShowInner(paygo_.Items());
+    } else if (std::exchange(paygoShown_, false) && open_->load() == OpenList::None) {
+      CloseInner();
     }
-    items.push_back({.key = "plan", .part = std::move(group)});
+    paygo_.DrawAsk();
   }
 
   // What is set aside, apart from what can be spent.
@@ -718,6 +763,9 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   bot::OneSheet redeem_;
   bot::OneSheet refund_;
   bot::OneSheet store_;
+  PaygoPage paygo_;
+  // its page stands over this one
+  bool paygoShown_ = false;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -1057,6 +1105,52 @@ void AddBarPreviews(Areas& areas) {
   add("account.bar-storage-pool", pool);
 }
 
+// Pay as you go in this build, once it may be changed from the app: with all it can do.
+urnet::SidecarComputePaygo SamplePaygo(const char* state = urnet::SidecarComputePaygoOn) {
+  const std::string now = state;
+  urnet::SidecarComputePaygo paygo;
+  paygo.shows_off = paygo.open = true;
+  paygo.read = SampleRead(urnet::SidecarReadContent);
+  paygo.state = now;
+  paygo.block_nano_usd = 5'000'000'000;
+  paygo.added_nano_usd = now == urnet::SidecarComputePaygoOff ? 0 : 35'000'000'000;
+  paygo.threshold_nano_usd = 2'500'000'000;
+  paygo.bill_at_nano_usd = 50'000'000'000;
+  paygo.cap_nano_usd = 200'000'000'000;
+  paygo.can_turn_on = now != urnet::SidecarComputePaygoSuspended;
+  paygo.can_turn_off = now != urnet::SidecarComputePaygoOff;
+  paygo.can_open_billing = true;
+  paygo.ask.emplace();
+  return paygo;
+}
+
+// The same with what a build or a member can't do taken away.
+urnet::SidecarComputePaygo SamplePaygoFixed(const char* webId, const char* reasonId, bool opensBilling) {
+  urnet::SidecarComputePaygo paygo = SamplePaygo();
+  paygo.can_turn_on = paygo.can_turn_off = false;
+  paygo.web_id = webId;
+  paygo.reason_id = reasonId;
+  paygo.can_open_billing = opensBilling;
+  return paygo;
+}
+
+urnet::SidecarComputePaygo SamplePaygoAsk(const char* kind, const char* state = urnet::SidecarComputeActionNone,
+                                          const char* errorId = "") {
+  const bool isOn = std::string(kind) == urnet::SidecarComputePaygoOn;
+  urnet::SidecarComputePaygo paygo =
+      SamplePaygo(isOn ? urnet::SidecarComputePaygoOff : urnet::SidecarComputePaygoOn);
+  paygo.ask->kind = kind;
+  paygo.ask->state = state;
+  paygo.ask->error_id = errorId;
+  paygo.ask->revision = "r1";
+  if (isOn) {
+    paygo.ask->threshold_text = "2.5";
+    paygo.ask->bill_at_text = "50";
+    paygo.ask->cap_text = "200";
+  }
+  return paygo;
+}
+
 template <class Then>
 Areas::Preview PreviewOf(Snapshot sample, Then then,
                          std::optional<urnet::SidecarComputeBarSnapshot> bar = std::nullopt) {
@@ -1071,6 +1165,59 @@ Areas::Preview PreviewOf(Snapshot sample, Then then,
           .bar = std::move(bar)};
 }
 
+// T7 with pay as you go as the plans' controller has it.
+void AddPaygoPreviews(Areas& areas) {
+  const auto add = [&areas](const char* name, const urnet::SidecarComputePaygo& paygo) {
+    Snapshot sample = Sample();
+    sample.paygo_state = paygo.state;
+    sample.paygo_added_nano_usd = paygo.added_nano_usd;
+    Areas::Preview preview = PreviewOf(std::move(sample), [](BalanceScreen&) {});
+    urnet::SidecarComputePlansSnapshot plans;
+    plans.version = 1;
+    plans.paygo = paygo;
+    preview.plans = std::move(plans);
+    areas.AddPreview(name, std::move(preview));
+  };
+  const auto row = [&add](const char* name, const char* state) {
+    urnet::SidecarComputePaygo paygo = SamplePaygo(state);
+    paygo.open = false;
+    add(name, paygo);
+  };
+  row("account.balance-paygo-off", urnet::SidecarComputePaygoOff);
+  row("account.balance-paygo-suspended", urnet::SidecarComputePaygoSuspended);
+  add("account.paygo", SamplePaygo());
+  add("account.paygo-off", SamplePaygo(urnet::SidecarComputePaygoOff));
+  add("account.paygo-suspended", SamplePaygo(urnet::SidecarComputePaygoSuspended));
+  add("account.paygo-web", SamplePaygoFixed(urnet::SidecarComputeWebCompute, "", true));
+  add("account.paygo-role", SamplePaygoFixed("", urnet::SidecarComputeErrorMayNotBuy, false));
+  add("account.paygo-store", SamplePaygoFixed("", "", false));
+  urnet::SidecarComputePaygo billing = SamplePaygo();
+  billing.page_state = urnet::SidecarComputeActionFailed;
+  billing.page_error_id = urnet::SidecarComputeErrorNoCustomer;
+  add("account.paygo-billing-none", billing);
+  urnet::SidecarComputePaygo unread;
+  unread.shows_off = unread.open = true;
+  unread.read = SampleRead(urnet::SidecarReadFailed, "none", true);
+  unread.ask.emplace();
+  add("account.paygo-unread", unread);
+  const char* on = urnet::SidecarComputePaygoOn;
+  add("account.paygo-form", SamplePaygoAsk(on));
+  urnet::SidecarComputePaygo limit = SamplePaygoAsk(on);
+  limit.ask->revision.clear();
+  limit.ask->limit_id = urnet::SidecarComputePaygoBillAt;
+  limit.ask->limit_reason_id = urnet::SidecarComputePaygoLimitFirst;
+  limit.ask->limit_nano_usd = 25'000'000'000;
+  add("account.paygo-form-limit", limit);
+  add("account.paygo-form-sending", SamplePaygoAsk(on, urnet::SidecarComputeActionSending));
+  add("account.paygo-form-opened", SamplePaygoAsk(on, urnet::SidecarComputeActionOpened));
+  add("account.paygo-form-failed",
+      SamplePaygoAsk(on, urnet::SidecarComputeActionFailed, urnet::SidecarComputeErrorOffline));
+  const char* off = urnet::SidecarComputePaygoOff;
+  add("account.paygo-stop", SamplePaygoAsk(off));
+  add("account.paygo-stop-unknown",
+      SamplePaygoAsk(off, urnet::SidecarComputeActionUnknown, urnet::SidecarComputeErrorUnanswered));
+}
+
 }  // namespace
 
 std::shared_ptr<Screen> MakeBalance(const ScreenContext& context) {
@@ -1082,6 +1229,7 @@ std::shared_ptr<Screen> MakeBalance(const ScreenContext& context) {
 void AddBalance(Areas& areas) {
   areas.AddScreen("T7", MakeBalance);
   AddBarPreviews(areas);
+  AddPaygoPreviews(areas);
   const auto nothing = [](BalanceScreen&) {};
   areas.AddPreview("account.balance", PreviewOf(Sample(), nothing, SampleBar()));
   areas.AddPreview("account.balance-storage",

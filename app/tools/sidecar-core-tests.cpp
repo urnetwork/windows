@@ -48,6 +48,7 @@
 #include "Sidecar/Core/ComputeBarLook.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/OneMore.h"
+#include "Sidecar/Core/PaygoLook.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/RefundLook.h"
@@ -1486,6 +1487,114 @@ void RefundCases() {
   }
 }
 
+// the sdk's SidecarComputePaygo and SidecarComputePaygoAsk, as urnetwork_sdk.hpp has them
+struct FakePaygo {
+  std::string state = "on";
+  bool can_turn_on = false;
+  bool can_turn_off = false;
+  std::string web_id = {};
+  std::string reason_id = {};
+  bool can_open_billing = false;
+  std::string page_state = {};
+  std::string page_error_id = {};
+};
+struct FakePaygoAsk {
+  std::string kind = "on";
+  std::string revision = "r1";
+  std::string limit_id = {};
+  std::string limit_reason_id = {};
+  int64_t limit_nano_usd = 0;
+  std::string state = {};
+  std::string error_id = {};
+};
+
+// Pay as you go over T7: its row, what its page offers, and what came of a change.
+void PaygoCases() {
+  Check(PaygoRowOf("on", false) == PaygoState::On && PaygoRowOf("suspended", false) == PaygoState::Suspended,
+        "paygo: on and paused have a row in every build");
+  Check(PaygoRowOf("off", true) == PaygoState::Off && PaygoRowOf("off", false) == PaygoState::None,
+        "paygo: off has a row only where the build has something to say then");
+  Check(PaygoRowOf("", true) == PaygoState::None && PaygoRowOf("later", true) == PaygoState::None,
+        "paygo: no row before it was read, nor for a state without words");
+
+  // a store's build: the state and the limits, and no way or word to anything else
+  for (const char* state : {"on", "off", "suspended"}) {
+    const PaygoLook store = PaygoLookOf(FakePaygo{.state = state});
+    Check(store == PaygoLook{.state = PaygoStateOf(state)}, "paygo: a store's build shows the state alone, " +
+                                                                std::string(state));
+  }
+  // each part by its own field, and by nothing else
+  Check(PaygoLookOf(FakePaygo{.can_turn_on = true}) == PaygoLook{.state = PaygoState::On, .turnsOn = true},
+        "paygo: turning it on, or its limits, by its own field");
+  Check(PaygoLookOf(FakePaygo{.can_turn_off = true}) == PaygoLook{.state = PaygoState::On, .turnsOff = true},
+        "paygo: turning it off by its own field");
+  Check(PaygoLookOf(FakePaygo{.web_id = "compute"}) == PaygoLook{.state = PaygoState::On, .onWeb = true},
+        "paygo: ur.io is named where the sdk names it");
+  Check(!PaygoLookOf(FakePaygo{.web_id = "later"}).onWeb, "paygo: a page that the app doesn't know is not named");
+  Check(PaygoLookOf(FakePaygo{.reason_id = "may_not_buy"}).reason == PaygoLook::Reason::Role &&
+            PaygoLookOf(FakePaygo{.reason_id = "sales_closed"}).reason == PaygoLook::Reason::SalesClosed,
+        "paygo: why nothing can be changed");
+  const PaygoLook billing = PaygoLookOf(FakePaygo{.can_open_billing = true});
+  Check(billing.opensBilling && !billing.paysInvoice && !billing.billingBusy, "paygo: the invoices, with none to pay");
+  Check(PaygoLookOf(FakePaygo{.state = "suspended", .can_open_billing = true}).paysInvoice,
+        "paygo: an unpaid invoice is paid from here where its page opens");
+  Check(PaygoLookOf(FakePaygo{.can_open_billing = true, .page_state = "sending"}).billingBusy,
+        "paygo: that page is on its way");
+  using PageFailed = PaygoLook::PageFailed;
+  Check(PaygoLookOf(FakePaygo{.page_state = "failed", .page_error_id = "no_customer"}).pageFailed ==
+                PageFailed::NoCustomer &&
+            PaygoLookOf(FakePaygo{.page_state = "failed", .page_error_id = "no_browser"}).pageFailed ==
+                PageFailed::Other &&
+            PaygoLookOf(FakePaygo{.page_error_id = "no_customer"}).pageFailed == PageFailed::None,
+        "paygo: that page didn't open, or there is none yet");
+
+  using Kind = PaygoAskLook::Kind;
+  using Said = PaygoAskLook::Said;
+  using Limit = PaygoAskLook::Limit;
+  using LimitWhy = PaygoAskLook::LimitWhy;
+  Check(PaygoAskLookOf(FakePaygoAsk{.kind = "", .state = "failed"}) == PaygoAskLook{}, "paygo: no question, no sheet");
+  for (const char* kind : {"on", "off"}) {
+    const std::string which = std::string(", ") + kind;
+    const PaygoAskLook asked = PaygoAskLookOf(FakePaygoAsk{.kind = kind});
+    Check(asked.kind == (which == ", on" ? Kind::On : Kind::Off) && asked.said == Said::Nothing && asked.canSend() &&
+              asked.revision == "r1" && !asked.ends,
+          "paygo: asked, and the button sends what is on the screen" + which);
+    Check(!PaygoAskLookOf(FakePaygoAsk{.kind = kind, .revision = ""}).canSend(),
+          "paygo: nothing to send, the button is off" + which);
+    const PaygoAskLook sending = PaygoAskLookOf(FakePaygoAsk{.kind = kind, .state = "sending"});
+    Check(sending.busy && !sending.canSend() && sending.said == Said::Nothing && !sending.ends,
+          "paygo: on its way, and not sent twice" + which);
+    Check(PaygoAskLookOf(FakePaygoAsk{.kind = kind, .state = "done"}).ends, "paygo: done, the page says it" + which);
+    const PaygoAskLook failed = PaygoAskLookOf(FakePaygoAsk{.kind = kind, .state = "failed", .error_id = "offline"});
+    Check(failed.said == Said::Failed && failed.errorId == "offline" && failed.canSend(),
+          "paygo: failed, and it may be sent again" + which);
+  }
+  const PaygoAskLook opened = PaygoAskLookOf(FakePaygoAsk{.state = "opened", .error_id = "offline"});
+  Check(opened.said == Said::Opened && opened.errorId.empty() && opened.canSend() && !opened.ends,
+        "paygo: the card company's page opened, which is not on; the button opens it again");
+  const PaygoAskLook unknown =
+      PaygoAskLookOf(FakePaygoAsk{.kind = "off", .revision = "r2", .state = "unknown", .error_id = "unanswered"});
+  Check(unknown.said == Said::Unknown && unknown.errorId.empty() && unknown.revision == "r2" && unknown.canSend() &&
+            !unknown.ends,
+        "paygo: an answer that was lost is neither off nor failed");
+
+  const std::map<std::string, Limit> limits{
+      {"threshold", Limit::Threshold}, {"bill_at", Limit::BillAt}, {"cap", Limit::Cap}};
+  const std::map<std::string, LimitWhy> reasons{{"amount", LimitWhy::Amount},
+                                                {"max", LimitWhy::Max},
+                                                {"step", LimitWhy::Step},
+                                                {"added", LimitWhy::Added},
+                                                {"first_invoice", LimitWhy::FirstInvoice}};
+  for (const auto& [limitId, limit] : limits) {
+    for (const auto& [reasonId, why] : reasons) {
+      const PaygoAskLook look = PaygoAskLookOf(FakePaygoAsk{
+          .revision = "", .limit_id = limitId, .limit_reason_id = reasonId, .limit_nano_usd = 25'000'000'000});
+      Check(look.limit == limit && look.limitWhy == why && look.limitNanoUsd == 25'000'000'000 && !look.canSend(),
+            "paygo: " + limitId + " isn't taken, " + reasonId);
+    }
+  }
+}
+
 void ComputeBarCases() {
   using Figure = ComputeBarLook::Figure;
   const auto isTrackAlone = [](const ComputeBarLook& look) {
@@ -2342,6 +2451,7 @@ int main() {
   NavigatorCases();
   ComputeBarCases();
   RefundCases();
+  PaygoCases();
   SectionDrawingCases();
   SpiralCases();
   WheelCases();

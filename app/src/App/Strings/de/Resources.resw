@@ -25504,8 +25504,8 @@ der Welt</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>Lege Abrechnungsschwelle und Monatslimit als Vielfache von {block} fest.</value>
-    <comment>Account, compute billing</comment>
+    <value>Lege Abrechnungsschwelle und Monatslimit als Vielfache von {} fest.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>Monatliches Limit (USD)</value>
@@ -25524,8 +25524,8 @@ der Welt</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>Bis die erste Rechnung bezahlt ist, beträgt die Abrechnungsschwelle höchstens {max}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Bis die erste Rechnung bezahlt ist, beträgt die Abrechnungsschwelle höchstens {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>Prüfe die Grenzwerte. Das Monatslimit muss die Aufladungen dieses Monats abdecken.</value>
@@ -25556,8 +25556,8 @@ der Welt</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>Sinkt das Guthaben unter deinen Grenzwert, laden wir {block} für Rechenleistung auf. Stripe rechnet beim Erreichen der Abrechnungsschwelle oder am Monatsende ab.</value>
-    <comment>Account, compute billing</comment>
+    <value>Sinkt das Guthaben unter deinen Grenzwert, laden wir {} für Rechenleistung auf. Stripe rechnet beim Erreichen der Abrechnungsschwelle oder am Monatsende ab.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>In Stripe einrichten</value>

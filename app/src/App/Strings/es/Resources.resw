@@ -25504,8 +25504,8 @@ del mundo</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>Usa múltiplos de {block} para el umbral de facturación y el límite mensual.</value>
-    <comment>Account, compute billing</comment>
+    <value>Usa múltiplos de {} para el umbral de facturación y el límite mensual.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>Límite mensual (USD)</value>
@@ -25524,8 +25524,8 @@ del mundo</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>Hasta que se pague la primera factura, el umbral de facturación no puede superar {max}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Hasta que se pague la primera factura, el umbral de facturación no puede superar {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>Comprueba los límites. El límite mensual debe cubrir los créditos ya añadidos este mes.</value>
@@ -25556,8 +25556,8 @@ del mundo</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>Si el saldo baja del límite, añadimos {block} en crédito de cómputo. Stripe factura estos créditos al alcanzar el umbral de facturación o al final del mes.</value>
-    <comment>Account, compute billing</comment>
+    <value>Si el saldo baja del límite, añadimos {} en crédito de cómputo. Stripe factura estos créditos al alcanzar el umbral de facturación o al final del mes.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>Configurar en Stripe</value>

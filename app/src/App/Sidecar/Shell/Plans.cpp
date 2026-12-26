@@ -188,7 +188,7 @@ bool Plans::isPaying() const {
   const Snapshot* snapshot = now();
   if (!snapshot) return false;
   const std::string state = snapshot->purchase ? snapshot->purchase->state : std::string();
-  return !snapshot->sheet.empty() ||
+  return !snapshot->sheet.empty() || isPaygoOpen() ||
          !(state == urnet::SidecarComputePurchaseNone || state == urnet::SidecarComputePurchaseDone ||
            state == urnet::SidecarComputePurchaseFailed || state == urnet::SidecarComputePurchaseNotPaid);
 }
@@ -219,7 +219,7 @@ void Plans::OnHost() {
 
 void Plans::OnReturn() {
   const Snapshot* snapshot = now();
-  if (!snapshot || snapshot->sheet.empty()) return;
+  if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;
   // there it asks the sellers for their prices anew, which only the person does
   if (snapshot->sheet == urnet::SidecarComputeSheetIndexer || snapshot->sheet == urnet::SidecarComputeSheetTask) return;
   Act([](const Controller& controller) { controller.refresh(); });
@@ -279,6 +279,25 @@ void Plans::OpenEnclave(bool indexer, const std::string& why) {
 void Plans::OpenRequest(const std::string& key) {
   enclaveWhy_.clear();
   Ask([key](const Controller& controller) { controller.openRequest(key); }, Needs::SignIn);
+}
+
+const urnet::SidecarComputePaygo* Plans::paygo() const {
+  const Snapshot* snapshot = now();
+  return snapshot && snapshot->paygo ? &*snapshot->paygo : nullptr;
+}
+
+bool Plans::isPaygoOpen() const { return paygo() && paygo()->open; }
+
+void Plans::OpenForBalance() {
+  if (!openedFor_ && !openedAlone_) OpenAlone();
+}
+
+void Plans::OpenPaygo() {
+  Ask([](const Controller& controller) { controller.openPaygo(); }, Needs::SignIn);
+}
+
+void Plans::ClosePaygo() {
+  Act([](const Controller& controller) { controller.closePaygo(); });
 }
 
 void Plans::ManageRenewal(const std::string& market) {
