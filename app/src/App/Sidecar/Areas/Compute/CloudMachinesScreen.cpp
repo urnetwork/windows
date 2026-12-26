@@ -20,7 +20,9 @@
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::compute {
 
@@ -92,6 +94,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
       words = Loc("cloud_notice_resized");
     } else if (id == urnet::SidecarCloudMachineNoticeDeleted) {
       words = Loc("cloud_notice_deleted");
+    } else if (id == urnet::SidecarCloudMachineNoticeForgotten) {
+      words = Loc("cloud_forget_done");
     } else {
       tone = kit::Tone::Danger;
       words = id == urnet::SidecarCloudMachineNoticeCheck
@@ -193,12 +197,17 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                  .pill = bot::TierPill(machine.tier_id)};
     row.supporting =
         FactsLine({CloudName(machine.cloud_id), NameText(machine.region_id), NameText(machine.account_name)});
-    row.end = CloudStateEnd(machine.state_id, true);
+    if (machine.is_unchecked) {
+      row.supporting = FactsLine({Loc("cloud_unchecked_title"), row.supporting});
+      row.end = kit::End::Go();
+    } else {
+      row.end = CloudStateEnd(machine.state_id, true);
+    }
     // the controller has one machine at a time
     row.enabled = shown_->act_id.empty() || !Unfinished(shown_->machine_key);
     // what is still being made, or failed at it, is where it is made
-    const bool isMaking = machine.state_id == urnet::SidecarCloudMachineCreating ||
-                          machine.state_id == urnet::SidecarCloudMachineFailed;
+    const bool isMaking = !machine.is_unchecked && (machine.state_id == urnet::SidecarCloudMachineCreating ||
+                                                    machine.state_id == urnet::SidecarCloudMachineFailed);
     row.press = [this, isMaking, key = machine.key, kind = machine.kind_id] {
       if (isMaking) {
         const bool isAgents = kind == urnet::SidecarCloudKindAgentsEnclave;
@@ -219,6 +228,15 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     const Machine* machine = now.machine ? &*now.machine : nullptr;
     OpenInner(now.machine_key, machine ? CloudKindWords(machine->kind_id) : Loc("cloud_machines_title"),
               [this] { Act([](const Controller& c) { c.closeMachine(); }); });
+    if (machine && machine->is_unchecked) {
+      ShowInner(UncheckedItems(*machine));
+      inner().SetFoot({{.label = Loc("cloud_forget"),
+                        .run = [this] { AskForget(); },
+                        .enabled = now.act_id.empty(),
+                        .busy = now.act_id == urnet::SidecarCloudMachineActForget}});
+      inner().SetMenu({});
+      return;
+    }
     ShowInner(MachineItems(machine));
     inner().SetFoot(FootOf(machine));
     std::vector<kit::Action> menu;
@@ -229,6 +247,38 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                       .enabled = now.act_id.empty()});
     }
     inner().SetMenu(std::move(menu));
+  }
+
+  // Only a removed device wrote it down: where it runs, whose account pays and what it is are
+  // that device's words, and this app does nothing to it but take it off the list.
+  Items UncheckedItems(const Machine& machine) {
+    Items items;
+    AddNotice(items, machine.cloud_id);
+    const std::wstring device = InSentence(settings::RemovedDevice(machine.by_device_name));
+    items.push_back({.key = "unchecked",
+                     .part = kit::Attention{.title = Loc("cloud_unchecked_title"),
+                                            .text = machine.by_device_removed
+                                                        ? Say("cloud_unchecked_removed_line", device)
+                                                        : Say("cloud_unchecked_line", device)}});
+    items.push_back({.key = "facts",
+                     .part = kit::Words{FactsLine({CloudName(machine.cloud_id), NameText(machine.region_id),
+                                                   NameText(machine.account_name)})}});
+    if (!machine.console_url.empty()) {
+      items.push_back({.key = "console",
+                       .part = kit::Actions{{{.label = Loc("cloud_unchecked_console"),
+                                              .run = [url = machine.console_url] { OpenLink(url); },
+                                              .plain = true}}}});
+    }
+    return items;
+  }
+
+  void AskForget() {
+    if (!shown_ || !shown_->machine || !shown_->machine->is_unchecked) return;
+    Ask({.title = Loc("cloud_forget_ask"),
+         .text = Loc("cloud_forget_means"),
+         .action = {.label = Loc("cloud_forget"),
+                    .run = [this, key = shown_->machine->key] { Act([key](const Controller& c) { c.forget(key); }); },
+                    .danger = true}});
   }
 
   Items MachineItems(const Machine* machine) {
@@ -548,6 +598,18 @@ Snapshot SampleShutOut() {
   return now;
 }
 
+// Only a removed device wrote the second one down.
+Snapshot SampleUnchecked() {
+  Snapshot now = SampleList();
+  Machine& left = now.machines->at(1);
+  left.is_unchecked = true;
+  left.state_id = urnet::SidecarCloudMachineFailed;
+  left.by_device_name = "old-laptop";
+  left.console_url = "https://console.example.com/";
+  now.unchecked_count = 1;
+  return now;
+}
+
 Snapshot SampleSignIn() {
   Snapshot now = SampleOpen(1);
   now.needs_sign_in = now.can_sign_in = true;
@@ -580,6 +642,11 @@ void AddCloudMachines(Areas& areas) {
   add("account.cloud-unfinished", SampleUnfinished());
   add("account.cloud-unfinished-sign-in", SampleShutOut());
   add("account.cloud-machine-delete", SampleStore(), kDelete);
+  Snapshot unchecked = SampleUnchecked();
+  add("account.cloud-unchecked", unchecked);
+  unchecked.machine = unchecked.machines->at(1);
+  unchecked.machine_key = unchecked.machine->key;
+  add("account.cloud-unchecked-one", unchecked);
 }
 
 }  // namespace urnw::sidecar::compute

@@ -441,6 +441,27 @@ func TestSidecarRemovingADeviceAsksWhatItWrote(t *testing.T) {
 	}
 }
 
+// A server that only a removed device wrote down (decision 1452): this app does nothing to it
+// but take it off the list, once, after a question that says that this deletes nothing.
+func TestSidecarUncheckedServerIsOnlyForgotten(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/CloudMachinesScreen.cpp"))
+	_, draw, found := strings.Cut(page, "if (machine && machine->is_unchecked) {")
+	draw, _, _ = strings.Cut(draw, "return;")
+	if !found || strings.Count(draw, ".run =") != 1 || !strings.Contains(draw, "AskForget();") ||
+		!strings.Contains(draw, "inner().SetMenu({});") {
+		t.Error("a server that nobody checked has more than its question on its page")
+	}
+	items := DefinitionBody(t, "CloudMachinesScreen.cpp", page, "Items UncheckedItems(const Machine& machine) {")
+	if strings.Contains(items, "Act(") && !strings.Contains(items, "dismissNotice") || strings.Contains(items, "AddSize(") {
+		t.Error("the page of a server that nobody checked acts on it")
+	}
+	asks := DefinitionBody(t, "CloudMachinesScreen.cpp", page, "void AskForget() {")
+	if strings.Count(page, "c.forget(") != 1 || !strings.Contains(asks, "c.forget(key);") ||
+		!strings.Contains(asks, `Loc("cloud_forget_means")`) {
+		t.Error("a server is taken off the list without the question that says what that means")
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
