@@ -38,8 +38,7 @@ inline bool FileLinkMayTryAgain(std::string_view error) {
 // How long a link works besides its own end. Where the app is itself what serves it
 // (`inApp`), it ends with the app.
 inline const char* FileLinkWhileKey(std::string_view whileId, bool inApp) {
-  if (whileId == "computer_on" && !inApp) return "filelink_while_computer";
-  return whileId == "app_open" ? "filelink_while_app" : "filelink_while_app_runs";
+  return whileId == "computer_on" && !inApp ? "filelink_while_computer" : "filelink_while_app_runs";
 }
 
 // How often a link may be opened, null for a number that isn't offered here.

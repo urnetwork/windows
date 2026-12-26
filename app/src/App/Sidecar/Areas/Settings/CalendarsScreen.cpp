@@ -50,13 +50,22 @@ int64_t NoonOf(const std::string& day) {
   return noon < 0 ? 0 : static_cast<int64_t>(noon) * 1000;
 }
 
-// The time alone where it is of that day.
-hstring TimeOn(int64_t atMillis, int64_t dayMillis) {
-  return DayText(atMillis) == DayText(dayMillis) ? bot::ClockText(atMillis) : DateTimeText(atMillis);
+// The day here that a time is of, as "20261226".
+int64_t DayNumberOf(int64_t atMillis) {
+  const std::time_t at = static_cast<std::time_t>(atMillis / 1000);
+  std::tm here{};
+  if (::localtime_s(&here, &at) != 0) return 0;
+  return (here.tm_year + 1900) * 10000 + (here.tm_mon + 1) * 100 + here.tm_mday;
 }
 
-hstring Between(const hstring& start, const hstring& end) {
-  return end.empty() || start == end ? start : start + L" \u2013 " + end;
+// The time alone where it is of that day.
+std::wstring TimeOn(int64_t atMillis, int64_t dayMillis) {
+  if (DayNumberOf(atMillis) == DayNumberOf(dayMillis)) return InSentence(bot::ClockText(atMillis));
+  return InSentence(DateTimeText(atMillis));
+}
+
+hstring Between(const std::wstring& start, const std::wstring& end) {
+  return hstring{end.empty() || start == end ? start : start + L" \u2013 " + end};
 }
 
 // Under its day, in the list.
@@ -64,21 +73,21 @@ hstring TimeOf(const Event& event) {
   const int64_t day = NoonOf(event.day);
   if (!event.all_day) {
     return Between(TimeOn(event.start_millis, day),
-                   event.end_millis <= event.start_millis ? hstring{} : TimeOn(event.end_millis, day));
+                   event.end_millis <= event.start_millis ? std::wstring{} : TimeOn(event.end_millis, day));
   }
   const hstring all = Loc("settings_calendar_all_day");
-  return event.last_day == event.day ? all : FactsLine({all, Between(DayText(day), DayText(NoonOf(event.last_day)))});
+  if (event.last_day == event.day) return all;
+  return FactsLine({all, Between(InSentence(DayText(day)), InSentence(DayText(NoonOf(event.last_day))))});
 }
 
 // On its own page.
 hstring WhenOf(const Event& event) {
   if (event.all_day) {
-    return FactsLine({Between(DayText(NoonOf(event.day)), DayText(NoonOf(event.last_day))),
+    return FactsLine({Between(InSentence(DayText(NoonOf(event.day))), InSentence(DayText(NoonOf(event.last_day)))),
                       Loc("settings_calendar_all_day")});
   }
-  return Between(DateTimeText(event.start_millis), event.end_millis <= event.start_millis
-                                                       ? hstring{}
-                                                       : TimeOn(event.end_millis, event.start_millis));
+  return Between(InSentence(DateTimeText(event.start_millis)),
+                 event.end_millis <= event.start_millis ? std::wstring{} : TimeOn(event.end_millis, event.start_millis));
 }
 
 hstring TitleOf(const Event& event) {
@@ -236,6 +245,8 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
                                               .enabled = shown_->can_show_later,
                                               .busy = shown_->showing_later}}}});
     }
+    // events are not written by hand here
+    items.push_back({.key = "events-change", .part = kit::Note{Loc("calendar_events_change_note")}});
   }
 
   // ---- the page beside them ----

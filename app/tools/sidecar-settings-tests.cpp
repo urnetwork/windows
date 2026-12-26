@@ -210,7 +210,6 @@ void TestFileLinkWords() {
   // where the app serves it, nobody is told that the computer is enough
   CHECK(Is(FileLinkWhileKey("computer_on", false), "filelink_while_computer"));
   CHECK(Is(FileLinkWhileKey("computer_on", true), "filelink_while_app_runs"));
-  CHECK(Is(FileLinkWhileKey("app_open", false), "filelink_while_app"));
   CHECK(Is(FileLinkWhileKey(kNew, false), "filelink_while_app_runs"));
   CHECK(Is(FileLinkUsesKey(0), "filelink_uses_any"));
   CHECK(Is(FileLinkUsesKey(1), "filelink_uses_once"));

@@ -63,6 +63,7 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"Say":           catalogLookupPlain, // the sidecar's Format and PluralFormat (Shell/Words.h)
 	"SayCount":      catalogLookupPlural,
 	"WordsOf":       catalogLookupPlain,  // Burner's words for an id, "" for none (BurnerParts.h)
+	"WordsOr":       catalogLookupPlain,  // the words of a key that may be null, "" for none (CalendarsScreen.cpp, NetworkSharesScreen.cpp)
 	"counted":       catalogLookupPlain,  // the blocked list's filters (BlockedScreen.cpp)
 	"since":         catalogLookupPlain,  // the search's filters (SearchScreen.cpp)
 	"CountOf":       catalogLookupPlural, // a Bot screen's "3 failed", nothing for none (Areas/Bot/BotParts.h)
@@ -136,21 +137,24 @@ var catalogFallbackFunctionNames = map[string]bool{
 // Functions that take a key of something other than the catalog. The release
 // list's JSON is read by Common/ReleaseJson.h, outside the app.
 var catalogNonLookupFunctionReasons = map[string]string{
-	"IsMarkKey":    "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
-	"PrefInt":      "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
-	"lines":        "the name of a list in a plan's step, beside its title (Sidecar/Areas/Bot/PlansScreen.cpp)",
-	"AddHolder":    "a row's key; the holder's words are HolderWords' (Sidecar/Areas/Account/BridgeEnclave.cpp)",
-	"AddStep":      "a row's key; the words after it are found as literals (Sidecar/Areas/Burner/LoginEnd.cpp)",
-	"SampleChoice": "a preview's made-up role, group or device (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
-	"SampleDevice": "a preview's made-up device (Sidecar/Areas/Storage/StorageMoveScreen.cpp)",
-	"SamplePerson": "a preview's made-up person (Sidecar/Areas/Account/TeamGroupScreen.cpp)",
-	"SampleRole":   "a preview's made-up role (Sidecar/Areas/Account/TeamRolesScreen.cpp)",
-	"SampleRule":   "a preview's made-up rule (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
-	"add":          "a row's key, beside its words (Sidecar/Areas/Settings/LastingApprovalsScreen.cpp)",
-	"company":      "a preview's made-up company (Sidecar/Areas/Bot/ModelSamples.cpp)",
-	"leads":        "a row's key, beside its words (Sidecar/Areas/Bot/GitScreen.cpp)",
-	"price":        "a field's key, beside its words (Sidecar/Areas/Bot/ProviderKeys.cpp)",
-	"row":          "a row's key, beside its words (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
+	"IsMarkKey":      "the sdk's icon key, which names a bundled coin mark (CryptoPayPresentation.h)",
+	"PrefInt":        "an app_prefs.json key, an integer preference of the data and plan alerts (AppController.cpp)",
+	"lines":          "the name of a list in a plan's step, beside its title (Sidecar/Areas/Bot/PlansScreen.cpp)",
+	"AddHolder":      "a row's key; the holder's words are HolderWords' (Sidecar/Areas/Account/BridgeEnclave.cpp)",
+	"AddStep":        "a row's key; the words after it are found as literals (Sidecar/Areas/Burner/LoginEnd.cpp)",
+	"SampleCalendar": "a preview's made-up calendar (Sidecar/Areas/Settings/CalendarsScreen.cpp)",
+	"SampleChoice":   "a preview's made-up role, group or device (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
+	"SampleDevice":   "a preview's made-up device (Sidecar/Areas/Storage/StorageMoveScreen.cpp)",
+	"SamplePerson":   "a preview's made-up person (Sidecar/Areas/Account/TeamGroupScreen.cpp)",
+	"SampleRole":     "a preview's made-up role (Sidecar/Areas/Account/TeamRolesScreen.cpp)",
+	"SampleRule":     "a preview's made-up rule (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
+	"SampleShare":    "a preview's made-up share (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
+	"SampleTarget":   "a preview's made-up device or service (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
+	"add":            "a row's key, beside its words (Sidecar/Areas/Settings/LastingApprovalsScreen.cpp)",
+	"company":        "a preview's made-up company (Sidecar/Areas/Bot/ModelSamples.cpp)",
+	"leads":          "a row's key, beside its words (Sidecar/Areas/Bot/GitScreen.cpp)",
+	"price":          "a field's key, beside its words (Sidecar/Areas/Bot/ProviderKeys.cpp)",
+	"row":            "a row's key, beside its words (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
 }
 
 // One lookup a source makes, at the line of its call.

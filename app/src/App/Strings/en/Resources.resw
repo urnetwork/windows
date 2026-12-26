@@ -10531,6 +10531,10 @@ right way</value>
     <value>Calendar</value>
     <comment>Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the name of the calendar it is in.</comment>
   </data>
+  <data name="calendar_events_change_note" xml:space="preserve">
+    <value>To add, change or delete an event, ask an agent or use your calendar app.</value>
+    <comment>Calendars, under the list of the coming days' events, which can only be read there. An agent is an AI agent; the calendar app is the person's own, such as Google Calendar.</comment>
+  </data>
   <data name="calendar_events_declined" xml:space="preserve">
     <value>Declined</value>
     <comment>Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.</comment>
@@ -20214,6 +20218,322 @@ sent you to verify your identity.</value>
   <data name="net_provided" xml:space="preserve">
     <value>Net Provided</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="netshare_accept" xml:space="preserve">
+    <value>Accept</value>
+    <comment>Shared with other networks (netshare_title): the button that accepts what the code offers.</comment>
+  </data>
+  <data name="netshare_accept_line" xml:space="preserve">
+    <value>Every admin and device of yours sees the share. {} sees your network’s name. Nothing of yours is shared.</value>
+    <comment>Shared with other networks (netshare_title): under that list, before the button Accept. {network} is the other network's name, or netshare_other_network.</comment>
+  </data>
+  <data name="netshare_blocked_device" xml:space="preserve">
+    <value>This device only shows shares. Use another device.</value>
+    <comment>Shared with other networks (netshare_title): under the list, on a device that can't act for the network.</comment>
+  </data>
+  <data name="netshare_blocked_not_admin" xml:space="preserve">
+    <value>Only an admin can share with other networks.</value>
+    <comment>Shared with other networks (netshare_title): under the list, for a person who is no admin of the network.</comment>
+  </data>
+  <data name="netshare_blocked_plan" xml:space="preserve">
+    <value>Your plan doesn’t include sharing with other networks.</value>
+    <comment>Shared with other networks (netshare_title): under the list, for a plan without it.</comment>
+  </data>
+  <data name="netshare_check_line" xml:space="preserve">
+    <value>Compare it with the other person first. If it differs, don’t turn it on.</value>
+    <comment>Shared with other networks (netshare_title): under the check number, in the question before a share is turned on.</comment>
+  </data>
+  <data name="netshare_check_number" xml:space="preserve">
+    <value>Check number</value>
+    <comment>Shared with other networks (netshare_title): the label of a row of digits that both people see and compare.</comment>
+  </data>
+  <data name="netshare_code" xml:space="preserve">
+    <value>Your code</value>
+    <comment>Shared with other networks (netshare_title): the title over the new invite's code.</comment>
+  </data>
+  <data name="netshare_code_field" xml:space="preserve">
+    <value>Code from the other network</value>
+    <comment>Shared with other networks (netshare_title): the field for that code.</comment>
+  </data>
+  <data name="netshare_code_line" xml:space="preserve">
+    <value>Give it to an admin of the other network. It’s shown only now, and works once.</value>
+    <comment>Shared with other networks (netshare_title): under the new invite's code.</comment>
+  </data>
+  <data name="netshare_cut" xml:space="preserve">
+    <value>Some shares aren’t shown</value>
+    <comment>Shared with other networks (netshare_title): under the list, while it lacks some: there are more than it holds, or a part can't be read now.</comment>
+  </data>
+  <data name="netshare_due" xml:space="preserve">
+    <value>Ends {0} unless {1} comes online</value>
+    <comment>Shared with other networks (netshare_title): a warning on a share that works: only that device can keep it going, and it hasn't been online. {date} is a date with its time. {device} is a device's name.</comment>
+  </data>
+  <data name="netshare_empty" xml:space="preserve">
+    <value>Nothing is shared with another network</value>
+    <comment>Shared with other networks (netshare_title): the page while there is no share in either direction.</comment>
+  </data>
+  <data name="netshare_end" xml:space="preserve">
+    <value>End sharing</value>
+    <comment>Shared with other networks (netshare_title): the button that ends a share for both networks, and the title of its question.</comment>
+  </data>
+  <data name="netshare_end_line" xml:space="preserve">
+    <value>It ends on both sides, at once and for everybody. What was sent stays sent.</value>
+    <comment>Shared with other networks (netshare_title): the question before a share is ended.</comment>
+  </data>
+  <data name="netshare_enter_code" xml:space="preserve">
+    <value>Enter a code</value>
+    <comment>Shared with other networks (netshare_title): the button for a person who got a code from another network, and the title of the sheet it opens.</comment>
+  </data>
+  <data name="netshare_given" xml:space="preserve">
+    <value>You share</value>
+    <comment>Shared with other networks (netshare_title): the heading over what this network shares with others.</comment>
+  </data>
+  <data name="netshare_here" xml:space="preserve">
+    <value>On this device</value>
+    <comment>Shared with other networks (netshare_title): the label of the address at which this network's devices reach a target of another network.</comment>
+  </data>
+  <data name="netshare_kind_device" xml:space="preserve">
+    <value>Device</value>
+    <comment>Shared with other networks (netshare_title): what a target is: one device with every port of it.</comment>
+  </data>
+  <data name="netshare_kind_service" xml:space="preserve">
+    <value>Service</value>
+    <comment>Shared with other networks (netshare_title): what a target is: one service, a protocol and a port on a device.</comment>
+  </data>
+  <data name="netshare_kind_subnet" xml:space="preserve">
+    <value>Subnet</value>
+    <comment>Shared with other networks (netshare_title): what a target is: a range of addresses that a device reaches.</comment>
+  </data>
+  <data name="netshare_look_from" xml:space="preserve">
+    <value>{} shares this with your network:</value>
+    <comment>Shared with other networks (netshare_title): over the list of what the entered code offers, before anything is accepted. {network} is the other network's name, or netshare_other_network.</comment>
+  </data>
+  <data name="netshare_look_no_room" xml:space="preserve">
+    <value>Your network has no room for it. End a share you don’t need.</value>
+    <comment>Shared with other networks (netshare_title): the entered code's invite needs more free addresses than this network has. Nothing was accepted.</comment>
+  </data>
+  <data name="netshare_look_own" xml:space="preserve">
+    <value>This code is from your own network.</value>
+    <comment>Shared with other networks (netshare_title): the entered code was made in this same network.</comment>
+  </data>
+  <data name="netshare_look_reading" xml:space="preserve">
+    <value>Looking…</value>
+    <comment>Shared with other networks (netshare_title): while the entered code's invite is read.</comment>
+  </data>
+  <data name="netshare_look_too_large" xml:space="preserve">
+    <value>A shared subnet is too large for your network. Ask for a smaller one.</value>
+    <comment>Shared with other networks (netshare_title): the entered code's invite has an address range that no network can take. Nothing was accepted.</comment>
+  </data>
+  <data name="netshare_make_code" xml:space="preserve">
+    <value>Make the code</value>
+    <comment>Shared with other networks (netshare_title): the button that makes the invite for what was picked.</comment>
+  </data>
+  <data name="netshare_no_code" xml:space="preserve">
+    <value>This code doesn’t work. Ask for a new one.</value>
+    <comment>Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.</comment>
+  </data>
+  <data name="netshare_notice_accepted" xml:space="preserve">
+    <value>Accepted. The other network turns it on.</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: a code's offer was accepted.</comment>
+  </data>
+  <data name="netshare_notice_changed" xml:space="preserve">
+    <value>It changed since you saw it. Look again.</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: nothing was done, because the share isn't what the person was shown.</comment>
+  </data>
+  <data name="netshare_notice_ended" xml:space="preserve">
+    <value>Sharing ended</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was ended.</comment>
+  </data>
+  <data name="netshare_notice_invited" xml:space="preserve">
+    <value>The invite is made</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: a code was made.</comment>
+  </data>
+  <data name="netshare_notice_not_confirmed" xml:space="preserve">
+    <value>Not confirmed. Nothing changed.</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: the person's key or passkey wasn't used.</comment>
+  </data>
+  <data name="netshare_notice_on" xml:space="preserve">
+    <value>Sharing is on</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was turned on.</comment>
+  </data>
+  <data name="netshare_notice_removed" xml:space="preserve">
+    <value>Removed</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: the line of a share that is over was removed.</comment>
+  </data>
+  <data name="netshare_notice_unsure" xml:space="preserve">
+    <value>No answer came. The list will show how it went.</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: the connection ended before an answer.</comment>
+  </data>
+  <data name="netshare_notice_using" xml:space="preserve">
+    <value>This device can use it now</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: this device may use a share.</comment>
+  </data>
+  <data name="netshare_notice_withdrawn" xml:space="preserve">
+    <value>The invite is withdrawn</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: an invite's code stopped working.</comment>
+  </data>
+  <data name="netshare_offline" xml:space="preserve">
+    <value>You are offline. Nothing changed.</value>
+    <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: there is no connection; also where a code can't be looked up.</comment>
+  </data>
+  <data name="netshare_other_network" xml:space="preserve">
+    <value>The other network</value>
+    <comment>Shared with other networks (netshare_title): stands for the other network's name where that isn't known yet, also as {network} in other texts.</comment>
+  </data>
+  <data name="netshare_pick" xml:space="preserve">
+    <value>What do you share?</value>
+    <comment>Shared with other networks (netshare_title): the title over the list of devices, services and subnets to pick from.</comment>
+  </data>
+  <data name="netshare_reason_addresses_changed" xml:space="preserve">
+    <value>Your network’s addresses changed. Share it again.</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.</comment>
+  </data>
+  <data name="netshare_reason_ended_there" xml:space="preserve">
+    <value>The other network ended it</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended by a person of the other network.</comment>
+  </data>
+  <data name="netshare_reason_maker_left" xml:space="preserve">
+    <value>The person who set it up isn’t an admin any more</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.</comment>
+  </data>
+  <data name="netshare_reason_no_room" xml:space="preserve">
+    <value>The other network has no room for it</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: refused, because the other network has no free addresses left for what was shared.</comment>
+  </data>
+  <data name="netshare_reason_other_network" xml:space="preserve">
+    <value>The other network can’t share right now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused by something on the other side, which isn't told here.</comment>
+  </data>
+  <data name="netshare_reason_own_plan" xml:space="preserve">
+    <value>Your plan doesn’t include it now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network's plan has no sharing with other networks now.</comment>
+  </data>
+  <data name="netshare_reason_own_standing" xml:space="preserve">
+    <value>Your network can’t share right now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network may not share outward now, for example after an unpaid bill.</comment>
+  </data>
+  <data name="netshare_reason_renewal" xml:space="preserve">
+    <value>Open Sidecar on {}</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.</comment>
+  </data>
+  <data name="netshare_reason_targets_gone" xml:space="preserve">
+    <value>What was shared isn’t there any more</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because every shared device or service is gone.</comment>
+  </data>
+  <data name="netshare_reason_time" xml:space="preserve">
+    <value>Its time is over</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: ended, because the time that was chosen has run out.</comment>
+  </data>
+  <data name="netshare_reason_too_large" xml:space="preserve">
+    <value>A shared subnet is too large</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: refused, because one of the shared address ranges is wider than any network can take.</comment>
+  </data>
+  <data name="netshare_remove_line" xml:space="preserve">
+    <value>It only leaves this list.</value>
+    <comment>Shared with other networks (netshare_title): the question before the line of a share that is over is removed.</comment>
+  </data>
+  <data name="netshare_search" xml:space="preserve">
+    <value>Search devices and services</value>
+    <comment>Shared with other networks (netshare_title): the search field over that list.</comment>
+  </data>
+  <data name="netshare_selected_gone" xml:space="preserve">
+    <value>This share isn’t there any more</value>
+    <comment>Shared with other networks (netshare_title): on the page of one share that has gone from the list.</comment>
+  </data>
+  <data name="netshare_share" xml:space="preserve">
+    <value>Share something</value>
+    <comment>Shared with other networks (netshare_title): the button that starts a new share.</comment>
+  </data>
+  <data name="netshare_share_this" xml:space="preserve">
+    <value>Share with another network</value>
+    <comment>On the page of a device or a service: opens "Shared with other networks" with this one picked.</comment>
+  </data>
+  <data name="netshare_state_accepted" xml:space="preserve">
+    <value>{} accepted. Check and turn on</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: the other network entered the code; an admin here now checks it and turns it on. {network} is the other network's name, or netshare_other_network.</comment>
+  </data>
+  <data name="netshare_state_ended" xml:space="preserve">
+    <value>Ended</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: it is over; the reason stands beside it.</comment>
+  </data>
+  <data name="netshare_state_invited" xml:space="preserve">
+    <value>Waiting for the other network. The code works until {}</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: the invite's code was made and nobody entered it. {date} is a date with its time.</comment>
+  </data>
+  <data name="netshare_state_invited_elsewhere" xml:space="preserve">
+    <value>Invited on another device. Turn it on there.</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: the invite was made on another device, the only one that can turn the share on.</comment>
+  </data>
+  <data name="netshare_state_on" xml:space="preserve">
+    <value>On until {}</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: it works. {date} is a date with its time.</comment>
+  </data>
+  <data name="netshare_state_on_here" xml:space="preserve">
+    <value>On for this device until {}</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: this device may use what the other network shares. {date} is a date with its time.</comment>
+  </data>
+  <data name="netshare_state_paused" xml:space="preserve">
+    <value>Paused</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: it carries nothing now though nobody ended it; the reason stands beside it.</comment>
+  </data>
+  <data name="netshare_state_ready" xml:space="preserve">
+    <value>Turned on. Not used on this device yet</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: the other network turned it on, and this device hasn't asked to use it.</comment>
+  </data>
+  <data name="netshare_state_refused" xml:space="preserve">
+    <value>Refused</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: the other network could not take it; the reason stands beside it.</comment>
+  </data>
+  <data name="netshare_state_unfinished" xml:space="preserve">
+    <value>Not finished. Enter the code again.</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: accepting it here was cut off, and entering the same code again finishes it.</comment>
+  </data>
+  <data name="netshare_state_waiting" xml:space="preserve">
+    <value>Waiting for {} to turn it on</value>
+    <comment>Shared with other networks (netshare_title): a line of one share, where it stands: accepted here; an admin of the other network has to turn it on. {network} is the other network's name, or netshare_other_network.</comment>
+  </data>
+  <data name="netshare_taken" xml:space="preserve">
+    <value>Shared with you</value>
+    <comment>Shared with other networks (netshare_title): the heading over what other networks share with this one.</comment>
+  </data>
+  <data name="netshare_target_gone" xml:space="preserve">
+    <value>Not there any more</value>
+    <comment>Shared with other networks (netshare_title): on one target of a share that still works: this one doesn't.</comment>
+  </data>
+  <data name="netshare_targets" xml:space="preserve">
+    <value>What is shared</value>
+    <comment>Shared with other networks (netshare_title): the heading over a share's devices, services and subnets.</comment>
+  </data>
+  <data name="netshare_title" xml:space="preserve">
+    <value>Shared with other networks</value>
+    <comment>Account &gt; Bridge: the row, and the title of the page it opens: what this network shares with networks of other people, and what they share with it.</comment>
+  </data>
+  <data name="netshare_turn_on" xml:space="preserve">
+    <value>Turn on</value>
+    <comment>Shared with other networks (netshare_title): the button on a share the other network accepted, and the title of the question it opens.</comment>
+  </data>
+  <data name="netshare_turn_on_line" xml:space="preserve">
+    <value>{} can then reach:</value>
+    <comment>Shared with other networks (netshare_title): the question before a share is turned on, over the list of its targets. {network} is the other network's name, or netshare_other_network.</comment>
+  </data>
+  <data name="netshare_use" xml:space="preserve">
+    <value>Use on this device</value>
+    <comment>Shared with other networks (netshare_title): the button on a share that is turned on and that this device doesn't use yet, and the title of its question.</comment>
+  </data>
+  <data name="netshare_use_line" xml:space="preserve">
+    <value>This device alone can then reach what is shared, for 30 days at most. The other network can’t reach this device.</value>
+    <comment>Shared with other networks (netshare_title): the question before this device uses a share.</comment>
+  </data>
+  <data name="netshare_waiting_approval" xml:space="preserve">
+    <value>This has to be approved first</value>
+    <comment>Shared with other networks (netshare_title): the act waits for an approval, which the button beside this opens.</comment>
+  </data>
+  <data name="netshare_withdraw" xml:space="preserve">
+    <value>Withdraw invite</value>
+    <comment>Shared with other networks (netshare_title): the button that makes an invite's code stop working, and the title of its question.</comment>
+  </data>
+  <data name="netshare_withdraw_line" xml:space="preserve">
+    <value>The code stops working.</value>
+    <comment>Shared with other networks (netshare_title): the question before an invite is withdrawn.</comment>
   </data>
   <data name="network" xml:space="preserve">
     <value>Network</value>
@@ -30772,6 +31092,126 @@ as it should be.</value>
   <data name="storage_repo_stays" xml:space="preserve">
     <value>Stays there</value>
     <comment>Moving storage: this item stays where it is, as the person chose</comment>
+  </data>
+  <data name="storage_repositories" xml:space="preserve">
+    <value>Git repositories</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The part's title.</comment>
+  </data>
+  <data name="storage_repositories_failed" xml:space="preserve">
+    <value>Your repositories couldn’t be read.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where it could not be read. The rest of the page is there.</comment>
+  </data>
+  <data name="storage_repositories_none" xml:space="preserve">
+    <value>No repository yet</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where there is no repository.</comment>
+  </data>
+  <data name="storage_repository_address" xml:space="preserve">
+    <value>Address of {}</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). What Copy copies, read out by a screen reader: the address that git clones. {name} is the repository's name, or its id where it has no name.</comment>
+  </data>
+  <data name="storage_repository_closed" xml:space="preserve">
+    <value>This device can’t open it</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can neither read it nor write to it.</comment>
+  </data>
+  <data name="storage_repository_error_cant_read" xml:space="preserve">
+    <value>This version can’t read what is stored here. Update URnetwork.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A newer version of the app wrote what is stored.</comment>
+  </data>
+  <data name="storage_repository_error_device" xml:space="preserve">
+    <value>This device can’t make a repository. Use one of your own devices.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A cloud computer, a tagged server or a device that only reads can't make one.</comment>
+  </data>
+  <data name="storage_repository_error_directory" xml:space="preserve">
+    <value>Your team isn’t ready for private repositories yet. An admin of your team has to make the first one.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. An admin of the Team has to make the Team's first repository that isn't shown to it.</comment>
+  </data>
+  <data name="storage_repository_error_elsewhere" xml:space="preserve">
+    <value>Another of your devices is making a repository with this name. Finish it there, or try again in 10 minutes.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that the other device began.</comment>
+  </data>
+  <data name="storage_repository_error_failed" xml:space="preserve">
+    <value>That didn’t work. Try again with the same name.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A reason that has no words of its own.</comment>
+  </data>
+  <data name="storage_repository_error_full" xml:space="preserve">
+    <value>Your network’s storage has no room for another repository.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_error_holder_offline" xml:space="preserve">
+    <value>The device that holds your network’s storage is offline. Try again when it’s back.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The network's storage is on a device of the person.</comment>
+  </data>
+  <data name="storage_repository_error_max_count" xml:space="preserve">
+    <value>There is no room for another name. Delete a repository first.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The person's list of names is full.</comment>
+  </data>
+  <data name="storage_repository_error_name" xml:space="preserve">
+    <value>This can’t be a name. Choose a short one without slashes.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_error_no_team" xml:space="preserve">
+    <value>This network has no team to show it to.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_error_not_enrolled" xml:space="preserve">
+    <value>This device isn’t set up in your network yet.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_error_taken" xml:space="preserve">
+    <value>You already have a repository with this name.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that has the name.</comment>
+  </data>
+  <data name="storage_repository_error_unavailable" xml:space="preserve">
+    <value>Repositories can’t be made on this device.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_error_unfinished" xml:space="preserve">
+    <value>It isn’t finished yet. You can finish it now or later.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. It is begun and not done, or the answer was lost. Beside it stands the button bot_thr_finish.</comment>
+  </data>
+  <data name="storage_repository_error_unreachable" xml:space="preserve">
+    <value>The network can’t be reached. Nothing was made.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.</comment>
+  </data>
+  <data name="storage_repository_for_team" xml:space="preserve">
+    <value>Show it to your team</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). A choice in the form, off at first, only in a Team: the Team's list of repositories then shows this one with its name. The line under it is storage_repository_for_team_note.</comment>
+  </data>
+  <data name="storage_repository_for_team_note" xml:space="preserve">
+    <value>They can ask you for access.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the choice storage_repository_for_team. 'They' are the people of the Team; the choice itself gives nobody access.</comment>
+  </data>
+  <data name="storage_repository_made" xml:space="preserve">
+    <value>{} is ready.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). It was made. {name} is the repository's name, as the person wrote it.</comment>
+  </data>
+  <data name="storage_repository_making" xml:space="preserve">
+    <value>Making the repository</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). While it is made.</comment>
+  </data>
+  <data name="storage_repository_name_note" xml:space="preserve">
+    <value>Choose a short name without slashes.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the field for the new repository's name, whose label is name_label.</comment>
+  </data>
+  <data name="storage_repository_new" xml:space="preserve">
+    <value>New repository</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The button that opens the form for a new one, and the form's title.</comment>
+  </data>
+  <data name="storage_repository_reads" xml:space="preserve">
+    <value>This device can only read it</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can read it and not write to it.</comment>
+  </data>
+  <data name="storage_repository_shown" xml:space="preserve">
+    <value>Shown to your team</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: the Team's list of repositories shows it.</comment>
+  </data>
+  <data name="storage_repository_unfinished" xml:space="preserve">
+    <value>Not finished yet</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: making it was cut short on this device. Beside it stands the button bot_thr_finish, which goes on with it.</comment>
+  </data>
+  <data name="storage_repository_unfinished_device" xml:space="preserve">
+    <value>Not finished on {}. It may still be at it.</value>
+    <comment>Account &gt; Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: another device of the person began to make it. {device} is that device's name. Nobody knows here whether it goes on.</comment>
   </data>
   <data name="storage_restore" xml:space="preserve">
     <value>Restore from an export</value>

@@ -45,13 +45,13 @@ std::wstring NetworkIn(const std::string& name) {
   return name.empty() ? InSentence(Loc("netshare_other_network")) : InSentence(name);
 }
 
-hstring LocOr(const char* key) { return key ? Loc(key) : hstring{}; }
+hstring WordsOr(const char* key) { return key ? Loc(key) : hstring{}; }
 
 hstring ReasonWords(const Share& share) {
   if (share.reason_id == "renewal") {
     return share.key_device_name.empty() ? hstring{} : Say("netshare_reason_renewal", InSentence(share.key_device_name));
   }
-  return LocOr(NetworkShareReasonKey(share.reason_id));
+  return WordsOr(NetworkShareReasonKey(share.reason_id));
 }
 
 // Where a share stands. A state this app doesn't know says nothing.
@@ -86,7 +86,7 @@ hstring TargetFacts(const Target& target) {
   const std::string at = target.ports.empty()      ? target.protocol
                          : target.protocol.empty() ? target.ports
                                                    : target.protocol + " " + target.ports;
-  return FactsLine({target.is_gone ? Loc("netshare_target_gone") : hstring{}, LocOr(NetworkShareKindKey(target.kind_id)),
+  return FactsLine({target.is_gone ? Loc("netshare_target_gone") : hstring{}, WordsOr(NetworkShareKindKey(target.kind_id)),
                     target.device_name == target.name ? hstring{} : NameText(target.device_name), NameText(target.address),
                     NameText(at)});
 }
@@ -382,7 +382,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     } else {
       const char* why = NetworkShareLookErrorKey(state);
       const bool reads = state == "reading";
-      parts.items.push_back(code_.Of("code", Loc("netshare_code_field"), LocOr(why),
+      parts.items.push_back(code_.Of("code", Loc("netshare_code_field"), WordsOr(why),
                                      why ? kit::Tone::Danger : kit::Tone::Neutral, !reads));
       if (reads) parts.items.push_back(NoteItem("reading", Loc("netshare_look_reading")));
       parts.action = {.label = Loc("next"), .run = [this] { Look(); }, .enabled = !code_.empty(), .busy = reads};
