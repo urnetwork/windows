@@ -10292,6 +10292,10 @@ właściwy sposób</value>
     <value>Nie jest to tam dostępne dla Twojej sieci.</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
+  <data name="cloud_error_other_account" xml:space="preserve">
+    <value>To logowanie nie daje dostępu do projektu lub konta, w którym jest ta maszyna. Nic nie zmieniono. Zaloguj się do tego, w którym ją utworzono.</value>
+    <comment>The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.</comment>
+  </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
     <value>Przed usunięciem unieważnij to urządzenie w sekcji Urządzenia.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
@@ -10311,6 +10315,10 @@ właściwy sposób</value>
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>Twoje logowanie do Google pozostaje na tym urządzeniu. URnetwork nigdy go nie widzi.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_in_browser" xml:space="preserve">
+    <value>Klucz pozostaje w tej przeglądarce. Jeśli dane ur.io zostaną tu wyczyszczone, ta przeglądarka nie będzie mogła zarządzać maszyną. Zaloguj się ponownie do {0} na jednym ze swoich urządzeń albo zarządzaj nią w konsoli {0}.</value>
+    <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
     <value>Klucz, który może uruchamiać, zatrzymywać, zmieniać rozmiar i usuwać to, co tworzy ta aplikacja, czytać komunikaty startowe maszyny oraz dodawać lub usuwać dostęp Twoich urządzeń do niej, i nic więcej, nawet nie utworzy nowej maszyny. Pozostaje w pęku kluczy tego urządzenia.</value>
@@ -10476,6 +10484,18 @@ właściwy sposób</value>
     <value>Maszyna uruchomi się ponownie. Będzie kosztować około {0} miesięcznie, rozlicza {1}.</value>
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
+  <data name="cloud_return_none" xml:space="preserve">
+    <value>Na tej stronie nie ma nic do zrobienia. Kontynuuj w ur.io.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.</comment>
+  </data>
+  <data name="cloud_return_taken" xml:space="preserve">
+    <value>Możesz zamknąć tę stronę i kontynuować w ur.io.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.</comment>
+  </data>
+  <data name="cloud_return_wait" xml:space="preserve">
+    <value>Wróć do karty z ur.io. Jeśli nadal prosi o zalogowanie, zacznij tam od nowa.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.</comment>
+  </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
     <value>Poufna maszyna wirtualna. Jej pamięć jest zaszyfrowana, a Twoje urządzenia sprawdzają dowód z jej układu, zanim ją wpuszczą. Na dysku są tylko zapieczętowane dane.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
@@ -10569,16 +10589,16 @@ właściwy sposób</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>Nie można jej dokończyć. Dopóki jej nie usuniesz, może generować koszty na Twoim koncie {}.</value>
-    <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>Jej konfiguracja nie została ukończona. Dopóki jej nie usuniesz, może generować koszty na Twoim koncie {}.</value>
+    <comment>Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
     <value>Zaloguj się do {}, aby usunąć ją w całości.</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>Została nieukończona enklawa</value>
-    <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>Została nieukończona maszyna</value>
+    <comment>The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
     <value>Maszyna czeka na Twoje zatwierdzenie.</value>
@@ -10591,6 +10611,10 @@ właściwy sposób</value>
   <data name="cloud_waits_console_line" xml:space="preserve">
     <value>Zatwierdź go w konsoli AWS. Po zakończeniu otwórz Return to the app w jego danych wyjściowych.</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
+  </data>
+  <data name="cloud_waits_console_line_browser" xml:space="preserve">
+    <value>Zatwierdź go w konsoli AWS. Po zakończeniu otwórz Return to ur.io w jego danych wyjściowych.</value>
+    <comment>ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>Kod</value>

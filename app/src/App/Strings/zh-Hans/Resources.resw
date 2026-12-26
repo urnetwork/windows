@@ -9980,6 +9980,10 @@
     <value>该处不向你的网络提供此项。</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
+  <data name="cloud_error_other_account" xml:space="preserve">
+    <value>此次登录无法访问这台机器所在的项目或账户。未做任何更改。请登录创建它时所用的项目或账户。</value>
+    <comment>The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.</comment>
+  </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
     <value>删除前，请先在“设备”中撤销此设备。</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
@@ -9999,6 +10003,10 @@
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>你的 Google 登录信息只留在此设备上。URnetwork 永远看不到。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_in_browser" xml:space="preserve">
+    <value>密钥保存在此浏览器中。如果在此清除 ur.io 的数据，此浏览器将无法再管理这台机器。请在你的一台设备上重新登录 {0}，或在 {0} 的控制台中管理它。</value>
+    <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
     <value>一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除你的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。</value>
@@ -10164,6 +10172,18 @@
     <value>机器将重新启动。费用约为每月 {0}，由 {1} 收取。</value>
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
+  <data name="cloud_return_none" xml:space="preserve">
+    <value>此页面无需任何操作。请在 ur.io 中继续。</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.</comment>
+  </data>
+  <data name="cloud_return_taken" xml:space="preserve">
+    <value>你可以关闭此页面，然后在 ur.io 中继续。</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.</comment>
+  </data>
+  <data name="cloud_return_wait" xml:space="preserve">
+    <value>返回 ur.io 所在的标签页。如果它仍要求你登录，请在那里重新开始。</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.</comment>
+  </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
     <value>机密虚拟机。其内存已加密，你的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
@@ -10257,16 +10277,16 @@
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>它无法完成。在你删除之前，它可能会在你的 {} 账户中产生费用。</value>
-    <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>它的设置没有完成。在你删除之前，它可能会在你的 {} 账户中产生费用。</value>
+    <comment>Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
     <value>登录 {} 以将其全部删除。</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>还留有一个未完成的飞地</value>
-    <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>还留有一台未完成的机器</value>
+    <comment>The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
     <value>机器正在等待你的批准。</value>
@@ -10279,6 +10299,10 @@
   <data name="cloud_waits_console_line" xml:space="preserve">
     <value>在 AWS 控制台中批准它。完成后，打开其输出中的 Return to the app。</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
+  </data>
+  <data name="cloud_waits_console_line_browser" xml:space="preserve">
+    <value>在 AWS 控制台中批准它。完成后，打开其输出中的 Return to ur.io。</value>
+    <comment>ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>代码</value>

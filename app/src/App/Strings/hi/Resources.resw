@@ -10003,6 +10003,10 @@
     <value>यह वहाँ आपके नेटवर्क के लिए उपलब्ध नहीं है।</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
+  <data name="cloud_error_other_account" xml:space="preserve">
+    <value>यह साइन इन उस प्रोजेक्ट या खाते तक नहीं पहुँचता जिसमें यह मशीन है। कुछ भी नहीं बदला गया। उसी में साइन इन करें जिसमें इसे बनाया गया था।</value>
+    <comment>The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.</comment>
+  </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
     <value>हटाने से पहले “डिवाइस” में इस डिवाइस को निरस्त करें।</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
@@ -10022,6 +10026,10 @@
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>आपका Google साइन-इन इसी डिवाइस पर रहता है। URnetwork इसे कभी नहीं देखता।</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_in_browser" xml:space="preserve">
+    <value>कुंजी इसी ब्राउज़र में रहती है। अगर यहाँ ur.io का डेटा मिटा दिया जाए, तो यह ब्राउज़र मशीन को प्रबंधित नहीं कर पाएगा। अपने किसी डिवाइस पर {0} में फिर से साइन इन करें, या इसे {0} के कंसोल में प्रबंधित करें।</value>
+    <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
     <value>एक कुंजी जो इस ऐप की बनाई चीज़ों को शुरू, बंद, आकार बदल और हटा सकती है, मशीन के स्टार्टअप संदेश पढ़ सकती है, और उस तक आपके डिवाइसों की पहुँच जोड़ या हटा सकती है, और कुछ नहीं, नई मशीन बनाना भी नहीं। यह इसी डिवाइस के कीचेन में रहती है।</value>
@@ -10187,6 +10195,18 @@
     <value>मशीन फिर से शुरू होगी। इसकी लागत लगभग {0} प्रति माह होगी, बिल {1} करता है।</value>
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
+  <data name="cloud_return_none" xml:space="preserve">
+    <value>इस पेज पर कुछ नहीं करना है। ur.io में आगे बढ़ें।</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.</comment>
+  </data>
+  <data name="cloud_return_taken" xml:space="preserve">
+    <value>आप यह पेज बंद करके ur.io में आगे बढ़ सकते हैं।</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.</comment>
+  </data>
+  <data name="cloud_return_wait" xml:space="preserve">
+    <value>ur.io वाले टैब पर वापस जाएँ। अगर वह अब भी साइन इन करने को कहे, तो वहीं फिर से शुरू करें।</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.</comment>
+  </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
     <value>एक गोपनीय VM। इसकी मेमोरी एन्क्रिप्टेड है और आपके डिवाइस इसे अंदर आने देने से पहले इसकी चिप का प्रमाण जाँचते हैं। इसकी डिस्क पर केवल सीलबंद डेटा है।</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
@@ -10280,16 +10300,16 @@
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>इसे पूरा नहीं किया जा सकता। जब तक आप इसे हटाते नहीं, आपके {} खाते में इसका खर्च लग सकता है।</value>
-    <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>इसका सेटअप पूरा नहीं हुआ। जब तक आप इसे हटाते नहीं, आपके {} खाते में इसका खर्च लग सकता है।</value>
+    <comment>Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
     <value>इसे पूरी तरह हटाने के लिए {} में साइन इन करें।</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>एक अधूरा एन्क्लेव बचा है</value>
-    <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>एक अधूरी मशीन बची है</value>
+    <comment>The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
     <value>मशीन आपकी स्वीकृति का इंतज़ार कर रही है।</value>
@@ -10302,6 +10322,10 @@
   <data name="cloud_waits_console_line" xml:space="preserve">
     <value>इसे AWS कंसोल में स्वीकृत करें। पूरा होने पर इसके आउटपुट में Return to the app खोलें।</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
+  </data>
+  <data name="cloud_waits_console_line_browser" xml:space="preserve">
+    <value>इसे AWS कंसोल में स्वीकृत करें। पूरा होने पर इसके आउटपुट में Return to ur.io खोलें।</value>
+    <comment>ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>कोड</value>

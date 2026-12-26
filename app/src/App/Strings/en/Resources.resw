@@ -11079,6 +11079,10 @@ right way</value>
     <value>This isn’t offered there for your network.</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
+  <data name="cloud_error_other_account" xml:space="preserve">
+    <value>That sign-in doesn’t reach the project or account this machine is in. Nothing was changed. Sign in to the one it was made in.</value>
+    <comment>The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.</comment>
+  </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
     <value>Revoke this device in Devices before you delete it.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
@@ -11118,6 +11122,10 @@ right way</value>
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>Your Google sign-in stays on this device. URnetwork never sees it.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_in_browser" xml:space="preserve">
+    <value>The key stays in this browser. If ur.io’s data here is cleared, this browser can’t manage the machine any more. Sign in to {0} again on one of your devices, or manage it in {0}’s console.</value>
+    <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
     <value>A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine. It stays in this device’s keychain.</value>
@@ -11283,6 +11291,18 @@ right way</value>
     <value>The machine restarts. It will cost about {0} a month, billed by {1}.</value>
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
+  <data name="cloud_return_none" xml:space="preserve">
+    <value>There is nothing to do on this page. Go on in ur.io.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.</comment>
+  </data>
+  <data name="cloud_return_taken" xml:space="preserve">
+    <value>You can close this page and go on in ur.io.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.</comment>
+  </data>
+  <data name="cloud_return_wait" xml:space="preserve">
+    <value>Go back to the tab with ur.io. If it still asks you to sign in, start again there.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.</comment>
+  </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
     <value>A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
@@ -11392,16 +11412,16 @@ right way</value>
     <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the machine's state, in the list and on its page.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>It can’t be finished. It may cost money in your {} account until you delete it.</value>
-    <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>Its setup didn’t finish. It may cost money in your {} account until you delete it.</value>
+    <comment>Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
     <value>Sign in to {} to delete all of it.</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>An unfinished enclave is left</value>
-    <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>An unfinished machine is left</value>
+    <comment>The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
     <value>The machine is waiting for your approval.</value>
@@ -11414,6 +11434,10 @@ right way</value>
   <data name="cloud_waits_console_line" xml:space="preserve">
     <value>Approve it in the AWS console. When it finishes, open Return to the app in its outputs.</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
+  </data>
+  <data name="cloud_waits_console_line_browser" xml:space="preserve">
+    <value>Approve it in the AWS console. When it finishes, open Return to ur.io in its outputs.</value>
+    <comment>ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>Code</value>

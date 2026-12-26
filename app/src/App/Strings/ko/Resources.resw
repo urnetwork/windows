@@ -9860,6 +9860,10 @@
     <value>그곳에서는 이 네트워크에 제공되지 않습니다.</value>
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
+  <data name="cloud_error_other_account" xml:space="preserve">
+    <value>이 로그인으로는 이 머신이 있는 프로젝트나 계정에 접근할 수 없습니다. 변경된 것은 없습니다. 머신을 만든 프로젝트나 계정으로 로그인하세요.</value>
+    <comment>The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.</comment>
+  </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
     <value>삭제하기 전에 ‘기기’에서 이 기기를 해지하세요.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
@@ -9879,6 +9883,10 @@
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>Google 로그인은 이 기기에만 남습니다. URnetwork는 이를 볼 수 없습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_in_browser" xml:space="preserve">
+    <value>키는 이 브라우저에 남습니다. 여기에서 ur.io 데이터를 지우면 이 브라우저로는 더 이상 머신을 관리할 수 없습니다. 내 기기 중 하나에서 {0}에 다시 로그인하거나 {0} 콘솔에서 관리하세요.</value>
+    <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
     <value>이 앱이 만드는 것을 시작, 중지, 크기 변경, 삭제하고, 머신의 시작 메시지를 읽고, 내 기기의 액세스를 추가하거나 제거할 수 있는 키입니다. 새 머신을 만드는 것을 포함해 그 밖의 일은 할 수 없습니다. 이 기기의 키체인에 보관됩니다.</value>
@@ -10044,6 +10052,18 @@
     <value>머신이 다시 시작됩니다. 비용은 월 약 {0}이며 {1}에서 청구합니다.</value>
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
+  <data name="cloud_return_none" xml:space="preserve">
+    <value>이 페이지에서는 할 일이 없습니다. ur.io에서 계속하세요.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.</comment>
+  </data>
+  <data name="cloud_return_taken" xml:space="preserve">
+    <value>이 페이지를 닫고 ur.io에서 계속하세요.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.</comment>
+  </data>
+  <data name="cloud_return_wait" xml:space="preserve">
+    <value>ur.io 탭으로 돌아가세요. 여전히 로그인하라고 하면 거기에서 다시 시작하세요.</value>
+    <comment>On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.</comment>
+  </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
     <value>기밀 VM입니다. 메모리가 암호화되며, 내 기기가 칩의 증거를 확인한 뒤에야 참여를 허용합니다. 디스크에는 봉인된 데이터만 있습니다.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
@@ -10137,16 +10157,16 @@
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>완성할 수 없습니다. 삭제할 때까지 {} 계정에서 비용이 발생할 수 있습니다.</value>
-    <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>설정이 끝나지 않았습니다. 삭제할 때까지 {} 계정에서 비용이 발생할 수 있습니다.</value>
+    <comment>Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
     <value>모두 삭제하려면 {}에 로그인하세요.</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>완성되지 않은 엔클레이브가 남아 있습니다</value>
-    <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
+    <value>완성되지 않은 머신이 남아 있습니다</value>
+    <comment>The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
     <value>머신이 승인을 기다리고 있습니다.</value>
@@ -10159,6 +10179,10 @@
   <data name="cloud_waits_console_line" xml:space="preserve">
     <value>AWS 콘솔에서 승인하세요. 완료되면 출력에서 Return to the app을 여세요.</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
+  </data>
+  <data name="cloud_waits_console_line_browser" xml:space="preserve">
+    <value>AWS 콘솔에서 승인하세요. 완료되면 출력에서 Return to ur.io을 여세요.</value>
+    <comment>ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>코드</value>
