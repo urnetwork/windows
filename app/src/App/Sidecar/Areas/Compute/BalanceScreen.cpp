@@ -19,7 +19,9 @@
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
 #include "Sidecar/Core/ComputeBarLook.h"
+#include "Sidecar/Core/RefundLook.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/TextCard.h"
 
@@ -122,16 +124,52 @@ hstring CreditStateWords(const Credit& credit) {
   return {};
 }
 
-kit::Row CreditRow(const Credit& credit) {
+// Whether a store gives it back, on its own page.
+bool IsStoreRefund(const std::string& refundBy) {
+  return refundBy == urnet::SidecarComputeRefundByAppStore ||
+         refundBy == urnet::SidecarComputeRefundByGooglePlay;
+}
+
+// `ask` opens its refund, for a credit that the card or a store gives back.
+kit::Row CreditRow(const Credit& credit, std::function<void()> ask) {
   kit::Row row{.key = credit.key, .title = CreditKindWords(credit.kind), .whole = true};
   // everything else lapses with the balance, whose day stands over it
   const bool lapses = credit.kind == urnet::SidecarComputeCreditPromotion && 0 < credit.left_nano_usd &&
                       0 < credit.expire_millis;
+  const bool isByCard = credit.refund_by == urnet::SidecarComputeRefundByCard;
   row.supporting = FactsLine({CreditStateWords(credit), lapses ? Loc("expires") : hstring{},
-                              lapses ? DayText(credit.expire_millis) : hstring{}});
+                              lapses ? DayText(credit.expire_millis) : hstring{},
+                              isByCard ? Say("compute_refund_until", InSentence(DayText(credit.refund_until_millis)))
+                                       : hstring{}});
   const hstring amount = BalanceText(credit.amount_nano_usd);
-  row.end = kit::End::Value(0 < credit.amount_nano_usd ? bot::Signed(L'+', amount) : amount);
+  const hstring added = 0 < credit.amount_nano_usd ? bot::Signed(L'+', amount) : amount;
+  if (!isByCard && !IsStoreRefund(credit.refund_by)) {
+    row.end = kit::End::Value(added);
+    return row;
+  }
+  row.end = kit::End::Go(added);
+  row.press = std::move(ask);
   return row;
+}
+
+// What came of a refund. It is made once the server says so: when the card shows it, or
+// how long that takes, is nothing that is known here.
+hstring RefundSaidWords(const RefundLook& look) {
+  switch (look.said) {
+    case RefundLook::Said::Nothing: return {};
+    case RefundLook::Said::Done: return Say("compute_refund_done", BalanceIn(look.amountNanoUsd));
+    case RefundLook::Said::Unknown: return Loc("compute_refund_unknown");
+    case RefundLook::Said::Changed: return Loc("compute_refund_changed");
+    case RefundLook::Said::NotRefundable: return Loc("compute_refund_none");
+    case RefundLook::Said::NotAllowed: return Loc("compute_refund_not_allowed");
+    case RefundLook::Said::Failed: return Loc("compute_refund_failed");
+  }
+  return {};
+}
+
+kit::Tone RefundTone(RefundLook::Said said) {
+  if (said == RefundLook::Said::Done) return kit::Tone::Good;
+  return said == RefundLook::Said::Unknown ? kit::Tone::Caution : kit::Tone::Danger;
 }
 
 // Whether the person may see what was added. Until that is known the row is there.
@@ -155,7 +193,11 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
                   .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
                   .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}),
         credits_(Loc("compute_credits"), Loc("compute_credits_unread"),
-                 {.row = [](const Credit& credit) { return CreditRow(credit); },
+                 {.row =
+                      [this](const Credit& credit) {
+                        return CreditRow(credit,
+                                         [this, key = credit.key, by = credit.refund_by] { AskRefund(key, by); });
+                      },
                   .group = [](const Credit& credit) { return credit.day; },
                   .title = [](const Credit& credit) { return bot::ModelDayText(credit.day); }},
                  {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlderCredits(); }); },
@@ -164,7 +206,10 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
         providers_(root(), context, [this](auto act) {
           if (providerHolder_) providerHolder_->Act(std::move(act));
         }),
-        redeem_([this](const std::string&) { return RedeemSheet(); }, [this](const std::string&) { EndRedeem(); }) {
+        redeem_([this](const std::string&) { return RedeemSheet(); }, [this](const std::string&) { EndRedeem(); }),
+        refund_([this](const std::string&) { return RefundSheet(); }, [this](const std::string&) { EndRefund(); }),
+        store_([this](const std::string& by) { return StoreSheet(by); },
+               [this](const std::string&) { ShowStore({}); }) {
     listening_ = context.plans->Listen([this] {
       // only what renews beside the plan is drawn here
       if (shown_ && open_->load() == OpenList::None) DrawPage();
@@ -209,6 +254,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     Act([](const Controller& c) { c.clearNotices(); });
     DrawRedeem();
   }
+  // Where a credit that a store sold is given back, "" to close it.
+  void ShowStore(const std::string& by) { store_.Show(root(), context(), by); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -225,6 +272,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     DrawPage();
     DrawLists();
     DrawRedeem();
+    DrawRefund();
   }
 
  private:
@@ -592,6 +640,66 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     return sheet;
   }
 
+  // ---- a refund ----
+
+  void AskRefund(const std::string& key, const std::string& by) {
+    if (IsStoreRefund(by)) {
+      ShowStore(by);
+      return;
+    }
+    // the same one may be asked again right after it was closed
+    refund_.Show(root(), context(), {});
+    Act([key](const Controller& c) { c.openRefund(key); });
+  }
+
+  // Open for as long as the controller has a question, and drawn from that alone.
+  void DrawRefund() {
+    const bool isOpen = shown_ && shown_->refund && shown_->refund->open;
+    refund_.Show(root(), context(), isOpen ? "refund-" + shown_->refund->key : std::string());
+  }
+
+  // One that was sent goes on.
+  void EndRefund() {
+    Act([](const Controller& c) { c.closeRefund(); });
+  }
+
+  SheetParts RefundSheet() {
+    const RefundLook look = RefundLookOf(*shown_->refund);
+    SheetParts sheet{.title = Loc("compute_refund_title")};
+    AddSaid(sheet.items, "refund-said", RefundSaidWords(look), RefundTone(look.said));
+    const auto say = [&sheet](const char* key, const hstring& words) {
+      sheet.items.push_back({.key = key, .part = kit::Words{words}});
+    };
+    if (look.asks) say("refund-card", Say("compute_refund_card", BalanceIn(look.amountNanoUsd)));
+    if (look.saysStays) say("refund-stays", Say("compute_refund_stays", BalanceIn(look.staysNanoUsd)));
+    if (look.saysAfter) say("refund-after", Say("compute_refund_after", BalanceIn(look.afterNanoUsd)));
+    if (look.act != RefundLook::Act::None) {
+      sheet.action = {.label = look.act == RefundLook::Act::Again
+                                   ? Loc("try_again")
+                                   : Say("compute_refund_act", BalanceIn(look.amountNanoUsd)),
+                      .run =
+                          [this, revision = look.revision] {
+                            Act([revision](const Controller& c) { c.sendRefund(revision); });
+                          },
+                      .busy = look.busy};
+    }
+    if (look.finished) sheet.leave = Loc("done");
+    return sheet;
+  }
+
+  // The store that sold it decides about it and pays it, also where another device bought it.
+  static SheetParts StoreSheet(const std::string& by) {
+    const bool isApple = by == urnet::SidecarComputeRefundByAppStore;
+    SheetParts sheet{.title = Loc("compute_refund")};
+    const hstring words = isApple ? Loc("compute_refund_app_store") : Loc("compute_refund_google_play");
+    sheet.items.push_back({.key = "store", .part = kit::Words{words}});
+    const char* page = isApple ? urnet::SidecarComputeRefundAppStoreUrl : urnet::SidecarComputeRefundGooglePlayUrl;
+    sheet.action = {.label = isApple ? Loc("compute_refund_app_store_open") : Loc("compute_refund_google_play_open"),
+                    .run = [page] { OpenLink(page); }};
+    sheet.leave = Loc("close");
+    return sheet;
+  }
+
   // the controller is told of it each time the page is back in sight, off this thread
   const std::shared_ptr<std::atomic<OpenList>> open_ = std::make_shared<std::atomic<OpenList>>(OpenList::None);
   std::optional<Snapshot> shown_;
@@ -608,6 +716,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   // last, so they close while what they draw still stands
   bot::ProviderCards providers_;
   bot::OneSheet redeem_;
+  bot::OneSheet refund_;
+  bot::OneSheet store_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -774,6 +884,18 @@ Credit SampleCredit(const char* id, const char* day, const char* kind, const cha
 Snapshot SampleCredits() {
   Snapshot now = Sample();
   now.credit_read = SampleRead(urnet::SidecarReadContent);
+  // the three who give one back: the card it was paid with, and the two stores
+  Credit bought = SampleCredit("k8", "2026-12-15", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditOpen,
+                               25'000'000'000, 18'400'000'000);
+  bought.refund_by = urnet::SidecarComputeRefundByCard;
+  bought.refundable_nano_usd = 17'900'000'000;
+  bought.refund_until_millis = 1'768'400'000'000;
+  Credit apple = SampleCredit("k9", "2026-12-15", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditOpen,
+                              15'000'000'000, 15'000'000'000);
+  apple.refund_by = urnet::SidecarComputeRefundByAppStore;
+  Credit google = SampleCredit("k10", "2026-12-15", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditOpen,
+                               15'000'000'000, 6'200'000'000);
+  google.refund_by = urnet::SidecarComputeRefundByGooglePlay;
   const Credit plan = SampleCredit("k1", "2026-12-14", urnet::SidecarComputeCreditPlan,
                                    urnet::SidecarComputeCreditOpen, 5'000'000'000, 3'100'000'000);
   Credit code = SampleCredit("k2", "2026-12-14", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditOpen,
@@ -792,7 +914,36 @@ Snapshot SampleCredits() {
   const Credit adjusted = SampleCredit("k7", "2026-11-02", urnet::SidecarComputeCreditAdjustment,
                                        urnet::SidecarComputeCreditUsed, 250'000'000);
   SampleRows(now.credit_list, now.credit_rows,
-             urnet::SidecarComputeCreditRowList{plan, code, added, refunded, expired, reversed, adjusted});
+             urnet::SidecarComputeCreditRowList{bought, apple, google, plan, code, added, refunded, expired, reversed,
+                                                adjusted});
+  return now;
+}
+
+// The question whether to give the first of them back, and each thing that comes of it.
+Snapshot SampleRefund(const char* state = urnet::SidecarComputeActionNone, const char* errorId = "",
+                      bool canSend = true) {
+  Snapshot now = SampleCredits();
+  urnet::SidecarComputeRefund refund;
+  refund.open = true;
+  refund.key = "k8";
+  refund.state = state;
+  refund.error_id = errorId;
+  if (canSend) {
+    refund.revision = "r1";
+    refund.amount_nano_usd = 17'900'000'000;
+    refund.stays_nano_usd = 500'000'000;
+    refund.until_millis = 1'768'400'000'000;
+    refund.after_nano_usd = 0;
+    refund.after_known = true;
+  }
+  now.refund = refund;
+  return now;
+}
+
+// Made: what went back, and nothing left to send.
+Snapshot SampleRefunded() {
+  Snapshot now = SampleRefund(urnet::SidecarComputeActionDone, "", false);
+  now.refund->amount_nano_usd = 17'900'000'000;
   return now;
 }
 
@@ -950,6 +1101,26 @@ void AddBalance(Areas& areas) {
                    PreviewOf(SampleCreditsRead(urnet::SidecarReadFailed, true), credits));
   areas.AddPreview("account.balance-credits-not-allowed",
                    PreviewOf(SampleCreditsRead(urnet::SidecarReadNotAllowed), credits));
+  const auto refund = [&areas, &credits](const char* name, Snapshot sample) {
+    areas.AddPreview(name, PreviewOf(std::move(sample), credits));
+  };
+  refund("account.balance-refund", SampleRefund());
+  refund("account.balance-refund-sending", SampleRefund(urnet::SidecarComputeActionSending));
+  refund("account.balance-refund-done", SampleRefunded());
+  refund("account.balance-refund-unknown",
+         SampleRefund(urnet::SidecarComputeActionUnknown, urnet::SidecarComputeErrorUnanswered));
+  refund("account.balance-refund-changed",
+         SampleRefund(urnet::SidecarComputeActionFailed, urnet::SidecarComputeErrorOfferChanged));
+  refund("account.balance-refund-none",
+         SampleRefund(urnet::SidecarComputeActionFailed, urnet::SidecarComputeErrorNotRefundable, false));
+  const auto store = [&areas](const char* name, const char* by) {
+    areas.AddPreview(name, PreviewOf(SampleCredits(), [by](BalanceScreen& screen) {
+                       screen.ShowList(OpenList::Credits);
+                       screen.ShowStore(by);
+                     }));
+  };
+  store("account.balance-refund-app-store", urnet::SidecarComputeRefundByAppStore);
+  store("account.balance-refund-google-play", urnet::SidecarComputeRefundByGooglePlay);
   areas.AddPreview("account.balance-alone", PreviewOf(SampleAlone(), nothing));
   areas.AddPreview("account.balance-redeem", PreviewOf(Sample(), [](BalanceScreen& screen) { screen.ShowRedeem(); }));
   Snapshot wrong = Sample();

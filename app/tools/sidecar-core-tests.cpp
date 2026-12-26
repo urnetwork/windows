@@ -50,6 +50,7 @@
 #include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
+#include "Sidecar/Core/RefundLook.h"
 #include "Sidecar/Core/SectionDrawing.h"
 #include "Sidecar/Core/SectionMotion.h"
 #include "Sidecar/Core/StateWords.h"
@@ -1418,6 +1419,73 @@ struct FakeBalance {
   int64_t storage_left_points = 0;
 };
 
+// the sdk's SidecarComputeRefund, as urnetwork_sdk.hpp has it
+struct FakeRefund {
+  bool open = true;
+  std::string key = "lot1";
+  std::string revision = "r1";
+  int64_t amount_nano_usd = 17'900'000'000;
+  int64_t stays_nano_usd = 0;
+  int64_t until_millis = 0;
+  int64_t after_nano_usd = 0;
+  bool after_known = false;
+  std::string state = {};
+  std::string error_id = {};
+};
+
+// What T7's Credits says of a refund, and what its button sends (decision 1459).
+void RefundCases() {
+  using Said = RefundLook::Said;
+  using Act = RefundLook::Act;
+  Check(RefundLookOf(FakeRefund{.open = false, .state = "done"}) == RefundLook{}, "refund: no question, no sheet");
+
+  const RefundLook asked = RefundLookOf(FakeRefund{});
+  Check(asked.open && asked.asks && asked.said == Said::Nothing && asked.amountNanoUsd == 17'900'000'000 &&
+            asked.act == Act::Refund && asked.revision == "r1" && !asked.busy && !asked.finished,
+        "refund: the question with its amount, and the button that sends it");
+  Check(!asked.saysStays && !asked.saysAfter, "refund: nothing stays, and what is left isn't known: neither is said");
+  const RefundLook part =
+      RefundLookOf(FakeRefund{.stays_nano_usd = 500'000'000, .after_nano_usd = 0, .after_known = true});
+  Check(part.saysStays && part.staysNanoUsd == 500'000'000 && part.saysAfter && part.afterNanoUsd == 0,
+        "refund: what stays, and what is left after it also where that is nothing");
+
+  const RefundLook sending = RefundLookOf(FakeRefund{.state = "sending"});
+  Check(sending.busy && sending.asks && sending.said == Said::Nothing && sending.act == Act::Refund,
+        "refund: on its way, the same words and a busy button");
+
+  // the sdk has no revision then, and one more must not bring the button back
+  for (const char* revision : {"", "r1"}) {
+    const RefundLook done = RefundLookOf(FakeRefund{.revision = revision, .stays_nano_usd = 1, .state = "done"});
+    Check(done.said == Said::Done && done.amountNanoUsd == 17'900'000'000 && !done.asks && !done.saysStays &&
+              !done.saysAfter && done.act == Act::None && done.finished,
+          "refund: made as soon as the server says so, that alone and Done");
+  }
+
+  const RefundLook unknown = RefundLookOf(FakeRefund{.revision = "r2", .state = "unknown", .error_id = "unanswered"});
+  Check(unknown.said == Said::Unknown && unknown.asks && unknown.act == Act::Again && unknown.revision == "r2" &&
+            !unknown.busy && !unknown.finished,
+        "refund: an answer that was lost is neither made nor failed, and may be sent again");
+  const RefundLook waits = RefundLookOf(
+      FakeRefund{.revision = "", .amount_nano_usd = 0, .state = "unknown", .error_id = "unanswered"});
+  Check(waits.said == Said::Unknown && !waits.asks && waits.act == Act::None && !waits.finished,
+        "refund: unknown with nothing to send names no amount and has no button");
+
+  const std::map<std::string, Said> failures{{"offer_changed", Said::Changed},
+                                             {"not_refundable", Said::NotRefundable},
+                                             {"may_not_refund", Said::NotAllowed},
+                                             {"unavailable", Said::Failed},
+                                             {"", Said::Failed}};
+  for (const auto& [errorId, said] : failures) {
+    const RefundLook again = RefundLookOf(FakeRefund{.revision = "r3", .state = "failed", .error_id = errorId});
+    Check(again.said == said && again.asks && again.act == Act::Refund && again.revision == "r3" && !again.finished,
+          "refund: failed (" + errorId + "), with the amount and the revision of now");
+    const RefundLook over =
+        RefundLookOf(FakeRefund{.revision = "", .amount_nano_usd = 0, .state = "failed", .error_id = errorId});
+    Check(over.said == said && !over.asks && over.act == Act::None && over.finished,
+          "refund: failed (" + errorId + ") with nothing to send, only Done");
+  }
+}
+
 void ComputeBarCases() {
   using Figure = ComputeBarLook::Figure;
   const auto isTrackAlone = [](const ComputeBarLook& look) {
@@ -2273,6 +2341,7 @@ int main() {
   ListEdgeCases();
   NavigatorCases();
   ComputeBarCases();
+  RefundCases();
   SectionDrawingCases();
   SpiralCases();
   WheelCases();

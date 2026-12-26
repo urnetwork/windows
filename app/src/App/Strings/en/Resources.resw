@@ -11671,6 +11671,74 @@ right way</value>
     <value>{0} added. It lapses on {1}.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. After a promotion code worked: {amount} of credit (as "$5.00") was added, and it expires on {date} (the phone's own words for a date).</comment>
   </data>
+  <data name="compute_refund" xml:space="preserve">
+    <value>Refund</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The title of the sheet that a credit bought in an app store opens, which says who gives the money back.</comment>
+  </data>
+  <data name="compute_refund_act" xml:space="preserve">
+    <value>Refund {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The button that gives the money back. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_refund_after" xml:space="preserve">
+    <value>{} of compute is left after that.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. What the network can still spend after the refund. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_refund_app_store" xml:space="preserve">
+    <value>This credit was bought in the App Store. Apple decides about the refund and pays it.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the sheet of a credit that was bought in Apple’s App Store. Below it is the button "Ask Apple".</comment>
+  </data>
+  <data name="compute_refund_app_store_open" xml:space="preserve">
+    <value>Ask Apple</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The button under compute_refund_app_store. It opens Apple’s page for refunds in the browser.</comment>
+  </data>
+  <data name="compute_refund_card" xml:space="preserve">
+    <value>{} goes back to the card that paid for it. The card company decides when it shows there.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. What will happen. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_refund_changed" xml:space="preserve">
+    <value>The amount changed, so nothing was refunded yet.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. More of the credit was spent meanwhile, so the amount above is a new one and the person is asked again. Nothing was given back.</comment>
+  </data>
+  <data name="compute_refund_done" xml:space="preserve">
+    <value>{} refunded. It’s on its way to the card that paid for it. The card company decides when it shows there.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. Shown as soon as the refund was made, and not only once the money has reached the card, which nobody here can see. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_refund_failed" xml:space="preserve">
+    <value>The refund didn’t go through. Nothing was changed.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. It was refused or never sent, and nothing changed. The button to try again is below.</comment>
+  </data>
+  <data name="compute_refund_google_play" xml:space="preserve">
+    <value>This credit was bought in Google Play. Google decides about the refund and pays it.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the sheet of a credit that was bought in Google Play. Below it is the button "Ask Google".</comment>
+  </data>
+  <data name="compute_refund_google_play_open" xml:space="preserve">
+    <value>Ask Google</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The button under compute_refund_google_play. It opens the list of purchases in Google Play in the browser.</comment>
+  </data>
+  <data name="compute_refund_none" xml:space="preserve">
+    <value>Nothing of this credit can be refunded now.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. Since the question was opened, the credit was spent or its 30 days ended.</comment>
+  </data>
+  <data name="compute_refund_not_allowed" xml:space="preserve">
+    <value>Only an Owner or a Billing admin can refund a credit.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The person’s role in the Team doesn’t let them do it. "Owner" and "Billing admin" are names of roles.</comment>
+  </data>
+  <data name="compute_refund_stays" xml:space="preserve">
+    <value>{} stays in the balance, because it’s in use or set aside. A credit can be refunded only once, so this part can’t be refunded later.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. Shown only when a part of the credit can’t go back, because running work or an enclave’s month uses it. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_refund_title" xml:space="preserve">
+    <value>Refund this credit?</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The title of the question whether to give what is left of one credit back to the card it was paid with.</comment>
+  </data>
+  <data name="compute_refund_unknown" xml:space="preserve">
+    <value>We don’t know yet if the refund went through. Trying again is safe: a credit is never refunded twice.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The answer to the request was lost, so nobody knows yet whether the money went back. Below it is the button "Try again".</comment>
+  </data>
+  <data name="compute_refund_until" xml:space="preserve">
+    <value>Can be refunded until {}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. Under a credit that was paid by card: until this day what is left of it can be given back to the card. {date} is a date in the reader’s own way to write it, such as "Jan 25, 2027".</comment>
+  </data>
   <data name="compute_refunded" xml:space="preserve">
     <value>after {} refunded</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>

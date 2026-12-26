@@ -335,3 +335,86 @@ func TestComputeCredits(t *testing.T) {
 	ProvideRequire(t, "DrawCredits", DefinitionBody(t, "BalanceScreen.cpp", screen, "void DrawCredits() {"),
 		"compute_credits_none", "compute_credits_unread", "compute_credits_not_allowed", "shown_->credit_read")
 }
+
+// The refund of a credit, over T7's Credits (DESIGN-COMPUTE 9.12, decision 1459). What
+// each state says and sends is Core/RefundLook.h, run by sidecar-core-tests.cpp; this is
+// how the screen draws it and what it calls.
+func TestComputeCreditRefund(t *testing.T) {
+	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
+	body := func(signature string) string { return DefinitionBody(t, "BalanceScreen.cpp", screen, signature) }
+	// a member's, which ends inside its class
+	member := func(signature string) string {
+		t.Helper()
+		_, after, found := strings.Cut(screen, "  "+signature+"\n")
+		inside, _, ended := strings.Cut(after, "\n  }\n")
+		if !found || !ended {
+			t.Fatalf("BalanceScreen.cpp no longer defines %s; update this contract", signature)
+		}
+		return inside
+	}
+
+	inOrder := func(name, source string, steps ...string) {
+		t.Helper()
+		at := 0
+		for _, step := range steps {
+			next := strings.Index(source[at:], step)
+			if next < 0 {
+				t.Errorf("%s: no %q after what stands before it", name, step)
+				return
+			}
+			at += next + len(step)
+		}
+	}
+
+	// the row itself is the way in, and only where somebody gives the credit back
+	row := body("kit::Row CreditRow(const Credit& credit, std::function<void()> ask) {")
+	inOrder("CreditRow", row,
+		"const bool isByCard = credit.refund_by == urnet::SidecarComputeRefundByCard;",
+		`isByCard ? Say("compute_refund_until", InSentence(DayText(credit.refund_until_millis)))`,
+		"if (!isByCard && !IsStoreRefund(credit.refund_by)) {", "row.end = kit::End::Value(added);", "return row;",
+		"row.end = kit::End::Go(added);", "row.press = std::move(ask);")
+	ask := member("void AskRefund(const std::string& key, const std::string& by) {")
+	inOrder("AskRefund", ask, "if (IsStoreRefund(by)) {", "ShowStore(by);", "return;", "c.openRefund(key);")
+
+	// each call to the controller has one place
+	for _, call := range []string{"openRefund(", "sendRefund(", "closeRefund("} {
+		if count := strings.Count(screen, call); count != 1 {
+			t.Errorf("BalanceScreen.cpp calls %s) in %d places, not in one", call, count)
+		}
+	}
+	// what is sent is the revision of the amount that is drawn, and closing sends nothing else
+	sheet := member("SheetParts RefundSheet() {")
+	inOrder("RefundSheet", sheet, "const RefundLook look = RefundLookOf(*shown_->refund);",
+		`Loc("compute_refund_title")`, "RefundSaidWords(look)", "if (look.asks)", `"compute_refund_card"`,
+		"if (look.saysStays)", `"compute_refund_stays"`, "if (look.saysAfter)", `"compute_refund_after"`,
+		"revision = look.revision", "c.sendRefund(revision);", ".busy = look.busy",
+		`if (look.finished) sheet.leave = Loc("done");`)
+	if end := strings.TrimSpace(member("void EndRefund() {")); end != "Act([](const Controller& c) { c.closeRefund(); });" {
+		t.Errorf("leaving the question does more than close it: %s", end)
+	}
+	ProvideRequire(t, "DrawRefund", member("void DrawRefund() {"), "shown_ && shown_->refund && shown_->refund->open")
+	if strings.Contains(sheet+ask, "refresh()") {
+		t.Error("the sdk reads the balance and the credits again after a refund, not the app")
+	}
+
+	said := body("hstring RefundSaidWords(const RefundLook& look) {")
+	for state, words := range map[string]string{"Done": `Say("compute_refund_done", BalanceIn(look.amountNanoUsd))`,
+		"Unknown": `Loc("compute_refund_unknown")`, "Changed": `Loc("compute_refund_changed")`,
+		"NotRefundable": `Loc("compute_refund_none")`, "NotAllowed": `Loc("compute_refund_not_allowed")`,
+		"Failed": `Loc("compute_refund_failed")`} {
+		ProvideRequire(t, "RefundSaidWords", said, "case RefundLook::Said::"+state+": return "+words+";")
+	}
+
+	// a store's sheet opens the store's page, and asks our own server for nothing
+	store := member("static SheetParts StoreSheet(const std::string& by) {")
+	ProvideRequire(t, "StoreSheet", store, `Loc("compute_refund")`, "urnet::SidecarComputeRefundAppStoreUrl",
+		"urnet::SidecarComputeRefundGooglePlayUrl", "OpenLink(page);", `Loc("compute_refund_app_store")`,
+		`Loc("compute_refund_google_play")`, `Loc("compute_refund_app_store_open")`,
+		`Loc("compute_refund_google_play_open")`)
+	if strings.Contains(store, "Act(") {
+		t.Error("a store's refund goes through the controller")
+	}
+	// Return alone refunds nothing: the kit's sheet has no default button
+	ProvideRequire(t, "Kit.cpp", StripComments(ReadAppSource(t, "Sidecar/Kit/Kit.cpp")),
+		"dialog.DefaultButton(controls::ContentDialogButton::None);")
+}
