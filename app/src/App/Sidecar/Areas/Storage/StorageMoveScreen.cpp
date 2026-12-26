@@ -678,6 +678,11 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     if (rows.empty()) return;
     head.push_back({.key = "turn-on-title", .part = kit::Words{Loc("storage_move_turn_on_first")}});
     head.push_back({.key = "turn-on", .part = kit::Group{std::move(rows)}});
+    // where one that won't come back is removed
+    head.push_back({.key = "turn-on-devices",
+                    .part = kit::Actions{{{.label = Loc("other_device_title"),
+                                           .run = [this] { context().open({"other_devices", ""}); },
+                                           .plain = true}}}});
   }
 
   // Before the yes, what can't be changed until all of it has arrived.
