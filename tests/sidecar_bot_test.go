@@ -371,6 +371,11 @@ func TestSidecarTierIsTheSdksWord(t *testing.T) {
 				t.Errorf("%s: a pill is made of %s, which isn't a tier that the sdk says", filepath.Base(path), of)
 			}
 		}
+		if filepath.Base(path) == "SettingToConfirmWords.h" {
+			// the old switch's name, where a setting that a removed device left is confirmed
+			// (PORTING-LOST-DEVICE, A3): once, for that setting alone, and with nothing to set
+			text = strings.Replace(text, `if (setting == "models.tee_only") return "models_tee_only";`, "", 1)
+		}
 		for _, name := range gone.FindAllString(text, -1) {
 			t.Errorf("%s: %s is back", filepath.Base(path), name)
 		}
