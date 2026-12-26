@@ -8971,6 +8971,10 @@ right way</value>
     <value>Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on.</value>
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.</comment>
   </data>
+  <data name="burner_mail_turn_off_network_waiting" xml:space="preserve">
+    <value>Messages that haven’t gone out yet stay in each person’s Outbox, where they can take them back.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md). Under the question 'Turn off mail for the whole network?', after what it does to the addresses: messages that somebody wrote and that no computer has sent yet. 'Outbox' is the page that lists them, and 'take them back' means that they are not sent. It promises nothing of when they go.</comment>
+  </data>
   <data name="burner_mail_turn_on_again" xml:space="preserve">
     <value>Turn on mail again</value>
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.</comment>
@@ -10359,6 +10363,218 @@ right way</value>
     <value>Bypass VPN</value>
     <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
+  <data name="calendar_add" xml:space="preserve">
+    <value>Add calendar</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). The button that begins to add one, and the title of the pages it leads through.</comment>
+  </data>
+  <data name="calendar_add_account_none" xml:space="preserve">
+    <value>First connect the account under Connected services, with its calendar turned on.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Where no Google or Microsoft account is connected that has its calendar on. Under it stands a button to Connected services (settings_connected_services); use the same words.</comment>
+  </data>
+  <data name="calendar_add_account_title" xml:space="preserve">
+    <value>Which account?</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Above the person’s connected Google or Microsoft accounts to choose from.</comment>
+  </data>
+  <data name="calendar_add_address" xml:space="preserve">
+    <value>Secret address</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for a web address that shows a calendar. Whoever has the address can read the calendar.</comment>
+  </data>
+  <data name="calendar_add_address_note" xml:space="preserve">
+    <value>Your calendar’s settings show it. Whoever has it can read the calendar, so it’s kept like a password.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_address.</comment>
+  </data>
+  <data name="calendar_add_checking" xml:space="preserve">
+    <value>Looking for calendars</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). While the server is asked which calendars there are.</comment>
+  </data>
+  <data name="calendar_add_default" xml:space="preserve">
+    <value>Use for new events</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). A switch while a calendar is added, and an action of one in the list: an agent’s new events go to it where the agent names no calendar.</comment>
+  </data>
+  <data name="calendar_add_error_address" xml:space="preserve">
+    <value>No calendar was found there. Check the address.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error.</comment>
+  </data>
+  <data name="calendar_add_error_connection" xml:space="preserve">
+    <value>The connection doesn’t work on this device. Check it under Connected services.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error. "Connected services" is settings_connected_services; use the same words.</comment>
+  </data>
+  <data name="calendar_add_error_failed" xml:space="preserve">
+    <value>That didn’t work. Try again.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error with no known reason. Nothing was added.</comment>
+  </data>
+  <data name="calendar_add_error_gone" xml:space="preserve">
+    <value>This calendar isn’t there anymore.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
+  </data>
+  <data name="calendar_add_error_not_allowed" xml:space="preserve">
+    <value>This device can’t change your calendars. Use another of your devices.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
+  </data>
+  <data name="calendar_add_error_rejected" xml:space="preserve">
+    <value>The server didn’t accept the username or the password.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error.</comment>
+  </data>
+  <data name="calendar_add_error_rejected_address" xml:space="preserve">
+    <value>The server didn’t accept this address.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, for a calendar by its address (calendar_add_form_ics).</comment>
+  </data>
+  <data name="calendar_add_error_too_large" xml:space="preserve">
+    <value>This calendar is too large to read.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error.</comment>
+  </data>
+  <data name="calendar_add_error_unanswered" xml:space="preserve">
+    <value>The server didn’t answer. Try again later.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
+  </data>
+  <data name="calendar_add_form_caldav" xml:space="preserve">
+    <value>iCloud, Fastmail or another server</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, reached at its server with an app password. iCloud and Fastmail are product names.</comment>
+  </data>
+  <data name="calendar_add_form_caldav_note" xml:space="preserve">
+    <value>With an app password</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Second line under calendar_add_form_caldav. An app password is one that a provider makes for a single app.</comment>
+  </data>
+  <data name="calendar_add_form_google" xml:space="preserve">
+    <value>Google Calendar</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar. A product name.</comment>
+  </data>
+  <data name="calendar_add_form_ics" xml:space="preserve">
+    <value>Calendar by its address</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar: a web address that shows it and can’t change it. After it stands calendar_links_read_only.</comment>
+  </data>
+  <data name="calendar_add_form_microsoft" xml:space="preserve">
+    <value>Outlook Calendar</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, of a Microsoft account. A product name.</comment>
+  </data>
+  <data name="calendar_add_form_title" xml:space="preserve">
+    <value>What kind of calendar?</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). First step: above the kinds of calendar to choose from.</comment>
+  </data>
+  <data name="calendar_add_found_title" xml:space="preserve">
+    <value>Which calendar?</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Above the calendars that were found, to choose one of.</comment>
+  </data>
+  <data name="calendar_add_full" xml:space="preserve">
+    <value>No more calendars can be added. Remove one first.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). In place of the button calendar_add once there are as many as there can be.</comment>
+  </data>
+  <data name="calendar_add_hosts" xml:space="preserve">
+    <value>Your devices will connect to {}.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. {hosts} is one server’s name or more, with commas.</comment>
+  </data>
+  <data name="calendar_add_intro" xml:space="preserve">
+    <value>Your agents can use the calendars you add here.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). One sentence at the top.</comment>
+  </data>
+  <data name="calendar_add_key_confirm" xml:space="preserve">
+    <value>They are the same</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). The button that confirms the key (calendar_add_key_note).</comment>
+  </data>
+  <data name="calendar_add_key_note" xml:space="preserve">
+    <value>Compare it with the key of {}. Go on only if they are the same.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under calendar_add_key_title. {host} is the server’s name.</comment>
+  </data>
+  <data name="calendar_add_key_title" xml:space="preserve">
+    <value>Is this your server’s key?</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). The server is one of the person’s own network. Its key stands below, as letters and digits.</comment>
+  </data>
+  <data name="calendar_add_name_becomes" xml:space="preserve">
+    <value>It will be called {}.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, where what was typed is changed a little, as "Our Family" becomes "our-family".</comment>
+  </data>
+  <data name="calendar_add_name_invalid" xml:space="preserve">
+    <value>Use only the letters a to z, digits and dashes.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.</comment>
+  </data>
+  <data name="calendar_add_name_note" xml:space="preserve">
+    <value>Your agents see this name. It can have the letters a to z, digits and dashes.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the calendar’s name.</comment>
+  </data>
+  <data name="calendar_add_name_taken" xml:space="preserve">
+    <value>Another calendar has this name.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.</comment>
+  </data>
+  <data name="calendar_add_password" xml:space="preserve">
+    <value>App password</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for an app password, one that a provider makes for a single app.</comment>
+  </data>
+  <data name="calendar_add_password_note" xml:space="preserve">
+    <value>Make one in your account at the calendar’s provider. Don’t use the password you sign in with.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_password.</comment>
+  </data>
+  <data name="calendar_add_reach_fastmail" xml:space="preserve">
+    <value>A Fastmail app password also opens your mail and contacts, unless you limited it to calendars. You can end it in Fastmail’s settings, under Privacy &amp; Security.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Privacy &amp; Security" is the name Fastmail gives that page.</comment>
+  </data>
+  <data name="calendar_add_reach_icloud" xml:space="preserve">
+    <value>This app password also opens your iCloud Mail and Contacts. You can end it at account.apple.com, under Sign-In and Security.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Sign-In and Security" is the name Apple gives that page.</comment>
+  </data>
+  <data name="calendar_add_reach_nextcloud" xml:space="preserve">
+    <value>This password also opens the files and contacts of your Nextcloud account. You can end it in Nextcloud’s settings, under Security.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Security" is the name Nextcloud gives that page.</comment>
+  </data>
+  <data name="calendar_add_reach_other" xml:space="preserve">
+    <value>An app password may open more of your account than its calendars. You can end it in your provider’s account settings.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added.</comment>
+  </data>
+  <data name="calendar_add_server" xml:space="preserve">
+    <value>Server</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for the calendar server’s name.</comment>
+  </data>
+  <data name="calendar_add_server_note" xml:space="preserve">
+    <value>For example caldav.icloud.com or caldav.fastmail.com</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_server. The two names are not translated.</comment>
+  </data>
+  <data name="calendar_events_calendar" xml:space="preserve">
+    <value>Calendar</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the name of the calendar it is in.</comment>
+  </data>
+  <data name="calendar_events_declined" xml:space="preserve">
+    <value>Declined</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.</comment>
+  </data>
+  <data name="calendar_events_empty" xml:space="preserve">
+    <value>No events in the next {} days</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In place of the events. {count} is 30, 60 or 90.</comment>
+  </data>
+  <data name="calendar_events_failed" xml:space="preserve">
+    <value>Couldn’t load events</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In place of the events.</comment>
+  </data>
+  <data name="calendar_events_later" xml:space="preserve">
+    <value>Show more days</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. The button under the last event.</comment>
+  </data>
+  <data name="calendar_events_organizer" xml:space="preserve">
+    <value>Organizer</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the person who invites to it.</comment>
+  </data>
+  <data name="calendar_events_repeats" xml:space="preserve">
+    <value>Repeats</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. Said of an event that happens again and again.</comment>
+  </data>
+  <data name="calendar_events_title" xml:space="preserve">
+    <value>Upcoming events</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. The title above them.</comment>
+  </data>
+  <data name="calendar_events_truncated" xml:space="preserve">
+    <value>There are more events than are shown here.</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. Under the last event.</comment>
+  </data>
+  <data name="calendar_events_unavailable" xml:space="preserve">
+    <value>Events can’t be shown here.</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In place of the events, where the person looks at the page in a browser.</comment>
+  </data>
+  <data name="calendar_events_untitled" xml:space="preserve">
+    <value>No title</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In place of an event’s title where it has none.</comment>
+  </data>
+  <data name="calendar_events_when" xml:space="preserve">
+    <value>When</value>
+    <comment>Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before its day and time.</comment>
+  </data>
   <data name="calendar_links_default" xml:space="preserve">
     <value>Default calendar</value>
     <comment>Status shown on the actual default linked calendar in Android B18.</comment>
@@ -10390,6 +10606,46 @@ right way</value>
   <data name="calendar_links_writable" xml:space="preserve">
     <value>Reads and adds events</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
+  </data>
+  <data name="calendar_notice_check" xml:space="preserve">
+    <value>No answer came for {}. The list shows whether it was changed.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). After adding, changing or removing a calendar, where it isn’t known whether that was done. {name} is the person’s name for it.</comment>
+  </data>
+  <data name="calendar_notice_removed" xml:space="preserve">
+    <value>{} was removed.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was removed. {name} is the person’s name for it.</comment>
+  </data>
+  <data name="calendar_notice_saved" xml:space="preserve">
+    <value>{} was added.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was added. {name} is the person’s name for it.</comment>
+  </data>
+  <data name="calendar_remove_note" xml:space="preserve">
+    <value>Your agents can’t use it anymore. The calendar itself and its events stay as they are.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under the question calendar_remove_title.</comment>
+  </data>
+  <data name="calendar_remove_note_password" xml:space="preserve">
+    <value>Its app password still works until you end it at {}.</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under calendar_remove_note, for a calendar with an app password. {host} is the server’s name.</comment>
+  </data>
+  <data name="calendar_remove_title" xml:space="preserve">
+    <value>Remove {}?</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). The question before a calendar is removed. {name} is the person’s name for it.</comment>
+  </data>
+  <data name="calendar_row_connection" xml:space="preserve">
+    <value>The connection doesn’t work on this device</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a Google or Microsoft calendar whose events can’t be read.</comment>
+  </data>
+  <data name="calendar_row_rejected" xml:space="preserve">
+    <value>The server no longer accepts the password</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events can’t be read.</comment>
+  </data>
+  <data name="calendar_row_set_again" xml:space="preserve">
+    <value>Set up again</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). An action of a calendar, chiefly one with calendar_row_rejected: the person enters its password again and its name stays.</comment>
+  </data>
+  <data name="calendar_row_unreached" xml:space="preserve">
+    <value>Couldn’t be reached</value>
+    <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events couldn’t be read just now.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Camera access is needed to scan a code.</value>
@@ -31922,6 +32178,98 @@ as it should be.</value>
     <value>Used {0} of {1}</value>
     <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
   </data>
+  <data name="team_leave_access" xml:space="preserve">
+    <value>Your access ends now, on all your devices. Your own account stays.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.</comment>
+  </data>
+  <data name="team_leave_action" xml:space="preserve">
+    <value>Leave the Team</value>
+    <comment>Team, a row on the Team's page and the button that does it: a person ends their own membership of a Team. It is not the deletion of the Team, which team_delete_action names.</comment>
+  </data>
+  <data name="team_leave_check_again" xml:space="preserve">
+    <value>Check again</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The button after the answer was lost: it only looks whether the person is still in the Team, and doesn't leave again.</comment>
+  </data>
+  <data name="team_leave_error_admins_unsigned" xml:space="preserve">
+    <value>An admin who left or was removed still counts in this Team. Ask the other admins to confirm that first. Then you can leave.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. 'Confirm that' is what the other admins' devices do on the Team's page.</comment>
+  </data>
+  <data name="team_leave_error_changed" xml:space="preserve">
+    <value>The Team or your place in it changed. You are still in the Team. Please look again.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.</comment>
+  </data>
+  <data name="team_leave_error_failed" xml:space="preserve">
+    <value>It did not work. You are still in the Team.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done, for a reason that has no words of its own.</comment>
+  </data>
+  <data name="team_leave_error_last_owner" xml:space="preserve">
+    <value>You are the Team’s last Owner. Make somebody else an Owner first, or delete the Team.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done.</comment>
+  </data>
+  <data name="team_leave_error_offline" xml:space="preserve">
+    <value>You are offline. Nothing was sent, and you are still in the Team.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.</comment>
+  </data>
+  <data name="team_leave_error_too_few_admins" xml:space="preserve">
+    <value>Without you, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. Changes of a Team's admins need the signatures of a set number of admins.</comment>
+  </data>
+  <data name="team_leave_error_unknown" xml:space="preserve">
+    <value>The answer was lost. Check again to see whether you left.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Nobody knows yet whether it was done. The button under it is team_leave_check_again.</comment>
+  </data>
+  <data name="team_leave_keeps" xml:space="preserve">
+    <value>The Team keeps its files, mail and agents, also those you made.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What stays with the Team. 'Agents' are AI agents.</comment>
+  </data>
+  <data name="team_leave_key_warning" xml:space="preserve">
+    <value>This device has the Team’s Bittensor key, and it isn’t saved. Once you leave, you can’t get to it here any more.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only where this device holds the key that the Team is paid with and nobody has saved it. Beside it stands the button bittensor_key_back_up_first.</comment>
+  </data>
+  <data name="team_leave_keys_change" xml:space="preserve">
+    <value>The Team’s keys change once an admin confirms that you left.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The Team's encryption keys are not changed yet when the person has left: an admin's device does that later.</comment>
+  </data>
+  <data name="team_leave_return" xml:space="preserve">
+    <value>Only an invite brings you back.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The person can't come back by themselves.</comment>
+  </data>
+  <data name="team_leave_signs" xml:space="preserve">
+    <value>You no longer sign changes for this Team.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin, whose devices sign changes of the Team's rules and people.</comment>
+  </data>
+  <data name="team_leave_title" xml:space="preserve">
+    <value>Leave {}?</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Its title. {team} is the Team's name, as a person wrote it.</comment>
+  </data>
+  <data name="team_leave_waiting.zero" xml:space="preserve">
+    <value>{} changes wait for your signature. Another admin has to sign them.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_leave_waiting.one" xml:space="preserve">
+    <value>{} change waits for your signature. Another admin has to sign it.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_leave_waiting.two" xml:space="preserve">
+    <value>{} changes wait for your signature. Another admin has to sign them.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_leave_waiting.few" xml:space="preserve">
+    <value>{} changes wait for your signature. Another admin has to sign them.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_leave_waiting.many" xml:space="preserve">
+    <value>{} changes wait for your signature. Another admin has to sign them.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_leave_waiting.other" xml:space="preserve">
+    <value>{} changes wait for your signature. Another admin has to sign them.</value>
+    <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.</comment>
+  </data>
+  <data name="team_left" xml:space="preserve">
+    <value>You left {}.</value>
+    <comment>The page where a person signs in, right after they left a Team, which signed this device out. {team} is the Team's name, as a person wrote it.</comment>
+  </data>
   <data name="team_mdm_profile" xml:space="preserve">
     <value>MDM profile</value>
     <comment>Android Team TM2 managed device enrollment</comment>
@@ -35321,6 +35669,26 @@ as it should be.</value>
     <value>ur stopped before this was done</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
   </data>
+  <data name="ur_key_file_unread" xml:space="preserve">
+    <value>The key file can’t be read. The file and its folder must be yours and closed to other users (modes 0600 and 0700).</value>
+    <comment>On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line), where a file holds the key. 0600 and 0700 are Unix file modes and stay as they are.</comment>
+  </data>
+  <data name="ur_key_unknown" xml:space="preserve">
+    <value>Neither your desktop’s keyring nor the key file has the key. If you set this up in another desktop session, unlock it there.</value>
+    <comment>On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).</comment>
+  </data>
+  <data name="ur_keyring_closed" xml:space="preserve">
+    <value>The key is in your desktop’s keyring, which is closed.</value>
+    <comment>On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line), over the button Unlock (ur_unlock). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).</comment>
+  </data>
+  <data name="ur_keyring_no_answer" xml:space="preserve">
+    <value>The key is in your desktop’s keyring, which didn’t answer. Try again.</value>
+    <comment>On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).</comment>
+  </data>
+  <data name="ur_keyring_unreached" xml:space="preserve">
+    <value>The key is in your desktop’s keyring, which can’t be reached from here. Open the app in your own desktop session.</value>
+    <comment>On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).</comment>
+  </data>
   <data name="ur_locked" xml:space="preserve">
     <value>ur is locked. To unlock it, run ur unlock in a terminal.</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person locked ur with a passphrase, and only `ur unlock`, typed in a terminal, opens it. Keep the words `ur unlock` as they are.</comment>
@@ -35404,6 +35772,42 @@ as it should be.</value>
   <data name="ur_starting" xml:space="preserve">
     <value>Starting ur…</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app is starting ur now.</comment>
+  </data>
+  <data name="ur_unlock" xml:space="preserve">
+    <value>Unlock</value>
+    <comment>A button on the desktop apps, under "Burner and Bot are locked on this computer." (ur_unlock_line). It opens this computer's keys. On Linux the system may then ask for the login password in a window of its own; where the person has set a passphrase, the button takes what they typed.</comment>
+  </data>
+  <data name="ur_unlock_dialog" xml:space="preserve">
+    <value>Your computer asks you to unlock in a window of its own.</value>
+    <comment>On the desktop apps, in the place of ur_unlock_line after the person pressed Unlock, while the system's own window asks for their password.</comment>
+  </data>
+  <data name="ur_unlock_idle" xml:space="preserve">
+    <value>This computer locked your keys after 10 minutes without use. What you were doing is still here.</value>
+    <comment>On the desktop apps, under the title ur_unlock_title: why the person is asked, and that what they typed or opened isn't lost.</comment>
+  </data>
+  <data name="ur_unlock_line" xml:space="preserve">
+    <value>Burner and Bot are locked on this computer.</value>
+    <comment>The app's connection to ur, the part of URnetwork that runs Burner and Bot on a computer, on the desktop apps. In the place of the Burner, Bot, Storage and Account screens, or on a card over them, while this computer's keys are locked. The button Unlock (ur_unlock) stands under it. Burner and Bot are product names.</comment>
+  </data>
+  <data name="ur_unlock_pass" xml:space="preserve">
+    <value>Passphrase for ur</value>
+    <comment>The label of a hidden field on the desktop apps, over the button Unlock (ur_unlock), where only the passphrase that the person once set for ur on this computer opens its keys. ur is a program's name, always lower case, never translated.</comment>
+  </data>
+  <data name="ur_unlock_refused" xml:space="preserve">
+    <value>An agent started this app, so it can’t unlock here. Close the app and open it yourself, then try again.</value>
+    <comment>On the desktop apps, under the button Unlock (ur_unlock). The app was started by an AI agent's program, and an agent may never unlock for the person.</comment>
+  </data>
+  <data name="ur_unlock_still_locked" xml:space="preserve">
+    <value>It’s still locked. Try again.</value>
+    <comment>On the desktop apps, under the button Unlock (ur_unlock), where the keys stayed locked, as after the person closed the system's window.</comment>
+  </data>
+  <data name="ur_unlock_title" xml:space="preserve">
+    <value>Unlock to go on</value>
+    <comment>On the desktop apps, the title of the card and of the dialog that ask the person to unlock this computer's keys, after they pressed something that needs them. The button is Unlock (ur_unlock).</comment>
+  </data>
+  <data name="ur_unlock_wrong_pass" xml:space="preserve">
+    <value>That isn’t your passphrase for ur.</value>
+    <comment>On the desktop apps, under the field "Passphrase for ur" (ur_unlock_pass), after a wrong passphrase. ur is a program's name, always lower case, never translated.</comment>
   </data>
   <data name="ur_unsupported" xml:space="preserve">
     <value>Not available on this computer</value>
