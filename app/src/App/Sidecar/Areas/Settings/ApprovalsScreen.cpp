@@ -174,8 +174,9 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       items.push_back({.key = kIdsTitle, .part = kit::SectionTitle{Loc("approval_for_support")}});
       AddApprovalLines(items, "ids", detail.support_fields, std::move(ids));
     }
-    Asked asked{.warnings = ApprovalWarningsOf(detail), .endsBefore = kIdsTitle};
+    Asked asked{.endsBefore = kIdsTitle};
     if (detail.offers_approve) {
+      asked.warnings = ApprovalWarningsOf(detail);
       asked.request = ApprovalAsked(detail);
       if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
         asked.said.push_back({.key = "prompt", .part = kit::Note{prompt}});
