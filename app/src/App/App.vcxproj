@@ -830,6 +830,7 @@
     <ClInclude Include="Sidecar\Core\Navigator.h" />
     <ClInclude Include="Sidecar\Core\PageOpening.h" />
     <ClInclude Include="Sidecar\Core\Posting.h" />
+    <ClInclude Include="Sidecar\Core\PublicNameWords.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
@@ -842,6 +843,7 @@
     <ClInclude Include="Sidecar\Core\EndSeen.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
+    <ClInclude Include="Sidecar\Core\TypedText.h" />
     <ClInclude Include="Sidecar\Core\SectionDrawing.h" />
     <ClInclude Include="Sidecar\Core\SectionMotion.h" />
     <ClInclude Include="Sidecar\Core\OneMore.h" />
@@ -1176,6 +1178,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamJoinScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\FileLinks.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\NetworkSharesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\PublicNamesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />

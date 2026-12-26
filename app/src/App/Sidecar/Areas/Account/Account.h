@@ -59,6 +59,9 @@ inline constexpr const char* kBridge = "BR1";
 inline constexpr const char* kFileLinks = "file_links";
 // what is shared with another network; its argument is what is shared next, "" for none
 inline constexpr const char* kNetworkShares = "network_shares";
+// the public names of a computer of the person's; its argument is the device's id, and after
+// it the port that a new one is for (Areas/Bot/BotParts.h's ArgumentOf)
+inline constexpr const char* kPublicNames = "BR6";
 // a public name's sign-in; its argument is "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
 
@@ -75,6 +78,7 @@ void AddDeletedNetwork(Areas& areas);
 void AddFileLinks(Areas& areas);
 void AddLostKeys(Areas& areas);
 void AddNetworkShares(Areas& areas);
+void AddPublicNames(Areas& areas);
 void AddRestore(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddTakeBack(Areas& areas);

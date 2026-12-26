@@ -39,6 +39,7 @@ void AddAccount(Areas& areas) {
   account::AddBridgeSignIn(areas);
   account::AddFileLinks(areas);
   account::AddNetworkShares(areas);
+  account::AddPublicNames(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);

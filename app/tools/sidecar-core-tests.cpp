@@ -56,6 +56,7 @@
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "Sidecar/Core/Strand.h"
+#include "Sidecar/Core/TypedText.h"
 
 namespace {
 
@@ -2322,8 +2323,35 @@ void PageOpeningCases() {
         "a browser that is slow to say so");
 }
 
+// A field whose text the controller holds too: what was typed is never taken back by an
+// older snapshot, and what the controller chose itself stands there.
+void TypedTextCases() {
+  TypedText text;
+  text.Take("node");
+  Check(text.text() == "node" && text.fill() == 1, "the controller's first text");
+  text.Take("node");
+  Check(text.fill() == 1, "the same one again");
+  text.Typed("nod");
+  text.Typed("no");
+  text.Take("node");
+  text.Take("nod");
+  Check(text.text() == "no" && text.fill() == 1, "an older one of the person's");
+  text.Take("no");
+  Check(text.text() == "no" && text.fill() == 1, "the person's last");
+  text.Typed("n");
+  text.Take("docs");
+  Check(text.text() == "docs" && text.fill() == 2, "one that the controller chose while they typed");
+  text.Take("n");
+  Check(text.text() == "n" && text.fill() == 3, "and what it says after that");
+  text.Clear();
+  Check(text.text().empty() && text.fill() == 4, "another form");
+  text.Take("");
+  Check(text.fill() == 4, "which begins with nothing");
+}
+
 int main() {
   PageOpeningCases();
+  TypedTextCases();
   AccountSignInCases();
   StateWordsCases();
   NetworkStateCases();

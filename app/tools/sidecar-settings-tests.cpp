@@ -25,6 +25,7 @@
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
+#include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
 
 namespace {
@@ -249,6 +250,28 @@ void TestNetworkShareWords() {
   CHECK(Is(NetworkShareNoticeKey(kNew), "netshare_notice_unsure"));
 }
 
+void TestPublicNameWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(!PublicNamesUnavailableKey(""));
+  CHECK(Is(PublicNamesUnavailableKey("old_device"), "publish_name_old_device"));
+  CHECK(Is(PublicNamesUnavailableKey("enclave"), "publish_name_no_enclave"));
+  CHECK(Is(PublicNamesUnavailableKey("none"), "publish_name_none"));
+  for (const char* id : {"restarted", "time", "stopped", "refused", "unanswered", "changed", "port_closed", "rules",
+                         "taken", "certificate", "failed"}) {
+    CHECK(Is(PublicNameEndedKey(id), (std::string("publish_name_ended_") + id).c_str()));
+  }
+  CHECK(Is(PublicNameEndedKey(kNew), "publish_name_ended_failed"));
+  CHECK(!PublicNameErrorKey(""));
+  for (const char* id : {"invalid", "port_closed", "port_own", "taken", "rules", "limit", "not_reached", "failed"}) {
+    CHECK(Is(PublicNameErrorKey(id), (std::string("publish_name_error_") + id).c_str()));
+  }
+  CHECK(Is(PublicNameErrorKey(kNew), "publish_name_error_failed"));
+  CHECK(!PublicNamePortErrorKey(""));
+  CHECK(Is(PublicNamePortErrorKey("invalid"), "publish_name_error_port_number"));
+  CHECK(Is(PublicNamePortErrorKey("port_own"), "publish_name_error_port_own"));
+}
+
 void TestRepositoryWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
@@ -271,6 +294,7 @@ void TestRepositoryWords() {
 }  // namespace
 
 int main() {
+  TestPublicNameWords();
   TestRepositoryWords();
   TestFileLinkWords();
   TestNetworkShareWords();

@@ -30,13 +30,14 @@ winrt::fire_and_forget LaunchPage(std::string address, std::function<void(bool o
   done(opened);
 }
 
+// The same: a public name's link can be the key to it.
 void Open(const std::string& url, bool http) {
   try {
     const winrt::Windows::Foundation::Uri uri(winrt::to_hstring(url));
     if (uri.SchemeName() != L"https" && !(http && uri.SchemeName() == L"http")) return;
     winrt::Windows::System::Launcher::LaunchUriAsync(uri);
   } catch (const winrt::hresult_error& e) {
-    LogWarn("sidecar: a link did not open: {}", winrt::to_string(e.message()));
+    LogWarn("sidecar: a link did not open: {:#x}", static_cast<uint32_t>(e.code()));
   }
 }
 

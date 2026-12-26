@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Account/BridgeEnclave.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
@@ -326,6 +327,20 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
             .press = [this, key = entry.key] { Act([key](const Controller& c) { c.openEntry(key); }); }};
   }
 
+  // The public names of a computer of the person's own. What it has none for says so.
+  void AddPublicNamesOf(std::vector<kit::Item>& items, const Device& device) {
+    if (device.publish_name_id.empty()) return;
+    kit::Row row{.key = "public-names", .title = Loc("publish_name_title")};
+    if (device.publish_name_id == urnet::SidecarBridgePublishNameCan) {
+      row.end = kit::End::Go();
+      row.press = [this, key = device.key] { context().open({kPublicNames, key}); };
+    } else {
+      row.supporting = Loc("publish_name_no_enclave");
+      row.enabled = false;
+    }
+    items.push_back({.key = "public-names", .part = kit::Group{{std::move(row)}}});
+  }
+
   // The page of the shares, with this device or service picked. It says who may.
   void AddShareThis(std::vector<kit::Item>& items, const std::string& key) {
     items.push_back({.key = "share-this",
@@ -373,7 +388,10 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       });
     }
     if (snapshot.local) AddLocal(head, *snapshot.local);
-    if (device) AddShareThis(head, device->key);
+    if (device) {
+      AddPublicNamesOf(head, *device);
+      AddShareThis(head, device->key);
+    }
     if (device && device->truncated) head.push_back(NoteItem("truncated", Loc("bridge_list_truncated")));
     if (shown && snapshot.endpoints_empty) {
       const bool narrowed = !snapshot.query.empty() || !snapshot.filter_id.empty();
@@ -464,6 +482,16 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       AddPort(items, *port);
     } else {
       label_.Close();
+    }
+    if (entry.can_publish_name) {
+      items.push_back(
+          {.key = "publish-name",
+           .part = kit::Group{{{.key = "publish-name",
+                                .title = Loc("publish_name_give"),
+                                .end = kit::End::Go(),
+                                .press = [this, device = entry.device_id, port = std::to_string(entry.port)] {
+                                  context().open({kPublicNames, bot::ArgumentOf({device, port})});
+                                }}}}});
     }
     if (snapshot.rule) AddRule(items, *snapshot.rule, entry);
     if (entry.section_id == urnet::SidecarBridgeSectionServices || entry.section_id == urnet::SidecarBridgeSectionRoutes) {

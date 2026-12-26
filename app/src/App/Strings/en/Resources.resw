@@ -2040,6 +2040,10 @@
     <value>Port</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a port number, such as 443.</comment>
   </data>
+  <data name="approval_field_port_program" xml:space="preserve">
+    <value>Program on the port</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The name of the program that is on the port now follows.</comment>
+  </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>Ports</value>
     <comment>Pending approvals, one item: the network ports that are asked for</comment>
@@ -2079,6 +2083,10 @@
   <data name="approval_field_provider" xml:space="preserve">
     <value>Provider</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
+  </data>
+  <data name="approval_field_public_name" xml:space="preserve">
+    <value>Public name</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The whole address follows, such as demo.acme.ur.network.</comment>
   </data>
   <data name="approval_field_query" xml:space="preserve">
     <value>Added to the address</value>
@@ -2231,6 +2239,10 @@
   <data name="approval_field_socket_name" xml:space="preserve">
     <value>Answers as</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.</comment>
+  </data>
+  <data name="approval_field_strangers" xml:space="preserve">
+    <value>Strangers can reach it</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. “Yes” follows. The line is there only where people outside the network may open the address.</comment>
   </data>
   <data name="approval_field_support_item" xml:space="preserve">
     <value>Continues</value>
@@ -16756,7 +16768,7 @@ right way</value>
     <comment>File links, a choice under filelink_ends.</comment>
   </data>
   <data name="filelink_while_app" xml:space="preserve">
-    <value>It works while this app is open. To share for longer, make the link on a computer that stays on.</value>
+    <value>It works only while this app is open on your screen. To share for longer, make the link on a computer that stays on.</value>
     <comment>File links, in the sheet of a new link, before it is made, on a phone or tablet: how long the link is served.</comment>
   </data>
   <data name="filelink_while_app_runs" xml:space="preserve">
@@ -24703,6 +24715,166 @@ run on community devices in a large selection of countries.</value>
   <data name="providing_paused" xml:space="preserve">
     <value>Providing (paused)</value>
     <comment>Provide status shown while providing is enabled but currently paused.</comment>
+  </data>
+  <data name="publish_name_again" xml:space="preserve">
+    <value>Publish again</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on a name that has ended. It opens the same form, filled in.</comment>
+  </data>
+  <data name="publish_name_asking" xml:space="preserve">
+    <value>Waiting for your approval</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name: its approval isn’t answered yet.</comment>
+  </data>
+  <data name="publish_name_empty" xml:space="preserve">
+    <value>No port of this computer has a public name.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The page while the computer has no public name.</comment>
+  </data>
+  <data name="publish_name_ended_certificate" xml:space="preserve">
+    <value>No certificate came, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.</comment>
+  </data>
+  <data name="publish_name_ended_changed" xml:space="preserve">
+    <value>Another program is on the port, or the network’s rules changed. Nobody can reach it now.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended, or was never opened.</comment>
+  </data>
+  <data name="publish_name_ended_failed" xml:space="preserve">
+    <value>It couldn’t be opened. Nobody can reach it.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended or was never opened, where nothing more is known.</comment>
+  </data>
+  <data name="publish_name_ended_port_closed" xml:space="preserve">
+    <value>No program was on the port, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.</comment>
+  </data>
+  <data name="publish_name_ended_refused" xml:space="preserve">
+    <value>The approval was declined, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the person declined the approval.</comment>
+  </data>
+  <data name="publish_name_ended_restarted" xml:space="preserve">
+    <value>Ended because ur restarted. Nobody can reach it now.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended. “ur” is the name of a command; keep it.</comment>
+  </data>
+  <data name="publish_name_ended_rules" xml:space="preserve">
+    <value>The network’s rules don’t allow this name, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.</comment>
+  </data>
+  <data name="publish_name_ended_stopped" xml:space="preserve">
+    <value>Stopped. Nobody can reach it now.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.</comment>
+  </data>
+  <data name="publish_name_ended_taken" xml:space="preserve">
+    <value>The name was taken meanwhile, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: another device of the network has it.</comment>
+  </data>
+  <data name="publish_name_ended_time" xml:space="preserve">
+    <value>Ended at the time that was set.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.</comment>
+  </data>
+  <data name="publish_name_ended_unanswered" xml:space="preserve">
+    <value>The approval wasn’t answered in time, so nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the approval ran out.</comment>
+  </data>
+  <data name="publish_name_error_failed" xml:space="preserve">
+    <value>That didn’t work. Nothing was opened.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.</comment>
+  </data>
+  <data name="publish_name_error_invalid" xml:space="preserve">
+    <value>Use a to z, 0 to 9 and hyphens, with a letter or digit at both ends.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field: what was typed can’t be a name. The letters are a to z of the Latin alphabet.</comment>
+  </data>
+  <data name="publish_name_error_limit" xml:space="preserve">
+    <value>Too many names are open or waiting on this computer. Stop one first.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.</comment>
+  </data>
+  <data name="publish_name_error_not_reached" xml:space="preserve">
+    <value>The computer didn’t answer. Check the list before you try again.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: whether the computer took the request isn’t known.</comment>
+  </data>
+  <data name="publish_name_error_port_closed" xml:space="preserve">
+    <value>No program answers on this port.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port.</comment>
+  </data>
+  <data name="publish_name_error_port_number" xml:space="preserve">
+    <value>A port is a number from 1 to 65535.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: what was typed is no port.</comment>
+  </data>
+  <data name="publish_name_error_port_own" xml:space="preserve">
+    <value>URnetwork or an agent’s page uses this port. It can’t be published.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: such a port is never published.</comment>
+  </data>
+  <data name="publish_name_error_rules" xml:space="preserve">
+    <value>The network’s rules don’t let you publish this name.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: no rule of the network lets this name be published.</comment>
+  </data>
+  <data name="publish_name_error_taken" xml:space="preserve">
+    <value>This name is taken.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field.</comment>
+  </data>
+  <data name="publish_name_field" xml:space="preserve">
+    <value>Name</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the first part of the address, “demo” in demo.acme.ur.network. The whole address stands under it.</comment>
+  </data>
+  <data name="publish_name_forget" xml:space="preserve">
+    <value>Remove from the list</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that takes a name that has ended off the list.</comment>
+  </data>
+  <data name="publish_name_give" xml:space="preserve">
+    <value>Give it a public name</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The row on the page of one port, and the title of the form it opens. “It” is the port.</comment>
+  </data>
+  <data name="publish_name_network_shown" xml:space="preserve">
+    <value>{} will stay in the public lists of certificates for good. The name before it isn’t listed.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, before a computer’s first certificate. Public lists of certificates name the network for good, and not the name that the person typed. network is a web address such as acme.ur.network.</comment>
+  </data>
+  <data name="publish_name_new" xml:space="preserve">
+    <value>Publish a port</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on the page of a computer’s public names that opens the form with an empty port.</comment>
+  </data>
+  <data name="publish_name_next" xml:space="preserve">
+    <value>Next, you approve it under Pending approvals. Nothing is open before that.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
+  </data>
+  <data name="publish_name_no_enclave" xml:space="preserve">
+    <value>An enclave’s ports can’t have public names.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.</comment>
+  </data>
+  <data name="publish_name_none" xml:space="preserve">
+    <value>This device can’t give its ports public names. A computer that runs ur can.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: nothing on this device can publish. “ur” is the name of a command; keep it.</comment>
+  </data>
+  <data name="publish_name_old_device" xml:space="preserve">
+    <value>Update URnetwork on this computer to give its ports public names.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
+  </data>
+  <data name="publish_name_opening" xml:space="preserve">
+    <value>Opening. The certificate can take a few minutes. You can close the app.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
+  </data>
+  <data name="publish_name_port" xml:space="preserve">
+    <value>Port</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the port’s number.</comment>
+  </data>
+  <data name="publish_name_stop" xml:space="preserve">
+    <value>Stop publishing</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that ends a public name at once.</comment>
+  </data>
+  <data name="publish_name_stop_line" xml:space="preserve">
+    <value>The address stops working at once. The program keeps running.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the question publish_name_stop_title.</comment>
+  </data>
+  <data name="publish_name_stop_title" xml:space="preserve">
+    <value>Stop publishing {}?</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The question before a public name is ended. name is the whole address.</comment>
+  </data>
+  <data name="publish_name_strangers" xml:space="preserve">
+    <value>Strangers can reach it, not only your network.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A caution in the form: the person chose that people outside their network may open the address.</comment>
+  </data>
+  <data name="publish_name_title" xml:space="preserve">
+    <value>Public names</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The title of the page with a computer’s public names, and of the row that opens it.</comment>
+  </data>
+  <data name="publish_name_unknown_service" xml:space="preserve">
+    <value>Unknown program</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
   </data>
   <data name="purchase_confirmation_timeout" xml:space="preserve">
     <value>We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again.</value>

@@ -7,6 +7,7 @@
 
 #include <string>
 
+#include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar::bot {
@@ -23,6 +24,10 @@ struct RemoteSession {
 Route RouteOf(const RemoteSession& session);
 // The session of a route that RouteOf made, with nothing in it for any other.
 RemoteSession RemoteSessionOf(const Route& route);
+
+// Why another device that a page works through can't be followed, by its name: an id of the
+// sdk's SidecarThreadLink*. "" for none.
+kit::hstring ThreadLinkWords(const std::string& errorId, const std::string& device);
 
 // The route, and the previews.
 void AddRemoteSession(Areas& areas);

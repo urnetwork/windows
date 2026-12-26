@@ -338,6 +338,31 @@ int main() {
 }
 `
 
+// The link of a public name lets in whoever has it, where the name is for those (DESIGN-UI.md
+// BR6): it is for Open and Copy, Windows keeps no copy of it, and the page and the log have
+// the host alone.
+func TestSidecarPublicNamesLinkIsASecret(t *testing.T) {
+	sidecar := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar")
+	page, _, _ := strings.Cut(readFileOrFail(t, filepath.Join(sidecar, "Areas", "Account", "PublicNamesScreen.cpp")),
+		"// ---- to look at with no account")
+	// asked for once, then in each of the two presses
+	if got := strings.Count(page, "name.url"); got != 3 {
+		t.Errorf("PublicNamesScreen.cpp reads a name's link %d times, want 3", got)
+	}
+	for _, want := range []string{
+		"[url = name.url] { OpenLink(url); }",
+		"[this, url = name.url] { Copy(winrt::to_hstring(url), true); }",
+	} {
+		if strings.Count(page, want) != 1 {
+			t.Errorf("PublicNamesScreen.cpp lacks %q", want)
+		}
+	}
+	links := readFileOrFail(t, filepath.Join(sidecar, "Shell", "Links.cpp"))
+	if strings.Contains(links, "e.message()") {
+		t.Error("Links.cpp logs Windows' own words of an error, which can hold the link")
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {

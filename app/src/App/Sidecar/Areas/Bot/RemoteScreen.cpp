@@ -27,16 +27,8 @@ namespace urnw::sidecar::bot {
 
 namespace controls = winrt::Microsoft::UI::Xaml::Controls;
 
-namespace {
-
-using Controller = urnet::SidecarSessionThreadViewController;
-using Snapshot = urnet::SidecarThreadSnapshot;
-
-constexpr const char* kRoute = "session";
-
-// Why the other side can't be followed, by its name. "" for none.
-hstring LinkWords(const std::string& errorId, const std::string& harnessName) {
-  const std::wstring name = InSentence(DeviceName(harnessName));
+hstring ThreadLinkWords(const std::string& errorId, const std::string& device) {
+  const std::wstring name = InSentence(DeviceName(device));
   if (errorId == urnet::SidecarThreadLinkOlder) return Say("sidecar_thread_link_older", name);
   if (errorId == urnet::SidecarThreadLinkNotAnswering) return Say("sidecar_thread_link_not_answering", name);
   if (errorId == urnet::SidecarThreadLinkStopped) return Say("sidecar_thread_link_stopped", name);
@@ -45,6 +37,13 @@ hstring LinkWords(const std::string& errorId, const std::string& harnessName) {
   if (errorId == urnet::SidecarThreadLinkSessionEnded) return Say("sidecar_thread_link_ended", name);
   return DeniedWords(errorId);
 }
+
+namespace {
+
+using Controller = urnet::SidecarSessionThreadViewController;
+using Snapshot = urnet::SidecarThreadSnapshot;
+
+constexpr const char* kRoute = "session";
 
 bool HasWords(const std::string& text) { return text.find_first_not_of(" \t\r\n") != std::string::npos; }
 
@@ -148,7 +147,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // The sentence for `errorId` with what the person can do about it.
   std::optional<kit::Item> LinkItem(const char* id, const std::string& errorId) {
-    const hstring words = LinkWords(errorId, session_.harnessName);
+    const hstring words = ThreadLinkWords(errorId, session_.harnessName);
     if (words.empty()) return {};
     std::optional<kit::Action> action;
     if (errorId == urnet::SidecarThreadLinkOlder || errorId == urnet::SidecarThreadLinkNotAnswering) {
