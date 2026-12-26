@@ -2514,10 +2514,10 @@ void AppController::ReconcileWindowPresentation() {
 
   sdk_.SetPresentationActive(active);
   balance_.SetVisible(active);
-  sidecar_.compute().SetShown(active);
   // an invoice on screen polls only while the window presents (no background
   // check, ZCASH.md §0.3)
   cryptoInvoice_.SetPresenting(active);
+  sidecar_.compute().SetShown(active);
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
     self->SetPresentationActive(active);
