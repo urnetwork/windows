@@ -12360,6 +12360,10 @@
     <value>用户 ID（UUID）</value>
     <comment>VLESS settings: the user ID field label. The ID is a UUID the server issued.</comment>
   </data>
+  <data name="vpn_blocked_by_android" xml:space="preserve">
+    <value>Android 不允许 URnetwork 启动 VPN。如果其他 VPN 应用开启了“始终开启的 VPN”，请在 VPN 设置中将其关闭，然后重新连接。在工作或学校的设备上，管理员可能不允许使用 VPN。</value>
+    <comment>Android, a notice over the main screen after a tap on Connect: Android refused the VPN permission by itself, without showing its request, so the app went back to Disconnected. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language. Buttons: Open VPN settings, Close.</comment>
+  </data>
   <data name="vpn_notification_protected" xml:space="preserve">
     <value>受保护 · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
