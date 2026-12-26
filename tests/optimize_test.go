@@ -98,8 +98,12 @@ func TestOptimizeRowDecidesNothing(t *testing.T) {
 		"connected_", "health_", "providerCount_", "connectStatus_")
 
 	row := StripComments(ReadAppSource(t, "OptimizeRow.cpp"))
+	// noted before the call, so the run it starts is announced
+	quitRequireSequence(t, "OptimizeRow's tap", row,
+		regexp.QuoteMeta("if (!optimize::RowFor(snapshot_).tap || !onTap) return;"),
+		regexp.QuoteMeta("tapped_ = true;"),
+		regexp.QuoteMeta("onTap();"))
 	ProvideRequire(t, "OptimizeRow.cpp", row,
-		"if (!optimize::RowFor(snapshot_).tap || !onTap) return;",
 		"urnw::Plural(row.key, snapshot_.removedCount)",
 		"Loc(row.key)",
 		"ring_.Value(advanced::ProgressPercent(snapshot_.progress));")
