@@ -12459,6 +12459,10 @@ right way</value>
     <value>This changes what your network shares with other networks, or what it uses of theirs.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where an admin invites another network to a share, accepts one, turns one on or ends one (netshare_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.</comment>
   </data>
+  <data name="confirm_save_old_versions" xml:space="preserve">
+    <value>This deletes old versions of files as shown above, or stops such a deletion.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person deletes old versions of files or stops such a deletion (old_versions_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.</comment>
+  </data>
   <data name="confirm_save_parallel" xml:space="preserve">
     <value>All of your agents may do more at the same time.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person allowed more runs or attempts beside each other than before. It counts for every AI agent of this person, not for one.</comment>
@@ -21191,6 +21195,342 @@ Claim your bonus by creating a network!</value>
   <data name="old_passphrase" xml:space="preserve">
     <value>Old passphrase</value>
     <comment>The label of a password field on the page "Go back to the old device": the passphrase that the person had set for the old device's keys on this computer.</comment>
+  </data>
+  <data name="old_versions_check_dates" xml:space="preserve">
+    <value>From {0} to {1}</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): when the old versions that would be deleted were made. Both are dates.</comment>
+  </data>
+  <data name="old_versions_check_title" xml:space="preserve">
+    <value>Delete old versions of</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over what would be deleted. The name of the file or folder stands on a line of its own under it.</comment>
+  </data>
+  <data name="old_versions_checking" xml:space="preserve">
+    <value>Checking what this deletes. Nothing is deleted yet.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the person chose a file or a folder.</comment>
+  </data>
+  <data name="old_versions_count.zero" xml:space="preserve">
+    <value>{} old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_count.one" xml:space="preserve">
+    <value>{} old version</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_count.two" xml:space="preserve">
+    <value>{} old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_count.few" xml:space="preserve">
+    <value>{} old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_count.many" xml:space="preserve">
+    <value>{} old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_count.other" xml:space="preserve">
+    <value>{} old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how many old versions a file or a folder has.</comment>
+  </data>
+  <data name="old_versions_counting" xml:space="preserve">
+    <value>Counting old versions. This can take a few minutes.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): while the old versions of a place are counted.</comment>
+  </data>
+  <data name="old_versions_delete" xml:space="preserve">
+    <value>Delete old versions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the button on a file or a folder, which first shows what would be deleted, and the last button of that page, which deletes them.</comment>
+  </data>
+  <data name="old_versions_deletions" xml:space="preserve">
+    <value>Deletions</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over the deletions that wait, run or are over.</comment>
+  </data>
+  <data name="old_versions_deletions_unread" xml:space="preserve">
+    <value>The deletions couldn’t be read, so one that waits may be missing.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_deletions.</comment>
+  </data>
+  <data name="old_versions_done_now" xml:space="preserve">
+    <value>The old versions are being deleted. The room is free in about a day.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the person confirmed a deletion now.</comment>
+  </data>
+  <data name="old_versions_done_small" xml:space="preserve">
+    <value>Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the person confirmed a deletion that small files are part of.</comment>
+  </data>
+  <data name="old_versions_done_week" xml:space="preserve">
+    <value>The old versions will be deleted on {}. You can stop it until then.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the person confirmed a deletion in 7 days. {date} is a date with a time.</comment>
+  </data>
+  <data name="old_versions_dropping" xml:space="preserve">
+    <value>Some are being deleted</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): marks a file, some of whose old versions a deletion already takes or will take.</comment>
+  </data>
+  <data name="old_versions_empty" xml:space="preserve">
+    <value>No old versions here.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): a place or a folder without any.</comment>
+  </data>
+  <data name="old_versions_error_changed" xml:space="preserve">
+    <value>The files changed since this was checked. Check them again.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the check no longer holds.</comment>
+  </data>
+  <data name="old_versions_error_failed" xml:space="preserve">
+    <value>That didn’t work, and nothing changed. Try again.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: any other reason.</comment>
+  </data>
+  <data name="old_versions_error_gone" xml:space="preserve">
+    <value>This deletion no longer waits.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the person wanted to stop a deletion.</comment>
+  </data>
+  <data name="old_versions_error_holder_offline" xml:space="preserve">
+    <value>The device that holds your storage is offline. Try again when it’s back.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: one of the person’s own devices holds the network’s storage.</comment>
+  </data>
+  <data name="old_versions_error_limit" xml:space="preserve">
+    <value>That’s enough deletions or checks for today. Try again tomorrow.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: there is a limit for each day.</comment>
+  </data>
+  <data name="old_versions_error_locked" xml:space="preserve">
+    <value>An admin keeps every version here, so nothing can be deleted.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: an admin of the network turned deleting off.</comment>
+  </data>
+  <data name="old_versions_error_not_allowed" xml:space="preserve">
+    <value>You can’t delete old versions here from this device.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the person or the device has no right to.</comment>
+  </data>
+  <data name="old_versions_error_nothing" xml:space="preserve">
+    <value>There are no old versions here that can be deleted.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the file or folder has none.</comment>
+  </data>
+  <data name="old_versions_error_storage_full" xml:space="preserve">
+    <value>Your storage is full, and deleting old versions of this file needs a little room itself. Start with files you deleted, small files or files over 8 MB, or get more storage.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the storage is full.</comment>
+  </data>
+  <data name="old_versions_error_too_large" xml:space="preserve">
+    <value>This file has too many old versions to delete at once.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: one deletion takes only so many.</comment>
+  </data>
+  <data name="old_versions_error_too_late" xml:space="preserve">
+    <value>It’s too late to stop this deletion.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the person wanted to stop a deletion that is about to run.</comment>
+  </data>
+  <data name="old_versions_error_typed" xml:space="preserve">
+    <value>What you typed isn’t the name shown.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the name typed under old_versions_type_name differs.</comment>
+  </data>
+  <data name="old_versions_error_unavailable" xml:space="preserve">
+    <value>Old versions can’t be reached on this device right now.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the app isn’t ready.</comment>
+  </data>
+  <data name="old_versions_error_unfollowed" xml:space="preserve">
+    <value>The history of this file can’t be followed to its beginning, so it can’t be deleted here.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the server and the device disagree on the history.</comment>
+  </data>
+  <data name="old_versions_error_unlock" xml:space="preserve">
+    <value>Nothing was deleted or stopped: it wasn’t confirmed with your passkey.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the browser’s passkey didn’t confirm it.</comment>
+  </data>
+  <data name="old_versions_error_unsure" xml:space="preserve">
+    <value>No answer came back. The list of deletions shows whether it worked.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): why something wasn’t done: the connection broke after the person confirmed.</comment>
+  </data>
+  <data name="old_versions_files.zero" xml:space="preserve">
+    <value>{} files</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_files.one" xml:space="preserve">
+    <value>{} file</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_files.two" xml:space="preserve">
+    <value>{} files</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_files.few" xml:space="preserve">
+    <value>{} files</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_files.many" xml:space="preserve">
+    <value>{} files</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_files.other" xml:space="preserve">
+    <value>{} files</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in how many files the old versions are, beside old_versions_count.</comment>
+  </data>
+  <data name="old_versions_freed" xml:space="preserve">
+    <value>{} freed</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): a deletion that ran, and the room it made. {size} is a size such as 12 MB.</comment>
+  </data>
+  <data name="old_versions_frees" xml:space="preserve">
+    <value>Makes about {} of room, about a day after it runs.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): what the deletion frees, before the person agrees. {size} is a size such as 12 MB.</comment>
+  </data>
+  <data name="old_versions_frees_none" xml:space="preserve">
+    <value>This makes no room.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in place of old_versions_frees, where the deletion frees nothing.</comment>
+  </data>
+  <data name="old_versions_git" xml:space="preserve">
+    <value>Old versions in git repositories can’t be deleted here. They stay until the repository is deleted, large files kept with Git LFS included.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under the list of places, where the person has a git repository. Git LFS is a name and stays as it is.</comment>
+  </data>
+  <data name="old_versions_intro" xml:space="preserve">
+    <value>Each time a file changes, the version before it is kept. Deleting old versions makes room. Your files stay as they are now.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage), at the top of the page.</comment>
+  </data>
+  <data name="old_versions_kept" xml:space="preserve">
+    <value>{} stays in storage, but can’t be opened from there.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. {size} is a size such as 40 KB.</comment>
+  </data>
+  <data name="old_versions_locked" xml:space="preserve">
+    <value>An admin keeps every version here, so nothing can be deleted.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in a place where an admin of the network turned deleting off.</comment>
+  </data>
+  <data name="old_versions_more.zero" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_more.one" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_more.two" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_more.few" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_more.many" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_more.other" xml:space="preserve">
+    <value>and {} more</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): after the names of the first files of a deletion: how many more files it takes.</comment>
+  </data>
+  <data name="old_versions_none" xml:space="preserve">
+    <value>There are no files here whose old versions you can delete.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the page has nothing to list.</comment>
+  </data>
+  <data name="old_versions_partly" xml:space="preserve">
+    <value>A part is already deleted, or waits to be. The list of deletions shows it.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): beside an error, where the deletion of a folder stopped halfway.</comment>
+  </data>
+  <data name="old_versions_places_unread" xml:space="preserve">
+    <value>Some places couldn’t be read, so one may be missing.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under the list of the places that keep files.</comment>
+  </data>
+  <data name="old_versions_removed" xml:space="preserve">
+    <value>Deleted file</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): marks a file that the person already deleted, and whose old versions are still kept.</comment>
+  </data>
+  <data name="old_versions_row_line" xml:space="preserve">
+    <value>See how much room they take, and delete them to make room</value>
+    <comment>Under the row old_versions_title on Account &gt; Storage, which opens the page.</comment>
+  </data>
+  <data name="old_versions_shared" xml:space="preserve">
+    <value>{} is also used by versions that stay, so it isn’t freed.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. {size} is a size such as 12 MB.</comment>
+  </data>
+  <data name="old_versions_state_done" xml:space="preserve">
+    <value>Done</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: it ran.</comment>
+  </data>
+  <data name="old_versions_state_pending" xml:space="preserve">
+    <value>Runs on {}</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: it waits. {date} is a date with a time.</comment>
+  </data>
+  <data name="old_versions_state_refused" xml:space="preserve">
+    <value>Refused. Nothing was deleted.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: the server didn’t accept it.</comment>
+  </data>
+  <data name="old_versions_state_running" xml:space="preserve">
+    <value>Running</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: it is being carried out.</comment>
+  </data>
+  <data name="old_versions_state_stopped" xml:space="preserve">
+    <value>Stopped</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: the person stopped it, and nothing was deleted.</comment>
+  </data>
+  <data name="old_versions_state_unsure" xml:space="preserve">
+    <value>Its time has passed. We can’t tell yet whether it ran.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): how a deletion stands: nobody knows whether it ran.</comment>
+  </data>
+  <data name="old_versions_stays" xml:space="preserve">
+    <value>What stays</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over what the deletion doesn’t remove.</comment>
+  </data>
+  <data name="old_versions_stays_full_copies" xml:space="preserve">
+    <value>A device set to keep full copies keeps this content for now.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.</comment>
+  </data>
+  <data name="old_versions_stays_may_full_copies" xml:space="preserve">
+    <value>If one of your devices keeps full copies, it keeps this content for now.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays, where this device can’t tell whether there is such a device.</comment>
+  </data>
+  <data name="old_versions_stays_offline_devices" xml:space="preserve">
+    <value>A device that is offline can still open old versions it opened before.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays.</comment>
+  </data>
+  <data name="old_versions_stays_small_files" xml:space="preserve">
+    <value>Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there. If one held a password or a key, change it.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays, before the person agrees. A key is a secret such as an API key.</comment>
+  </data>
+  <data name="old_versions_stays_undo_copies" xml:space="preserve">
+    <value>Copies this device made for undoing an agent’s changes stay on it too.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. An agent is an AI agent that works on the person’s files.</comment>
+  </data>
+  <data name="old_versions_stop" xml:space="preserve">
+    <value>Stop it</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the button on a deletion that waits. It asks old_versions_stop_title first.</comment>
+  </data>
+  <data name="old_versions_stop_line" xml:space="preserve">
+    <value>Every old version it lists stays.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stop_title.</comment>
+  </data>
+  <data name="old_versions_stop_title" xml:space="preserve">
+    <value>Stop this deletion?</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the question after old_versions_stop.</comment>
+  </data>
+  <data name="old_versions_stop_yes" xml:space="preserve">
+    <value>Stop the deletion</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the button that answers old_versions_stop_title with yes.</comment>
+  </data>
+  <data name="old_versions_title" xml:space="preserve">
+    <value>Old versions of files</value>
+    <comment>The title of a page, and its row on Account &gt; Storage: the page where a person makes room by deleting versions of their files that newer ones replaced; the files stay as they are now.</comment>
+  </data>
+  <data name="old_versions_total" xml:space="preserve">
+    <value>Up to {}</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the most room that old versions take, of a file, a folder or a place. {size} is a size such as 12 MB.</comment>
+  </data>
+  <data name="old_versions_type_name" xml:space="preserve">
+    <value>Type {} to confirm</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the label of a field, before old versions are deleted. {name} is the name of the file or folder, as the person has to type it.</comment>
+  </data>
+  <data name="old_versions_type_word" xml:space="preserve">
+    <value>Type {} to delete without waiting</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the label of a second field, where the person chose old_versions_when_now. {word} is the English word now, in every language, as the person has to type it.</comment>
+  </data>
+  <data name="old_versions_uncounted" xml:space="preserve">
+    <value>This history is too long to count here. You see the files as they are now, without sizes. Choose a file or a folder to check it.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): above the list of files, where the old versions couldn’t be counted.</comment>
+  </data>
+  <data name="old_versions_unnamed" xml:space="preserve">
+    <value>Unnamed ({})</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): a place that keeps files, such as a Team’s notes, that nobody gave a name. {id} is the beginning of its number, as text.</comment>
+  </data>
+  <data name="old_versions_when" xml:space="preserve">
+    <value>When</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.</comment>
+  </data>
+  <data name="old_versions_when_now" xml:space="preserve">
+    <value>Now. It can’t be stopped.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): a choice under old_versions_when.</comment>
+  </data>
+  <data name="old_versions_when_week" xml:space="preserve">
+    <value>In 7 days. You can stop it until then.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): a choice under old_versions_when.</comment>
   </data>
   <data name="on" xml:space="preserve">
     <value>On</value>

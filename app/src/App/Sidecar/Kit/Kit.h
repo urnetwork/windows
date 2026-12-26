@@ -318,6 +318,9 @@ struct Field {
   Tone tone = Tone::Neutral;
   // marked as that tone marks it, where there are no words for why
   bool wrong = false;
+  // what is typed counts letter by letter, as a name typed to confirm: Windows neither
+  // changes nor suggests any of it
+  bool exact = false;
   // at the end of that line: what helps, as Retry
   std::optional<Action> help;
   std::function<void(std::string text)> edited;

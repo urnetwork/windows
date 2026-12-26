@@ -25,6 +25,7 @@
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
+#include "Sidecar/Core/OldVersionsWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Core/SettingToConfirmWords.h"
@@ -219,6 +220,25 @@ void TestFileLinkWords() {
   CHECK(!FileLinkUsesKey(3));
 }
 
+void TestOldVersionsWords() {
+  using namespace urnw::sidecar;
+  for (const char* id : {"changed", "gone", "holder_offline", "limit", "locked", "not_allowed", "nothing", "storage_full",
+                         "too_large", "too_late", "typed", "unavailable", "unfollowed", "unlock", "unsure", "failed"}) {
+    CHECK(Is(OldVersionsErrorKey(id), (std::string("old_versions_error_") + id).c_str()));
+  }
+  CHECK(!OldVersionsErrorKey(""));
+  CHECK(Is(OldVersionsErrorKey("a_newer_one"), "old_versions_error_failed"));
+  for (const char* id : {"small_files", "full_copies", "may_full_copies", "offline_devices", "undo_copies"}) {
+    CHECK(Is(OldVersionsStaysKey(id), (std::string("old_versions_stays_") + id).c_str()));
+  }
+  // what stays and has no words here keeps the button off, so it is told from the others
+  CHECK(!OldVersionsStaysKey("a_newer_one") && !OldVersionsStaysKey(""));
+  for (const char* id : {"pending", "running", "done", "stopped", "refused", "unsure"}) {
+    CHECK(Is(OldVersionsStateKey(id), (std::string("old_versions_state_") + id).c_str()));
+  }
+  CHECK(!OldVersionsStateKey("a_newer_one"));
+}
+
 // Each setting has the name of its own page, and each reason a sentence. A newer one shows by
 // its own name, and a reason that this app doesn't know says nothing.
 void TestSettingToConfirmWords() {
@@ -348,6 +368,7 @@ int main() {
   TestFileLinkWords();
   TestNetworkShareWords();
   TestSettingToConfirmWords();
+  TestOldVersionsWords();
   TestLeaveWords();
   TestCalendarWords();
   TestOneRequest();

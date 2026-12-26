@@ -470,6 +470,35 @@ func TestSidecarUncheckedServerIsOnlyForgotten(t *testing.T) {
 	}
 }
 
+// Old versions are deleted by the person alone (owner decision 1451): no file and no time is
+// chosen for them, the button is on where the sdk says so, and it sends once what was typed.
+func TestSidecarOldVersionsAreDeletedByThePersonAlone(t *testing.T) {
+	page, _, _ := strings.Cut(StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/OldVersionsScreen.cpp")),
+		"constexpr int64_t kMegabyte")
+	for _, want := range []string{"c.delete_(", "c.canDelete(", "c.stopDeletion(", "c.setWhen("} {
+		if got := strings.Count(page, want); got != 1 {
+			t.Errorf("OldVersionsScreen.cpp calls %q in %d places, want 1", want, got)
+		}
+	}
+	for _, want := range []string{
+		".enabled = known && canDelete_ && !choice->deleting", "parts.asked = check;", ".agrees = true",
+		".chosenKey = choice.when_id",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the check before old versions are deleted lacks %q", want)
+		}
+	}
+	if got := strings.Count(page, ".exact = true"); got != 2 {
+		t.Errorf("%d of the fields to confirm with are taken letter by letter, want 2", got)
+	}
+	// the page is where a notice may lead, with nothing chosen
+	for _, path := range []string{"Sidecar/Areas/Storage/StorageScreen.cpp", "Sidecar/Shell/SidecarShell.cpp"} {
+		if strings.Contains(ReadAppSource(t, path), "OldVersionsViewController") {
+			t.Errorf("%s reaches into the page of old versions", path)
+		}
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {

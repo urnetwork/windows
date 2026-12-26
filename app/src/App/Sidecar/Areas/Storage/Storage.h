@@ -27,6 +27,9 @@ inline constexpr const char* kMoveForTeam = "team";
 inline constexpr const char* kMoveForPro = "pro";
 // ST18.
 void AddPairedDevices(Areas& areas);
+// ST19: which files have old versions, and deleting those.
+inline constexpr const char* kOldVersions = "ST19";
+void AddOldVersions(Areas& areas);
 
 // What an act that did not simply succeed says, with Dismiss; nothing for none.
 // Storage, its pairings and its moves share the ids.

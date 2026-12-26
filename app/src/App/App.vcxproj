@@ -843,6 +843,7 @@
     <ClInclude Include="Sidecar\Core\EndSeen.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
+    <ClInclude Include="Sidecar\Core\OldVersionsWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />
     <ClInclude Include="Sidecar\Core\SectionDrawing.h" />
@@ -1205,6 +1206,7 @@
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\OldVersionsScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\SignOutQuestion.h" />
     <ClInclude Include="Sidecar\Areas\Account\RestoreEntry.h" />
     <ClInclude Include="Sidecar\Shell\SignOutAsk.h" />

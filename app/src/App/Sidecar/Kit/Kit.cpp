@@ -1931,6 +1931,10 @@ class FieldView final : public ItemView {
     SetShown(suffix_, !part.suffix.empty());
     automation::AutomationProperties::SetAutomationId(box_, hstring{L"sidecar."} + winrt::to_hstring(item.key));
     box_.IsEnabled(part.enabled);
+    if (text_ && part.exact) {
+      text_.IsSpellCheckEnabled(false);
+      text_.IsTextPredictionEnabled(false);
+    }
     if (hidden_) {
       hidden_.PlaceholderText(part.placeholder);
     } else {

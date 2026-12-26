@@ -228,6 +228,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
     }
+    items.push_back({.key = "old-versions",
+                     .part = kit::Group{{{.key = kOldVersions,
+                                          .title = Loc("old_versions_title"),
+                                          .supporting = Loc("old_versions_row_line"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { context().open({kOldVersions, ""}); }}}}});
     compiler_.AddTo(items);
     if (storage.repositories) AddRepositories(items, *storage.repositories);
     items.push_back({.key = "more", .part = kit::Group{MoreRows(storage)}});
