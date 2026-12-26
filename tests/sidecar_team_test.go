@@ -98,7 +98,9 @@ func TestSidecarRecoveryCodeThatWaits(t *testing.T) {
 	const name = "TeamChangeWords.cpp"
 	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
 	ProvideRequire(t, "ChangeTitle", DefinitionBody(t, name, words, "hstring ChangeTitle(const Change& change) {"),
-		`if (id == urnet::SidecarTeamChangeRecoveryCode) return Loc("team_change_recovery_code");`)
+		`const char* title = TeamChangeTitleKey(change.change_id);`)
+	ProvideRequire(t, "TeamChangeTitleKey", StripComments(ReadAppSource(t, "Sidecar/Core/TeamChangeKeys.h")),
+		`if (change == "recovery_code") return "team_change_recovery_code";`)
 	notes := DefinitionBody(t, name, words, "std::vector<hstring> ChangeNotes(const Change& change) {")
 	said := []string{"if (change.change_id == urnet::SidecarTeamChangeRecoveryCode) {",
 		`change.replaces ? "team_change_recovery_code_replaces" : "team_change_recovery_code_first"`,
