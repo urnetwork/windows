@@ -1003,6 +1003,8 @@ bool SdkHost::Initialize() {
     StoredSignIn stored = ReadStoredSignInFrom(*localState_);
     if (!stored.byJwt.empty()) {
       api_->setByJwt(stored.byJwt);
+      // renewed in the local state from here on, session or not
+      api_->setNetworkCredentialStore(*localState_);
       LogInfo("sdkhost: restored the api session from local state");
     }
     // A new account's saved sign-in (owner decision 10): its token with no
@@ -2176,6 +2178,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // Initialize() does (see the note there)
       if (!stored.byJwt.empty()) {
         api_->setByJwt(stored.byJwt);
+        api_->setNetworkCredentialStore(*localState_);
       }
       PublishStoredSignIn(storedRevision, std::move(stored));
       // and the new space's saved settings, as Initialize() reads them
@@ -10574,10 +10577,10 @@ void SdkHost::SessionWorkerLoop() {
                 req.reason);
         try {
           TeardownSessionLocked();
-          RestoreApiAuthorizationLocked();
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the dead session failed: {}", e.what());
         }
+        RestoreApiAuthorizationLocked();
       }
 
       // ---- WHAT THIS GESTURE ACTUALLY HAS TO DO ------------------------------
@@ -10685,10 +10688,10 @@ void SdkHost::SessionWorkerLoop() {
       if (plan.tearDownDevice && device_) {
         try {
           TeardownSessionLocked(/*stopTunnel=*/false);
-          RestoreApiAuthorizationLocked();
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the stale session failed: {}", e.what());
         }
+        RestoreApiAuthorizationLocked();
       }
 
       if (plan.startTunnel) {
@@ -11383,10 +11386,10 @@ SdkHost::RpcSyncState SdkHost::CheckSessionSync(std::uint64_t generation,
     // kill switch on or off (owner rule, 2026-12-16), until the user presses
     // Connect again or Disconnect.
     TeardownSessionLocked(/*stopTunnel=*/!reattached, /*hold=*/!reattached);
-    RestoreApiAuthorizationLocked();
   } catch (const std::exception& e) {
     LogError("sdkhost: teardown of the refused rpc session failed: {}", e.what());
   }
+  RestoreApiAuthorizationLocked();
   PublishSessionFailure(
       reattached
           ? "The running tunnel rejected this app's saved control credentials. "
@@ -11797,13 +11800,21 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
 }
 
 void SdkHost::RestoreApiAuthorizationLocked() {
-  if (!api_) return;
+  if (!api_ || !localState_) return;
   std::string byJwt;
   {
     std::scoped_lock lock(storedSignInMutex_);
     byJwt = storedSignIn_.byJwt;
   }
-  if (!byJwt.empty()) api_->setByJwt(byJwt);
+  if (byJwt.empty()) return;
+  try {
+    api_->setByJwt(byJwt);
+    // setByJwt drops the store the jwt is renewed in; there is no device to
+    // name it again
+    api_->setNetworkCredentialStore(*localState_);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: restore the api credential failed: {}", e.what());
+  }
 }
 
 // Past the sdk's own 2 s bound for its sign-out: the tail's local half runs at
