@@ -147,6 +147,9 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
     return row;
   }
 
+  // Where they are added, set up again and removed.
+  void ToCalendars() { context().follow(Section::Account, {{"settings"}, {"calendars"}}); }
+
   void AddCalendars(std::vector<kit::Item>& items, const ToolsSnapshot& snapshot) {
     items.push_back({.key = "calendars-title", .part = kit::SectionTitle{.text = Loc("calendar_links_title")}});
     ReadWords words;
@@ -157,6 +160,9 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
     auto& part = std::get<kit::Read>(read.part);
     part.skeletonRowCount = 1;
     part.inCard = true;
+    if (snapshot.calendar_read && snapshot.calendar_read->state == urnet::SidecarReadEmpty) {
+      part.action = kit::Action{.label = Loc("calendar_add"), .run = [this] { ToCalendars(); }};
+    }
     items.push_back(std::move(read));
     std::vector<kit::Row> rows;
     for (const auto& calendar : ValuesOf(snapshot.calendars)) {
@@ -167,7 +173,9 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
                       .supporting = FactsLine({label.empty() ? hstring{} : own, AddressText(calendar.host),
                                                Loc(calendar.writable ? "calendar_links_writable"
                                                                      : "calendar_links_read_only"),
-                                               calendar.default_ ? Loc("calendar_links_default") : hstring{}})});
+                                               calendar.default_ ? Loc("calendar_links_default") : hstring{}}),
+                      .end = kit::End::Go(),
+                      .press = [this] { ToCalendars(); }});
     }
     if (!rows.empty()) items.push_back({.key = "calendars", .part = kit::Group{std::move(rows)}});
     items.push_back({.key = "events",

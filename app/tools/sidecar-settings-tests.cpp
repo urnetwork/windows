@@ -1,6 +1,8 @@
 // Executable spec for what the sidecar's pages of Settings work out for themselves: when
 // the dialog for a private input is up and when what was typed in it is thrown away
-// (App/Sidecar/Areas/Settings/PrivateInputRules.h).
+// (App/Sidecar/Areas/Settings/PrivateInputRules.h), and what the ids of the calendars' page
+// are called (App/Sidecar/Core/CalendarWords.h), and why the person can't leave their Team
+// (App/Sidecar/Areas/Account/TeamLeaveWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-settings-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -16,7 +18,9 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
+#include "Sidecar/Core/CalendarWords.h"
 
 namespace {
 
@@ -137,9 +141,58 @@ void TestHost() {
   CHECK(rules.shows() == Shows::Request);
 }
 
+bool Is(const char* key, const char* expected) { return key && std::string(key) == expected; }
+
+void TestCalendarWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(Is(CalendarFormKey("caldav"), "calendar_add_form_caldav"));
+  CHECK(Is(CalendarFormKey("ics"), "calendar_add_form_ics"));
+  CHECK(Is(CalendarFormKey("google"), "calendar_add_form_google"));
+  CHECK(Is(CalendarFormKey("microsoft"), "calendar_add_form_microsoft"));
+  // it has no page here, so it isn't offered
+  CHECK(!CalendarFormKey(kNew) && !CalendarFormKey(""));
+  CHECK(!CalendarStateKey(""));
+  CHECK(Is(CalendarStateKey("rejected"), "calendar_row_rejected"));
+  CHECK(Is(CalendarStateKey("needs_connection"), "calendar_row_connection"));
+  CHECK(Is(CalendarStateKey("not_reached"), "calendar_row_unreached"));
+  CHECK(Is(CalendarStateKey(kNew), "calendar_row_unreached"));
+  CHECK(!CalendarErrorKey("", false));
+  CHECK(Is(CalendarErrorKey("rejected", false), "calendar_add_error_rejected"));
+  // that one has no username to be wrong
+  CHECK(Is(CalendarErrorKey("rejected", true), "calendar_add_error_rejected_address"));
+  CHECK(Is(CalendarErrorKey("max_count", false), "calendar_add_full"));
+  for (const char* id : {"address", "unanswered", "too_large", "not_allowed", "connection", "gone", "failed"}) {
+    CHECK(Is(CalendarErrorKey(id, false), (std::string("calendar_add_error_") + id).c_str()));
+  }
+  CHECK(Is(CalendarErrorKey(kNew, false), "calendar_add_error_failed"));
+  CHECK(!CalendarLabelErrorKey(""));
+  CHECK(Is(CalendarLabelErrorKey("taken"), "calendar_add_name_taken"));
+  CHECK(Is(CalendarLabelErrorKey("invalid"), "calendar_add_name_invalid"));
+  CHECK(!CalendarReachKey(""));
+  for (const char* id : {"icloud", "fastmail", "nextcloud", "other"}) {
+    CHECK(Is(CalendarReachKey(id), (std::string("calendar_add_reach_") + id).c_str()));
+  }
+  CHECK(Is(CalendarReachKey(kNew), "calendar_add_reach_other"));
+}
+
+void TestLeaveWords() {
+  using urnw::sidecar::account::LeaveErrorKey;
+  CHECK(!LeaveErrorKey(""));
+  for (const char* id : {"last_owner", "admins_unsigned", "too_few_admins", "changed", "offline", "unknown", "failed"}) {
+    CHECK(Is(LeaveErrorKey(id), (std::string("team_leave_error_") + id).c_str()));
+  }
+  // where the answer was lost nobody says that they are still in the Team
+  CHECK(Is(LeaveErrorKey("ambiguous"), "team_leave_error_unknown"));
+  CHECK(Is(LeaveErrorKey("sign_in_again"), "api_error_sign_in_again"));
+  CHECK(Is(LeaveErrorKey("a_newer_one"), "team_leave_error_failed"));
+}
+
 }  // namespace
 
 int main() {
+  TestLeaveWords();
+  TestCalendarWords();
   TestOneRequest();
   TestTheNextRequest();
   TestAnAnswerNotTaken();
