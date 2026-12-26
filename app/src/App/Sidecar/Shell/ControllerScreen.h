@@ -117,6 +117,12 @@ class ControllerScreen : public Screen {
     holder_ = &this->template HoldWithoutSidecar<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); });
   }
+  // The same for a page that is there with nobody signed in: `open` finds what it opens on.
+  void OpenAlone(std::function<Controller()> open) {
+    this->ShowsWithoutSidecar();
+    holder_ = &this->template HoldAlone<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); });
+  }
   // The same for a controller of the daemon's, as on a computer whose keys are lost.
   void OpenFromDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
                       std::function<void(const Controller&)> beforeStart = {}) {

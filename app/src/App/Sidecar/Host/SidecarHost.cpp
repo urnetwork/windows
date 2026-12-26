@@ -151,6 +151,14 @@ void SidecarHost::SwitchNetwork(const std::string& byJwt, std::function<void()> 
   });
 }
 
+void SidecarHost::SignInToAccount(std::function<void()> then) const {
+  if (callbacks_.signInToAccount) callbacks_.signInToAccount(std::move(then));
+}
+
+void SidecarHost::OpenTeamRepair(std::function<void()> returned) const {
+  if (callbacks_.openTeamRepair) callbacks_.openTeamRepair(std::move(returned));
+}
+
 bool SidecarHost::AsksToBeLetIn() {
   if (!joined_.in || joined_.asked || joined_.invite.empty() || !signIn()) return false;
   joined_.asked = true;

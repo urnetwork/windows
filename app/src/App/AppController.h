@@ -31,6 +31,7 @@
 #include "SlowInternet.h"
 #include "StatsReadOrder.h"
 #include "TapHold.h"
+#include "TeamSignIn.h"
 #include "SubscriptionBalance.h"
 #include "Top200ClaimPresentation.h"
 #include "TrayConnectionState.h"
@@ -60,6 +61,8 @@ class AppController {
   // The app's sidecar and the gate over its screens, closed as the app ships
   // (Sidecar/Host/SidecarHost.h).
   sidecar::SidecarHost& sidecarHost() { return sidecar_; }
+  // The sign-in through a Team's own identity provider, of the sign-in screen.
+  TeamSignIn& teamSignIn() { return teamSignIn_; }
   // The subscription balance / plan store (fetch + polling; Phase 1 keystone).
   SubscriptionBalanceStore& balance() { return balance_; }
   // The session's crypto invoice (CryptoInvoice.h): opened at sign-in,
@@ -431,6 +434,9 @@ class AppController {
   // after sdk_, which it attaches through
   sidecar::SidecarHost::Callbacks SidecarCallbacks();
   sidecar::SidecarHost sidecar_{sidecar::DefaultSidecarHostSettings(), SidecarCallbacks()};
+  // after sidecar_, on whose threads it works
+  TeamSignIn::Seams TeamSignInSeams();
+  TeamSignIn teamSignIn_{sidecar_.MakeLoops(), TeamSignInSeams()};
   // after sidecar_, which it follows; the program whose notification was shown last
   std::unique_ptr<sidecar::bot::ProgramNotices> programNotices_;
   std::string noticedProgram_;

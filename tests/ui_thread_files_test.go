@@ -1007,6 +1007,8 @@ struct SdkHost {
   }
   // the saved new account's phrase mark (owner decision 10), its own leaf lock
   void NoteRecoveryPhraseConfirmed(const std::string&) {}
+  // no Team's sign-in waits for one of the person's own
+  bool LinkedFirst(const std::string&, std::uint64_t, const std::function<void(AuthResult)>&) { return false; }
   OrderedWorker writer_;
 };
 

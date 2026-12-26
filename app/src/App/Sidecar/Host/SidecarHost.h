@@ -133,6 +133,12 @@ class SidecarHost {
     // first about what this computer would lose; `done` hears on the UI thread whether they
     // are in, and false too where they keep this one after all.
     std::function<void(const std::string& byJwt, std::function<void(bool in)> done)> switchNetwork;
+    // asks the person to sign in to their account again, on a device that stays signed in,
+    // and runs `then` once they did
+    std::function<void(std::function<void()> then)> signInToAccount;
+    // the page where an Owner repairs the sign-in of a Team whose own provider keeps them
+    // out, alone over everything; `returned` runs once they closed it
+    std::function<void(std::function<void()> returned)> openTeamRepair;
     // whether the network has a key on this computer whose phrase isn't known to be saved,
     // and the page that saves it (BittensorKeyStore.h)
     std::function<bool(const std::string& networkId)> keyNeedsBackup;
@@ -190,6 +196,8 @@ class SidecarHost {
   // whole of it. It is a secret: held for this process alone until the page that asks
   // takes it, and dropped where they didn't get in or signed out.
   void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed, std::string joinedWith = {});
+  void SignInToAccount(std::function<void()> then) const;
+  void OpenTeamRepair(std::function<void()> returned) const;
   // True once, as the person is in the Team that they joined: the page that asks comes by
   // itself then.
   bool AsksToBeLetIn();

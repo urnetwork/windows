@@ -421,6 +421,8 @@
     <ClCompile Include="UrComponents.cpp" />
     <!-- the single sign-on button the sign-in screen and Add sign-in method share -->
     <ClCompile Include="SsoButton.cpp" />
+    <ClCompile Include="TeamSignIn.cpp" />
+    <ClCompile Include="TeamSignInCard.cpp" />
     <!-- the theme: dark, light, or Windows's mode (Appearance.h) -->
     <ClCompile Include="Theme.cpp" />
     <!-- the Advanced editor, from the connect pane's Advanced row -->
@@ -515,6 +517,9 @@
     <ClInclude Include="FreeRefreshTicker.h" />
     <ClInclude Include="AddSignIn.h" />
     <ClInclude Include="SsoButton.h" />
+    <ClInclude Include="TeamSignIn.h" />
+    <ClInclude Include="TeamSignInCard.h" />
+    <ClInclude Include="TeamSignInFlow.h" />
     <!-- header-only and WinRT-free: tools/add-sign-in-tests.cpp runs it -->
     <ClInclude Include="SsoStack.h" />
     <ClInclude Include="BittensorWalletDialogs.h" />
@@ -1185,6 +1190,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRepairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />

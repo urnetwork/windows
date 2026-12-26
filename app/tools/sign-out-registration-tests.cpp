@@ -621,6 +621,9 @@ struct SdkHost {
   void BeginAccountSignIn(std::function<void(std::string)>);
   void EndAccountSignIn() { accountSignIn_ = 0; }
   void KeepAccountSignIn(const std::string&, const std::function<void(AuthResult)>&, std::uint64_t);
+  bool IsLoggedIn() const { return loggedIn_.load(); }
+  // an own sign-in is linked to a Team's first only at the link (tests/team_sign_in_test.go)
+  bool LinkedFirst(const std::string&, std::uint64_t, const std::function<void(AuthResult)>&) { return false; }
   bool AuthEventIsCurrent(std::uint64_t epoch) const {
     const bool current = (IsAccountSignIn(epoch) ? accountSignIn_.load() : signOutRun_.Epoch()) == epoch;
     if (current && afterCurrentCheck) std::exchange(afterCurrentCheck, {})();
@@ -688,8 +691,14 @@ struct SidecarHost {
   std::vector<std::optional<std::uint64_t>> signIns;
   void SetSignIn(std::optional<std::uint64_t> signIn) { signIns.push_back(signIn); }
 };
+// The sign-in through a Team's own provider: the screen's part of it alone.
+struct TeamSignInScreen {
+  bool there = false;
+  void SetScreen(bool shown) { there = shown; }
+};
 struct AppController {
   SdkHost& sdk_;
+  TeamSignInScreen teamSignIn_;
   SidecarHost sidecar_;
   std::vector<std::function<void()>> queued;
   std::function<void()> beforeEnqueue;

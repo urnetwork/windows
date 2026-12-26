@@ -208,13 +208,22 @@ class Screen : public std::enable_shared_from_this<Screen> {
   template <class Controller, class Snapshot>
   ControllerHolder<Controller, Snapshot>& HoldWithoutSidecar(std::function<Controller(const urnet::Api&)> open,
                                                              std::function<void(const Snapshot*)> draw) {
+    return HoldAlone<Controller, Snapshot>(
+        [openApi = host().ApiOpener(), open = std::move(open)] {
+          const urnet::Api api = openApi();
+          return api ? open(api) : Controller{};
+        },
+        std::move(draw));
+  }
+  // The same for one that is there with nobody signed in: `open` finds what it opens on. It
+  // runs once, off the UI thread.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldAlone(std::function<Controller()> open,
+                                                    std::function<void(const Snapshot*)> draw) {
     auto held = std::make_unique<HeldWithoutSidecar<Controller, Snapshot>>(host().MakeLoops(), std::move(draw));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
     held->SetSight(sight_, showsSecret_);
-    holder.Open([openApi = host().ApiOpener(), open = std::move(open)] {
-      const urnet::Api api = openApi();
-      return api ? open(api) : Controller{};
-    });
+    holder.Open(std::move(open));
     held->Attach(host().attached());
     held_.push_back(std::move(held));
     return holder;

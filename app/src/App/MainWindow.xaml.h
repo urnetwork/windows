@@ -77,6 +77,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Public because the pages' own UI-thread callbacks resolve the window's weak
   // reference and then reach back for their page.
   urnw::LoginPage& login() { return *login_; }
+  // The sign-in page for the account of a device that stays signed in; `then` runs once the
+  // person signed in.
+  void OpenAccountSignIn(std::function<void()> then);
+  // Where an Owner repairs the sign-in of a Team whose own provider keeps them out, over
+  // everything; `returned` runs once it was closed.
+  void OpenTeamRepair(std::function<void()> returned);
   urnw::ConnectPage& connect() { return *connect_; }
   urnw::NetworkPage& network() { return *network_; }
   // The blocked-locations sheet, opened from the Network destination's detail
@@ -982,6 +988,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   std::shared_ptr<urnw::sidecar::compute::ComputeBar> accountComputeBar_;
   std::shared_ptr<urnw::sidecar::LonePage> computePage_;
   std::function<void()> computeReturned_;
+  std::shared_ptr<urnw::sidecar::LonePage> teamRepairPage_;
+  std::function<void()> teamRepairReturned_;
+  void CloseTeamRepair();
   bool sidecarShown_ = false;
   // Over the sign-in page while nobody is signed in: what this computer still keeps of an
   // account or a team that was deleted (Areas/Account/DeletedNetworkPane.h). The sign-in
@@ -989,7 +998,6 @@ struct MainWindow : MainWindowT<MainWindow> {
   std::unique_ptr<urnw::sidecar::account::DeletedNetworkPane> deletedNetwork_;
   void ApplyDeletedNetwork(bool signedOut);
   void ApplyLoginRoot();
-  void OpenAccountSignIn(std::function<void()> then);
   void CloseAccountSignIn(bool kept);
   // the sign-in page is open for the account of a device that stays signed in
   bool accountSignInOpen_ = false;

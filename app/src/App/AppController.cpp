@@ -26,6 +26,7 @@
 #include "ProtocolHandler.h"
 #include "Sidecar/Host/DeletedNetworkKept.h"
 #include "Sidecar/Host/QuitQuestion.h"
+#include "Sidecar/Shell/Links.h"
 #include "SingleInstance.h"
 #include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
@@ -454,7 +455,18 @@ void AppController::Start() {
         // the person signed out themselves while the deletion was on its way
         if (!signingOutDeleted_) deletion_.Over();
       }
+      // the sign-in screen is there exactly while nobody is signed in. What an error
+      // leaves is there still
+      if (s == AuthState::LoggedIn || s == AuthState::LoggedOut) teamSignIn_.SetScreen(!sdk_.IsLoggedIn());
       OnAuthState(s, e);
+    });
+  });
+  sdk_.SetOwnSignInLink([this](const std::string& byJwt, std::uint64_t epoch, const std::function<void(AuthResult)>& done) {
+    return teamSignIn_.TakesOwn(byJwt, epoch, done);
+  });
+  sdk_.SetTeamRepairHandler([this] {
+    OnUi([this] {
+      if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenTeamRepair({});
     });
   });
   sdk_.SetSidecarDeviceHandler([this] {
@@ -780,6 +792,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
   const auto start = std::chrono::steady_clock::now();
   const auto sidecarCap = exitdrain::SidecarCapFor(plan.stopService);
+  teamSignIn_.End();
   sidecar_.BeginEnd(sidecarCap);
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
@@ -848,6 +861,16 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->SwitchNetwork(byJwt, std::move(done));
           },
+      .signInToAccount =
+          [this](std::function<void()> then) {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->OpenAccountSignIn(std::move(then));
+          },
+      .openTeamRepair =
+          [this](std::function<void()> returned) {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->OpenTeamRepair(std::move(returned));
+          },
       .keyNeedsBackup = [](const std::string& networkId) { return BittensorKeyNeedsBackup(networkId); },
       .backUpKey = [this] { OpenEarningsKeyScreen(); },
       .deletingTeam = [this](const std::string& networkId) { return DeletingTeam(networkId); },
@@ -862,6 +885,30 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (programNotices_) programNotices_->OnHost();
             if (providerNotices_) providerNotices_->OnHost();
             if (leftOpenNotice_) leftOpenNotice_->OnHost();
+          },
+  };
+}
+
+TeamSignIn::Seams AppController::TeamSignInSeams() {
+  return {
+      .open = [this] { return sdk_.OpenTeamLogin(); },
+      .begin = [this] { return sdk_.BeginTeamSignIn(); },
+      .signIn = [this](const std::string& byJwt, std::uint64_t epoch,
+                       TeamSignIn::Done done) { sdk_.FinishSignIn(byJwt, epoch, std::move(done)); },
+      .refuse = [this](std::uint64_t epoch, TeamSignIn::Done done) { sdk_.RefuseSignIn(epoch, done); },
+      // the system's browser, never a view of the app: any Team chooses that page
+      .browse = sidecar::PageOpener(sidecar_.MakeLoops().main),
+      .changed =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->login().RenderTeamSignIn();
+          },
+      .ended =
+          [this](AuthResult result) {
+            OnUi([this, result] {
+              if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+                self->login().OnTeamSignInEnded(result);
+            });
           },
   };
 }
@@ -2630,6 +2677,12 @@ void AppController::HandleDeepLink(const std::string& url) {
   // the callback comes back through the browser, so the app is in the background
   // (and may be hidden to the tray) — bring the window forward for the result
   ShowWindow(nullptr);
+  // a Team's own provider, before every other reader of a link: the sdk says which
+  // are its returns, and whether one is this attempt's
+  if (urnet::isTeamSignInReturnUrl(url)) {
+    teamSignIn_.Return(url, !sdk_.IsLoggedIn());
+    return;
+  }
   // the campaign emails' buttons land on the window's destinations
   if (url.rfind("urnetwork://onboarding/", 0) == 0) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {

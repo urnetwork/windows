@@ -860,6 +860,7 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 MainWindow::~MainWindow() {
   // its screens' controllers close first
   computePage_.reset();
+  teamRepairPage_.reset();
   sidecarShell_.reset();
   deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
@@ -908,6 +909,7 @@ void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   sidecarSight_ = sight;
   if (sidecarShell_) sidecarShell_->SetSight(sight);
   if (computePage_) computePage_->SetSight(sight);
+  if (teamRepairPage_) teamRepairPage_->SetSight(sight);
   if (deletedNetwork_) deletedNetwork_->SetSight(sight);
 }
 
@@ -2697,6 +2699,49 @@ void MainWindow::CloseComputePage(bool returns) {
   // the press that closed it may be a button of its own, still in its handler
   DispatcherQueue().TryEnqueue([page] {});
   if (returns && returned) returned();
+}
+
+// ---- an Owner repairs their Team's sign-in ----------------------------------------
+// By itself, whether or not somebody is signed in, and with no way into the Team.
+
+void MainWindow::OpenTeamRepair(std::function<void()> returned) {
+  if (previewUi_ || teamRepairPage_) {
+    if (returned) returned();
+    return;
+  }
+  auto weak = get_weak();
+  teamRepairReturned_ = std::move(returned);
+  teamRepairPage_ = urnw::sidecar::LonePage::Open(
+      urnw::App().sidecarHost(), TeamRepairOverlay(),
+      [](urnw::sidecar::ScreenContext const& context) {
+        return urnw::sidecar::account::MakeTeamRepair(context, [] { return urnw::App().sdk().OpenTeamRepair(); });
+      },
+      nullptr,
+      {.back =
+           [weak] {
+             if (auto self = weak.get()) self->CloseTeamRepair();
+           },
+       .follow = [](urnw::sidecar::Section, std::vector<urnw::sidecar::Route>) {},
+       .sheetOpen =
+           [weak] {
+             auto self = weak.get();
+             return !self || self->sheetOpen_;
+           },
+       .setSheetOpen =
+           [weak](bool opened) {
+             if (auto self = weak.get()) self->sheetOpen_ = opened;
+           }},
+      sidecarSight_, {{"team_repair", ""}, L"team.repair.page"});
+}
+
+void MainWindow::CloseTeamRepair() {
+  const auto page = std::exchange(teamRepairPage_, nullptr);
+  const auto returned = std::exchange(teamRepairReturned_, nullptr);
+  if (!page) return;
+  page->Leave();
+  // the press that closed it may be a button of its own, still in its handler
+  DispatcherQueue().TryEnqueue([page] {});
+  if (returned) returned();
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.

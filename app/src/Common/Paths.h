@@ -37,6 +37,10 @@ std::filesystem::path RpcSessionFile();
 // side only; App/NewAccountSignIn.h, owner decision 10).
 std::filesystem::path NewAccountSignInFile();
 
+// What redeems a sign-in through a Team's own provider while the browser has the person,
+// DPAPI-protected beside it (app side only; App/TeamSignIn.h).
+std::filesystem::path TeamSignInFile();
+
 // Present while a sign-out is owed to the service (app side only;
 // Common/SignOut.h). Its own file rather than an app preference: the
 // preferences are a whole-object read-modify-write from several threads, and a

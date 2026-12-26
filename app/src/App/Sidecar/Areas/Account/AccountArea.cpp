@@ -33,6 +33,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamRules(areas);
   account::AddTeamWaiting(areas);
   account::AddTeamSignIn(areas);
+  account::AddTeamRepairSamples(areas);
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
   account::AddBridge(areas);

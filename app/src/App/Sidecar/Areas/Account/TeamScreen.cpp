@@ -472,6 +472,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
     const urnet::SidecarTeamSwitch* change = snapshot && snapshot->switching ? &*snapshot->switching : nullptr;
     // the person stayed, and may choose again
     if (!change) went_ = false;
+    if (change && change->state_id == urnet::SidecarTeamStepRepair) OpenRepair();
     if (change && !change->by_jwt.empty() && !went_) {
       went_ = true;
       host().SwitchNetwork(change->by_jwt, [this, weak = weak_from_this()] {
@@ -491,7 +492,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
     const bool shown = snapshot && read.view.body == ReadBody::Content;
     items.push_back({.key = "read", .part = std::move(read)});
     if (shown) AskOfRoute(*snapshot);
-    if (change) AddSaid(items, "refused", RefusalText(change->error_id, change->error_message), kit::Tone::Danger);
+    if (change) AddRefused(items, *change);
     if (shown) {
       const bool going = went_ || (change && change->error_id.empty());
       std::vector<kit::Row> rows;
@@ -500,6 +501,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
                              going && change && change->network_id == network.network_id));
       }
       if (!rows.empty()) items.push_back({.key = "networks", .part = kit::Group{std::move(rows)}});
+      AddClosed(items, *snapshot, going);
     }
     Show(std::move(items));
   }
@@ -520,6 +522,84 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
             }};
   }
 
+  // Why the press didn't go through, and an Owner's way to repair the Team's sign-in.
+  void AddRefused(std::vector<kit::Item>& items, const urnet::SidecarTeamSwitch& change) {
+    const std::string& error = change.error_id;
+    AddSaid(items, "refused",
+            error == urnet::SidecarTeamErrorOwnProvider ? Loc("team_sso_open")
+                                                        : RefusalText(error, change.error_message),
+            kit::Tone::Danger);
+    if (error == urnet::SidecarTeamErrorSignInAgain) {
+      const bool repairs = change.network_id == repairs_;
+      kit::Action again{.label = Loc("sign_in"), .run = [this, id = change.network_id, repairs] {
+                          SignInAgain(id, repairs);
+                        }};
+      items.push_back({.key = "sign-in-again", .part = kit::Actions{{std::move(again)}}});
+    }
+    if (change.can_repair) {
+      kit::Row row = RepairRow(change.network_id, true);
+      items.push_back({.key = "repair", .part = kit::Group{{std::move(row)}}});
+    }
+  }
+
+  // The Teams that are closed to the person for now: none of them is a way to switch.
+  void AddClosed(std::vector<kit::Item>& items, const Snapshot& snapshot, bool going) {
+    std::vector<kit::Row> rows;
+    for (const auto& network : ValuesOf(snapshot.networks_closed)) {
+      rows.push_back({.key = network.network_id,
+                      .title = NameText(network.name),
+                      .whole = true,
+                      .supporting = FactsLine({TeamRole(network.role_id), ClosedReason(network.reason_id)})});
+      if (network.can_repair) rows.push_back(RepairRow(network.network_id, !going));
+    }
+    if (rows.empty()) return;
+    items.push_back({.key = "closed-title", .part = kit::SectionTitle{Loc("team_networks_closed")}});
+    items.push_back({.key = "closed", .part = kit::Group{std::move(rows)}});
+  }
+
+  // "" for one that a later sdk adds
+  static hstring ClosedReason(const std::string& id) {
+    if (id == urnet::SidecarTeamClosedAwaitsAdmin) return Loc("team_sso_waiting_text");
+    if (id == urnet::SidecarTeamClosedAwaitsSeat) return Loc("team_seat_waiting_self");
+    if (id == urnet::SidecarTeamClosedSignInDue) return Loc("team_sso_access_ended");
+    return {};
+  }
+
+  kit::Row RepairRow(const std::string& id, bool enabled) {
+    return {.key = "repair-" + id,
+            .title = Loc("team_repair_open"),
+            .end = kit::End::Go(),
+            .enabled = enabled,
+            .press = [this, id] { Repair(id); }};
+  }
+
+  void Repair(const std::string& id) {
+    repairs_ = id;
+    Act([id](const Controller& c) { c.repairSignIn(id); });
+  }
+
+  // The app's own sign-in to the account, then the same press.
+  void SignInAgain(const std::string& id, bool repairs) {
+    host().SignInToAccount([this, weak = weak_from_this(), id, repairs] {
+      if (!weak.lock()) return;
+      if (repairs) {
+        Repair(id);
+      } else {
+        Act([id](const Controller& c) { c.switchNetwork(id); });
+      }
+    });
+  }
+
+  // Once for the press that led here. The page is over this one, and the person stays in
+  // this network whatever comes of it.
+  void OpenRepair() {
+    if (repairs_.empty()) return;
+    repairs_.clear();
+    host().OpenTeamRepair([this, weak = weak_from_this()] {
+      if (weak.lock()) Act([](const Controller& c) { c.stayHere(); });
+    });
+  }
+
   // One that a page led here for (kTeamNetworks) is asked about by itself, once.
   void AskOfRoute(const Snapshot& now) {
     if (std::exchange(asked_, true) || route().argument.empty()) return;
@@ -536,6 +616,8 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
                     }}});
   }
 
+  // the Team whose sign-in is asked to be repaired, "" for none
+  std::string repairs_;
   // to another network: this one's pages are on their way out
   bool went_ = false;
   bool asked_ = false;

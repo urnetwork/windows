@@ -26,6 +26,7 @@
 #include <string>
 
 #include "ClientLimitNotice.h"
+#include "TeamSignInFlow.h"
 
 namespace urnw::sessionlimit {
 
@@ -49,12 +50,14 @@ inline bool LimitReached(const std::optional<std::string>& code) {
 // The error of a sign-in route's result, for each of the sdk's result errors
 // (ApiError, AuthLoginResultError, NetworkCreateResultError,
 // AuthNetworkClientError: an optional code and a message): the token for the
-// session cap's refusal, else the server's message. "" for no error, or for
+// session cap's refusal, or for a Team that takes its own provider's sign-in
+// alone (TeamSignInFlow.h), else the server's message. "" for no error, or for
 // one with no message, which every caller reads as no error, as before.
 template <typename ResultError>
 std::string SignInErrorOf(const std::optional<ResultError>& error) {
   if (!error) return std::string();
   if (LimitReached(error->code)) return std::string(kSignInRefused);
+  if (teamsignin::Required(error->code)) return std::string(teamsignin::kRequired);
   return error->message;
 }
 
@@ -63,11 +66,13 @@ inline const char* SignInRefusalMessageKey(const std::string& error) {
   return error == kSignInRefused ? kSignInRefusedMessageKey : nullptr;
 }
 
-// The store key for either refusal token a sign-in can end with, the session
-// cap's or the client limit's (clientlimit::SignInRefusalToken), or nullptr
-// for any other error: what every sign-in surface shows in place of a token.
+// The store key for any refusal token a sign-in can end with, the session
+// cap's, a Team's or the client limit's (clientlimit::SignInRefusalToken), or
+// nullptr for any other error: what every sign-in surface shows in place of a
+// token.
 inline const char* SignInRefusalKey(const std::string& error) {
   if (const char* key = SignInRefusalMessageKey(error)) return key;
+  if (const char* key = teamsignin::TokenKey(error)) return key;
   return clientlimit::SignInRefusalMessageKey(error);
 }
 

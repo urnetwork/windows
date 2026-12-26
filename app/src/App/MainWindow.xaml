@@ -134,6 +134,18 @@
                          LoginPage::ShowSignedOutNotice once per such sign-out.
                          Collapsed, not only closed, while it says nothing, so
                          ApplyLoginLayout keeps no gap for it. -->
+                    <!-- A Team's own identity provider confirmed the person, who
+                         signs in to their URnetwork account once, or makes one, by
+                         the ways below (LoginPage::RenderTeamSignIn). -->
+                    <StackPanel x:Name="TeamLinkHead" Spacing="8" Visibility="Collapsed">
+                        <TextBlock x:Name="TeamLinkHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
+                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="TeamLinkText" TextWrapping="Wrap"
+                                   Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Button x:Name="TeamLinkCancelButton" />
+                    </StackPanel>
+
                     <muxc:InfoBar x:Name="LoginNotice" Severity="Informational"
                                   IsOpen="False" IsClosable="True"
                                   Visibility="Collapsed" />
@@ -332,6 +344,11 @@
                                Style="{StaticResource UrInlineErrorTextStyle}"
                                Visibility="Collapsed" />
 
+                    <!-- "Continue with your Team's sign-in", once the address
+                         entered belongs to a Team that has one: the one card of it
+                         (TeamSignInCard.h), here and on the next two steps -->
+                    <StackPanel x:Name="TeamSignInInitial" Visibility="Collapsed" />
+
                     <!-- The bottom-left pair of quiet text links, the last things
                          on the screen: "Sign in with browser" opens the browser
                          sign-in bridge (OnSignInWithBrowser) and "Change Network
@@ -390,6 +407,34 @@
                                Style="{StaticResource UrSupportingTextStyle}" />
                 </StackPanel>
 
+                <!-- A Team's own provider: an admin of the Team lets the person in
+                     first, or their own sign-in waits here while it is linked
+                     (LoginPage::RenderTeamStep) -->
+                <StackPanel x:Name="TeamSignInPanel" Margin="24" Spacing="12"
+                            MaxWidth="420" VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                    <Border Style="{StaticResource UrCardStyle}" Padding="24">
+                        <StackPanel Spacing="12">
+                        <TextBlock x:Name="TeamSignInHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
+                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="TeamSignInText" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="TeamSignInErrorText"
+                                   Style="{StaticResource UrInlineErrorTextStyle}"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Visibility="Collapsed" />
+                        <muxc:ProgressRing x:Name="TeamSignInRing" Width="32" Height="32"
+                                           HorizontalAlignment="Center" />
+                        <Button x:Name="TeamSignInAgainButton"
+                                Style="{StaticResource UrSecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch" />
+                        <Button x:Name="TeamSignInLeaveButton"
+                                Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <!-- Password: an existing account signs in -->
                 <StackPanel x:Name="PasswordPanel" Margin="24" Spacing="12"
                             MaxWidth="420" VerticalAlignment="Center"
@@ -413,6 +458,7 @@
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnSignIn" />
                         <muxc:InfoBar x:Name="PasswordError" Severity="Error" IsOpen="False" IsClosable="False" />
+                        <StackPanel x:Name="TeamSignInPassword" Visibility="Collapsed" />
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock x:Name="ForgotPasswordLabel" Style="{StaticResource UrLabelStyle}"
                                        VerticalAlignment="Center" />
@@ -503,6 +549,7 @@
                                        Style="{StaticResource UrSupportingTextStyle}" />
                         </StackPanel>
                         <muxc:InfoBar x:Name="CreateError" Severity="Error" IsOpen="False" IsClosable="False" />
+                        <StackPanel x:Name="TeamSignInCreate" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -4638,6 +4685,11 @@
         <!-- the compute balance's page over all of it, where the introduction covers the
              shell that shows it (Sidecar/Shell/LonePage.h) -->
         <Grid x:Name="ComputePageOverlay" Grid.Row="1" Grid.RowSpan="3"
+              Visibility="Collapsed" />
+
+        <!-- the repair of a Team's sign-in over all of it, the sign-in screen too, for an
+             Owner whom the Team's own provider keeps out -->
+        <Grid x:Name="TeamRepairOverlay" Grid.Row="1" Grid.RowSpan="3"
               Visibility="Collapsed" />
 
         <!-- the referral gold toast: a friend joined with your code, for

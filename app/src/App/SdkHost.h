@@ -1258,6 +1258,31 @@ class SdkHost {
   // Called from the app's protocol-activation handler.
   void HandleDeepLink(const std::string& url);
 
+  // ---- signing in through a Team's own provider (TeamSignIn.h) ----
+  // The sign-in's controller, and an Owner's repair of it, on this server's Api. They take
+  // mutex_, so never on the UI thread. The caller closes them. The second is there once,
+  // for the refused sign-in or the person who asked, else empty.
+  urnet::TeamLoginViewController OpenTeamLogin();
+  urnet::TeamRepairViewController OpenTeamRepair();
+  // The epoch of a sign-in that starts now.
+  std::uint64_t BeginTeamSignIn() const { return AttemptEpoch(); }
+  // Signs in with a credential of the sign-in screen's own: the Team's, or the person's own
+  // that waited for it (SetOwnSignInLink).
+  void FinishSignIn(const std::string& byJwt, std::uint64_t authEpoch, std::function<void(AuthResult)> done);
+  // The one that waited was none any more: the screen says so.
+  void RefuseSignIn(std::uint64_t authEpoch, const std::function<void(AuthResult)>& done);
+  // Asked for each sign-in that the person makes on the sign-in screen, before the app
+  // signs in with it, on the sdk's threads: true where it is linked to the Team's first,
+  // and FinishSignIn or RefuseSignIn follows. A code, a link, a kept sign-in and a switch
+  // of networks never ask. Before Initialize.
+  void SetOwnSignInLink(
+      std::function<bool(const std::string& byJwt, std::uint64_t authEpoch, const std::function<void(AuthResult)>& done)>
+          links) {
+    linksOwnSignIn_ = std::move(links);
+  }
+  // A Team refused its Owner's own sign-in, and OpenTeamRepair has its repair. Any thread.
+  void SetTeamRepairHandler(std::function<void()> handler) { onTeamRepair_ = std::move(handler); }
+
   // Sign out of URnetwork (owner decisions 2026-10-05: the tunnel and the
   // provider stop as on Quit, the app keeps running, signed out; and each
   // network starts fresh). In order:
@@ -3245,6 +3270,11 @@ class SdkHost {
   // The epoch comes from before the first auth API call and is never recaptured here.
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
                              std::uint64_t authEpoch);
+  // Whether the person's own sign-in waits to be linked first (SetOwnSignInLink).
+  bool LinkedFirst(const std::string& byJwt, std::uint64_t authEpoch, const std::function<void(AuthResult)>& done);
+  // A sign-in route's refusal for the screens, and the Owner's repair of the Team's
+  // provider where it comes with one.
+  AuthResult SignInRefused(const std::string& error);
   // Its place for an account sign-in (BeginAccountSignIn).
   void KeepAccountSignIn(const std::string& byJwt, const std::function<void(AuthResult)>& done,
                          std::uint64_t authEpoch);
@@ -3557,6 +3587,8 @@ class SdkHost {
   mutable std::mutex reengageMutex_;
   std::shared_ptr<ReengageInApp> reengage_;
   std::function<void(const std::string& url)> onOnboardingLink_;
+  std::function<bool(const std::string&, std::uint64_t, const std::function<void(AuthResult)>&)> linksOwnSignIn_;
+  std::function<void()> onTeamRepair_;
   // SetStartConnectGate
   std::function<void(std::function<void()>)> startConnectUpgrade_;
   std::function<void(std::function<void()>)> startConnectPost_;

@@ -33,6 +33,7 @@
 #include "SignUpFlow.h"
 #include "SsoButton.h"
 #include "SsoStack.h"
+#include "TeamSignInCard.h"
 #include "UrComponents.h"
 #include "VlessSheet.h"
 
@@ -141,6 +142,10 @@ class LoginPage {
   void BeginAccountSignIn(std::function<void(bool kept)> closed);
   // The page as it is while signed out. `closed` is dropped.
   void EndAccountSignIn();
+  // The sign-in through a Team's own provider (TeamSignIn.h) is somewhere else now.
+  void RenderTeamSignIn();
+  // What came of a sign-in with the Team's credential on this device.
+  void OnTeamSignInEnded(AuthResult const& result);
 
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnGetStarted(winrt::Windows::Foundation::IInspectable const&,
@@ -217,12 +222,22 @@ class LoginPage {
                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
 
  private:
-  enum class LoginStep { Initial, Password, Create, Verify, Reset, Seedphrase, Instant };
+  // Team: a Team's admin lets the person in first, or their own sign-in waits for the link
+  enum class LoginStep { Initial, Password, Create, Verify, Reset, Seedphrase, Instant, Team };
   // What the create step submits: a fresh network with email + password, or one
   // with the retained wallet auth or SSO id token.
   enum class CreateMode { Password, Wallet, AuthJwt };
 
   void ShowLoginStep(LoginStep step);
+  // ---- a Team's own provider (TeamSignInCard.cpp) ----
+  void InitializeTeamSignIn();
+  void RenderTeamStep(teamsignin::View const& view);
+  std::unique_ptr<TeamSignInCard> teamCard_;
+  LoginStep stepBeforeTeam_ = LoginStep::Initial;
+  // the provider's account waits for one of the person's own
+  bool teamLinks_ = false;
+  // the address or number in the first step's field
+  std::string TypedUserAuth() const;
   void OnAccountSignIn(std::string const& outcome);
   // while the page asks for the account's sign-in
   std::function<void(bool kept)> accountSignInClosed_;

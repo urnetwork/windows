@@ -26,15 +26,22 @@ constexpr double kToldMaxWidth = 480;
 }  // namespace
 
 std::shared_ptr<LonePage> LonePage::Open(SidecarHost& host, controls::Grid over, const Areas::Factory& make,
-                                         std::shared_ptr<Plans> plans, Callbacks callbacks, const Sight& sight) {
+                                         std::shared_ptr<Plans> plans, Callbacks callbacks, const Sight& sight,
+                                         LonePlace place) {
   kit::Load();
-  std::shared_ptr<LonePage> page(new LonePage(host, std::move(over), std::move(plans), std::move(callbacks)));
+  std::shared_ptr<LonePage> page(
+      new LonePage(host, std::move(over), std::move(plans), std::move(callbacks), std::move(place)));
   page->Build(make, sight);
   return page;
 }
 
-LonePage::LonePage(SidecarHost& host, controls::Grid over, std::shared_ptr<Plans> plans, Callbacks callbacks)
-    : host_(host), over_(std::move(over)), plans_(std::move(plans)), callbacks_(std::move(callbacks)) {}
+LonePage::LonePage(SidecarHost& host, controls::Grid over, std::shared_ptr<Plans> plans, Callbacks callbacks,
+                   LonePlace place)
+    : host_(host),
+      over_(std::move(over)),
+      plans_(std::move(plans)),
+      callbacks_(std::move(callbacks)),
+      place_(std::move(place)) {}
 
 LonePage::~LonePage() { Leave(); }
 
@@ -54,7 +61,7 @@ void LonePage::Build(const Areas::Factory& make, const Sight& sight) {
   // the keyboard and a screen reader stay on it, as on a dialog
   root_.TabFocusNavigation(xaml::Input::KeyboardNavigationMode::Cycle);
   xaml::Automation::AutomationProperties::SetIsDialog(root_, true);
-  xaml::Automation::AutomationProperties::SetAutomationId(root_, L"compute.balance.page");
+  xaml::Automation::AutomationProperties::SetAutomationId(root_, place_.automationId);
 
   controls::InfoBar toldBar;
   toldBar.Style(kit::StyleOf(L"UrSnackbarStyle"));
@@ -111,7 +118,7 @@ ScreenContext LonePage::Context() {
   const std::weak_ptr<LonePage> weak = weak_from_this();
   return {
       .host = host_,
-      .route = {"T7", ""},
+      .route = place_.route,
       // there is no other screen here: all of them are the shell's
       .open =
           [weak](Route next) {

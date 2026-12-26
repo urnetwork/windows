@@ -9,6 +9,7 @@
 
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
 
@@ -73,6 +74,11 @@ kit::hstring BridgeAudience(const std::string& id);
 // holds no sign-in to it.
 std::shared_ptr<Screen> MakeAccountSignIn(const ScreenContext& context, std::function<void()> signIn);
 
+// Where an Owner whom the Team's own provider keeps out repairs its sign-in, shown alone
+// over everything (Shell/LonePage.h). `open` runs once, off the UI thread.
+std::shared_ptr<Screen> MakeTeamRepair(const ScreenContext& context,
+                                       std::function<urnet::TeamRepairViewController()> open);
+
 void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
@@ -97,6 +103,8 @@ void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
+// The page of its repair is in no list: only its previews.
+void AddTeamRepairSamples(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddBridge(Areas& areas);

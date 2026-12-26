@@ -1157,6 +1157,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
           return;
         }
         if (result->network && result->network->by_jwt) {
+          if (LinkedFirst(*result->network->by_jwt, authEpoch, done)) return;
           RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
         } else {
           const AuthResult r = SignInCallFailed(std::nullopt, "login returned no network");
@@ -1245,13 +1246,15 @@ void SdkHost::StartLogin(const std::string& userAuth,
     }
     // a jwt straight from discovery (not the user-auth path, but handle it)
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, [done](AuthResult r) {
+      const std::function<void(AuthResult)> routedDone = [done](AuthResult r) {
         LoginRouting routed;
         routed.route = r.ok ? LoginRoute::Login : LoginRoute::Error;
         routed.error = r.error;
         routed.refusalText = r.refusalText;
         if (done) done(routed);
-      }, authEpoch);
+      };
+      if (LinkedFirst(result->network->by_jwt, authEpoch, routedDone)) return;
+      RegisterNetworkClient(result->network->by_jwt, routedDone, authEpoch);
       return;
     }
     if (result->auth_allowed && !result->auth_allowed->empty()) {
@@ -1480,7 +1483,7 @@ void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)>
       // the server's words for the screen (SignInRefused); a sign-up with an
       // identity token shows the provider's own line for none
       AuthResult r = SignInRefused(error);
-      if (!ssoProvider.empty() && error != sessionlimit::kSignInRefused) {
+      if (!ssoProvider.empty() && !sessionlimit::SignInRefusalKey(error)) {
         r.error = SignInRefusalWords(ssoProvider, error);
         r.refusalText = r.error;
       }
@@ -1514,6 +1517,7 @@ void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)>
       // the account is made: its token is saved before the client step
       // (owner decision 10)
       SaveNewAccountSignIn(*result->network->by_jwt, false);
+      if (LinkedFirst(*result->network->by_jwt, authEpoch, done)) return;
       RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1560,6 +1564,7 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       // a new account's token is saved before the client step (owner
       // decision 10)
       if (newaccount::SavesOnVerify(newAccount)) SaveNewAccountSignIn(result->network->by_jwt, false);
+      if (LinkedFirst(result->network->by_jwt, authEpoch, done)) return;
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1669,6 +1674,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
+      if (LinkedFirst(result->network->by_jwt, authEpoch, done)) return;
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
@@ -1775,6 +1781,7 @@ void SdkHost::ConfirmInstantAccount(std::function<void(AuthResult)> done) {
     // the sheet's confirm: the phrase was saved (owner decision 10)
     NoteRecoveryPhraseConfirmed(jwt);
     SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
+    if (LinkedFirst(jwt, authEpoch, done)) return;
     RegisterNetworkClient(jwt, done, authEpoch);
   });
 }
@@ -1907,6 +1914,47 @@ bool SdkHost::UnregisteredSignInIsNewAccount() const {
   }
   std::scoped_lock lock(newAccountMutex_);
   return newAccount_ && !byJwt.empty() && newAccount_->byJwt == byJwt;
+}
+
+// ---- signing in through a Team's own provider (TeamSignIn.h) ----------------
+
+AuthResult SdkHost::SignInRefused(const std::string& error) {
+  // an Owner whom the Team's own provider keeps out may repair it: the sdk has the
+  // server's word for that, once
+  if (error == teamsignin::kRequired && onTeamRepair_ && api().getTeamRepair()) onTeamRepair_();
+  return urnw::SignInRefused(error);
+}
+
+bool SdkHost::LinkedFirst(const std::string& byJwt, std::uint64_t authEpoch,
+                          const std::function<void(AuthResult)>& done) {
+  return linksOwnSignIn_ && linksOwnSignIn_(byJwt, authEpoch, done);
+}
+
+urnet::TeamLoginViewController SdkHost::OpenTeamLogin() {
+  std::scoped_lock lock(mutex_);
+  if (!networkSpace_) return {};
+  return networkSpace_->getApi().openTeamLoginViewController(urnet::OAuthPlatformWindows);
+}
+
+urnet::TeamRepairViewController SdkHost::OpenTeamRepair() {
+  std::scoped_lock lock(mutex_);
+  if (!networkSpace_) return {};
+  return networkSpace_->getApi().openTeamRepairViewController();
+}
+
+void SdkHost::FinishSignIn(const std::string& byJwt, std::uint64_t authEpoch,
+                           std::function<void(AuthResult)> done) {
+  // the registration takes mutex_: never on the ui thread that asks (ConfirmInstantAccount)
+  PostWrite("sign in after the Team's provider", [this, byJwt, authEpoch, done = std::move(done)] {
+    if (!ContinueAuthAttempt(authEpoch, done)) return;
+    SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
+    RegisterNetworkClient(byJwt, done, authEpoch);
+  });
+}
+
+void SdkHost::RefuseSignIn(std::uint64_t authEpoch, const std::function<void(AuthResult)>& done) {
+  SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);  // a form error, not a session error
+  if (done) done(urnw::SignInRefused(teamsignin::kOwnEnded));
 }
 
 void SdkHost::RetryRegistration(std::function<void(AuthResult)> done) {
@@ -3993,15 +4041,17 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& i
     // the session cap's refusal as its token, else the server's words for
     // the refusal or the provider's own line (SignInRefusalWords)
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
-      AuthResult r{false, false,
-                   error == sessionlimit::kSignInRefused ? error : SignInRefusalWords(provider, error)};
-      r.apiFailed = true;
-      if (error != sessionlimit::kSignInRefused) r.refusalText = r.error;
+      AuthResult r = SignInRefused(error);
+      if (!sessionlimit::SignInRefusalKey(error)) {
+        r.error = SignInRefusalWords(provider, error);
+        r.refusalText = r.error;
+      }
       SetRegistrationAuthState(authEpoch, AuthState::LoggedOut);
       if (done) done(r);
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
+      if (LinkedFirst(result->network->by_jwt, authEpoch, done)) return;
       RegisterNetworkClient(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
       return;
     }
@@ -4074,6 +4124,7 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
+      if (LinkedFirst(result->network->by_jwt, authEpoch, done)) return;
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }

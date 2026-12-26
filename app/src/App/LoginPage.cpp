@@ -10,6 +10,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.System.h>
 
+#include "AppController.h"
 #include "BittensorWalletDialogs.h"
 #include "ClientLimitNotice.h"  // a sign-in the client limit refused
 #include "ConnectionRegionSheet.h"  // RegionLabel: the "Connecting from" control
@@ -253,6 +254,7 @@ void LoginPage::Initialize() {
   // asks the api nothing when it opens
   // a new account's saved sign-in found at launch (owner decision 10)
   RenderFinishSignIn();
+  InitializeTeamSignIn();
 }
 
 // THE THREE AFFORDANCES THE OWNER ASKED FOR BY NAME — Sign in with Seedphrase,
@@ -516,6 +518,7 @@ void LoginPage::BeginAccountSignIn(std::function<void(bool kept)> closed) {
       if (auto self = weak.get()) self->login().OnAccountSignIn(outcome);
     });
   });
+  urnw::App().teamSignIn().SetScreen(true);
   SetInitialLoginError(hstring());
   ResetToInitialStep();
   w_.AccountSignInBackButton().Focus(FocusState::Programmatic);
@@ -524,6 +527,8 @@ void LoginPage::BeginAccountSignIn(std::function<void(bool kept)> closed) {
 void LoginPage::EndAccountSignIn() {
   if (!accountSignInClosed_) return;
   accountSignInClosed_ = nullptr;
+  // the device stays signed in, so nothing of an attempt stays
+  if (Sdk().IsLoggedIn()) urnw::App().teamSignIn().SetScreen(false);
   Sdk().EndAccountSignIn();
   // one that was in the browser answers nothing any more
   if (walletSignInInFlight_) {
@@ -702,6 +707,8 @@ void LoginPage::ShowLoginStep(LoginStep step) {
                                                                 : Visibility::Collapsed);
   w_.InstantPanel().Visibility(step == LoginStep::Instant ? Visibility::Visible
                                                           : Visibility::Collapsed);
+  w_.TeamSignInPanel().Visibility(step == LoginStep::Team ? Visibility::Visible
+                                                          : Visibility::Collapsed);
   UpdateCarouselRunning();
   const bool account = static_cast<bool>(accountSignInClosed_);
   w_.AccountSignInHead().Visibility(account ? Visibility::Visible : Visibility::Collapsed);
@@ -714,6 +721,7 @@ void LoginPage::ShowLoginStep(LoginStep step) {
   if (step == LoginStep::Initial) RenderFinishSignIn();
   // the create form's referral code field lives while the form shows
   if (step != LoginStep::Create) CloseBonusEntry();
+  RenderTeamSignIn();
 }
 
 // The initial step shows android's URInlineErrorText - a line of Red400 body
@@ -786,6 +794,10 @@ void LoginPage::ShowLoginErrorFor(LoginStep step, hstring const& message) {
 // number in a format the login does not send, for which it says how to write
 // it. Empty or other text keeps it disabled. The app's own rule (an "@", or 7
 // digits) enabled it for "abc", and then Get started did nothing.
+std::string LoginPage::TypedUserAuth() const {
+  return TrimWhitespace(urnw::Narrow(w_.EmailBox().Text().c_str()));
+}
+
 void LoginPage::UpdateGetStartedEnabled() {
   const std::string value = TrimWhitespace(urnw::Narrow(w_.EmailBox().Text().c_str()));
   const auto classification = urnet::classifyUserAuth(value);
@@ -796,6 +808,7 @@ void LoginPage::UpdateGetStartedEnabled() {
 void LoginPage::OnUserAuthChanged(IInspectable const&, TextChangedEventArgs const&) {
   UpdateGetStartedEnabled();
   SetInitialLoginError(hstring());
+  RenderTeamSignIn();
 }
 
 void LoginPage::OnGetStarted(IInspectable const&, RoutedEventArgs const&) {
@@ -811,6 +824,8 @@ void LoginPage::OnGetStarted(IInspectable const&, RoutedEventArgs const&) {
   discoveringLogin_ = true;
   w_.GetStartedButton().IsEnabled(false);
   SetInitialLoginError(hstring());
+  // beside the usual next step, which doesn't wait for it
+  urnw::App().teamSignIn().Look(userAuth);
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
@@ -2362,6 +2377,7 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   // a switch talks to another api, which lists its own providers
   const bool switched = networkServerSheet_ && networkServerSheet_->Switched();
   networkServerSheet_.reset();
+  if (switched) urnw::App().teamSignIn().Restart();
   // The sheet's VLESS button: the VLESS sheet in its place, for the space that
   // is active now, still under the one-sheet gate. A hide to the tray closes
   // the network sheet without the request, so it never opens one behind it.
