@@ -111,8 +111,8 @@ bool WantsDiagnose();
 //   URnetwork.exe --preview-ui=sidecar.account.bar
 //                                          the compute balance's bar on Account;
 //                                          .introduction and .sheet after the name
-//                                          show it there too, and .alone shows a
-//                                          compute balance's page without the shell
+//                                          show it there too, and the first puts a
+//                                          compute balance's page over it
 //
 // or set URNETWORK_PREVIEW_UI to the same tag. The tags are the NavigationView
 // item tags in MainWindow.xaml; an unknown one falls back to connect and says so

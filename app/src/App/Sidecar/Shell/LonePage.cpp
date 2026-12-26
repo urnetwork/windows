@@ -26,11 +26,10 @@ constexpr double kToldMaxWidth = 480;
 }  // namespace
 
 std::shared_ptr<LonePage> LonePage::Open(SidecarHost& host, controls::Grid over, const Areas::Factory& make,
-                                         std::shared_ptr<Plans> plans, bool drawsSheet, Callbacks callbacks,
-                                         const Sight& sight) {
+                                         std::shared_ptr<Plans> plans, Callbacks callbacks, const Sight& sight) {
   kit::Load();
   std::shared_ptr<LonePage> page(new LonePage(host, std::move(over), std::move(plans), std::move(callbacks)));
-  page->Build(make, drawsSheet, sight);
+  page->Build(make, sight);
   return page;
 }
 
@@ -43,13 +42,12 @@ void LonePage::Leave() {
   if (std::exchange(left_, true)) return;
   // a question that it asked has nobody left who would act on its answer
   if (sheet_) sheet_.Hide();
-  planSheet_.reset();
   screen_->SetSight({});
   over_.Children().Clear();
   over_.Visibility(xaml::Visibility::Collapsed);
 }
 
-void LonePage::Build(const Areas::Factory& make, bool drawsSheet, const Sight& sight) {
+void LonePage::Build(const Areas::Factory& make, const Sight& sight) {
   // as the shell lays its screens out; what is under this page stays as it ships
   root_.FlowDirection(kit::LaidOutFromRight() ? xaml::FlowDirection::RightToLeft : xaml::FlowDirection::LeftToRight);
   root_.Style(kit::StyleOf(L"KitPageStyle"));
@@ -76,7 +74,6 @@ void LonePage::Build(const Areas::Factory& make, bool drawsSheet, const Sight& s
   over_.Visibility(xaml::Visibility::Visible);
   screen_->SetCanGoBack(true);
   screen_->SetSight(sight);
-  if (drawsSheet) planSheet_ = std::make_unique<compute::PlanSheet>(root_, Context());
   screen_->TakeFocus();
 }
 
@@ -141,11 +138,6 @@ ScreenContext LonePage::Context() {
       // this page has none
       .secret = [] {},
       .plans = plans_,
-      .hasPages =
-          [weak] {
-            const auto self = weak.lock();
-            return self && self->callbacks_.hasShell();
-          },
   };
 }
 
@@ -153,14 +145,6 @@ void LonePage::GoBack() {
   // an open sheet has the keys, and its own way out
   if (left_ || callbacks_.sheetOpen() || screen_->GoBack()) return;
   callbacks_.back();
-}
-
-void LonePage::CloseSheet(std::function<void()> then) {
-  if (planSheet_) {
-    planSheet_->Close(std::move(then));
-  } else {
-    then();
-  }
 }
 
 void LonePage::OnHost() { screen_->OnHost(); }

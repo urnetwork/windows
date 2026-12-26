@@ -225,7 +225,7 @@ class SidecarHost {
   std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
 
   // The signed-in member's compute balance, for the bars that draw it. It is there without
-  // a sidecar, and with the gate closed.
+  // a sidecar on this computer, and only while the gate is open.
   ComputeBalance& compute() { return compute_; }
 
   // For one ControllerHolder: a strand of its own, and the UI thread.

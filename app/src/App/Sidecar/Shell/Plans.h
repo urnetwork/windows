@@ -75,8 +75,6 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // ---- a screen's ----
   // The last snapshot, null before the first and where there is no controller.
   const Snapshot* now() const { return sample_ ? &*sample_ : holder_.snapshot().get(); }
-  // A sheet is open, or something paid for is still on its way.
-  bool isPaying() const;
   // The step that adds a sign-in is on the screen, in the sheet's place.
   bool isAddingSignIn() const { return addingSignIn_; }
   // `changed` runs at each change for as long as the caller keeps what this returns.
@@ -120,6 +118,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // `open` runs off the UI thread.
   void OpenController(std::function<Opened()> open);
   void OpenAlone();
+  // A sheet is open, or something paid for is still on its way.
+  bool isPaying() const;
   // A press that needs the sidecar while that is still on its way isn't lost, for a moment.
   void Ask(std::function<void(const Controller&)> open, Needs needs);
   void RunHandoffs();

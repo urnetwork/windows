@@ -194,6 +194,7 @@ std::function<urnet::Api()> SidecarHost::ApiOpener() const {
 }
 
 void SidecarHost::OnChanged() {
+  compute_.SetOn(isOpen());
   const DesktopDaemon::View& view = daemon();
   std::string stands = "closed";
   if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
