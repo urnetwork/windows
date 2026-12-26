@@ -1110,6 +1110,10 @@
     <value>返回</value>
     <comment>	Button text for going back to the previous screen.</comment>
   </data>
+  <data name="background_restricted" xml:space="preserve">
+    <value>Android 已設定為限制 URnetwork 在背景執行，因此你離開應用程式後 VPN 可能會停止。如要更改，請開啟應用程式的設定，輕按「電池」，然後允許在背景使用或選擇「優化」。</value>
+    <comment>Android, a notice over the main screen, shown once: Android's battery setting restricts URnetwork in the background, so Android ends the VPN when the app is left. It is shown only while URnetwork is not connected. 'Battery' and 'Optimized' are names in Android's own settings, and 'allow background usage' is the switch there: use the words Android shows in the language. Buttons: Open Settings, Close.</comment>
+  </data>
   <data name="balance" xml:space="preserve">
     <value>餘額</value>
     <comment>Wallet Screen</comment>
@@ -10851,6 +10855,14 @@
   <data name="vpn_notification_protected" xml:space="preserve">
     <value>受保護 · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
+  </data>
+  <data name="vpn_start_waits_for_app" xml:space="preserve">
+    <value>VPN 已停止或無法在背景啟動。請開啟 URnetwork 重新連線。</value>
+    <comment>Android, the text of a silent notification under the title vpn_start_waits_for_app_title: the VPN stopped in the background, or Android refused to start it there. Opening the app connects again by itself; a tap on the notification opens it.</comment>
+  </data>
+  <data name="vpn_start_waits_for_app_title" xml:space="preserve">
+    <value>URnetwork 未連線</value>
+    <comment>Android, the title of a silent notification: the user asked for a connection, but the VPN is down and Android starts it again only once the app is open. The text under it is vpn_start_waits_for_app.</comment>
   </data>
   <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
     <value>VPN 每次啟動都會停止。URnetwork 會繼續嘗試，但頻率降低。</value>
