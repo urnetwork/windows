@@ -213,7 +213,11 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
       group.rows.push_back({.key = row.key,
                             .title = NameText(row.name),
                             .pill = TierPill(row.tier_id),
-                            .supporting = RowLines({StateWords(row.state), TotalWords(row)}),
+                            // only why it is paused is more than its heading says
+                            .supporting = RowLines({row.state == urnet::SidecarModelProviderPaused
+                                                        ? StateWords(row.state)
+                                                        : hstring{},
+                                                    TotalWords(row)}),
                             .end = kit::End::Go(),
                             .press = [this, key = row.key] {
                               Act([key](const Controller& c) { c.openProvider(key); });
