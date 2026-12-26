@@ -54,7 +54,12 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 		t.Errorf("%s goes on without a device in %d places", name, count)
 	}
 	question := memberBody(t, page, "void ShowLost() {")
-	ProvideRequireOrder(t, "ShowLost", question, "storage_move_lost_gone", "c.goOnWithout(version)")
+	ProvideRequireOrder(t, "ShowLost", question, "storage_move_lost_gone", "GoOnWithout(version);")
+	// the devices to turn on first stand over the button, which then tries again
+	wait := memberBody(t, page, "void AddWait(std::vector<kit::Item>& head, const Move& move) {")
+	ProvideRequireOrder(t, "AddWait", wait, "AddLeft(head, move);", "AddTurnOn(head, move);")
+	ProvideRequireOrder(t, "AddWait", wait, "AddTurnOn(head, move);", `Loc("storage_move_lost_go_on")`)
+	ProvideRequireOrder(t, "AddWait", wait, "if (again) {", "AskLost();")
 	ProvideRequire(t, "ShowLost", question, "storage_move_lost_changes", ".danger = true", ".agrees = true",
 		`parts.leave = Loc("storage_move_lost_wait");`)
 

@@ -29937,6 +29937,22 @@ as it should be.</value>
     <value>These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
+  <data name="storage_move_turn_on_body" xml:space="preserve">
+    <value>Each of these may have the key to folders from {}. Turn each one on for a few minutes, or remove those that won’t come back. Then try again.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_turn_on_first" xml:space="preserve">
+    <value>Turn these on first, for a few minutes, or remove those that won’t come back.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.</comment>
+  </data>
+  <data name="storage_move_turn_on_phone" xml:space="preserve">
+    <value>Open URnetwork on it</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.</comment>
+  </data>
+  <data name="storage_move_turn_on_title" xml:space="preserve">
+    <value>Turn these on first</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.</comment>
+  </data>
   <data name="storage_move_unpaid" xml:space="preserve">
     <value>Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before.</value>
     <comment>After the first part of the move, before the payment.</comment>

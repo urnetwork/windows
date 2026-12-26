@@ -319,9 +319,9 @@ hstring WaitText(const Move& move) {
   return {};
 }
 
-hstring HeardText(const Move& move) {
-  if (move.heard_at_millis <= 0) return {};
-  return Say("storage_move_heard", InSentence(DateTimeText(move.heard_at_millis)));
+hstring HeardText(int64_t heardAtMillis) {
+  if (heardAtMillis <= 0) return {};
+  return Say("storage_move_heard", InSentence(DateTimeText(heardAtMillis)));
 }
 
 hstring FailedText(const Move& move) {
@@ -397,7 +397,7 @@ std::vector<hstring> NotesOf(const Move& move) {
       } else if (!stopped || !IsForPlan(move)) {
         notes.push_back(move.done_by_phone ? Say("storage_move_done_by_phone", by) : Say("storage_move_done_by", by));
       }
-      if (const hstring heard = HeardText(move); !heard.empty()) notes.push_back(heard);
+      if (const hstring heard = HeardText(move.heard_at_millis); !heard.empty()) notes.push_back(heard);
     }
   } else if (move.not_here) {
     notes.push_back(Loc("storage_move_not_here"));
@@ -456,6 +456,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
  public:
   explicit StorageMoveScreen(const ScreenContext& context)
       : ListScreen(context, Loc("storage_move_title"), Loc("storage_unread"), {.row = RowOf}) {
+    // an offer's title is a sentence
+    page().SetTitleWhole(true);
     Open([forTeam = ForTeam(), forPro = ForPro()](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       Controller controller = sidecar.openStorageMoveViewController(api);
       if (controller && forTeam) controller.lookForTeam();
@@ -662,6 +664,20 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     head.push_back({.key = "left", .part = kit::Group{std::move(rows)}});
   }
 
+  // A yes to go on was refused: these may still have the keys of what the lost device
+  // brought. Nothing is given up before they were on, and the same button tries again.
+  void AddTurnOn(std::vector<kit::Item>& head, const Move& move) {
+    std::vector<kit::Row> rows;
+    for (const auto& device : ValuesOf(move.turn_on)) {
+      rows.push_back({.key = "turn-on-" + device.key,
+                      .title = device.name.empty() ? Loc("remote_harnesses_unnamed") : NameText(device.name),
+                      .supporting = HeardText(device.heard_at_millis)});
+    }
+    if (rows.empty()) return;
+    head.push_back({.key = "turn-on-title", .part = kit::Words{Loc("storage_move_turn_on_first")}});
+    head.push_back({.key = "turn-on", .part = kit::Group{std::move(rows)}});
+  }
+
   // Before the yes, what can't be changed until all of it has arrived.
   void AddWhole(std::vector<kit::Item>& head, const Move& move) {
     if (wholeNames_.empty() || (!move.can_start && !IsAsk(move))) return;
@@ -701,7 +717,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     const hstring words = WaitText(move);
     if (words.empty()) return;
-    head.push_back(MarkedItem("wait", kit::Dot::Waiting, words, IsAway(move) ? HeardText(move) : hstring{}));
+    head.push_back(MarkedItem("wait", kit::Dot::Waiting, words, IsAway(move) ? HeardText(move.heard_at_millis) : hstring{}));
     // one folder's changes wait with it, until what the line above names
     if (!move.closed_name.empty() && !move.waits_for_id.empty()) {
       head.push_back({.key = "closed", .part = kit::Note{Say("storage_move_closed", InSentence(move.closed_name))}});
@@ -728,15 +744,29 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     if (move.step_id != urnet::SidecarStorageMoveStepLost) return;
     AddLeft(head, move);
+    AddTurnOn(head, move);
     if (!move.blocked_id.empty()) {
       head.push_back({.key = "lost-blocked", .part = kit::Note{BlockedText(move)}});
       return;
     }
     head.push_back({.key = "lost",
                     .part = kit::Actions{{{.label = Loc("storage_move_lost_go_on"),
-                                           .run = [this] { AskLost(); },
+                                           .run =
+                                               [this, again = !ValuesOf(move.turn_on).empty(),
+                                                version = move.plan_version] {
+                                                 // they said yes already, and it gives nothing up yet
+                                                 if (again) {
+                                                   GoOnWithout(version);
+                                                 } else {
+                                                   AskLost();
+                                                 }
+                                               },
                                            .busy = !Idle(),
                                            .plain = true}}}});
+  }
+
+  void GoOnWithout(int64_t version) {
+    Act([version](const Controller& c) { c.goOnWithout(version); });
   }
 
   // The device is taken out of the network, and what it alone had is gone. A yes names
@@ -769,7 +799,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                           // the page shows how it goes, and why it didn't
                           asksLost_ = false;
                           lost_.Close();
-                          Act([version](const Controller& c) { c.goOnWithout(version); });
+                          GoOnWithout(version);
                         },
                     .danger = true,
                     .agrees = true};
@@ -1192,6 +1222,17 @@ void AddTeamSamples(Areas& areas) {
   };
   add("lost-left", SampleForTeam(urnet::SidecarStorageMoveStepLost, left));
   add("lost-left-ask", SampleForTeam(urnet::SidecarStorageMoveStepLost, left), true);
+  add("lost-turn-on", SampleForTeam(urnet::SidecarStorageMoveStepLost, [lost](Move& move) {
+        lost(move);
+        urnet::SidecarStorageMoveTurnOnRow nas;
+        nas.key = "0195b1c2-7a90-4a3e-9a55-0d9f1c2b3a40";
+        nas.name = "nas";
+        nas.heard_at_millis = 1'765'900'000'000;
+        // nothing is known of the other but its id
+        urnet::SidecarStorageMoveTurnOnRow other;
+        other.key = "0197d4e6-1b2c-4d3e-8f90-112233445566";
+        move.turn_on = urnet::SidecarStorageMoveTurnOnRowList{nas, other};
+      }));
 }
 
 void AddSamples(Areas& areas) {
