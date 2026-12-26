@@ -3998,13 +3998,153 @@
     <value>최고의 일치</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
+  <data name="beta_app_bot_explainer" xml:space="preserve">
+    <value>Bot을 켜려면 베타에 참여해야 합니다. 베타를 신청하면 대기 명단에서 추가해 드립니다. 매일 새로운 사람을 추가합니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_bot_guest" xml:space="preserve">
+    <value>Bot을 켜려면 베타에 참여해야 하며, 게스트 계정은 참여할 수 없습니다. 계정을 만든 다음 베타를 신청하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_bot_title" xml:space="preserve">
+    <value>Bot은 베타 단계입니다</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_bot_waiting" xml:space="preserve">
+    <value>대기 명단에 있습니다. 내 순서: {1}명 중 {0}번째. 매일 새로운 사람을 추가하며, 참여하게 되면 여기에서 Bot이 켜집니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_app_burner_explainer" xml:space="preserve">
+    <value>Burner를 켜려면 베타에 참여해야 합니다. 베타를 신청하면 대기 명단에서 추가해 드립니다. 매일 새로운 사람을 추가합니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_burner_guest" xml:space="preserve">
+    <value>Burner를 켜려면 베타에 참여해야 하며, 게스트 계정은 참여할 수 없습니다. 계정을 만든 다음 베타를 신청하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_burner_title" xml:space="preserve">
+    <value>Burner는 베타 단계입니다</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_burner_waiting" xml:space="preserve">
+    <value>대기 명단에 있습니다. 내 순서: {1}명 중 {0}번째. 매일 새로운 사람을 추가하며, 참여하게 되면 여기에서 Burner가 켜집니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_card_bot_line" xml:space="preserve">
+    <value>기억하는 프라이빗 봇. 로컬 모델이나 TEE 내부의 모델로 실행되며, 모든 에이전트의 작업을 한눈에 볼 수 있습니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.</comment>
+  </data>
+  <data name="beta_card_burner_line" xml:space="preserve">
+    <value>메일 서버가 내 기기에서 실행되는 암호화된 이메일. 전체를 검색할 수 있고, 사이트마다 새 주소를 쓰며, 비밀번호 관리자가 각각의 로그인 정보를 보관합니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.</comment>
+  </data>
+  <data name="beta_card_lead" xml:space="preserve">
+    <value>Burner와 Bot은 테스트 중입니다. 베타에 참여하면 앱과 ur.io/app에서 켤 수 있습니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_channel_line" xml:space="preserve">
     <value>베타 빌드는 iPhone, iPad, Mac에서는 TestFlight로, Android에서는 Google Play 테스트로, 그리고 웹에서 제공됩니다.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
   </data>
+  <data name="beta_guest" xml:space="preserve">
+    <value>게스트로 로그인되어 있습니다. 베타는 모든 기기에서 계정에 연결되므로 게스트 계정은 베타에 참여할 수 없습니다. 이메일, 전화번호, Apple, Google 또는 지갑으로 계정을 만든 다음 베타를 신청하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.</comment>
+  </data>
+  <data name="beta_honesty_line" xml:space="preserve">
+    <value>Burner와 Bot은 새로 나왔으며 아직 감사를 받지 않았습니다. Cure53의 2026년 11월 감사는 URnetwork의 connect 프로토콜, 데이터 플레인, 세션 암호화, 피어 신원을 다루었으며, 발견된 9건은 수정되고 검증되었습니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
+  </data>
+  <data name="beta_how_people_get_in.other" xml:space="preserve">
+    <value>매일 대기 명단에서 하루 {}명씩 신청한 순서대로 추가하며, 소수는 무작위로 선정합니다. 베타는 무료입니다. 참여 여부는 요금제, 결제, 다른 사람 초대와 관계가 없습니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_title" xml:space="preserve">
+    <value>참여 방식</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).</comment>
+  </data>
+  <data name="beta_in_android_channel" xml:space="preserve">
+    <value>Google Play 테스트</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.</comment>
+  </data>
+  <data name="beta_in_android_how" xml:space="preserve">
+    <value>휴대폰의 Google 계정에 로그인한 상태로 링크를 열고 ‘테스터 되기’를 탭한 다음, Google Play에서 URnetwork를 업데이트하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_android_open" xml:space="preserve">
+    <value>Play 테스트 열기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.</comment>
+  </data>
+  <data name="beta_in_apple_how" xml:space="preserve">
+    <value>App Store에서 TestFlight를 받은 다음, 기기에서 이 링크를 열고 ‘설치’를 탭하세요. 베타 빌드가 App Store 앱을 대체하며, 로그인 상태는 유지됩니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_apple_name" xml:space="preserve">
+    <value>iPhone, iPad, Mac</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.</comment>
+  </data>
+  <data name="beta_in_apple_open" xml:space="preserve">
+    <value>TestFlight에서 열기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.</comment>
+  </data>
+  <data name="beta_in_body" xml:space="preserve">
+    <value>{}에서 Burner와 Bot이 켜져 있습니다. 사용하려는 기기마다 베타 빌드를 설치하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_in_pro_testflight" xml:space="preserve">
+    <value>이미 보유한 Pro는 계정에 그대로 유지됩니다. TestFlight 빌드에서의 구매는 테스트일 뿐이므로, Pro는 App Store 앱이나 ur.io에서 구매하거나 갱신하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
+  </data>
+  <data name="beta_in_title" xml:space="preserve">
+    <value>베타에 참여 중입니다</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.</comment>
+  </data>
+  <data name="beta_in_web_how" xml:space="preserve">
+    <value>Burner와 Bot은 사이드바에 있습니다. 설치할 것이 없습니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).</comment>
+  </data>
+  <data name="beta_in_web_mode" xml:space="preserve">
+    <value>베타 모드가 켜져 있습니다</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.</comment>
+  </data>
+  <data name="beta_in_web_open" xml:space="preserve">
+    <value>ur.io/app 열기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_join_title" xml:space="preserve">
     <value>베타 참여하기</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_leave_beta" xml:space="preserve">
+    <value>베타 나가기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_beta_confirm" xml:space="preserve">
+    <value>베타에서 나갈까요? 이 계정의 Burner와 Bot이 모든 앱과 ur.io/app에서 꺼집니다. 이미 기기에 있는 메일과 로그인 정보는 그대로 남습니다. 스토어 빌드로 돌아가려면 App Store나 Google Play에서 URnetwork를 다시 설치하세요.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.</comment>
+  </data>
+  <data name="beta_leave_waitlist" xml:space="preserve">
+    <value>대기 명단에서 나가기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_waitlist_confirm" xml:space="preserve">
+    <value>대기 명단에서 나갈까요? 언제든지 다시 신청할 수 있습니다. 새로 신청하면 신청한 날에 명단에 추가됩니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.</comment>
+  </data>
+  <data name="beta_pause_reason_capacity" xml:space="preserve">
+    <value>용량을 늘리는 동안</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.</comment>
+  </data>
+  <data name="beta_pause_reason_fixing" xml:space="preserve">
+    <value>베타의 문제를 해결하는 동안</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.</comment>
+  </data>
+  <data name="beta_pause_reason_review" xml:space="preserve">
+    <value>새 베타 빌드가 심사를 받는 동안</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.</comment>
+  </data>
+  <data name="beta_paused" xml:space="preserve">
+    <value>{} 베타에 사람을 추가하는 것을 일시 중지했습니다. 대기 명단에는 그대로 남아 있으며, 완료되면 추가를 다시 시작합니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.</comment>
   </data>
   <data name="beta_place_bar_front" xml:space="preserve">
     <value>대기열 맨 앞</value>
@@ -4029,6 +4169,30 @@
   <data name="beta_request" xml:space="preserve">
     <value>베타 신청</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_send_feedback" xml:space="preserve">
+    <value>피드백 보내기</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.</comment>
+  </data>
+  <data name="beta_tag" xml:space="preserve">
+    <value>베타</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.</comment>
+  </data>
+  <data name="beta_waiting_account" xml:space="preserve">
+    <value>계정 {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_waiting_asked_on" xml:space="preserve">
+    <value>신청일: {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.</comment>
+  </data>
+  <data name="beta_waiting_body" xml:space="preserve">
+    <value>매일 새로운 사람을 추가합니다. 참여하게 되면 이 카드에 베타 링크가 표시되고, 앱과 ur.io/app에서 Burner와 Bot이 켜집니다.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.</comment>
+  </data>
+  <data name="beta_waiting_title" xml:space="preserve">
+    <value>대기 명단에 있습니다</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.</comment>
   </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>Bittensor 지갑 선택</value>

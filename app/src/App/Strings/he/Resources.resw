@@ -4046,13 +4046,165 @@
     <value>התאמות הטובות ביותר</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
+  <data name="beta_app_bot_explainer" xml:space="preserve">
+    <value>כדי להפעיל את Bot צריך להיות בבטא. בקשו להצטרף לבטא ונוסיף אתכם מרשימת ההמתנה; אנחנו מוסיפים אנשים בכל יום.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_bot_guest" xml:space="preserve">
+    <value>כדי להפעיל את Bot צריך להיות בבטא, וחשבונות אורח לא יכולים להצטרף. צרו חשבון ואז בקשו להצטרף לבטא.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_bot_title" xml:space="preserve">
+    <value>Bot בגרסת בטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_bot_waiting" xml:space="preserve">
+    <value>אתם ברשימת ההמתנה. המקום שלכם: {0} מתוך {1}. אנחנו מוסיפים אנשים בכל יום, ו-Bot יופעל כאן כשתצטרפו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_app_burner_explainer" xml:space="preserve">
+    <value>כדי להפעיל את Burner צריך להיות בבטא. בקשו להצטרף לבטא ונוסיף אתכם מרשימת ההמתנה; אנחנו מוסיפים אנשים בכל יום.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_burner_guest" xml:space="preserve">
+    <value>כדי להפעיל את Burner צריך להיות בבטא, וחשבונות אורח לא יכולים להצטרף. צרו חשבון ואז בקשו להצטרף לבטא.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_burner_title" xml:space="preserve">
+    <value>Burner בגרסת בטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_burner_waiting" xml:space="preserve">
+    <value>אתם ברשימת ההמתנה. המקום שלכם: {0} מתוך {1}. אנחנו מוסיפים אנשים בכל יום, ו-Burner יופעל כאן כשתצטרפו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_card_bot_line" xml:space="preserve">
+    <value>בוט פרטי שזוכר, עם מודלים מקומיים או מודלים בתוך TEE, ועבודת כל סוכן גלויה לעיניכם.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.</comment>
+  </data>
+  <data name="beta_card_burner_line" xml:space="preserve">
+    <value>דואר אלקטרוני מוצפן ששרת הדואר שלו פועל במכשיר שלכם. חיפוש מלא, כתובת חדשה לכל אתר ומנהל סיסמאות ששומר את פרטי הכניסה של כל אחד מהם.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.</comment>
+  </data>
+  <data name="beta_card_lead" xml:space="preserve">
+    <value>Burner ו-Bot נמצאים בבדיקות. הצטרפו לבטא כדי להפעיל אותם באפליקציות וב-ur.io/app.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_channel_line" xml:space="preserve">
     <value>גרסאות הבטא מגיעות דרך TestFlight ב-iPhone, ב-iPad וב-Mac, דרך הבדיקות של Google Play ב-Android, ובאינטרנט.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
   </data>
+  <data name="beta_guest" xml:space="preserve">
+    <value>אתם מחוברים כאורחים. חשבונות אורח לא יכולים להצטרף לבטא, כי הבטא נשארת עם החשבון שלכם בכל המכשירים. צרו חשבון עם אימייל, טלפון, Apple, Google או ארנק, ואז בקשו להצטרף לבטא.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.</comment>
+  </data>
+  <data name="beta_honesty_line" xml:space="preserve">
+    <value>Burner ו-Bot חדשים ועדיין לא עברו ביקורת. הביקורת של Cure53 מנובמבר 2026 כיסתה את פרוטוקול connect, את מישור הנתונים, את הצפנת הסשנים ואת זהות העמיתים של URnetwork, ו-9 ממצאים תוקנו ואומתו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
+  </data>
+  <data name="beta_how_people_get_in.one" xml:space="preserve">
+    <value>אנחנו מוסיפים אנשים מרשימת ההמתנה בכל יום, {} ביום, לפי סדר הבקשות, וחלק קטן נבחר באקראי. הבטא בחינם. הכניסה לא תלויה בתוכנית שלכם, בתשלום או בהזמנת מישהו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_people_get_in.two" xml:space="preserve">
+    <value>אנחנו מוסיפים אנשים מרשימת ההמתנה בכל יום, {} ביום, לפי סדר הבקשות, וחלק קטן נבחר באקראי. הבטא בחינם. הכניסה לא תלויה בתוכנית שלכם, בתשלום או בהזמנת מישהו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_people_get_in.many" xml:space="preserve">
+    <value>אנחנו מוסיפים אנשים מרשימת ההמתנה בכל יום, {} ביום, לפי סדר הבקשות, וחלק קטן נבחר באקראי. הבטא בחינם. הכניסה לא תלויה בתוכנית שלכם, בתשלום או בהזמנת מישהו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_people_get_in.other" xml:space="preserve">
+    <value>אנחנו מוסיפים אנשים מרשימת ההמתנה בכל יום, {} ביום, לפי סדר הבקשות, וחלק קטן נבחר באקראי. הבטא בחינם. הכניסה לא תלויה בתוכנית שלכם, בתשלום או בהזמנת מישהו.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_title" xml:space="preserve">
+    <value>איך נכנסים</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).</comment>
+  </data>
+  <data name="beta_in_android_channel" xml:space="preserve">
+    <value>הבדיקות של Google Play</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.</comment>
+  </data>
+  <data name="beta_in_android_how" xml:space="preserve">
+    <value>פתחו את הקישור כשאתם מחוברים לחשבון Google שבטלפון שלכם, הקישו על ״הפוך לבודק״ ואז עדכנו את URnetwork ב-Google Play.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_android_open" xml:space="preserve">
+    <value>פתיחת הבדיקות של Play</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.</comment>
+  </data>
+  <data name="beta_in_apple_how" xml:space="preserve">
+    <value>הורידו את TestFlight מ-App Store, ואז פתחו את הקישור הזה במכשיר והקישו על ״התקנה״. גרסת הבטא מחליפה את האפליקציה מ-App Store, ואתם נשארים מחוברים.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_apple_name" xml:space="preserve">
+    <value>iPhone, iPad ו-Mac</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.</comment>
+  </data>
+  <data name="beta_in_apple_open" xml:space="preserve">
+    <value>פתיחה ב-TestFlight</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.</comment>
+  </data>
+  <data name="beta_in_body" xml:space="preserve">
+    <value>Burner ו-Bot פועלים עבור {}. התקינו את גרסת הבטא בכל מכשיר שבו תרצו אותם.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_in_pro_testflight" xml:space="preserve">
+    <value>ה-Pro שכבר יש לכם נשאר בחשבון שלכם. רכישות בגרסת TestFlight הן רק ניסיון, לכן רכשו או חדשו את Pro באפליקציה מ-App Store או ב-ur.io.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
+  </data>
+  <data name="beta_in_title" xml:space="preserve">
+    <value>אתם בבטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.</comment>
+  </data>
+  <data name="beta_in_web_how" xml:space="preserve">
+    <value>Burner ו-Bot נמצאים בסרגל הצד. אין מה להתקין.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).</comment>
+  </data>
+  <data name="beta_in_web_mode" xml:space="preserve">
+    <value>מצב בטא פועל</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.</comment>
+  </data>
+  <data name="beta_in_web_open" xml:space="preserve">
+    <value>פתיחת ur.io/app</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_join_title" xml:space="preserve">
     <value>הצטרפות לבטא</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_leave_beta" xml:space="preserve">
+    <value>יציאה מהבטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_beta_confirm" xml:space="preserve">
+    <value>לצאת מהבטא? Burner ו-Bot יכבו עבור החשבון הזה בכל האפליקציות וב-ur.io/app. הדואר ופרטי הכניסה שכבר נמצאים במכשירים שלכם יישארו בהם. כדי לחזור לגרסת החנות, התקינו מחדש את URnetwork מ-App Store או מ-Google Play.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.</comment>
+  </data>
+  <data name="beta_leave_waitlist" xml:space="preserve">
+    <value>יציאה מרשימת ההמתנה</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_waitlist_confirm" xml:space="preserve">
+    <value>לצאת מרשימת ההמתנה? אפשר לבקש שוב בכל עת. בקשה חדשה נכנסת לרשימה ביום שבו היא מוגשת.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.</comment>
+  </data>
+  <data name="beta_pause_reason_capacity" xml:space="preserve">
+    <value>בזמן שאנחנו מגדילים את הקיבולת</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.</comment>
+  </data>
+  <data name="beta_pause_reason_fixing" xml:space="preserve">
+    <value>בזמן שאנחנו מתקנים בעיה בבטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.</comment>
+  </data>
+  <data name="beta_pause_reason_review" xml:space="preserve">
+    <value>בזמן שגרסת בטא חדשה נמצאת בבדיקה</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.</comment>
+  </data>
+  <data name="beta_paused" xml:space="preserve">
+    <value>השהינו את הוספת האנשים לבטא {}. אתם נשארים ברשימת ההמתנה, וההוספה תתחדש כשזה יסתיים.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.</comment>
   </data>
   <data name="beta_place_bar_front" xml:space="preserve">
     <value>תחילת התור</value>
@@ -4077,6 +4229,30 @@
   <data name="beta_request" xml:space="preserve">
     <value>בקשת הצטרפות לבטא</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_send_feedback" xml:space="preserve">
+    <value>שליחת משוב</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.</comment>
+  </data>
+  <data name="beta_tag" xml:space="preserve">
+    <value>בטא</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.</comment>
+  </data>
+  <data name="beta_waiting_account" xml:space="preserve">
+    <value>חשבון {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_waiting_asked_on" xml:space="preserve">
+    <value>תאריך הבקשה: {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.</comment>
+  </data>
+  <data name="beta_waiting_body" xml:space="preserve">
+    <value>אנחנו מוסיפים אנשים בכל יום. כשתצטרפו, הכרטיס הזה יציג את קישורי הבטא שלכם, והאפליקציות ו-ur.io/app יפעילו את Burner ואת Bot.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.</comment>
+  </data>
+  <data name="beta_waiting_title" xml:space="preserve">
+    <value>אתם ברשימת ההמתנה</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.</comment>
   </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>בחרו את ארנק ה-Bittensor שלכם</value>

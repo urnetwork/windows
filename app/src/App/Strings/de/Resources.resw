@@ -4014,13 +4014,165 @@
     <value>Beste Treffer</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
+  <data name="beta_app_banner" xml:space="preserve">
+    <value>Der Beta-Modus ist an. Burner und Bot sind neu und werden noch getestet.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's banner on every screen while beta mode is on, beside Send feedback, Beta links and Leave the beta.</comment>
+  </data>
+  <data name="beta_app_banner_links" xml:space="preserve">
+    <value>Beta-Links</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's beta banner: the link to the account's beta links.</comment>
+  </data>
+  <data name="beta_app_bot_explainer" xml:space="preserve">
+    <value>Um Bot einzuschalten, musst du in der Beta sein. Frag die Beta an, dann nehmen wir dich von der Warteliste auf; wir nehmen jeden Tag Leute auf.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_bot_guest" xml:space="preserve">
+    <value>Um Bot einzuschalten, musst du in der Beta sein, und Gastkonten können nicht mitmachen. Erstelle ein Konto und frag dann die Beta an.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_bot_title" xml:space="preserve">
+    <value>Bot ist in der Beta</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_bot_waiting" xml:space="preserve">
+    <value>Du bist auf der Warteliste. Dein Platz: {0} von {1}. Wir nehmen jeden Tag Leute auf, und Bot schaltet sich hier ein, sobald du dabei bist.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_app_burner_explainer" xml:space="preserve">
+    <value>Um Burner einzuschalten, musst du in der Beta sein. Frag die Beta an, dann nehmen wir dich von der Warteliste auf; wir nehmen jeden Tag Leute auf.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.</comment>
+  </data>
+  <data name="beta_app_burner_guest" xml:space="preserve">
+    <value>Um Burner einzuschalten, musst du in der Beta sein, und Gastkonten können nicht mitmachen. Erstelle ein Konto und frag dann die Beta an.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
+  </data>
+  <data name="beta_app_burner_title" xml:space="preserve">
+    <value>Burner ist in der Beta</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.</comment>
+  </data>
+  <data name="beta_app_burner_waiting" xml:space="preserve">
+    <value>Du bist auf der Warteliste. Dein Platz: {0} von {1}. Wir nehmen jeden Tag Leute auf, und Burner schaltet sich hier ein, sobald du dabei bist.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
+  <data name="beta_card_bot_line" xml:space="preserve">
+    <value>Ein privater Bot, der sich erinnert, mit lokalen Modellen oder Modellen in einer TEE und mit der Arbeit jedes Agenten im Blick.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.</comment>
+  </data>
+  <data name="beta_card_burner_line" xml:space="preserve">
+    <value>Verschlüsselte E-Mail, deren Mailserver auf deinem eigenen Gerät läuft. Vollständig durchsuchbar, eine neue Adresse für jede Website und ein Passwort-Manager, der die Anmeldedaten zu jeder aufbewahrt.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.</comment>
+  </data>
+  <data name="beta_card_lead" xml:space="preserve">
+    <value>Burner und Bot werden noch getestet. Mach bei der Beta mit, um sie in den Apps und in ur.io/app einzuschalten.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_channel_line" xml:space="preserve">
     <value>Beta-Versionen kommen über TestFlight auf iPhone, iPad und Mac, über Google Play-Tests auf Android und im Web.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
   </data>
+  <data name="beta_guest" xml:space="preserve">
+    <value>Du bist als Gast angemeldet. Gastkonten können nicht bei der Beta mitmachen, weil die Beta geräteübergreifend zu deinem Konto gehört. Erstelle ein Konto mit einer E-Mail-Adresse, einer Telefonnummer, Apple, Google oder einer Wallet und frag dann die Beta an.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.</comment>
+  </data>
+  <data name="beta_honesty_line" xml:space="preserve">
+    <value>Burner und Bot sind neu und wurden noch nicht auditiert. Das Audit von Cure53 vom November 2026 umfasste das Connect-Protokoll, die Datenebene, die Sitzungsverschlüsselung und die Peer-Identität von URnetwork; 9 Befunde wurden behoben und verifiziert.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
+  </data>
+  <data name="beta_how_people_get_in.one" xml:space="preserve">
+    <value>Wir nehmen jeden Tag Leute von der Warteliste auf, {} pro Tag, in der Reihenfolge ihrer Anfragen, wobei ein kleiner Teil zufällig ausgewählt wird. Die Beta ist kostenlos. Ob du aufgenommen wirst, hängt nicht von deinem Tarif, einer Zahlung oder davon ab, dass du jemanden einlädst.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_people_get_in.other" xml:space="preserve">
+    <value>Wir nehmen jeden Tag Leute von der Warteliste auf, {} pro Tag, in der Reihenfolge ihrer Anfragen, wobei ein kleiner Teil zufällig ausgewählt wird. Die Beta ist kostenlos. Ob du aufgenommen wirst, hängt nicht von deinem Tarif, einer Zahlung oder davon ab, dass du jemanden einlädst.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
+  </data>
+  <data name="beta_how_title" xml:space="preserve">
+    <value>So wird man aufgenommen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).</comment>
+  </data>
+  <data name="beta_in_android_channel" xml:space="preserve">
+    <value>Google Play-Tests</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.</comment>
+  </data>
+  <data name="beta_in_android_how" xml:space="preserve">
+    <value>Öffne den Link, während du mit dem Google-Konto deines Telefons angemeldet bist, tippe auf „Tester werden“ und aktualisiere dann URnetwork in Google Play.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_android_open" xml:space="preserve">
+    <value>Play-Tests öffnen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.</comment>
+  </data>
+  <data name="beta_in_apple_how" xml:space="preserve">
+    <value>Lade TestFlight aus dem App Store, öffne dann diesen Link auf dem Gerät und tippe auf „Installieren“. Die Beta-Version ersetzt die App aus dem App Store, und du bleibst angemeldet.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.</comment>
+  </data>
+  <data name="beta_in_apple_name" xml:space="preserve">
+    <value>iPhone, iPad und Mac</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.</comment>
+  </data>
+  <data name="beta_in_apple_open" xml:space="preserve">
+    <value>In TestFlight öffnen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.</comment>
+  </data>
+  <data name="beta_in_body" xml:space="preserve">
+    <value>Burner und Bot sind für {} eingeschaltet. Installiere die Beta-Version auf jedem Gerät, auf dem du sie haben möchtest.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_in_pro_testflight" xml:space="preserve">
+    <value>Pro, das du schon hast, bleibt bei deinem Konto. Käufe in einer TestFlight-Version sind nur Tests, also kaufe oder verlängere Pro in der App aus dem App Store oder auf ur.io.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
+  </data>
+  <data name="beta_in_title" xml:space="preserve">
+    <value>Du bist in der Beta</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.</comment>
+  </data>
+  <data name="beta_in_web_how" xml:space="preserve">
+    <value>Burner und Bot sind in der Seitenleiste. Nichts zu installieren.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).</comment>
+  </data>
+  <data name="beta_in_web_mode" xml:space="preserve">
+    <value>Beta-Modus ist an</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.</comment>
+  </data>
+  <data name="beta_in_web_open" xml:space="preserve">
+    <value>ur.io/app öffnen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.</comment>
+  </data>
   <data name="beta_join_title" xml:space="preserve">
     <value>Mach bei der Beta mit</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_leave_beta" xml:space="preserve">
+    <value>Beta verlassen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_beta_confirm" xml:space="preserve">
+    <value>Beta verlassen? Burner und Bot werden für dieses Konto in jeder App und in ur.io/app ausgeschaltet. E-Mails und Anmeldedaten, die schon auf deinen Geräten sind, bleiben dort. Um zur Store-Version zurückzukehren, installiere URnetwork neu aus dem App Store oder von Google Play.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.</comment>
+  </data>
+  <data name="beta_leave_waitlist" xml:space="preserve">
+    <value>Warteliste verlassen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.</comment>
+  </data>
+  <data name="beta_leave_waitlist_confirm" xml:space="preserve">
+    <value>Warteliste verlassen? Du kannst jederzeit wieder anfragen. Eine neue Anfrage kommt an dem Tag auf die Liste, an dem du sie stellst.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.</comment>
+  </data>
+  <data name="beta_pause_reason_capacity" xml:space="preserve">
+    <value>während wir Kapazität hinzufügen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.</comment>
+  </data>
+  <data name="beta_pause_reason_fixing" xml:space="preserve">
+    <value>während wir ein Problem in der Beta beheben</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.</comment>
+  </data>
+  <data name="beta_pause_reason_review" xml:space="preserve">
+    <value>während eine neue Beta-Version geprüft wird</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.</comment>
+  </data>
+  <data name="beta_paused" xml:space="preserve">
+    <value>Wir nehmen vorübergehend niemanden in die Beta auf, {}. Du bleibst auf der Warteliste, und die Aufnahme geht weiter, sobald das erledigt ist.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.</comment>
   </data>
   <data name="beta_place_bar_front" xml:space="preserve">
     <value>Anfang der Reihe</value>
@@ -4042,9 +4194,77 @@
     <value>Auf der Warteliste</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card, beside the place in line: the label under the large number of people waiting on the waitlist in all (a count of people, not this account's state). Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
   </data>
+  <data name="beta_products_beta_links" xml:space="preserve">
+    <value>Deine Beta-Links</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the member note's link to the beta links on the Install page.</comment>
+  </data>
+  <data name="beta_products_in" xml:space="preserve">
+    <value>Du bist in der Beta. Burner und Bot sind für dein Konto eingeschaltet. Die Beta-Links findest du auf der Installationsseite.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, once the account is in the beta.</comment>
+  </data>
+  <data name="beta_products_note" xml:space="preserve">
+    <value>Burner und Bot sind in der Beta. Um sie einzuschalten, musst du in der Beta sein. Frag sie auf der Installationsseite an; wir nehmen jeden Tag Leute von der Warteliste auf.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, for visitors not on the waitlist (and the static page). The Install page is ur.io/install.</comment>
+  </data>
+  <data name="beta_products_see_request" xml:space="preserve">
+    <value>Deine Anfrage ansehen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the waiting note's link to the beta card on the Install page.</comment>
+  </data>
+  <data name="beta_products_waiting" xml:space="preserve">
+    <value>Du bist auf der Warteliste. Dein Platz: {0} von {1}. Burner und Bot werden für dein Konto eingeschaltet, sobald du in der Beta bist.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, while the account waits. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
+  </data>
   <data name="beta_request" xml:space="preserve">
     <value>Beta anfragen</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.</comment>
+  </data>
+  <data name="beta_request_sign_in_line" xml:space="preserve">
+    <value>Du meldest dich mit deinem URnetwork-Konto an.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card, signed out: the line under Request beta, which opens the sign-in dialog first.</comment>
+  </data>
+  <data name="beta_send_feedback" xml:space="preserve">
+    <value>Feedback senden</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.</comment>
+  </data>
+  <data name="beta_sign_in_notice" xml:space="preserve">
+    <value>Auf der Warteliste steht dein URnetwork-Konto. Wir fragen dafür nicht nach einer E-Mail-Adresse.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io's sign-in dialog opened by Request beta: the notice under its title. The waitlist keeps only the account, never an email address.</comment>
+  </data>
+  <data name="beta_sign_in_title" xml:space="preserve">
+    <value>Melde dich an, um die Beta anzufragen</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The title of ur.io's sign-in dialog when Request beta opened it (signed out).</comment>
+  </data>
+  <data name="beta_state_in" xml:space="preserve">
+    <value>In der Beta</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip once the account is in the beta.</comment>
+  </data>
+  <data name="beta_state_paused" xml:space="preserve">
+    <value>Aufnahme pausiert</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while adding people to the beta is paused.</comment>
+  </data>
+  <data name="beta_state_waitlisted" xml:space="preserve">
+    <value>Auf der Warteliste</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while the account waits on the waitlist.</comment>
+  </data>
+  <data name="beta_tag" xml:space="preserve">
+    <value>Beta</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.</comment>
+  </data>
+  <data name="beta_waiting_account" xml:space="preserve">
+    <value>Konto {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
+  </data>
+  <data name="beta_waiting_asked_on" xml:space="preserve">
+    <value>Angefragt am {}</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.</comment>
+  </data>
+  <data name="beta_waiting_body" xml:space="preserve">
+    <value>Wir nehmen jeden Tag Leute auf. Sobald du dabei bist, zeigt diese Karte deine Beta-Links, und die Apps und ur.io/app schalten Burner und Bot ein.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.</comment>
+  </data>
+  <data name="beta_waiting_title" xml:space="preserve">
+    <value>Du bist auf der Warteliste</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.</comment>
   </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>Wähle deine Bittensor-Wallet</value>
@@ -24838,6 +25058,442 @@ der Welt</value>
   <data name="site_billing_portal_error" xml:space="preserve">
     <value>Abrechnungsportal konnte nicht geöffnet werden.</value>
     <comment>Account panel: billing portal failed to open</comment>
+  </data>
+  <data name="site_bot_page_action_approved" xml:space="preserve">
+    <value>du hast zugestimmt</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: shown in bold inside 'Asked to push … on your phone'.</comment>
+  </data>
+  <data name="site_bot_page_action_changed" xml:space="preserve">
+    <value>{} geändert</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {file} is a file's path, shown as code, followed by the lines added and removed.</comment>
+  </data>
+  <data name="site_bot_page_action_messaged" xml:space="preserve">
+    <value>An {}: „Lass die Race-Tests laufen“</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {agent} is another agent's name, in bold; the quoted words are the message.</comment>
+  </data>
+  <data name="site_bot_page_action_push" xml:space="preserve">
+    <value>Wollte {0} pushen; {1}, auf deinem Telefon</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {branch} is a branch's name, shown as code; {approved} is 'you approved', in bold.</comment>
+  </data>
+  <data name="site_bot_page_action_ran" xml:space="preserve">
+    <value>{} ausgeführt, 3 von 20 Läufen schlugen fehl</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {command} is a command, shown as code.</comment>
+  </data>
+  <data name="site_bot_page_action_replied" xml:space="preserve">
+    <value>Antwort: „50 Läufe fehlerfrei“</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: the other agent's reply.</comment>
+  </data>
+  <data name="site_bot_page_action_started" xml:space="preserve">
+    <value>Von limiter-fix auf build1 gestartet, um die Änderung zu prüfen</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: a new agent's first entry. limiter-fix is an agent's name and build1 a computer's.</comment>
+  </data>
+  <data name="site_bot_page_actions_label" xml:space="preserve">
+    <value>Die Aktionen eines Agenten, aufgezeichnet und nur für dich sichtbar</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the illustration of an agent's record.</comment>
+  </data>
+  <data name="site_bot_page_actions_lead" xml:space="preserve">
+    <value>Jede Aktion eines Agenten wird aufgezeichnet, während sie geschieht: die Befehle, die er ausgeführt hat, die Dateien, die er geändert hat, was du genehmigen solltest und jede Nachricht, die er einem anderen Agenten geschickt hat. Die Aufzeichnung ist für deine Geräte verschlüsselt, du siehst also alles davon und sonst niemand, auch URnetwork nicht.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The section's text.</comment>
+  </data>
+  <data name="site_bot_page_actions_lock" xml:space="preserve">
+    <value>Nur deine Geräte können das lesen</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration's header: a badge.</comment>
+  </data>
+  <data name="site_bot_page_actions_team" xml:space="preserve">
+    <value>In einem Teamnetzwerk sehen auch die Admins des Teams die Aktionen und Genehmigungen der Agenten.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A note under the section's text.</comment>
+  </data>
+  <data name="site_bot_page_actions_title" xml:space="preserve">
+    <value>Agenten-Aktionen offen einsehbar, nur für dich sichtbar</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on the record of every agent's actions.</comment>
+  </data>
+  <data name="site_bot_page_actions_today" xml:space="preserve">
+    <value>heute</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration's header: the day shown, after the agent's name.</comment>
+  </data>
+  <data name="site_bot_page_agents_body" xml:space="preserve">
+    <value>Ein Feed zeigt Status, Zusammenfassungen, Genehmigungen und Nachrichten an andere Agenten für jeden Agenten. Erwähne einen mit @ oder schreib allen.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Every agent in view' card's text.</comment>
+  </data>
+  <data name="site_bot_page_agents_title" xml:space="preserve">
+    <value>Jeder Agent im Blick</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_bot_page_art_agents" xml:space="preserve">
+    <value>Agenten</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the screen's title.</comment>
+  </data>
+  <data name="site_bot_page_art_all" xml:space="preserve">
+    <value>Alle</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the message field's recipient, every agent.</comment>
+  </data>
+  <data name="site_bot_page_art_clean" xml:space="preserve">
+    <value>Race Detector: 50 Läufe fehlerfrei.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: one agent's message to another.</comment>
+  </data>
+  <data name="site_bot_page_art_compose" xml:space="preserve">
+    <value>Nachricht an alle oder an einen mit @</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the hint in the message field.</comment>
+  </data>
+  <data name="site_bot_page_art_label" xml:space="preserve">
+    <value>Bot auf einem Telefon: deine Agenten, was sie einander sagen, und eine Genehmigung, die auf dich wartet</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the phone illustration beside the heading, which shows Bot's agents.</comment>
+  </data>
+  <data name="site_bot_page_art_needs_approval" xml:space="preserve">
+    <value>braucht Zustimmung</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: beside an agent's name, its request waits for the person's approval.</comment>
+  </data>
+  <data name="site_bot_page_art_running" xml:space="preserve">
+    <value>Führt die Limiter-Tests auf build1 aus</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: an agent's status line. build1 is a computer's name.</comment>
+  </data>
+  <data name="site_bot_page_art_status" xml:space="preserve">
+    <value>5 aktiv · 1 braucht dich</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: under the title, how many agents are working and how many wait for the person. The figures belong to the illustration.</comment>
+  </data>
+  <data name="site_bot_page_does_title" xml:space="preserve">
+    <value>Was Bot kann</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the features section.</comment>
+  </data>
+  <data name="site_bot_page_enclaves_body" xml:space="preserve">
+    <value>Starte einen Remote-Harness in einer vertraulichen VM. Seine Schlüssel entstehen in ihr, er arbeitet weiter, während dein Telefon schläft, und du verbindest dich von jedem Gerät aus.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Encrypted enclaves' card's text. A harness runs an agent; a confidential VM is a virtual machine whose memory its host cannot read.</comment>
+  </data>
+  <data name="site_bot_page_enclaves_title" xml:space="preserve">
+    <value>Verschlüsselte Enklaven</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_bot_page_install_cli" xml:space="preserve">
+    <value>CLI installieren</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A link to ur.io/cli, the page of URnetwork's command-line tool, which runs Bot's agents in a terminal.</comment>
+  </data>
+  <data name="site_bot_page_local_body" xml:space="preserve">
+    <value>Kleine Modelle laufen auf deinem Telefon, deinem Computer oder in einem Browser auf einem Computer, der das unterstützt, kostenlos, und nichts verlässt das Gerät.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Local models' card's text.</comment>
+  </data>
+  <data name="site_bot_page_local_title" xml:space="preserve">
+    <value>Lokale Modelle</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_bot_page_own_data_device" xml:space="preserve">
+    <value>dieses Telefon</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration's header: where the model runs, after the model's name.</comment>
+  </data>
+  <data name="site_bot_page_own_data_files" xml:space="preserve">
+    <value>Den unterschriebenen Mietvertrag in {} gefunden</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model found in the files. {path} is a folder's path, shown as is.</comment>
+  </data>
+  <data name="site_bot_page_own_data_files_label" xml:space="preserve">
+    <value>Dateien</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's files.</comment>
+  </data>
+  <data name="site_bot_page_own_data_label" xml:space="preserve">
+    <value>Ein lokales Modell sortiert deine eigenen E-Mails, Dateien und Notizen auf deinem Telefon</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the illustration of a local model's work beside the section.</comment>
+  </data>
+  <data name="site_bot_page_own_data_lead" xml:space="preserve">
+    <value>Mit einem lokalen Modell kann Bot deine eigenen E-Mails, Dateien und Notizen sortieren, durchsuchen und zusammenfassen. Nichts davon verlässt dein Gerät, du kannst ihm also alles geben.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Your own data, organized on your device'.</comment>
+  </data>
+  <data name="site_bot_page_own_data_lock" xml:space="preserve">
+    <value>Nichts verlässt dieses Gerät</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration's header: a badge.</comment>
+  </data>
+  <data name="site_bot_page_own_data_mail" xml:space="preserve">
+    <value>Die 38 Nachrichten von heute sortiert; {}</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model did with the mail. {need} is the next line, '3 need you', shown in bold.</comment>
+  </data>
+  <data name="site_bot_page_own_data_mail_label" xml:space="preserve">
+    <value>E-Mail</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's mail.</comment>
+  </data>
+  <data name="site_bot_page_own_data_mail_need" xml:space="preserve">
+    <value>3 brauchen dich</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: how many messages wait for the person, shown in bold at the end of 'Sorted today's 38 messages'.</comment>
+  </data>
+  <data name="site_bot_page_own_data_notes" xml:space="preserve">
+    <value>Die Notizen dieser Woche in fünf Zeilen zusammengefasst</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model did with the notes.</comment>
+  </data>
+  <data name="site_bot_page_own_data_notes_label" xml:space="preserve">
+    <value>Notizen</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's notes.</comment>
+  </data>
+  <data name="site_bot_page_own_data_title" xml:space="preserve">
+    <value>Deine eigenen Daten, auf deinem Gerät geordnet</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
+  </data>
+  <data name="site_bot_page_search_body" xml:space="preserve">
+    <value>Du und deine Agenten durchsuchen das Web ohne Konto und ohne eine Adresse von dir. Parallel und Vercel, das dessen Gateway betreibt, lesen jede Suche, aber keiner von beiden erfährt, wer gefragt hat, und kein Server von URnetwork sieht sie. Parallel kann Suchen behalten und damit trainieren, suche also nie nach Passwörtern oder persönlichen Angaben. Jede Suche wird von deinem Rechenguthaben bezahlt.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
+  </data>
+  <data name="site_bot_page_search_title" xml:space="preserve">
+    <value>Websuche ohne Konto</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).</comment>
+  </data>
+  <data name="site_bot_page_sub" xml:space="preserve">
+    <value>Deine Chats und die Arbeit deiner Agenten folgen dir von Gerät zu Gerät, mit einem Rechentarif, in einem Team oder sobald deine Geräte gekoppelt sind, so gespeichert, dass nur deine Geräte sie lesen können. Lass Modelle kostenlos auf deinem eigenen Gerät laufen oder größere auf der TEE-Hardware eines Anbieters, durchsuche das Web und gib deinen Agenten eigene verschlüsselte Enklaven.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading. A compute plan is one of URnetwork's paid plans. With it, or in a team, URnetwork's servers store the person's content, encrypted, so every device of theirs can read it.</comment>
+  </data>
+  <data name="site_bot_page_tee_body" xml:space="preserve">
+    <value>Größere Modelle laufen auf der TEE-Hardware eines Anbieters, die die Maschine nachweist, nicht den Code, der deine Worte liest.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'TEE models' card's text.</comment>
+  </data>
+  <data name="site_bot_page_tee_title" xml:space="preserve">
+    <value>TEE-Modelle</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title. A TEE is a trusted execution environment, hardware that proves which machine runs.</comment>
+  </data>
+  <data name="site_bot_page_title" xml:space="preserve">
+    <value>Ein privater Bot, der sich erinnert</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading (the outbound plan's Q-OB-17).</comment>
+  </data>
+  <data name="site_bot_page_words_device" xml:space="preserve">
+    <value>Auf deinem Gerät</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on the person's own device.</comment>
+  </data>
+  <data name="site_bot_page_words_device_what" xml:space="preserve">
+    <value>Bleibt auf dem Gerät, auf dem das Modell läuft.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model on the person's own device.</comment>
+  </data>
+  <data name="site_bot_page_words_device_who" xml:space="preserve">
+    <value>Sonst niemand</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model on the person's own device.</comment>
+  </data>
+  <data name="site_bot_page_words_direct" xml:space="preserve">
+    <value>Direkt</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model reached directly, not in a TEE.</comment>
+  </data>
+  <data name="site_bot_page_words_direct_what" xml:space="preserve">
+    <value>Gekennzeichnet mit „nicht in einer TEE“; Bot fragt vor der ersten Nutzung.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model reached directly. The quoted words are the label Bot shows.</comment>
+  </data>
+  <data name="site_bot_page_words_direct_who" xml:space="preserve">
+    <value>Der Anbieter des Modells</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model reached directly.</comment>
+  </data>
+  <data name="site_bot_page_words_harnesses" xml:space="preserve">
+    <value>Deine eigenen Harnesses</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
+    <value>Eine Aufgabe, die du nach dem zugehörigen Hinweis an deine eigene Sitzung in Claude Code, Codex oder einem anderen Harness schickst, und was dieser Harness über die Werkzeuge von ur liest, die ur install nennt. „Nur TEE“ verhindert beides.</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
+    <value>Die Firma des Harness: Anthropic, OpenAI, SpaceXSI, Google oder GitHub, und die Firma, deren Modell er nutzt</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_model" xml:space="preserve">
+    <value>Modell</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's first column heading: where the model runs.</comment>
+  </data>
+  <data name="site_bot_page_words_plans" xml:space="preserve">
+    <value>Deine eigenen Abos</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_plans_what" xml:space="preserve">
+    <value>Läuft über dein eigenes Abo von ChatGPT, Grok oder Google AI. Du verbindest es selbst, nach einem Hinweis, der die Einstellung nennt, mit der deine Arbeit nicht zum Training verwendet wird. „Nur TEE“ verhindert das.</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_plans_who" xml:space="preserve">
+    <value>Die Firma des Abos: OpenAI, xAI oder Google</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.</comment>
+  </data>
+  <data name="site_bot_page_words_search" xml:space="preserve">
+    <value>Websuche</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
+  </data>
+  <data name="site_bot_page_words_search_what" xml:space="preserve">
+    <value>Geht über das Netzwerk von URnetwork an Parallel, das die Suche behalten und damit trainieren kann, ohne je zu wissen, wer gefragt hat. Dein Verlauf behält, wonach du gesucht hast, nicht die Ergebnisse.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
+  </data>
+  <data name="site_bot_page_words_search_who" xml:space="preserve">
+    <value>Parallel und Vercel, das dessen Gateway betreibt</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
+  </data>
+  <data name="site_bot_page_words_tee" xml:space="preserve">
+    <value>In einer TEE</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on a provider's TEE hardware.</comment>
+  </data>
+  <data name="site_bot_page_words_tee_what" xml:space="preserve">
+    <value>Läuft auf der TEE-Hardware des Anbieters, die die Maschine nachweist, nicht den Code, der deine Worte liest. Es wird darauf vertraut, dass der Anbieter sie nicht angreift.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model in a TEE.</comment>
+  </data>
+  <data name="site_bot_page_words_tee_who" xml:space="preserve">
+    <value>Nur der Anbieter</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model in a TEE.</comment>
+  </data>
+  <data name="site_bot_page_words_title" xml:space="preserve">
+    <value>Wohin deine Worte gehen</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of a table: for each place a prompt can go, what happens to it and who could read it.</comment>
+  </data>
+  <data name="site_bot_page_words_urnetwork_what" xml:space="preserve">
+    <value>Leitet jeden Aufruf und jede Suche weiter und rechnet sie ab, ohne den Inhalt zu sehen.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's last row, for URnetwork itself: what it does with a prompt or a search.</comment>
+  </data>
+  <data name="site_bot_page_words_urnetwork_who" xml:space="preserve">
+    <value>Nie</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read it, in the row for URnetwork itself: URnetwork never reads a prompt.</comment>
+  </data>
+  <data name="site_bot_page_words_what" xml:space="preserve">
+    <value>Was mit deiner Anfrage passiert</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's second column heading.</comment>
+  </data>
+  <data name="site_bot_page_words_who" xml:space="preserve">
+    <value>Wer sie lesen könnte</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's third column heading.</comment>
+  </data>
+  <data name="site_burner_page_addresses_body" xml:space="preserve">
+    <value>So viele du willst, auf den Namen deines Netzwerks, jede mit eigenem Posteingang: eine für Freunde, eine für Belege, eine für die Arbeit.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Your addresses' card's text.</comment>
+  </data>
+  <data name="site_burner_page_addresses_label" xml:space="preserve">
+    <value>Deine Adressen</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over two example addresses on the person's network name.</comment>
+  </data>
+  <data name="site_burner_page_art_all_inboxes" xml:space="preserve">
+    <value>Alle Posteingänge</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the row that opens every inbox at once.</comment>
+  </data>
+  <data name="site_burner_page_art_banking" xml:space="preserve">
+    <value>Bank</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a category's name, for a bank.</comment>
+  </data>
+  <data name="site_burner_page_art_categories" xml:space="preserve">
+    <value>Kategorien</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the heading over the per-site categories.</comment>
+  </data>
+  <data name="site_burner_page_art_indexer" xml:space="preserve">
+    <value>Indexer online</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the status row of the person's indexer, an always-on device of theirs that receives mail.</comment>
+  </data>
+  <data name="site_burner_page_art_indexer_note" xml:space="preserve">
+    <value>Empfängt, während Burner geschlossen ist</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: under the indexer's status row.</comment>
+  </data>
+  <data name="site_burner_page_art_label" xml:space="preserve">
+    <value>Burner auf einem Telefon: deine Posteingänge und Kategorien, die jeweils Passwort und Einmalcode einer Website aufbewahren</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the phone illustration beside the heading, which shows Burner's home screen.</comment>
+  </data>
+  <data name="site_burner_page_art_notes" xml:space="preserve">
+    <value>Notizen</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a chip showing that the category keeps notes.</comment>
+  </data>
+  <data name="site_burner_page_art_password" xml:space="preserve">
+    <value>Passwort</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a chip showing that the category keeps a password.</comment>
+  </data>
+  <data name="site_burner_page_art_shopping" xml:space="preserve">
+    <value>Einkaufen</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a category's name, for the sites a person shops at.</comment>
+  </data>
+  <data name="site_burner_page_encrypted_body" xml:space="preserve">
+    <value>Jede Nachricht wird auf deinem Gerät versiegelt, bevor sie gespeichert wird, und sie bleibt versiegelt, wo immer sie liegt. Unsere Server besitzen nie einen Schlüssel, der sie öffnet.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Fully encrypted' card's text.</comment>
+  </data>
+  <data name="site_burner_page_encrypted_title" xml:space="preserve">
+    <value>Vollständig verschlüsselt</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_burner_page_flow_device_body" xml:space="preserve">
+    <value>Hier endet die TLS-Sitzung. Es prüft den Absender, ordnet die Nachricht ein und versiegelt sie für dich.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The third step's text.</comment>
+  </data>
+  <data name="site_burner_page_flow_device_title" xml:space="preserve">
+    <value>Dein Gerät oder Indexer</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The third step of the mail's path.</comment>
+  </data>
+  <data name="site_burner_page_flow_edge_body" xml:space="preserve">
+    <value>Reicht versiegelte Bytes weiter. Sieht den sendenden Server, den Namen deines Netzwerks, die Uhrzeit und die Größe. Besitzt keinen Schlüssel und behält keine Nachricht.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The second step's text.</comment>
+  </data>
+  <data name="site_burner_page_flow_edge_title" xml:space="preserve">
+    <value>Der Mail-Edge</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The second step of the mail's path, under the label URnetwork: URnetwork's mail edge server.</comment>
+  </data>
+  <data name="site_burner_page_flow_hint" xml:space="preserve">
+    <value>Wenn keines deiner Geräte empfängt, versucht es der Absender stunden- oder tagelang erneut. Ein Indexer, also ein Computer von dir, der immer an ist, oder deine eigene sichere Enklave, empfängt zu jeder Uhrzeit.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A note under the mail's path.</comment>
+  </data>
+  <data name="site_burner_page_flow_lead" xml:space="preserve">
+    <value>Dieselbe Internet-E-Mail, die alle nutzen, nur dass die Entschlüsselung auf deiner Seite der Leitung stattfindet.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'How mail reaches you'.</comment>
+  </data>
+  <data name="site_burner_page_flow_read_body" xml:space="preserve">
+    <value>Lesen, suchen und antworten. Jede gespeicherte Kopie bleibt versiegelt.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The fourth step's text.</comment>
+  </data>
+  <data name="site_burner_page_flow_read_title" xml:space="preserve">
+    <value>Dein Telefon und deine Computer</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The fourth step of the mail's path.</comment>
+  </data>
+  <data name="site_burner_page_flow_sender_body" xml:space="preserve">
+    <value>Sendet per TLS an deine ur.network-Adresse, wie an jede andere Adresse.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The first step's text. ur.network is the domain of Burner's addresses.</comment>
+  </data>
+  <data name="site_burner_page_flow_sender_label" xml:space="preserve">
+    <value>Absender</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A small label over the first step of the mail's path: the sender's side.</comment>
+  </data>
+  <data name="site_burner_page_flow_sender_title" xml:space="preserve">
+    <value>Der Mailserver des Absenders</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The first step of the mail's path.</comment>
+  </data>
+  <data name="site_burner_page_flow_title" xml:space="preserve">
+    <value>Wie E-Mails dich erreichen</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section that follows a message from its sender to the person.</comment>
+  </data>
+  <data name="site_burner_page_flow_you_label" xml:space="preserve">
+    <value>Du</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A small label over the third and fourth steps of the mail's path: the person's own side.</comment>
+  </data>
+  <data name="site_burner_page_passwords_body" xml:space="preserve">
+    <value>Jede Kategorie hat ihre eigene Adresse und ihren eigenen Posteingang und bewahrt für jede Website, die sie nutzt, ein Passwort, einen Passkey und einen Einmalcode auf. Auf Android füllt Burner sie aus, sobald du das einschaltest. Auf iPhone und iPad kopierst du Passwörter und Codes aus der App. Wechselst du ein Passwort, bleibt das alte mit Datum in den Notizen. Wechselst du die Adresse, übernimmt eine neue, während die alte weiter empfängt, bis sie endet.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'A password manager, built in' card's text.</comment>
+  </data>
+  <data name="site_burner_page_passwords_title" xml:space="preserve">
+    <value>Ein Passwort-Manager ist eingebaut</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_burner_page_per_use_body" xml:space="preserve">
+    <value>Eine neue Adresse für jede Website oder jeden Zweck, mit eigenen Anmeldedaten. Verbrennst du eine, verliert dich nur diese eine Website.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Per-use addresses' card's text. 'Burn' is to throw an address away, the verb in the name Burner.</comment>
+  </data>
+  <data name="site_burner_page_per_use_label" xml:space="preserve">
+    <value>Adressen je Zweck</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over an example address made for one site.</comment>
+  </data>
+  <data name="site_burner_page_private_lead" xml:space="preserve">
+    <value>Kein Versprechen, wegzusehen: Die Teile von URnetwork, die deine E-Mails befördern, besitzen nie einen Schlüssel, der sie öffnet.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Private by construction'.</comment>
+  </data>
+  <data name="site_burner_page_private_title" xml:space="preserve">
+    <value>Privat durch die Bauweise</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on why Burner is private.</comment>
+  </data>
+  <data name="site_burner_page_search_body" xml:space="preserve">
+    <value>Durchsuche alle Posteingänge und Kategorien auf einmal, auch mit Tippfehlern und Wortteilen. Neuere E-Mails findet dein Telefon selbst; ältere durchsucht dein Indexer, und die Antwort kommt für dich versiegelt zurück.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Full search' card's text. The indexer is the person's own always-on device or secure enclave.</comment>
+  </data>
+  <data name="site_burner_page_search_title" xml:space="preserve">
+    <value>Vollständige Suche</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_burner_page_server_body" xml:space="preserve">
+    <value>Die verschlüsselte Sitzung des Absenders endet auf deinem Telefon, deinem Computer oder in deiner eigenen sicheren Enklave, nie auf unseren Servern. Unser Edge-Server reicht sie weiter und sieht den sendenden Server, den Namen deines Netzwerks, die Uhrzeit und die Größe. Dein Gerät prüft den Absender, ordnet die Nachricht ein und versiegelt sie.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Your device is the mail server' card's text.</comment>
+  </data>
+  <data name="site_burner_page_server_title" xml:space="preserve">
+    <value>Dein Gerät ist der Mailserver</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_burner_page_sub" xml:space="preserve">
+    <value>Burner ist vollständig verschlüsselte, vollständig durchsuchbare E-Mail, deren Mailserver auf deinem eigenen Gerät läuft. So viele Adressen, wie du willst, eine neue für jede Website und ein Passwort-Manager, der die Anmeldedaten zu jeder aufbewahrt.</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading.</comment>
+  </data>
+  <data name="site_burner_page_title" xml:space="preserve">
+    <value>E-Mails, die nur du lesen kannst</value>
+    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
     <value>Standort löschen</value>
