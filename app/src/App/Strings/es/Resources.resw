@@ -583,6 +583,10 @@
     <value>{} regiones excluidas</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_post_quantum_off" xml:space="preserve">
+    <value>Poscuántico desactivado</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_providers" xml:space="preserve">
     <value>{0}–{1} proveedores</value>
     <comment>Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.</comment>
@@ -4445,7 +4449,7 @@ de la manera correcta</value>
     <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_highlight_post_quantum" xml:space="preserve">
-    <value>El Cifrado poscuántico está disponible en la app. Actívalo en las opciones de conexión de la pantalla Conecta para sellar tu sesión entre tu dispositivo y el proveedor.</value>
+    <value>El Cifrado poscuántico está activado de forma predeterminada en la app. Sella tu sesión entre tu dispositivo y el proveedor.</value>
     <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_r1_subject" xml:space="preserve">
@@ -7135,11 +7139,7 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   </data>
   <data name="post_quantum_encryption" xml:space="preserve">
     <value>Cifrado poscuántico</value>
-    <comment>Connect drawer: post quantum encryption toggle label.</comment>
-  </data>
-  <data name="post_quantum_encryption_fallback_note" xml:space="preserve">
-    <value>Reserva activada (temporal)</value>
-    <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
     <value>Clave de identidad</value>
@@ -7834,8 +7834,8 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
   </data>
   <data name="reengage_reminder_post_quantum" xml:space="preserve">
-    <value>El Cifrado poscuántico está listo para usar. Actívalo en las opciones de conexión de la pantalla Conecta.</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+    <value>El Cifrado poscuántico está activado de forma predeterminada. Lo encuentras en Avanzado, en las opciones de conexión de la pantalla Conecta.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app (post_quantum_encryption), 'Advanced' the row of the connection options that has it (advanced) and 'Connect' the screen's (connect): keep all three identical to the app's labels.</comment>
   </data>
   <data name="reengage_reminders_channel_name" xml:space="preserve">
     <value>Recordatorios</value>

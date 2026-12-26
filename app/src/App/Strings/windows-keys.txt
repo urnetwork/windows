@@ -112,6 +112,7 @@ advanced_carrier_any
 advanced_carrier_note
 advanced_chip_carrier
 advanced_chip_excluded_locations
+advanced_chip_post_quantum_off
 advanced_chip_providers
 advanced_chip_residential_only
 advanced_excluded_locations
