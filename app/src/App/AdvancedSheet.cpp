@@ -754,7 +754,8 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow 
   const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);
   row.place.Text(place);
   // the metrics line: each value the sdk measured, with its unit, "—" for one
-  // not measured yet; Speed test not supported in place of a legacy
+  // not measured yet; "10 Mbps or more" when the test could measure no more;
+  // Speed test not supported in place of a legacy
   // provider's speed; Slow after a slow one's values once its test is done,
   // and No answer in their place; in the text role of the sdk's tone
   const advanced::SpeedRowLine line = advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed,
@@ -764,7 +765,8 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow 
                                                    : urnw::Format("dns_lookup_latency", result.LatencyMillis);
   const std::wstring speed = line.speedKey ? std::wstring{Loc(*line.speedKey)}
                              : line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
-                                                 : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
+                             : result.SpeedAtLeast ? urnw::Format("advanced_speed_at_least", result.SpeedMbps)
+                                                   : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
   const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};
   row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});
   row.metrics.Foreground(SpeedToneBrush(line.tone));
