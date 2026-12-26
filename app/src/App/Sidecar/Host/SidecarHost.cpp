@@ -171,6 +171,10 @@ std::function<urnet::Api()> SidecarHost::ApiOpener() const {
   return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
 }
 
+std::function<std::string()> SidecarHost::MemberReader() const {
+  return [read = callbacks_.memberId, signIn = signIn()] { return read && signIn ? read(*signIn) : std::string(); };
+}
+
 void SidecarHost::OnChanged() {
   compute_.SetOn(isOpen());
   const DesktopDaemon::View& view = daemon();

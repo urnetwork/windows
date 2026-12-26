@@ -18,7 +18,6 @@
 
 #include "Log.h"
 #include "Paths.h"
-#include "Top200Binding.h"
 
 namespace urnw::sidecar {
 
@@ -45,18 +44,6 @@ std::string TextOf(const std::string& record, const char* field) {
   const nlohmann::json read = nlohmann::json::parse(record, nullptr, false);
   const auto found = read.is_object() ? read.find(field) : read.end();
   return found != read.end() && found->is_string() ? found->get<std::string>() : std::string();
-}
-
-// Whose sign-in it is, where no sidecar says it: the token's own claim.
-std::string MemberOf(const std::string& byJwt) {
-  const size_t start = byJwt.find('.');
-  const size_t end = start == std::string::npos ? start : byJwt.find('.', start + 1);
-  if (end == std::string::npos) return {};
-  const std::optional<std::string> claims =
-      top200sign::detail::DecodeBase64Url(std::string_view(byJwt).substr(start + 1, end - start - 1));
-  if (!claims) return {};
-  const std::string member = TextOf(*claims, "member_id");
-  return member.empty() ? TextOf(*claims, "user_id") : member;
 }
 
 // On the disk before this returns: a payment's page may open next, and the app may end
@@ -177,10 +164,10 @@ void Plans::OpenController(std::function<Opened()> open) {
 
 void Plans::OpenAlone() {
   openedAlone_ = true;
-  OpenController([openApi = host_.ApiOpener()]() -> Opened {
+  OpenController([openApi = host_.ApiOpener(), member = host_.MemberReader()]() -> Opened {
     const urnet::Api api = openApi();
     if (!api) return {};
-    return {api.openSidecarComputePlansViewController(), MemberOf(api.getByJwt())};
+    return {api.openSidecarComputePlansViewController(), member()};
   });
 }
 

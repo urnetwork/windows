@@ -4773,6 +4773,13 @@ urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {
   return networkSpace_->getApi();
 }
 
+std::string SdkHost::MemberId(std::uint64_t epoch) {
+  const std::optional<urnet::ByJwt> jwt = ParsedJwt();
+  // after the read: what it showed is this sign-in's only while this one lasts
+  if (!jwt || !AuthEventIsCurrent(epoch)) return {};
+  return (jwt->MemberId ? jwt->MemberId : jwt->UserId).value_or(std::string());
+}
+
 std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {
   std::scoped_lock lock(mutex_);
   if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
