@@ -675,6 +675,10 @@
     <value>Geschwindigkeit</value>
     <comment>Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).</comment>
   </data>
+  <data name="advanced_speed_at_least" xml:space="preserve">
+    <value>{} Mbit/s oder mehr</value>
+    <comment>Advanced provider settings, speed check: in a provider row, in place of the speed after its latency (provide_share_speed_mbps), when the test could measure no more than this, so the provider may be faster. The argument is the number of megabits per second.</comment>
+  </data>
   <data name="advanced_speed_check" xml:space="preserve">
     <value>Geschwindigkeitsprüfung</value>
     <comment>Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.</comment>
