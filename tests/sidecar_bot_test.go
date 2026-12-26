@@ -224,8 +224,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 	for _, yes := range []struct{ file, words, mark string }{
 		{"RunCards.cpp", `decision("bot_run_approve",`, "agrees = true;"},
 		{"RunCards.cpp", `.label = Loc("delivery_review_send_anyway")`, ".agrees = true}"},
-		// the same as one of a review's choices
-		{"RunCards.cpp", `.title = ChoiceWords(option)`, ".agrees = option.choice == urnet::SidecarRunChoiceSendAnyway}"},
+		// the same as one of a review's choices, and the settings that a removed device left
+		{"RunCards.cpp", `.title = ChoiceWords(option)`, ".agrees = option.choice == urnet::SidecarRunChoiceSendAnyway ||\n" +
+			"                              option.choice == urnet::SidecarRunChoiceConfirmSettings}"},
 		// the Yes of a run of this computer, and of one on another device
 		{"RunCards.cpp", `c.confirm(key, true);`, ".agrees = true}"},
 		{"RunCards.cpp", `answer("confirmed", true)`, ".agrees = true}"},
