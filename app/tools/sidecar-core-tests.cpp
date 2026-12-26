@@ -48,6 +48,7 @@
 #include "Sidecar/Core/ComputeBarLook.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/OneMore.h"
+#include "Sidecar/Core/PageOpening.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/SectionDrawing.h"
@@ -2264,7 +2265,65 @@ void AccountSignInCases() {
   }
 }
 
+// A sign-in's page goes to the browser on the UI thread, and the sdk hears whether it did.
+void PageOpeningCases() {
+  using std::chrono::milliseconds;
+  Check(IsPageAddress("https://accounts.example.com/o/oauth2/auth?client_id=1&state=a%20b#x"), "a sign-in's page");
+  Check(IsPageAddress("HTTPS://example.com") && IsPageAddress("https://example.com:8443/a@b"), "https in any letters");
+  for (const char* address :
+       {"", "https://", "https:///path", "https://:443/", "http://example.com/sign-in", "file:///c:/windows",
+        "ms-settings:", "javascript:alert(1)", "https:example.com", "https://person@example.com/",
+        "https://example.com/a b", "https://example.com\\@evil.example/", "https://example.com/\"x",
+        "https://example.com/\r\nx", " https://example.com/"}) {
+    Check(!IsPageAddress(address), std::string("no page for a browser: ") + address);
+  }
+  Check(!IsPageAddress("https://example.com/" + std::string(kPageAddressLimit, 'a')), "one that would be cut short");
+
+  // the ui's queue, turned on another thread as the sdk's thread waits
+  std::vector<std::string> launched;
+  std::vector<std::thread> turns;
+  const Post ui = [&turns](Task task) {
+    turns.emplace_back(std::move(task));
+    return true;
+  };
+  const auto launches = [&launched](bool opens) {
+    return [&launched, opens](const std::string& address, std::function<void(bool)> done) {
+      launched.push_back(address);
+      done(opens);
+    };
+  };
+  const std::string page = "https://example.com/sign-in";
+  Check(OpenPageOn(ui, page, milliseconds(60'000), launches(true)), "the browser took it");
+  Check(!OpenPageOn(ui, page, milliseconds(60'000), launches(false)), "no browser took it");
+  for (std::thread& turn : turns) turn.join();
+  Check(launched == std::vector<std::string>{page, page}, "each opened once");
+  turns.clear();
+  launched.clear();
+  Check(!OpenPageOn(ui, "http://example.com/sign-in", milliseconds(60'000), launches(true)) && turns.empty(),
+        "http never reaches the launcher");
+  Check(!OpenPageOn([](Task) { return false; }, page, milliseconds(60'000), launches(true)), "the app is quitting");
+  Check(!OpenPageOn({}, page, milliseconds(60'000), launches(true)), "no thread to open on");
+
+  // the UI thread didn't come to it: the sdk says that nothing opened, so nothing does later
+  std::vector<Task> queue;
+  const Post slow = [&queue](Task task) {
+    queue.push_back(std::move(task));
+    return true;
+  };
+  Check(!OpenPageOn(slow, page, milliseconds(0), launches(true)), "not in time");
+  queue.at(0)();
+  Check(launched.empty(), "and not after it");
+  // it was given to the browser, which only doesn't answer
+  const Post now = [](Task task) {
+    task();
+    return true;
+  };
+  Check(OpenPageOn(now, page, milliseconds(0), [](const std::string&, std::function<void(bool)>) {}),
+        "a browser that is slow to say so");
+}
+
 int main() {
+  PageOpeningCases();
   AccountSignInCases();
   StateWordsCases();
   NetworkStateCases();

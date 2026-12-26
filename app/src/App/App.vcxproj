@@ -828,6 +828,7 @@
     <ClInclude Include="Sidecar\Core\MarkedText.h" />
     <ClInclude Include="Sidecar\Core\AccountSignIn.h" />
     <ClInclude Include="Sidecar\Core\Navigator.h" />
+    <ClInclude Include="Sidecar\Core\PageOpening.h" />
     <ClInclude Include="Sidecar\Core\Posting.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\CodeLines.h" />

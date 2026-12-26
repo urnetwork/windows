@@ -33,6 +33,23 @@ func TestSidecarHostWiring(t *testing.T) {
 	ProvideRequire(t, "SidecarHost::SetForeground", DefinitionBody(t, "SidecarHost.cpp", host,
 		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
 		"urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);")
+	// a service, a cloud or a plan is signed in to in the browser: each sidecar has the app's launcher before
+	// anything asks whether that can begin, it opens https alone, and what went wrong names no address
+	ProvideRequireOrder(t, "DesktopDaemon::getSnapshot", DefinitionBody(t, "SidecarHost.cpp", host,
+		"DesktopDaemon::View DesktopDaemon::getSnapshot() const {"),
+		"sidecar.setPageOpener(pageOpener_);", "std::make_shared<const Attached>")
+	ProvideRequire(t, "SidecarHost::SidecarHost", host, "daemon.SetPageOpener(PageOpener(ui));")
+	links := StripComments(ReadAppSource(t, "Sidecar/Shell/Links.cpp"))
+	ProvideRequire(t, "PageOpener", DefinitionBody(t, "Links.cpp", links, "urnet::SidecarPageOpener PageOpener(Post ui) {"),
+		"return OpenPageOn(ui, address, kPageWait, LaunchPage);")
+	launch := DefinitionBody(t, "Links.cpp", links,
+		"winrt::fire_and_forget LaunchPage(std::string address, std::function<void(bool opened)> done) {")
+	ProvideRequire(t, "LaunchPage", launch, `if (uri.SchemeName() == L"https") opened = co_await`, "done(opened);")
+	for _, told := range regexp.MustCompile(`Log\w+\([^;]*;`).FindAllString(launch, -1) {
+		if strings.Contains(told, "address") || strings.Contains(told, "message()") || strings.Contains(told, "uri") {
+			t.Errorf("LaunchPage: a log can hold the address of a sign-in: %s", told)
+		}
+	}
 	// a Team that nobody had paid for is tried again as the window comes to the front, and once its plan is on;
 	// no other refusal is
 	ProvideRequire(t, "SidecarHost::SetForeground", DefinitionBody(t, "SidecarHost.cpp", host,

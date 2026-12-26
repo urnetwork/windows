@@ -3,13 +3,32 @@
 
 #include "Sidecar/Shell/Links.h"
 
+#include <chrono>
+#include <utility>
+
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.System.h>
 
 #include "Log.h"
+#include "Sidecar/Core/PageOpening.h"
 
 namespace urnw::sidecar {
 namespace {
+
+// how long the sdk's thread waits for the browser to take a page
+constexpr std::chrono::milliseconds kPageWait{10'000};
+
+// What went wrong is said by its number alone: Windows' own words can hold the address.
+winrt::fire_and_forget LaunchPage(std::string address, std::function<void(bool opened)> done) {
+  bool opened = false;
+  try {
+    const winrt::Windows::Foundation::Uri uri(winrt::to_hstring(address));
+    if (uri.SchemeName() == L"https") opened = co_await winrt::Windows::System::Launcher::LaunchUriAsync(uri);
+  } catch (const winrt::hresult_error& e) {
+    LogWarn("sidecar: a sign-in's page did not open: {:#x}", static_cast<uint32_t>(e.code()));
+  }
+  done(opened);
+}
 
 void Open(const std::string& url, bool http) {
   try {
@@ -25,5 +44,9 @@ void Open(const std::string& url, bool http) {
 
 void OpenLink(const std::string& url) { Open(url, false); }
 void OpenOnNetwork(const std::string& url) { Open(url, true); }
+
+urnet::SidecarPageOpener PageOpener(Post ui) {
+  return [ui = std::move(ui)](std::string address) { return OpenPageOn(ui, address, kPageWait, LaunchPage); };
+}
 
 }  // namespace urnw::sidecar

@@ -80,6 +80,9 @@ class DesktopDaemon {
         api_(std::make_shared<const urnet::Api>(std::move(api))) {}
   explicit operator bool() const { return daemon_ && *daemon_; }
 
+  // Each sidecar has it before anything asks whether a sign-in can begin.
+  void SetPageOpener(urnet::SidecarPageOpener opener) { pageOpener_ = std::move(opener); }
+
   auto addListener(std::function<void()> listener) const {
     return daemon_->addListener([listener = std::move(listener)](auto&&...) { listener(); });
   }
@@ -98,6 +101,7 @@ class DesktopDaemon {
   // shared with the pages that opened from it, whose controllers end when it is closed
   std::shared_ptr<const urnet::SidecarDaemon> daemon_;
   std::shared_ptr<const urnet::Api> api_;
+  urnet::SidecarPageOpener pageOpener_;
   // the sidecar given last, so the same one stays the same pointer
   mutable int64_t generation_ = 0;
   mutable std::shared_ptr<const Attached> attached_;

@@ -10,6 +10,7 @@
 #include "Log.h"
 #include "Sidecar/Areas/Settings/SecretField.h"
 #include "Sidecar/Core/StateWords.h"
+#include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar {
 
@@ -36,6 +37,7 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   } else if (!attached_ || generation_ != view.generation) {
     // gone again between the two calls: the change that took it brings a snapshot
     urnet::Sidecar sidecar = daemon_->getSidecar();
+    if (sidecar && pageOpener_) sidecar.setPageOpener(pageOpener_);
     attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
     generation_ = view.generation;
   }
@@ -57,7 +59,12 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
       loops_(MakeLoops()),
       gate_(loops_,
             {.openShell = callbacks_.openShell,
-             .connection = {.open = callbacks_.openDaemon,
+             .connection = {.open =
+                                [open = callbacks_.openDaemon, ui = callbacks_.ui](uint64_t signIn) {
+                                  DesktopDaemon daemon = open ? open(signIn) : DesktopDaemon();
+                                  daemon.SetPageOpener(PageOpener(ui));
+                                  return daemon;
+                                },
                             .tellForeground = [](const Attached& attached,
                                                  bool foreground) { attached.sidecar.setForeground(foreground); },
                             .attached = callbacks_.bindDevice,
