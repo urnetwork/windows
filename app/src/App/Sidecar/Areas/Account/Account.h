@@ -57,6 +57,8 @@ inline constexpr const char* kRestore = "storage_restore";
 inline constexpr const char* kBridge = "BR1";
 // files shared by link within the network
 inline constexpr const char* kFileLinks = "file_links";
+// what is shared with another network; its argument is what is shared next, "" for none
+inline constexpr const char* kNetworkShares = "network_shares";
 // a public name's sign-in; its argument is "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
 
@@ -72,6 +74,7 @@ void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddFileLinks(Areas& areas);
 void AddLostKeys(Areas& areas);
+void AddNetworkShares(Areas& areas);
 void AddRestore(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddTakeBack(Areas& areas);

@@ -208,7 +208,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
-  // ---- under them: a new enclave, and the files shared by link ----
+  // ---- under them: a new enclave, files shared by link, and shares with other networks ----
 
   void ShowNew(const urnet::SidecarBridgeNewEnclave* made) {
     std::vector<kit::Item> items;
@@ -222,7 +222,11 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .title = Loc("filelink_title"),
                                           .supporting = Loc("filelink_row"),
                                           .end = kit::End::Go(),
-                                          .press = [this] { context().open({kFileLinks, ""}); }}}}});
+                                          .press = [this] { context().open({kFileLinks, ""}); }},
+                                         {.key = kNetworkShares,
+                                          .title = Loc("netshare_title"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { context().open({kNetworkShares, ""}); }}}}});
     new_->Show(std::move(items));
     body_.SetFoot(new_->root());
     if (!made) return;

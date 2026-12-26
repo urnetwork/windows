@@ -1,8 +1,9 @@
 // Executable spec for what the sidecar's pages of Settings work out for themselves: when
 // the dialog for a private input is up and when what was typed in it is thrown away
 // (App/Sidecar/Areas/Settings/PrivateInputRules.h), and what the ids of the calendars' page
-// are called (App/Sidecar/Core/CalendarWords.h), and why the person can't leave their Team
-// (App/Sidecar/Areas/Account/TeamLeaveWords.h).
+// are called (App/Sidecar/Core/CalendarWords.h), why the person can't leave their Team
+// (App/Sidecar/Areas/Account/TeamLeaveWords.h), and the words of a file's link and of a share
+// with another network (App/Sidecar/Core/FileLinkWords.h, NetworkShareWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-settings-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -21,6 +22,8 @@
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
 #include "Sidecar/Core/CalendarWords.h"
+#include "Sidecar/Core/FileLinkWords.h"
+#include "Sidecar/Core/NetworkShareWords.h"
 
 namespace {
 
@@ -188,9 +191,64 @@ void TestLeaveWords() {
   CHECK(Is(LeaveErrorKey("a_newer_one"), "team_leave_error_failed"));
 }
 
+void TestFileLinkWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(!FileLinkErrorKey(""));
+  for (const char* id : {"offline", "file_changed", "no_file", "no_space", "no_link", "other_network", "not_allowed",
+                         "not_served", "ended", "spent", "changed", "cut_off", "exists", "failed"}) {
+    CHECK(Is(FileLinkErrorKey(id), (std::string("filelink_error_") + id).c_str()));
+  }
+  CHECK(Is(FileLinkErrorKey(kNew), "filelink_error_failed"));
+  for (const char* id : {"offline", "cut_off", "not_served", "file_changed", "failed", kNew}) CHECK(FileLinkMayTryAgain(id));
+  // the same link would only be refused again, and another place or file is asked for
+  for (const char* id : {"", "spent", "ended", "changed", "exists", "no_space", "no_file", "other_network"}) {
+    CHECK(!FileLinkMayTryAgain(id));
+  }
+  // where the app serves it, nobody is told that the computer is enough
+  CHECK(Is(FileLinkWhileKey("computer_on", false), "filelink_while_computer"));
+  CHECK(Is(FileLinkWhileKey("computer_on", true), "filelink_while_app_runs"));
+  CHECK(Is(FileLinkWhileKey("app_open", false), "filelink_while_app"));
+  CHECK(Is(FileLinkWhileKey(kNew, false), "filelink_while_app_runs"));
+  CHECK(Is(FileLinkUsesKey(0), "filelink_uses_any"));
+  CHECK(Is(FileLinkUsesKey(1), "filelink_uses_once"));
+  CHECK(Is(FileLinkUsesKey(10), "filelink_uses_ten"));
+  CHECK(!FileLinkUsesKey(3));
+}
+
+void TestNetworkShareWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  for (const char* id : {"not_admin", "device", "plan"}) {
+    CHECK(Is(NetworkShareBlockedKey(id), (std::string("netshare_blocked_") + id).c_str()));
+  }
+  CHECK(!NetworkShareBlockedKey("") && !NetworkShareBlockedKey(kNew));
+  for (const char* id : {"own_plan", "own_standing", "other_network", "renewal", "time", "ended_there", "maker_left",
+                         "addresses_changed", "targets_gone", "no_room", "too_large"}) {
+    CHECK(Is(NetworkShareReasonKey(id), (std::string("netshare_reason_") + id).c_str()));
+  }
+  CHECK(!NetworkShareReasonKey(kNew));
+  // while it is read, and once it is good, nothing is wrong
+  CHECK(!NetworkShareLookErrorKey("") && !NetworkShareLookErrorKey("reading") && !NetworkShareLookErrorKey("ready"));
+  CHECK(Is(NetworkShareLookErrorKey("own"), "netshare_look_own"));
+  CHECK(Is(NetworkShareLookErrorKey("offline"), "netshare_offline"));
+  CHECK(Is(NetworkShareLookErrorKey(kNew), "netshare_no_code"));
+  // what takes access away is red; an act that this app can't explain isn't offered
+  CHECK(NetworkShareActOf("end").danger && NetworkShareActOf("withdraw").danger);
+  CHECK(!NetworkShareActOf("turn_on").danger && !NetworkShareActOf("use").danger && !NetworkShareActOf("remove").danger);
+  CHECK(!NetworkShareActOf(kNew).label);
+  CHECK(!NetworkShareLifetimeKey(kNew));
+  CHECK(!NetworkShareNoticeKey(""));
+  CHECK(Is(NetworkShareNoticeKey("on"), "netshare_notice_on"));
+  // one that isn't known never reads as done
+  CHECK(Is(NetworkShareNoticeKey(kNew), "netshare_notice_unsure"));
+}
+
 }  // namespace
 
 int main() {
+  TestFileLinkWords();
+  TestNetworkShareWords();
   TestLeaveWords();
   TestCalendarWords();
   TestOneRequest();
