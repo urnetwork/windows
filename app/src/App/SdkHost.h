@@ -1792,10 +1792,13 @@ class SdkHost {
   void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
 
   // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
-  // One controller, open while the window presents with a session, as the
-  // connect screen is (SubscribeDrawer, ClosePresentationLocked): the connect
-  // pane's Advanced row draws its chips from it, and the editor all of it while
-  // it shows. Every rule of the panel is the controller's: the settings with
+  // One controller: the session device's while the window presents with a
+  // session, as the connect screen is (SubscribeDrawer,
+  // ClosePresentationLocked), and with none the space's saved settings' (sdk
+  // Api.OpenAdvancedSettingsViewController), so they can be changed before a
+  // connect. The connect pane's Advanced row draws its chips from it, and the
+  // editor all of it while it shows. Every rule of the panel is the
+  // controller's: the settings with
   // their steppers' bounds and the row's chips, which rows pick and why one is
   // greyed, the carriers (asked only while the picker wants them), Fixed IP's
   // backup, the exit filter status, and the speed check with its button and
@@ -1803,8 +1806,9 @@ class SdkHost {
   // the api: the settings, their bounds and chips are local reads made as it
   // opens, so its snapshot read right after is loaded, and goes to the page at
   // once. Then each snapshot its listener hears, on the sdk's thread, under no
-  // lock of this host's: the page marshals. A session that ends closes it, and
-  // the page hears an empty snapshot (not Loaded).
+  // lock of this host's: the page marshals. A session that ends closes its
+  // own, the page hears an empty snapshot (not Loaded), then the saved
+  // settings' first.
   void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);
   // The newest snapshot handed on, empty (not Loaded) with none: a copy, safe
   // on the UI thread, for a row or an editor built before the next push.
@@ -3494,8 +3498,9 @@ class SdkHost {
   // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
   // tells its controller
   std::atomic<bool> advancedCarriersWanted_{false};
-  // opens it on the session's device, closing one before it; caller holds
-  // mutex_ (SubscribeDrawer)
+  // opens it on the session's device, or over the saved settings with none,
+  // closing one before it; caller holds mutex_ (SubscribeDrawer, a space's
+  // first read, a session's end)
   void OpenAdvancedSettingsLocked();
   // closes the open one, and with `tellPage` hands the page an empty
   // snapshot; caller holds mutex_ (ClosePresentationLocked, an open)

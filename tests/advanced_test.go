@@ -140,12 +140,14 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	// the panel's controller: opened on the session's device by the drawer's
 	// bring-up and kept open with the connect screen, its loaded snapshot
 	// handed on at once and then each change its listener hears; closed with
-	// the presentation, the page told when the session ends
+	// the presentation, the page told when the session ends. With no session
+	// it is over the space's saved settings
+	// (TestAdvancedSettingsOpenWithNoSession)
 	open := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {")
 	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked", open,
 		// the comments are blanked: tellPage false
 		`CloseAdvancedSettingsLocked\(\s*false\);`,
-		regexp.QuoteMeta("if (!device_) return;"),
+		regexp.QuoteMeta("if (!device_ && (!api_ || !localState_)) return;"),
 		regexp.QuoteMeta("generation = ++advancedVcGeneration_;"),
 		regexp.QuoteMeta("advancedVcHeard_ = false;"),
 		regexp.QuoteMeta("device_->openAdvancedSettingsViewController()"),
@@ -183,7 +185,7 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	presentation := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::ClosePresentationLocked(bool sessionEnding) {")
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", presentation,
 		regexp.QuoteMeta("CloseProxyDevicesLocked("),
-		`CloseAdvancedSettingsLocked\(\s*sessionEnding \|\| !device_\);`)
+		`if \(device_\) CloseAdvancedSettingsLocked\(\s*sessionEnding\);`)
 	action := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PostAdvancedAction(const char* what,")
 	quitRequireSequence(t, "SdkHost::PostAdvancedAction", action,
 		regexp.QuoteMeta("PostWrite(what,"),
@@ -207,6 +209,28 @@ func TestAdvancedStatusAndSpeedCheckFollowTheSession(t *testing.T) {
 	if !strings.Contains(host, "panel.swap(advancedVcSub_);") {
 		t.Error("SdkHost.cpp's destructor does not drop the panel controller's listener before its workers stop")
 	}
+}
+
+// With no session the row and the editor are the space's saved settings': the
+// controller opens on the Api as a space is read or changed, and again once a
+// session's device is gone, so a setting can be changed before a connect. A
+// session's own opens with its drawer and closes with its presentation; the
+// saved settings' stays open through a hide.
+func TestAdvancedSettingsOpenWithNoSession(t *testing.T) {
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::OpenAdvancedSettingsLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::OpenAdvancedSettingsLocked() {"),
+		regexp.QuoteMeta("device_ ? device_->openAdvancedSettingsViewController()"),
+		regexp.QuoteMeta(": api_->openAdvancedSettingsViewController(*localState_)"))
+	if got := len(regexp.MustCompile(`OpenStoredSplitControllersLocked\(\);\s*OpenAdvancedSettingsLocked\(\);`).FindAllString(host, -1)); got != 2 {
+		t.Errorf("SdkHost.cpp opens the Advanced settings as it reads a space %d times, want 2 "+
+			"(Initialize and ApplyNetworkServer)", got)
+	}
+	signOutRequireInOrder(t, "SdkHost::TeardownSessionLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {"),
+		`ClosePresentationLocked\(\s*true\);`,
+		regexp.QuoteMeta("device_.reset();"),
+		regexp.QuoteMeta("OpenAdvancedSettingsLocked();"))
 }
 
 // The row under the provider controls: the sdk's summary as chips, the exit

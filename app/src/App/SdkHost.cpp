@@ -878,6 +878,7 @@ bool SdkHost::Initialize() {
     WatchAppearanceLocked();
     WatchAdvancedLocked();
     OpenStoredSplitControllersLocked();
+    OpenAdvancedSettingsLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -2158,6 +2159,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       WatchAppearanceLocked();
       WatchAdvancedLocked();
       OpenStoredSplitControllersLocked();
+      OpenAdvancedSettingsLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -2447,7 +2449,8 @@ void SdkHost::ReadExitFilterStatusOnWorker() {
   NoteExitFilterStatus(generation, std::move(read));
 }
 
-// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ------
+// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController, and
+// Api.OpenAdvancedSettingsViewController with no session) ----------------------
 
 void SdkHost::SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler) {
   std::scoped_lock lock(advancedVcMutex_);
@@ -2463,7 +2466,7 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   // caller holds mutex_. the page keeps what it shows until the new one's
   // snapshot comes
   CloseAdvancedSettingsLocked(/*tellPage=*/false);
-  if (!device_) return;
+  if (!device_ && (!api_ || !localState_)) return;
   std::uint64_t generation = 0;
   {
     std::scoped_lock publishLock(advancedVcPublishMutex_);
@@ -2473,7 +2476,11 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
   std::optional<urnet::Sub> sub;
   try {
-    vc = std::make_shared<urnet::AdvancedSettingsViewController>(device_->openAdvancedSettingsViewController());
+    // with no session, over the space's saved settings: the next session's
+    // device takes them
+    vc = std::make_shared<urnet::AdvancedSettingsViewController>(
+        device_ ? device_->openAdvancedSettingsViewController()
+                : api_->openAdvancedSettingsViewController(*localState_));
     // held before anything else can throw, so a close always finds it
     {
       std::scoped_lock lock(advancedVcMutex_);
@@ -11239,9 +11246,9 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // device goes (a teardown drops it after this); a sheet still showing at the
   // session's end is told there is no session.
   CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
-  // And the Advanced panel's controller, which the drawer opens again; the
-  // page hears it gone with the session.
-  CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding || !device_);
+  // And the Advanced panel's controller, which the drawer opens again. With no
+  // session it is the saved settings', and stays.
+  if (device_) CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -11536,6 +11543,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   ReopenManageDevicesOffDeviceLocked();
   subs_.clear();
   if (device_) { device_->close(); device_.reset(); }
+  // the Advanced row and its editor over the saved settings from here
+  OpenAdvancedSettingsLocked();
   // A pending rpc-sync check must not act on the session that is ending — its
   // generation stops matching here, which is the whole point of the counter.
   ++sessionGeneration_;
