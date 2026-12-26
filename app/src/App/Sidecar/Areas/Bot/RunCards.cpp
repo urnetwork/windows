@@ -202,6 +202,12 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
   std::vector<kit::Row> rows;
   int number = 0;
   for (const auto& option : options) {
+    std::function<void()> press = [requests = acts.requests, key = request.key, answer = option.option] {
+      requests([key, answer](const auto& c) { c.choose(key, answer); });
+    };
+    // it answers nothing: credit is added on its own page, and the question stands until
+    // the person comes back and says Retry, or another choice
+    if (option.choice == urnet::SidecarRunChoiceAddCredit) press = acts.credit;
     rows.push_back({.key = request.key + "-choice-" + std::to_string(++number),
                     // chosen by its words, and a paid model by its price
                     .title = ChoiceWords(option),
@@ -209,9 +215,7 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
                     .pill = TierPill(option.tier_id),
                     .end = kit::End::Go(),
                     .enabled = enabled,
-                    .press = [requests = acts.requests, key = request.key, answer = option.option] {
-                      requests([key, answer](const auto& c) { c.choose(key, answer); });
-                    },
+                    .press = std::move(press),
                     .agrees = option.choice == urnet::SidecarRunChoiceSendAnyway});
   }
   return rows;
