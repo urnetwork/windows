@@ -563,12 +563,13 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 		"window->OpenEarningsKeyScreen();", "if (signOut) signOut();")
 	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	requireBittensorKey(t, "SettingsPage::OnSignOut", bittensorKeyBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnSignOut("),
-		"urnw::btkeysheets::RequestSignOut(w_.get_strong(), [] { Sdk().Logout(); });")
+		"urnw::btkeysheets::RequestSignOut(w_.get_strong(), [weak = w_.get_weak()] {",
+		"self->SignOut({.signedOut = [] { Sdk().Logout(); }});")
 	requireBittensorKey(t, "SettingsPage::ShowDeleteAccountSheet", bittensorKeyBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet("),
 		"deleteSheet_->BackUpFirstChosen()", "if (backUpFirst) self->OpenEarningsKeyScreen();")
 	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	requireBittensorKey(t, "LoginPage::OnAccountMenu", bittensorKeyBody(t, "LoginPage.cpp", login, "void LoginPage::OnAccountMenu("),
-		"urnw::btkeysheets::RequestSignOut(self, [] { Sdk().Logout(); });")
+		"urnw::btkeysheets::RequestSignOut(self, [weak] {", "self->SignOut({.signedOut = [] { Sdk().Logout(); }});")
 	if strings.Contains(bittensorKeyBody(t, "LoginPage.cpp", login, "void LoginPage::OnAccountMenu("), "actions.onSignOut = [] { Sdk().Logout(); };") {
 		t.Error("LoginPage.cpp: the account menu signs out past the key's warning")
 	}
