@@ -47,7 +47,7 @@ func TestDeletedAccountIsErasedBeforeTheSignOut(t *testing.T) {
 	signOut := DefinitionBody(t, "AppController.cpp", app, "void AppController::SignOutOfDeletedNetwork(")
 	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "signedOutNotice_.Deleted(notice);", "sdk_.Logout();")
 	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "if (!CurrentSidecar()) {", "eraseDeletedNetwork(")
-	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "eraseDeletedNetwork(", "finish(authlogout::NoticeForErase(erased, code));")
+	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "eraseDeletedNetwork(", "finish(authlogout::NoticeForErase(erased, errorId));")
 	// it may say so before the deletion's own answer comes
 	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "App().DeletionSent();", "networkDelete(")
 	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "ok || App().DeletionFailed()", "App().SignOutOfDeletedNetwork(deletedId,")
