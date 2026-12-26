@@ -3148,6 +3148,10 @@
     <value>Signed. Another admin must sign too.</value>
     <comment>Pending approvals: the decision is signed here, and another admin has to sign too</comment>
   </data>
+  <data name="approval_outcome_ended" xml:space="preserve">
+    <value>The run had already ended. Nothing was done.</value>
+    <comment>Pending approvals (PORTING-LOST-DEVICE.md, part G): after Approve on a request whose run had ended before. Nothing was signed or done.</comment>
+  </data>
   <data name="approval_outcome_not_here" xml:space="preserve">
     <value>This device can’t record the decision. Use another device.</value>
     <comment>Pending approvals: this device cannot record the decision, another can</comment>
@@ -3163,6 +3167,10 @@
   <data name="approval_refused_here" xml:space="preserve">
     <value>This device can’t approve this</value>
     <comment>Pending approvals: a row this device may not approve; another device can</comment>
+  </data>
+  <data name="approval_retired" xml:space="preserve">
+    <value>No longer waited for</value>
+    <comment>Pending approvals (PORTING-LOST-DEVICE.md, part G): on a request whose run has ended, in its row and over its buttons. It stays listed until it runs out, and approving it does nothing.</comment>
   </data>
   <data name="approval_revoke_title" xml:space="preserve">
     <value>Revoke this device?</value>
@@ -3984,6 +3992,10 @@
   <data name="auto_approvals_auto_detail" xml:space="preserve">
     <value>A check on this device approves routine requests for you.</value>
     <comment>Settings &gt; Automatic approvals: under "Auto". A check by a model on this device answers requests for the person</comment>
+  </data>
+  <data name="auto_approvals_browser_asks" xml:space="preserve">
+    <value>On your phones, computers and cloud computers, a check approves routine requests for you. Agents that run in this browser still ask every time.</value>
+    <comment>ur.io, Settings &gt; Automatic approvals, under the choice "Auto", and in the sheet that turns it on with the person's passkey. A check decides on routine requests in the person's other places, their phones, computers and cloud computers. AI agents that run in the web browser itself still ask the person every time, because no check decides there.</comment>
   </data>
   <data name="auto_approvals_elsewhere" xml:space="preserve">
     <value>Turn it on in the app, on a phone or a computer.</value>
@@ -12415,6 +12427,10 @@ right way</value>
     <value>This changes your team’s access rules.</value>
     <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
   </data>
+  <data name="confirm_save_approvals" xml:space="preserve">
+    <value>A check will approve routine requests of all of your agents, except in a browser.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person turned automatic approvals on, so a check approves routine requests of their AI agents on their phones, computers and cloud computers. AI agents that run in a web browser still ask the person every time.</comment>
+  </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>All of your agents may take more time.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.</comment>
@@ -16575,6 +16591,10 @@ right way</value>
     <value>Logs not uploaded: only one upload per network every 5 minutes. Try again later.</value>
     <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.</comment>
   </data>
+  <data name="feedback_logs_shown" xml:space="preserve">
+    <value>This is what goes. Email addresses, IP addresses, IDs and passwords are masked.</value>
+    <comment>Rate URnetwork on ur.io, above the log that goes with the feedback once Attach logs to feedback is on. The log below it is shown exactly as it is sent.</comment>
+  </data>
   <data name="feedback_logs_upload_failed" xml:space="preserve">
     <value>Logs upload failed.</value>
     <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.</comment>
@@ -16746,6 +16766,10 @@ right way</value>
   <data name="filelink_keep_file" xml:space="preserve">
     <value>If you change or move the file, the link stops working</value>
     <comment>File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.</comment>
+  </data>
+  <data name="filelink_large_use" xml:space="preserve">
+    <value>A file that is too large for this browser still counts as one use of the link.</value>
+    <comment>File links, in the sheet of filelink_open, before the button filelink_get, in the browser: a link doesn't say how large its file is, so a file that the browser can't hold has used the link once all the same.</comment>
   </data>
   <data name="filelink_left" xml:space="preserve">
     <value>{} left</value>
@@ -21479,6 +21503,10 @@ Claim your bonus by creating a network!</value>
   <data name="old_versions_stays_undo_copies" xml:space="preserve">
     <value>Copies this device made for undoing an agent’s changes stay on it too.</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. An agent is an AI agent that works on the person’s files.</comment>
+  </data>
+  <data name="old_versions_stays_unknown" xml:space="preserve">
+    <value>This app can’t show everything that stays. Update it to delete here.</value>
+    <comment>Old versions of files (old_versions_title, Account &gt; Storage): in the place of an error, where the button that deletes stays off, because something stays after the deletion that this version of the app has no text for.</comment>
   </data>
   <data name="old_versions_stop" xml:space="preserve">
     <value>Stop it</value>
@@ -27083,6 +27111,34 @@ world's content</value>
     <value>Share URnetwork</value>
     <comment>Used in Shared/Views/AccountMenu.swift.</comment>
   </data>
+  <data name="sheet_ask_again" xml:space="preserve">
+    <value>Your passkey didn’t confirm this. Try again, or cancel.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): after a passkey prompt that was closed or didn't work.</comment>
+  </data>
+  <data name="sheet_ask_events" xml:space="preserve">
+    <value>Only these events:</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): for a calendar change, over the titles of the events that the person left on.</comment>
+  </data>
+  <data name="sheet_ask_only" xml:space="preserve">
+    <value>Confirm only what you started yourself.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): under the list. A page that somebody changed can't change what this sheet says.</comment>
+  </data>
+  <data name="sheet_ask_other" xml:space="preserve">
+    <value>Another change to your network: {kind}</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): a line of the list for a kind of change that this version has no words for. {kind} is its technical name and isn't translated.</comment>
+  </data>
+  <data name="sheet_ask_signs" xml:space="preserve">
+    <value>With your passkey you confirm:</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): over the list of what the passkey confirms, one line for each (the sheet_sign_ keys).</comment>
+  </data>
+  <data name="sheet_ask_title" xml:space="preserve">
+    <value>Confirm this change?</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): its title, a question. What is confirmed stands below.</comment>
+  </data>
+  <data name="sheet_ask_unnamed" xml:space="preserve">
+    <value>This browser can’t say what this change is.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): in place of the list of what the passkey confirms, where the browser doesn't know what the change is.</comment>
+  </data>
   <data name="sheet_copied_secret" xml:space="preserve">
     <value>Copied. It’s taken off the clipboard in a minute while this stays open. If you close this, clear the clipboard yourself.</value>
     <comment>The same sheet, after the button that copies a password or another secret. The browser lets only an open sheet clear the clipboard.</comment>
@@ -27102,6 +27158,78 @@ world's content</value>
   <data name="sheet_passkey" xml:space="preserve">
     <value>Confirm with your passkey.</value>
     <comment>The same sheet, beside the browser's own passkey prompt.</comment>
+  </data>
+  <data name="sheet_passkey_make" xml:space="preserve">
+    <value>This browser gets a passkey of its own. It confirms your approvals and changes, and it opens your passwords here.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): why a browser makes a passkey, and what it can do. This browser has none yet.</comment>
+  </data>
+  <data name="sheet_passkey_once_more" xml:space="preserve">
+    <value>The passkey is made. Confirm once with it to finish.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): after the browser made the passkey: it has to be used once before it counts.</comment>
+  </data>
+  <data name="sheet_sign_admin_set" xml:space="preserve">
+    <value>Changes who manages your network</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_admission_confirm" xml:space="preserve">
+    <value>Confirms a new device</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_authority_cosign" xml:space="preserve">
+    <value>Confirms a change that somebody else proposed</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_authority_proposal" xml:space="preserve">
+    <value>Proposes a change that others have to confirm too</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_delegation_revoke" xml:space="preserve">
+    <value>Takes back an agent’s access</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_key_register" xml:space="preserve">
+    <value>Adds a passkey for this browser</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_key_revoke" xml:space="preserve">
+    <value>Removes a passkey</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_member_revoke" xml:space="preserve">
+    <value>Removes a person</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_owner_confirm" xml:space="preserve">
+    <value>Confirms a new device as its owner</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_recovery_bind" xml:space="preserve">
+    <value>Makes a new recovery code the valid one</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_recovery_rebind" xml:space="preserve">
+    <value>Makes a new recovery code the valid one after a recovery</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_recovery_veto" xml:space="preserve">
+    <value>Stops a recovery that was started</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_role_rights" xml:space="preserve">
+    <value>Changes what a role may do</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_sidecar_admit" xml:space="preserve">
+    <value>Lets a new device in</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_sidecar_revoke" xml:space="preserve">
+    <value>Removes a device</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
+  </data>
+  <data name="sheet_sign_suspend" xml:space="preserve">
+    <value>Stops a device or person from connecting for now</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
   </data>
   <data name="sheet_window_blocked" xml:space="preserve">
     <value>Your browser didn’t open the window. Allow windows from ur.io, then try again.</value>

@@ -695,10 +695,12 @@ approval_note_unlock_policy_unread
 approval_note_unlock_unshown
 approval_old_devices
 approval_outcome_cosign
+approval_outcome_ended
 approval_outcome_not_here
 approval_outcome_refused
 approval_outcome_unknown
 approval_refused_here
+approval_retired
 approval_revoke_title
 approval_unlock_code
 approval_unlock_failed
@@ -4127,6 +4129,7 @@ old_versions_stays_may_full_copies
 old_versions_stays_offline_devices
 old_versions_stays_small_files
 old_versions_stays_undo_copies
+old_versions_stays_unknown
 old_versions_stop
 old_versions_stop_line
 old_versions_stop_title

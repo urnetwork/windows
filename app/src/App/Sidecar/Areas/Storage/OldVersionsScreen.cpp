@@ -252,6 +252,7 @@ class OldVersionsScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (!check.empty()) {
       const bool known = AddChecked(items, *choice);
+      if (!known) AddSaid(parts.foot, "stays-unknown", Loc("old_versions_stays_unknown"), kit::Tone::Danger);
       parts.asked = check;
       parts.action = {.label = Loc("old_versions_delete"),
                       .run = [this, check] { Delete(check); },
@@ -509,6 +510,9 @@ void AddOldVersions(Areas& areas) {
   add("old-versions-counting", counting);
   add("old-versions-check", SampleCheck(urnet::SidecarOldVersionsWhenNone));
   add("old-versions-check-now", SampleCheck(urnet::SidecarOldVersionsWhenNow));
+  auto unknown = SampleCheck(urnet::SidecarOldVersionsWhenNone);
+  unknown.choice->stay_ids->push_back("something_new");
+  add("old-versions-check-unknown", unknown);
   Snapshot refused = SampleCheck(urnet::SidecarOldVersionsWhenNone);
   refused.choice->check_key.clear();
   refused.choice->error_id = urnet::SidecarOldVersionsErrorChanged;

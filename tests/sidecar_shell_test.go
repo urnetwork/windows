@@ -516,6 +516,10 @@ func TestSidecarOldVersionsAreDeletedByThePersonAlone(t *testing.T) {
 			t.Errorf("the check before old versions are deleted lacks %q", want)
 		}
 	}
+	// something stays that this app can't name: it says so, and deletes nothing
+	if !strings.Contains(page, `if (!known) AddSaid(parts.foot, "stays-unknown", Loc("old_versions_stays_unknown")`) {
+		t.Error("the check doesn't say why it deletes nothing where something unknown stays")
+	}
 	if got := strings.Count(page, ".exact = true"); got != 2 {
 		t.Errorf("%d of the fields to confirm with are taken letter by letter, want 2", got)
 	}
