@@ -272,15 +272,15 @@ class OldVersionsScreen final : public ControllerScreen<Controller, Snapshot> {
   // What goes, what stays, when, and the name to type. False where something stays that this
   // app has no words for.
   bool AddChecked(Items& items, const Choice& choice) {
-    const hstring oldest = DayText(choice.oldest_at_millis);
-    const hstring newest = DayText(choice.newest_at_millis);
     const bool dated = choice.oldest_at_millis != 0 && choice.newest_at_millis != 0;
     items.push_back(
         {.key = "goes",
          .part = kit::Words{bot::RowLines(
              {FactsLine({CountWords("old_versions_count", choice.version_count),
                          choice.is_folder ? CountWords("old_versions_files", choice.file_count) : hstring{}}),
-              dated ? Say("old_versions_check_dates", InSentence(oldest), InSentence(newest)) : hstring{},
+              dated ? Say("old_versions_check_dates", InSentence(DayText(choice.oldest_at_millis)),
+                          InSentence(DayText(choice.newest_at_millis)))
+                    : hstring{},
               0 < choice.freed_byte_count ? SizeWords("old_versions_frees", choice.freed_byte_count)
                                           : Loc("old_versions_frees_none")})}});
     if (choice.is_folder) AddFiles(items, ValuesOf(choice.files));
