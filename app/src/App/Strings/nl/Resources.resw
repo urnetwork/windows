@@ -644,7 +644,7 @@
     <comment>Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network has no exit for the chosen location that no other device in the user's network uses.</comment>
   </data>
   <data name="advanced_providers_note" xml:space="preserve">
-    <value>Web en Streamen gebruiken beide. Automatisch gebruikt alleen het maximum.</value>
+    <value>Web en Streamen gebruiken beide. Auto gebruikt alleen het maximum.</value>
     <comment>Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.</comment>
   </data>
   <data name="advanced_remove_provider" xml:space="preserve">
@@ -974,11 +974,11 @@
     <comment>Title of the Appearance setting in Settings, above a three-part control with Dark, Light and Auto. It chooses whether the app uses its dark colors, its light colors, or follows the device's light or dark setting.</comment>
   </data>
   <data name="appearance_auto" xml:space="preserve">
-    <value>Automatisch</value>
+    <value>Auto</value>
     <comment>One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.</comment>
   </data>
   <data name="appearance_auto_note" xml:space="preserve">
-    <value>Automatisch volgt de lichte of donkere instelling van je apparaat.</value>
+    <value>Auto volgt de lichte of donkere instelling van je apparaat.</value>
     <comment>Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.</comment>
   </data>
   <data name="appearance_dark" xml:space="preserve">
@@ -2281,7 +2281,7 @@ juiste manier</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
   </data>
   <data name="connect_pill_auto_accessibility" xml:space="preserve">
-    <value>Verbindingsmodus Automatisch, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid.</value>
+    <value>Verbindingsmodus Auto, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid.</value>
     <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
   </data>
   <data name="connect_pill_post_quantum" xml:space="preserve">
@@ -2297,15 +2297,15 @@ juiste manier</value>
     <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").</comment>
   </data>
   <data name="connect_pill_speed_accessibility" xml:space="preserve">
-    <value>Verbindingsmodus Snelheid. Terug naar Automatisch, dat Kwaliteit gebruikt.</value>
+    <value>Verbindingsmodus Snelheid. Terug naar Auto, dat Kwaliteit gebruikt.</value>
     <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
   </data>
   <data name="connect_pill_toast_auto" xml:space="preserve">
-    <value>Automatisch: als Pro-lid gebruikt Automatisch Kwaliteitsproviders.</value>
+    <value>Auto: als Pro-lid gebruikt Auto Kwaliteitsproviders.</value>
     <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.</comment>
   </data>
   <data name="connect_pill_toast_speed" xml:space="preserve">
-    <value>Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Automatisch.</value>
+    <value>Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Auto.</value>
     <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.</comment>
   </data>
   <data name="connect_seeker_wallet" xml:space="preserve">
@@ -9552,7 +9552,7 @@ inhoud van de wereld</value>
     <comment>App sidebar and account panel: opens Manage Subscription (every billing store, renewal date, auto-renew, cancel)</comment>
   </data>
   <data name="site_app_mode_auto" xml:space="preserve">
-    <value>Automatisch</value>
+    <value>Auto</value>
     <comment>Connect drawer: connection mode Auto</comment>
   </data>
   <data name="site_app_mode_streaming" xml:space="preserve">
@@ -12045,7 +12045,7 @@ zoals het hoort te zijn.</value>
     <comment>Account: the Widgets section (quick connect control and Home Screen widgets, with how to add them).</comment>
   </data>
   <data name="window_type_auto" xml:space="preserve">
-    <value>Automatisch</value>
+    <value>Auto</value>
     <comment>Connect drawer: the auto connection mode (no fixed window type).</comment>
   </data>
   <data name="window_type_quality" xml:space="preserve">
