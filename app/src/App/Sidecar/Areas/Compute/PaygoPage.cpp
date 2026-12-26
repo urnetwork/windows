@@ -197,8 +197,10 @@ void PaygoPage::AddForm(SheetParts& sheet, const PaygoAskLook& look, const Paygo
                          const char* limitId) {
     kit::Field typed{.label = label,
                      .text = winrt::to_hstring(text),
-                     // filled as the form opens, and never again while the person types
-                     .fill = 1,
+                     // as the form opens, and then the text is the person's: the sdk follows it.
+                     // Once it is sent, the fields have what was sent, not what was typed too
+                     // late to go with it
+                     .fill = look.busy ? 2 : 1,
                      .enabled = !look.busy};
     if (look.limit == limit) {
       typed.line = LimitWords(look);
