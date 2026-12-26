@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Repositories.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
 
 namespace urnw::sidecar::storage {
@@ -134,6 +135,9 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void ShowCompiler(const bot::GoCompilerRow::Snapshot& sample) { compiler_.Draw(&sample); }
 
+  // A preview's name, sent.
+  void SampleRepository(const std::string& name) { repositoryName_ = repositorySent_ = name; }
+
   void Go(Page page) {
     page_ = page;
     if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
@@ -151,9 +155,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     if (page_ == Page::Repository) {
       const auto* repositories = shown_ && shown_->repositories ? &*shown_->repositories : nullptr;
       // the one that was asked for here is made: the list has it, and says so
-      const bool made = repositoryAsked_ && repositories && !repositories->making && repositories->answer &&
-                        repositories->answer->refusal_id.empty();
-      if (!repositories || !repositories->can_make || made) CloseRepository();
+      const auto* answer = repositories ? AnswerHere(*repositories) : nullptr;
+      if (answer && answer->refusal_id.empty()) CloseRepository();
     }
     DrawHome();
     ShowPage();
@@ -235,9 +238,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   // ---- the git repositories ----
 
   RepositoryActs ActsOfRepositories(const urnet::SidecarStorageRepositories& repositories) {
-    return {.copy = [this](const std::string& address) { Copy(winrt::to_hstring(address)); },
-            .finish = [this](const std::string& name, bool forTeam) { MakeRepository(name, forTeam); },
-            .making = repositories.making};
+    RepositoryActs acts{.copy = [this](const std::string& address) { Copy(winrt::to_hstring(address)); },
+                        .making = repositories.making};
+    if (repositories.can_make) acts.finish = [this](const std::string& name) { FinishRepository(name); };
+    return acts;
   }
 
   void AddRepositories(std::vector<kit::Item>& items, const urnet::SidecarStorageRepositories& repositories) {
@@ -255,12 +259,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       kit::Row row{.key = "new-repository",
                    .title = Loc("storage_repository_new"),
                    .end = kit::End::Go(),
-                   .press =
-                       [this] {
-                         // what came of the last one is read
-                         if (shown_ && shown_->repositories && shown_->repositories->answer) DismissRepository();
-                         Go(Page::Repository);
-                       }};
+                   .press = [this] { OpenRepository({}); }};
       if (repositories.making) row.end = kit::End::Busy(Loc("storage_repository_making"));
       group.rows.push_back(std::move(row));
     }
@@ -268,8 +267,35 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   void AddRepositoryAnswer(std::vector<kit::Item>& items, const urnet::SidecarStorageRepositoryAnswer& answer) {
-    items.push_back(MessageItem("repository-answer", RepositoryAnswerWords(answer),
-                                kit::Action{.label = Loc("dismiss"), .run = [this] { DismissRepository(); }}));
+    kit::Action act{.label = Loc("dismiss"), .run = [this] { DismissRepository(); }};
+    if (answer.refusal_id == urnet::SidecarRepositoryRefusedUnfinished) {
+      act = {.label = Loc("bot_thr_finish"), .run = [this, name = answer.name] { FinishRepository(name); }};
+    }
+    items.push_back(MessageItem("repository-answer", RepositoryAnswerWords(answer), std::move(act)));
+  }
+
+  // What came of the one that the open page sent.
+  const urnet::SidecarStorageRepositoryAnswer* AnswerHere(const urnet::SidecarStorageRepositories& repositories) const {
+    if (repositories.making || !repositories.answer || repositorySent_.empty()) return nullptr;
+    return repositories.answer->name == repositorySent_ ? &*repositories.answer : nullptr;
+  }
+
+  // The page for a new one, or for one of this name that was cut short.
+  void OpenRepository(const std::string& name) {
+    // what came of the last one is read
+    if (shown_ && shown_->repositories && shown_->repositories->answer) DismissRepository();
+    CloseRepository();
+    repositoryBegins_ = repositoryName_ = name;
+    Go(Page::Repository);
+  }
+
+  // Where a Team could see it the person chooses that again: nothing holds what they chose.
+  void FinishRepository(const std::string& name) {
+    if (shown_ && shown_->repositories && shown_->repositories->has_team) {
+      OpenRepository(name);
+    } else {
+      MakeRepository(name, false);
+    }
   }
 
   void DismissRepository() {
@@ -282,20 +308,23 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void CloseRepository() {
     page_ = Page::Home;
+    repositoryBegins_.clear();
     repositoryName_.clear();
+    repositorySent_.clear();
     ++repositoryFill_;
     repositoryForTeam_ = false;
-    repositoryAsked_ = false;
   }
 
   void ShowRepository(const urnet::SidecarStorageRepositories& repositories) {
-    const auto* answer = repositories.answer ? &*repositories.answer : nullptr;
+    const auto* answer = AnswerHere(repositories);
     const bool making = repositories.making;
+    const std::string name = RepositoryNameOf(repositoryName_);
     const auto make = [this] {
       const auto* now = shown_ && shown_->repositories ? &*shown_->repositories : nullptr;
-      if (!now || now->making || repositoryName_.empty()) return;
-      repositoryAsked_ = true;
-      MakeRepository(repositoryName_, now->has_team && repositoryForTeam_);
+      const std::string name = RepositoryNameOf(repositoryName_);
+      if (!now || now->making || !now->can_make || name.empty()) return;
+      repositorySent_ = name;
+      MakeRepository(name, now->has_team && repositoryForTeam_);
     };
     std::vector<kit::Item> items;
     items.push_back({.key = "repository-name",
@@ -331,10 +360,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                                             .enabled = !making}}}});
     }
     ShowInner(std::move(items));
-    const bool unfinished = answer && answer->refusal_id == urnet::SidecarRepositoryRefusedUnfinished;
-    inner().SetFoot({{.label = Loc(unfinished ? "bot_thr_finish" : "create"),
+    // the name of one that is begun goes on with it
+    const bool finishes = !name.empty() && (name == repositoryBegins_ ||
+                                            (answer && name == repositorySent_ &&
+                                             answer->refusal_id == urnet::SidecarRepositoryRefusedUnfinished));
+    inner().SetFoot({{.label = Loc(finishes ? "bot_thr_finish" : "create"),
                       .run = make,
-                      .enabled = !repositoryName_.empty(),
+                      .enabled = !name.empty() && repositories.can_make,
                       .busy = making}});
   }
 
@@ -407,7 +439,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       ShowCap();
     } else if (page_ == Page::Repository) {
       OpenInner("new-repository", Loc("storage_repository_new"), [this] {
-        const bool refused = shown_ && shown_->repositories && shown_->repositories->answer;
+        const bool refused = shown_ && shown_->repositories && AnswerHere(*shown_->repositories);
         CloseRepository();
         // it was read here
         if (refused) DismissRepository();
@@ -517,11 +549,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   Page page_ = Page::Home;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
-  // the new repository as it is typed, and whether the Team sees it: not unless it is said
+  // the new repository as it is typed, the name that it began with and the one that was
+  // sent, and whether the Team sees it: not unless it is said
   std::string repositoryName_;
+  std::string repositoryBegins_;
+  std::string repositorySent_;
   int64_t repositoryFill_ = 0;
   bool repositoryForTeam_ = false;
-  bool repositoryAsked_ = false;
   // the last answer to what a size does, and the size it is of
   std::string effect_;
   std::optional<int64_t> effectOf_;
@@ -646,7 +680,13 @@ void AddSamples(Areas& areas) {
   Snapshot taken = git;
   taken.repositories->answer = urnet::SidecarStorageRepositoryAnswer{
       "website", urnet::SidecarRepositoryRefusedTaken, false, git.repositories->rows->at(0)};
-  add("storage-repository-taken", InnerSample(taken, StorageScreen::Page::Repository));
+  add("storage-repository-taken", [taken](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    screen->SampleRepository("website");
+    screen->ShowSample(taken);
+    screen->Go(StorageScreen::Page::Repository);
+    return screen;
+  });
   Snapshot running = island;
   running.export_ = urnet::SidecarStorageExport{};
   running.export_->state_id = urnet::SidecarStorageExportRunning;

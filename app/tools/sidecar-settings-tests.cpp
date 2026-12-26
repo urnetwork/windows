@@ -259,6 +259,9 @@ void TestRepositoryWords() {
     CHECK(Is(RepositoryRefusalKey(id), (std::string("storage_repository_error_") + id).c_str()));
   }
   CHECK(Is(RepositoryRefusalKey(kNew), "storage_repository_error_failed"));
+  CHECK(RepositoryNameOf("  my notes ") == "my notes");
+  CHECK(RepositoryNameOf("notes") == "notes");
+  CHECK(RepositoryNameOf("  ").empty());
 }
 
 }  // namespace

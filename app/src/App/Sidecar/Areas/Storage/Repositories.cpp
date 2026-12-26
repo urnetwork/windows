@@ -39,15 +39,15 @@ hstring RepositoryFacts(const Repository& repository) {
 
 void AddRepository(kit::Group& group, const Repository& repository, const RepositoryActs& acts) {
   kit::Row row{.key = "repository-" + repository.key, .title = NameOf(repository), .supporting = RepositoryFacts(repository)};
-  if (repository.unfinished && repository.device_name.empty() && acts.finish) {
+  if (repository.unfinished && repository.device_name.empty() && !repository.name.empty() && acts.finish) {
     row.end = kit::End::Act({.label = Loc("bot_thr_finish"),
-                             .run = [finish = acts.finish, name = repository.name,
-                                     forTeam = repository.for_team] { finish(name, forTeam); },
+                             .run = [finish = acts.finish, name = repository.name] { finish(name); },
                              .enabled = !acts.making,
                              .busy = acts.making});
   }
   group.rows.push_back(std::move(row));
-  if (repository.address.empty()) return;
+  // there is nothing to clone before it is finished
+  if (repository.unfinished || repository.address.empty()) return;
   group.rows.push_back(
       {.key = "address-" + repository.key,
        .title = hstring{LeftToRightText(std::wstring_view(winrt::to_hstring(repository.address)))},
@@ -72,7 +72,7 @@ urnet::SidecarStorageRepositories SampleRepositories() {
   Repository own;
   own.key = "1";
   own.name = "website";
-  own.address = "https://git.ur.io/northwind/9f2c71d04b6e4a1f8c35d7e0a2b94c68.git";
+  own.address = "ur://sam-home/id:019b2f4e-6c1a-7d30-8a51-3f0c9e27b614";
   own.folder_name = "website";
   own.own = own.for_team = true;
   own.access_id = urnet::SidecarStorageRepositoryWrites;

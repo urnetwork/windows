@@ -17,8 +17,8 @@ namespace urnw::sidecar::storage {
 struct RepositoryActs {
   // the address itself, which git takes, never the text on the screen
   std::function<void(const std::string& address)> copy;
-  // the same name goes on where making it was cut short
-  std::function<void(const std::string& name, bool forTeam)> finish;
+  // the same name goes on where making it was cut short; none where this device can't
+  std::function<void(const std::string& name)> finish;
   // one is being made
   bool making = false;
 };

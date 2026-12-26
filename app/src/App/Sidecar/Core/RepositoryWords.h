@@ -8,6 +8,13 @@
 
 namespace urnw::sidecar {
 
+// The name as it is sent: without the spaces around it.
+inline std::string RepositoryNameOf(std::string_view typed) {
+  const size_t first = typed.find_first_not_of(" \t");
+  if (first == std::string_view::npos) return {};
+  return std::string(typed.substr(first, typed.find_last_not_of(" \t") - first + 1));
+}
+
 // What this device may do in one, null where it may do everything, which needs no words.
 inline const char* RepositoryAccessKey(std::string_view access) {
   if (access == "write") return nullptr;
