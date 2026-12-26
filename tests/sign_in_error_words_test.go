@@ -165,8 +165,8 @@ func TestSignInFailureLineWordsTheSdksSignInKind(t *testing.T) {
 	if !strings.Contains(line, "SignInFailureKindKey(signInFailureKind)") {
 		t.Errorf("SignInFailureLine does not word the sign-in kind")
 	}
-	if strings.Count(page, "SignInFailureLine(") != 1+8 {
-		t.Errorf("LoginPage.cpp has %d SignInFailureLine calls, want 8 that each pass their kind", strings.Count(page, "SignInFailureLine(")-1)
+	if strings.Count(page, "SignInFailureLine(") != 1+9 {
+		t.Errorf("LoginPage.cpp has %d SignInFailureLine calls, want 9 that each pass their kind", strings.Count(page, "SignInFailureLine(")-1)
 	}
 	for _, want := range []string{
 		"page.instantAnswerSignInFailureKind_ = r.signInFailureKind;",

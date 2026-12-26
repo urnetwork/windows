@@ -145,7 +145,11 @@ func TestServiceStopReachesTheController(t *testing.T) {
 		`::OpenMutexW\(SYNCHRONIZE, FALSE, servicestop::kInstallerMutexName\);`,
 		`return true;`, `return ::GetLastError\(\) != ERROR_FILE_NOT_FOUND;`)
 	run := DefinitionBody(t, "main.cpp", main, "void Run() {")
-	quitRequireSequence(t, "Run", run, `::WaitForSingleObject\(g_stopEvent, INFINITE\);`,
+	// a clock check wakes the wait too, and only the stop ends it
+	wait := DefinitionBody(t, "main.cpp", main, "void WaitForStop(ControlServer& server) {")
+	quitRequireSequence(t, "WaitForStop", wait, `const HANDLE events\[\] = \{g_stopEvent, g_clockEvent\};`,
+		`if \(woke != WAIT_OBJECT_0 \+ 1 && woke != WAIT_TIMEOUT\) return;`)
+	quitRequireSequence(t, "Run", run, `WaitForStop\(server\);`,
 		`const bool systemStop = StopIsSystemStop\(\);`, `server\.Stop\(systemStop\);`)
 	// the console's ^C is no service manager control
 	if n := strings.Count(main, "StopIsSystemStop()"); n != 2 {
