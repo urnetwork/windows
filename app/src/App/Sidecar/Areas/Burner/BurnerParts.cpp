@@ -236,8 +236,7 @@ hstring CategoryTaskText(const std::optional<urnet::SidecarMailTask>& task) {
 }
 
 hstring ChangeTaskText(const std::optional<urnet::SidecarMailTask>& task) {
-  return TaskText(
-      task, [](std::string_view) { return "burner_unavailable"; }, "burner_group_write_unknown");
+  return TaskText(task, ChangeRefusalKey, "burner_group_write_unknown");
 }
 
 // ---- items ---------------------------------------------------------------------

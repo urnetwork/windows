@@ -143,6 +143,18 @@ void TestTakenBack() {
   CHECK(OwnDomainsText(std::vector<std::string>(10, "a.example")).ends_with(", +2"));
 }
 
+// A change that somebody said no to didn't go through; mail itself is there.
+void TestRefusedChanges() {
+  for (const auto key : {ChangeRefusalKey, CategoryRefusalKey}) {
+    CHECK(Is(key("MAIL_REFUSED"), "storage_act_refused"));
+    CHECK(Is(key("MAIL_UNAVAILABLE"), "burner_unavailable"));
+    CHECK(Is(key("new_state"), "burner_unavailable"));
+    CHECK(Is(key(""), "burner_unavailable"));
+  }
+  CHECK(Is(CategoryRefusalKey("MAIL_NOT_CONSENTED"), "burner_logins_not_consented"));
+  CHECK(Is(CategoryRefusalKey("login_unavailable"), "burner_category_login_unavailable"));
+}
+
 // An id this app does not know is never said to be done, sent, running or nothing.
 void TestUnknownIds() {
   const char* const kNew = "new_state";
@@ -374,6 +386,7 @@ int main() {
   TestLists();
   TestTrash();
   TestTakenBack();
+  TestRefusedChanges();
   TestUnknownIds();
   TestWhen();
   TestNothingToSay();

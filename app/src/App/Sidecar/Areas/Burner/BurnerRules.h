@@ -499,11 +499,17 @@ inline LoginWords WordsOfLogin(const std::string& name, const std::string& usern
   return {address, true, {}};
 }
 
+// What a refused change to mail says. MAIL_REFUSED is a no, of a person or of the gate, and
+// the id doesn't tell of whom; any other is mail that can't be reached.
+inline const char* ChangeRefusalKey(std::string_view errorId) {
+  return errorId == "MAIL_REFUSED" ? "storage_act_refused" : "burner_unavailable";
+}
+
 // Why a change to a category or a login was refused.
 inline const char* CategoryRefusalKey(std::string_view errorId) {
   if (errorId == "login_unavailable") return "burner_category_login_unavailable";
   if (errorId == "MAIL_NOT_CONSENTED") return "burner_logins_not_consented";
-  return "burner_unavailable";
+  return ChangeRefusalKey(errorId);
 }
 
 // Why the site's lists were not left as the person was done with its login
