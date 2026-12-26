@@ -1184,6 +1184,7 @@
     <ClCompile Include="Sidecar\Areas\Account\PublicNamesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
@@ -1198,6 +1199,7 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamProviderChange.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">

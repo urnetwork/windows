@@ -1,12 +1,16 @@
-// The Team's identity provider and its directory sync (TM8). The sync's token is given
-// once: copied from the sheet, and gone with it.
+// The Team's identity provider and its directory sync (TM8), and the people whose access
+// ended with a provider that was removed. The sync's token is given once: copied from the
+// sheet, and gone with it.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <tuple>
+
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamProviderChange.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -41,6 +45,11 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
     if (snapshot && HasContent(*snapshot)) {
       items.push_back({.key = "providers", .part = kit::Group{ProviderRows(*snapshot)}});
       items.push_back(NoteItem("waits", Loc("team_provider_note")));
+      if (snapshot->tells_days) {
+        items.push_back(
+            NoteItem("days", SayCount("team_provider_days", snapshot->access_days, snapshot->access_days)));
+      }
+      AddLate(items, *snapshot);
       // not shown where it isn't known, which is never told as off
       if (snapshot->sync_known) {
         items.push_back({.key = "sync-title", .part = kit::SectionTitle{Loc("team_sync")}});
@@ -60,21 +69,78 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     ShowForm(snapshot && snapshot->form ? &*snapshot->form : nullptr);
     ShowSync(snapshot && snapshot->sync ? &*snapshot->sync : nullptr);
+    change_.Show(root(), snapshot && snapshot->change ? &*snapshot->change : nullptr);
   }
 
  private:
-  static std::vector<kit::Row> ProviderRows(const Snapshot& snapshot) {
+  std::vector<kit::Row> ProviderRows(const Snapshot& snapshot) {
     std::vector<kit::Row> rows;
     const bool required = snapshot.required_known && snapshot.required;
-    for (const auto& provider : ValuesOf(snapshot.providers)) {
-      rows.push_back({.key = provider.id,
-                      .title = NameText(provider.issuer),
-                      .whole = true,
-                      .supporting = FactsLine(
-                          {NameText(provider.client_id), required ? Loc("team_provider_required") : hstring{}})});
+    const bool changes = snapshot.change_reason_id.empty();
+    const auto& providers = ValuesOf(snapshot.providers);
+    for (const auto& provider : providers) {
+      ProviderActs acts;
+      if (changes && provider.can_renew) {
+        acts.renew = [this, id = provider.id] { Act([id](const Controller& c) { c.openRenew(id); }); };
+      }
+      if (changes) acts.remove = [this, id = provider.id] { Act([id](const Controller& c) { c.openRemove(id); }); };
+      AddProvider(rows, provider, 1 < providers.size(), required, std::move(acts));
     }
     if (rows.empty()) rows.push_back({.key = "none", .title = Loc("team_provider_none")});
+    if (!providers.empty() && snapshot.required_known && changes) {
+      // it shows what is so until the change is confirmed
+      rows.push_back({.key = "require",
+                      .title = Loc("team_provider_require"),
+                      .end = kit::End::Switch(required, [this](bool on) {
+                        Act([on](const Controller& c) { c.openRequire(on); });
+                      })});
+    }
     return rows;
+  }
+
+  // Who is outside since their provider was removed. An empty list says nothing: it can go
+  // on where this one ends.
+  void AddLate(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    const auto& late = ValuesOf(snapshot.late);
+    if (late.empty()) return;
+    items.push_back({.key = "late-title", .part = kit::SectionTitle{Loc("team_late_title")}});
+    items.push_back(NoteItem("late-text", Loc("team_late_text")));
+    const bool changes = snapshot.late_reason_id.empty();
+    std::vector<kit::Row> rows;
+    bool chosen = false;
+    int64_t open = 0;
+    for (const auto& person : late) {
+      const bool can = changes && person.reason_id.empty();
+      kit::Row row{.key = "late-" + person.member_id,
+                   .title = PersonName(person.email),
+                   .whole = true,
+                   .supporting = LateFacts(person, can || !changes ? PersonId(person.email, person.member_id)
+                                                                  : TeamReason(person.reason_id))};
+      if (can) {
+        ++open;
+        chosen = chosen || person.chosen;
+        row.end = kit::End::Switch(person.chosen, [this, id = person.member_id](bool on) {
+          Act([id, on](const Controller& c) { c.chooseLate(id, on); });
+        });
+      }
+      rows.push_back(std::move(row));
+    }
+    if (chosen) {
+      rows.push_back({.key = "late-let-in",
+                      .title = Loc("team_late_let_in"),
+                      .end = kit::End::Go(),
+                      .press = [this] { Act([](const Controller& c) { c.openReadmitChosen(); }); }});
+    }
+    if (0 < open) {
+      rows.push_back({.key = "late-let-in-all",
+                      .title = SayCount("team_late_let_in_all", open, open),
+                      .whole = true,
+                      .end = kit::End::Go(),
+                      .press = [this] { Act([](const Controller& c) { c.openReadmitAll(); }); }});
+    }
+    items.push_back({.key = "late", .part = kit::Group{std::move(rows)}});
+    if (!changes) items.push_back(NoteItem("late-why", TeamReason(snapshot.late_reason_id)));
+    if (snapshot.has_more_late) items.push_back(NoteItem("late-more", Loc("team_late_more")));
   }
 
   std::vector<kit::Row> SyncRows(const Snapshot& snapshot) {
@@ -232,6 +298,14 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
   // last, so they close while what they draw still stands
   SheetSlot form_;
   SheetSlot sync_;
+  ProviderChangeSheet change_{
+      context(),
+      {.setSecret =
+           [this](int64_t id, std::string secret) {
+             Act([id, secret = std::move(secret)](const Controller& c) { c.setNewSecret(id, secret); });
+           },
+       .confirm = [this](int64_t id) { Act([id](const Controller& c) { c.confirmChange(id); }); },
+       .close = [this](int64_t id) { Act([id](const Controller& c) { c.closeChange(id); }); }}};
 };
 
 // ---- to look at with no account ------------------------------------------------
@@ -245,6 +319,7 @@ Snapshot Sample(bool connected) {
     provider.id = "1";
     provider.issuer = "https://login.northwind.example/oauth2/default";
     provider.client_id = "0oa9f3k2urnetwork";
+    provider.can_renew = provider.used = true;
     snapshot.providers = urnet::SidecarTeamProviderRowList{provider};
     snapshot.required_known = snapshot.required = true;
     snapshot.sync_on = true;
@@ -282,6 +357,43 @@ Snapshot SampleSync(const char* act, const char* step) {
   return snapshot;
 }
 
+// Without a directory sync, and two people outside since a provider was removed.
+Snapshot SampleLate() {
+  Snapshot snapshot = Sample(true);
+  snapshot.sync_on = false;
+  snapshot.access_days = 7;
+  snapshot.tells_days = true;
+  urnet::SidecarTeamLatePersonList late;
+  constexpr int64_t kEnded = 1'797'861'600'000;
+  for (const auto& [id, email, chosen] : {std::tuple{"1", "ada@northwind.example", true},
+                                          std::tuple{"2", "tomas.lindqvist@northwind.example", false}}) {
+    urnet::SidecarTeamLatePerson person;
+    person.member_id = id;
+    person.email = email;
+    person.role_id = urnet::SidecarTeamRoleMember;
+    person.end_millis = kEnded;
+    person.chosen = chosen;
+    late.push_back(std::move(person));
+  }
+  snapshot.late = std::move(late);
+  return snapshot;
+}
+
+Snapshot SampleChange(const char* act) {
+  Snapshot snapshot = SampleLate();
+  urnet::SidecarTeamSignInChange change;
+  change.id = 1;
+  change.act_id = act;
+  change.state_id = urnet::SidecarTeamStepConfirm;
+  change.issuer = ValuesOf(snapshot.providers).front().issuer;
+  change.needs_secret = change.act_id == urnet::SidecarTeamSignInRenew;
+  change.ends_required = change.act_id == urnet::SidecarTeamSignInRemove;
+  change.can_send = !change.needs_secret;
+  if (change.act_id == urnet::SidecarTeamSignInReadmit) change.people = snapshot.late;
+  snapshot.change = std::move(change);
+  return snapshot;
+}
+
 }  // namespace
 
 void AddTeamSignIn(Areas& areas) {
@@ -294,6 +406,10 @@ void AddTeamSignIn(Areas& areas) {
   add("team-sign-in", Sample(true));
   add("team-sign-in-none", Sample(false));
   add("team-sign-in-form", SampleForm());
+  add("team-sign-in-late", SampleLate());
+  add("team-sign-in-renew", SampleChange(urnet::SidecarTeamSignInRenew));
+  add("team-sign-in-remove", SampleChange(urnet::SidecarTeamSignInRemove));
+  add("team-sign-in-readmit", SampleChange(urnet::SidecarTeamSignInReadmit));
   add("team-sync-new", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepConfirm));
   add("team-sync-token", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepDone));
 }

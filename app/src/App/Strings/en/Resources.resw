@@ -33470,6 +33470,10 @@ as it should be.</value>
     <value>Person left</value>
     <comment>Team, the audit log. What an event was, as the title of its row: a person left the Team by themselves.</comment>
   </data>
+  <data name="team_audit_person_let_back_in" xml:space="preserve">
+    <value>Person let back in</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_person_removed" xml:space="preserve">
     <value>Person removed</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -33500,6 +33504,14 @@ as it should be.</value>
   </data>
   <data name="team_audit_provider_added" xml:space="preserve">
     <value>Identity provider added</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_removed" xml:space="preserve">
+    <value>Identity provider removed</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_secret_changed" xml:space="preserve">
+    <value>Identity provider’s client secret changed</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_audit_records_changed" xml:space="preserve">
@@ -33536,6 +33548,18 @@ as it should be.</value>
   </data>
   <data name="team_audit_roles_changed" xml:space="preserve">
     <value>Roles changed</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sign_in_not_required" xml:space="preserve">
+    <value>Other ways to sign in allowed</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sign_in_repaired" xml:space="preserve">
+    <value>Owner opened the repair of the sign-in</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sign_in_required" xml:space="preserve">
+    <value>Provider’s sign-in required</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_audit_sync_token_created" xml:space="preserve">
@@ -33918,6 +33942,82 @@ as it should be.</value>
     <value>Used {0} of {1}</value>
     <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
   </data>
+  <data name="team_late_confirm" xml:space="preserve">
+    <value>Let these people back in?</value>
+    <comment>Team, identity provider (TM8). The question, above the names and dates of the people.</comment>
+  </data>
+  <data name="team_late_done.zero" xml:space="preserve">
+    <value>{} people can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_done.one" xml:space="preserve">
+    <value>{} person can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_done.two" xml:space="preserve">
+    <value>{} people can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_done.few" xml:space="preserve">
+    <value>{} people can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_done.many" xml:space="preserve">
+    <value>{} people can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_done.other" xml:space="preserve">
+    <value>{} people can use the Team again.</value>
+    <comment>Team, identity provider (TM8). How many were let in.</comment>
+  </data>
+  <data name="team_late_effect" xml:space="preserve">
+    <value>They can sign in their own way and use the Team again. The Team’s log keeps it.</value>
+    <comment>Team, identity provider (TM8). Under the question.</comment>
+  </data>
+  <data name="team_late_ended" xml:space="preserve">
+    <value>Ended {}</value>
+    <comment>Team, identity provider (TM8). Beside one of these people. {date} is a day.</comment>
+  </data>
+  <data name="team_late_let_in" xml:space="preserve">
+    <value>Let back in</value>
+    <comment>Team, identity provider (TM8). The button, once somebody is chosen.</comment>
+  </data>
+  <data name="team_late_let_in_all.zero" xml:space="preserve">
+    <value>Let {} people back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_let_in_all.one" xml:space="preserve">
+    <value>Let {} person back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_let_in_all.two" xml:space="preserve">
+    <value>Let {} people back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_let_in_all.few" xml:space="preserve">
+    <value>Let {} people back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_let_in_all.many" xml:space="preserve">
+    <value>Let {} people back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_let_in_all.other" xml:space="preserve">
+    <value>Let {} people back in</value>
+    <comment>Team, identity provider (TM8). The button for everyone who is listed.</comment>
+  </data>
+  <data name="team_late_more" xml:space="preserve">
+    <value>There are more people than shown here. They’re listed once these are back in.</value>
+    <comment>Team, identity provider (TM8). Under the list, where there are more people than it shows.</comment>
+  </data>
+  <data name="team_late_text" xml:space="preserve">
+    <value>They signed in through a provider you removed. Choose whom to let back in.</value>
+    <comment>Team, identity provider (TM8). Under team_late_title. These people signed in through a provider that was removed.</comment>
+  </data>
+  <data name="team_late_title" xml:space="preserve">
+    <value>Access ended</value>
+    <comment>Team, identity provider (TM8). Above the people who are outside.</comment>
+  </data>
   <data name="team_leave_access" xml:space="preserve">
     <value>Your access ends now, on all your devices. Your own account stays.</value>
     <comment>Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.</comment>
@@ -34017,6 +34117,10 @@ as it should be.</value>
   <data name="team_network_switch" xml:space="preserve">
     <value>Switch network</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
+  </data>
+  <data name="team_networks_closed" xml:space="preserve">
+    <value>Closed to you for now</value>
+    <comment>Team, the list of the person’s networks. Title over the Teams they belong to and can’t open now; each says why.</comment>
   </data>
   <data name="team_not_here" xml:space="preserve">
     <value>You can do this in the app on a phone or computer.</value>
@@ -34294,6 +34398,38 @@ as it should be.</value>
     <value>Connect a provider</value>
     <comment>Team, identity provider (TM8). The button, and the title of its sheet.</comment>
   </data>
+  <data name="team_provider_days.zero" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_days.one" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} day. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_days.two" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_days.few" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_days.many" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_days.other" xml:space="preserve">
+    <value>Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now.</value>
+    <comment>Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.</comment>
+  </data>
+  <data name="team_provider_error_gone" xml:space="preserve">
+    <value>The provider is already removed.</value>
+    <comment>Team, identity provider (TM8). The change was refused.</comment>
+  </data>
+  <data name="team_provider_error_own_sign_in" xml:space="preserve">
+    <value>Sign in through your provider yourself first. Then you can require it.</value>
+    <comment>Team, identity provider (TM8). The switch was refused: the Owner has not signed in through the provider.</comment>
+  </data>
   <data name="team_provider_issuer" xml:space="preserve">
     <value>Issuer URL</value>
     <comment>Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).</comment>
@@ -34302,13 +34438,69 @@ as it should be.</value>
     <value>No provider connected</value>
     <comment>Team, identity provider (TM8). None is connected.</comment>
   </data>
+  <data name="team_provider_not_require_effect" xml:space="preserve">
+    <value>People can sign in to the Team their own way again.</value>
+    <comment>Team, identity provider (TM8). Under the question.</comment>
+  </data>
+  <data name="team_provider_not_require_title" xml:space="preserve">
+    <value>Allow other ways to sign in?</value>
+    <comment>Team, identity provider (TM8). The question when the switch is turned off.</comment>
+  </data>
   <data name="team_provider_note" xml:space="preserve">
     <value>People sign in with your provider. A new device still waits for approval.</value>
     <comment>Team, identity provider (TM8). What the company's sign-in does not do.</comment>
   </data>
+  <data name="team_provider_remove" xml:space="preserve">
+    <value>Remove provider</value>
+    <comment>Team, identity provider (TM8). The action, and the button that confirms it.</comment>
+  </data>
+  <data name="team_provider_remove_effect" xml:space="preserve">
+    <value>People then sign in their own way. Those whose access has already ended stay out until you let them back in.</value>
+    <comment>Team, identity provider (TM8). Under the question. What happens to the people.</comment>
+  </data>
+  <data name="team_provider_remove_ends_required" xml:space="preserve">
+    <value>Signing in through a provider is no longer required.</value>
+    <comment>Team, identity provider (TM8). Under the question, for the Team’s only provider while its sign-in is required.</comment>
+  </data>
+  <data name="team_provider_remove_title" xml:space="preserve">
+    <value>Remove {}?</value>
+    <comment>Team, identity provider (TM8). The question. {provider} is the provider’s address.</comment>
+  </data>
+  <data name="team_provider_removed" xml:space="preserve">
+    <value>The provider is removed.</value>
+    <comment>Team, identity provider (TM8). After the removal.</comment>
+  </data>
+  <data name="team_provider_renew" xml:space="preserve">
+    <value>Enter a new client secret</value>
+    <comment>Team, identity provider (TM8). The action, and the title of its sheet: the provider gets a new client secret here, made at the provider.</comment>
+  </data>
+  <data name="team_provider_renew_text" xml:space="preserve">
+    <value>Make the new secret at your provider first. The old one is replaced here.</value>
+    <comment>Team, identity provider (TM8). In the sheet that takes the new secret.</comment>
+  </data>
+  <data name="team_provider_renewed" xml:space="preserve">
+    <value>The new client secret is saved.</value>
+    <comment>Team, identity provider (TM8). After the new secret was kept.</comment>
+  </data>
+  <data name="team_provider_require" xml:space="preserve">
+    <value>Require this sign-in</value>
+    <comment>Team, identity provider (TM8). The switch that allows only the provider’s sign-in.</comment>
+  </data>
+  <data name="team_provider_require_effect" xml:space="preserve">
+    <value>Nobody can sign in to the Team another way. Sign in through the provider yourself first.</value>
+    <comment>Team, identity provider (TM8). Under the question.</comment>
+  </data>
+  <data name="team_provider_require_title" xml:space="preserve">
+    <value>Require your provider’s sign-in?</value>
+    <comment>Team, identity provider (TM8). The question when the switch is turned on.</comment>
+  </data>
   <data name="team_provider_required" xml:space="preserve">
     <value>Required to sign in</value>
     <comment>Team, identity provider (TM8). The team has turned every other way to sign in off.</comment>
+  </data>
+  <data name="team_provider_used" xml:space="preserve">
+    <value>Used to sign in</value>
+    <comment>Team, identity provider (TM8). Beside the one provider of several that the Team’s people sign in with.</comment>
   </data>
   <data name="team_qr_code" xml:space="preserve">
     <value>QR code</value>
@@ -34389,6 +34581,42 @@ as it should be.</value>
   <data name="team_removed" xml:space="preserve">
     <value>Removed. Their access has ended.</value>
     <comment>Team. After a person was removed.</comment>
+  </data>
+  <data name="team_repair_expired" xml:space="preserve">
+    <value>This page has ended. Sign in again to open a new one.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over.</comment>
+  </data>
+  <data name="team_repair_next_own" xml:space="preserve">
+    <value>Now sign in your own way.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After the provider was removed or other ways were allowed: a button follows that goes back to the sign-in.</comment>
+  </data>
+  <data name="team_repair_next_team" xml:space="preserve">
+    <value>Now sign in through your Team again.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After a new secret was given: a button follows that signs in through the provider.</comment>
+  </data>
+  <data name="team_repair_open" xml:space="preserve">
+    <value>Repair the sign-in</value>
+    <comment>Team, the list of the person’s networks. For an Owner whom the Team’s own identity provider keeps out: opens the page team_repair_title.</comment>
+  </data>
+  <data name="team_repair_other_owner" xml:space="preserve">
+    <value>Another Owner can still sign in. Only they can remove the provider or allow other ways to sign in.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. Why removing the provider and allowing other ways are not offered.</comment>
+  </data>
+  <data name="team_repair_refused" xml:space="preserve">
+    <value>You can’t repair this Team’s sign-in.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over: the person is an Owner no longer.</comment>
+  </data>
+  <data name="team_repair_title" xml:space="preserve">
+    <value>Repair the sign-in of {}</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The title. {team} is the Team’s name.</comment>
+  </data>
+  <data name="team_repair_used" xml:space="preserve">
+    <value>You did this already.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. One act was done already with this page.</comment>
+  </data>
+  <data name="team_repair_why" xml:space="preserve">
+    <value>{} takes only its provider’s sign-in, so yours didn’t work. As an Owner you can repair the provider here. The rest of the Team opens once you’re signed in.</value>
+    <comment>Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The line on top that says why this page opened.</comment>
   </data>
   <data name="team_restore" xml:space="preserve">
     <value>Give access back</value>
@@ -35557,6 +35785,78 @@ as it should be.</value>
   <data name="team_sign_waits" xml:space="preserve">
     <value>You signed this. It takes effect once enough other admins have signed too.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: other admins must sign too. Promise no time.</comment>
+  </data>
+  <data name="team_sso_access_ended" xml:space="preserve">
+    <value>Your access ended. Sign in through your Team again.</value>
+    <comment>Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks whose access ended because their last sign-in through the provider is too long ago.</comment>
+  </data>
+  <data name="team_sso_continue" xml:space="preserve">
+    <value>Continue with your Team’s sign-in</value>
+    <comment>Sign-in through a Team’s own identity provider. The button beside the other ways to sign in, once the address typed belongs to a Team that has one.</comment>
+  </data>
+  <data name="team_sso_error_busy" xml:space="preserve">
+    <value>Too many tries. Wait a few minutes, then try again.</value>
+    <comment>Sign-in through a Team’s own identity provider. Too many tries from here.</comment>
+  </data>
+  <data name="team_sso_error_expired" xml:space="preserve">
+    <value>That took too long. Try again.</value>
+    <comment>Sign-in through a Team’s own identity provider. It took too long, or the return was used already.</comment>
+  </data>
+  <data name="team_sso_error_no_access" xml:space="preserve">
+    <value>You’re not in this Team. Ask an admin of the Team.</value>
+    <comment>Sign-in through a Team’s own identity provider. The person is in the Team no longer.</comment>
+  </data>
+  <data name="team_sso_error_not_verified" xml:space="preserve">
+    <value>Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team.</value>
+    <comment>Sign-in through a Team’s own identity provider. What the provider said could not be checked.</comment>
+  </data>
+  <data name="team_sso_error_other_account" xml:space="preserve">
+    <value>Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team.</value>
+    <comment>Sign-in through a Team’s own identity provider. The work account is linked to another URnetwork account.</comment>
+  </data>
+  <data name="team_sso_error_other_address" xml:space="preserve">
+    <value>Choose your work account at the provider. This one has another address.</value>
+    <comment>Sign-in through a Team’s own identity provider. The provider signed in an address that is on none of the Team’s domains.</comment>
+  </data>
+  <data name="team_sso_error_own_sign_in" xml:space="preserve">
+    <value>Sign in to your URnetwork account again.</value>
+    <comment>Sign-in through a Team’s own identity provider. While linking: the person’s own sign-in ended.</comment>
+  </data>
+  <data name="team_sso_error_provider_gone" xml:space="preserve">
+    <value>Your Team no longer uses this sign-in. Sign in another way.</value>
+    <comment>Sign-in through a Team’s own identity provider. The Team removed the provider.</comment>
+  </data>
+  <data name="team_sso_finish_in_browser" xml:space="preserve">
+    <value>Finish signing in in your browser.</value>
+    <comment>Sign-in through a Team’s own identity provider. While the provider’s page is open in the browser.</comment>
+  </data>
+  <data name="team_sso_link_text" xml:space="preserve">
+    <value>Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough.</value>
+    <comment>Sign-in through a Team’s own identity provider. Under team_sso_link_title, above the usual ways to sign in and to make an account.</comment>
+  </data>
+  <data name="team_sso_link_title" xml:space="preserve">
+    <value>{} confirmed your work account</value>
+    <comment>Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.</comment>
+  </data>
+  <data name="team_sso_open" xml:space="preserve">
+    <value>Sign in through your Team to open it</value>
+    <comment>Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks that opens only with its provider’s sign-in.</comment>
+  </data>
+  <data name="team_sso_required" xml:space="preserve">
+    <value>Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”.</value>
+    <comment>Sign-in through a Team’s own identity provider. The person signed in their own way, and their Team takes only its provider’s sign-in. The button named here is team_sso_continue.</comment>
+  </data>
+  <data name="team_sso_unavailable" xml:space="preserve">
+    <value>Your Team’s sign-in doesn’t answer. Try again later.</value>
+    <comment>Sign-in through a Team’s own identity provider. The provider doesn’t answer.</comment>
+  </data>
+  <data name="team_sso_waiting_text" xml:space="preserve">
+    <value>An admin has to let you in. Then sign in through your Team again.</value>
+    <comment>Sign-in through a Team’s own identity provider. Under team_sso_waiting_title.</comment>
+  </data>
+  <data name="team_sso_waiting_title" xml:space="preserve">
+    <value>Waiting for an admin of {}</value>
+    <comment>Sign-in through a Team’s own identity provider. The person is known, and an admin of the Team has to let them in. {team} is its name.</comment>
   </data>
   <data name="team_standing" xml:space="preserve">
     <value>This network is a team now. Sign in again to see its people and settings.</value>
