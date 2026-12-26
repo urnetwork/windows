@@ -3915,6 +3915,7 @@ netshare_accept
 netshare_accept_line
 netshare_blocked_device
 netshare_blocked_not_admin
+netshare_blocked_own_storage
 netshare_blocked_plan
 netshare_check_line
 netshare_check_number
@@ -3962,6 +3963,7 @@ netshare_reason_no_room
 netshare_reason_other_network
 netshare_reason_own_plan
 netshare_reason_own_standing
+netshare_reason_own_storage
 netshare_reason_renewal
 netshare_reason_targets_gone
 netshare_reason_time

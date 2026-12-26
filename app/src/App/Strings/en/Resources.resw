@@ -20335,6 +20335,10 @@ sent you to verify your identity.</value>
     <value>Only an admin can share with other networks.</value>
     <comment>Shared with other networks (netshare_title): under the list, for a person who is no admin of the network.</comment>
   </data>
+  <data name="netshare_blocked_own_storage" xml:space="preserve">
+    <value>Sharing with another network needs your storage with us for now.</value>
+    <comment>Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.</comment>
+  </data>
   <data name="netshare_blocked_plan" xml:space="preserve">
     <value>Your plan doesn’t include sharing with other networks.</value>
     <comment>Shared with other networks (netshare_title): under the list, for a plan without it.</comment>
@@ -20522,6 +20526,10 @@ sent you to verify your identity.</value>
   <data name="netshare_reason_own_standing" xml:space="preserve">
     <value>Your network can’t share right now</value>
     <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network may not share outward now, for example after an unpaid bill.</comment>
+  </data>
+  <data name="netshare_reason_own_storage" xml:space="preserve">
+    <value>It needs your storage with us for now</value>
+    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.</comment>
   </data>
   <data name="netshare_reason_renewal" xml:space="preserve">
     <value>Open Sidecar on {}</value>

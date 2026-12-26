@@ -221,12 +221,12 @@ void TestFileLinkWords() {
 void TestNetworkShareWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
-  for (const char* id : {"not_admin", "device", "plan"}) {
+  for (const char* id : {"not_admin", "device", "plan", "own_storage"}) {
     CHECK(Is(NetworkShareBlockedKey(id), (std::string("netshare_blocked_") + id).c_str()));
   }
   CHECK(!NetworkShareBlockedKey("") && !NetworkShareBlockedKey(kNew));
   for (const char* id : {"own_plan", "own_standing", "other_network", "renewal", "time", "ended_there", "maker_left",
-                         "addresses_changed", "targets_gone", "no_room", "too_large"}) {
+                         "addresses_changed", "targets_gone", "no_room", "too_large", "own_storage"}) {
     CHECK(Is(NetworkShareReasonKey(id, "ended", "given"), (std::string("netshare_reason_") + id).c_str()));
   }
   CHECK(!NetworkShareReasonKey(kNew, "ended", "given") && !NetworkShareReasonKey(kNew, "paused", "taken"));
@@ -246,6 +246,7 @@ void TestNetworkShareWords() {
   CHECK(!NetworkShareLifetimeKey(kNew));
   CHECK(!NetworkShareNoticeKey(""));
   CHECK(Is(NetworkShareNoticeKey("on"), "netshare_notice_on"));
+  CHECK(Is(NetworkShareNoticeKey("own_storage"), "netshare_blocked_own_storage"));
   // one that isn't known never reads as done
   CHECK(Is(NetworkShareNoticeKey(kNew), "netshare_notice_unsure"));
 }

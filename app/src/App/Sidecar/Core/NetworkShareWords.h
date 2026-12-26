@@ -14,6 +14,8 @@ inline const char* NetworkShareBlockedKey(std::string_view blocked) {
   if (blocked == "not_admin") return "netshare_blocked_not_admin";
   if (blocked == "device") return "netshare_blocked_device";
   if (blocked == "plan") return "netshare_blocked_plan";
+  // its own devices hold the network's storage, and sharing needs it with us for now
+  if (blocked == "own_storage") return "netshare_blocked_own_storage";
   return nullptr;
 }
 
@@ -26,6 +28,7 @@ inline const char* NetworkShareReasonKey(std::string_view reason, std::string_vi
   }
   if (reason == "own_plan") return "netshare_reason_own_plan";
   if (reason == "own_standing") return "netshare_reason_own_standing";
+  if (reason == "own_storage") return "netshare_reason_own_storage";
   if (reason == "other_network") return "netshare_reason_other_network";
   if (reason == "renewal") return "netshare_reason_renewal";
   if (reason == "time") return "netshare_reason_time";
@@ -94,6 +97,7 @@ inline const char* NetworkShareNoticeKey(std::string_view outcome) {
   if (outcome == "not_allowed") return "netshare_blocked_not_admin";
   if (outcome == "plan") return "netshare_blocked_plan";
   if (outcome == "standing") return "netshare_reason_own_standing";
+  if (outcome == "own_storage") return "netshare_blocked_own_storage";
   if (outcome == "no_room") return "netshare_look_no_room";
   if (outcome == "too_large") return "netshare_look_too_large";
   if (outcome == "no_code") return "netshare_no_code";
