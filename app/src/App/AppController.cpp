@@ -890,10 +890,11 @@ void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::f
       *attached->api, networkId,
       [this, attached, finish](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
         const bool erased = result && result->ok;
-        const std::string code = result ? result->code.value_or(std::string()) : std::string();
-        OnUi([finish, erased, code] {
-          LogInfo("app: this computer's copy of the deleted network: {}", erased ? "erased" : "not erased (" + code + ")");
-          finish(authlogout::NoticeForErase(erased, code));
+        // the core's own id of what went wrong
+        const std::string errorId = result ? result->code.value_or(std::string()) : std::string();
+        OnUi([finish, erased, errorId] {
+          LogInfo("app: this computer's copy of the deleted network: {}", erased ? "erased" : "not erased (" + errorId + ")");
+          finish(authlogout::NoticeForErase(erased, errorId));
         });
       });
 }
