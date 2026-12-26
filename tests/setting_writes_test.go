@@ -116,6 +116,7 @@ func TestSettingWritesRunOffTheUiThread(t *testing.T) {
 	posted := regexp.MustCompile(`^\{\s*PostWrite\(`)
 	for _, signature := range []string{
 		"void SdkHost::SetPerformanceSettings(",
+		"void SdkHost::TurnOffPostQuantum(",
 		"void SdkHost::SetBlockerEnabled(",
 		"void SdkHost::SetKillSwitch(",
 		"void SdkHost::SetProvideControlMode(",

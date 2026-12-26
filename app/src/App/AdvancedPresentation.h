@@ -8,8 +8,8 @@
 //   * a chip per summary item, in the sdk's (the editor's) order: providers
 //     "{min}–{max} providers", or "{count} providers" when the two are one
 //     number; "Residential only"; "Unique IP"; "Carrier: {carrier}"; "{count}
-//     regions excluded"; "Fixed IP backup". A kind this build does not know
-//     shows nothing.
+//     regions excluded"; "Fixed IP backup"; "Post-quantum off". A kind this
+//     build does not know shows nothing.
 //   * the exit filter status's line: upgrade_required is the Pro line (with
 //     the Get Pro flow beside it), no_residential_supply, no_unique_supply and
 //     unique_rate_limited their own, and carrier_unsupported the carrier's
@@ -44,6 +44,7 @@ inline constexpr std::string_view kKindUniqueIp = "unique_ip";
 inline constexpr std::string_view kKindCarrier = "carrier";
 inline constexpr std::string_view kKindExcludedLocations = "excluded_locations";
 inline constexpr std::string_view kKindFixedIpBackup = "fixed_ip_backup";
+inline constexpr std::string_view kKindPostQuantumOff = "post_quantum_off";
 
 // the exit filter statuses (sdk ExitFilterStatus*)
 inline constexpr std::string_view kStatusNone = "";
@@ -133,6 +134,8 @@ inline std::optional<Chip> ChipFor(SummaryItem const& item) {
     chip.first = item.count;
   } else if (item.kind == kKindFixedIpBackup) {
     chip.key = "advanced_fixed_ip_backup";
+  } else if (item.kind == kKindPostQuantumOff) {
+    chip.key = "advanced_chip_post_quantum_off";
   } else {
     return std::nullopt;
   }

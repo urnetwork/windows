@@ -201,8 +201,6 @@ class ConnectPage {
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnStrongAnonToggled(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
-  void OnPostQuantumToggled(winrt::Windows::Foundation::IInspectable const&,
-                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnBlockerToggled(winrt::Windows::Foundation::IInspectable const&,
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnClientStatsCardClick(winrt::Windows::Foundation::IInspectable const&,
@@ -964,6 +962,9 @@ class ConnectPage {
   winrt::fire_and_forget ShowExcludedFromAdvanced();
   // the controller's newest snapshot: empty (not Loaded) with none open
   urnet::AdvancedSettingsSnapshot advanced_;
+  // post-quantum encryption as stored (SeedConnectControls, then each
+  // snapshot), for the pill stack
+  bool postQuantumEncryption_ = false;
   std::string exitFilterStatus_;
   std::shared_ptr<urnw::AdvancedSheet> advancedSheet_;
   std::shared_ptr<urnw::ExcludedExitLocationsSheet> advancedExcludedSheet_;

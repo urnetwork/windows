@@ -517,19 +517,13 @@ SdkHost::~SdkHost() {
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
   // and the Advanced settings' listener, which rebuilds the profile, and the
-  // Advanced panel's controller's and the earnings email row's controller's,
-  // which tell the page; then the exit filter status's reader
+  // earnings email row's controller's, which tells the page; then the exit
+  // filter status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
       std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
-    }
-    std::optional<urnet::Sub> panel;
-    {
-      std::scoped_lock lock(advancedVcMutex_);
-      panel.swap(advancedVcSub_);
-      advancedVcHandler_ = nullptr;
     }
     std::optional<urnet::Sub> earningsEmail;
     {
@@ -560,6 +554,15 @@ SdkHost::~SdkHost() {
   StopSyncWatchdog();
   // And the provider-only statistics loop, which takes mutex_ to publish.
   StopProviderOnlyStats();
+  // The Advanced panel's controller's listener, which tells the page: after
+  // the workers above, whose last job can end a session, which opens the saved
+  // settings' controller.
+  {
+    std::optional<urnet::Sub> panel;
+    std::scoped_lock lock(advancedVcMutex_);
+    panel.swap(advancedVcSub_);
+    advancedVcHandler_ = nullptr;
+  }
   // Drain the session-request slot. The worker is detached by design (see
   // RequestSession) and a request mid-flight at destruction has always been a
   // shutdown race the process exit wins; but the row-click settle added a
@@ -2464,14 +2467,17 @@ urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {
 
 void SdkHost::OpenAdvancedSettingsLocked() {
   // caller holds mutex_. the page keeps what it shows until the new one's
-  // snapshot comes
-  CloseAdvancedSettingsLocked(/*tellPage=*/false);
-  if (!device_ && (!api_ || !localState_)) return;
+  // snapshot comes, and hears an empty one when none opens
+  CloseAdvancedSettingsLocked();
   std::uint64_t generation = 0;
   {
     std::scoped_lock publishLock(advancedVcPublishMutex_);
     generation = ++advancedVcGeneration_;
     advancedVcHeard_ = false;
+  }
+  if (!device_ && (!api_ || !localState_)) {
+    PushAdvancedSettings(generation, {}, /*heard=*/false);
+    return;
   }
   std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
   std::optional<urnet::Sub> sub;
@@ -2502,7 +2508,10 @@ void SdkHost::OpenAdvancedSettingsLocked() {
     advancedVcSub_.swap(sub);
   }
   sub.reset();
-  if (!vc) return;
+  if (!vc) {
+    PushAdvancedSettings(generation, {}, /*heard=*/false);
+    return;
+  }
   // the snapshot at once, loaded (the settings, their bounds and chips are
   // read as it opens), so the row and the editor draw it: the listener tells
   // the changes after it
@@ -2513,7 +2522,7 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
 }
 
-void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
+void SdkHost::CloseAdvancedSettingsLocked() {
   // caller holds mutex_. a snapshot in flight of the controller closing here
   // is not handed on
   {
@@ -2522,12 +2531,10 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   }
   std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
   std::optional<urnet::Sub> sub;
-  std::function<void(urnet::AdvancedSettingsSnapshot)> handler;
   {
     std::scoped_lock lock(advancedVcMutex_);
     vc.swap(advancedVc_);
     sub.swap(advancedVcSub_);
-    handler = advancedVcHandler_;
   }
   sub.reset();
   if (!vc) return;
@@ -2537,13 +2544,6 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   } catch (const std::exception& e) {
     LogWarn("sdkhost: closing the advanced settings failed: {}", e.what());
   }
-  // the page hears there is no controller now
-  if (!tellPage) return;
-  {
-    std::scoped_lock publishLock(advancedVcPublishMutex_);
-    advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};
-  }
-  if (handler) handler(urnet::AdvancedSettingsSnapshot{});
 }
 
 void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {
@@ -8533,9 +8533,6 @@ void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
   PostWrite("set performance settings", [this, settings] {
     std::scoped_lock lock(mutex_);
     WritePerformanceProfileLocked(settings);
-    // the no-device location list lists under the stored post-quantum
-    // setting, which its arming tells it (EnsureApiLocationsLocked)
-    locationsOpener_.Request();
   });
 }
 
@@ -8544,13 +8541,16 @@ void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings)
   // orthogonal settings (allow direct, post quantum encryption) persist and
   // apply in every mode (macOS DeviceManager createPerformanceProfile parity).
   // The sdk builds it: the window's sizes, Auto's most, residential exits only,
-  // the carrier and Fixed IP's backup come from the Advanced settings it keeps.
+  // the carrier, Fixed IP's backup and post-quantum encryption come from the
+  // Advanced settings it keeps.
   if (!localState_) return;
   const std::string windowType = WindowTypeFor(settings.mode);
   try {
-    const std::optional<urnet::PerformanceProfile> profile = localState_->buildPerformanceProfile(
-        windowType, settings.fixedIp, settings.allowDirect, settings.postQuantum);
-    localState_->setPerformanceProfile(profile);   // persistence
+    // built and saved in one step, so a change of the Advanced settings made
+    // meanwhile is never saved over
+    const std::optional<urnet::PerformanceProfile> profile =
+        localState_->saveConnectOptionsPerformanceProfile(windowType, settings.fixedIp,
+                                                          settings.allowDirect);
     if (device_) device_->setPerformanceProfile(profile);  // live device
   } catch (const std::exception& e) {
     LogWarn("sdkhost: set performance profile failed: {}", e.what());
@@ -8572,6 +8572,23 @@ void SdkHost::RebuildPerformanceProfile() {
     }
     // the same choices, built again with the Advanced settings as they are now
     WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));
+    // post-quantum encryption is one of them, and the no-device location list
+    // lists under it (EnsureApiLocationsLocked)
+    locationsOpener_.Request();
+  });
+}
+
+void SdkHost::TurnOffPostQuantum() {
+  PostWrite("turn off post-quantum", [this] {
+    std::scoped_lock lock(mutex_);
+    if (!localState_) return;
+    try {
+      // tells the Advanced settings' listener, which builds the profile again
+      // (RebuildPerformanceProfile)
+      localState_->setPostQuantumEncryption(false);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: turn off post-quantum failed: {}", e.what());
+    }
   });
 }
 
@@ -11247,8 +11264,9 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // session's end is told there is no session.
   CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
   // And the Advanced panel's controller, which the drawer opens again. With no
-  // session it is the saved settings', and stays.
-  if (device_) CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding);
+  // session it is the saved settings', and stays. At a session's end the saved
+  // settings' opens next (TeardownSessionLocked), so the page shows on.
+  if (device_) CloseAdvancedSettingsLocked();
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);

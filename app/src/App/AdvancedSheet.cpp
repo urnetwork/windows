@@ -349,6 +349,7 @@ FrameworkElement AdvancedSheet::BuildEditor() {
   content.Children().Append(BuildCarrier());
   content.Children().Append(BuildExcluded());
   content.Children().Append(BuildBackup());
+  content.Children().Append(BuildPostQuantum());
 
   HyperlinkButton reset;
   reset.Content(box_value(Loc("advanced_reset_defaults")));
@@ -563,6 +564,21 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   return section;
 }
 
+FrameworkElement AdvancedSheet::BuildPostQuantum() {
+  postQuantumSection_ = StackPanel();
+  postQuantum_ = SwitchRow(postQuantumSection_, Loc("post_quantum_encryption"), hstring{});
+  postQuantum_.Toggled([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->applying_) return;
+    const bool on = self->postQuantum_.IsOn();
+    self->sdk_.PostAdvancedAction("set post-quantum encryption",
+                                  [on](urnet::AdvancedSettingsViewController const& vc) {
+                                    vc.setPostQuantumEncryption(on);
+                                  });
+  });
+  return postQuantumSection_;
+}
+
 void AdvancedSheet::ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot) {
   snapshot_ = std::move(snapshot);
   Render();
@@ -586,6 +602,11 @@ void AdvancedSheet::Render() {
   uniqueIp_.IsEnabled(read);
   residential_.IsOn(snapshot.ResidentialOnly);
   uniqueIp_.IsOn(snapshot.UniqueIp);
+  // the row is there wherever the sdk says it is
+  postQuantumSection_.Visibility(snapshot.PostQuantumEncryptionAvailable ? Visibility::Visible
+                                                                        : Visibility::Collapsed);
+  postQuantum_.IsEnabled(read);
+  postQuantum_.IsOn(snapshot.PostQuantumEncryption);
   applying_ = false;
 
   // the exit filter status where it is about: the exit type's under the

@@ -59,6 +59,7 @@ static_assert(std::string_view(urnet::AdvancedSummaryKindUniqueIp) == advanced::
 static_assert(std::string_view(urnet::AdvancedSummaryKindCarrier) == advanced::kKindCarrier);
 static_assert(std::string_view(urnet::AdvancedSummaryKindExcludedLocations) == advanced::kKindExcludedLocations);
 static_assert(std::string_view(urnet::AdvancedSummaryKindFixedIpBackup) == advanced::kKindFixedIpBackup);
+static_assert(std::string_view(urnet::AdvancedSummaryKindPostQuantumOff) == advanced::kKindPostQuantumOff);
 static_assert(std::string_view(urnet::ExitFilterStatusNone) == advanced::kStatusNone);
 static_assert(std::string_view(urnet::ExitFilterStatusUpgradeRequired) == advanced::kStatusUpgradeRequired);
 static_assert(std::string_view(urnet::ExitFilterStatusNoResidentialSupply) == advanced::kStatusNoResidentialSupply);
@@ -379,7 +380,6 @@ void ConnectPage::ApplyStrings() {
   w_.FixedIpLabel().Text(Loc("fixed_ip"));
   w_.FixedIpNote().Text(Loc("fixed_ip_subtitle"));
   w_.StrongAnonLabel().Text(Loc("strong_anonymization"));
-  w_.PostQuantumLabel().Text(Loc("post_quantum_encryption"));
   w_.AdvancedLabel().Text(Loc("advanced"));
   w_.AdvancedGetProButton().Content(LocBox("get_pro"));
   ApplyAdvancedRow();
@@ -2284,14 +2284,14 @@ void ConnectPage::BuildPillStack() {
 
 void ConnectPage::ApplyPillStack() {
   if (!pillStack_) return;
-  // the sdk's rules over what this page shows: the plan, the drawer's mode and
-  // post-quantum switch, the status it renders, the stored kill switch and the
-  // service's system stop
+  // the sdk's rules over what this page shows: the plan, the drawer's mode,
+  // post-quantum encryption as stored, the status it renders, the stored kill
+  // switch and the service's system stop
   urnet::ConnectPillStackState state;
   state.Platform = urnet::SplitPlatformWindows;
   state.Pro = w_.isPro();
   state.WindowType = urnw::WindowTypeFor(SelectedMode());
-  state.PostQuantumEncryption = w_.PostQuantumToggle().IsOn();
+  state.PostQuantumEncryption = postQuantumEncryption_;
   state.ConnectionStatus = RenderedConnectionStatus();
   state.KillSwitch = killSwitchOn_;
   state.SystemStopped = systemStopped_;
@@ -2984,8 +2984,8 @@ void ConnectPage::SeedConnectControls() {
   w_.FixedIpToggle().IsEnabled(urnw::CanUseFixedIp(settings.mode));
   // "Strong Anonymization" is the inverse of allowDirect
   w_.StrongAnonToggle().IsOn(!settings.allowDirect);
-  w_.PostQuantumToggle().IsOn(settings.postQuantum);
-  // the pill stack shows the mode and post-quantum the drawer holds
+  postQuantumEncryption_ = settings.postQuantum;
+  // the pill stack shows the mode and post-quantum encryption
   ApplyPillStack();
   // the blocker is the device's alone: the drawer seed sets it (ResyncDrawer)
   // provide control mode ("manual"/unknown land on Never, the SDK's
@@ -3015,7 +3015,6 @@ void ConnectPage::PushPerformanceSettings() {
   settings.mode = SelectedMode();
   settings.fixedIp = w_.FixedIpToggle().IsOn();
   settings.allowDirect = !w_.StrongAnonToggle().IsOn();
-  settings.postQuantum = w_.PostQuantumToggle().IsOn();
   Sdk().SetPerformanceSettings(settings);
   // the pill stack follows the drawer's choice
   ApplyPillStack();
@@ -3294,11 +3293,6 @@ void ConnectPage::OnFixedIpToggled(IInspectable const&, RoutedEventArgs const&) 
 }
 
 void ConnectPage::OnStrongAnonToggled(IInspectable const&, RoutedEventArgs const&) {
-  if (updatingControls_) return;
-  PushPerformanceSettings();
-}
-
-void ConnectPage::OnPostQuantumToggled(IInspectable const&, RoutedEventArgs const&) {
   if (updatingControls_) return;
   PushPerformanceSettings();
 }
@@ -5510,16 +5504,10 @@ void ConnectPage::OnPostQuantumNoticePickLocation(IInspectable const&, RoutedEve
   ShowLocationChooserSheet();
 }
 
-// Its second choice: post-quantum off, through the option's own switch and
-// the same push its toggle makes, which saves it to the app's state and the
-// device (SdkHost::SetPerformanceSettings). Quietly flipped, pushed once, as
-// OnConnectionModeChanged moves Fixed IP.
+// Its second choice: post-quantum off, the Advanced editor's switch
+// (SdkHost::TurnOffPostQuantum). The next Advanced snapshot shows it.
 void ConnectPage::OnPostQuantumNoticeTurnOff(IInspectable const&, RoutedEventArgs const&) {
-  if (!w_.PostQuantumToggle().IsOn()) return;
-  updatingControls_ = true;
-  w_.PostQuantumToggle().IsOn(false);
-  updatingControls_ = false;
-  PushPerformanceSettings();
+  Sdk().TurnOffPostQuantum();
 }
 
 void ConnectPage::OnPeersLineClick(IInspectable const&, RoutedEventArgs const&) {
@@ -5761,6 +5749,11 @@ void ConnectPage::BuildAdvancedRow() {
         page.advanced_ = std::move(snapshot);
         page.ApplyAdvancedRow();
         if (page.advancedSheet_) page.advancedSheet_->ApplySnapshot(page.advanced_);
+        // the pill's readout follows the editor's switch
+        if (page.advanced_.Loaded) {
+          page.postQuantumEncryption_ = page.advanced_.PostQuantumEncryption;
+          page.ApplyPillStack();
+        }
       }
     });
   });
