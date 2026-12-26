@@ -445,6 +445,12 @@ conn_tray_lift_kill_switch
 connect
 connect_bittensor_wallet
 connect_bittensor_wallet_to_add_sign_in_method
+connect_optimize
+connect_optimize_failed
+connect_optimize_hint
+connect_optimize_none
+connect_optimize_removed
+connect_optimizing
 connect_options
 connect_pill_auto_accessibility
 connect_pill_post_quantum

@@ -2268,6 +2268,34 @@
     <value>یک کیف پول Bittensor متصل کنید تا آن را به‌عنوان روش ورود اضافه کنید.</value>
     <comment>Add sign-in method sheet: the Bittensor wallet option's explanation (Talisman, WalletConnect, or a pasted signature).</comment>
   </data>
+  <data name="connect_optimize" xml:space="preserve">
+    <value>بهینه‌سازی</value>
+    <comment>Connect screen: the quiet button under "Connected to N providers". One tap tests every connected provider and removes the slow ones. A verb. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_failed" xml:space="preserve">
+    <value>آزمایش ارائه‌دهندگان ممکن نشد</value>
+    <comment>Connect screen: the same line for a few seconds after the user tapped Optimize and no test gave a usable result, for example on a slow mobile connection. Nothing was removed.</comment>
+  </data>
+  <data name="connect_optimize_hint" xml:space="preserve">
+    <value>ارائه‌دهندگان متصل را آزمایش و کندها را حذف می‌کند.</value>
+    <comment>Connect screen: what the Optimize button does, in one sentence. Read by screen readers after the button's name, and shown as its tooltip on desktop.</comment>
+  </data>
+  <data name="connect_optimize_none" xml:space="preserve">
+    <value>ارائه‌دهندهٔ کندی برای حذف نیست</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed no provider. Also used when a slower provider stays, because it is fast enough or too few would be left, so it must not say that every provider is equally fast.</comment>
+  </data>
+  <data name="connect_optimize_removed.one" xml:space="preserve">
+    <value>{} ارائه‌دهندهٔ کند حذف شد</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_removed.other" xml:space="preserve">
+    <value>{} ارائه‌دهندهٔ کند حذف شد</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimizing" xml:space="preserve">
+    <value>در حال بهینه‌سازی…</value>
+    <comment>Connect screen: the same line while the test and the removal run, beside a ring that fills with the overall progress. Screen readers add the percentage after it.</comment>
+  </data>
   <data name="connect_options" xml:space="preserve">
     <value>گزینه‌های اتصال</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
