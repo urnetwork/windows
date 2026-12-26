@@ -9,6 +9,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/GoApps/GoCompilerRow.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
+#include "Sidecar/Areas/Storage/Repositories.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -113,7 +114,7 @@ hstring EffectLine(bool store, const std::string& effect) {
 
 class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
-  enum class Page { Home, Cap, Export };
+  enum class Page { Home, Cap, Export, Repository };
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
@@ -147,6 +148,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
+    if (page_ == Page::Repository) {
+      const auto* repositories = shown_ && shown_->repositories ? &*shown_->repositories : nullptr;
+      // the one that was asked for here is made: the list has it, and says so
+      const bool made = repositoryAsked_ && repositories && !repositories->making && repositories->answer &&
+                        repositories->answer->refusal_id.empty();
+      if (!repositories || !repositories->can_make || made) CloseRepository();
+    }
     DrawHome();
     ShowPage();
   }
@@ -218,9 +226,116 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
     }
     compiler_.AddTo(items);
+    if (storage.repositories) AddRepositories(items, *storage.repositories);
     items.push_back({.key = "more", .part = kit::Group{MoreRows(storage)}});
     AddLeft(items);
     Show(std::move(items));
+  }
+
+  // ---- the git repositories ----
+
+  RepositoryActs ActsOfRepositories(const urnet::SidecarStorageRepositories& repositories) {
+    return {.copy = [this](const std::string& address) { Copy(winrt::to_hstring(address)); },
+            .finish = [this](const std::string& name, bool forTeam) { MakeRepository(name, forTeam); },
+            .making = repositories.making};
+  }
+
+  void AddRepositories(std::vector<kit::Item>& items, const urnet::SidecarStorageRepositories& repositories) {
+    items.push_back({.key = "repositories-title", .part = kit::SectionTitle{Loc("storage_repositories")}});
+    // on the open page, where there is one
+    if (repositories.answer && page_ != Page::Repository) AddRepositoryAnswer(items, *repositories.answer);
+    // a read of its own: the rest of the page doesn't wait for it
+    items.push_back(PartReadItem("repositories", repositories.read,
+                                 {.empty = std::wstring(Loc("storage_repositories_none")),
+                                  .failed = std::wstring(Loc("storage_repositories_failed"))}));
+    kit::Group group;
+    const RepositoryActs acts = ActsOfRepositories(repositories);
+    for (const auto& repository : ValuesOf(repositories.rows)) AddRepository(group, repository, acts);
+    if (repositories.can_make) {
+      kit::Row row{.key = "new-repository",
+                   .title = Loc("storage_repository_new"),
+                   .end = kit::End::Go(),
+                   .press =
+                       [this] {
+                         // what came of the last one is read
+                         if (shown_ && shown_->repositories && shown_->repositories->answer) DismissRepository();
+                         Go(Page::Repository);
+                       }};
+      if (repositories.making) row.end = kit::End::Busy(Loc("storage_repository_making"));
+      group.rows.push_back(std::move(row));
+    }
+    if (!group.rows.empty()) items.push_back({.key = "repository-rows", .part = std::move(group)});
+  }
+
+  void AddRepositoryAnswer(std::vector<kit::Item>& items, const urnet::SidecarStorageRepositoryAnswer& answer) {
+    items.push_back(MessageItem("repository-answer", RepositoryAnswerWords(answer),
+                                kit::Action{.label = Loc("dismiss"), .run = [this] { DismissRepository(); }}));
+  }
+
+  void DismissRepository() {
+    Act([](const Controller& c) { c.dismissRepositoryAnswer(); });
+  }
+  // It goes on when the page closes.
+  void MakeRepository(const std::string& name, bool forTeam) {
+    Act([name, forTeam](const Controller& c) { c.makeRepository(name, forTeam); });
+  }
+
+  void CloseRepository() {
+    page_ = Page::Home;
+    repositoryName_.clear();
+    ++repositoryFill_;
+    repositoryForTeam_ = false;
+    repositoryAsked_ = false;
+  }
+
+  void ShowRepository(const urnet::SidecarStorageRepositories& repositories) {
+    const auto* answer = repositories.answer ? &*repositories.answer : nullptr;
+    const bool making = repositories.making;
+    const auto make = [this] {
+      const auto* now = shown_ && shown_->repositories ? &*shown_->repositories : nullptr;
+      if (!now || now->making || repositoryName_.empty()) return;
+      repositoryAsked_ = true;
+      MakeRepository(repositoryName_, now->has_team && repositoryForTeam_);
+    };
+    std::vector<kit::Item> items;
+    items.push_back({.key = "repository-name",
+                     .part = kit::Field{.label = Loc("name_label"),
+                                        .text = winrt::to_hstring(repositoryName_),
+                                        .fill = repositoryFill_,
+                                        .enabled = !making,
+                                        .line = answer ? RepositoryAnswerWords(*answer) : Loc("storage_repository_name_note"),
+                                        .tone = answer ? kit::Tone::Danger : kit::Tone::Neutral,
+                                        .edited =
+                                            [this](std::string name) {
+                                              repositoryName_ = std::move(name);
+                                              ShowPage();
+                                            },
+                                        .entered = make}});
+    // the one that has the name
+    if (answer && answer->repository) {
+      kit::Group group;
+      AddRepository(group, *answer->repository, ActsOfRepositories(repositories));
+      items.push_back({.key = "repository-there", .part = std::move(group)});
+    }
+    if (repositories.has_team) {
+      items.push_back({.key = "repository-team",
+                       .part = kit::Group{{{.key = "for-team",
+                                            .title = Loc("storage_repository_for_team"),
+                                            .whole = true,
+                                            .supporting = Loc("storage_repository_for_team_note"),
+                                            .end = kit::End::Switch(repositoryForTeam_,
+                                                                    [this](bool on) {
+                                                                      repositoryForTeam_ = on;
+                                                                      ShowPage();
+                                                                    }),
+                                            .enabled = !making}}}});
+    }
+    ShowInner(std::move(items));
+    const bool unfinished = answer && answer->refusal_id == urnet::SidecarRepositoryRefusedUnfinished;
+    inner().SetFoot({{.label = Loc(unfinished ? "bot_thr_finish" : "create"),
+                      .run = make,
+                      .enabled = !repositoryName_.empty(),
+                      .busy = making}});
   }
 
   void AddLeft(std::vector<kit::Item>& items) {
@@ -290,6 +405,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (page_ == Page::Cap) {
       OpenInner(shown_->part->id, Loc("storage_cap"), [this] { Go(Page::Home); });
       ShowCap();
+    } else if (page_ == Page::Repository) {
+      OpenInner("new-repository", Loc("storage_repository_new"), [this] {
+        const bool refused = shown_ && shown_->repositories && shown_->repositories->answer;
+        CloseRepository();
+        // it was read here
+        if (refused) DismissRepository();
+        Go(Page::Home);
+      });
+      if (shown_->repositories) ShowRepository(*shown_->repositories);
     } else {
       OpenInner("export", Loc("programs_export"), [this] { Go(Page::Home); });
       ShowExport();
@@ -393,6 +517,11 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   Page page_ = Page::Home;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
+  // the new repository as it is typed, and whether the Team sees it: not unless it is said
+  std::string repositoryName_;
+  int64_t repositoryFill_ = 0;
+  bool repositoryForTeam_ = false;
+  bool repositoryAsked_ = false;
   // the last answer to what a size does, and the size it is of
   std::string effect_;
   std::optional<int64_t> effectOf_;
@@ -503,6 +632,21 @@ void AddSamples(Areas& areas) {
   add("storage-failed", MakesSample<StorageScreen>(failed));
 
   add("storage-cap", InnerSample(island, StorageScreen::Page::Cap));
+  Snapshot git = included;
+  git.repositories = SampleRepositories();
+  add("storage-repositories", MakesSample<StorageScreen>(git));
+  Snapshot making = git;
+  making.repositories->making = true;
+  add("storage-repositories-making", MakesSample<StorageScreen>(making));
+  Snapshot empty = git;
+  empty.repositories->rows.reset();
+  empty.repositories->read = SampleRead("empty");
+  add("storage-repositories-none", MakesSample<StorageScreen>(empty));
+  add("storage-repository-new", InnerSample(git, StorageScreen::Page::Repository));
+  Snapshot taken = git;
+  taken.repositories->answer = urnet::SidecarStorageRepositoryAnswer{
+      "website", urnet::SidecarRepositoryRefusedTaken, false, git.repositories->rows->at(0)};
+  add("storage-repository-taken", InnerSample(taken, StorageScreen::Page::Repository));
   Snapshot running = island;
   running.export_ = urnet::SidecarStorageExport{};
   running.export_->state_id = urnet::SidecarStorageExportRunning;

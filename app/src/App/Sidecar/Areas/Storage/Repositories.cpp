@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Storage/Repositories.h"
+
+#include <utility>
+
+#include "PageContext.h"
+#include "Sidecar/Core/LeftToRight.h"
+#include "Sidecar/Core/RepositoryWords.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Words.h"
+
+namespace urnw::sidecar::storage {
+
+using kit::hstring;
+using pages::Loc;
+using Repository = urnet::SidecarStorageRepository;
+
+namespace {
+
+hstring NameOf(const Repository& repository) {
+  return NameText(repository.name.empty() ? repository.key : repository.name);
+}
+
+hstring RepositoryFacts(const Repository& repository) {
+  if (repository.unfinished) {
+    // on another device it may still be at it: nobody says that it failed there
+    return repository.device_name.empty()
+               ? Loc("storage_repository_unfinished")
+               : Say("storage_repository_unfinished_device", InSentence(repository.device_name));
+  }
+  const char* access = RepositoryAccessKey(repository.access_id);
+  return FactsLine({access ? Loc(access) : hstring{},
+                    repository.for_team ? Loc("storage_repository_shown") : hstring{}});
+}
+
+}  // namespace
+
+void AddRepository(kit::Group& group, const Repository& repository, const RepositoryActs& acts) {
+  kit::Row row{.key = "repository-" + repository.key, .title = NameOf(repository), .supporting = RepositoryFacts(repository)};
+  if (repository.unfinished && repository.device_name.empty() && acts.finish) {
+    row.end = kit::End::Act({.label = Loc("bot_thr_finish"),
+                             .run = [finish = acts.finish, name = repository.name,
+                                     forTeam = repository.for_team] { finish(name, forTeam); },
+                             .enabled = !acts.making,
+                             .busy = acts.making});
+  }
+  group.rows.push_back(std::move(row));
+  if (repository.address.empty()) return;
+  group.rows.push_back(
+      {.key = "address-" + repository.key,
+       .title = hstring{LeftToRightText(std::wstring_view(winrt::to_hstring(repository.address)))},
+       .code = true,
+       .whole = true,
+       .spoken = FactsLine({Say("storage_repository_address", InSentence(repository.name.empty() ? repository.key
+                                                                                                  : repository.name)),
+                            NameText(repository.address)}),
+       .end = kit::End::Act({.label = Loc("copy"),
+                             .run = [copy = acts.copy, address = repository.address] { copy(address); }})});
+}
+
+hstring RepositoryAnswerWords(const urnet::SidecarStorageRepositoryAnswer& answer) {
+  const char* refused = RepositoryRefusalKey(answer.refusal_id);
+  return refused ? Loc(refused) : Say("storage_repository_made", InSentence(answer.name));
+}
+
+urnet::SidecarStorageRepositories SampleRepositories() {
+  urnet::SidecarStorageRepositories sample;
+  sample.read = SampleRead("content");
+  sample.can_make = sample.has_team = true;
+  Repository own;
+  own.key = "1";
+  own.name = "website";
+  own.address = "https://git.ur.io/northwind/9f2c71d04b6e4a1f8c35d7e0a2b94c68.git";
+  own.folder_name = "website";
+  own.own = own.for_team = true;
+  own.access_id = urnet::SidecarStorageRepositoryWrites;
+  Repository unfinished;
+  unfinished.key = "2";
+  unfinished.name = "notes";
+  unfinished.own = unfinished.unfinished = true;
+  Repository elsewhere = unfinished;
+  elsewhere.key = "3";
+  elsewhere.name = "a-repository-with-quite-a-long-name-of-its-own";
+  elsewhere.device_name = "sam-laptop";
+  Repository closed;
+  closed.key = "b7c1e95a02d44f3e";
+  closed.access_id = urnet::SidecarStorageRepositoryClosed;
+  sample.rows = urnet::SidecarStorageRepositoryList{own, unfinished, elsewhere, closed};
+  return sample;
+}
+
+}  // namespace urnw::sidecar::storage

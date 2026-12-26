@@ -3,7 +3,8 @@
 // (App/Sidecar/Areas/Settings/PrivateInputRules.h), and what the ids of the calendars' page
 // are called (App/Sidecar/Core/CalendarWords.h), why the person can't leave their Team
 // (App/Sidecar/Areas/Account/TeamLeaveWords.h), and the words of a file's link and of a share
-// with another network (App/Sidecar/Core/FileLinkWords.h, NetworkShareWords.h).
+// with another network (App/Sidecar/Core/FileLinkWords.h, NetworkShareWords.h), and of the
+// git repositories on Storage (App/Sidecar/Core/RepositoryWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-settings-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -24,6 +25,7 @@
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
+#include "Sidecar/Core/RepositoryWords.h"
 
 namespace {
 
@@ -244,9 +246,26 @@ void TestNetworkShareWords() {
   CHECK(Is(NetworkShareNoticeKey(kNew), "netshare_notice_unsure"));
 }
 
+void TestRepositoryWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(!RepositoryAccessKey("write"));
+  CHECK(Is(RepositoryAccessKey("read"), "storage_repository_reads"));
+  CHECK(Is(RepositoryAccessKey("none"), "storage_repository_closed"));
+  // one that isn't known is never said to be open
+  CHECK(Is(RepositoryAccessKey(kNew), "storage_repository_closed"));
+  CHECK(!RepositoryRefusalKey(""));
+  for (const char* id : {"taken", "elsewhere", "unfinished", "name", "no_team", "directory", "full", "holder_offline",
+                         "unreachable", "max_count", "device", "cant_read", "not_enrolled", "unavailable", "failed"}) {
+    CHECK(Is(RepositoryRefusalKey(id), (std::string("storage_repository_error_") + id).c_str()));
+  }
+  CHECK(Is(RepositoryRefusalKey(kNew), "storage_repository_error_failed"));
+}
+
 }  // namespace
 
 int main() {
+  TestRepositoryWords();
   TestFileLinkWords();
   TestNetworkShareWords();
   TestLeaveWords();

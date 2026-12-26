@@ -835,6 +835,7 @@
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
+    <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />
     <ClInclude Include="Sidecar\Core\EndSeen.h" />
@@ -1192,6 +1193,7 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
     <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\Repositories.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
@@ -1200,6 +1202,7 @@
     <ClInclude Include="Sidecar\Areas\Account\RestoreEntry.h" />
     <ClInclude Include="Sidecar\Shell\SignOutAsk.h" />
     <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\Repositories.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->

@@ -1,0 +1,34 @@
+// The git repositories on Storage (DESIGN-UI.md ST3, D-UI-145; owner decision 1176): their
+// rows, and what came of making one. A repository is made by the person's own press on the
+// page (StorageScreen.cpp), and by nothing else.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "Sidecar/Kit/Kit.h"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::storage {
+
+struct RepositoryActs {
+  // the address itself, which git takes, never the text on the screen
+  std::function<void(const std::string& address)> copy;
+  // the same name goes on where making it was cut short
+  std::function<void(const std::string& name, bool forTeam)> finish;
+  // one is being made
+  bool making = false;
+};
+
+// Its name with what this device may do there, then what git clones.
+void AddRepository(kit::Group& group, const urnet::SidecarStorageRepository& repository, const RepositoryActs& acts);
+
+// How making one went.
+kit::hstring RepositoryAnswerWords(const urnet::SidecarStorageRepositoryAnswer& answer);
+
+urnet::SidecarStorageRepositories SampleRepositories();
+
+}  // namespace urnw::sidecar::storage
