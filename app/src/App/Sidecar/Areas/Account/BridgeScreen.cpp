@@ -326,6 +326,15 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
             .press = [this, key = entry.key] { Act([key](const Controller& c) { c.openEntry(key); }); }};
   }
 
+  // The page of the shares, with this device or service picked. It says who may.
+  void AddShareThis(std::vector<kit::Item>& items, const std::string& key) {
+    items.push_back({.key = "share-this",
+                     .part = kit::Group{{{.key = "share-this",
+                                          .title = Loc("netshare_share_this"),
+                                          .end = kit::End::Go(),
+                                          .press = [this, key] { context().open({kNetworkShares, key}); }}}}});
+  }
+
   void ShowEndpoints(const Snapshot& snapshot) {
     const bool shown = HasContent(snapshot);
     const Device* device = snapshot.device ? &*snapshot.device : nullptr;
@@ -364,6 +373,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       });
     }
     if (snapshot.local) AddLocal(head, *snapshot.local);
+    if (device) AddShareThis(head, device->key);
     if (device && device->truncated) head.push_back(NoteItem("truncated", Loc("bridge_list_truncated")));
     if (shown && snapshot.endpoints_empty) {
       const bool narrowed = !snapshot.query.empty() || !snapshot.filter_id.empty();
@@ -456,6 +466,9 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       label_.Close();
     }
     if (snapshot.rule) AddRule(items, *snapshot.rule, entry);
+    if (entry.section_id == urnet::SidecarBridgeSectionServices || entry.section_id == urnet::SidecarBridgeSectionRoutes) {
+      AddShareThis(items, entry.key);
+    }
     ShowInner(std::move(items));
   }
 

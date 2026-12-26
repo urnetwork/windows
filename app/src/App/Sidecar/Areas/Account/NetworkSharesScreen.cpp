@@ -253,6 +253,10 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
                       .danger = act.danger,
                       .enabled = !share.is_acting});
     }
+    // it was cut off while it was accepted
+    if (share.state_id == urnet::SidecarNetworkShareStateUnfinished && now_->may_share) {
+      acts.insert(acts.begin(), {.label = Loc("netshare_enter_code"), .run = [this] { EnterCode(); }});
+    }
     if (!acts.empty()) items.push_back({.key = "acts", .part = kit::Actions{.actions = std::move(acts)}});
     ShowInner(std::move(items));
   }
@@ -303,7 +307,8 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
                     .run = [this, revision = draft.revision] {
                       Act([revision](const Controller& c) { c.makeInvite(revision); });
                     },
-                    .enabled = draft.can_make};
+                    .enabled = draft.can_make,
+                    .busy = draft.is_making};
     draft_.Show(root(), context(), std::move(parts), [this] { Act([](const Controller& c) { c.cancelShare(); }); });
   }
 
@@ -372,6 +377,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
                       .run = [this, revision = look->revision] {
                         Act([revision](const Controller& c) { c.accept(revision); });
                       },
+                      .busy = look->is_accepting,
                       .agrees = true};
     } else {
       const char* why = NetworkShareLookErrorKey(state);
@@ -432,6 +438,8 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
                       Act([revision](const Controller& c) { c.confirm(revision); });
                     },
                     .danger = act.danger,
+                    // its terms are read first
+                    .enabled = !review.is_reading,
                     .busy = share.is_acting,
                     .agrees = turnsOn};
     review_.Show(root(), context(), std::move(parts), [this] { Act([](const Controller& c) { c.cancelReview(); }); });
