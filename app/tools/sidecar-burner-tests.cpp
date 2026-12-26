@@ -134,6 +134,7 @@ void TestTakenBack() {
   CHECK(Is(OffHereKey(""), "burner_mail_off_here"));
   CHECK(Is(RecordsRefusalKey("MAIL_BEGUN_ELSEWHERE"), "burner_records_unfinished_unnamed"));
   CHECK(Is(RecordsRefusalKey("MAIL_TURNED_OFF"), "burner_mail_turned_off"));
+  CHECK(Is(RecordsRefusalKey("sign_in_again"), "api_error_sign_in_again"));
   // who can turn the network's mail on again gets the button, and everybody else the way
   CHECK(!TurnedOffAskKey(true));
   CHECK(Is(TurnedOffAskKey(false), "burner_mail_turned_off_ask"));

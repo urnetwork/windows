@@ -82,6 +82,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
 
   void Draw(const RecordsSnapshot* snapshot) override {
     if (!snapshot) {
+      held_.can_turn_off = false;
+      CloseTurnOffAsk();
       page().SetFoot({});
       record_.reset();
       sheet_.Close();
@@ -93,6 +95,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     }
     // every snapshot is taken, for its lists are only what changed
     held_ = *snapshot;
+    CloseTurnOffAsk();
     domains_.Take(snapshot->domain_list, snapshot->domains);
     if (snapshot->page) records_.Take(snapshot->page->record_list, snapshot->page->records);
     CopyStep();
@@ -172,23 +175,31 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   }
 
   // What the question says of the network's own domains, whose MX records the person keeps.
-  hstring WithDomains(const char* note, const char* domains) const {
+  hstring WithDomains(hstring note, const char* domains) const {
     const std::string named = OwnDomainsText(ValuesOf(held_.own_domains));
-    if (named.empty()) return Loc(note);
-    return Loc(note) + L"\n\n" + Say(domains, InSentence(named));
+    if (named.empty()) return note;
+    return note + L"\n\n" + Say(domains, InSentence(named));
   }
 
   void AskToTurnOffNetwork() {
-    Ask({.title = Loc("burner_mail_turn_off_network_ask"),
-         .text = WithDomains("burner_mail_turn_off_network_note", "burner_mail_turn_off_network_domains"),
-         .action = {.label = Loc("turn_off"),
-                    .run = [this] { Act([](const RecordsMail& mail) { mail.turnOffMail(); }); },
-                    .danger = true}});
+    asksTurnOff_ = Ask({.title = Loc("burner_mail_turn_off_network_ask"),
+                       .text = WithDomains(Loc("burner_mail_turn_off_network_note") + L"\n\n" +
+                                               Loc("burner_mail_turn_off_network_waiting"),
+                                           "burner_mail_turn_off_network_domains"),
+                       .action = {.label = Loc("turn_off"),
+                                  .run = [this] { Act([](const RecordsMail& mail) { mail.turnOffMail(); }); },
+                                  .danger = true}});
+  }
+
+  // Another device turned it off, or the person may no more: there is nothing to answer.
+  void CloseTurnOffAsk() {
+    if (held_.can_turn_off || !asksTurnOff_) return;
+    if (const auto open = std::exchange(asksTurnOff_, nullptr).get()) open.Hide();
   }
 
   void AskToTurnOnAgain() {
     Ask({.title = Loc("burner_mail_turn_on_again"),
-         .text = WithDomains("burner_mail_turn_on_again_note", "burner_mail_turn_on_again_domains"),
+         .text = WithDomains(Loc("burner_mail_turn_on_again_note"), "burner_mail_turn_on_again_domains"),
          .action = {.label = Loc("burner_mail_turn_on_again"),
                     .run = [this] { Act([](const RecordsMail& mail) { mail.turnOnMail(); }); }}});
   }
@@ -686,6 +697,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   std::optional<Record> record_;
   int open_ = 0;
   SheetSlot sheet_;
+  winrt::weak_ref<winrt::Microsoft::UI::Xaml::Controls::ContentDialog> asksTurnOff_;
 };
 
 }  // namespace

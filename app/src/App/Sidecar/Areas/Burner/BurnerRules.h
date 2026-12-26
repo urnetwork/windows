@@ -606,6 +606,8 @@ inline const char* EventsModeKey(std::string_view modeId) {
 inline const char* RecordsRefusalKey(std::string_view errorId) {
   if (errorId == "records_changed") return "burner_records_changed";
   if (errorId == "records_role") return "burner_records_admin";
+  // the sign-in is too old for an act on the whole network, and nothing was done
+  if (errorId == "sign_in_again") return "api_error_sign_in_again";
   if (errorId == "MAIL_BEGUN_ELSEWHERE") return "burner_records_unfinished_unnamed";
   // for the whole network, meanwhile or before this device was asked
   if (errorId == "MAIL_TURNED_OFF") return "burner_mail_turned_off";

@@ -238,7 +238,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
 
   void AddMail(std::vector<kit::Item>& items) {
     if (held_.receiver) items.push_back({.key = "receiver", .part = kit::Note{ReceiverText(*held_.receiver)}});
-    if (0 < held_.starts_at_millis) {
+    if (held_.turned_off) {
+      AddTurnedOff(items);
+    } else if (0 < held_.starts_at_millis) {
       items.push_back({.key = "starts-at", .part = kit::Note{StartsAtText(held_.starts_at_millis)}});
     }
     if (held_.rules) AddMailRules(items, *held_.rules);
@@ -260,23 +262,30 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     AddLogins(items);
   }
 
+  // To the page that turns the mail on, for the one who may.
+  std::optional<kit::Action> TurnsOn(const char* label) {
+    if (!canTurnOn_) return std::nullopt;
+    return kit::Action{.label = Loc(label), .run = [this] { Go({place::kRecords}); }};
+  }
+
+  // An Owner or Admin turned the mail off for the whole network: everybody hears it, and
+  // who can't undo it hears who can. The addresses and the saved mail stay under it.
+  void AddTurnedOff(std::vector<kit::Item>& items) {
+    std::optional<kit::Action> turnOn = TurnsOn("burner_mail_turn_on_again");
+    kit::Attention off{.title = Loc("burner_mail_turned_off")};
+    if (const char* ask = TurnedOffAskKey(turnOn.has_value())) off.text = Loc(ask);
+    if (turnOn) off.actions.push_back(std::move(*turnOn));
+    items.push_back({.key = "off", .part = std::move(off)});
+  }
+
   // Mail is off: that line, and under it the logins the person saved, which stay theirs
   // without any mail (owner decision 1159).
   void AddOff(std::vector<kit::Item>& items) {
-    std::optional<kit::Action> turnOn;
-    if (canTurnOn_) {
-      turnOn = kit::Action{.label = Loc(held_.turned_off ? "burner_mail_turn_on_again" : "burner_records_enable"),
-                           .run = [this] { Go({place::kRecords}); }};
-    }
+    std::optional<kit::Action> turnOn = TurnsOn("burner_records_enable");
     if (held_.rules) {
       AddMailRules(items, *held_.rules);
     } else if (held_.turned_off) {
-      // for the whole network, by an Owner or Admin: everybody hears it, and who can't
-      // undo it hears who can
-      kit::Attention off{.title = Loc("burner_mail_turned_off")};
-      if (const char* ask = TurnedOffAskKey(turnOn.has_value())) off.text = Loc(ask);
-      if (turnOn) off.actions.push_back(std::move(*turnOn));
-      items.push_back({.key = "off", .part = std::move(off)});
+      AddTurnedOff(items);
     } else if (held_.logins_need_mail) {
       // there never was any, and so no place for a login either
       kit::Attention off{.title = Loc("burner_mail_off"), .text = Loc("burner_mail_off_gives")};

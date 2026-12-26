@@ -427,6 +427,12 @@ void AddPreviews(Areas& areas) {
   AddHome(areas, "home-off-logins", OffHome(saved), {}, canTurnOn);
   AddHome(areas, "home-turned-off", OffHome(R"(,"turned_off":true)" + saved), {}, canTurnOn);
   AddHome(areas, "home-turned-off-ask", OffHome(R"(,"turned_off":true)" + saved));
+  // off for the whole network, with the addresses and the saved mail still there
+  const std::string kept = std::string("{\"version\":1,") + kContent + R"(,"body":"mail","turned_off":true,"indexer":"standing",
+    "inbox_count":1,"inbox_list":)" + List(1) + R"(,"inboxes":[
+      {"key":"sam@lee.ur.xyz","version":1,"kind":"main","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","unread":{"count":9}}]})";
+  AddHome(areas, "home-turned-off-mail", kept, {}, canTurnOn);
+  AddHome(areas, "home-turned-off-mail-ask", kept);
   AddHome(areas, "home-off-no-match",
           OffHome(R"(,"query":"zebra","add_login_key":"login:","login_count":40,"login_list":)" + List(0)));
   AddHome(areas, "home-off-unread", OffHome(R"(,"logins_error_id":"vault_failed")"), {}, canTurnOn);
@@ -791,6 +797,8 @@ void AddPreviews(Areas& areas) {
   add("records-turned-off", records, PreviewRecords,
       With(R"("mail_state":"off","turned_off":true,"can_turn_on":true,"own_domains":["example.com"])"));
   add("records-turned-off-ask", records, PreviewRecords, With(R"("mail_state":"off","turned_off":true)"));
+  add("records-turn-off-sign-in", records, PreviewRecords,
+      Records(R"(,"can_turn_off":true,"here_state":"on","act":"turn_off","task":{"state":"refused","error_id":"sign_in_again"})"));
   add("records-starts-at", records, PreviewRecords,
       Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none","starts_at_millis":)" + Ago(-90)));
   add("records-here", records, PreviewRecords,
