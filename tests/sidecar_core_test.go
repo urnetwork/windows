@@ -178,6 +178,8 @@ func TestSidecarCoreRejects(t *testing.T) {
 			"FAIL secret: back, it reads and draws once for all of it"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
+			// each builds the spec anew, most of a minute on a busy machine
+			t.Parallel()
 			program := sidecarCoreProgram(t, control.header, func(source string) string {
 				return replaceSlowOnce(t, control.header, source, control.old, control.replacement)
 			})
