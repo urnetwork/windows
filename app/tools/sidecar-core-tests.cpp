@@ -190,7 +190,7 @@ void DaemonWordsCases() {
       {"unsupported", "ur_unsupported"},             {"not_installed", "sidecar_state_unavailable"},
       {"no_daemon", "sidecar_state_unavailable"},    {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused"},                     {"no_sidecar", "ur_not_ready"},
-      {"locked", "ur_locked"},                       {"keystore_lost", "sidecar_state_keystore_lost"},
+      {"locked", "ur_unlock_line"},                  {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},               {"other_sign_in", "ur_other_sign_in"},
       {"revoked", "sidecar_state_revoked"},          {"failed", "ur_no_answer"},
       {"a_newer_reason", "sidecar_state_unavailable"}, {"", "sidecar_state_unavailable"},
@@ -198,7 +198,7 @@ void DaemonWordsCases() {
   for (const auto& [reason, key] : reasons) {
     Check(DaemonWordsKey(reason, "", "", false) == key, "words: no sidecar here, " + reason);
   }
-  // this process runs the daemon: no line speaks of an ur, but for the one whose pass only ur takes
+  // this process runs the daemon: no line speaks of an ur
   const std::map<std::string, std::string> inApp = {
       {"refused", "sidecar_state_unavailable"},
       {"no_sidecar", "sidecar_state_open_failed"},
@@ -229,21 +229,26 @@ void DaemonWordsCases() {
         "words: which of the two is older");
   Check(DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
             DaemonWordsKey("not_paired", "pair", "pair", true) == std::string("sidecar_state_setting_up") &&
-            DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other"),
+            DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other") &&
+            DaemonWordsKey("locked", "unlock", "unlock", true) == std::string("ur_unlock_line") &&
+            DaemonWordsKey("locked", "unlock", "unlock_dialog", true) == std::string("ur_unlock_dialog"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
             DaemonActionKey("update_ur") == std::string("retry") &&
-            DaemonActionKey("update_app") == std::string("dev_check_updates"),
+            DaemonActionKey("update_app") == std::string("dev_check_updates") &&
+            DaemonActionKey("unlock") == std::string("ur_unlock"),
         "words: the daemon's actions");
-  for (const char* elsewhere : {"", "sign_in", "install", "restart", "unlock", "a_newer_action"}) {
+  for (const char* elsewhere : {"", "sign_in", "install", "restart", "a_newer_action"}) {
     Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
   }
   const std::vector<std::pair<std::string, std::string>> errors = {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
       {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
-      {"team_unpaid", "sidecar_state_team_unpaid"},
+      {"team_unpaid", "sidecar_state_team_unpaid"},     {"wrong_pass", "ur_unlock_wrong_pass"},
+      {"too_many_tries", "compute_redeem_rate_limited"}, {"still_locked", "ur_unlock_still_locked"},
+      {"unlock_refused", "ur_unlock_refused"},
   };
   Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {

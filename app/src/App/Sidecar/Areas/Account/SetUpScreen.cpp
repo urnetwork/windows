@@ -9,6 +9,7 @@
 #include "pch.h"
 
 #include <algorithm>
+#include <ctime>
 #include <functional>
 #include <memory>
 
@@ -25,6 +26,7 @@
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/Unlock.h"
 
 namespace urnw::sidecar::account {
 namespace {
@@ -715,8 +717,12 @@ class PlacePreview final : public Screen {
       : Screen(context, Loc("account_storage")) {
     ShowsWithoutSidecar();
     const auto nothing = [](const std::string&) {};
-    Show(HostStateItems(daemon, {.act = nothing, .open = nothing}));
+    if (daemon.actionId == kUnlock) unlock_ = std::make_shared<UnlockAsk>([](settings::SecretPtr) {}, [] {});
+    Show(HostStateItems(daemon, {.act = nothing, .open = nothing}, unlock_.get()));
   }
+
+ private:
+  std::shared_ptr<UnlockAsk> unlock_;
 };
 
 void AddPlaceSamples(Areas& areas) {
@@ -744,6 +750,27 @@ void AddPlaceSamples(Areas& areas) {
   unpaid.reasonId = "not_paired";
   unpaid.actionId = "pair";
   unpaid.actionErrorId = std::string(kTeamUnpaid);
+  const auto addLocked = [&areas](const char* name, bool passNeeded, const char* busy, const char* error,
+                                  int64_t retryAtMillis = 0) {
+    DesktopDaemon::View locked;
+    locked.state = "unavailable";
+    locked.reasonId = urnet::SidecarDaemonReasonLocked;
+    locked.actionId = std::string(kUnlock);
+    locked.passNeeded = passNeeded;
+    locked.busyId = busy;
+    locked.actionErrorId = error;
+    locked.retryAtMillis = retryAtMillis;
+    areas.AddPreview(name, {.section = Section::Account, .detail = [locked](const ScreenContext& context) {
+                              return std::make_shared<PlacePreview>(context, locked);
+                            }});
+  };
+  addLocked("place-locked", false, "", "");
+  addLocked("place-locked-still", false, "", urnet::SidecarDaemonErrorStillLocked);
+  addLocked("place-locked-busy", false, urnet::SidecarDaemonActionUnlock, "");
+  addLocked("place-locked-pass", true, "", "");
+  addLocked("place-locked-pass-wrong", true, "", urnet::SidecarDaemonErrorWrongPass);
+  addLocked("place-locked-pass-wait", true, "", urnet::SidecarDaemonErrorTooManyTries,
+            (static_cast<int64_t>(std::time(nullptr)) + 600) * 1000);
   areas.AddPreview("team-unpaid-buy", {.section = Section::Account, .detail = [unpaid](const ScreenContext& context) {
                                            return std::make_shared<PlacePreview>(context, unpaid);
                                          }});

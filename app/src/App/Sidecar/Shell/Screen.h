@@ -44,6 +44,8 @@
 
 namespace urnw::sidecar {
 
+class UnlockAsk;
+
 // The person's time zone, for a controller that groups by day. On any thread.
 struct Zone {
   // IANA's, as in "Europe/Berlin"
@@ -169,7 +171,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void ShowsSecret(bool shows);
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
-  void Ask(kit::Question question);
+  // What it gives back hides the question again, where what it asks about has gone.
+  winrt::weak_ref<winrt::Microsoft::UI::Xaml::Controls::ContentDialog> Ask(kit::Question question);
   // CopyAndSay, on this screen.
   bool Copy(const kit::hstring& text, bool secret = false);
 
@@ -362,6 +365,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   const std::shared_ptr<kit::Column> column_;
   // why there is no sidecar, in the content's place
   const std::shared_ptr<kit::Column> hostState_;
+  // only while the keys are locked, so nothing that was typed is left after it
+  std::shared_ptr<UnlockAsk> unlock_;
   // it with a foot, where the screen has one
   kit::FrameworkElement hostPage_{nullptr};
   // the first page's body
@@ -394,7 +399,9 @@ struct HostStateActs {
   // opens the page where the person goes on: the set-up, the wait, lost keys or a Team's plan
   std::function<void(const std::string& screen)> open;
 };
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts);
+// `unlock` draws the way to open this computer's keys, where they are locked.
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts,
+                                      UnlockAsk* unlock = nullptr);
 // `body`, which scrolls itself, over `foot`.
 kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);
 

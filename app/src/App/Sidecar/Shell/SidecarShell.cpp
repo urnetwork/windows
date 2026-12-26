@@ -31,8 +31,9 @@ namespace {
 constexpr int kNoticeRow = 0;
 constexpr int kUpdateRow = 1;
 constexpr int kMigrationRow = 2;
-constexpr int kDestinationBarRow = 3;
-constexpr int kContentRow = 4;
+constexpr int kUnlockRow = 3;
+constexpr int kDestinationBarRow = 4;
+constexpr int kContentRow = 5;
 
 // a tab's icon, and the one that fills the empty side of a list
 constexpr double kIconSize = 20;
@@ -207,6 +208,10 @@ void SidecarShell::BuildContent() {
     if (screenId == "storage") self->Follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
   });
   place(migrationBar_->root(), kMigrationRow, 0, 2);
+  unlockBar_ = std::make_unique<UnlockBar>([weak = weak_from_this()](settings::SecretPtr pass) {
+    if (const auto self = weak.lock()) self->host_.Unlock(std::move(pass));
+  });
+  place(unlockBar_->root(), kUnlockRow, 0, 2);
 
   destinationBar_ = controls::Grid();
   destinationBar_.Style(kit::StyleOf(L"KitPageStyle"));
@@ -355,7 +360,8 @@ std::string SidecarShell::End() {
   screens_.Children().Clear();
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
-       {updateLine_->root().as<xaml::UIElement>(), migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
+       {updateLine_->root().as<xaml::UIElement>(), migrationBar_->root().as<xaml::UIElement>(),
+        unlockBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
         screens_.as<xaml::UIElement>(), listLine_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
         toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
@@ -508,6 +514,7 @@ void SidecarShell::Show() {
     destination_ = destination;
     callbacks_.showDestination(destination);
   }
+  ShowUnlock();
   DropClosed();
 }
 
@@ -696,7 +703,10 @@ void SidecarShell::ShowLines() {
   const bool old = Snapshot().update_required;
   updateLine_->Say(old ? Loc("sidecar_update_required") : hstring{}, old ? "update" : "");
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+  ShowUnlock();
 }
+
+void SidecarShell::ShowUnlock() { unlockBar_->Show(host_.daemon(), destination_.screen.empty()); }
 
 void SidecarShell::OnHost() {
   plans_->OnHost();

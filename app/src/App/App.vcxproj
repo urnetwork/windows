@@ -873,6 +873,7 @@
     <ClCompile Include="Sidecar\Shell\TopLine.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\LonePage.cpp" />
+    <ClCompile Include="Sidecar\Shell\Unlock.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
     <ClCompile Include="Sidecar\Shell\NetworkWatch.cpp" />
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
@@ -891,6 +892,7 @@
     <ClInclude Include="Sidecar\Shell\TopLine.h" />
     <ClInclude Include="Sidecar\Shell\KeepsAwake.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
+    <ClInclude Include="Sidecar\Shell\Unlock.h" />
     <ClInclude Include="Sidecar\Shell\LonePage.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
     <ClInclude Include="Sidecar\Shell\Plans.h" />

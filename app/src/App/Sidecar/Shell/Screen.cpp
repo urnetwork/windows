@@ -17,6 +17,7 @@
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Shell/ReadThrough.h"
+#include "Sidecar/Shell/Unlock.h"
 
 namespace urnw::sidecar {
 
@@ -249,11 +250,13 @@ controls::ContentDialog QuestionDialog(const xaml::XamlRoot& root, const kit::Qu
 
 }  // namespace
 
-void Screen::Ask(kit::Question question) {
+winrt::weak_ref<controls::ContentDialog> Screen::Ask(kit::Question question) {
   question.action.run = [weak = weak_from_this(), run = std::move(question.action.run)] {
     if (weak.lock() && run) run();
   };
-  context_.show(QuestionDialog(root().XamlRoot(), question));
+  const controls::ContentDialog dialog = QuestionDialog(root().XamlRoot(), question);
+  context_.show(dialog);
+  return winrt::make_weak(dialog);
 }
 
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {
@@ -269,12 +272,24 @@ bool Screen::Copy(const kit::hstring& text, bool secret) {
 void Screen::ShowHostState() {
   const bool covered =
       needsSidecar_ && (!host().attached() || (needsNetwork_ && !host().daemon().networkState.empty()));
+  const bool locked = covered && !host().attached() && host().daemon().actionId == kUnlock;
+  if (locked && !unlock_) {
+    unlock_ = std::make_shared<UnlockAsk>(
+        [host = &host()](settings::SecretPtr pass) { host->Unlock(std::move(pass)); }, [this] { ShowHostState(); });
+  }
   if (covered) {
     // its controller is gone or has nothing to say, and nothing would answer its Back
     CloseInner();
     hostState_->Show(HostStateItems(
         host().daemon(), {.act = [host = &host()](const std::string& actionId) { host->Do(actionId); },
-                          .open = [open = context_.open](const std::string& screen) { open({screen}); }}));
+                          .open = [open = context_.open](const std::string& screen) { open({screen}); }},
+        locked ? unlock_.get() : nullptr));
+  }
+  if (!locked && unlock_) {
+    // its field isn't left there for the next lock's
+    if (!covered) hostState_->Show({});
+    // its button may still be in its handler
+    Later(std::exchange(unlock_, nullptr));
   }
   page_.SetCovered(covered);
   page_.SetBody(!covered ? first_ : hostPage_ ? hostPage_ : hostState_->root());
@@ -318,7 +333,7 @@ std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
 
 }  // namespace
 
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts) {
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts, UnlockAsk* unlock) {
   if (!daemon.networkState.empty()) {
     kit::Read place;
     place.view.body = ReadBody::Message;
@@ -331,6 +346,11 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostSta
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
     read.view.body = ReadBody::Message;
     read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId, daemon.inApp));
+    if (unlock && daemon.actionId == kUnlock) {
+      std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
+      unlock->Add(items, daemon);
+      return items;
+    }
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),

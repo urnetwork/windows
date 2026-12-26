@@ -30,6 +30,10 @@
 #include "Sidecar/Core/Strand.h"
 #include "Sidecar/Host/ComputeBalance.h"
 
+namespace urnw::sidecar::settings {
+class SecretBytes;
+}
+
 namespace urnw::sidecar {
 
 struct SidecarHostSettings {
@@ -64,6 +68,10 @@ class DesktopDaemon {
     // "waiting", and who can let it in (NetworkState, Core/StateWords.h)
     std::string networkState;
     std::string networkReason;
+    // with kUnlock (Core/StateWords.h): only the passphrase that the person set opens the
+    // keys, and until when none is tried after too many wrong ones, 0 for no wait
+    bool passNeeded = false;
+    int64_t retryAtMillis = 0;
   };
 
   DesktopDaemon() = default;
@@ -82,6 +90,7 @@ class DesktopDaemon {
 
   void retry() const { daemon_->retry(); }
   void pair() const { daemon_->pair(); }
+  void unlock(const std::string& pass) const { daemon_->unlock(pass); }
   // The question before this computer is signed out: also where the daemon doesn't answer.
   urnet::SidecarSignOutViewController openSignOut() const { return daemon_->openSignOutViewController(); }
 
@@ -160,6 +169,9 @@ class SidecarHost {
   // Once a Team's plan is on: tries again to set this computer up where that was refused
   // because nobody had bought it yet (kTeamUnpaid, Core/StateWords.h). True if it tries;
   // false, and nothing done, in every other state.
+  // Opens this computer's keys, as the person pressed it: with the passphrase they typed,
+  // or with none, by what Windows keeps for them. It goes to the daemon and nowhere else.
+  void Unlock(std::shared_ptr<const settings::SecretBytes> pass);
   bool SetUpUnpaidTeam();
 
   // Team's: the network's devices, and another of the person's networks in this one's

@@ -116,6 +116,8 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
   if (busy == "pair") return "sidecar_state_setting_up";
   // what somebody signed in here before pressed still runs: neither what nor whose is said
   if (busy == "other") return "ur_busy_other";
+  // the system asks them in a window of its own
+  if (busy == "unlock_dialog") return "ur_unlock_dialog";
   if (reason == "other_version") {
     if (action == "update_ur") return "ur_older_than_app";
     if (action == "update_app") return "ur_newer_than_app";
@@ -134,9 +136,7 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
       {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused", "sidecar_state_unavailable"},
       {"no_sidecar", "ur_not_ready", "sidecar_state_open_failed"},
-      // an app cannot unlock it: the person does, in a terminal, with the ur whose
-      // pass it is
-      {"locked", "ur_locked"},
+      {"locked", "ur_unlock_line"},
       {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},
       {"other_sign_in", "ur_other_sign_in", "sidecar_state_other_sign_in"},
@@ -149,13 +149,19 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
   return "sidecar_state_unavailable";
 }
 
+// The daemon's action while this computer's keys are locked, with a sidecar or without. The
+// ten idle minutes alone never bring it: the next thing the person asks for opens the keys
+// again by itself, and only where that couldn't is it the person's to press.
+inline constexpr std::string_view kUnlock = "unlock";
+
 // The key of the daemon's action as a button, or null where the person does it
-// elsewhere (a sign-in, an unlock) and the line above says so. An older ur
-// is updated elsewhere too, and Retry then looks at once.
+// elsewhere (a sign-in) and the line above says so. An older ur is updated elsewhere
+// too, and Retry then looks at once.
 inline const char* DaemonActionKey(std::string_view action) {
   if (action == "retry" || action == "update_ur") return "retry";
   if (action == "update_app") return "dev_check_updates";
   if (action == "pair") return "ur_set_up_computer";
+  if (action == kUnlock) return "ur_unlock";
   return nullptr;
 }
 
@@ -170,6 +176,11 @@ inline const char* DaemonActionErrorKey(std::string_view error, bool inApp) {
   if (error == "pair_limit") return "ur_set_up_limit";
   if (error == kTeamUnpaid) return "sidecar_state_team_unpaid";
   if (error == "pair_unready") return inApp ? "sidecar_state_starting" : "ur_set_up_unready";
+  if (error == "wrong_pass") return "ur_unlock_wrong_pass";
+  // where the snapshot says until when, that is said instead
+  if (error == "too_many_tries") return "compute_redeem_rate_limited";
+  if (error == "still_locked") return "ur_unlock_still_locked";
+  if (error == "unlock_refused") return "ur_unlock_refused";
   if (error == "daemon_lost") return inApp ? "sidecar_state_unavailable" : "ur_ended";
   return "sidecar_state_unavailable";
 }

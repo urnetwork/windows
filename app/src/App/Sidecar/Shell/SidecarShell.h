@@ -43,6 +43,7 @@
 #include "Sidecar/Shell/Screen.h"
 #include "Sidecar/Shell/SignOutAsk.h"
 #include "Sidecar/Shell/TopLine.h"
+#include "Sidecar/Shell/Unlock.h"
 #include "UrComponents.h"
 
 namespace urnw::sidecar {
@@ -175,6 +176,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void ShowTabs();
   // The lines over every section.
   void ShowLines();
+  // The keys were locked under a page that is open.
+  void ShowUnlock();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
@@ -234,6 +237,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // the network needs a newer version than this one
   std::unique_ptr<TopLine> updateLine_;
   std::unique_ptr<MigrationBar> migrationBar_;
+  std::unique_ptr<UnlockBar> unlockBar_;
   // what a screen says for a moment, over its foot
   winrt::Microsoft::UI::Xaml::Controls::InfoBar toldBar_{nullptr};
   std::unique_ptr<urnw::kit::Snackbar> told_;

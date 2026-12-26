@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "Log.h"
+#include "Sidecar/Areas/Settings/SecretField.h"
 #include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
@@ -41,6 +42,11 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   view.sidecar = attached_;
   std::tie(view.networkState, view.networkReason) =
       NetworkState(snapshot->network_start, snapshot->waiting, snapshot->waiting_by);
+  view.passNeeded = snapshot->pass_needed;
+  if (0 < snapshot->retry_after_seconds) {
+    const auto until = std::chrono::system_clock::now() + std::chrono::seconds(snapshot->retry_after_seconds);
+    view.retryAtMillis = std::chrono::duration_cast<std::chrono::milliseconds>(until.time_since_epoch()).count();
+  }
   return view;
 }
 
@@ -97,7 +103,19 @@ void SidecarHost::Do(const std::string& actionId) {
     if (callbacks_.updateApp) callbacks_.updateApp();
   } else if (actionId == "pair") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
+  } else if (actionId == kUnlock) {
+    Unlock(nullptr);
   }
+}
+
+void SidecarHost::Unlock(std::shared_ptr<const settings::SecretBytes> pass) {
+  gate_.connection().Act([pass = std::move(pass)](const DesktopDaemon& daemon) {
+    std::string typed;
+    if (pass) typed.assign(reinterpret_cast<const char*>(pass->data()), static_cast<size_t>(pass->size()));
+    // also where the call throws
+    const std::shared_ptr<void> cleared(nullptr, [&typed](void*) { ::SecureZeroMemory(typed.data(), typed.size()); });
+    daemon.unlock(typed);
+  });
 }
 
 bool SidecarHost::SetUpUnpaidTeam() {
