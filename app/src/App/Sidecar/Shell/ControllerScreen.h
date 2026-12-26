@@ -86,6 +86,7 @@ class ControllerScreen : public Screen {
 
   // Draws a snapshot written in a preview, with no controller behind it.
   void ShowSample(const Snapshot& sample) {
+    sample_ = true;
     ShowsWithoutSidecar();
     Draw(&sample);
   }
@@ -99,20 +100,20 @@ class ControllerScreen : public Screen {
   // Once, when the screen is made.
   void Open(Opener open, std::function<void(const Controller&)> beforeStart = {}) {
     holder_ = &Hold<Controller, Snapshot>(
-        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); }, std::move(beforeStart));
+        std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); }, std::move(beforeStart));
   }
   // The same for a controller of the sign-in alone: its page is there without a sidecar.
   void OpenWithoutSidecar(std::function<Controller(const urnet::Api&)> open) {
     this->ShowsWithoutSidecar();
     holder_ = &this->template HoldWithoutSidecar<Controller, Snapshot>(
-        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); });
+        std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); });
   }
   // The same for a controller of the daemon's, as on a computer whose keys are lost.
   void OpenFromDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
                       std::function<void(const Controller&)> beforeStart = {}) {
     this->ShowsWithoutSidecar();
     holder_ = &this->template HoldFromDaemon<Controller, Snapshot>(
-        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); }, std::move(beforeStart));
+        std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); }, std::move(beforeStart));
   }
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
@@ -157,8 +158,15 @@ class ControllerScreen : public Screen {
   }
 
  private:
+  // A page that needs no sidecar opens its controller in a preview too, where nobody is
+  // signed in: what that says would take the sample's place.
+  void DrawHeld(const Snapshot* snapshot) {
+    if (!sample_) Draw(snapshot);
+  }
+
   const Post main_ = host().MakeLoops().main;
   ControllerHolder<Controller, Snapshot>* holder_ = nullptr;
+  bool sample_ = false;
 };
 
 template <class Controller, class Snapshot, class RowT>
