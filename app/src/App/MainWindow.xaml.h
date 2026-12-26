@@ -848,11 +848,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
   // ---- the crash reports' question (CrashReports.h) ----
-  // In the single-sheet gate. Send sends; every other way it closes is Don't send.
+  // In the single-sheet gate. Send sends; every other way the user closes it is
+  // Don't send.
   winrt::fire_and_forget ShowCrashQuestion();
   // while it is on screen
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog crashQuestion_{nullptr};
-  // the app took it away unanswered (OfferCrashQuestion)
+  // the app took it away unanswered (OfferCrashQuestion, CloseSheetsForHide)
   bool crashQuestionWithdrawn_ = false;
   // asks again while something else holds the window
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer crashQuestionRetry_{nullptr};

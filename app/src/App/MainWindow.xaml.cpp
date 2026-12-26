@@ -4724,6 +4724,8 @@ void MainWindow::OnTunnelStateChanged(urnw::proto::TunnelStatus const& status) {
 // its own button refuses this one too and comes back with the window: the
 // seedphrase sheet, which holds the only copy of a new network's credential.
 void MainWindow::CloseSheetsForHide() {
+  // nobody answered the crash question: it comes again with the window
+  if (crashQuestion_) crashQuestionWithdrawn_ = true;
   // the Key screen closes whatever its step, a phrase only in memory with it
   wallet_->CloseKeyScreenForHide();
   const auto content = Content();

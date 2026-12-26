@@ -134,8 +134,8 @@ func TestCrashHandlerIsSafeInACrashedProcess(t *testing.T) {
 
 // The question comes once the first screen shows, signed in or not, and only
 // while the sdk's controller asks. Send is the one way to send: Escape, a click
-// outside, the other button and a hide to the tray are Don't send, and a dialog
-// that never opened answers nothing.
+// outside and the other button are Don't send. A dialog that never opened, or that
+// a hide to the tray took away, answers nothing: the question comes again.
 func TestCrashQuestion(t *testing.T) {
 	t.Parallel()
 	controller := appControllerSource(t)
@@ -194,4 +194,8 @@ func TestCrashQuestion(t *testing.T) {
 		regexp.QuoteMeta("if (!opened || self->crashQuestionWithdrawn_ || !reports) co_return;"),
 		regexp.QuoteMeta("reports->Send();"),
 		regexp.QuoteMeta("reports->DontSend();"))
+	signOutRequireInOrder(t, "MainWindow::CloseSheetsForHide",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::CloseSheetsForHide() {"),
+		regexp.QuoteMeta("if (crashQuestion_) crashQuestionWithdrawn_ = true;"),
+		regexp.QuoteMeta("dialog.Hide();"))
 }
