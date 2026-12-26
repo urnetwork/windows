@@ -28283,6 +28283,22 @@
     <value>Вилучення пристрою</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): its name in the list. A device loses its access for good.</comment>
   </data>
+  <data name="team_change_enclave_admit" xml:space="preserve">
+    <value>Допуск хмарного комп’ютера</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7): its name in the list. A member started an enclave, a cloud computer that their agents work on, and in this team an Owner or admin has to let a member’s new devices in. Not the same as “Let a device in”: whoever reads this must see that it is a cloud computer.</comment>
+  </data>
+  <data name="team_change_enclave_admit_body" xml:space="preserve">
+    <value>На ньому працюють агенти цієї людини. Він може читати й змінювати все, що можуть читати й змінювати власні пристрої цієї людини. Він не може нічого схвалювати й нікого допускати.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7), in the question before the signature, under the name of the person whose cloud computer it is. “It” is that cloud computer. It gets the same access to files, mail and other data as the person’s own devices, and none of the person’s rights to approve requests or to let in devices or people.</comment>
+  </data>
+  <data name="team_change_enclave_key" xml:space="preserve">
+    <value>Його ключ</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the label over 64 letters and digits, the fingerprint of that computer’s key. The person whose computer it is can compare them on their own device. “Its” is the cloud computer’s.</comment>
+  </data>
+  <data name="team_change_enclave_until" xml:space="preserve">
+    <value>Допущений до {}</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the day and the time when its access ends by itself, once it is let in. Not the day when the waiting change is dropped, which “Ends by itself” says.</comment>
+  </data>
   <data name="team_change_ends" xml:space="preserve">
     <value>Закінчиться само: {}</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the day and the time when it is dropped if too few signed.</comment>

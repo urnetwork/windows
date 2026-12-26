@@ -19,6 +19,8 @@ kit::hstring SubjectFacts(const urnet::SidecarTeamAccessSubject& subject);
 
 // What the change does, in few words.
 kit::hstring ChangeTitle(const urnet::SidecarTeamAccessChange& change);
+// Whether this app has words for it. Nobody is asked to sign what they can't read.
+bool SaysChange(const urnet::SidecarTeamAccessChange& change);
 // "2 of 3 signatures"
 kit::hstring SignaturesLine(const urnet::SidecarTeamAccessChange& change);
 // In a list: whom it is about, and how far it is.

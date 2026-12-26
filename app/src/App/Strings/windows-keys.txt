@@ -6023,6 +6023,10 @@ team_billing
 team_change_compromised
 team_change_device_admit
 team_change_device_revoke
+team_change_enclave_admit
+team_change_enclave_admit_body
+team_change_enclave_key
+team_change_enclave_until
 team_change_ends
 team_change_from_to
 team_change_gone

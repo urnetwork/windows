@@ -499,6 +499,24 @@ func TestSidecarOldVersionsAreDeletedByThePersonAlone(t *testing.T) {
 	}
 }
 
+// What an admin signs is what this app can say: a change without words is listed, and no
+// Sign stands beside it (decision QD-1533).
+func TestSidecarNoSignWithoutWords(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamRulesScreen.cpp"))
+	shows := DefinitionBody(t, "TeamRulesScreen.cpp", page, "static bool Shows(const Waiting& change) {")
+	if !strings.Contains(shows, "return SaysChange(change) && ") {
+		t.Error("a change that this app has no words for can be signed")
+	}
+	for _, want := range []string{
+		"if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};",
+		".enabled = step == urnet::SidecarTeamStepConfirm && change && Shows(*change),",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("TeamRulesScreen.cpp lacks %q", want)
+		}
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {

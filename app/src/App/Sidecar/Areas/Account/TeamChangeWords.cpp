@@ -9,6 +9,7 @@
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Core/TeamChangeKeys.h"
 #include "Sidecar/Shell/Words.h"
 
 namespace urnw::sidecar::account {
@@ -23,6 +24,9 @@ namespace {
 hstring FromTo(const hstring& before, const hstring& after) {
   return Say("team_change_from_to", InSentence(before), InSentence(after));
 }
+
+// A member's cloud computer that waits to be let in.
+bool IsEnclave(const Change& change) { return change.change_id == urnet::SidecarTeamChangeEnclaveAdmit; }
 
 // The roles, then what tells the person apart from another one with their address.
 hstring RoleChangeWords(const urnet::SidecarTeamAccessRoleChange& role) {
@@ -50,18 +54,11 @@ hstring SubjectFacts(const Subject& subject) {
 }
 
 hstring ChangeTitle(const Change& change) {
-  const std::string& id = change.change_id;
-  if (id == urnet::SidecarTeamChangeRoles) return Loc("team_change_roles");
-  if (id == urnet::SidecarTeamChangeMemberAdmit) return Loc("team_change_member_admit");
-  if (id == urnet::SidecarTeamChangeMemberRemove) return Loc("team_remove");
-  if (id == urnet::SidecarTeamChangeDeviceAdmit) return Loc("team_change_device_admit");
-  if (id == urnet::SidecarTeamChangeDeviceRevoke) return Loc("team_change_device_revoke");
-  if (id == urnet::SidecarTeamChangeSuspend) return Loc("team_change_suspend");
-  if (id == urnet::SidecarTeamChangeUnsuspend) return Loc("team_change_unsuspend");
-  if (id == "role_rights") return Loc("team_change_role_rights");
-  if (id == urnet::SidecarTeamChangeRecoveryCode) return Loc("team_change_recovery_code");
-  return Loc("team_change_other");
+  const char* title = TeamChangeTitleKey(change.change_id);
+  return Loc(title ? title : "team_change_other");
 }
+
+bool SaysChange(const Change& change) { return TeamChangeTitleKey(change.change_id) != nullptr; }
 
 hstring SignaturesLine(const Change& change) {
   return Say("team_change_signatures", change.signed_count, change.needed_count);
@@ -70,7 +67,8 @@ hstring SignaturesLine(const Change& change) {
 hstring ChangeLine(const Change& change) {
   hstring whom;
   if (change.subject) {
-    whom = SubjectName(*change.subject);
+    // the cloud computer has no name: whose it is
+    whom = IsEnclave(change) ? PersonName(change.subject->email) : SubjectName(*change.subject);
   } else if (change.roles && change.roles->size() == 1 && change.roles->front().person) {
     // of several people the page names each
     whom = SubjectName(*change.roles->front().person);
@@ -82,8 +80,17 @@ kit::Facts ChangeFacts(const Change& change) {
   kit::Facts facts;
   if (change.subject) {
     const Subject& subject = *change.subject;
-    facts.facts.push_back({subject.device_id.empty() ? Loc("approval_field_member") : Loc("approval_field_device"),
-                           FactsLine({SubjectName(subject), SubjectFacts(subject)})});
+    if (IsEnclave(change)) {
+      facts.facts.push_back(
+          {Loc("approval_field_member"),
+           FactsLine({PersonName(subject.email), subject.me ? Loc("team_people_you") : hstring{}, ShortId(subject.device_id)})});
+    } else {
+      facts.facts.push_back({subject.device_id.empty() ? Loc("approval_field_member") : Loc("approval_field_device"),
+                             FactsLine({SubjectName(subject), SubjectFacts(subject)})});
+    }
+  }
+  if (IsEnclave(change) && !change.enclave_key_sha256.empty()) {
+    facts.facts.push_back({Loc("team_change_enclave_key"), winrt::to_hstring(change.enclave_key_sha256), true});
   }
   // a role of the Team's own, whose rights change
   if (!change.role_name.empty()) facts.facts.push_back({Loc("team_change_role"), NameText(change.role_name)});
@@ -107,6 +114,12 @@ kit::Facts ChangeFacts(const Change& change) {
 
 std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
+  if (IsEnclave(change)) {
+    notes.push_back(Loc("team_change_enclave_admit_body"));
+    if (0 < change.enclave_ends_millis) {
+      notes.push_back(Say("team_change_enclave_until", InSentence(DateTimeText(change.enclave_ends_millis))));
+    }
+  }
   if (change.needs_owner) notes.push_back(Loc("team_sign_owner_needed"));
   if (change.change_id == urnet::SidecarTeamChangeRecoveryCode) {
     // whose it is stands above; the code itself is on no page

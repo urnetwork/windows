@@ -29,6 +29,7 @@
 #include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Core/SettingToConfirmWords.h"
+#include "Sidecar/Core/TeamChangeKeys.h"
 
 namespace {
 
@@ -220,6 +221,17 @@ void TestFileLinkWords() {
   CHECK(!FileLinkUsesKey(3));
 }
 
+// A change without words of its own is told from the others, so that nobody signs it.
+void TestTeamChangeKeys() {
+  using namespace urnw::sidecar;
+  for (const char* id : {"roles", "member_admit", "device_admit", "enclave_admit", "device_revoke", "suspend",
+                         "unsuspend", "role_rights", "recovery_code"}) {
+    CHECK(Is(TeamChangeTitleKey(id), (std::string("team_change_") + id).c_str()));
+  }
+  CHECK(Is(TeamChangeTitleKey("member_remove"), "team_remove"));
+  for (const char* id : {"", "other", "a_newer_one"}) CHECK(!TeamChangeTitleKey(id));
+}
+
 void TestOldVersionsWords() {
   using namespace urnw::sidecar;
   for (const char* id : {"changed", "gone", "holder_offline", "limit", "locked", "not_allowed", "nothing", "storage_full",
@@ -369,6 +381,7 @@ int main() {
   TestNetworkShareWords();
   TestSettingToConfirmWords();
   TestOldVersionsWords();
+  TestTeamChangeKeys();
   TestLeaveWords();
   TestCalendarWords();
   TestOneRequest();

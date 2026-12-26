@@ -565,7 +565,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // Whether this app can say all of the change: nobody signs what the page leaves out.
   static bool Shows(const Waiting& change) {
-    return change.change_id != "role_rights" || SaysRightsChange(change);
+    return SaysChange(change) && (change.change_id != "role_rights" || SaysRightsChange(change));
   }
 
   hstring CantSign(const Waiting& change) const {
@@ -967,6 +967,20 @@ Waiting SampleCode(bool replaces) {
   return change;
 }
 
+// A member's cloud computer, which has no name yet.
+Waiting SampleEnclave() {
+  Waiting change;
+  change.key = "waits";
+  change.change_id = urnet::SidecarTeamChangeEnclaveAdmit;
+  change.subject = SamplePerson("ana@northwind.example");
+  change.subject->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
+  change.needed_count = 1;
+  change.ends_millis = 1'798'000'000'000;
+  change.enclave_ends_millis = 1'798'400'000'000;
+  for (int i = 0; i < 8; ++i) change.enclave_key_sha256 += "3f9a07c1";
+  return change;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -1229,6 +1243,11 @@ void AddTeamRules(Areas& areas) {
   add("team-rules-code", code, Over::Change, "waits");
   code.waiting = std::vector<Waiting>{SampleCode(true)};
   add("team-rules-code-replaces", std::move(code), Over::Change, "waits");
+  Snapshot enclave = waits;
+  enclave.waiting = std::vector<Waiting>{SampleEnclave()};
+  add("team-rules-enclave", enclave, Over::Change, "waits");
+  enclave.waiting->front().change_id = "a_newer_one";
+  add("team-rules-unknown", std::move(enclave), Over::Change, "waits");
   Snapshot signs = waits;
   Sign sign;
   sign.id = 1;

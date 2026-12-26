@@ -845,6 +845,7 @@
     <ClInclude Include="Sidecar\Core\Strand.h" />
     <ClInclude Include="Sidecar\Core\OldVersionsWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
+    <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />
     <ClInclude Include="Sidecar\Core\SectionDrawing.h" />
     <ClInclude Include="Sidecar\Core\SectionMotion.h" />
