@@ -9728,8 +9728,8 @@
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>Место приносит выплаты, только пока валидатор SN25 управляет своими весами, и пропорционально вашему баллу, а не месту в рейтинге. Все выбранные парки делят один канал: 3 % эмиссии майнеров до запуска «Захвата флага» и 5 % с этого момента.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>Место приносит выплаты, только пока валидатор SN25 управляет своими весами. ur.xyz объясняет, как считаются вознаграждения.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers its weights. It gives no share, rate or amount: ur.io doesn't say what miners get, and ur.xyz does. The page links the word ur.xyz to that explanation, so every translation keeps it as it is</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>Если вы уже публиковали коммитмент, возможно, его нужно опубликовать заново. Коммитменты в старом формате не зеркалируются, а зеркало старше 14 дней не может привязывать устройства.</value>
