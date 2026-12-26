@@ -45,3 +45,30 @@ func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
 }
 
 var verifyKindByError = regexp.MustCompile(`r\.verifyRefusalKind\s*=\s*urnet::verifyRefusalKindForError\(`)
+
+// Adding an email or phone to this account and converting a guest have the same
+// code step (SdkGuestConversionSession::VerifyCode), and the sheet words a
+// failed verify by the same kind. It showed the server's English for a refused
+// code and one generic line for a code that was not checked.
+func TestAddedSignInVerifyIsTheSdksKind(t *testing.T) {
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	verify := functionBody(sheets, "void VerifyCode(std::string const& userAuth, std::string const& code,")
+	if !strings.Contains(verify, "AddedSignInVerifyMessage(result, err)") {
+		t.Error("the added sign-in's code does not word a failed verify by its kind (AddedSignInVerifyMessage)")
+	}
+	if strings.Contains(verify, "CallFailureMessage(") {
+		t.Error("the added sign-in's code still shows the server's words or one generic line")
+	}
+	message := functionBody(sheets, "std::string AddedSignInVerifyMessage(")
+	for _, want := range []string{
+		"urnet::verifyRefusalKindForError(",
+		"Localized(callwords::VerifyKeyFor(kind))",
+	} {
+		if !strings.Contains(message, want) {
+			t.Errorf("AddedSignInVerifyMessage has no %q", want)
+		}
+	}
+	if strings.Contains(message, "return result->error->message") || strings.Contains(message, "return *err") {
+		t.Error("AddedSignInVerifyMessage hands on the server's words or the call's text")
+	}
+}

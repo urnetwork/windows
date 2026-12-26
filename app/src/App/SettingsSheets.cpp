@@ -88,6 +88,28 @@ std::string CallFailureMessage(std::optional<Result> const& result,
   return Narrow(Localized(callwords::KeyOr(words, screenKey)));
 }
 
+static_assert(callwords::kVerifyCodeRefused == urnet::VerifyRefusalKindCode &&
+                  callwords::kVerifyTooManyTries == urnet::VerifyRefusalKindTooManyTries &&
+                  callwords::kVerifyUnreachable == urnet::VerifyRefusalKindUnreachable &&
+                  callwords::kVerifyBusy == urnet::VerifyRefusalKindBusy,
+              "the app's verify refusal kinds are the sdk's");
+
+// What a sheet that adds an email or phone to this account says when its code
+// did not verify: a refused code, or why the code was not checked, by the
+// sdk's kind, never the server's words or the call's. "" when it verified.
+// Read on the sdk's thread, as the callback runs.
+std::string AddedSignInVerifyMessage(std::optional<urnet::AuthVerifyResult> const& result,
+                                     std::optional<std::string> const& err) {
+  if (err) LogWarn("settings: a verify failed: {}", *err);
+  const bool refused = result && result->error;
+  if (!err && result && !refused) return std::string();
+  const std::string kind = urnet::verifyRefusalKindForError(
+      err, result.has_value(),
+      refused ? result->error->code.value_or(std::string()) : std::string(),
+      refused ? callwords::MessageOf(result->error->message) : std::string());
+  return Narrow(Localized(callwords::VerifyKeyFor(kind)));
+}
+
 }  // namespace
 
 // ---- the row kit ----------------------------------------------------------
@@ -854,7 +876,8 @@ class SdkGuestConversionSession : public GuestConversionSession {
   // this same network, and the session already holds one. The server still
   // mints a session for it, so the account's session cap can refuse it: this
   // signed-in device then says so with its own way to free one
-  // (sessions_limit_reached), not the sdk's English.
+  // (sessions_limit_reached), not the sdk's English. Any other failure has the
+  // verify step's line (AddedSignInVerifyMessage).
   void VerifyCode(std::string const& userAuth, std::string const& code,
                   std::function<void(std::string error)> done) override {
     urnet::AuthVerifyArgs args;
@@ -865,7 +888,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                     std::optional<std::string> err) {
       std::string error = result && result->error && urnw::sessionlimit::LimitReached(result->error->code)
                               ? Narrow(Localized("sessions_limit_reached"))
-                              : CallFailureMessage(result, err, "something_went_wrong");
+                              : AddedSignInVerifyMessage(result, err);
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
