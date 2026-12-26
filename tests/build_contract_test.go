@@ -1636,6 +1636,7 @@ func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
 	// hosted; one declared in markup is hosted otherwise and would be missed.
 	files := appSourceFiles(t, ".cpp", ".h", ".xaml")
 	markupDialog := regexp.MustCompile(`<(?:[A-Za-z_][\w.]*:)?ContentDialog[\s/>]`)
+	infoBarClose := regexp.MustCompile(`CloseButtonClick\(\[[^\]]*\]\((?:\w+::)*InfoBar\b`)
 	for _, name := range sortedNames(files) {
 		if strings.HasSuffix(name, ".xaml") {
 			if markupDialog.MatchString(files[name]) {
@@ -1647,7 +1648,8 @@ func TestHideToTrayClosesEveryOpenSheet(t *testing.T) {
 		if strings.Contains(code, "Dialog().Hide()") {
 			t.Errorf("%s hides a sheet it holds; a hide to the tray closes every sheet through MainWindow::CloseSheetsForHide", name)
 		}
-		if strings.Contains(code, "CloseButtonClick(") {
+		// a bar isn't a sheet: no hide closes it
+		if strings.Contains(infoBarClose.ReplaceAllString(code, ""), "CloseButtonClick(") {
 			t.Errorf("%s acts on a sheet's CloseButtonClick; Hide() and Esc never raise it, so a hide to the tray would skip that work (use Closing or Closed)", name)
 		}
 	}
