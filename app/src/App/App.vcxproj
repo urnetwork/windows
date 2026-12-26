@@ -1192,6 +1192,8 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRepositoriesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRepositoryWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
     <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
@@ -1203,6 +1205,7 @@
     <ClInclude Include="Sidecar\Areas\Account\Account.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamProviderChange.h" />
@@ -1211,6 +1214,7 @@
   <ItemGroup Label="Sidecar Storage">
     <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\Repositories.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
@@ -1221,6 +1225,7 @@
     <ClInclude Include="Sidecar\Shell\SignOutAsk.h" />
     <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Repositories.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->

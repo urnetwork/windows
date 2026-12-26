@@ -10016,6 +10016,10 @@
     <value>این دستگاه برای مدیریت آن وارد نشده است.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google پیش از پایان کار به ورود شما خاتمه داد. چیزی از دست نرفته است. برای ادامه دوباره وارد Google شوید.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google از شما می‌خواهد به این برنامه اجازه دهید Google Cloud شما را مدیریت کند. برنامه از آن فقط روی این دستگاه و فقط تا پایان راه‌اندازی استفاده می‌کند و چیزی از آن نگه نمی‌دارد. پس از آن برنامه فقط کلیدی محدود برای شروع، توقف، تغییر اندازه یا حذف آنچه راه‌اندازی کرده دارد.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

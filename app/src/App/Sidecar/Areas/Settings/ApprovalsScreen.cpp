@@ -5,9 +5,9 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
@@ -48,18 +48,6 @@ kit::Facts IdsOf(const Detail& detail) {
     if (field.label_id == urnet::SidecarApprovalFieldProposal) add(ApprovalFieldLabel(field.label_id), field.text);
   }
   return ids;
-}
-
-// The start of somebody's words, for a row that says more after them.
-hstring StartOf(const std::string& text) {
-  constexpr size_t kLetters = 60;
-  std::wstring start{NameText(text)};
-  std::replace(start.begin(), start.end(), L'\n', L' ');
-  if (start.size() <= kLetters) return hstring{start};
-  size_t end = kLetters;
-  // not through a letter of two parts
-  if (0xDC00 <= start[end] && start[end] <= 0xDFFF) --end;
-  return hstring{start.substr(0, end) + L"\x2026"};
 }
 
 // "Nothing waits" is said of an answer that just came. An older one, or none for want of a
@@ -180,6 +168,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       items.push_back({.key = "text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
     }
     AddEvents(items, detail, idle);
+    AddHours(items, detail, idle);
     AddWorkers(items, detail);
     // where Approve would be
     AddApprovalWarnings(items, "reason", detail.reasons);
@@ -194,6 +183,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     // its run ended: a yes does nothing any more, a no takes it off the list
     if (detail.retired) asked.said.push_back({.key = "retired", .part = kit::Note{Loc("approval_retired")}});
     if (detail.offers_approve) {
+      if (detail.access) AddApprovalReplaces(asked.said, *detail.access);
       asked.warnings = ApprovalWarningsOf(detail);
       asked.request = ApprovalAsked(detail);
       if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
@@ -239,6 +229,32 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       AddApprovalWarnings(items, key + "-warning", event.warnings);
       AddApprovalLines(items, key + "-facts", event.fields);
     }
+  }
+
+  // For how long a teammate gets access: as they asked, or less. More is never offered.
+  void AddHours(std::vector<kit::Item>& items, const Detail& detail, bool idle) {
+    if (!detail.access) return;
+    const int64_t until = detail.access->asked_until_millis;
+    const auto& choices = ValuesOf(detail.access->hour_choices);
+    const bool choose = detail.offers_approve && !choices.empty();
+    kit::Group group;
+    const auto add = [&](int64_t hours, const hstring& title) {
+      kit::Row row{.key = "hours-" + std::to_string(hours), .title = title, .whole = true};
+      if (choose) {
+        row.enabled = idle;
+        row.end = kit::End::Choice(hours == detail.access->hours);
+        row.press = [this, version = detail.version, hours] {
+          Act([version, hours](const Controller& c) { c.setAccessHours(version, hours); });
+        };
+      }
+      group.rows.push_back(std::move(row));
+    };
+    add(0, until == 0 ? account::AccessEndText(0) : Say("repo_access_as_asked", InSentence(DateTimeText(until))));
+    if (choose) {
+      for (const int64_t hours : choices) add(hours, account::AccessHoursText(hours));
+    }
+    items.push_back({.key = "hours-title", .part = kit::SectionTitle{Loc("repo_access_how_long")}});
+    items.push_back({.key = "hours", .part = std::move(group)});
   }
 
   void AddWorkers(std::vector<kit::Item>& items, const Detail& detail) {
@@ -552,6 +568,24 @@ void AddSamples(Areas& areas) {
   use.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadGitList);
   SetWorded(*use.detail);
   add("approval-repository", use);
+
+  // a teammate asks for access to one of the person's repositories
+  Snapshot access = Sample(5);
+  access.detail = SampleDetail(0, "access_request", "");
+  access.detail->access = urnet::SidecarApprovalAccess{};
+  auto& asks = *access.detail->access;
+  asks.person_name = "dana@northwind.example";
+  asks.device_name = access.detail->device_name = "dana-laptop";
+  asks.project_name = "website";
+  asks.access_id = urnet::SidecarAccessReader;
+  asks.reason = "I fix the build there.\nSee https://example.com/ first.";
+  asks.asked_until_millis = 1'798'300'000'000;
+  asks.hour_choices = urnet::Int64List{1, 24};
+  add("approval-access", access);
+  asks.hours = 1;
+  asks.replaces = asks.replaces_more = asks.one_device = true;
+  asks.replaces_access_id = urnet::SidecarAccessWriter;
+  add("approval-access-replaces", access);
 
   // this computer has no key to answer with
   Snapshot elsewhere = push;

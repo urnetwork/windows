@@ -19,12 +19,19 @@ struct RepositoryActs {
   std::function<void(const std::string& address)> copy;
   // the same name goes on where making it was cut short; none where this device can't
   std::function<void(const std::string& name)> finish;
+  // the page of one that is finished, by its key
+  std::function<void(const std::string& key)> open;
   // one is being made
   bool making = false;
 };
 
+kit::hstring RepositoryName(const urnet::SidecarStorageRepository& repository);
 // Its name with what this device may do there, then what git clones.
 void AddRepository(kit::Group& group, const urnet::SidecarStorageRepository& repository, const RepositoryActs& acts);
+
+// The same on its own page, whose title is the name.
+void AddRepositoryAbout(std::vector<kit::Item>& items, const urnet::SidecarStorageRepository& repository,
+                        const RepositoryActs& acts);
 
 // How making one went.
 kit::hstring RepositoryAnswerWords(const urnet::SidecarStorageRepositoryAnswer& answer);

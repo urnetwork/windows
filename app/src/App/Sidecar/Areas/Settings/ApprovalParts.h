@@ -41,6 +41,12 @@ void AddApprovalAsked(std::vector<kit::Item>& items, const std::string& key, con
                       kit::Facts facts = {});
 // What is asked, from what a yes means to its last line, as it is read before a decision.
 void AddApprovalRequest(std::vector<kit::Item>& items, const urnet::SidecarApprovalDetail& detail);
+// What a teammate asks for in one of the person's repositories, by its names. Whether they
+// say it all: the request's own lines have ids, and stay where they don't.
+bool ApprovalIsNamed(const urnet::SidecarApprovalDetail& detail);
+// What a yes takes from the teammate, who has access already, and that they would have less.
+// It stands directly over the buttons.
+void AddApprovalReplaces(std::vector<kit::Item>& items, const urnet::SidecarApprovalAccess& access);
 // What stands over the buttons while some of the page is out of sight: why there is no
 // Approve, or all that the item and its events warn of.
 std::vector<kit::hstring> ApprovalWarningsOf(const urnet::SidecarApprovalDetail& detail);

@@ -10016,6 +10016,10 @@ kwa njia sahihi</value>
     <value>Kifaa hiki hakijaingia ili kuisimamia.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google ilimaliza kuingia kwako kabla hili halijakamilika. Hakuna kilichopotea. Ingia tena kwenye Google ili kuendelea.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google itaomba kuruhusu programu hii kusimamia Google Cloud yako. Programu hutumia ruhusa hiyo kwenye kifaa hiki pekee, hadi usanidi uishe tu, na haihifadhi chochote. Baada ya hapo programu inabaki na ufunguo finyu wa kuanzisha, kusimamisha, kubadilisha ukubwa au kufuta ilichosanidi pekee.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

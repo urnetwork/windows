@@ -47,6 +47,9 @@ kit::hstring NameText(std::string_view name);
 std::wstring InSentence(std::string_view name);
 std::wstring InSentence(const kit::hstring& words);
 
+// The start of somebody's words on one line, for a row that says more after them.
+kit::hstring StartOf(std::string_view text);
+
 // Why the person's storage can't be used now, for a read's error and a review's problem
 // (Core/StateWords.h). "" for any other id. `deviceName` is the device that a move of it
 // waits for.

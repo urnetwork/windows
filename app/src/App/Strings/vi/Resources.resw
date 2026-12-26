@@ -9872,6 +9872,10 @@ cách đúng đắn</value>
     <value>Thiết bị này chưa đăng nhập để quản lý máy.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google đã kết thúc phiên đăng nhập của bạn trước khi việc này xong. Không mất gì cả. Hãy đăng nhập lại vào Google để tiếp tục.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google sẽ hỏi có cho phép ứng dụng này quản lý Google Cloud của bạn không. Ứng dụng chỉ dùng quyền đó trên thiết bị này, chỉ đến khi thiết lập xong, và không giữ lại gì. Sau đó ứng dụng chỉ giữ một khóa hạn chế để khởi động, dừng, đổi kích thước hoặc xóa những gì đã thiết lập.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

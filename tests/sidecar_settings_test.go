@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"io/fs"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -126,5 +127,75 @@ func TestSidecarRemovedAccessAsksFirst(t *testing.T) {
 	devices := read("OtherDevicesScreen.cpp")
 	if !strings.Contains(devices, "AddReplacesRow(") || strings.Contains(devices, "dismissReplace(") || strings.Contains(devices, ".replace(") {
 		t.Error("Other devices does more than lead to Connected services")
+	}
+}
+
+// Access to a repository goes to a teammate as they asked or for less time, by the version
+// that was read, with what a yes takes from them in view. It ends only after a question,
+// and neither page opens by a link, a shortcut or an agent.
+func TestTeammateRepositoryAccess(t *testing.T) {
+	read := func(name string) string { return StripComments(ReadAppSource(t, "Sidecar/Areas/"+name)) }
+	page, approvals, parts := read("Storage/RepositoryAccess.cpp"), read("Settings/ApprovalsScreen.cpp"), read("Settings/ApprovalParts.cpp")
+	team, storage := read("Account/TeamRepositoriesScreen.cpp"), read("Storage/StorageScreen.cpp")
+
+	// the row asks, and the question alone ends
+	if got := strings.Count(page, "c.confirmEnd("); got != 1 {
+		t.Errorf("an access ends in %d places, want the question alone", got)
+	}
+	question := DefinitionBody(t, "RepositoryAccess.cpp", page, "void ShowAccessEnd(")
+	for _, want := range []string{`Say("repo_access_end_title",`, `Loc("repo_access_end_line")`, "c.confirmEnd(id);", "c.cancelEnd();", ".danger = true"} {
+		if !strings.Contains(question, want) {
+			t.Errorf("the question before an access ends lacks %s", want)
+		}
+	}
+	if strings.Contains(storage, "confirmEnd") {
+		t.Error("Storage ends an access without the question")
+	}
+	// one that is told to be elsewhere has no switch and no list
+	elsewhere := strings.Index(page, "if (!page->can_manage) {")
+	if elsewhere < 0 || strings.Index(page, "c.setShown(on);") < elsewhere || strings.Index(page, "people.rows.push_back(") < elsewhere {
+		t.Error("a repository that another device administers can be changed here")
+	}
+
+	// less time than was asked, for the version that is on the page
+	if !strings.Contains(approvals, "c.setAccessHours(version, hours);") || !strings.Contains(approvals, "ValuesOf(detail.access->hour_choices)") {
+		t.Error("the time of an access isn't the sdk's choices for the shown version")
+	}
+	// over Approve, and not among what scrolls
+	ProvideRequireOrder(t, "ApprovalsScreen.cpp", approvals, "if (detail.offers_approve) {", "AddApprovalReplaces(asked.said, *detail.access);")
+	for _, want := range []string{`Loc("repo_access_replaces_less")`, "access.replaces_more"} {
+		if !strings.Contains(DefinitionBody(t, "ApprovalParts.cpp", parts, "void AddApprovalReplaces("), want) {
+			t.Errorf("what a yes takes from the teammate lacks %s", want)
+		}
+	}
+	// the choice of the time is no other request, anything else of it is
+	if !strings.Contains(parts, `for (const char* set : {"hours", "hour_choices", "replaces_more"}) access->erase(set);`) {
+		t.Error("the request is read anew for another time, or not for another access")
+	}
+	// the asker sees what they would lose over Send
+	if !strings.Contains(team, `AddSaid(parts.foot, "replaces",`) || strings.Count(team, "c.sendAsk(") != 1 {
+		t.Error("asking doesn't say what it replaces, or is sent from elsewhere")
+	}
+
+	// nothing outside leads there
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || (filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h") {
+			return err
+		}
+		switch filepath.Base(path) {
+		case "Account.h", "TeamScreen.cpp", "TeamRepositoriesScreen.cpp":
+			return nil
+		}
+		name, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		if source := ReadAppSource(t, filepath.ToSlash(name)); strings.Contains(source, "kTeamRepositories") || strings.Contains(source, `"team_repositories"`) {
+			t.Errorf("%s leads to asking a teammate", name)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
 	}
 }

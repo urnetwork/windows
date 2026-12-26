@@ -10016,6 +10016,10 @@
     <value>Αυτή η συσκευή δεν έχει συνδεθεί για να το διαχειρίζεται.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Το Google τερμάτισε τη σύνδεσή σας πριν ολοκληρωθεί. Δεν χάθηκε τίποτα. Συνδεθείτε ξανά στο Google για να συνεχίσετε.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Η Google θα ζητήσει να επιτρέψετε σε αυτή την εφαρμογή να διαχειρίζεται το Google Cloud σας. Το χρησιμοποιεί μόνο σε αυτή τη συσκευή, μόνο μέχρι να τελειώσει η ρύθμιση, και δεν κρατά τίποτα από αυτό. Μετά η εφαρμογή έχει μόνο ένα περιορισμένο κλειδί για εκκίνηση, διακοπή, αλλαγή μεγέθους ή διαγραφή όσων ρύθμισε.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

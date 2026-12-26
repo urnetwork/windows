@@ -10,6 +10,7 @@
 #include "Sidecar/Areas/GoApps/GoCompilerRow.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Repositories.h"
+#include "Sidecar/Areas/Storage/RepositoryAccess.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -115,7 +116,8 @@ hstring EffectLine(bool store, const std::string& effect) {
 
 class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
-  enum class Page { Home, Cap, Export, Repository };
+  // Repository is the page for a new one, One that of one that is there
+  enum class Page { Home, Cap, Export, Repository, One };
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
@@ -137,6 +139,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // A preview's name, sent.
   void SampleRepository(const std::string& name) { repositoryName_ = repositorySent_ = name; }
+  // The page of the repository that `access` is of.
+  void SampleOne(const AccessSnapshot& access) {
+    sampleOne_ = true;
+    access_ = access;
+    one_ = access.page->key;
+    Go(Page::One);
+  }
 
   void Go(Page page) {
     page_ = page;
@@ -158,6 +167,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       const auto* answer = repositories ? AnswerHere(*repositories) : nullptr;
       if (answer && answer->refusal_id.empty()) CloseRepository();
     }
+    if (page_ == Page::One && !One()) CloseOne();
     DrawHome();
     ShowPage();
   }
@@ -247,6 +257,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     RepositoryActs acts{.copy = [this](const std::string& address) { Copy(winrt::to_hstring(address)); },
                         .making = repositories.making};
     if (repositories.can_make) acts.finish = [this](const std::string& name) { FinishRepository(name); };
+    acts.open = [this](const std::string& key) { OpenOne(key); };
     return acts;
   }
 
@@ -293,6 +304,64 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     CloseRepository();
     repositoryBegins_ = repositoryName_ = name;
     Go(Page::Repository);
+  }
+
+  // The finished one whose page is open, null where it is gone.
+  const urnet::SidecarStorageRepository* One() const {
+    if (!shown_ || !shown_->repositories) return nullptr;
+    for (const auto& repository : ValuesOf(shown_->repositories->rows)) {
+      if (repository.key == one_ && !repository.unfinished) return &repository;
+    }
+    return nullptr;
+  }
+
+  // Who has access is read once a page is open, never for the list.
+  void OpenOne(const std::string& key) {
+    one_ = key;
+    if (!accessHolder_) {
+      accessHolder_ = &Hold<AccessController, AccessSnapshot>(
+          [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamProjectsViewController(api); },
+          [this](const AccessSnapshot* now) {
+            access_ = now ? std::optional(*now) : std::nullopt;
+            ReadOne();
+            if (page_ == Page::One) ShowPage();
+          });
+    }
+    ReadOne();
+    Go(Page::One);
+  }
+  void CloseOne() {
+    page_ = Page::Home;
+    one_.clear();
+    ReadOne();
+  }
+
+  // Tells the controller which page is open, by the name that the page shows. A new one, as
+  // after the sidecar was attached anew, has none open.
+  void ReadOne() {
+    if (sampleOne_ || !access_) return;
+    const auto* one = One();
+    const std::string key = one ? one->key : std::string();
+    const std::string name = one ? one->name : std::string();
+    const std::string open = access_->page ? access_->page->key : std::string();
+    if (open == key && read_ == name) return;
+    read_ = name;
+    ActOnOne([key, name](const AccessController& c) { c.openPage(key, name); });
+  }
+  void ActOnOne(std::function<void(const AccessController&)> act) {
+    if (accessHolder_) accessHolder_->Act(std::move(act));
+  }
+
+  void ShowOne(const urnet::SidecarStorageRepository& one) {
+    const ActOnAccess act = [this](std::function<void(const AccessController&)> run) { ActOnOne(std::move(run)); };
+    const AccessSnapshot* now = access_ ? &*access_ : nullptr;
+    std::vector<kit::Item> items;
+    AddActNotice(items);
+    AddRepositoryAbout(items, one, ActsOfRepositories(*shown_->repositories));
+    AddRepositoryAccess(items, now, one.key, one.name, act);
+    ShowInner(std::move(items));
+    inner().SetFoot({});
+    ShowAccessEnd(end_, root(), context(), now, one.key, one.name, act);
   }
 
   // Where a Team could see it the person chooses that again: nothing holds what they chose.
@@ -438,8 +507,16 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // The page over the first, or none, as the last snapshot has it.
   void ShowPage() {
-    if (page_ == Page::Home || !shown_) {
+    const auto* one = page_ == Page::One ? One() : nullptr;
+    if (!one) end_.Close();
+    if (page_ == Page::Home || !shown_ || (page_ == Page::One && !one)) {
       CloseInner();
+    } else if (one) {
+      OpenInner("repository-" + one->key, RepositoryName(*one), [this] {
+        CloseOne();
+        Go(Page::Home);
+      });
+      ShowOne(*one);
     } else if (page_ == Page::Cap) {
       OpenInner(shown_->part->id, Loc("storage_cap"), [this] { Go(Page::Home); });
       ShowCap();
@@ -565,6 +642,14 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   // the last answer to what a size does, and the size it is of
   std::string effect_;
   std::optional<int64_t> effectOf_;
+  // the repository whose page is open, who has access to it, and the name that was last told
+  std::string one_;
+  std::string read_;
+  std::optional<AccessSnapshot> access_;
+  ControllerHolder<AccessController, AccessSnapshot>* accessHolder_ = nullptr;
+  bool sampleOne_ = false;
+  // last, so it closes while what it draws still stands
+  SheetSlot end_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -693,6 +778,32 @@ void AddSamples(Areas& areas) {
     screen->Go(StorageScreen::Page::Repository);
     return screen;
   });
+  const auto addOne = [&add, &git](const char* name, const AccessSnapshot& access) {
+    add(name, [git, access](const ScreenContext& context) {
+      auto screen = std::make_shared<StorageScreen>(context);
+      screen->ShowSample(git);
+      screen->SampleOne(access);
+      return screen;
+    });
+  };
+  AccessSnapshot one = SampleAccess(git.repositories->rows->front().key);
+  addOne("storage-repository", one);
+  one.page->end = urnet::SidecarTeamProjectEnd{};
+  one.page->end->id = 1;
+  one.page->end->access = one.page->access->front();
+  addOne("storage-repository-end", one);
+  one.page->end.reset();
+  one.notice = urnet::SidecarTeamProjectNotice{};
+  one.notice->act_id = urnet::SidecarTeamProjectActEnd;
+  one.notice->error_id = urnet::SidecarTeamProjectErrorUnsure;
+  addOne("storage-repository-unsure", one);
+  one.notice.reset();
+  one.page->shown = false;
+  one.page->access.reset();
+  addOne("storage-repository-off", one);
+  one.page->can_manage = one.page->can_show = false;
+  one.page->answered_on_name = "office-desktop";
+  addOne("storage-repository-elsewhere", one);
   Snapshot running = island;
   running.export_ = urnet::SidecarStorageExport{};
   running.export_->state_id = urnet::SidecarStorageExportRunning;

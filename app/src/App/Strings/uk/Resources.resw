@@ -10304,6 +10304,10 @@
     <value>На цьому пристрої не виконано вхід для керування нею.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google завершив ваш вхід раніше, ніж усе було готово. Нічого не втрачено. Увійдіть у Google ще раз, щоб продовжити.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google попросить дозволити цьому застосунку керувати вашим Google Cloud. Застосунок використовує це лише на цьому пристрої, лише до кінця налаштування, і нічого з цього не зберігає. Після цього в застосунку лишається тільки обмежений ключ, щоб запускати, зупиняти, змінювати розмір або видаляти те, що він налаштував.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

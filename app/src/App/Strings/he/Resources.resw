@@ -10304,6 +10304,10 @@
     <value>המכשיר הזה לא מחובר לניהול שלה.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google סיימה את ההתחברות לפני שהפעולה הושלמה. שום דבר לא אבד. יש להתחבר שוב ל-Google כדי להמשיך.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google תבקש לאפשר לאפליקציה הזו לנהל את Google Cloud שלך. היא משתמשת בזה רק במכשיר הזה, רק עד סיום ההגדרה, ולא שומרת מזה דבר. לאחר מכן האפליקציה מחזיקה רק מפתח מצומצם להפעלה, לעצירה, לשינוי גודל או למחיקה של מה שהגדירה.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

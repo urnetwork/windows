@@ -371,12 +371,48 @@ void TestRepositoryWords() {
   CHECK(RepositoryNameOf("  ").empty());
 }
 
+void TestTeamRepositoryWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(Is(SharedAccessKey("reader"), "team_rule_way_read"));
+  CHECK(Is(SharedAccessKey("writer"), "team_rule_way_write"));
+  CHECK(Is(SharedAccessKey("deposit"), "repo_access_add_only"));
+  // one that isn't known is said to be nothing, not less or more
+  CHECK(!SharedAccessKey("") && !SharedAccessKey(kNew));
+
+  CHECK(Is(AccessHoursKey(1), "filelink_hour") && Is(AccessHoursKey(24), "filelink_day"));
+  CHECK(Is(AccessHoursKey(168), "filelink_week") && Is(AccessHoursKey(720), "filelink_month"));
+  CHECK(!AccessHoursKey(0) && !AccessHoursKey(48));
+
+  CHECK(Is(TeamRepositoryStateKey("none", true), "repo_access_closed") && !TeamRepositoryStateKey("none", false));
+  for (const char* id : {"approved", "denied", "expired", "ended"}) {
+    CHECK(Is(TeamRepositoryStateKey(id, false), (std::string("repo_access_") + id).c_str()));
+  }
+  CHECK(Is(TeamRepositoryStateKey("own", false), "bot_file_yours"));
+  // these take a date or an access
+  CHECK(!TeamRepositoryStateKey("waiting", false) && !TeamRepositoryStateKey("allowed", false));
+  CHECK(!TeamRepositoryStateKey(kNew, false));
+
+  CHECK(!TeamRepositoryErrorKey("", true));
+  for (const char* id : {"limit", "closed", "gone", "elsewhere", "off", "unsure", "not_confirmed"}) {
+    CHECK(Is(TeamRepositoryErrorKey(id, true), (std::string("repo_access_error_") + id).c_str()));
+  }
+  CHECK(Is(TeamRepositoryErrorKey("elsewhere", false), "repo_access_error_gone"));
+  CHECK(Is(TeamRepositoryErrorKey("offline", true), "bot_thr_offline"));
+  CHECK(Is(TeamRepositoryErrorKey(kNew, true), "filelink_error_failed"));
+
+  CHECK(Is(TeamRepositoryDoneKey("ask"), "repo_access_asked") && Is(TeamRepositoryDoneKey("take_back"), "repo_access_taken_back"));
+  CHECK(Is(TeamRepositoryDoneKey("show"), "storage_repository_shown") && Is(TeamRepositoryDoneKey("hide"), "repo_access_hidden"));
+  CHECK(Is(TeamRepositoryDoneKey("end"), "repo_access_end_done") && !TeamRepositoryDoneKey(kNew));
+}
+
 }  // namespace
 
 int main() {
   TestTeamStillNeedsWords();
   TestPublicNameWords();
   TestRepositoryWords();
+  TestTeamRepositoryWords();
   TestFileLinkWords();
   TestNetworkShareWords();
   TestSettingToConfirmWords();

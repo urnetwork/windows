@@ -10015,6 +10015,10 @@
     <value>इसे प्रबंधित करने के लिए यह डिवाइस साइन इन नहीं है।</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>काम पूरा होने से पहले Google ने आपका साइन इन समाप्त कर दिया। कुछ भी नहीं खोया। आगे बढ़ने के लिए Google में फिर से साइन इन करें।</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google पूछेगा कि क्या यह ऐप आपका Google Cloud प्रबंधित कर सकता है। ऐप इसका उपयोग केवल इस डिवाइस पर, केवल सेटअप पूरा होने तक करता है और कुछ भी नहीं रखता। उसके बाद ऐप के पास केवल एक सीमित कुंजी रहती है, जिससे वह अपने सेट किए हुए को शुरू, बंद, आकार बदल या हटा सकता है।</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

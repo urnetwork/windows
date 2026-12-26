@@ -10303,6 +10303,10 @@ správným způsobem</value>
     <value>Toto zařízení není přihlášeno k jeho správě.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google ukončil vaše přihlášení, než to bylo hotové. Nic se neztratilo. Pokračujte novým přihlášením ke Googlu.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google se zeptá, zda smí tato aplikace spravovat váš Google Cloud. Používá to jen na tomto zařízení, jen do konce nastavení, a nic z toho si neponechá. Poté má aplikace jen úzký klíč ke spuštění, zastavení, změně velikosti nebo smazání toho, co nastavila.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

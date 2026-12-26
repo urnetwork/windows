@@ -9872,6 +9872,10 @@ cara yang benar</value>
     <value>Perangkat ini belum masuk untuk mengelolanya.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google mengakhiri login Anda sebelum ini selesai. Tidak ada yang hilang. Masuk ke Google lagi untuk melanjutkan.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google akan meminta agar aplikasi ini boleh mengelola Google Cloud Anda. Aplikasi menggunakannya hanya di perangkat ini, hanya sampai penyiapan selesai, dan tidak menyimpannya. Setelah itu aplikasi hanya memegang kunci terbatas untuk memulai, menghentikan, mengubah ukuran, atau menghapus yang disiapkannya.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

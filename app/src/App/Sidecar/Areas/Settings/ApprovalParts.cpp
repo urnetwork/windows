@@ -11,6 +11,7 @@
 #include <nlohmann/json.hpp>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -20,6 +21,7 @@
 namespace urnw::sidecar::settings {
 namespace {
 
+using Access = urnet::SidecarApprovalAccess;
 using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using Note = urnet::SidecarApprovalNote;
@@ -228,6 +230,42 @@ urnet::SidecarApprovalFieldList LinesOf(const ApprovalFields& fields) {
   return lines;
 }
 
+// Who asks, by address or by device; "" where the network has a name for neither.
+hstring AsksText(const Access& access) {
+  return NameText(access.person_name.empty() ? access.device_name : access.person_name);
+}
+
+// The request's lines without those that its names say. An access that this app has no words
+// for stays as the core wrote it.
+ApprovalFields UnnamedLines(const Detail& detail) {
+  if (!ApprovalIsNamed(detail)) return detail.fields;
+  const bool access = !account::SharedAccessText(detail.access->access_id).empty();
+  urnet::SidecarApprovalFieldList lines;
+  for (const Field& field : ValuesOf(detail.fields)) {
+    const std::string& label = field.label_id;
+    const bool said = label == urnet::SidecarApprovalFieldTarget || label == urnet::SidecarApprovalFieldFor ||
+                      label == urnet::SidecarApprovalFieldUntil || label == urnet::SidecarApprovalFieldReason ||
+                      (access && label == urnet::SidecarApprovalFieldAccess);
+    if (!said) lines.push_back(field);
+  }
+  return lines;
+}
+
+void AddAccess(kit::Facts& about, const Access& access) {
+  about.facts.push_back({Loc("approval_field_repository"), NameText(access.project_name)});
+  const hstring what = FactsLine({account::SharedAccessText(access.access_id),
+                                  access.one_device ? account::OneDeviceText(access.device_name) : hstring{}});
+  if (!what.empty()) about.facts.push_back({Loc("approval_field_access"), what});
+}
+
+// What the teammate wrote: words in quotes, and never a link.
+void AddReason(std::vector<kit::Item>& items, const Access& access) {
+  if (access.reason.empty()) return;
+  items.push_back({.key = "access-reason-title", .part = kit::SectionTitle{Loc("approval_field_reason")}});
+  items.push_back({.key = "access-reason",
+                   .part = kit::Words{hstring{L"\x201C" + std::wstring{NameText(access.reason)} + L"\x201D"}}});
+}
+
 kit::Facts AboutOf(const Detail& detail) {
   kit::Facts about;
   const auto add = [&about](const hstring& label, const hstring& value) {
@@ -239,6 +277,7 @@ kit::Facts AboutOf(const Detail& detail) {
     add(Loc("settings_approval_uses"), CountText(detail.use_count));
   }
   if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
+  if (ApprovalIsNamed(detail)) AddAccess(about, *detail.access);
   return about;
 }
 
@@ -260,8 +299,31 @@ void AddApprovalAsked(std::vector<kit::Item>& items, const std::string& key, con
   AddApprovalLines(items, key + "about", LinesOf(fields), std::move(facts));
 }
 
+bool ApprovalIsNamed(const Detail& detail) {
+  return detail.access && !detail.access->project_name.empty() &&
+         !(detail.access->person_name.empty() && detail.access->device_name.empty());
+}
+
 void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
-  AddApprovalAsked(items, {}, detail.meanings, detail.warnings, detail.fields, false, AboutOf(detail));
+  if (ApprovalIsNamed(detail)) {
+    items.push_back({.key = "access-wants",
+                     .part = kit::Words{Say("repo_access_wants", InSentence(AsksText(*detail.access)),
+                                            InSentence(detail.access->project_name))}});
+  }
+  AddApprovalAsked(items, {}, detail.meanings, detail.warnings, UnnamedLines(detail), false, AboutOf(detail));
+  if (ApprovalIsNamed(detail)) AddReason(items, *detail.access);
+}
+
+void AddApprovalReplaces(std::vector<kit::Item>& items, const Access& access) {
+  if (!access.replaces) return;
+  const hstring known = account::SharedAccessText(access.replaces_access_id);
+  const std::wstring has = InSentence(known.empty() ? NameText(access.replaces_access_id) : known);
+  AddSaid(items, "access-replaces",
+          access.replaces_until_millis == 0
+              ? Say("repo_access_replaces_theirs_open", has)
+              : Say("repo_access_replaces_theirs", has, InSentence(DateTimeText(access.replaces_until_millis))),
+          kit::Tone::Caution);
+  if (access.replaces_more) AddSaid(items, "access-less", Loc("repo_access_replaces_less"), kit::Tone::Caution);
 }
 
 std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
@@ -289,6 +351,10 @@ std::string ApprovalAsked(const urnet::SidecarApprovalDetail& detail) {
       for (const char* name : names) one.erase(name);
     }
   };
+  // for how long is the person's to choose, and what follows from that is said over the buttons
+  if (const auto access = asked.find("access"); access != asked.end() && access->is_object()) {
+    for (const char* set : {"hours", "hour_choices", "replaces_more"}) access->erase(set);
+  }
   without("events", {"version", "on"});
   without("workers", {"changed_at_millis", "signature_count"});
   return asked.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);

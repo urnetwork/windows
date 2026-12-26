@@ -25,6 +25,17 @@ kit::hstring NameText(std::string_view name) {
 std::wstring InSentence(std::string_view name) { return InSentence(NameText(name)); }
 std::wstring InSentence(const kit::hstring& words) { return OwnDirectionText(words, kit::ReadsFromRight()); }
 
+kit::hstring StartOf(std::string_view text) {
+  constexpr size_t kLetters = 60;
+  std::wstring start{NameText(text)};
+  std::replace(start.begin(), start.end(), L'\n', L' ');
+  if (start.size() <= kLetters) return kit::hstring{start};
+  size_t end = kLetters;
+  // not through a letter of two parts
+  if (0xDC00 <= start[end] && start[end] <= 0xDFFF) --end;
+  return kit::hstring{start.substr(0, end) + L"\x2026"};
+}
+
 kit::hstring StorageWords(const std::string& id, const std::string& deviceName) {
   const std::string_view key = StorageWordsKey(id, !deviceName.empty());
   return key.empty() ? kit::hstring{} : Say(key, InSentence(deviceName));

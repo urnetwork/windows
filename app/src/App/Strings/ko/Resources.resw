@@ -9872,6 +9872,10 @@
     <value>이 기기는 관리하기 위한 로그인이 되어 있지 않습니다.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>완료되기 전에 Google이 로그인을 종료했습니다. 잃은 것은 없습니다. 계속하려면 Google에 다시 로그인하세요.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google에서 이 앱이 Google Cloud를 관리하도록 허용할지 묻습니다. 앱은 이 권한을 이 기기에서만, 설정이 끝날 때까지만 사용하며 아무것도 보관하지 않습니다. 이후 앱은 설정한 항목을 시작, 중지, 크기 변경 또는 삭제하는 제한된 키만 보유합니다.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

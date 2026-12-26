@@ -10136,6 +10136,10 @@ richtig auf</value>
     <value>Dieses Gerät ist nicht angemeldet, um sie zu verwalten.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google hat deine Anmeldung beendet, bevor alles fertig war. Es ist nichts verloren. Melde dich noch einmal bei Google an, um weiterzumachen.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google fragt, ob diese App deine Google Cloud verwalten darf. Sie nutzt das nur auf diesem Gerät, nur bis die Einrichtung endet, und behält nichts davon. Danach hat die App nur einen eng begrenzten Schlüssel, um das Eingerichtete zu starten, zu stoppen, in der Größe zu ändern oder zu löschen.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

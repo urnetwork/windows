@@ -10016,6 +10016,10 @@ modo giusto</value>
     <value>Questo dispositivo non ha eseguito l’accesso per gestirla.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google ha chiuso il tuo accesso prima della fine. Non è andato perso nulla. Accedi di nuovo a Google per continuare.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google chiederà di consentire a questa app di gestire il tuo Google Cloud. L’app lo usa solo su questo dispositivo, solo fino alla fine della configurazione, e non ne conserva nulla. In seguito l’app conserva solo una chiave limitata per avviare, arrestare, ridimensionare o eliminare ciò che ha configurato.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

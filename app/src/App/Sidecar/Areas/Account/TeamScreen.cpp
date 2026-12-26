@@ -37,6 +37,7 @@ constexpr const char* kServicesUrl = "https://ur.io/services";
 hstring RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowPeople) return Loc("team_people");
   if (id == urnet::SidecarTeamRowDevices) return Loc("devices");
+  if (id == urnet::SidecarTeamRowProjects) return Loc("git_repositories");
   if (id == urnet::SidecarTeamRowWaiting) return Loc("waiting_for_approval");
   if (id == urnet::SidecarTeamRowAuthKeys) return Loc("team_auth_keys");
   if (id == urnet::SidecarTeamRowOauthClients) return Loc("team_oauth_clients");
@@ -52,6 +53,7 @@ hstring RowTitle(const std::string& id) {
 // The page of a row, "" for one that has none here.
 std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowPeople) return kTeamPeople;
+  if (id == urnet::SidecarTeamRowProjects) return kTeamRepositories;
   if (id == urnet::SidecarTeamRowWaiting) return kTeamWaiting;
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
@@ -660,7 +662,8 @@ Snapshot SampleTeam(const char* role) {
     sections.push_back(std::move(section));
   };
   add(urnet::SidecarTeamSectionPeople,
-      {SampleRow(urnet::SidecarTeamRowPeople, 23), SampleRow(urnet::SidecarTeamRowDevices, 100, true)});
+      {SampleRow(urnet::SidecarTeamRowPeople, 23), SampleRow(urnet::SidecarTeamRowDevices, 100, true),
+       SampleRow(urnet::SidecarTeamRowProjects, 4)});
   if (owner) {
     snapshot.seats_known = true;
     snapshot.seats_paid = 25;

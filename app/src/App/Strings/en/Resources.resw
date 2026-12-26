@@ -11111,6 +11111,10 @@ right way</value>
     <value>This device isn’t signed in to manage it.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google ended your sign-in before this was done. Nothing was lost. Sign in to Google again to go on.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_forget" xml:space="preserve">
     <value>Take it off the list</value>
     <comment>A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button, and the one that confirms it. It deletes nothing in the cloud.</comment>
@@ -26165,6 +26169,182 @@ run on community devices in a large selection of countries.</value>
   <data name="removed_access_title" xml:space="preserve">
     <value>Removed devices may still have access</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
+  <data name="repo_access_add_only" xml:space="preserve">
+    <value>Add files only</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What a person may do there: put files in, and read none.</comment>
+  </data>
+  <data name="repo_access_answered_on" xml:space="preserve">
+    <value>Requests for this repository are answered on {}.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Also in the sheet to ask and on a repository's page. Only that one device can approve a request. {device} is a device's name.</comment>
+  </data>
+  <data name="repo_access_approved" xml:space="preserve">
+    <value>Approved. It opens here in a moment.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the request was approved, and this device fetches what it needs to open it.</comment>
+  </data>
+  <data name="repo_access_as_asked" xml:space="preserve">
+    <value>As asked, until {}</value>
+    <comment>Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The first choice under "For how long": all of the time that was asked for. {date} is a date and time.</comment>
+  </data>
+  <data name="repo_access_ask" xml:space="preserve">
+    <value>Ask for access</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The button of one repository that opens the sheet to ask.</comment>
+  </data>
+  <data name="repo_access_ask_title" xml:space="preserve">
+    <value>Ask for access to {}</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. Its title. {name} is the repository's name.</comment>
+  </data>
+  <data name="repo_access_asked" xml:space="preserve">
+    <value>Your request was sent.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person's request was sent.</comment>
+  </data>
+  <data name="repo_access_closed" xml:space="preserve">
+    <value>Takes no requests</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row, in place of the button: its owner takes no requests.</comment>
+  </data>
+  <data name="repo_access_denied" xml:space="preserve">
+    <value>Your request was denied.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person's request was denied.</comment>
+  </data>
+  <data name="repo_access_empty" xml:space="preserve">
+    <value>Nobody in your team shows a repository yet</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where nobody shows one.</comment>
+  </data>
+  <data name="repo_access_empty_line" xml:space="preserve">
+    <value>To show one of yours, open it in Storage and choose Show it to your team.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under "Nobody in your team shows a repository yet". "Show it to your team" is a choice on a repository's page.</comment>
+  </data>
+  <data name="repo_access_end" xml:space="preserve">
+    <value>End access</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The button that ends one person's access, and the button that confirms it.</comment>
+  </data>
+  <data name="repo_access_end_done" xml:space="preserve">
+    <value>{} no longer has access.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after a person's access ended. {person} is a teammate, by their address.</comment>
+  </data>
+  <data name="repo_access_end_line" xml:space="preserve">
+    <value>They get nothing new from it. What they already copied stays with them. To get access again, they have to ask you.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under that question.</comment>
+  </data>
+  <data name="repo_access_end_title" xml:space="preserve">
+    <value>End {0}’s access to {1}?</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The question before a person's access ends. {person} is a teammate, by their address. {name} is the repository's name.</comment>
+  </data>
+  <data name="repo_access_ended" xml:space="preserve">
+    <value>Your access ended.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person had access, and it is over.</comment>
+  </data>
+  <data name="repo_access_error_closed" xml:space="preserve">
+    <value>This repository takes no requests any more.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent.</comment>
+  </data>
+  <data name="repo_access_error_elsewhere" xml:space="preserve">
+    <value>This can only be done on {}.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Nothing was done. {device} is a device's name.</comment>
+  </data>
+  <data name="repo_access_error_gone" xml:space="preserve">
+    <value>This has changed in the meantime. Nothing was done.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: somebody changed it on another device, or it is not shown any more.</comment>
+  </data>
+  <data name="repo_access_error_limit" xml:space="preserve">
+    <value>You have too many open requests. Take one back, or wait for an answer.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent: as many as are allowed are open.</comment>
+  </data>
+  <data name="repo_access_error_not_confirmed" xml:space="preserve">
+    <value>Your key didn’t confirm this. Nothing was done.</value>
+    <comment>Account &gt; Team &gt; Repositories and a git repository's own page. The person's fingerprint, face or key did not confirm what they did.</comment>
+  </data>
+  <data name="repo_access_error_off" xml:space="preserve">
+    <value>Your team can’t use this yet.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: the team can't do this yet.</comment>
+  </data>
+  <data name="repo_access_error_unsure" xml:space="preserve">
+    <value>It isn’t known yet whether this was done. The list shows it once it is.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. No answer came for what the person did last: asking, taking back, showing or ending an access.</comment>
+  </data>
+  <data name="repo_access_expired" xml:space="preserve">
+    <value>Nobody answered your request in time.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: nobody answered the person's request in time.</comment>
+  </data>
+  <data name="repo_access_hidden" xml:space="preserve">
+    <value>Your team no longer sees it. Whoever has access keeps it.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after the person turned off "Show it to your team".</comment>
+  </data>
+  <data name="repo_access_how_long" xml:space="preserve">
+    <value>For how long</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. Over the choice of 1 hour, 24 hours, 7 days or 30 days. Also on the page where the request is answered.</comment>
+  </data>
+  <data name="repo_access_line" xml:space="preserve">
+    <value>What your team shows. Ask for access, and whoever the repository belongs to answers.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under the page's title.</comment>
+  </data>
+  <data name="repo_access_no_match" xml:space="preserve">
+    <value>No repositories match.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where the search finds nothing.</comment>
+  </data>
+  <data name="repo_access_nobody" xml:space="preserve">
+    <value>Nobody else has access.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In place of the list of people.</comment>
+  </data>
+  <data name="repo_access_one_device" xml:space="preserve">
+    <value>Only on {}</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In a person's row: the access is for one of their devices alone. Also on the page where a request is answered. {device} is a device's name.</comment>
+  </data>
+  <data name="repo_access_reason" xml:space="preserve">
+    <value>Why you need it (they read this)</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. The field for the person's own words, which may stay empty.</comment>
+  </data>
+  <data name="repo_access_reason_long" xml:space="preserve">
+    <value>This is too long.</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. Under the field with the person's own words.</comment>
+  </data>
+  <data name="repo_access_replaces_less" xml:space="preserve">
+    <value>They would have less than they have now.</value>
+    <comment>Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. A warning: the access that the person is about to give is for less time than the one that stands, or allows less.</comment>
+  </data>
+  <data name="repo_access_replaces_theirs" xml:space="preserve">
+    <value>They have access now: {0}, until {1}. If you approve, the new access replaces it.</value>
+    <comment>Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with an end. {access} is "Read" or "Read and write". {date} is a date and time.</comment>
+  </data>
+  <data name="repo_access_replaces_theirs_open" xml:space="preserve">
+    <value>They have access now: {}, with no end. If you approve, the new access replaces it.</value>
+    <comment>Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with no end. {access} is "Read" or "Read and write".</comment>
+  </data>
+  <data name="repo_access_replaces_yours" xml:space="preserve">
+    <value>You have access until {}. If they approve, the new access replaces it.</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with an end. {date} is a date and time.</comment>
+  </data>
+  <data name="repo_access_replaces_yours_open" xml:space="preserve">
+    <value>You have access with no end. If they approve, the new access replaces it and does have an end.</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with no end.</comment>
+  </data>
+  <data name="repo_access_search" xml:space="preserve">
+    <value>Search repositories</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The search field.</comment>
+  </data>
+  <data name="repo_access_shorter" xml:space="preserve">
+    <value>They can give you less time, never more.</value>
+    <comment>The sheet where a member of a team asks a teammate for access to a git repository. Under the choice of how long.</comment>
+  </data>
+  <data name="repo_access_show_note" xml:space="preserve">
+    <value>Your team then sees its name and that it’s yours.</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under the switch "Show it to your team" while it is off. Their names are what the team reads.</comment>
+  </data>
+  <data name="repo_access_taken_back" xml:space="preserve">
+    <value>You took back your request.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person took back their own request.</comment>
+  </data>
+  <data name="repo_access_waiting" xml:space="preserve">
+    <value>You asked. It can be answered until {}.</value>
+    <comment>Account &gt; Team &gt; Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person asked, and nobody has answered yet. {date} is a date and time.</comment>
+  </data>
+  <data name="repo_access_wants" xml:space="preserve">
+    <value>{0} asks for access to {1}</value>
+    <comment>Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The page's first line. {person} is a teammate, by their address. {name} is the repository's name.</comment>
+  </data>
+  <data name="repo_access_who" xml:space="preserve">
+    <value>Who has access</value>
+    <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The title of the list of people.</comment>
   </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Resend link</value>

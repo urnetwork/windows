@@ -10016,6 +10016,10 @@ juiste manier</value>
     <value>Dit apparaat is niet ingelogd om de machine te beheren.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google heeft je aanmelding beëindigd voordat dit klaar was. Er is niets verloren gegaan. Log opnieuw in bij Google om verder te gaan.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google vraagt of deze app je Google Cloud mag beheren. De app gebruikt dat alleen op dit apparaat, alleen tot de installatie klaar is, en bewaart er niets van. Daarna heeft de app alleen een beperkte sleutel om te starten, te stoppen, te vergroten of verkleinen of te verwijderen wat ze heeft ingesteld.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

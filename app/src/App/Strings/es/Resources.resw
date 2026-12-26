@@ -10136,6 +10136,10 @@ de la manera correcta</value>
     <value>Este dispositivo no ha iniciado sesión para gestionarla.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google cerró tu sesión antes de terminar. No se perdió nada. Vuelve a iniciar sesión en Google para continuar.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google te pedirá permitir que esta app gestione tu Google Cloud. Lo usa solo en este dispositivo, solo hasta que termine la configuración, y no guarda nada. Después, la app conserva solo una clave limitada para iniciar, detener, cambiar de tamaño o eliminar lo que configuró.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

@@ -10016,6 +10016,10 @@ maneira certa</value>
     <value>Este dispositivo não tem sessão iniciada para a gerir.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>A Google terminou a sua sessão antes de isto estar concluído. Nada se perdeu. Inicie sessão na Google novamente para continuar.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>A Google vai pedir para permitir que esta app faça a gestão do seu Google Cloud. A app usa essa permissão só neste dispositivo, só até a configuração terminar, e não guarda nada. Depois, a app mantém apenas uma chave limitada para iniciar, parar, redimensionar ou eliminar o que configurou.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

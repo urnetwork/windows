@@ -10304,6 +10304,10 @@ właściwy sposób</value>
     <value>To urządzenie nie jest zalogowane, aby nią zarządzać.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google zakończył logowanie, zanim to się skończyło. Nic nie przepadło. Zaloguj się ponownie do Google, aby kontynuować.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google zapyta, czy ta aplikacja może zarządzać Twoim Google Cloud. Aplikacja używa tego tylko na tym urządzeniu, tylko do końca konfiguracji, i niczego z tego nie zachowuje. Potem ma jedynie ograniczony klucz do uruchamiania, zatrzymywania, zmiany rozmiaru lub usuwania tego, co skonfigurowała.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

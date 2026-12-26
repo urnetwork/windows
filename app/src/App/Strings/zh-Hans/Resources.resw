@@ -9992,6 +9992,10 @@
     <value>此设备尚未登录，无法管理它。</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>在完成之前，Google 结束了你的登录。没有丢失任何内容。请重新登录 Google 以继续。</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google 会请求允许此应用管理你的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

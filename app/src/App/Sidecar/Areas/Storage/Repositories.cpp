@@ -17,11 +17,11 @@ using kit::hstring;
 using pages::Loc;
 using Repository = urnet::SidecarStorageRepository;
 
-namespace {
-
-hstring NameOf(const Repository& repository) {
+hstring RepositoryName(const Repository& repository) {
   return NameText(repository.name.empty() ? repository.key : repository.name);
 }
+
+namespace {
 
 hstring RepositoryFacts(const Repository& repository) {
   if (repository.unfinished) {
@@ -35,29 +35,43 @@ hstring RepositoryFacts(const Repository& repository) {
                     repository.for_team ? Loc("storage_repository_shown") : hstring{}});
 }
 
+kit::Row AddressRow(const Repository& repository, const std::function<void(const std::string& address)>& copy) {
+  return {.key = "address-" + repository.key,
+          .title = hstring{LeftToRightText(std::wstring_view(winrt::to_hstring(repository.address)))},
+          .code = true,
+          .whole = true,
+          .spoken = FactsLine({Say("storage_repository_address", InSentence(RepositoryName(repository))),
+                               NameText(repository.address)}),
+          .end = kit::End::Act({.label = Loc("copy"),
+                                .run = [copy, address = repository.address] { copy(address); }})};
+}
+
 }  // namespace
 
 void AddRepository(kit::Group& group, const Repository& repository, const RepositoryActs& acts) {
-  kit::Row row{.key = "repository-" + repository.key, .title = NameOf(repository), .supporting = RepositoryFacts(repository)};
+  kit::Row row{.key = "repository-" + repository.key, .title = RepositoryName(repository), .supporting = RepositoryFacts(repository)};
   if (repository.unfinished && repository.device_name.empty() && !repository.name.empty() && acts.finish) {
     row.end = kit::End::Act({.label = Loc("bot_thr_finish"),
                              .run = [finish = acts.finish, name = repository.name] { finish(name); },
                              .enabled = !acts.making,
                              .busy = acts.making});
+  } else if (!repository.unfinished && acts.open) {
+    row.end = kit::End::Go();
+    row.press = [open = acts.open, key = repository.key] { open(key); };
   }
   group.rows.push_back(std::move(row));
   // there is nothing to clone before it is finished
-  if (repository.unfinished || repository.address.empty()) return;
-  group.rows.push_back(
-      {.key = "address-" + repository.key,
-       .title = hstring{LeftToRightText(std::wstring_view(winrt::to_hstring(repository.address)))},
-       .code = true,
-       .whole = true,
-       .spoken = FactsLine({Say("storage_repository_address", InSentence(repository.name.empty() ? repository.key
-                                                                                                  : repository.name)),
-                            NameText(repository.address)}),
-       .end = kit::End::Act({.label = Loc("copy"),
-                             .run = [copy = acts.copy, address = repository.address] { copy(address); }})});
+  if (!repository.unfinished && !repository.address.empty()) group.rows.push_back(AddressRow(repository, acts.copy));
+}
+
+void AddRepositoryAbout(std::vector<kit::Item>& items, const Repository& repository, const RepositoryActs& acts) {
+  // whether the Team sees it is the page's own part
+  if (const char* access = RepositoryAccessKey(repository.access_id)) {
+    items.push_back({.key = "about", .part = kit::Note{Loc(access)}});
+  }
+  if (!repository.address.empty()) {
+    items.push_back({.key = "address", .part = kit::Group{{AddressRow(repository, acts.copy)}}});
+  }
 }
 
 hstring RepositoryAnswerWords(const urnet::SidecarStorageRepositoryAnswer& answer) {

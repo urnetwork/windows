@@ -10016,6 +10016,10 @@ inşa edin</value>
     <value>Bu cihazda, onu yönetmek için oturum açılmamış.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google, bu iş bitmeden oturumunuzu sonlandırdı. Hiçbir şey kaybolmadı. Devam etmek için Google’da yeniden oturum açın.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google, bu uygulamanın Google Cloud’unuzu yönetmesine izin vermenizi isteyecek. Uygulama bunu yalnızca bu cihazda, yalnızca kurulum bitene kadar kullanır ve hiçbirini saklamaz. Sonrasında uygulamada yalnızca kurduğu şeyi başlatmak, durdurmak, yeniden boyutlandırmak veya silmek için dar kapsamlı bir anahtar kalır.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

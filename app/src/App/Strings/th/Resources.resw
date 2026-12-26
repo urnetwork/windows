@@ -9872,6 +9872,10 @@
     <value>อุปกรณ์นี้ยังไม่ได้ลงชื่อเข้าใช้เพื่อจัดการ</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google สิ้นสุดการลงชื่อเข้าใช้ของคุณก่อนที่จะเสร็จ ไม่มีอะไรสูญหาย ลงชื่อเข้าใช้ Google อีกครั้งเพื่อทำต่อ</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google จะขอให้อนุญาตแอปนี้จัดการ Google Cloud ของคุณ แอปใช้สิทธิ์นี้บนอุปกรณ์นี้เท่านั้น จนกว่าการตั้งค่าจะเสร็จเท่านั้น และไม่เก็บไว้เลย หลังจากนั้นแอปจะมีเพียงคีย์แบบจำกัดสำหรับเริ่ม หยุด ปรับขนาด หรือลบสิ่งที่แอปตั้งค่าไว้</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>

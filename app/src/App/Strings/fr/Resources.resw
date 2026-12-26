@@ -10016,6 +10016,10 @@ bonne manière</value>
     <value>Cet appareil n’est pas connecté pour la gérer.</value>
     <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
   </data>
+  <data name="cloud_error_sign_in_ended" xml:space="preserve">
+    <value>Google a mis fin à votre connexion avant la fin. Rien n’a été perdu. Reconnectez-vous à Google pour continuer.</value>
+    <comment>The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.</comment>
+  </data>
   <data name="cloud_google_asks" xml:space="preserve">
     <value>Google vous demandera d’autoriser cette app à gérer votre Google Cloud. Elle ne s’en sert que sur cet appareil, que jusqu’à la fin de la configuration, et n’en garde rien. Ensuite, l’app ne conserve qu’une clé restreinte pour démarrer, arrêter, redimensionner ou supprimer ce qu’elle a mis en place.</value>
     <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>
