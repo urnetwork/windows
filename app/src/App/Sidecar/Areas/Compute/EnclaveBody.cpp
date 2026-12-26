@@ -31,7 +31,7 @@ void AddEnclaves(std::vector<kit::Item>& items, const Plans::Snapshot& now, cons
   for (const auto& enclave : ValuesOf(now.enclaves)) {
     kit::Row row{.key = "enclave-" + enclave.enclave_id, .title = NameText(enclave.name), .whole = true};
     row.pill = bot::TierPill(enclave.tier_id);
-    row.supporting = bot::Paragraphs(
+    row.supporting = bot::RowLines(
         {enclave.reserved_until_millis <= 0
              ? hstring{}
              : Say("compute_tier_reserved", InSentence(DayText(enclave.reserved_until_millis)),

@@ -101,6 +101,16 @@ std::wstring TimeOfDay(int64_t atMillis) {
   return std::wstring{kit::OwnDigits(winrt::to_string(text))};
 }
 
+hstring Joined(const std::vector<hstring>& parts, std::wstring_view between) {
+  std::wstring all;
+  for (const hstring& part : parts) {
+    if (part.empty()) continue;
+    if (!all.empty()) all += between;
+    all += part;
+  }
+  return hstring{all};
+}
+
 }  // namespace
 
 std::wstring CountIn(int64_t count) { return std::wstring{kit::CountText(count)}; }
@@ -202,15 +212,9 @@ hstring TookText(int64_t millis) {
   return Say("bot_run_duration", seconds);
 }
 
-hstring Paragraphs(const std::vector<hstring>& parts) {
-  std::wstring all;
-  for (const hstring& part : parts) {
-    if (part.empty()) continue;
-    if (!all.empty()) all += L"\n\n";
-    all += part;
-  }
-  return hstring{all};
-}
+hstring Paragraphs(const std::vector<hstring>& parts) { return Joined(parts, L"\n\n"); }
+
+hstring RowLines(const std::vector<hstring>& parts) { return Joined(parts, L"\n"); }
 
 // ---- the session ----
 

@@ -15585,6 +15585,14 @@
     <value>صفحه‌های وب را باز می‌کند.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
+  <data name="go_app_area_internet" xml:space="preserve">
+    <value>به اینترنت وصل می‌شود.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.</comment>
+  </data>
+  <data name="go_app_area_listen" xml:space="preserve">
+    <value>اتصال‌های دستگاه‌های شبکهٔ شما را می‌پذیرد.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.</comment>
+  </data>
   <data name="go_app_area_mail" xml:space="preserve">
     <value>ایمیل می‌فرستد.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
@@ -15592,6 +15600,10 @@
   <data name="go_app_area_models" xml:space="preserve">
     <value>از مدل‌های هوش مصنوعی می‌پرسد.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.</comment>
+  </data>
+  <data name="go_app_area_net" xml:space="preserve">
+    <value>به رایانه‌های دیگر وصل می‌شود و اتصال می‌پذیرد.</value>
+    <comment>Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.</comment>
   </data>
   <data name="go_app_area_other" xml:space="preserve">
     <value>از «{}» استفاده می‌کند که این برنامه نمی‌شناسد.</value>
@@ -15609,6 +15621,10 @@
     <value>نشانی‌های وب منتشر می‌کند.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.</comment>
   </data>
+  <data name="go_app_ask_connect" xml:space="preserve">
+    <value>{0} می‌خواهد به {1} وصل شود.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.</comment>
+  </data>
   <data name="go_app_ask_folder_read" xml:space="preserve">
     <value>{0} می‌خواهد پوشهٔ {1} را بخواند.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
@@ -15616,6 +15632,10 @@
   <data name="go_app_ask_folder_write" xml:space="preserve">
     <value>{0} می‌خواهد پوشهٔ {1} را بخواند و در آن بنویسد.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
+  </data>
+  <data name="go_app_ask_listen" xml:space="preserve">
+    <value>{0} می‌خواهد با نام {1} اتصال بپذیرد.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.</comment>
   </data>
   <data name="go_app_ask_mail" xml:space="preserve">
     <value>{0} می‌خواهد به {1} ایمیل بفرستد.</value>
@@ -18832,6 +18852,10 @@
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>دستگاه دیگر دادهٔ تازه‌ای دریافت نمی‌کند و نمی‌تواند از طرف شما کاری انجام دهد. آنچه قبلاً دریافت کرده است باقی می‌ماند.</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
+  </data>
+  <data name="other_device_moving" xml:space="preserve">
+    <value>فضای ذخیره‌سازی شما هنوز در حال انتقال از {} است. آنچه هنوز نرسیده فقط آنجاست، پس این دستگاه را اکنون نمی‌توان حذف کرد.</value>
+    <comment>Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
     <value>تأیید حضور لازم است و این دستگاه کلیدی برای آن ندارد. از دستگاه دیگری استفاده کنید.</value>
@@ -22157,6 +22181,14 @@
   <data name="recovery_code_use" xml:space="preserve">
     <value>استفاده از کد بازیابی</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_waits" xml:space="preserve">
+    <value>ابتدا یک مالک یا مدیر باید کد شما را تأیید کند. تا آن زمان فعال نیست.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.</comment>
+  </data>
+  <data name="recovery_code_waits_replace" xml:space="preserve">
+    <value>اگر کد تازه‌ای بسازید، کدی که در انتظار است هرگز فعال نمی‌شود.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.</comment>
   </data>
   <data name="recovery_code_word" xml:space="preserve">
     <value>کلمهٔ شمارهٔ {} در فهرست نیست. املای آن را بررسی کنید.</value>
@@ -25491,6 +25523,14 @@
     <value>ابتدا URnetwork را روی {} به‌روزرسانی کنید.</value>
     <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
   </data>
+  <data name="storage_move_closed" xml:space="preserve">
+    <value>تغییرات {} تا آن زمان منتظر می‌ماند. می‌توانید این پوشه را بخوانید.</value>
+    <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
+  </data>
+  <data name="storage_move_depositing" xml:space="preserve">
+    <value>تا وقتی دوباره متصلشان نکرده‌اید، این‌ها نمی‌توانند چیزی به پوشه‌های این دستگاه تحویل دهند: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{0} از {1}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -25554,6 +25594,34 @@
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>همه‌چیز سر جایش می‌ماند تا در مقصد بررسی شود.</value>
     <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_left_ask" xml:space="preserve">
+    <value>بدون این پوشه‌ها هم ادامه می‌دهید؟</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.</comment>
+  </data>
+  <data name="storage_move_left_body" xml:space="preserve">
+    <value>پوشه‌های خودتان برای ۷ روز به زباله‌دان می‌روند. اگر هنوز می‌توانید {} را روشن کنید، به‌جای این کار همان را انجام دهید تا انتقال خودش ادامه پیدا کند.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_broken" xml:space="preserve">
+    <value>کامل نرسیده یا مال کس دیگری است</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.</comment>
+  </data>
+  <data name="storage_move_left_keyless" xml:space="preserve">
+    <value>فقط {} می‌تواند آن را بخواند</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_prompt.one" xml:space="preserve">
+    <value>ادامه بدون {} پوشه</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.other" xml:space="preserve">
+    <value>ادامه بدون {} پوشه</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_title" xml:space="preserve">
+    <value>این پوشه‌های {} را نمی‌توان نگه داشت</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>
   </data>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>اول آنچه منتقل می‌شود فهرست می‌شود. اگر چیزی نیاز به بررسی داشته باشد، پیش از انتقال از شما پرسیده می‌شود.</value>
@@ -25711,6 +25779,10 @@
     <value>مکث</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
+  <data name="storage_move_readers" xml:space="preserve">
+    <value>بر پایهٔ قوانین شبکهٔ شما، وقتی پوشه‌های این دستگاه به آنجا برسند، این‌ها می‌توانند آن پوشه‌ها را بخوانند: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>عامل‌ها و سرورهایی که فقط فضای ذخیره‌سازی قبلی می‌پذیرفت باید دوباره پذیرفته شوند.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
@@ -25795,6 +25867,22 @@
     <value>این‌ها هنوز در زباله‌دان این دستگاه هستند و پس از رفتن دستگاه به فضای ذخیره‌سازی جدید قابل بازیابی نیستند: {}. آنچه را می‌خواهید نگه دارید همین حالا بازیابی کنید.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
+  <data name="storage_move_turn_on_body" xml:space="preserve">
+    <value>هر یک از این دستگاه‌ها شاید کلید پوشه‌هایی از {} را داشته باشد. هر کدام را چند دقیقه روشن کنید یا آن‌هایی را که برنمی‌گردند حذف کنید. سپس دوباره امتحان کنید.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_turn_on_first" xml:space="preserve">
+    <value>ابتدا این‌ها را چند دقیقه روشن کنید یا آن‌هایی را که برنمی‌گردند حذف کنید.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.</comment>
+  </data>
+  <data name="storage_move_turn_on_phone" xml:space="preserve">
+    <value>URnetwork را روی آن باز کنید</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.</comment>
+  </data>
+  <data name="storage_move_turn_on_title" xml:space="preserve">
+    <value>ابتدا این‌ها را روشن کنید</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.</comment>
+  </data>
   <data name="storage_move_unpaid" xml:space="preserve">
     <value>تنظیمات و فهرست دستگاه‌های شما اکنون نزد URnetwork هستند. ایمیل، نشست‌ها و فایل‌های شما تا وقتی هزینهٔ Team را پرداخت نکنید روی این دستگاه می‌مانند. همه‌چیز مثل قبل کار می‌کند.</value>
     <comment>After the first part of the move, before the payment.</comment>
@@ -25862,6 +25950,10 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>کدام انتقال</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_move_whole_arrival" xml:space="preserve">
+    <value>هنگام انتقال این پوشه‌ها می‌توانید آن‌ها را بخوانید و تغییراتشان منتظر می‌ماند تا همه‌چیز برسد: {}</value>
+    <comment>Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.</comment>
   </data>
   <data name="storage_moving" xml:space="preserve">
     <value>فضای ذخیره‌سازی شما در حال انتقال است. کمی بعد دوباره امتحان کنید.</value>
@@ -26118,6 +26210,10 @@
   <data name="storage_restore_needs_you" xml:space="preserve">
     <value>بازیابی از برون‌بری منتظر شماست.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
+  </data>
+  <data name="storage_restore_new_code" xml:space="preserve">
+    <value>فضای ذخیره‌سازی شما برگشت و یک گام مانده است. در این برون‌بری درخواست بازی برای راه دادن یک دستگاه با 12 واژهٔ شما هست. برای بستن آن، کد تازه‌ای بسازید.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
   </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>این دستگاه برای این برون‌بری جا ندارد. کمی جا باز کنید و دوباره تلاش کنید.</value>
@@ -27174,6 +27270,26 @@
   <data name="team_change_recovery" xml:space="preserve">
     <value>با کلید بازیابی</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
+  </data>
+  <data name="team_change_recovery_code" xml:space="preserve">
+    <value>تأیید یک کد بازیابی</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.</comment>
+  </data>
+  <data name="team_change_recovery_code_body" xml:space="preserve">
+    <value>این شخص با این کد می‌تواند دستگاه بعدی خود را راه دهد. فقط اگر خودش به شما گفته که آن را درخواست کرده است، امضا کنید.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.</comment>
+  </data>
+  <data name="team_change_recovery_code_compromised" xml:space="preserve">
+    <value>شاید کد قبلی این شخص دست کس دیگری باشد.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.</comment>
+  </data>
+  <data name="team_change_recovery_code_first" xml:space="preserve">
+    <value>این شخص هنوز کد بازیابی ندارد.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.</comment>
+  </data>
+  <data name="team_change_recovery_code_replaces" xml:space="preserve">
+    <value>جای کدی را می‌گیرد که این شخص اکنون دارد و آن کد از کار می‌افتد.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>با کلید بازیابی امضا شده است، پس هر چند مدیر هم که امضا کنند، زودتر از سه روز پس از آن اجرا نمی‌شود. تا آن زمان یک مدیر می‌تواند جلوی آن را بگیرد.</value>
@@ -28647,9 +28763,37 @@
     <value>آزمون‌هایی که پیش از هر ذخیره اجرا می‌شوند: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.</comment>
   </data>
+  <data name="team_rules_tests_fail" xml:space="preserve">
+    <value>یک آزمون در سیاست ناموفق است، پس هیچ چیز را نمی‌توان ذخیره کرد. ابتدا آزمون یا قانون را تغییر دهید.</value>
+    <comment>Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.</comment>
+  </data>
   <data name="team_rules_unknown" xml:space="preserve">
     <value>این دستگاه نمی‌تواند تشخیص دهد</value>
     <comment>Check access (TM7): the answer, over its reason: neither yes nor no.</comment>
+  </data>
+  <data name="team_rules_unlock" xml:space="preserve">
+    <value>افراد می‌توانند آنچه را عاملی روی رایانهٔ خودشان درخواست می‌کند با باز کردن قفل همان رایانه تأیید کنند.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_off" xml:space="preserve">
+    <value>در این حالت باز کردن قفل رایانه هیچ چیز را تأیید نمی‌کند، حتی درخواست‌های باز را. آن‌ها برای دستگاه‌های دیگر آن شخص باز می‌مانند.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_on" xml:space="preserve">
+    <value>در این حالت افراد می‌توانند با باز کردن قفل رایانهٔ خود تأیید کنند. این فقط برای همان یک درخواستی است که می‌بینند.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.</comment>
+  </data>
+  <data name="team_rules_unlock_note" xml:space="preserve">
+    <value>این یعنی Windows Hello، Touch ID یا گذرواژهٔ رایانه، هر بار برای یک درخواست. وقتی خاموش است، دستگاه دیگری از آن شخص باید تأیید کند.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.</comment>
+  </data>
+  <data name="team_rules_unlock_on_except" xml:space="preserve">
+    <value>بعضی قوانین روش‌های اثبات هویت خودشان را نام می‌برند و آن‌ها باز کردن قفل را نمی‌پذیرند. این کلید آن قوانین را تغییر نمی‌دهد.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.</comment>
+  </data>
+  <data name="team_rules_unlock_some" xml:space="preserve">
+    <value>بعضی قوانین هنوز باز کردن قفل رایانه را می‌پذیرند. این کلید آن‌ها را تغییر نمی‌دهد.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.</comment>
   </data>
   <data name="team_rules_unsaved" xml:space="preserve">
     <value>تغییرات ذخیره‌نشده: {}</value>

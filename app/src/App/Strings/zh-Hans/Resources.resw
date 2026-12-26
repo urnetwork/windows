@@ -15461,6 +15461,14 @@
     <value>打开网页。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
+  <data name="go_app_area_internet" xml:space="preserve">
+    <value>连接到互联网。</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.</comment>
+  </data>
+  <data name="go_app_area_listen" xml:space="preserve">
+    <value>接受来自你网络中设备的连接。</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.</comment>
+  </data>
   <data name="go_app_area_mail" xml:space="preserve">
     <value>发送邮件。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
@@ -15468,6 +15476,10 @@
   <data name="go_app_area_models" xml:space="preserve">
     <value>询问 AI 模型。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.</comment>
+  </data>
+  <data name="go_app_area_net" xml:space="preserve">
+    <value>连接到其他电脑并接受连接。</value>
+    <comment>Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.</comment>
   </data>
   <data name="go_app_area_other" xml:space="preserve">
     <value>使用此应用不认识的“{}”。</value>
@@ -15485,6 +15497,10 @@
     <value>发布网址。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.</comment>
   </data>
+  <data name="go_app_ask_connect" xml:space="preserve">
+    <value>{0} 想要连接到 {1}。</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.</comment>
+  </data>
   <data name="go_app_ask_folder_read" xml:space="preserve">
     <value>{0} 想要读取文件夹 {1}。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
@@ -15492,6 +15508,10 @@
   <data name="go_app_ask_folder_write" xml:space="preserve">
     <value>{0} 想要读写文件夹 {1}。</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
+  </data>
+  <data name="go_app_ask_listen" xml:space="preserve">
+    <value>{0} 想要以 {1} 的名称接受连接。</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.</comment>
   </data>
   <data name="go_app_ask_mail" xml:space="preserve">
     <value>{0} 想要向 {1} 发送邮件。</value>
@@ -18628,6 +18648,10 @@
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>设备将无法接收新数据，也无法代你操作。已下载的数据仍会保留。</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
+  </data>
+  <data name="other_device_moving" xml:space="preserve">
+    <value>你的存储仍在从 {} 移出。尚未到达的内容只在那里，因此现在无法移除该设备。</value>
+    <comment>Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
     <value>需要验证本人在场，但此设备没有相应的密钥。请使用其他设备。</value>
@@ -21897,6 +21921,14 @@
   <data name="recovery_code_use" xml:space="preserve">
     <value>使用恢复码</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_waits" xml:space="preserve">
+    <value>必须先由所有者或管理员批准你的代码。在此之前，它不会生效。</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.</comment>
+  </data>
+  <data name="recovery_code_waits_replace" xml:space="preserve">
+    <value>如果你创建新代码，正在等待的代码将永远不会生效。</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.</comment>
   </data>
   <data name="recovery_code_word" xml:space="preserve">
     <value>第 {} 个单词不在词表中。请检查拼写。</value>
@@ -26771,6 +26803,14 @@
     <value>请先在 {} 上更新 URnetwork。</value>
     <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
   </data>
+  <data name="storage_move_closed" xml:space="preserve">
+    <value>对 {} 的更改要等到那时才会进行。你可以读取该文件夹。</value>
+    <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
+  </data>
+  <data name="storage_move_depositing" xml:space="preserve">
+    <value>在你重新连接之前，这些无法向此设备的文件夹传送任何内容：{}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{0}，共 {1}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -26834,6 +26874,30 @@
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>在目标处核对之前，一切保持原位。</value>
     <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_left_ask" xml:space="preserve">
+    <value>也不带这些文件夹继续？</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.</comment>
+  </data>
+  <data name="storage_move_left_body" xml:space="preserve">
+    <value>你自己的文件夹会移至回收站，保留 7 天。如果你还能打开 {}，请改为打开它，移动会自动继续。</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_broken" xml:space="preserve">
+    <value>它没有完整到达，或者属于其他人</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.</comment>
+  </data>
+  <data name="storage_move_left_keyless" xml:space="preserve">
+    <value>只有 {} 可以读取它</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_prompt.other" xml:space="preserve">
+    <value>不带 {} 个文件夹继续</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_title" xml:space="preserve">
+    <value>无法保留 {} 上的这些文件夹</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>
   </data>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>先列出要移动的内容。如有需要查看的，移动前会先问你。</value>
@@ -26991,6 +27055,10 @@
     <value>暂停</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
+  <data name="storage_move_readers" xml:space="preserve">
+    <value>按你网络的规则，此设备的文件夹到达那里后，以下各方可以读取它们：{}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>仅由旧存储准入的智能体和服务器需要重新准入。</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
@@ -27075,6 +27143,22 @@
     <value>这些内容仍在此设备的回收站中，设备切换后将无法恢复：{}。请现在恢复你想保留的内容。</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
+  <data name="storage_move_turn_on_body" xml:space="preserve">
+    <value>这些设备中的每一台都可能有 {} 上文件夹的密钥。请将每台设备打开几分钟，或移除不会再回来的设备。然后重试。</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_turn_on_first" xml:space="preserve">
+    <value>请先将这些设备打开几分钟，或移除不会再回来的设备。</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.</comment>
+  </data>
+  <data name="storage_move_turn_on_phone" xml:space="preserve">
+    <value>在该设备上打开 URnetwork</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.</comment>
+  </data>
+  <data name="storage_move_turn_on_title" xml:space="preserve">
+    <value>请先打开这些设备</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.</comment>
+  </data>
   <data name="storage_move_unpaid" xml:space="preserve">
     <value>你的设置和设备列表现在已在 URnetwork。在你为 Team 付款之前，你的邮件、会话和文件会留在此设备上。一切照常运行。</value>
     <comment>After the first part of the move, before the payment.</comment>
@@ -27142,6 +27226,10 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>哪次移动</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_move_whole_arrival" xml:space="preserve">
+    <value>移动期间你可以读取这些文件夹，对它们的更改要等到全部到达后才会进行：{}</value>
+    <comment>Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.</comment>
   </data>
   <data name="storage_moving" xml:space="preserve">
     <value>你的存储正在移动。请稍后再试。</value>
@@ -27442,6 +27530,10 @@
   <data name="storage_restore_needs_you" xml:space="preserve">
     <value>从导出文件的恢复正在等你操作。</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
+  </data>
+  <data name="storage_restore_new_code" xml:space="preserve">
+    <value>你的存储已恢复，还剩一步。此导出中有一个未关闭的请求，要用你的 12 个词让一台设备加入。请创建新代码来关闭它。</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
   </data>
   <data name="storage_restore_no_room" xml:space="preserve">
     <value>浏览器没有空间存放此导出。请在这台电脑上腾出一些空间后重试。</value>
@@ -28486,6 +28578,26 @@
   <data name="team_change_recovery" xml:space="preserve">
     <value>使用恢复密钥</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
+  </data>
+  <data name="team_change_recovery_code" xml:space="preserve">
+    <value>批准恢复码</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.</comment>
+  </data>
+  <data name="team_change_recovery_code_body" xml:space="preserve">
+    <value>有了此恢复码，此人可以让自己的下一台设备加入。只有当此人亲自告诉你是其本人请求了此恢复码时，才签名。</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.</comment>
+  </data>
+  <data name="team_change_recovery_code_compromised" xml:space="preserve">
+    <value>其他人可能持有此人的旧恢复码。</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.</comment>
+  </data>
+  <data name="team_change_recovery_code_first" xml:space="preserve">
+    <value>此人还没有恢复码。</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.</comment>
+  </data>
+  <data name="team_change_recovery_code_replaces" xml:space="preserve">
+    <value>它会取代此人现在的恢复码，现在的恢复码将停止工作。</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>这是用恢复密钥签名的，因此无论有多少管理员签名，最早也要三天后才会生效。在此之前，管理员可以阻止它。</value>
@@ -29951,9 +30063,37 @@
     <value>每次保存前运行的测试：{}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.</comment>
   </data>
+  <data name="team_rules_tests_fail" xml:space="preserve">
+    <value>策略中有一项测试未通过，因此无法保存任何内容。请先更改该测试或规则。</value>
+    <comment>Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.</comment>
+  </data>
   <data name="team_rules_unknown" xml:space="preserve">
     <value>此设备无法判断</value>
     <comment>Check access (TM7): the answer, over its reason: neither yes nor no.</comment>
+  </data>
+  <data name="team_rules_unlock" xml:space="preserve">
+    <value>每个人都可以用解锁自己电脑的方式，批准该电脑上的智能体所请求的内容。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_off" xml:space="preserve">
+    <value>此后，解锁电脑不再批准任何请求，包括尚未处理的请求。这些请求会继续保留，供此人的其他设备处理。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_on" xml:space="preserve">
+    <value>此后，每个人都可以用解锁自己电脑的方式批准。这只对其看到的那一个请求有效。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.</comment>
+  </data>
+  <data name="team_rules_unlock_note" xml:space="preserve">
+    <value>这是指 Windows Hello、Touch ID 或电脑的密码，每次只用于一个请求。关闭时，必须由此人的另一台设备批准。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.</comment>
+  </data>
+  <data name="team_rules_unlock_on_except" xml:space="preserve">
+    <value>有些规则指定了自己的验证方式，这些方式不接受解锁。此开关不会更改这些规则。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.</comment>
+  </data>
+  <data name="team_rules_unlock_some" xml:space="preserve">
+    <value>有些规则仍接受解锁电脑的方式。此开关不会更改这些规则。</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.</comment>
   </data>
   <data name="team_rules_unsaved" xml:space="preserve">
     <value>未保存的更改：{}</value>

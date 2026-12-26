@@ -54,6 +54,8 @@ int64_t DayStartMillis(int daysAgo);
 hstring TookText(int64_t millis);
 // Each that says something, with an empty line between.
 hstring Paragraphs(const std::vector<hstring>& parts);
+// Each that says something, on a line of its own: a row's facts.
+hstring RowLines(const std::vector<hstring>& parts);
 
 // ---- the session ----
 

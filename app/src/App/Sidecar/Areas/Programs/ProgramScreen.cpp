@@ -471,7 +471,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
       const int64_t saved = now.times->month_saving_nano_usd;
       const hstring facts = FactsLine({NextRunWords(now.times->paused, now.times->next_run_at_millis),
                                        saved == 0 ? hstring{} : Say("programs_local_month_saving", SpentIn(saved))});
-      row.supporting = Paragraphs({facts, ScheduleOutcomeWords(*now.times)});
+      row.supporting = RowLines({facts, ScheduleOutcomeWords(*now.times)});
     } else {
       row.end = kit::End::Go(Loc("none"));
     }

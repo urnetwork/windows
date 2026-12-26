@@ -125,9 +125,9 @@ void Conversation::ShowWaiting(const std::vector<WaitingCard>& cards) {
 }
 
 void Conversation::ShowFoot(std::vector<kit::Item> items) {
-  hasFoot_ = !items.empty();
+  const bool has = !items.empty();
   // it stands before its lines do, or a screen reader isn't told of a new one
-  SetShown(footSide_, hasFoot_);
+  SetShown(footSide_, has);
   foot_->Show(std::move(items));
   Fit();
 }
@@ -182,7 +182,9 @@ void Conversation::Fit() {
   double more = hasMoreCards_ ? kMoreInView : 0;
   if (left < cards_.least(2) + more) more = 0;
   const double least = cards_.least(left < cards_.least(2) ? 1 : 2);
-  const double most = std::max(std::min(page * (low_ ? 1 : hasFoot_ ? 0.35 : 0.5), left), least + more);
+  // a foot of one line leaves the card its half
+  const double share = low_ ? 1 : std::clamp(0.55 - takes(footSide_) / page, 0.35, 0.5);
+  const double most = std::max(std::min(page * share, left), least + more);
   waiting_.MaxHeight(most);
   cards_.SetRoom(most - more);
   ShowCuts();

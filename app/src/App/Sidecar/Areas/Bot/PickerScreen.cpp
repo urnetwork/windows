@@ -359,7 +359,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                    .title = NameText(row.name),
                    .whole = true,
                    .pill = TierPill(row.tier_id),
-                   .supporting = Paragraphs(
+                   .supporting = RowLines(
                        {FullNamesWords(row.full_names), why ? ModelWhyWords(row.why_id) : hstring{},
                         FactsLine({ModelPriceWords(row), row.local ? hstring{} : LabelWithout(row.tier_id, row.privacy),
                                    NameText(row.holder), row.any_seller ? Loc("models_any_seller") : hstring{},
@@ -652,8 +652,8 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                              .title = NameText(other.provider_name.empty() ? other.name : other.provider_name),
                              .whole = true,
                              .pill = TierPill(other.tier_id),
-                             .supporting = Paragraphs({FullNamesWords(other.full_names),
-                                                       FactsLine({NameText(other.price), NameText(other.disclosure)})}),
+                             .supporting = RowLines({FullNamesWords(other.full_names),
+                                                     FactsLine({NameText(other.price), NameText(other.disclosure)})}),
                              .end = kit::End::Switch(other.on, [this, key = other.key](bool on) {
                                Act([key, on](const Controller& c) { c.setAlternate(key, on); });
                              })});

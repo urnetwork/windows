@@ -59,6 +59,8 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 	wait := memberBody(t, page, "void AddWait(std::vector<kit::Item>& head, const Move& move) {")
 	ProvideRequireOrder(t, "AddWait", wait, "AddLeft(head, move);", "AddTurnOn(head, move);")
 	ProvideRequireOrder(t, "AddWait", wait, "AddTurnOn(head, move);", `Loc("storage_move_lost_go_on")`)
+	turnOn := memberBody(t, page, "void AddTurnOn(std::vector<kit::Item>& head, const Move& move) {")
+	ProvideRequire(t, "AddTurnOn", turnOn, `device.phone ? Loc("storage_move_turn_on_phone")`, "HeardText(device.heard_at_millis)")
 	ProvideRequireOrder(t, "AddWait", wait, "if (again) {", "AskLost();")
 	ProvideRequire(t, "ShowLost", question, "storage_move_lost_changes", ".danger = true", ".agrees = true",
 		`parts.leave = Loc("storage_move_lost_wait");`)

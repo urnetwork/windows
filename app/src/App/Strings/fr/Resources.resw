@@ -15585,6 +15585,14 @@ bonne manière</value>
     <value>Ouvre des pages web.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
+  <data name="go_app_area_internet" xml:space="preserve">
+    <value>Se connecte à Internet.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.</comment>
+  </data>
+  <data name="go_app_area_listen" xml:space="preserve">
+    <value>Accepte les connexions des appareils de votre réseau.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.</comment>
+  </data>
   <data name="go_app_area_mail" xml:space="preserve">
     <value>Envoie des e-mails.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
@@ -15592,6 +15600,10 @@ bonne manière</value>
   <data name="go_app_area_models" xml:space="preserve">
     <value>Interroge des modèles d’IA.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.</comment>
+  </data>
+  <data name="go_app_area_net" xml:space="preserve">
+    <value>Se connecte à d’autres ordinateurs et accepte des connexions.</value>
+    <comment>Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.</comment>
   </data>
   <data name="go_app_area_other" xml:space="preserve">
     <value>Utilise « {} », que cette appli ne connaît pas.</value>
@@ -15609,6 +15621,10 @@ bonne manière</value>
     <value>Publie des adresses web.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.</comment>
   </data>
+  <data name="go_app_ask_connect" xml:space="preserve">
+    <value>{0} veut se connecter à {1}.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.</comment>
+  </data>
   <data name="go_app_ask_folder_read" xml:space="preserve">
     <value>{0} veut lire le dossier {1}.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
@@ -15616,6 +15632,10 @@ bonne manière</value>
   <data name="go_app_ask_folder_write" xml:space="preserve">
     <value>{0} veut lire et modifier le dossier {1}.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
+  </data>
+  <data name="go_app_ask_listen" xml:space="preserve">
+    <value>{0} veut accepter des connexions en tant que {1}.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.</comment>
   </data>
   <data name="go_app_ask_mail" xml:space="preserve">
     <value>{0} veut envoyer un e-mail à {1}.</value>
@@ -18831,6 +18851,10 @@ vous avons envoyé pour vérifier votre identité.</value>
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>L’appareil ne recevra plus rien et ne pourra plus agir en votre nom. Il conserve ce qu’il a déjà téléchargé.</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
+  </data>
+  <data name="other_device_moving" xml:space="preserve">
+    <value>Votre stockage est encore en cours de déplacement depuis {}. Ce qui n’est pas encore arrivé ne se trouve que là-bas, donc cet appareil ne peut pas être retiré maintenant.</value>
+    <comment>Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
     <value>Votre présence doit être vérifiée, mais cet appareil n’a pas de clé pour cela. Utilisez-en un autre.</value>
@@ -22156,6 +22180,14 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   <data name="recovery_code_use" xml:space="preserve">
     <value>Utiliser votre code de récupération</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_waits" xml:space="preserve">
+    <value>Un propriétaire ou un administrateur doit d’abord approuver votre code. D’ici là, il n’est pas actif.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.</comment>
+  </data>
+  <data name="recovery_code_waits_replace" xml:space="preserve">
+    <value>Si vous créez un nouveau code, celui qui est en attente ne deviendra jamais actif.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.</comment>
   </data>
   <data name="recovery_code_word" xml:space="preserve">
     <value>Le mot {} n’est pas dans la liste. Vérifiez son orthographe.</value>
@@ -25491,6 +25523,14 @@ comme il devrait être.</value>
     <value>Mettez d’abord à jour URnetwork sur {}.</value>
     <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
   </data>
+  <data name="storage_move_closed" xml:space="preserve">
+    <value>Les modifications de {} attendent jusque-là. Vous pouvez lire ce dossier.</value>
+    <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
+  </data>
+  <data name="storage_move_depositing" xml:space="preserve">
+    <value>Tant que vous ne les avez pas reconnectés, ceux-ci ne peuvent rien livrer dans les dossiers de cet appareil : {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{0} sur {1}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -25554,6 +25594,34 @@ comme il devrait être.</value>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Tout reste en place jusqu’à sa vérification à destination.</value>
     <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_left_ask" xml:space="preserve">
+    <value>Continuer aussi sans ces dossiers ?</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.</comment>
+  </data>
+  <data name="storage_move_left_body" xml:space="preserve">
+    <value>Les vôtres vont à la corbeille pendant 7 jours. Si vous pouvez encore allumer {}, faites-le plutôt, et le déplacement reprendra tout seul.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_broken" xml:space="preserve">
+    <value>Il n’est pas arrivé en entier, ou il appartient à quelqu’un d’autre</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.</comment>
+  </data>
+  <data name="storage_move_left_keyless" xml:space="preserve">
+    <value>Seul {} peut le lire</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_prompt.one" xml:space="preserve">
+    <value>Continuer sans {} dossier</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.other" xml:space="preserve">
+    <value>Continuer sans {} dossiers</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_title" xml:space="preserve">
+    <value>Ces dossiers de {} ne peuvent pas être conservés</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>
   </data>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Ce qui se déplace est d’abord listé. Si un élément est à vérifier, on vous demande avant tout déplacement.</value>
@@ -25711,6 +25779,10 @@ comme il devrait être.</value>
     <value>Mettre en pause</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
+  <data name="storage_move_readers" xml:space="preserve">
+    <value>Selon les règles de votre réseau, ceux-ci pourront lire les dossiers de cet appareil une fois que les dossiers y seront : {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Les agents et serveurs que seul l’ancien stockage admettait doivent être admis à nouveau.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
@@ -25795,6 +25867,22 @@ comme il devrait être.</value>
     <value>Ces éléments sont encore dans la corbeille de cet appareil et ne pourront plus être restaurés une fois qu’il aura basculé : {}. Restaurez maintenant ce que vous voulez garder.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
+  <data name="storage_move_turn_on_body" xml:space="preserve">
+    <value>Chacun de ces appareils a peut-être la clé de dossiers de {}. Allumez chacun d’eux quelques minutes, ou retirez ceux qui ne reviendront pas. Réessayez ensuite.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_turn_on_first" xml:space="preserve">
+    <value>Allumez d’abord ces appareils quelques minutes, ou retirez ceux qui ne reviendront pas.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.</comment>
+  </data>
+  <data name="storage_move_turn_on_phone" xml:space="preserve">
+    <value>Ouvrez URnetwork dessus</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.</comment>
+  </data>
+  <data name="storage_move_turn_on_title" xml:space="preserve">
+    <value>Allumez d’abord ces appareils</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.</comment>
+  </data>
   <data name="storage_move_unpaid" xml:space="preserve">
     <value>Vos paramètres et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur cet appareil jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant.</value>
     <comment>After the first part of the move, before the payment.</comment>
@@ -25862,6 +25950,10 @@ comme il devrait être.</value>
   <data name="storage_move_which" xml:space="preserve">
     <value>Quel déplacement</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_move_whole_arrival" xml:space="preserve">
+    <value>Pendant le déplacement de ceux-ci, vous pouvez les lire, et leurs modifications attendent que tout soit arrivé : {}</value>
+    <comment>Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.</comment>
   </data>
   <data name="storage_moving" xml:space="preserve">
     <value>Votre stockage est en cours de déplacement. Réessayez dans un instant.</value>
@@ -26118,6 +26210,10 @@ comme il devrait être.</value>
   <data name="storage_restore_needs_you" xml:space="preserve">
     <value>La restauration depuis une exportation vous attend.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
+  </data>
+  <data name="storage_restore_new_code" xml:space="preserve">
+    <value>Votre stockage est de retour, et il reste une étape. Cette exportation contient une demande ouverte pour admettre un appareil avec vos 12 mots. Créez un nouveau code pour la fermer.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
   </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>Cet appareil n’a pas assez de place pour cette exportation. Libérez de l’espace et réessayez.</value>
@@ -27174,6 +27270,26 @@ comme il devrait être.</value>
   <data name="team_change_recovery" xml:space="preserve">
     <value>Avec une clé de récupération</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
+  </data>
+  <data name="team_change_recovery_code" xml:space="preserve">
+    <value>Approuver un code de récupération</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.</comment>
+  </data>
+  <data name="team_change_recovery_code_body" xml:space="preserve">
+    <value>Avec ce code, cette personne peut admettre son prochain appareil. Ne signez que si elle vous a dit elle-même qu’elle l’a demandé.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.</comment>
+  </data>
+  <data name="team_change_recovery_code_compromised" xml:space="preserve">
+    <value>Quelqu’un d’autre a peut-être l’ancien code de cette personne.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.</comment>
+  </data>
+  <data name="team_change_recovery_code_first" xml:space="preserve">
+    <value>Cette personne n’a pas encore de code de récupération.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.</comment>
+  </data>
+  <data name="team_change_recovery_code_replaces" xml:space="preserve">
+    <value>Il remplace le code que cette personne a maintenant, qui cessera de fonctionner.</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>Le changement a été signé avec une clé de récupération : il prend donc effet au plus tôt trois jours après, quel que soit le nombre d’administrateurs qui signent. D’ici là, un administrateur peut l’arrêter.</value>
@@ -28647,9 +28763,37 @@ comme il devrait être.</value>
     <value>Tests exécutés avant chaque enregistrement : {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.</comment>
   </data>
+  <data name="team_rules_tests_fail" xml:space="preserve">
+    <value>Un test de la politique échoue, donc rien ne peut être enregistré. Modifiez d’abord le test ou la règle.</value>
+    <comment>Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.</comment>
+  </data>
   <data name="team_rules_unknown" xml:space="preserve">
     <value>Cet appareil ne peut pas le dire</value>
     <comment>Check access (TM7): the answer, over its reason: neither yes nor no.</comment>
+  </data>
+  <data name="team_rules_unlock" xml:space="preserve">
+    <value>Chacun peut approuver ce que demande un agent sur son propre ordinateur en déverrouillant cet ordinateur.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_off" xml:space="preserve">
+    <value>Le déverrouillage d’un ordinateur n’approuve alors plus rien, y compris les demandes ouvertes. Celles-ci restent ouvertes pour les autres appareils de la personne.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_on" xml:space="preserve">
+    <value>Chacun peut alors approuver en déverrouillant son ordinateur. Cela ne vaut que pour la seule demande affichée.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.</comment>
+  </data>
+  <data name="team_rules_unlock_note" xml:space="preserve">
+    <value>Il s’agit de Windows Hello, de Touch ID ou du mot de passe de l’ordinateur, pour une demande à la fois. Quand c’est désactivé, un autre appareil de la personne doit approuver.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.</comment>
+  </data>
+  <data name="team_rules_unlock_on_except" xml:space="preserve">
+    <value>Certaines règles indiquent leurs propres preuves, et celles-ci n’acceptent pas le déverrouillage. L’interrupteur ne change pas ces règles.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.</comment>
+  </data>
+  <data name="team_rules_unlock_some" xml:space="preserve">
+    <value>Certaines règles acceptent toujours le déverrouillage d’un ordinateur. L’interrupteur ne les change pas.</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.</comment>
   </data>
   <data name="team_rules_unsaved" xml:space="preserve">
     <value>Modifications non enregistrées : {}</value>

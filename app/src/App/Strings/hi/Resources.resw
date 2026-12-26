@@ -15584,6 +15584,14 @@
     <value>वेब पेज खोलता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
+  <data name="go_app_area_internet" xml:space="preserve">
+    <value>इंटरनेट से कनेक्ट करता है।</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.</comment>
+  </data>
+  <data name="go_app_area_listen" xml:space="preserve">
+    <value>आपके नेटवर्क के डिवाइस से आने वाले कनेक्शन स्वीकार करता है।</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.</comment>
+  </data>
   <data name="go_app_area_mail" xml:space="preserve">
     <value>मेल भेजता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
@@ -15591,6 +15599,10 @@
   <data name="go_app_area_models" xml:space="preserve">
     <value>AI मॉडल से पूछता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.</comment>
+  </data>
+  <data name="go_app_area_net" xml:space="preserve">
+    <value>दूसरे कंप्यूटरों से कनेक्ट करता है और कनेक्शन स्वीकार करता है।</value>
+    <comment>Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.</comment>
   </data>
   <data name="go_app_area_other" xml:space="preserve">
     <value>“{}” का इस्तेमाल करता है, जिसे यह ऐप नहीं जानता।</value>
@@ -15608,6 +15620,10 @@
     <value>वेब पते प्रकाशित करता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.</comment>
   </data>
+  <data name="go_app_ask_connect" xml:space="preserve">
+    <value>{0} {1} से कनेक्ट करना चाहता है।</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.</comment>
+  </data>
   <data name="go_app_ask_folder_read" xml:space="preserve">
     <value>{0} फ़ोल्डर {1} को पढ़ना चाहता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
@@ -15615,6 +15631,10 @@
   <data name="go_app_ask_folder_write" xml:space="preserve">
     <value>{0} फ़ोल्डर {1} को पढ़ना और उसमें लिखना चाहता है।</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
+  </data>
+  <data name="go_app_ask_listen" xml:space="preserve">
+    <value>{0} {1} नाम से कनेक्शन स्वीकार करना चाहता है।</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.</comment>
   </data>
   <data name="go_app_ask_mail" xml:space="preserve">
     <value>{0} {1} को मेल भेजना चाहता है।</value>
@@ -18829,6 +18849,10 @@
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>डिवाइस को कुछ नया नहीं मिलेगा और वह आपकी ओर से कोई काम नहीं कर सकेगा। पहले से डाउनलोड किया गया डेटा उसके पास रहेगा।</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
+  </data>
+  <data name="other_device_moving" xml:space="preserve">
+    <value>आपका स्टोरेज अब भी {} से ले जाया जा रहा है। जो अभी नहीं पहुँचा है, वह सिर्फ़ वहीं है, इसलिए इस डिवाइस को अभी हटाया नहीं जा सकता।</value>
+    <comment>Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
     <value>मौजूदगी की पुष्टि चाहिए और इस डिवाइस में उसकी कुंजी नहीं है। दूसरा डिवाइस इस्तेमाल करें।</value>
@@ -22154,6 +22178,14 @@
   <data name="recovery_code_use" xml:space="preserve">
     <value>अपना रिकवरी कोड इस्तेमाल करें</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_waits" xml:space="preserve">
+    <value>पहले किसी मालिक या व्यवस्थापक को आपके कोड को मंज़ूरी देनी होगी। तब तक यह चालू नहीं है।</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.</comment>
+  </data>
+  <data name="recovery_code_waits_replace" xml:space="preserve">
+    <value>अगर आप नया कोड बनाते हैं, तो जो कोड इंतज़ार में है वह कभी चालू नहीं होगा।</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.</comment>
   </data>
   <data name="recovery_code_word" xml:space="preserve">
     <value>शब्द {} सूची में नहीं है। उसकी वर्तनी देखें।</value>
@@ -25487,6 +25519,14 @@
     <value>पहले {} पर URnetwork अपडेट करें।</value>
     <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
   </data>
+  <data name="storage_move_closed" xml:space="preserve">
+    <value>{} में बदलाव तब तक रुके रहेंगे। आप इस फ़ोल्डर को पढ़ सकते हैं।</value>
+    <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
+  </data>
+  <data name="storage_move_depositing" xml:space="preserve">
+    <value>जब तक आप इन्हें फिर से कनेक्ट नहीं करते, ये इस डिवाइस के फ़ोल्डर में कुछ भी नहीं पहुँचा सकते: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{1} में से {0}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -25550,6 +25590,34 @@
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>गंतव्य पर जाँच होने तक सब कुछ अपनी जगह रहता है।</value>
     <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_left_ask" xml:space="preserve">
+    <value>इन फ़ोल्डर के बिना भी जारी रखें?</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.</comment>
+  </data>
+  <data name="storage_move_left_body" xml:space="preserve">
+    <value>आपके अपने फ़ोल्डर 7 दिनों के लिए ट्रैश में जाते हैं। अगर आप अब भी {} को चालू कर सकते हैं, तो इसके बजाय वही करें, और ले जाना अपने-आप आगे बढ़ेगा।</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_broken" xml:space="preserve">
+    <value>यह पूरा नहीं पहुँचा, या यह किसी और का है</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.</comment>
+  </data>
+  <data name="storage_move_left_keyless" xml:space="preserve">
+    <value>इसे सिर्फ़ {} पढ़ सकता है</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_prompt.one" xml:space="preserve">
+    <value>{} फ़ोल्डर के बिना जारी रखें</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.other" xml:space="preserve">
+    <value>{} फ़ोल्डर के बिना जारी रखें</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_title" xml:space="preserve">
+    <value>{} के ये फ़ोल्डर रखे नहीं जा सकते</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>
   </data>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>पहले सूची बनती है कि क्या जाएगा। अगर कुछ देखना ज़रूरी हो, तो कुछ भी ले जाने से पहले आपसे पूछा जाता है।</value>
@@ -25707,6 +25775,10 @@
     <value>इसे रोकें</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
+  <data name="storage_move_readers" xml:space="preserve">
+    <value>आपके नेटवर्क के नियमों के अनुसार, इस डिवाइस के फ़ोल्डर वहाँ पहुँचने के बाद ये उन्हें पढ़ सकते हैं: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>जिन एजेंटों और सर्वरों को सिर्फ़ पुराने स्टोरेज ने मंज़ूरी दी थी, उन्हें फिर से मंज़ूरी चाहिए।</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
@@ -25791,6 +25863,22 @@
     <value>ये अब भी इस डिवाइस के ट्रैश में हैं और डिवाइस के नए स्टोरेज पर जाने के बाद वापस नहीं लाए जा सकते: {}। जो रखना चाहते हैं, उसे अभी वापस लाएँ।</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
+  <data name="storage_move_turn_on_body" xml:space="preserve">
+    <value>हो सकता है कि इनमें से हर डिवाइस के पास {} के फ़ोल्डर की कुंजी हो। हर एक को कुछ मिनट के लिए चालू करें, या जो वापस नहीं आएँगे उन्हें हटाएँ। फिर दोबारा कोशिश करें।</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_turn_on_first" xml:space="preserve">
+    <value>पहले इन्हें कुछ मिनट के लिए चालू करें, या जो वापस नहीं आएँगे उन्हें हटाएँ।</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.</comment>
+  </data>
+  <data name="storage_move_turn_on_phone" xml:space="preserve">
+    <value>उस पर URnetwork खोलें</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.</comment>
+  </data>
+  <data name="storage_move_turn_on_title" xml:space="preserve">
+    <value>पहले इन्हें चालू करें</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.</comment>
+  </data>
   <data name="storage_move_unpaid" xml:space="preserve">
     <value>आपकी सेटिंग और डिवाइस की सूची अब URnetwork के पास हैं। जब तक आप Team का भुगतान नहीं करते, आपके मेल, सत्र और फ़ाइलें इस डिवाइस पर रहेंगी। सब कुछ पहले की तरह काम करता है।</value>
     <comment>After the first part of the move, before the payment.</comment>
@@ -25858,6 +25946,10 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>कौन सा</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_move_whole_arrival" xml:space="preserve">
+    <value>जब तक ये ले जाए जा रहे हैं, आप इन्हें पढ़ सकते हैं, और इनमें बदलाव तब तक रुके रहेंगे जब तक सब कुछ पहुँच न जाए: {}</value>
+    <comment>Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.</comment>
   </data>
   <data name="storage_moving" xml:space="preserve">
     <value>आपका स्टोरेज अभी दूसरी जगह ले जाया जा रहा है। थोड़ी देर में फिर से कोशिश करें।</value>
@@ -26114,6 +26206,10 @@
   <data name="storage_restore_needs_you" xml:space="preserve">
     <value>एक्सपोर्ट से वापस लाने में आपका इंतज़ार है।</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
+  </data>
+  <data name="storage_restore_new_code" xml:space="preserve">
+    <value>आपका स्टोरेज वापस आ गया, और एक कदम बाकी है। इस एक्सपोर्ट में आपके 12 शब्दों से किसी डिवाइस को अंदर आने देने का एक खुला अनुरोध है। उसे बंद करने के लिए नया कोड बनाएँ।</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
   </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>इस डिवाइस पर इस एक्सपोर्ट के लिए जगह नहीं है। कुछ जगह खाली करें और फिर से कोशिश करें।</value>
@@ -27170,6 +27266,26 @@
   <data name="team_change_recovery" xml:space="preserve">
     <value>रिकवरी कुंजी से</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
+  </data>
+  <data name="team_change_recovery_code" xml:space="preserve">
+    <value>रिकवरी कोड को मंज़ूरी देना</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.</comment>
+  </data>
+  <data name="team_change_recovery_code_body" xml:space="preserve">
+    <value>इस कोड से यह व्यक्ति अपने अगले डिवाइस को अंदर आने दे सकता है। हस्ताक्षर तभी करें जब उस व्यक्ति ने खुद आपको बताया हो कि यह कोड उसी ने माँगा है।</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.</comment>
+  </data>
+  <data name="team_change_recovery_code_compromised" xml:space="preserve">
+    <value>हो सकता है कि इस व्यक्ति का पुराना कोड किसी और के पास हो।</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.</comment>
+  </data>
+  <data name="team_change_recovery_code_first" xml:space="preserve">
+    <value>इस व्यक्ति के पास अभी कोई रिकवरी कोड नहीं है।</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.</comment>
+  </data>
+  <data name="team_change_recovery_code_replaces" xml:space="preserve">
+    <value>यह उस कोड की जगह लेता है जो इस व्यक्ति के पास अभी है, और वह कोड काम करना बंद कर देगा।</value>
+    <comment>A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>इस पर रिकवरी कुंजी से हस्ताक्षर हुए हैं, इसलिए चाहे जितने व्यवस्थापक हस्ताक्षर करें, यह कम से कम तीन दिन बाद ही लागू होगा। तब तक कोई व्यवस्थापक इसे रोक सकता है।</value>
@@ -28643,9 +28759,37 @@
     <value>हर बार सहेजने से पहले चलने वाली जाँचें: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.</comment>
   </data>
+  <data name="team_rules_tests_fail" xml:space="preserve">
+    <value>नीति की एक जाँच विफल हो रही है, इसलिए कुछ भी सहेजा नहीं जा सकता। पहले जाँच या नियम बदलें।</value>
+    <comment>Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.</comment>
+  </data>
   <data name="team_rules_unknown" xml:space="preserve">
     <value>यह डिवाइस नहीं बता सकता</value>
     <comment>Check access (TM7): the answer, over its reason: neither yes nor no.</comment>
+  </data>
+  <data name="team_rules_unlock" xml:space="preserve">
+    <value>लोगों के अपने कंप्यूटर पर कोई एजेंट जो माँगता है, उसे वे उसी कंप्यूटर को अनलॉक करके मंज़ूरी दे सकते हैं।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_off" xml:space="preserve">
+    <value>तब कंप्यूटर को अनलॉक करने से किसी भी चीज़ को मंज़ूरी नहीं मिलती, खुले अनुरोधों को भी नहीं। वे उस व्यक्ति के दूसरे डिवाइस के लिए खुले रहते हैं।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.</comment>
+  </data>
+  <data name="team_rules_unlock_ask_on" xml:space="preserve">
+    <value>तब लोग अपने कंप्यूटर को अनलॉक करके मंज़ूरी दे सकते हैं। यह सिर्फ़ उस एक अनुरोध के लिए मान्य है जो उन्हें दिख रहा है।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.</comment>
+  </data>
+  <data name="team_rules_unlock_note" xml:space="preserve">
+    <value>यह Windows Hello, Touch ID या कंप्यूटर का पासवर्ड है, एक बार में एक अनुरोध के लिए। जब यह बंद हो, तो उस व्यक्ति के किसी दूसरे डिवाइस को मंज़ूरी देनी होगी।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.</comment>
+  </data>
+  <data name="team_rules_unlock_on_except" xml:space="preserve">
+    <value>कुछ नियम अपने अलग प्रमाण बताते हैं, और वे अनलॉक करना काफ़ी नहीं मानते। यह स्विच उन नियमों को नहीं बदलता।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.</comment>
+  </data>
+  <data name="team_rules_unlock_some" xml:space="preserve">
+    <value>कुछ नियम अब भी कंप्यूटर को अनलॉक करना स्वीकार करते हैं। यह स्विच उन्हें नहीं बदलता।</value>
+    <comment>Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.</comment>
   </data>
   <data name="team_rules_unsaved" xml:space="preserve">
     <value>न सहेजे गए बदलाव: {}</value>

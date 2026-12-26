@@ -29689,6 +29689,30 @@ as it should be.</value>
     <value>Only {} can read it</value>
     <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
   </data>
+  <data name="storage_move_left_prompt.zero" xml:space="preserve">
+    <value>Continue without {} folders</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.one" xml:space="preserve">
+    <value>Continue without {} folder</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.two" xml:space="preserve">
+    <value>Continue without {} folders</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.few" xml:space="preserve">
+    <value>Continue without {} folders</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.many" xml:space="preserve">
+    <value>Continue without {} folders</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
+  <data name="storage_move_left_prompt.other" xml:space="preserve">
+    <value>Continue without {} folders</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.</comment>
+  </data>
   <data name="storage_move_left_title" xml:space="preserve">
     <value>These folders from {} can’t be kept</value>
     <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>

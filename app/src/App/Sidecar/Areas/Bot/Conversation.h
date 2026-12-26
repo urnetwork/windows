@@ -79,7 +79,6 @@ class Conversation : private Lives {
   bool hasMoreCards_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer footView_;
   const std::shared_ptr<kit::Column> foot_ = kit::Column::MakeHead();
-  bool hasFoot_ = false;
   const kit::FrameworkElement composer_;
   double width_ = 0;
   bool low_ = false;

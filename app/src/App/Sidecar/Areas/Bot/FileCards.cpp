@@ -134,7 +134,7 @@ void AddFileCard(std::vector<kit::Item>& items, const urnet::FileEditorCard& car
       {.key = card.key,
        .title = NameText(card.name),
        .whole = true,
-       .supporting = Paragraphs(
+       .supporting = RowLines(
            {FactsLine({PathText(card.path), byMail ? hstring{} : NameText(card.why)}),
             FactsLine({NameText(card.location), size, ChangedWords(change)}), readOnly,
             drafts.empty() ? hstring{} : Loc("bot_file_draft")}),

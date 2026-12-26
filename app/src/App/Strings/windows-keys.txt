@@ -5298,6 +5298,7 @@ storage_move_to_urnetwork
 storage_move_together
 storage_move_trash
 storage_move_turn_on_first
+storage_move_turn_on_phone
 storage_move_unpaid
 storage_move_unpaid_action
 storage_move_unpaid_there

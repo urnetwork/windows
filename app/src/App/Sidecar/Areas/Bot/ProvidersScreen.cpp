@@ -79,11 +79,11 @@ kit::Row OverrunRow(const std::string& provider, const Overrun& call) {
   return {.key = call.key,
           .title = NameText(call.model),
           .whole = true,
-          .supporting = Paragraphs({Say("overrun_charged", InSentence(provider), ExactIn(call.amount_nano_usd),
-                                        ExactIn(call.overrun_nano_usd), InSentence(BudgetWords(call))),
-                                    call.asked_model.empty() ? hstring{}
-                                                             : Say("overrun_served", InSentence(call.model),
-                                                                   InSentence(call.asked_model))}),
+          .supporting = RowLines({Say("overrun_charged", InSentence(provider), ExactIn(call.amount_nano_usd),
+                                      ExactIn(call.overrun_nano_usd), InSentence(BudgetWords(call))),
+                                  call.asked_model.empty() ? hstring{}
+                                                           : Say("overrun_served", InSentence(call.model),
+                                                                 InSentence(call.asked_model))}),
           .end = kit::End::Value(AgoText(call.settle_millis))};
 }
 
@@ -213,7 +213,7 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
       group.rows.push_back({.key = row.key,
                             .title = NameText(row.name),
                             .pill = TierPill(row.tier_id),
-                            .supporting = Paragraphs({StateWords(row.state), TotalWords(row)}),
+                            .supporting = RowLines({StateWords(row.state), TotalWords(row)}),
                             .end = kit::End::Go(),
                             .press = [this, key = row.key] {
                               Act([key](const Controller& c) { c.openProvider(key); });

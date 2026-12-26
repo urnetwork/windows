@@ -671,7 +671,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     for (const auto& device : ValuesOf(move.turn_on)) {
       rows.push_back({.key = "turn-on-" + device.key,
                       .title = device.name.empty() ? Loc("remote_harnesses_unnamed") : NameText(device.name),
-                      .supporting = HeardText(device.heard_at_millis)});
+                      // a phone answers only while its app is open
+                      .supporting = FactsLine({device.phone ? Loc("storage_move_turn_on_phone") : hstring{},
+                                               HeardText(device.heard_at_millis)})});
     }
     if (rows.empty()) return;
     head.push_back({.key = "turn-on-title", .part = kit::Words{Loc("storage_move_turn_on_first")}});
@@ -1231,6 +1233,7 @@ void AddTeamSamples(Areas& areas) {
         // nothing is known of the other but its id
         urnet::SidecarStorageMoveTurnOnRow other;
         other.key = "0197d4e6-1b2c-4d3e-8f90-112233445566";
+        other.phone = true;
         move.turn_on = urnet::SidecarStorageMoveTurnOnRowList{nas, other};
       }));
 }
