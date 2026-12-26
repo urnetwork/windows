@@ -22453,8 +22453,8 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
   </data>
   <data name="removed_access_not_ended" xml:space="preserve">
-    <value>Layanan tidak mengonfirmasi bahwa semua login lama sudah berakhir. Coba lagi, atau hapus URnetwork di akun Anda di sana.</value>
-    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+    <value>Beberapa login lama mungkin sudah berakhir, tetapi layanan tidak mengonfirmasi bahwa semuanya sudah. Coba lagi, atau hapus URnetwork di akun Anda di sana.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.</comment>
   </data>
   <data name="removed_access_page_first" xml:space="preserve">
     <value>{} tidak dapat mengakhiri satu login saja. Hapus dulu URnetwork di akun Anda di sana. Lalu masuk lagi di sini.</value>

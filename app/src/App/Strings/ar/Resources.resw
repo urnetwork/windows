@@ -24343,8 +24343,8 @@
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
   </data>
   <data name="removed_access_not_ended" xml:space="preserve">
-    <value>لم تؤكد الخدمة انتهاء كل تسجيلات الدخول القديمة. أعد المحاولة، أو أزل URnetwork من حسابك هناك.</value>
-    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+    <value>ربما انتهت بعض تسجيلات الدخول القديمة، لكن الخدمة لم تؤكد انتهاءها كلها. أعد المحاولة، أو أزل URnetwork من حسابك هناك.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.</comment>
   </data>
   <data name="removed_access_page_first" xml:space="preserve">
     <value>لا يمكن لدى {} إنهاء تسجيل دخول واحد فقط. أزل URnetwork أولًا من حسابك هناك، ثم سجّل الدخول هنا من جديد.</value>

@@ -46,7 +46,8 @@ void AddReplaceWords(std::vector<kit::Item>& items, const Replace& replace);
 // Whether its page has Replace, which signs in again, or Set up again.
 bool ReplacesHere(const Replace& replace);
 bool SetsAgain(const Replace& replace);
-// What Replace asks first.
+// What Replace asks first. Whether it ends the old sign-ins is the sdk's to say: a person's
+// own service can end none and name no page where the person would.
 kit::hstring ReplaceQuestion(const Replace& replace);
 
 }  // namespace urnw::sidecar::settings

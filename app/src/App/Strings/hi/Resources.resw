@@ -22802,8 +22802,8 @@
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
   </data>
   <data name="removed_access_not_ended" xml:space="preserve">
-    <value>सेवा ने पुष्टि नहीं की कि सभी पुराने साइन-इन खत्म हो गए। फिर से कोशिश करें, या वहाँ अपने खाते से URnetwork हटाएँ।</value>
-    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+    <value>हो सकता है कि कुछ पुराने साइन-इन खत्म हो गए हों, लेकिन सेवा ने सभी के खत्म होने की पुष्टि नहीं की। फिर से कोशिश करें, या वहाँ अपने खाते से URnetwork हटाएँ।</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.</comment>
   </data>
   <data name="removed_access_page_first" xml:space="preserve">
     <value>{} पर सिर्फ़ एक साइन-इन खत्म नहीं किया जा सकता। पहले वहाँ अपने खाते से URnetwork हटाएँ। फिर यहाँ दोबारा साइन इन करें।</value>

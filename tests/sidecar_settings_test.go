@@ -116,6 +116,12 @@ func TestSidecarRemovedAccessAsksFirst(t *testing.T) {
 			t.Errorf("%s lacks %q", signature, want)
 		}
 	}
+	// a service that ends no sign-in may name no page: the sdk says which it is, not the page
+	question := DefinitionBody(t, "ConnectionReplaces.cpp", words, "hstring ReplaceQuestion(")
+	if !strings.Contains(question, `replace.keeps_old ? Say("removed_access_page_first", service) : Say("plans_replace_body", service)`) ||
+		strings.Contains(question, "page_url") {
+		t.Error("Replace promises to end sign-ins that the service doesn't end")
+	}
 	// Other devices leads there and does nothing itself
 	devices := read("OtherDevicesScreen.cpp")
 	if !strings.Contains(devices, "AddReplacesRow(") || strings.Contains(devices, "dismissReplace(") || strings.Contains(devices, ".replace(") {

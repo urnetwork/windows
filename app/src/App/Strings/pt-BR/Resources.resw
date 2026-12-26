@@ -22804,8 +22804,8 @@ executado em dispositivos da comunidade em uma grande seleção de países.</val
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
   </data>
   <data name="removed_access_not_ended" xml:space="preserve">
-    <value>O serviço não confirmou que todos os logins antigos foram encerrados. Tente de novo ou remova o URnetwork na sua conta nesse serviço.</value>
-    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+    <value>Alguns logins antigos podem ter sido encerrados, mas o serviço não confirmou que todos foram. Tente de novo ou remova o URnetwork na sua conta nesse serviço.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.</comment>
   </data>
   <data name="removed_access_page_first" xml:space="preserve">
     <value>{} não permite encerrar um só login. Primeiro remova o URnetwork na sua conta nesse serviço. Depois entre de novo aqui.</value>

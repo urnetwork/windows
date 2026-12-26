@@ -128,7 +128,7 @@ bool SetsAgain(const Replace& replace) {
 
 hstring ReplaceQuestion(const Replace& replace) {
   const std::wstring service = InSentence(replace.service_name.empty() ? replace.service_id : replace.service_name);
-  return replace.page_url.empty() ? Say("plans_replace_body", service) : Say("removed_access_page_first", service);
+  return replace.keeps_old ? Say("removed_access_page_first", service) : Say("plans_replace_body", service);
 }
 
 }  // namespace urnw::sidecar::settings

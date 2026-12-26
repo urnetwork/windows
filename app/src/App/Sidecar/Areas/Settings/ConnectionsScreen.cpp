@@ -525,13 +525,14 @@ Replace SampleReplace(const char* key, const char* label) {
   return replace;
 }
 
-// Two accounts, one at a service that ends no single sign-in, and two calendars.
+// Three accounts, two at services that end no single sign-in, and two calendars.
 Snapshot SampleReplaces() {
   Snapshot snapshot = Sample();
   snapshot.replaces_read = SampleRead("content");
   Replace page = SampleReplace("r2", "Office");
   page.service_id = "microsoft";
   page.service_name = "Microsoft";
+  page.keeps_old = true;
   page.page_url = "https://account.example.com/consent";
   page.held = false;
   page.renewed = page.lost_or_stolen = true;
@@ -546,7 +547,11 @@ Snapshot SampleReplaces() {
   address.label = "Holidays";
   address.form_id = urnet::SidecarCalendarFormIcs;
   address.gone = true;
-  snapshot.replaces = urnet::SidecarConnectionReplaceList{SampleReplace("r1", "Work 1"), page, server, address};
+  // the person's own service, which names no page
+  Replace own = SampleReplace("r5", "Wiki");
+  own.service_id = own.service_name = "wiki.example.com";
+  own.keeps_old = true;
+  snapshot.replaces = urnet::SidecarConnectionReplaceList{SampleReplace("r1", "Work 1"), page, server, address, own};
   return snapshot;
 }
 
@@ -583,7 +588,7 @@ void AddConnections(Areas& areas) {
   unavailable.read = SampleRead("unavailable");
   add("connections-unavailable", unavailable, "");
   add("removed-access", SampleReplaces(), "");
-  for (const char* key : {"r1", "r2", "r3", "r4"}) {
+  for (const char* key : {"r1", "r2", "r3", "r4", "r5"}) {
     areas.AddPreview(std::string("removed-access-") + key,
                      {.section = Section::Account, .detail = [key = std::string(key)](const ScreenContext& context) {
                         auto screen = std::make_shared<ConnectionsScreen>(context);

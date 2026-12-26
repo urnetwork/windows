@@ -22805,8 +22805,8 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.</comment>
   </data>
   <data name="removed_access_not_ended" xml:space="preserve">
-    <value>Il servizio non ha confermato la fine di tutti i vecchi accessi. Riprova oppure rimuovi URnetwork nel tuo account lì.</value>
-    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.</comment>
+    <value>Alcuni vecchi accessi potrebbero essere terminati, ma il servizio non lo ha confermato per tutti. Riprova oppure rimuovi URnetwork nel tuo account lì.</value>
+    <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.</comment>
   </data>
   <data name="removed_access_page_first" xml:space="preserve">
     <value>{} non permette di terminare un solo accesso. Prima rimuovi URnetwork nel tuo account lì. Poi accedi di nuovo qui.</value>
