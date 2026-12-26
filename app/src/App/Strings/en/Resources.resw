@@ -24940,6 +24940,10 @@ run on community devices in a large selection of countries.</value>
     <value>Give it a public name</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The row on the page of one port, and the title of the form it opens. “It” is the port.</comment>
   </data>
+  <data name="publish_name_link_secret" xml:space="preserve">
+    <value>Whoever has the link gets in. Share it only with people you trust.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Beside the buttons that open and copy the link, which itself is never shown.</comment>
+  </data>
   <data name="publish_name_network_shown" xml:space="preserve">
     <value>{} will stay in the public lists of certificates for good. The name before it isn’t listed.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, before a computer’s first certificate. Public lists of certificates name the network for good, and not the name that the person typed. network is a web address such as acme.ur.network.</comment>
@@ -24948,6 +24952,18 @@ run on community devices in a large selection of countries.</value>
     <value>Publish a port</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on the page of a computer’s public names that opens the form with an empty port.</comment>
   </data>
+  <data name="publish_name_new_link" xml:space="preserve">
+    <value>Make a new link</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The button that makes another link; the one before stops working.</comment>
+  </data>
+  <data name="publish_name_new_link_line" xml:space="preserve">
+    <value>The link you have now stops working at once, also for everyone who is using it.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Under the question publish_name_new_link_title.</comment>
+  </data>
+  <data name="publish_name_new_link_title" xml:space="preserve">
+    <value>Make a new link for {}?</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
+  </data>
   <data name="publish_name_next" xml:space="preserve">
     <value>Next, you approve it under Pending approvals. Nothing is open before that.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
@@ -24955,6 +24971,10 @@ run on community devices in a large selection of countries.</value>
   <data name="publish_name_no_enclave" xml:space="preserve">
     <value>An enclave’s ports can’t have public names.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.</comment>
+  </data>
+  <data name="publish_name_no_link" xml:space="preserve">
+    <value>There is no link yet, so nobody can open it.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The address is up and no link could be made, so nobody can open it until the person makes one with the button publish_name_new_link.</comment>
   </data>
   <data name="publish_name_none" xml:space="preserve">
     <value>This device can’t give its ports public names. A computer that runs ur can.</value>

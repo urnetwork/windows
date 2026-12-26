@@ -75,7 +75,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
     now_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     Show(Items());
     DrawForm();
-    DrawStop();
+    DrawQuestion();
   }
 
  private:
@@ -118,7 +118,12 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
       acts.push_back({.label = Loc("widget_open"), .run = [url = name.url] { OpenLink(url); }});
       // For whoever has the link it is what lets them in: Windows keeps no copy of it, and it
       // stands in no text.
-      acts.push_back({.label = Loc("copy"), .run = [this, url = name.url] { Copy(winrt::to_hstring(url), true); }});
+      acts.push_back({.label = Loc(name.url_secret ? "vless_copy_link" : "copy"),
+                      .run = [this, url = name.url] { Copy(winrt::to_hstring(url), true); }});
+    }
+    if (name.can_new_link) {
+      acts.push_back({.label = Loc("publish_name_new_link"),
+                      .run = [this, key = name.key] { AskAbout(key, true); }});
     }
     if (name.can_again) {
       acts.push_back({.label = Loc("publish_name_again"),
@@ -130,11 +135,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (name.can_stop) {
       acts.push_back({.label = Loc("publish_name_stop"),
-                      .run =
-                          [this, key = name.key] {
-                            stopping_ = key;
-                            DrawStop();
-                          },
+                      .run = [this, key = name.key] { AskAbout(key, false); },
                       .danger = true});
     }
     kit::Group group;
@@ -159,6 +160,11 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
                             }});
     }
     items.push_back({.key = "group-" + name.key, .part = std::move(group)});
+    if (name.url_secret) {
+      items.push_back(NoteItem("link-" + name.key, Loc("publish_name_link_secret")));
+    } else if (name.can_new_link && name.url.empty()) {
+      items.push_back(NoteItem("link-" + name.key, Loc("publish_name_no_link")));
+    }
     if (const char* wrong = PublicNameErrorKey(name.error_id)) {
       AddSaid(items, "said-" + name.key, Loc(wrong), kit::Tone::Caution);
     }
@@ -265,26 +271,41 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "long", .part = std::move(howLong)});
   }
 
-  // ---- the question before a name ends ----
+  // ---- the question before a name ends, and before its link does ----
 
-  void DrawStop() {
-    const Name* name = stopping_.empty() ? nullptr : NameOf(stopping_);
-    if (!name || !name->can_stop) {
-      stopping_.clear();
-      stop_.Close();
+  void AskAbout(const std::string& key, bool newLink) {
+    asked_ = key;
+    asksNewLink_ = newLink;
+    DrawQuestion();
+  }
+
+  void DrawQuestion() {
+    const Name* name = asked_.empty() ? nullptr : NameOf(asked_);
+    if (!name || !(asksNewLink_ ? name->can_new_link : name->can_stop)) {
+      asked_.clear();
+      question_.Close();
       return;
     }
-    SheetParts parts{.title = Say("publish_name_stop_title", InSentence(bot::PathText(name->host)))};
-    parts.items.push_back(WordsItem("line", Loc("publish_name_stop_line")));
-    parts.action = {.label = Loc("publish_name_stop"),
+    const std::wstring host = InSentence(bot::PathText(name->host));
+    SheetParts parts{.title = asksNewLink_ ? Say("publish_name_new_link_title", host)
+                                           : Say("publish_name_stop_title", host)};
+    parts.items.push_back(
+        WordsItem("line", asksNewLink_ ? Loc("publish_name_new_link_line") : Loc("publish_name_stop_line")));
+    parts.action = {.label = asksNewLink_ ? Loc("publish_name_new_link") : Loc("publish_name_stop"),
                     .run =
-                        [this, key = name->key] {
-                          stopping_.clear();
-                          Act([key](const Controller& c) { c.stopName(key); });
-                          DrawStop();
+                        [this, key = name->key, newLink = asksNewLink_] {
+                          asked_.clear();
+                          Act([key, newLink](const Controller& c) {
+                            if (newLink) {
+                              c.newLink(key);
+                            } else {
+                              c.stopName(key);
+                            }
+                          });
+                          DrawQuestion();
                         },
                     .danger = true};
-    stop_.Show(root(), context(), std::move(parts), [this] { stopping_.clear(); });
+    question_.Show(root(), context(), std::move(parts), [this] { asked_.clear(); });
   }
 
   std::optional<Snapshot> now_;
@@ -292,10 +313,12 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
   TypedText port_;
   TypedText name_;
   // the name that is asked about, "" for none
-  std::string stopping_;
+  std::string asked_;
+  // for a new link, and else for its end
+  bool asksNewLink_ = false;
   // last, so they close while what they draw still stands
   SheetSlot form_;
-  SheetSlot stop_;
+  SheetSlot question_;
 };
 
 // ---- to look at with no account ------------------------------------------------------
@@ -378,6 +401,17 @@ void AddPublicNames(Areas& areas) {
   form.form->name_error_id = "taken";
   form.form->can_publish = false;
   add("public-names-strangers", form);
+  Snapshot links = names;
+  Name& link = links.names->at(2);
+  link.audience_id = urnet::SidecarBridgeAudienceLink;
+  link.url_secret = link.can_new_link = true;
+  Name without = link;
+  without.key = "5";
+  without.host = "wiki.northwind.ur.network";
+  without.url.clear();
+  without.url_secret = false;
+  links.names->push_back(without);
+  add("public-names-link", links);
 }
 
 }  // namespace urnw::sidecar::account

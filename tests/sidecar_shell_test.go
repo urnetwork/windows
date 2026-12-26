@@ -345,13 +345,21 @@ func TestSidecarPublicNamesLinkIsASecret(t *testing.T) {
 	sidecar := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar")
 	page, _, _ := strings.Cut(readFileOrFail(t, filepath.Join(sidecar, "Areas", "Account", "PublicNamesScreen.cpp")),
 		"// ---- to look at with no account")
-	// asked for once, then in each of the two presses
-	if got := strings.Count(page, "name.url"); got != 3 {
-		t.Errorf("PublicNamesScreen.cpp reads a name's link %d times, want 3", got)
+	// asked for once, then in each of the two presses, and once whether there is one
+	if got := strings.Count(strings.ReplaceAll(page, "name.url_secret", ""), "name.url"); got != 4 {
+		t.Errorf("PublicNamesScreen.cpp reads a name's link %d times, want 4", got)
+	}
+	// a new one ends the one before, so it is asked first
+	if got := strings.Count(page, "newLink("); got != 1 {
+		t.Errorf("PublicNamesScreen.cpp makes a new link in %d places, want the question alone", got)
+	}
+	if !strings.Contains(page, `Loc("publish_name_new_link_line")`) {
+		t.Error("the question before a new link doesn't say what becomes of the old one")
 	}
 	for _, want := range []string{
 		"[url = name.url] { OpenLink(url); }",
 		"[this, url = name.url] { Copy(winrt::to_hstring(url), true); }",
+		"[this, key = name.key] { AskAbout(key, true); }",
 	} {
 		if strings.Count(page, want) != 1 {
 			t.Errorf("PublicNamesScreen.cpp lacks %q", want)

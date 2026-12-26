@@ -4868,10 +4868,15 @@ publish_name_error_taken
 publish_name_field
 publish_name_forget
 publish_name_give
+publish_name_link_secret
 publish_name_network_shown
 publish_name_new
+publish_name_new_link
+publish_name_new_link_line
+publish_name_new_link_title
 publish_name_next
 publish_name_no_enclave
+publish_name_no_link
 publish_name_none
 publish_name_old_device
 publish_name_opening
