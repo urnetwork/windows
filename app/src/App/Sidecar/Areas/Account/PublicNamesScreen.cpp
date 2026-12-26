@@ -230,9 +230,10 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     items.push_back(WordsItem("next", Loc("publish_name_next")));
     if (form.step_id == urnet::SidecarPublishNameStepFailed || form.step_id == urnet::SidecarPublishNameStepChanged) {
+      const char* wrong = PublicNameErrorKey(form.error_id);
       AddSaid(parts.foot, "said",
               form.step_id == urnet::SidecarPublishNameStepChanged ? Loc("team_error_changed")
-                                        : Loc(PublicNameErrorKey(form.error_id.empty() ? "failed" : form.error_id)),
+                                                                   : Loc(wrong ? wrong : "publish_name_error_failed"),
               kit::Tone::Danger);
     }
     parts.action = {.label = Loc("go_app_publish"),

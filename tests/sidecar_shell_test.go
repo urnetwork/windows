@@ -459,8 +459,10 @@ func TestSidecarUncheckedServerIsOnlyForgotten(t *testing.T) {
 		!strings.Contains(draw, "inner().SetMenu({});") {
 		t.Error("a server that nobody checked has more than its question on its page")
 	}
-	items := DefinitionBody(t, "CloudMachinesScreen.cpp", page, "Items UncheckedItems(const Machine& machine) {")
-	if strings.Contains(items, "Act(") && !strings.Contains(items, "dismissNotice") || strings.Contains(items, "AddSize(") {
+	_, items, found := strings.Cut(page, "Items UncheckedItems(const Machine& machine) {")
+	items, _, _ = strings.Cut(items, "\n  }\n")
+	if !found || strings.Contains(items, "Act(") || strings.Contains(items, "ShowSheet(") ||
+		strings.Count(items, ".run =") != 1 || !strings.Contains(items, "{ OpenLink(url); }") {
 		t.Error("the page of a server that nobody checked acts on it")
 	}
 	asks := DefinitionBody(t, "CloudMachinesScreen.cpp", page, "void AskForget() {")
