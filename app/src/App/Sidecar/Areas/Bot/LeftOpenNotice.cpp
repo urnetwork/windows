@@ -68,15 +68,15 @@ void LeftOpenNotice::Take(const Snapshot* snapshot) {
 }
 
 void LeftOpenNotice::Tell() {
+  if (!notice_) return;
   // with the app's notifications off it stays for the Bot's row
-  if (!notice_ || !callbacks_.isPermitted()) return;
-  const std::string key = line_.Next();
-  if (key.empty()) return;
-  const bool shown =
-      callbacks_.show(std::wstring(Loc("agent_prefs_digest")), std::wstring(LeftOpenNoticeWords(*notice_)));
-  line_.Asked(key, shown);
-  rest_.Start();
-  if (shown) holder_.Act([key](const Controller& controller) { controller.told(key); });
+  const bool asked = TellNext(
+      line_, callbacks_.isPermitted(),
+      [this](const std::string&) {
+        return callbacks_.show(std::wstring(Loc("agent_prefs_digest")), std::wstring(LeftOpenNoticeWords(*notice_)));
+      },
+      [this](const std::string& key) { holder_.Act([key](const Controller& controller) { controller.told(key); }); });
+  if (asked) rest_.Start();
 }
 
 }  // namespace urnw::sidecar::bot

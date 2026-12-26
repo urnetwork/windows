@@ -146,6 +146,41 @@ void NoticeCases() {
   Check(line.Next() == "c", "an end that the sdk gives anew is told anew");
 }
 
+// The weekly digest (Areas/Bot/LeftOpenNotice.h), as Windows takes it or not.
+void WeeklyCases() {
+  NoticeLine line;
+  bool permitted = true;
+  bool takes = true;
+  std::vector<std::string> shown;
+  std::vector<std::string> told;
+  const auto tell = [&] {
+    return TellNext(
+        line, permitted,
+        [&](const std::string& key) {
+          shown.push_back(key);
+          return takes;
+        },
+        [&](const std::string& key) { told.push_back(key); });
+  };
+  Check(!tell() && shown.empty(), "no digest, nothing is shown");
+  line.Take({"week"});
+  permitted = false;
+  Check(!tell() && shown.empty() && told.empty(), "with the notifications off it is neither shown nor told");
+  permitted = true;
+  takes = false;
+  Check(tell() && shown.size() == 1 && told.empty(), "one that Windows refused is not told");
+  Check(!tell() && shown.size() == 1, "and not asked for again at once");
+  line.Rested();
+  takes = true;
+  Check(tell() && shown.size() == 2 && told == std::vector<std::string>{"week"}, "it is told once Windows took it");
+  line.Rested();
+  // the snapshot was on its way as it was told
+  line.Take({"week"});
+  Check(!tell() && shown.size() == 2 && told.size() == 1, "and shown and told once");
+  line.Take({"next week"});
+  Check(tell() && told.back() == "next week", "the next week's follows");
+}
+
 }  // namespace
 
 int main() {
@@ -156,6 +191,7 @@ int main() {
   DayCases();
   ArchiveCases();
   NoticeCases();
+  WeeklyCases();
   std::cout << "sidecar programs: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

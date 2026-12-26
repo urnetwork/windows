@@ -216,4 +216,19 @@ class NoticeLine {
   bool rests_ = false;
 };
 
+// Shows the next one by `show`, which says whether Windows took it, and only for one that it
+// took is `told` called: the sdk then never gives it again. True where Windows was asked, and
+// the line now rests. Where the person turned the app's notifications off, nothing is asked
+// or told, and it stays for the page.
+template <class Show, class Told>
+bool TellNext(NoticeLine& line, bool permitted, const Show& show, const Told& told) {
+  if (!permitted) return false;
+  const std::string key = line.Next();
+  if (key.empty()) return false;
+  const bool shown = show(key);
+  line.Asked(key, shown);
+  if (shown) told(key);
+  return true;
+}
+
 }  // namespace urnw::sidecar::bot

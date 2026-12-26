@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -67,6 +68,8 @@ func TestSidecarProgramsRejects(t *testing.T) {
 		{"a day there never is", "return day.ok() ? std::optional(day) : std::nullopt;", "return day;", "FAIL a day there never is, is none"},
 		{"choices beside what was sent", "(state.forGoal || state.sent)", "state.forGoal", "FAIL nothing is chosen once it was sent"},
 		{"a link for a word that isn't known", "return LinkFor::Unsaid;", "return LinkFor::Team;", "FAIL any other word claims nothing about who can read it"},
+		{"a digest told though Windows refused it", "if (shown) told(key);", "told(key);", "FAIL one that Windows refused is not told"},
+		{"a digest shown against the person's setting", "if (!permitted) return false;", "(void)permitted;", "FAIL with the notifications off it is neither shown nor told"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			program := sidecarProgramsProgram(t, func(source string) string {
@@ -124,5 +127,56 @@ func TestSidecarProgramsNotYet(t *testing.T) {
 	button, _, _ = strings.Cut(button, "return {};")
 	if !strings.Contains(button, "review->problem == urnet::SidecarReviewProblemNotYet") {
 		t.Error("a review that nobody can act on yet has a button")
+	}
+}
+
+// The weekly digest's notification stands on a locked screen too (DESIGN-UI.md T72): it has
+// the two counts and nothing else of what is left open, its click opens the list, and it is
+// told by the rule that WeeklyCases of sidecar-programs-tests.cpp runs.
+func TestSidecarWeeklyNoticeHasItsCountsAlone(t *testing.T) {
+	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	notice := readFileOrFail(t, filepath.Join(app, "Sidecar", "Areas", "Bot", "LeftOpenNotice.cpp"))
+	controller := readFileOrFail(t, filepath.Join(app, "AppController.cpp"))
+
+	start := strings.Index(notice, "kit::hstring LeftOpenNoticeWords(")
+	if start < 0 {
+		t.Fatal("LeftOpenNotice.cpp has no LeftOpenNoticeWords")
+	}
+	words, _, _ := strings.Cut(notice[start:], "\n}\n")
+	fields := map[string]bool{}
+	for _, field := range regexp.MustCompile(`notice\.(\w+)`).FindAllStringSubmatch(words, -1) {
+		fields[field[1]] = true
+	}
+	if len(fields) != 2 || !fields["new_count"] || !fields["waiting_count"] {
+		t.Errorf("the notification says more or less than its two counts: %v", fields)
+	}
+	for _, want := range []string{
+		// a count of none is left out
+		`0 < notice.new_count ? SayCount("bot_thr_weekly_new", notice.new_count) : kit::hstring{}`,
+		`0 < notice.waiting_count ? SayCount("bot_thr_weekly_waiting", notice.waiting_count)`,
+	} {
+		if !strings.Contains(words, want) {
+			t.Errorf("LeftOpenNoticeWords lacks %q", want)
+		}
+	}
+	// the title is the setting's own name, and `told` has the one way through the rule
+	for _, want := range []string{
+		`callbacks_.show(std::wstring(Loc("agent_prefs_digest")), std::wstring(LeftOpenNoticeWords(*notice_)))`,
+		`TellNext(`,
+	} {
+		if strings.Count(notice, want) != 1 {
+			t.Errorf("LeftOpenNotice.cpp has %q %d times, want once", want, strings.Count(notice, want))
+		}
+	}
+	if strings.Count(notice, "callbacks_.show(") != 1 || strings.Count(notice, ".told(") != 1 {
+		t.Error("the digest is shown or told past the rule of TellNext")
+	}
+	for _, want := range []string{
+		"return tray_.ShowBalloon(title, text, kBalloonLeftOpen);",
+		"if (tag == kBalloonLeftOpen) OpenLeftOpen();",
+	} {
+		if !strings.Contains(controller, want) {
+			t.Errorf("AppController.cpp lacks %q", want)
+		}
 	}
 }
