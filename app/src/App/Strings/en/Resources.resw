@@ -33466,6 +33466,10 @@ as it should be.</value>
     <value>Person invited</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_person_left" xml:space="preserve">
+    <value>Person left</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person left the Team by themselves.</comment>
+  </data>
   <data name="team_audit_person_removed" xml:space="preserve">
     <value>Person removed</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>

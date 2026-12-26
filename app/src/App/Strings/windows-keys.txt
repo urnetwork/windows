@@ -6002,6 +6002,7 @@ team_audit_person_added
 team_audit_person_approved
 team_audit_person_asked
 team_audit_person_invited
+team_audit_person_left
 team_audit_person_removed
 team_audit_person_restored
 team_audit_person_suspended
