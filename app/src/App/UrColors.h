@@ -236,6 +236,15 @@ inline constexpr ThemeColor kSeriesBlue{{255, 0x2A, 0x60, 0xFF}, {255, 0x00, 0x3
 // use of #0039DE that is not a plain fill, 2.1:1 on the shape: the owner keeps
 // each app's blue for the connect circle (2026-12-08)
 inline constexpr ThemeColor kConnectCore{{255, 0x00, 0x39, 0xDE}, {255, 0x2A, 0x60, 0xFF}};
+// ---- the compute balance's bar ----
+// Under the usage bar, whose blue and coral stay that bar's: what was used in the
+// brand pink, light the active tab's; what is set aside in amber, light the dark
+// gold of kUrYellow. What is available is the usage bar's own track (kDecoration).
+// The storage that a plan includes comes first, in the brand green and a deeper one.
+inline constexpr ThemeColor kComputeStorageUsed{{255, 0x87, 0xFB, 0x67}, {255, 0x18, 0x57, 0x10}};
+inline constexpr ThemeColor kComputeStorageLeft{{255, 0x1B, 0x83, 0x08}, {255, 0x1B, 0x83, 0x08}};
+inline constexpr ThemeColor kComputeUsed{{255, 0xED, 0x8F, 0xFF}, {255, 0xC3, 0x20, 0xD9}};
+inline constexpr ThemeColor kComputeSetAside{{255, 0xF5, 0xC2, 0x42}, {255, 0x9C, 0x70, 0x00}};
 // ---- transport bar (TRANSPORTSTATS) ----
 // The two brand tokens the transport distribution bar needs that nothing else on
 // windows used yet: urLightBlue (H1) and urYellow (whodis pump), byte-matched to

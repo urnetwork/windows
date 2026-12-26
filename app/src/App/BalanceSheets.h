@@ -21,6 +21,7 @@
 #include "SdkHost.h"
 #include "PlanPicker.h"
 #include "OfferCard.h"
+#include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "SubscriptionBalance.h"
 #include "FreeRefreshTicker.h"
 #include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
@@ -106,15 +107,21 @@ class RedeemCodeSheet : public std::enable_shared_from_this<RedeemCodeSheet> {
 class DataInfoSheet {
  public:
   static std::shared_ptr<DataInfoSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, BalanceSnapshot const& balance);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, BalanceSnapshot const& balance,
+      sidecar::ComputeBalance& compute);
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
+  // The person pressed the compute balance's bar, which closes the sheet: its page is next.
+  bool asksForCompute() const { return asksForCompute_; }
 
  private:
   DataInfoSheet() = default;
 
-  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root, BalanceSnapshot const& balance);
+  void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root, BalanceSnapshot const& balance,
+             sidecar::ComputeBalance& compute);
 
+  std::shared_ptr<sidecar::compute::ComputeBar> computeBar_;
+  bool asksForCompute_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock refreshText_{nullptr};
   FreeRefreshTicker refreshTicker_;

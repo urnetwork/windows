@@ -12,6 +12,7 @@
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "AppController.h"
 #include "ClientEvents.h"
 #include <urnetwork_sdk.h>
 #include "CryptoInvoice.h"
@@ -438,6 +439,15 @@ void Onboarding::Hide() {
   if (flight_) flight_.Stop();
   if (haloStoryboard_) haloStoryboard_.Stop();
   host_.Visibility(Visibility::Collapsed);
+}
+
+void Onboarding::ShowBandwidthPreview() {
+  if (!built_) Build();
+  visible_ = true;
+  offerEnabled_ = false;
+  step_ = 0;
+  host_.Visibility(Visibility::Visible);
+  ShowStep(2);
 }
 
 void Onboarding::OnBalance(BalanceSnapshot const& snapshot) {
@@ -1098,6 +1108,19 @@ StackPanel Onboarding::BuildBandwidth() {
   daily.Children().Append(dailyValue_);
   bar.Children().Append(daily);
   page.Children().Append(bar);
+
+  // the compute balance under it: its page opens over this one, and closes back to it
+  computeBar_ = sidecar::compute::ComputeBar::Make(
+      App().sidecarHost().compute(),
+      {.barHeight = 12, .gap = 4, .keyGap = 8, .insetX = 8, .insetY = 8, .outset = true},
+      [weak = weak_from_this()] {
+        auto self = weak.lock();
+        if (!self || !self->actions_.openCompute) return;
+        self->actions_.openCompute([weak] {
+          if (auto self = weak.lock()) self->computeBar_->Focus();
+        });
+      });
+  page.Children().Append(computeBar_->root());
 
   // the free allowance the server grants (pro.yml free.data per data_period),
   // never a number typed into the app; hidden until the balance has loaded

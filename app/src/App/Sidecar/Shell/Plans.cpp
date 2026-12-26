@@ -18,6 +18,7 @@
 
 #include "Log.h"
 #include "Paths.h"
+#include "Top200Binding.h"
 
 namespace urnw::sidecar {
 
@@ -44,6 +45,18 @@ std::string TextOf(const std::string& record, const char* field) {
   const nlohmann::json read = nlohmann::json::parse(record, nullptr, false);
   const auto found = read.is_object() ? read.find(field) : read.end();
   return found != read.end() && found->is_string() ? found->get<std::string>() : std::string();
+}
+
+// Whose sign-in it is, where no sidecar says it: the token's own claim.
+std::string MemberOf(const std::string& byJwt) {
+  const size_t start = byJwt.find('.');
+  const size_t end = start == std::string::npos ? start : byJwt.find('.', start + 1);
+  if (end == std::string::npos) return {};
+  const std::optional<std::string> claims =
+      top200sign::detail::DecodeBase64Url(std::string_view(byJwt).substr(start + 1, end - start - 1));
+  if (!claims) return {};
+  const std::string member = TextOf(*claims, "member_id");
+  return member.empty() ? TextOf(*claims, "user_id") : member;
 }
 
 // On the disk before this returns: a payment's page may open next, and the app may end
@@ -143,29 +156,60 @@ Plans::Plans(SidecarHost& host, Callbacks callbacks)
           }
         }
         Changed();
+        // a sidecar that came during a payment
+        if (openedAlone_) OnHost();
       }) {}
+
+void Plans::OpenController(std::function<Opened()> open) {
+  toldPurchase_ = 0;
+  kept_ = std::make_shared<Kept>();
+  holder_.Open([open = std::move(open), kept = kept_, account = account_]() -> Controller {
+    Opened opened = open();
+    if (!opened.controller) return {};
+    kept->Open(opened.memberId);
+    opened.controller.setBuild(urnet::ClientDistributionWindows, false);
+    opened.controller.setSuggestion(kept->suggestion());
+    if (!kept->state().empty()) opened.controller.restoreState(kept->state());
+    Tell(opened.controller, {}, account);
+    return std::move(opened.controller);
+  });
+}
+
+void Plans::OpenAlone() {
+  openedAlone_ = true;
+  OpenController([openApi = host_.ApiOpener()]() -> Opened {
+    const urnet::Api api = openApi();
+    if (!api) return {};
+    return {api.openSidecarComputePlansViewController(), MemberOf(api.getByJwt())};
+  });
+}
+
+bool Plans::isPaying() const {
+  const Snapshot* snapshot = now();
+  if (!snapshot) return false;
+  const std::string state = snapshot->purchase ? snapshot->purchase->state : std::string();
+  return !snapshot->sheet.empty() ||
+         !(state == urnet::SidecarComputePurchaseNone || state == urnet::SidecarComputePurchaseDone ||
+           state == urnet::SidecarComputePurchaseFailed || state == urnet::SidecarComputePurchaseNotPaid);
+}
 
 void Plans::OnHost() {
   const std::shared_ptr<const Attached> attached = host_.attached();
   const std::optional<uint64_t> generation = attached ? std::optional(host_.generation()) : std::nullopt;
   if (generation == openedFor_) return;
+  // what is being paid for goes on where it began
+  if (openedAlone_ && isPaying()) return;
   openedFor_ = generation;
-  toldPurchase_ = 0;
+  openedAlone_ = false;
   if (!attached) {
+    toldPurchase_ = 0;
     holder_.Close();
     Changed();
     return;
   }
-  kept_ = std::make_shared<Kept>();
-  holder_.Open([attached, kept = kept_, account = account_]() -> Controller {
-    Controller controller = attached->sidecar.openComputePlansViewController(*attached->api);
-    if (!controller) return {};
-    kept->Open(TextOf(attached->sidecar.getEnrollment(), "member_id"));
-    controller.setBuild(urnet::ClientDistributionWindows, false);
-    controller.setSuggestion(kept->suggestion());
-    if (!kept->state().empty()) controller.restoreState(kept->state());
-    Tell(controller, {}, account);
-    return controller;
+  OpenController([attached]() -> Opened {
+    return {attached->sidecar.openComputePlansViewController(*attached->api),
+            TextOf(attached->sidecar.getEnrollment(), "member_id")};
   });
   if (const auto asked = std::exchange(asked_, nullptr);
       asked && std::chrono::steady_clock::now() - askedAt_ <= kAskedFor) {
@@ -210,8 +254,9 @@ void Plans::Changed() {
 
 // ---- its sheets --------------------------------------------------------------------
 
-void Plans::Ask(std::function<void(const Controller&)> open) {
-  if (openedFor_) {
+void Plans::Ask(std::function<void(const Controller&)> open, Needs needs) {
+  if (!openedFor_ && !openedAlone_ && needs == Needs::SignIn) OpenAlone();
+  if (openedFor_ || (openedAlone_ && needs == Needs::SignIn)) {
     holder_.Act(std::move(open));
     return;
   }
@@ -221,18 +266,19 @@ void Plans::Ask(std::function<void(const Controller&)> open) {
 
 void Plans::Open(const std::string& sheet, const std::string& action) {
   enclaveWhy_.clear();
-  Ask([sheet, action](const Controller& controller) { controller.open(sheet, action); });
+  Ask([sheet, action](const Controller& controller) { controller.open(sheet, action); }, Needs::SignIn);
 }
 
 void Plans::OpenEnclave(bool indexer, const std::string& why) {
   enclaveWhy_ = why;
   Ask([sheet = indexer ? urnet::SidecarComputeSheetIndexer : urnet::SidecarComputeSheetTask](
-          const Controller& controller) { controller.openEnclave(sheet); });
+          const Controller& controller) { controller.openEnclave(sheet); },
+      Needs::Sidecar);
 }
 
 void Plans::OpenRequest(const std::string& key) {
   enclaveWhy_.clear();
-  Ask([key](const Controller& controller) { controller.openRequest(key); });
+  Ask([key](const Controller& controller) { controller.openRequest(key); }, Needs::SignIn);
 }
 
 void Plans::ManageRenewal(const std::string& market) {

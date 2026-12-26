@@ -2469,6 +2469,12 @@
                                                     Orientation="Horizontal" Spacing="16" />
                                     </StackPanel>
                                 </Border>
+                                <!-- the compute balance's bar under it, a button that opens
+                                     its page (Sidecar/Areas/Compute/ComputeBar.h); no row
+                                     where the sdk shows none -->
+                                <Border x:Name="AccountComputeBarRow"
+                                        BorderBrush="{StaticResource UrBorderBrush}"
+                                        BorderThickness="0,0,0,1" Visibility="Collapsed" />
                                 <!-- the pane's primary command: a full-bleed bar -->
                                 <Button x:Name="AccountUpgradeButton"
                                         Style="{StaticResource UrPaneActionEarningsStyle}"
@@ -4628,6 +4634,11 @@
              pages into this grid; shown once, right after a network is created) -->
         <Grid x:Name="OnboardingOverlay" Grid.Row="1" Grid.RowSpan="3"
               Visibility="Collapsed" Background="{StaticResource UrBackgroundBrush}" />
+
+        <!-- the compute balance's page over all of it, where the introduction covers the
+             shell that shows it (Sidecar/Shell/LonePage.h) -->
+        <Grid x:Name="ComputePageOverlay" Grid.Row="1" Grid.RowSpan="3"
+              Visibility="Collapsed" />
 
         <!-- the referral gold toast: a friend joined with your code, for
              referrals after the first (kit::Snackbar on the gold style) -->

@@ -102,6 +102,15 @@ class ControllerScreen : public Screen {
     holder_ = &Hold<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { DrawHeld(snapshot); }, std::move(beforeStart));
   }
+  // The same for a controller that is on the sidecar, and on the Api where there is none:
+  // its page is there in either case.
+  void OpenAnywhere(Opener open, std::function<Controller(const urnet::Api&)> openAlone,
+                    std::function<void(const Controller&)> beforeStart = {}) {
+    this->ShowsWithoutSidecar();
+    holder_ = &this->template HoldAnywhere<Controller, Snapshot>(
+        std::move(open), std::move(openAlone), [this](const Snapshot* snapshot) { DrawHeld(snapshot); },
+        std::move(beforeStart));
+  }
   // The same for a controller of the sign-in alone: its page is there without a sidecar.
   void OpenWithoutSidecar(std::function<Controller(const urnet::Api&)> open) {
     this->ShowsWithoutSidecar();

@@ -56,14 +56,24 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
                                                  bool foreground) { attached.sidecar.setForeground(foreground); },
                             .attached = callbacks_.bindDevice,
                             .onChanged = {}},
-             .onChanged = [this] { OnChanged(); }}) {}
+             .onChanged = [this] { OnChanged(); },
+             .onSidecar =
+                 [this](const std::shared_ptr<const Attached>& attached) {
+                   compute_.Attach(attached ? std::shared_ptr<const urnet::Sidecar>(attached, &attached->sidecar)
+                                            : nullptr);
+                 }}),
+      compute_(loops_) {}
 
 SidecarHost::~SidecarHost() = default;
 
 void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {
   // what the person who leaves joined with isn't the next one's
   if (joined_.in && (!signIn || (this->signIn() && *this->signIn() != *signIn))) joined_ = {};
+  const bool changes = signIn != this->signIn();
+  // the last person's goes first, with the sidecar it holds
+  if (changes) compute_.Close();
   gate_.SetSignIn(signIn);
+  if (changes && signIn) compute_.Open(ApiOpener());
 }
 
 void SidecarHost::SetForeground(bool foreground, HWND window) {
@@ -162,6 +172,7 @@ std::function<urnet::Api()> SidecarHost::ApiOpener() const {
 }
 
 void SidecarHost::OnChanged() {
+  compute_.SetOn(isOpen());
   const DesktopDaemon::View& view = daemon();
   std::string stands = "closed";
   if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
@@ -182,6 +193,7 @@ Loops SidecarHost::MakeLoops() const {
 
 void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {
   urnet::drainSidecarInApp();
+  compute_.Close();
   gate_.SetSignIn(std::nullopt);
   // after the daemon's own handle has closed; it blocks until the files are free
   loops_.worker([millis = static_cast<int64_t>(budget.count())] {

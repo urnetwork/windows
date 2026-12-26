@@ -28,6 +28,7 @@
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/Gate.h"
 #include "Sidecar/Core/Strand.h"
+#include "Sidecar/Host/ComputeBalance.h"
 
 namespace urnw::sidecar {
 
@@ -204,6 +205,10 @@ class SidecarHost {
   // off the UI thread, and is empty once somebody is.
   std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
 
+  // The signed-in member's compute balance, for the bars that draw it. It is there without
+  // a sidecar on this computer, and only while the gate is open.
+  ComputeBalance& compute() { return compute_; }
+
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;
 
@@ -239,6 +244,8 @@ class SidecarHost {
   // the gate's, and the daemon's end after its last call
   const Loops loops_;
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
+  // on the gate's loops too
+  ComputeBalance compute_;
 };
 
 }  // namespace urnw::sidecar

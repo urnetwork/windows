@@ -223,6 +223,16 @@ class Navigator {
     }
   }
 
+  // A screen opened from one of the app's own destinations, which is on show: over it, also
+  // where it stands beside the list while nothing is chosen, so Back returns to it.
+  void OpenOver(Route route) {
+    std::vector<Route>& stack = StackOf(section_);
+    if (const std::optional<Route> resting = stack.empty() ? Current().detail : std::nullopt) {
+      stack.push_back(*resting);
+    }
+    Open(std::move(route));
+  }
+
   // A link from outside the section: the tray, a notification, another section.
   // Back leads to the section's first screen.
   void Follow(Section section, std::vector<Route> routes) {

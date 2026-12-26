@@ -14,9 +14,11 @@
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ProvidersScreen.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
+#include "Sidecar/Core/ComputeBarLook.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/TextCard.h"
@@ -28,6 +30,7 @@ namespace {
 using Controller = urnet::SidecarComputeViewController;
 using Snapshot = urnet::SidecarComputeViewSnapshot;
 using Charge = urnet::SidecarComputeChargeRow;
+using Credit = urnet::SidecarComputeCreditRow;
 
 constexpr wchar_t kMigrateCommand[] = L"ur storage migrate";
 constexpr int64_t kWeek = 7;
@@ -95,6 +98,51 @@ kit::Row ChargeRow(const Charge& charge) {
   return row;
 }
 
+hstring CreditKindWords(const std::string& kind) {
+  if (kind == urnet::SidecarComputeCreditBought) return Loc("compute_credit_bought");
+  if (kind == urnet::SidecarComputeCreditPlan) return Loc("compute_credit_plan");
+  if (kind == urnet::SidecarComputeCreditPromotion) return Loc("compute_credit_promotion");
+  if (kind == urnet::SidecarComputeCreditPaygo) return Loc("compute_tier_paygo");
+  if (kind == urnet::SidecarComputeCreditAdjustment) return Loc("compute_credit_adjustment");
+  return Loc("unknown");
+}
+
+// What became of it. "" for a state that a later server adds: the amount alone is true.
+hstring CreditStateWords(const Credit& credit) {
+  const hstring left = credit.left_nano_usd == 0 ? hstring{} : Say("compute_credit_left", BalanceIn(credit.left_nano_usd));
+  if (credit.state == urnet::SidecarComputeCreditOpen) return left;
+  if (credit.state == urnet::SidecarComputeCreditUsed) return Loc("compute_credit_used");
+  if (credit.state == urnet::SidecarComputeCreditExpired) {
+    return Say("compute_credit_expired", BalanceIn(credit.expired_nano_usd));
+  }
+  if (credit.state == urnet::SidecarComputeCreditRefunded) {
+    return FactsLine({Say("compute_credit_refunded", BalanceIn(credit.refunded_nano_usd)), left});
+  }
+  if (credit.state == urnet::SidecarComputeCreditReversed) return Loc("compute_credit_reversed");
+  return {};
+}
+
+kit::Row CreditRow(const Credit& credit) {
+  kit::Row row{.key = credit.key, .title = CreditKindWords(credit.kind), .whole = true};
+  // everything else lapses with the balance, whose day stands over it
+  const bool lapses = credit.kind == urnet::SidecarComputeCreditPromotion && 0 < credit.left_nano_usd &&
+                      0 < credit.expire_millis;
+  row.supporting = FactsLine({CreditStateWords(credit), lapses ? Loc("expires") : hstring{},
+                              lapses ? DayText(credit.expire_millis) : hstring{}});
+  const hstring amount = BalanceText(credit.amount_nano_usd);
+  row.end = kit::End::Value(0 < credit.amount_nano_usd ? bot::Signed(L'+', amount) : amount);
+  return row;
+}
+
+// Whether the person may see what was added. Until that is known the row is there.
+bool HasCredits(const Snapshot& now) {
+  return !now.credit_read || (now.credit_read->state != urnet::SidecarReadNotAllowed &&
+                              now.credit_read->state != urnet::SidecarReadUnavailable);
+}
+
+// A list that is open from the page: it is read only then.
+enum class OpenList { None, Activity, Credits };
+
 class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit BalanceScreen(const ScreenContext& context)
@@ -106,24 +154,38 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
                  {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
                   .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
                   .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}),
+        credits_(Loc("compute_credits"), Loc("compute_credits_unread"),
+                 {.row = [](const Credit& credit) { return CreditRow(credit); },
+                  .group = [](const Credit& credit) { return credit.day; },
+                  .title = [](const Credit& credit) { return bot::ModelDayText(credit.day); }},
+                 {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlderCredits(); }); },
+                  .loadNewer = [this] { Act([](const Controller& c) { c.loadNewerCredits(); }); },
+                  .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setCreditsAtNewest(at); }); }}),
         providers_(root(), context, [this](auto act) {
           if (providerHolder_) providerHolder_->Act(std::move(act));
         }),
         redeem_([this](const std::string&) { return RedeemSheet(); }, [this](const std::string&) { EndRedeem(); }) {
     listening_ = context.plans->Listen([this] {
       // only what renews beside the plan is drawn here
-      if (shown_ && !activity_->load()) DrawPage();
+      if (shown_ && open_->load() == OpenList::None) DrawPage();
+    });
+    // what was used, as the bar that leads here says it
+    listeningBar_ = host().compute().Listen([this] {
+      if (shown_) DrawPage();
     });
   }
 
   void OpenController() {
-    Open(
-        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-          Controller controller = sidecar.openComputeViewController(api);
-          if (controller) controller.setBuild(urnet::ClientDistributionWindows, false);
-          return controller;
+    const auto built = [](Controller controller) {
+      if (controller) controller.setBuild(urnet::ClientDistributionWindows, false);
+      return controller;
+    };
+    OpenAnywhere(
+        [built](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return built(sidecar.openComputeViewController(api));
         },
-        [activity = activity_](const Controller& controller) { controller.setActivityShown(activity->load()); });
+        [built](const urnet::Api& api) { return built(api.openSidecarComputeViewController()); },
+        [open = open_](const Controller& controller) { TellOpen(controller, open->load()); });
     providerHolder_ = &Hold<urnet::SidecarModelProvidersViewController, urnet::SidecarModelProvidersSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openModelProvidersViewController(api);
@@ -135,11 +197,11 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     providers_.Draw(snapshot);
     if (shown_) DrawPage();
   }
-  void ShowActivity(bool shown) {
-    activity_->store(shown);
-    Act([shown](const Controller& c) { c.setActivityShown(shown); });
-    if (!shown) CloseInner();
-    DrawActivity();
+  void ShowList(OpenList list) {
+    open_->store(list);
+    Act([list](const Controller& c) { TellOpen(c, list); });
+    if (list == OpenList::None) CloseInner();
+    DrawLists();
   }
   void ShowRedeem() {
     code_.clear();
@@ -150,17 +212,28 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    if (snapshot) charges_.Show(snapshot->charge_list, snapshot->charge_rows);
+    if (snapshot) {
+      charges_.Show(snapshot->charge_list, snapshot->charge_rows);
+      credits_.Show(snapshot->credit_list, snapshot->credit_rows);
+    }
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
-    // the list holds them
-    if (shown_) shown_->charge_rows.reset();
+    // the lists hold them
+    if (shown_) {
+      shown_->charge_rows.reset();
+      shown_->credit_rows.reset();
+    }
     DrawPage();
-    DrawActivity();
+    DrawLists();
     DrawRedeem();
   }
 
  private:
   using Items = std::vector<kit::Item>;
+
+  static void TellOpen(const Controller& controller, OpenList list) {
+    controller.setActivityShown(list == OpenList::Activity);
+    controller.setCreditsShown(list == OpenList::Credits);
+  }
 
   static ReadWords Words() {
     const std::wstring unread{Loc("compute_balance_unread")};
@@ -184,8 +257,14 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       if (HasContent(*shown_)) AddReserves(items);
       AddSpending(items);
       kit::Row activity{.key = "activity", .title = Loc("activity"), .end = kit::End::Go()};
-      activity.press = [this] { ShowActivity(true); };
-      items.push_back({.key = "activity", .part = kit::Group{{std::move(activity)}}});
+      activity.press = [this] { ShowList(OpenList::Activity); };
+      kit::Group lists{{std::move(activity)}};
+      if (HasCredits(*shown_)) {
+        kit::Row credits{.key = "credits", .title = Loc("compute_credits"), .end = kit::End::Go()};
+        credits.press = [this] { ShowList(OpenList::Credits); };
+        lists.rows.push_back(std::move(credits));
+      }
+      items.push_back({.key = "activity", .part = std::move(lists)});
       AddTerms(items);
     }
     Show(std::move(items));
@@ -211,6 +290,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       files.command = kMigrateCommand;
       items.push_back({.key = "storage-warning", .part = std::move(files)});
     }
+    const ComputeBarLook bar = ComputeBarLookOf(host().compute().now());
+    if (bar.shown) AddBar(items, bar);
     items.push_back(
         {.key = "balance", .part = kit::Words{BalanceText(now.balance_nano_usd), kit::WordsUse::Figure}});
     const auto note = [&items](const char* id, const hstring& words) {
@@ -223,8 +304,31 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     // a part of the balance above, never an amount beside it
     if (0 < now.promo_nano_usd) note("promo", Say("compute_promo_part", BalanceIn(now.promo_nano_usd)));
     kit::Facts figures{{{Loc("available"), BalanceText(now.available_nano_usd)}}};
+    if (bar.figure == ComputeBarLook::Figure::Amount && !bar.sinceDay.empty()) {
+      figures.facts.push_back(
+          {Say("compute_used_since", InSentence(bot::ModelDayText(bar.sinceDay))), BalanceText(bar.usedNanoUsd)});
+    }
     if (now.held_nano_usd != 0) figures.facts.push_back({Loc("compute_held"), BalanceText(now.held_nano_usd)});
     items.push_back({.key = "figures", .part = std::move(figures)});
+  }
+
+  // The bar that led here, from the same snapshot, and what is used before the balance.
+  void AddBar(Items& items, const ComputeBarLook& bar) {
+    items.push_back({.key = "bar", .part = kit::Custom{.make =
+                                                           [this] {
+                                                             parts_ = std::make_unique<ComputeParts>(
+                                                                 ComputeParts::Place{.speaks = true});
+                                                             return parts_->root();
+                                                           },
+                                                       .update = [this, bar](const auto&) { parts_->Draw(bar); }}});
+    if (!bar.storageShown) return;
+    kit::Row storage{.key = "included-storage",
+                     .title = Loc("compute_storage_included"),
+                     .whole = true,
+                     .supporting = Loc("compute_storage_first"),
+                     .end = kit::End::Go(StoredOfIncluded(bar))};
+    storage.press = [this] { context().open({"ST3", ""}); };
+    items.push_back({.key = "included-storage", .part = kit::Group{{std::move(storage)}}});
   }
 
   void AddPay(Items& items) {
@@ -379,14 +483,29 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!services.rows.empty()) items.push_back({.key = "services", .part = std::move(services)});
   }
 
+  void DrawLists() {
+    if (open_->load() == OpenList::Activity) DrawActivity();
+    if (open_->load() == OpenList::Credits) DrawCredits();
+  }
+
   // Every charge, the newest first, by its day.
   void DrawActivity() {
-    if (!activity_->load()) return;
-    OpenInner("activity", Loc("activity"), [this] { ShowActivity(false); }, charges_.root());
+    OpenInner("activity", Loc("activity"), [this] { ShowList(OpenList::None); }, charges_.root());
     const std::wstring unread{Loc("compute_activity_unread")};
     charges_.ShowHead({PartReadItem(
         "activity-read", shown_ ? shown_->activity_read : std::nullopt,
         {.empty = std::wstring(Loc("compute_no_charges")), .failed = unread, .unavailable = unread})});
+  }
+
+  // Every credit that was ever added, the newest first, with what became of it.
+  void DrawCredits() {
+    OpenInner("credits", Loc("compute_credits"), [this] { ShowList(OpenList::None); }, credits_.root());
+    const std::wstring unread{Loc("compute_credits_unread")};
+    credits_.ShowHead({PartReadItem("credits-read", shown_ ? shown_->credit_read : std::nullopt,
+                                    {.empty = std::wstring(Loc("compute_credits_none")),
+                                     .failed = unread,
+                                     .unavailable = unread,
+                                     .notAllowed = std::wstring(Loc("compute_credits_not_allowed"))})});
   }
 
   // ---- the web search's terms ----
@@ -474,14 +593,18 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   // the controller is told of it each time the page is back in sight, off this thread
-  const std::shared_ptr<std::atomic<bool>> activity_ = std::make_shared<std::atomic<bool>>(false);
+  const std::shared_ptr<std::atomic<OpenList>> open_ = std::make_shared<std::atomic<OpenList>>(OpenList::None);
   std::optional<Snapshot> shown_;
   RowList<Charge> charges_;
+  RowList<Credit> credits_;
   ControllerHolder<urnet::SidecarModelProvidersViewController, urnet::SidecarModelProvidersSnapshot>* providerHolder_ =
       nullptr;
   bool redeeming_ = false;
   std::string code_;
+  // the bar's drawing, as long as its item stands
+  std::unique_ptr<ComputeParts> parts_;
   Plans::Listening listening_;
+  ComputeBalance::Listening listeningBar_;
   // last, so they close while what they draw still stands
   bot::ProviderCards providers_;
   bot::OneSheet redeem_;
@@ -634,26 +757,184 @@ Snapshot SampleActivity() {
   return now;
 }
 
+Credit SampleCredit(const char* id, const char* day, const char* kind, const char* state, int64_t amount,
+                    int64_t left = 0) {
+  Credit credit;
+  credit.key = id;
+  credit.version = 1;
+  credit.day = day;
+  credit.kind = kind;
+  credit.state = state;
+  credit.amount_nano_usd = amount;
+  credit.left_nano_usd = left;
+  return credit;
+}
+
+// Each kind of credit and each state it can be in.
+Snapshot SampleCredits() {
+  Snapshot now = Sample();
+  now.credit_read = SampleRead(urnet::SidecarReadContent);
+  const Credit plan = SampleCredit("k1", "2026-12-14", urnet::SidecarComputeCreditPlan,
+                                   urnet::SidecarComputeCreditOpen, 5'000'000'000, 3'100'000'000);
+  Credit code = SampleCredit("k2", "2026-12-14", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditOpen,
+                             2'000'000'000, 2'000'000'000);
+  code.expire_millis = 1'797'300'000'000;
+  const Credit added = SampleCredit("k3", "2026-12-02", urnet::SidecarComputeCreditPaygo,
+                                    urnet::SidecarComputeCreditUsed, 5'000'000'000);
+  Credit refunded = SampleCredit("k4", "2026-11-28", urnet::SidecarComputeCreditBought,
+                                 urnet::SidecarComputeCreditRefunded, 15'000'000'000, 1'500'000'000);
+  refunded.refunded_nano_usd = 10'000'000'000;
+  Credit expired = SampleCredit("k5", "2026-11-14", urnet::SidecarComputeCreditPromotion,
+                                urnet::SidecarComputeCreditExpired, 1'000'000'000);
+  expired.expired_nano_usd = 400'000'000;
+  const Credit reversed = SampleCredit("k6", "2026-11-09", urnet::SidecarComputeCreditBought,
+                                       urnet::SidecarComputeCreditReversed, 15'000'000'000);
+  const Credit adjusted = SampleCredit("k7", "2026-11-02", urnet::SidecarComputeCreditAdjustment,
+                                       urnet::SidecarComputeCreditUsed, 250'000'000);
+  SampleRows(now.credit_list, now.credit_rows,
+             urnet::SidecarComputeCreditRowList{plan, code, added, refunded, expired, reversed, adjusted});
+  return now;
+}
+
+Snapshot SampleCreditsRead(const char* state, bool canRetry = false) {
+  Snapshot now = Sample();
+  now.credit_read = SampleRead(state, "none", canRetry);
+  return now;
+}
+
+// With no sidecar there is no spending by agent or model.
+Snapshot SampleAlone() {
+  Snapshot now = Sample();
+  now.agent_read = SampleRead(urnet::SidecarReadUnavailable);
+  now.agents.reset();
+  now.models.reset();
+  return now;
+}
+
+// The bar that leads here, in each state, on the app's own Account page.
+urnet::SidecarComputeBarSnapshot SampleBar() {
+  urnet::SidecarComputeBarSnapshot now;
+  now.version = 1;
+  now.shown = true;
+  now.read = SampleRead(urnet::SidecarReadContent);
+  now.state = "active";
+  now.period = urnet::SidecarComputeBarPeriodPlan;
+  now.period_start_day = "2026-12-14";
+  now.used_nano_usd = 3'100'000'000;
+  now.set_aside_nano_usd = 4'320'000'000;
+  now.available_nano_usd = 12'400'000'000;
+  now.total_nano_usd = 19'820'000'000;
+  now.used_points = 1'564;
+  now.set_aside_points = 2'180;
+  now.available_points = 6'256;
+  return now;
+}
+
+constexpr int64_t kGb = 1'000'000'000;
+
+// The same with storage in the plan, which leaves the rest of the bar to the money.
+urnet::SidecarComputeBarSnapshot SampleBarStorage(int64_t usedByteCount, int64_t usedPoints) {
+  urnet::SidecarComputeBarSnapshot now = SampleBar();
+  now.storage_shown = true;
+  now.storage_used_byte_count = usedByteCount;
+  now.storage_included_byte_count = 10 * kGb;
+  now.storage_used_points = usedPoints;
+  now.storage_left_points = 1'200 - usedPoints;
+  now.used_points = 1'376;
+  now.set_aside_points = 1'918;
+  now.available_points = 5'506;
+  return now;
+}
+
+urnet::SidecarComputeBarSnapshot SampleBarRead(const char* state, bool canRetry = false) {
+  urnet::SidecarComputeBarSnapshot now;
+  now.version = 1;
+  now.shown = true;
+  now.read = SampleRead(state, "none", canRetry);
+  return now;
+}
+
+void AddBarPreviews(Areas& areas) {
+  const auto add = [&areas](const char* name, urnet::SidecarComputeBarSnapshot bar) {
+    areas.AddPreview(name, {.section = Section::Account, .open = "account", .bar = std::move(bar)});
+  };
+  add("account.bar", SampleBar());
+  add("account.bar-loading", SampleBarRead(urnet::SidecarReadLoading));
+  add("account.bar-empty", SampleBarRead(urnet::SidecarReadEmpty));
+  add("account.bar-failed", SampleBarRead(urnet::SidecarReadFailed, true));
+  urnet::SidecarComputeBarSnapshot below = SampleBar();
+  below.state = "grace";
+  below.available_nano_usd = -1'200'000'000;
+  below.total_nano_usd = below.used_nano_usd = 20'000'000'000;
+  below.set_aside_nano_usd = 0;
+  below.used_points = 10'000;
+  below.set_aside_points = below.available_points = 0;
+  add("account.bar-below", below);
+  // the most that a part or the amount can be
+  urnet::SidecarComputeBarSnapshot large = SampleBar();
+  large.used_nano_usd = 98'765'432'100'000'000;
+  large.set_aside_nano_usd = 1'000'000'000;
+  large.available_nano_usd = 123'456'789'000'000'000;
+  large.total_nano_usd = large.used_nano_usd + large.set_aside_nano_usd + large.available_nano_usd;
+  large.used_points = 4'378;
+  large.set_aside_points = 150;
+  large.available_points = 5'472;
+  add("account.bar-large", large);
+  urnet::SidecarComputeBarSnapshot none = SampleBar();
+  none.shown = false;
+  add("account.bar-none", none);
+  add("account.bar-storage", SampleBarStorage(3'200'000'000, 384));
+  add("account.bar-storage-unused", SampleBarStorage(0, 0));
+  add("account.bar-storage-full", SampleBarStorage(10 * kGb, 1'200));
+  add("account.bar-storage-above", SampleBarStorage(12'500'000'000, 1'200));
+  // nothing but the storage: it is the whole bar, beside $0.00
+  urnet::SidecarComputeBarSnapshot alone = SampleBarStorage(3'200'000'000, 3'200);
+  alone.storage_left_points = 6'800;
+  alone.used_nano_usd = alone.set_aside_nano_usd = alone.available_nano_usd = alone.total_nano_usd = 0;
+  alone.used_points = alone.set_aside_points = alone.available_points = 0;
+  add("account.bar-storage-alone", alone);
+  // the longest words: a large Team's pool beside the largest amounts
+  urnet::SidecarComputeBarSnapshot pool = large;
+  pool.storage_shown = true;
+  pool.storage_used_byte_count = 1'234 * kGb;
+  pool.storage_included_byte_count = 2'500 * kGb;
+  pool.storage_used_points = 2'468;
+  pool.storage_left_points = 2'532;
+  pool.used_points = 2'189;
+  pool.set_aside_points = 150;
+  pool.available_points = 2'661;
+  add("account.bar-storage-pool", pool);
+}
+
 template <class Then>
-Areas::Preview PreviewOf(Snapshot sample, Then then) {
-  return {.section = Section::Account, .detail = [sample = std::move(sample), then](const ScreenContext& context) {
-            auto screen = std::make_shared<BalanceScreen>(context);
-            screen->ShowSample(sample);
-            then(*screen);
-            return screen;
-          }};
+Areas::Preview PreviewOf(Snapshot sample, Then then,
+                         std::optional<urnet::SidecarComputeBarSnapshot> bar = std::nullopt) {
+  return {.section = Section::Account,
+          .detail =
+              [sample = std::move(sample), then](const ScreenContext& context) {
+                auto screen = std::make_shared<BalanceScreen>(context);
+                screen->ShowSample(sample);
+                then(*screen);
+                return screen;
+              },
+          .bar = std::move(bar)};
 }
 
 }  // namespace
 
+std::shared_ptr<Screen> MakeBalance(const ScreenContext& context) {
+  auto screen = std::make_shared<BalanceScreen>(context);
+  screen->OpenController();
+  return screen;
+}
+
 void AddBalance(Areas& areas) {
-  areas.AddScreen("T7", [](const ScreenContext& context) {
-    auto screen = std::make_shared<BalanceScreen>(context);
-    screen->OpenController();
-    return screen;
-  });
+  areas.AddScreen("T7", MakeBalance);
+  AddBarPreviews(areas);
   const auto nothing = [](BalanceScreen&) {};
-  areas.AddPreview("account.balance", PreviewOf(Sample(), nothing));
+  areas.AddPreview("account.balance", PreviewOf(Sample(), nothing, SampleBar()));
+  areas.AddPreview("account.balance-storage",
+                   PreviewOf(Sample(), nothing, SampleBarStorage(3'200'000'000, 384)));
   areas.AddPreview("account.balance-low", PreviewOf(SampleLow(), nothing));
   areas.AddPreview("account.balance-unread", PreviewOf(SampleUnread(), nothing));
   areas.AddPreview("account.balance-providers", PreviewOf(Sample(), [](BalanceScreen& screen) {
@@ -661,7 +942,15 @@ void AddBalance(Areas& areas) {
                      screen.ShowProviders(&providers);
                    }));
   areas.AddPreview("account.balance-activity",
-                   PreviewOf(SampleActivity(), [](BalanceScreen& screen) { screen.ShowActivity(true); }));
+                   PreviewOf(SampleActivity(), [](BalanceScreen& screen) { screen.ShowList(OpenList::Activity); }));
+  const auto credits = [](BalanceScreen& screen) { screen.ShowList(OpenList::Credits); };
+  areas.AddPreview("account.balance-credits", PreviewOf(SampleCredits(), credits));
+  areas.AddPreview("account.balance-credits-none", PreviewOf(SampleCreditsRead(urnet::SidecarReadEmpty), credits));
+  areas.AddPreview("account.balance-credits-unread",
+                   PreviewOf(SampleCreditsRead(urnet::SidecarReadFailed, true), credits));
+  areas.AddPreview("account.balance-credits-not-allowed",
+                   PreviewOf(SampleCreditsRead(urnet::SidecarReadNotAllowed), credits));
+  areas.AddPreview("account.balance-alone", PreviewOf(SampleAlone(), nothing));
   areas.AddPreview("account.balance-redeem", PreviewOf(Sample(), [](BalanceScreen& screen) { screen.ShowRedeem(); }));
   Snapshot wrong = Sample();
   wrong.redeem_state = urnet::SidecarComputeActionFailed;

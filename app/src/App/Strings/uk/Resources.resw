@@ -27199,10 +27199,6 @@
     <value>Відновлення з експорту чекає на вас.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
-  <data name="storage_restore_new_code" xml:space="preserve">
-    <value>Ваше сховище повернулося, залишився один крок. Цей експорт містить відкритий запит на допуск пристрою з вашими 12 словами. Створіть новий код, щоб закрити його.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
-  </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>На цьому пристрої немає місця для цього експорту. Звільніть місце та спробуйте ще раз.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full</comment>

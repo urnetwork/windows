@@ -41,12 +41,16 @@ class Gate {
     typename DaemonConnection::Callbacks connection;
     // shell() or connection().view() changed
     std::function<void()> onChanged;
+    // the sidecar that the controllers beside the gate's may hold, null before that one closes:
+    // what they ask of `loops` in it is done before the close
+    std::function<void(const std::shared_ptr<const Sidecar>&)> onSidecar = {};
   };
 
   // `loops` serves the controller and the daemon, in order.
   Gate(Loops loops, Callbacks callbacks)
       : openShell_(std::move(callbacks.openShell)),
         onChanged_(std::move(callbacks.onChanged)),
+        onSidecar_(std::move(callbacks.onSidecar)),
         connection_(loops, Listening(std::move(callbacks.connection))),
         shell_(loops, [this](const auto& snapshot) { OnShell(snapshot); }) {}
 
@@ -115,10 +119,12 @@ class Gate {
         shell.attachSidecar(Sidecar{});
       }
     });
+    if (onSidecar_) onSidecar_(sidecar);
   }
 
   const std::function<Shell(SignIn)> openShell_;
   const std::function<void()> onChanged_;
+  const std::function<void(const std::shared_ptr<const Sidecar>&)> onSidecar_;
   std::optional<SignIn> signIn_;
   bool foreground_ = false;
   Snapshot snapshot_;

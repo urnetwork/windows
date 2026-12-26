@@ -3080,6 +3080,10 @@
     <value>URnetwork’s support, and the companies its disclosure names, will read this message.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
   </data>
+  <data name="approval_note_support_readers_own" xml:space="preserve">
+    <value>A person on URnetwork’s support team and an AI agent on our own machines will read this message.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent works on the messages too, and its model runs on URnetwork’s own machines, so no other company reads them.</comment>
+  </data>
   <data name="approval_note_support_readers_person" xml:space="preserve">
     <value>A person on URnetwork’s support team will read this message.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
@@ -3443,6 +3447,10 @@
   <data name="approval_word_reaches_people" xml:space="preserve">
     <value>It reaches other people</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_read_by_own" xml:space="preserve">
+    <value>A person at URnetwork, and an AI agent on our own machines</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI agent whose model runs on URnetwork’s own machines works on the messages too, beside a person.</comment>
   </data>
   <data name="approval_word_read_by_person" xml:space="preserve">
     <value>A person at URnetwork</value>
@@ -11111,6 +11119,14 @@ right way</value>
     <value>The balance couldn’t be read.</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.</comment>
   </data>
+  <data name="compute_bar_label" xml:space="preserve">
+    <value>Compute balance: {0} used, {1} set aside, {2} available</value>
+    <comment>The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What a screen reader says for the whole bar, which is one button. Each placeholder is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_bar_label_storage" xml:space="preserve">
+    <value>Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available</value>
+    <comment>The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as "3.2 GB" and "10 GB"; the others are dollar amounts such as "$5.00".</comment>
+  </data>
   <data name="compute_breakdown_empty" xml:space="preserve">
     <value>Nothing to show.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
@@ -11155,9 +11171,61 @@ right way</value>
     <value>Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
   </data>
+  <data name="compute_credit_adjustment" xml:space="preserve">
+    <value>Added by support</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: URnetwork's support added this credit.</comment>
+  </data>
+  <data name="compute_credit_bought" xml:space="preserve">
+    <value>Bought</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: a person of the network paid for this credit once.</comment>
+  </data>
+  <data name="compute_credit_expired" xml:space="preserve">
+    <value>{} expired</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what was left of that credit on the day it expired. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_credit_left" xml:space="preserve">
+    <value>{} left</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_credit_plan" xml:space="preserve">
+    <value>Added by your plan</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: the credit the compute plan adds each month.</comment>
+  </data>
+  <data name="compute_credit_promotion" xml:space="preserve">
+    <value>Promotional credit</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: credit from a code or an offer, which expires on a date shown beside it.</comment>
+  </data>
+  <data name="compute_credit_refunded" xml:space="preserve">
+    <value>{} refunded</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: this much of that credit was paid back to the card. {amount} is a dollar amount such as "$5.00".</comment>
+  </data>
+  <data name="compute_credit_reversed" xml:space="preserve">
+    <value>Removed: the payment was returned</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: the store, the bank or the card company returned the payment for that credit, so the credit was taken from the balance.</comment>
+  </data>
+  <data name="compute_credit_used" xml:space="preserve">
+    <value>Used up</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: nothing of that credit is left, since it was spent.</comment>
+  </data>
+  <data name="compute_credits" xml:space="preserve">
+    <value>Credits</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The row that opens it, beside "Activity", and its title.</comment>
+  </data>
   <data name="compute_credits_lowered" xml:space="preserve">
     <value>This coin pays for at most {} at a time.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
+  </data>
+  <data name="compute_credits_none" xml:space="preserve">
+    <value>No credits yet.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown when nothing was ever added.</comment>
+  </data>
+  <data name="compute_credits_not_allowed" xml:space="preserve">
+    <value>Your role can’t see this team’s credits.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown to a member of a team whose role may only see what they used themselves.</comment>
+  </data>
+  <data name="compute_credits_unread" xml:space="preserve">
+    <value>The credits couldn’t be read.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown with a button that tries again.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
     <value>For enclaves</value>
@@ -11779,6 +11847,14 @@ right way</value>
     <value>Hosted files will be deleted in {} days.</value>
     <comment>The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.</comment>
   </data>
+  <data name="compute_storage_first" xml:space="preserve">
+    <value>This is used first. Your balance pays only for what’s stored above it.</value>
+    <comment>The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.</comment>
+  </data>
+  <data name="compute_storage_included" xml:space="preserve">
+    <value>Included storage</value>
+    <comment>The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).</comment>
+  </data>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>These files are read-only. To move them to local storage islands, run {} on your computer.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
@@ -11786,6 +11862,10 @@ right way</value>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Reserved for storage retention</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
+  <data name="compute_storage_used_of" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as "3.2 GB" and "10 GB".</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store.</value>
@@ -11930,6 +12010,10 @@ right way</value>
   <data name="compute_tier_why" xml:space="preserve">
     <value>Remote models and your mail enclave need compute.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.</comment>
+  </data>
+  <data name="compute_used_since" xml:space="preserve">
+    <value>Used since {}</value>
+    <comment>The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What its first part counts from: the day the compute plan last renewed, or 30 days ago. {date} is a day such as "Dec 14".</comment>
   </data>
   <data name="compute_window_all" xml:space="preserve">
     <value>All time</value>
@@ -30354,8 +30438,8 @@ as it should be.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
   <data name="storage_restore_new_code" xml:space="preserve">
-    <value>Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
+    <value>Your storage is back, and one step is left. This export held an open request to let in another device with your 12 words, so somebody else may know them. Create a new code.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device: whoever made it may know the words, so a new recovery code replaces them. The request itself may be closed by then. The button under it is recovery_code_create_new</comment>
   </data>
   <data name="storage_restore_no_room" xml:space="preserve">
     <value>Your browser has no room for this export. Free up some space on this computer and try again.</value>

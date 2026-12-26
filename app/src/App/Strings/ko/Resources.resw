@@ -25974,10 +25974,6 @@
     <value>내보낸 파일에서 하는 복원이 입력을 기다리고 있습니다.</value>
     <comment>On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'</comment>
   </data>
-  <data name="storage_restore_new_code" xml:space="preserve">
-    <value>저장 공간이 돌아왔고 한 단계가 남았습니다. 이 내보내기에는 내 12개 단어로 기기를 들이려는 열린 요청이 있습니다. 그 요청을 닫으려면 새 코드를 만드세요.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new</comment>
-  </data>
   <data name="storage_restore_no_room_app" xml:space="preserve">
     <value>이 기기에는 이 내보내기를 위한 공간이 없습니다. 공간을 확보하고 다시 시도하세요.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full</comment>

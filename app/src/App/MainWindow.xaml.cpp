@@ -35,6 +35,7 @@
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Host/QuitQuestion.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
@@ -279,6 +280,19 @@ MainWindow::MainWindow() {
   // plan + usage card (Account; Home's copy of it is gone - spec §5)
   accountUsageBar_ = std::make_unique<urnw::UsageBar>(AccountUsageBarHost(),
                                                       AccountUsageLegend());
+  accountComputeBar_ = urnw::sidecar::compute::ComputeBar::Make(
+      urnw::App().sidecarHost().compute(), {},
+      [weak = get_weak()] {
+        auto self = weak.get();
+        if (!self) return;
+        self->OpenComputeBalance([weak] {
+          if (auto self = weak.get()) self->accountComputeBar_->Focus();
+        });
+      },
+      [row = AccountComputeBarRow()](bool shown) {
+        row.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+      });
+  AccountComputeBarRow().Child(accountComputeBar_->root());
   // The crypto rows of the plan pane (crypto-pay §6.2): "Does not renew"
   // under a crypto year, the term notice with Renew, and "Payment in
   // progress" for a saved invoice. First in the plan's extra host, so they
@@ -844,6 +858,7 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 
 MainWindow::~MainWindow() {
   // its screens' controllers close first
+  computePage_.reset();
   sidecarShell_.reset();
   deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
@@ -891,6 +906,7 @@ void MainWindow::SetPresentationActive(bool active) {
 void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   sidecarSight_ = sight;
   if (sidecarShell_) sidecarShell_->SetSight(sight);
+  if (computePage_) computePage_->SetSight(sight);
   if (deletedNetwork_) deletedNetwork_->SetSight(sight);
 }
 
@@ -2135,9 +2151,26 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     if (took(".wide")) resize(1200, 740);
     // the smallest the window can be
     if (took(".low")) resize(urnw::shell::kMinWidthDips, urnw::shell::kMinHeightDips);
+    // the compute balance's bar in its other places, and its page over the introduction
+    const bool introduces = took(".introduction");
+    const bool informs = took(".sheet");
     OpenSidecarShell();
     sidecarShell_->ShowPreview(name);
     settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
+    if (introduces) {
+      EnsureOnboarding();
+      onboarding_->ShowBandwidthPreview();
+      const urnw::sidecar::Areas areas = urnw::sidecar::MakeAreas();
+      const auto* preview = areas.FindPreview(name);
+      if (preview && preview->detail) OpenComputePage(preview->detail, {});
+    }
+    // a dialog needs the window's content to be laid out
+    if (informs) {
+      DispatcherQueue().TryEnqueue(winrt::Microsoft::UI::Dispatching::DispatcherQueuePriority::Low,
+                                   [weak = get_weak()] {
+                                     if (auto self = weak.get()) self->ShowDataInfoSheet();
+                                   });
+    }
     return;
   }
 
@@ -2446,6 +2479,7 @@ void MainWindow::ShowDestination(hstring const& tag) {
 
 // Opens a destination as a press on its item does.
 void MainWindow::SelectDestination(hstring const& tag) {
+  CloseComputePage(false);
   if (sidecarShell_) {
     sidecarShell_->OpenDestination(urnw::Narrow(tag));
     return;
@@ -2488,6 +2522,8 @@ void MainWindow::OnSidecarChanged() {
   if (previewUi_) return;  // no session, so no gate; a preview opens its own
   if (!urnw::App().sidecarHost().isOpen()) {
     if (!sidecarShell_) return;
+    // it has the shell's plans
+    CloseComputePage(false);
     const hstring tag = H(sidecarShell_->End());
     sidecarShell_.reset();
     sidecarShown_ = false;
@@ -2504,6 +2540,7 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  if (computePage_) computePage_->OnHost();
   settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
   if (urnw::App().sidecarHost().AsksToBeLetIn()) {
@@ -2541,6 +2578,13 @@ void MainWindow::OpenSidecarShell() {
        .setSheetOpen =
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
+           },
+       .uncover =
+           [weak] {
+             auto self = weak.get();
+             if (!self) return;
+             self->CloseComputePage(false);
+             self->HideOnboarding();
            },
        .leaveOutOfCapture =
            [weak](bool leave) {
@@ -2584,6 +2628,58 @@ void MainWindow::TellSidecarBalance() {
     }
   }
   sidecarShell_->SetPlanAccount(account);
+}
+
+// ---- the compute balance's page, from its bars ---------------------------------
+
+void MainWindow::OpenComputeBalance(std::function<void()> returned) {
+  // the shell is there exactly while the gate is open, and nothing leads here without it
+  if (!sidecarShell_) return;
+  if (onboarding_ && onboarding_->Visible()) {
+    OpenComputePage(urnw::sidecar::compute::MakeBalance, std::move(returned));
+  } else {
+    sidecarShell_->OpenOver({"T7", ""}, std::move(returned));
+  }
+}
+
+void MainWindow::OpenComputePage(urnw::sidecar::Areas::Factory const& make, std::function<void()> returned) {
+  CloseComputePage(false);
+  auto weak = get_weak();
+  computeReturned_ = std::move(returned);
+  computePage_ = urnw::sidecar::LonePage::Open(
+      urnw::App().sidecarHost(), ComputePageOverlay(), make, sidecarShell_->plans(),
+      {.back =
+           [weak] {
+             if (auto self = weak.get()) self->CloseComputePage(true);
+           },
+       .follow =
+           [weak](urnw::sidecar::Section section, std::vector<urnw::sidecar::Route> routes) {
+             auto self = weak.get();
+             if (!self || !self->sidecarShell_) return;
+             self->CloseComputePage(false);
+             self->HideOnboarding();
+             self->sidecarShell_->Follow(section, std::move(routes));
+           },
+       .sheetOpen =
+           [weak] {
+             auto self = weak.get();
+             return !self || self->sheetOpen_;
+           },
+       .setSheetOpen =
+           [weak](bool opened) {
+             if (auto self = weak.get()) self->sheetOpen_ = opened;
+           }},
+      sidecarSight_);
+}
+
+void MainWindow::CloseComputePage(bool returns) {
+  const auto page = std::exchange(computePage_, nullptr);
+  const auto returned = std::exchange(computeReturned_, nullptr);
+  if (!page) return;
+  page->Leave();
+  // the press that closed it may be a button of its own, still in its handler
+  DispatcherQueue().TryEnqueue([page] {});
+  if (returns && returned) returned();
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.
@@ -2901,6 +2997,9 @@ void MainWindow::EnsureOnboarding() {
     };
     actions.redeemCode = [weak] {
       if (auto self = weak.get()) self->ShowRedeemSheet();
+    };
+    actions.openCompute = [weak](std::function<void()> returned) {
+      if (auto self = weak.get()) self->OpenComputeBalance(std::move(returned));
     };
     onboarding_ = urnw::Onboarding::Create(OnboardingOverlay(), std::move(actions));
   }
@@ -4388,12 +4487,19 @@ winrt::fire_and_forget MainWindow::ShowDataInfoSheet() {
   auto self = get_strong();
   self->sheetOpen_ = true;
   try {
-    self->dataInfoSheet_ = urnw::DataInfoSheet::Create(Content().XamlRoot(), balance_);
+    self->dataInfoSheet_ = urnw::DataInfoSheet::Create(Content().XamlRoot(), balance_,
+                                                       urnw::App().sidecarHost().compute());
     co_await self->dataInfoSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
+  const bool asksForCompute = self->dataInfoSheet_ && self->dataInfoSheet_->asksForCompute();
   self->dataInfoSheet_.reset();
   self->sheetOpen_ = false;
+  if (!asksForCompute) co_return;
+  // back from the page, the sheet is up again as it was
+  self->OpenComputeBalance([weak = get_weak()] {
+    if (auto self = weak.get()) self->ShowDataInfoSheet();
+  });
 }
 
 winrt::fire_and_forget MainWindow::ShowRedeemSheet() {

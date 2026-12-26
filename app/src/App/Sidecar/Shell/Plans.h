@@ -5,6 +5,10 @@
 // state for the next start, and does what only an app can: open the browser, or the step
 // that adds a sign-in.
 //
+// It opens on the sidecar where there is one. Where there is none, the first press that
+// asks for a sheet opens it on the member's Api, so credits and plans are for sale in every
+// app; a machine of the network's own is what alone waits for a sidecar.
+//
 //   context().plans->Open(urnet::SidecarComputeSheetCredits, "enclave");
 //   listening_ = context().plans->Listen([this] { Draw(); });
 //
@@ -103,10 +107,21 @@ class Plans : public std::enable_shared_from_this<Plans> {
  private:
   // What a member's controller left for the next start. The holder's worker alone uses it.
   class Kept;
+  struct Opened {
+    Controller controller;
+    // whose state is kept, "" for nobody's
+    std::string memberId;
+  };
+  enum class Needs { SignIn, Sidecar };
 
   void Changed();
-  // A press while the sidecar is still on its way isn't lost, for a moment.
-  void Ask(std::function<void(const Controller&)> open);
+  // `open` runs off the UI thread.
+  void OpenController(std::function<Opened()> open);
+  void OpenAlone();
+  // A sheet is open, or something paid for is still on its way.
+  bool isPaying() const;
+  // A press that needs the sidecar while that is still on its way isn't lost, for a moment.
+  void Ask(std::function<void(const Controller&)> open, Needs needs);
   void RunHandoffs();
   void Run(const urnet::SidecarComputeHandoff& handoff);
   void Answer(int64_t handoffId, const std::string& kind, const char* outcome);
@@ -121,6 +136,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   std::vector<std::weak_ptr<const std::function<void()>>> listeners_;
   // the sidecar the controller was opened on
   std::optional<uint64_t> openedFor_;
+  // or it was opened on the Api alone
+  bool openedAlone_ = false;
   std::shared_ptr<Kept> kept_;
   bool addingSignIn_ = false;
   // a payment that went through was told to the rest of the app

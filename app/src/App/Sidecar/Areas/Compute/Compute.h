@@ -10,6 +10,8 @@
 namespace urnw::sidecar::compute {
 
 void AddBalance(Areas& areas);
+// T7 by itself, over the introduction (Shell/LonePage.h).
+std::shared_ptr<Screen> MakeBalance(const ScreenContext& context);
 // Each state of the plans' sheet, for a preview.
 void AddPlanSamples(Areas& areas);
 void AddCloudSetup(Areas& areas);
