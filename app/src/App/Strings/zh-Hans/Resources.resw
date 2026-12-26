@@ -5584,6 +5584,10 @@
     <value>在有提供商响应或您断开连接之前，此浏览器中的页面不会加载。</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>您也可以在列表中选择其他位置或“最佳可用提供商”。</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork 无法在此浏览器中限制 WebRTC，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -9951,6 +9955,10 @@
     <value>请粘贴完整的绑定数据：包含 binding 和 client_signature 的 JSON。</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>起始纪元必须为 {}。</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>设备签名和 hotkey 签名均验证通过后，将显示 calldata。</value>
     <comment>App top200: binding not complete</comment>
@@ -10012,8 +10020,8 @@
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>席位只有在 SN25 验证者调整权重时才有收益，并按您的分数而非排名分配。所有入选的设备群共享一个通道：第 8 个纪元之前为矿工释放量的 3%，从第 8 个纪元起为 5%。</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>席位只有在 SN25 验证者调整权重时才有收益，并按您的分数而非排名分配。所有入选的设备群共享一个通道：夺旗启动之前为矿工释放量的 3%，启动后为 5%。</value>
+    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>如果您之前已发布过，可能需要重新发布。旧格式的承诺不会被镜像，超过 14 天的镜像也无法绑定。</value>
@@ -10074,6 +10082,18 @@
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>已添加 {count} 台设备</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>您的席位从第 {0} 个纪元开始生效，大约在 {1}。</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>您的席位从第 {} 个纪元开始生效。</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>您的席位从下一个纪元开始生效。</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>每台提供者设备各自签署自己的绑定。请在下方根据您的设备群清单生成绑定，并将每个绑定复制到对应设备。在 URnetwork 应用中打开 收益 › 前 200 名 › 签署设备群绑定，粘贴绑定，核对设备群 ID、hotkey 和纪元后签名，再将应用显示的数据粘贴到此处。在 CLI 提供者上，请改为运行 provider fleet sign，并提供设备群清单、该设备的客户端密钥种子（~/.urnetwork/.provider.key）和有效纪元，然后粘贴其输出的 JSON。两种方式都不发送任何内容，种子始终留在设备上。provider fleet bind 则会一步完成签名，并从您自己的 EVM 密钥提交。</value>

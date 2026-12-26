@@ -5620,6 +5620,10 @@ richtig auf</value>
     <value>Seiten laden in diesem Browser nicht, bis ein Anbieter antwortet oder du die Verbindung trennst.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Du kannst in der Liste auch einen anderen Standort oder „Bester verfügbarer Anbieter“ wählen.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork kann WebRTC in diesem Browser nicht einschränken, daher können Websites deine echte IP-Adresse weiterhin über WebRTC sehen.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -10083,6 +10087,10 @@ der Welt</value>
     <value>Füge die ganze Bindungs-Payload ein: JSON mit binding und client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>Die erste Epoche muss {} sein.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>Die Calldata erscheint, sobald sowohl die Gerätesignatur als auch die Hotkey-Signatur verifiziert sind.</value>
     <comment>App top200: binding not complete</comment>
@@ -10144,8 +10152,8 @@ der Welt</value>
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>Ein Platz zahlt nur, solange der SN25-Validator seine Gewichte steuert, und zwar im Verhältnis zu deinem Score, nicht zu deinem Rang. Alle ausgewählten Flotten teilen sich einen Kanal: 3 % der Miner-Emission vor Epoche 8 und 5 % ab Epoche 8.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>Ein Platz zahlt nur, solange der SN25-Validator seine Gewichte steuert, und zwar im Verhältnis zu deinem Score, nicht zu deinem Rang. Alle ausgewählten Flotten teilen sich einen Kanal: 3 % der Miner-Emission bis zum Start von Capture the Flag, danach 5 %.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>Wenn du schon veröffentlicht hast, musst du eventuell erneut veröffentlichen. Commitments im alten Format werden nicht gespiegelt, und eine Spiegelung, die älter als 14 Tage ist, kann nicht binden.</value>
@@ -10206,6 +10214,18 @@ der Welt</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>Geräte hinzugefügt: {count}</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Dein Platz beginnt mit Epoche {0}, etwa am {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Dein Platz beginnt mit Epoche {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Dein Platz beginnt mit der nächsten Epoche.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Jedes Provider-Gerät signiert seine eigene Bindung. Erstelle unten die Bindungen aus deinem Flotten-Manifest und kopiere jede auf ihr Gerät. Öffne in der URnetwork-App Einnahmen › Top 200 › Flottenbindung signieren, füge die Bindung ein, prüfe Flotten-ID, Hotkey und Epochen, signiere und füge die Daten, die die App anzeigt, hier ein. Führe auf einem CLI-Provider stattdessen provider fleet sign mit dem Flotten-Manifest, dem Client-Key-Seed des Geräts (~/.urnetwork/.provider.key) und den Gültigkeitsepochen aus und füge das ausgegebene JSON ein. Beides sendet nichts, und die Seeds bleiben auf dem Gerät. provider fleet bind signiert und sendet dagegen in einem Schritt von deinem eigenen EVM-Schlüssel.</value>
