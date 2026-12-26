@@ -8,7 +8,9 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/TimeItem.h"
 
 namespace urnw::sidecar::settings {
@@ -89,6 +91,14 @@ hstring AddedText(int64_t atMillis) {
   return atMillis == 0 ? hstring{} : Say("approval_device_added", InSentence(DayText(atMillis)));
 }
 
+// What came of the notes and settings that the person kept.
+hstring KeptWords(const std::string& kept) {
+  if (kept == urnet::SidecarRevokeKeptAll) return Loc("other_device_keep_done");
+  if (kept == urnet::SidecarRevokeKeptSaving) return Loc("other_device_keep_saving");
+  if (kept == urnet::SidecarRevokeKeptNot) return Loc("other_device_keep_not_now");
+  return {};
+}
+
 // Why the last press led to no request.
 hstring WaitingErrorWords(const std::string& error) {
   if (error == urnet::SidecarWaitingDeviceApproved) return Loc("team_wait_admitted");
@@ -147,6 +157,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   void Draw(const Snapshot* snapshot) override {
     read_ = snapshot ? snapshot->read : std::nullopt;
     outcome_ = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
+    kept_ = snapshot ? KeptWords(snapshot->outcome_kept_id) : hstring{};
+    setAgain_ = snapshot ? ValuesOf(snapshot->outcome_set_again) : std::vector<std::string>{};
     ShowList(snapshot, Head());
 
     if (!snapshot || !snapshot->revocation) {
@@ -173,6 +185,14 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
           MessageItem("outcome", outcome_, kit::Action{.label = Loc("dismiss"), .run = [this] {
                                                          Act([](const Controller& c) { c.dismissOutcome(); });
                                                        }}));
+    }
+    if (!kept_.empty()) head.push_back({.key = "kept", .part = kit::Note{kept_}});
+    if (!setAgain_.empty()) {
+      // each is set on its own page
+      std::vector<hstring> names;
+      for (const std::string& setting : setAgain_) names.push_back(SettingName(setting));
+      head.push_back({.key = "set-again", .part = kit::Note{Loc("other_device_set_again")}});
+      head.push_back({.key = "set-again-names", .part = kit::Words{bot::RowLines(names)}});
     }
     AddWaiting(head);
     head.push_back(PartReadItem("read", read_,
@@ -218,6 +238,11 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     kit::Row row{.key = device.key,
                  .title = DeviceName(device.name),
                  .supporting = AddedText(device.admitted_at_millis)};
+    if (device.keep_saving) {
+      row.supporting = FactsLine({row.supporting, Loc("other_device_keep_saving")});
+    } else if (device.not_kept) {
+      row.supporting = FactsLine({row.supporting, Say("other_device_keep_not", InSentence(DeviceName(device.name)))});
+    }
     if (device.can_revoke) {
       row.end = kit::End::Go(device.state_id == urnet::SidecarDeviceLive ? hstring{} : StateWords(device.state_id));
       row.press = [this, key = device.key] { Act([key](const Controller& c) { c.choose(key); }); };
@@ -334,6 +359,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     head.push_back({.key = "facts", .part = std::move(facts)});
     if (cosigned) head.push_back({.key = "cosign", .part = kit::Note{Loc("other_device_admin_approval")}});
     if (!used) head.push_back({.key = "lost", .part = kit::Note{Loc("other_device_lost_effect")}});
+    if (revocation.asks_keep) AddKeep(head, revocation);
 
     // on the page before its rows, for a list that isn't in a window measures nothing
     OpenOver(plan_.root());
@@ -345,6 +371,36 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                      .danger = true,
                      .enabled = revocation.can_revoke,
                      .busy = Revoking()}});
+  }
+
+  // What it wrote last of the person's notes and settings counts no more once it is gone,
+  // unless they keep it. Neither answer is chosen for them, and nothing is removed before.
+  void AddKeep(std::vector<kit::Item>& head, const Revocation& revocation) {
+    const std::wstring device = InSentence(DeviceName(revocation.device_name));
+    head.push_back({.key = "keep-title", .part = kit::SectionTitle{Say("other_device_keep_question", device)}});
+    if (revocation.keep_unread) {
+      head.push_back(MessageItem("keep-unread", Say("other_device_keep_unread", device),
+                                 kit::Action{.label = Loc("try_again"), .run = [this] {
+                                               Act([](const Controller& c) { c.previewAgain(); });
+                                             }}));
+    } else if (revocation.keep_at_millis != 0) {
+      head.push_back({.key = "keep-line",
+                      .part = kit::Note{Say("other_device_keep_line", InSentence(DateTimeText(revocation.keep_at_millis)))}});
+    }
+    const auto answer = [&](const char* id, const hstring& title, const hstring& line) {
+      return kit::Row{.key = std::string("keep-") + id,
+                      .title = title,
+                      .whole = true,
+                      .supporting = line,
+                      .end = kit::End::Choice(revocation.keep_id == id),
+                      .enabled = !Revoking(),
+                      .press = [this, id] { Act([id](const Controller& c) { c.setKeep(id); }); }};
+    };
+    kit::Group answers;
+    if (!revocation.keep_unread) answers.rows.push_back(answer(urnet::SidecarRevokeKeepAll, Loc("other_device_keep_yes"), {}));
+    answers.rows.push_back(
+        answer(urnet::SidecarRevokeKeepLeave, Loc("other_device_keep_no"), Loc("other_device_keep_no_line")));
+    head.push_back({.key = "keep", .part = std::move(answers)});
   }
 
   // Each effect with how much it reaches, over its rows.
@@ -383,6 +439,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   // the last snapshot's, for a head that is drawn again without it
   std::optional<urnet::SidecarReadState> read_;
   hstring outcome_;
+  hstring kept_;
+  std::vector<std::string> setAgain_;
   ControllerHolder<WaitingController, Waiting>* waitingHolder_ = nullptr;
   std::optional<Waiting> waiting_;
   // the request whose page was opened
@@ -501,6 +559,19 @@ void AddSamples(Areas& areas) {
   line(urnet::SidecarRevokeEffectKey, "key", "Laptop key", true);
   SampleRows(plan.revocation->list, plan.revocation->rows, std::move(lines));
   add("device-plan", plan);
+  Snapshot keep = SampleStep(urnet::SidecarRevokeStepPlan, urnet::SidecarRevokeLost);
+  keep.revocation->asks_keep = true;
+  keep.revocation->keep_at_millis = 1'765'900'000'000;
+  keep.revocation->can_revoke = false;
+  add("device-keep", keep);
+  keep.revocation->keep_unread = true;
+  add("device-keep-unread", keep);
+  Snapshot kept = Sample();
+  kept.outcome_id = urnet::SidecarRevokeOutcomeDone;
+  kept.outcome_name = "old-laptop";
+  kept.outcome_kept_id = urnet::SidecarRevokeKeptAll;
+  kept.outcome_set_again = urnet::StringList{urnet::SidecarSettingModelsAnySeller, urnet::SidecarSettingApprovals};
+  add("device-kept", kept);
   Snapshot refused = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
   refused.revocation->refusal_id = urnet::SidecarCodeRevokeStale;
   add("device-refused", refused);

@@ -419,6 +419,28 @@ func TestSidecarSettingsToConfirmAreThePersonsToConfirm(t *testing.T) {
 	}
 }
 
+// Before a device is removed the person says what becomes of the notes and settings it wrote
+// last (D-UI-100): neither answer is chosen for them, and the button waits for the sdk's word.
+func TestSidecarRemovingADeviceAsksWhatItWrote(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/OtherDevicesScreen.cpp"))
+	keep := DefinitionBody(t, "OtherDevicesScreen.cpp", page, "void AddKeep(std::vector<kit::Item>& head, const Revocation& revocation) {")
+	for _, want := range []string{
+		"kit::End::Choice(revocation.keep_id == id)", "c.setKeep(id);",
+		"if (!revocation.keep_unread) answers.rows.push_back(answer(urnet::SidecarRevokeKeepAll,",
+	} {
+		if !strings.Contains(keep, want) {
+			t.Errorf("the question about what a removed device wrote lacks %q", want)
+		}
+	}
+	if strings.Count(page, "c.setKeep(") != 1 {
+		t.Error("something other than the person's press answers what becomes of what a device wrote")
+	}
+	if !strings.Contains(page, "if (revocation.asks_keep) AddKeep(head, revocation);") ||
+		!strings.Contains(page, ".enabled = revocation.can_revoke,") {
+		t.Error("a device can be removed before the person said what becomes of what it wrote")
+	}
+}
+
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
