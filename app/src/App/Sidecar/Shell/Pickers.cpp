@@ -5,6 +5,7 @@
 
 #include <shobjidl_core.h>
 
+#include <winrt/Windows.ApplicationModel.DataTransfer.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Storage.h>
@@ -91,6 +92,30 @@ void PickFiles(std::function<void(std::vector<PickedFile>)> then) { ChooseFiles(
 void PickNewFile(const std::wstring& name, const std::wstring& extension, const std::wstring& kind,
                  std::function<void(std::wstring)> then) {
   ChooseNewFile(name, extension, kind, std::move(then));
+}
+
+void SendText(const std::wstring& title, const std::wstring& text) {
+  namespace transfer = winrt::Windows::ApplicationModel::DataTransfer;
+  try {
+    const HWND window = ::GetActiveWindow();
+    const auto interop = winrt::get_activation_factory<transfer::DataTransferManager, ::IDataTransferManagerInterop>();
+    transfer::DataTransferManager manager{nullptr};
+    winrt::check_hresult(
+        interop->GetForWindow(window, winrt::guid_of<transfer::DataTransferManager>(), winrt::put_abi(manager)));
+    // for this one time: the window asks once, and what was sent is gone from here with it
+    const auto asked = std::make_shared<winrt::event_token>();
+    *asked = manager.DataRequested([asked, title = winrt::hstring{title}, text = winrt::hstring{text}](
+                                       const transfer::DataTransferManager& from,
+                                       const transfer::DataRequestedEventArgs& args) {
+      const auto data = args.Request().Data();
+      data.Properties().Title(title);
+      data.SetText(text);
+      from.DataRequested(*asked);
+    });
+    winrt::check_hresult(interop->ShowShareUIForWindow(window));
+  } catch (const winrt::hresult_error& error) {
+    LogWarn("sidecar: the share window failed: {:#x}", static_cast<uint32_t>(error.code()));
+  }
 }
 
 }  // namespace urnw::sidecar

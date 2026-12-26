@@ -55,6 +55,8 @@ inline constexpr const char* kTakeBack = "take_back";
 inline constexpr const char* kRestore = "storage_restore";
 // Bridge: the devices with what each offers, a device's endpoints and one endpoint.
 inline constexpr const char* kBridge = "BR1";
+// files shared by link within the network
+inline constexpr const char* kFileLinks = "file_links";
 // a public name's sign-in; its argument is "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
 
@@ -68,6 +70,7 @@ std::shared_ptr<Screen> MakeAccountSignIn(const ScreenContext& context, std::fun
 void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
+void AddFileLinks(Areas& areas);
 void AddLostKeys(Areas& areas);
 void AddRestore(Areas& areas);
 void AddSetUp(Areas& areas);

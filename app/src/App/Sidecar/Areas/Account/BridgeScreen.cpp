@@ -208,14 +208,24 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
-  // ---- a new enclave, under them ----
+  // ---- under them: a new enclave, and the files shared by link ----
 
   void ShowNew(const urnet::SidecarBridgeNewEnclave* made) {
-    body_.SetFoot(made ? new_->root() : nullptr);
+    std::vector<kit::Item> items;
+    if (made) {
+      items = NewEnclaveItems(
+          *made, {.make = [this](int64_t version) { Act([version](const Controller& c) { c.makeEnclave(version); }); },
+                  .cancel = [this] { Act([](const Controller& c) { c.cancelEnclave(); }); }});
+    }
+    items.push_back({.key = "shared",
+                     .part = kit::Group{{{.key = kFileLinks,
+                                          .title = Loc("filelink_title"),
+                                          .supporting = Loc("filelink_row"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { context().open({kFileLinks, ""}); }}}}});
+    new_->Show(std::move(items));
+    body_.SetFoot(new_->root());
     if (!made) return;
-    new_->Show(NewEnclaveItems(
-        *made, {.make = [this](int64_t version) { Act([version](const Controller& c) { c.makeEnclave(version); }); },
-                .cancel = [this] { Act([](const Controller& c) { c.cancelEnclave(); }); }}));
     // one tap wasn't enough: the form, once for each time the controller asks for it
     if (const int64_t opened = std::exchange(formOpened_, made->open_form); opened < made->open_form) {
       context().plans->OpenEnclave(false, made->why_form_id);

@@ -16495,6 +16495,222 @@ right way</value>
     <value>Couldn’t save the file there.</value>
     <comment>The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.</comment>
   </data>
+  <data name="filelink_choose" xml:space="preserve">
+    <value>Choose a file</value>
+    <comment>File links. The button that picks the file to share by link.</comment>
+  </data>
+  <data name="filelink_day" xml:space="preserve">
+    <value>24 hours</value>
+    <comment>File links, a choice under filelink_ends.</comment>
+  </data>
+  <data name="filelink_empty" xml:space="preserve">
+    <value>You’re not sharing any files by link</value>
+    <comment>File links. The list with nothing in it.</comment>
+  </data>
+  <data name="filelink_end" xml:space="preserve">
+    <value>End link</value>
+    <comment>File links. The button that ends a link.</comment>
+  </data>
+  <data name="filelink_end_line" xml:space="preserve">
+    <value>Nobody can open it any more. If someone is getting the file now, that stops. What they already have, they keep.</value>
+    <comment>File links. Under filelink_end_title.</comment>
+  </data>
+  <data name="filelink_end_title" xml:space="preserve">
+    <value>End this link?</value>
+    <comment>File links. The question before a link ends.</comment>
+  </data>
+  <data name="filelink_ends" xml:space="preserve">
+    <value>How long it works</value>
+    <comment>File links, in the sheet of a new link: the heading of the choice how long it works. The choices are filelink_hour, filelink_day, filelink_week and filelink_month.</comment>
+  </data>
+  <data name="filelink_error_changed" xml:space="preserve">
+    <value>The file was changed after it was shared. Ask for a new link.</value>
+    <comment>File links. The shared file was changed after the link was made, so it isn't given out any more.</comment>
+  </data>
+  <data name="filelink_error_cut_off" xml:space="preserve">
+    <value>The connection ended. Try again to continue where it stopped.</value>
+    <comment>File links. The connection ended while the file came. Trying again goes on from there and doesn't count as another use.</comment>
+  </data>
+  <data name="filelink_error_ended" xml:space="preserve">
+    <value>This link has ended, or part of it is missing</value>
+    <comment>File links. The link was ended or ran out, or its text isn't complete.</comment>
+  </data>
+  <data name="filelink_error_exists" xml:space="preserve">
+    <value>There’s already a file with this name. Choose another name.</value>
+    <comment>File links. There is a file of that name already.</comment>
+  </data>
+  <data name="filelink_error_failed" xml:space="preserve">
+    <value>That didn’t work. Try again.</value>
+    <comment>File links. Any failure that has no text of its own.</comment>
+  </data>
+  <data name="filelink_error_file_changed" xml:space="preserve">
+    <value>The file changed while its link was being made. Try again.</value>
+    <comment>File links. The file changed while its link was made.</comment>
+  </data>
+  <data name="filelink_error_no_file" xml:space="preserve">
+    <value>This file can’t be read</value>
+    <comment>File links. The file is a folder, or gone, or can't be read.</comment>
+  </data>
+  <data name="filelink_error_no_link" xml:space="preserve">
+    <value>That isn’t a file link. Copy the whole link and paste it again.</value>
+    <comment>File links. What was pasted is no link of this kind.</comment>
+  </data>
+  <data name="filelink_error_no_space" xml:space="preserve">
+    <value>There isn’t enough space on this device</value>
+    <comment>File links. The disk is full.</comment>
+  </data>
+  <data name="filelink_error_not_allowed" xml:space="preserve">
+    <value>Your network’s rules don’t let this device open the link</value>
+    <comment>File links. The network's rules don't let this device open links.</comment>
+  </data>
+  <data name="filelink_error_not_served" xml:space="preserve">
+    <value>The device that shares this file isn’t online, or the link has ended</value>
+    <comment>File links. The device that shares the file isn't reachable, or the link has ended. The two can't be told apart.</comment>
+  </data>
+  <data name="filelink_error_offline" xml:space="preserve">
+    <value>This device isn’t connected yet. Try again in a moment.</value>
+    <comment>File links. There is no connection to the network yet.</comment>
+  </data>
+  <data name="filelink_error_other_network" xml:space="preserve">
+    <value>This link is from another network. It only works for devices in that network.</value>
+    <comment>File links. The link was made in another network, and works only there.</comment>
+  </data>
+  <data name="filelink_error_spent" xml:space="preserve">
+    <value>This link has been used as often as it can be. Ask for a new one.</value>
+    <comment>File links. It was opened as often as its maker allowed.</comment>
+  </data>
+  <data name="filelink_error_too_large" xml:space="preserve">
+    <value>This file is too large for the browser. Use the app for it.</value>
+    <comment>File links. The file is larger than the browser can hold.</comment>
+  </data>
+  <data name="filelink_get" xml:space="preserve">
+    <value>Get the file</value>
+    <comment>File links. The button in the sheet of filelink_open.</comment>
+  </data>
+  <data name="filelink_getting" xml:space="preserve">
+    <value>Getting the file…</value>
+    <comment>File links. While the file comes, over its progress.</comment>
+  </data>
+  <data name="filelink_got" xml:space="preserve">
+    <value>File saved</value>
+    <comment>File links. The file has come and is saved.</comment>
+  </data>
+  <data name="filelink_hour" xml:space="preserve">
+    <value>1 hour</value>
+    <comment>File links, a choice under filelink_ends.</comment>
+  </data>
+  <data name="filelink_keep_file" xml:space="preserve">
+    <value>If you change or move the file, the link stops working</value>
+    <comment>File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.</comment>
+  </data>
+  <data name="filelink_left" xml:space="preserve">
+    <value>{} left</value>
+    <comment>File links, in the list: how often a link can still be opened.</comment>
+  </data>
+  <data name="filelink_made" xml:space="preserve">
+    <value>Your link is ready</value>
+    <comment>File links. The heading of the sheet once the link is made.</comment>
+  </data>
+  <data name="filelink_made_how" xml:space="preserve">
+    <value>To get the file, they go to Bridge in their app and choose Open a link</value>
+    <comment>File links. Under filelink_made: what the other person does with the link. “Bridge” is account_bridge and “Open a link” is filelink_open.</comment>
+  </data>
+  <data name="filelink_made_line" xml:space="preserve">
+    <value>Anyone in your network who has this link can get the file. It’s shown only now.</value>
+    <comment>File links. Under filelink_made: who has the link can get the file, and it can't be shown again later.</comment>
+  </data>
+  <data name="filelink_make" xml:space="preserve">
+    <value>Share by link</value>
+    <comment>File links. The action on a file's page and in Bridge that opens the sheet for a new link to a file.</comment>
+  </data>
+  <data name="filelink_make_button" xml:space="preserve">
+    <value>Make link</value>
+    <comment>File links. The button that makes the link, in its sheet.</comment>
+  </data>
+  <data name="filelink_making" xml:space="preserve">
+    <value>Preparing the file…</value>
+    <comment>File links. While the file is read and its link is made, which takes a while for a large file.</comment>
+  </data>
+  <data name="filelink_month" xml:space="preserve">
+    <value>30 days</value>
+    <comment>File links, a choice under filelink_ends.</comment>
+  </data>
+  <data name="filelink_name" xml:space="preserve">
+    <value>Save as</value>
+    <comment>File links. The label of the field in the sheet of filelink_open for the name under which the file is saved.</comment>
+  </data>
+  <data name="filelink_name_line" xml:space="preserve">
+    <value>The link doesn’t say what the file is called. Ask who sent it if you’re not sure.</value>
+    <comment>File links. Under filelink_name: the link has no file name in it.</comment>
+  </data>
+  <data name="filelink_open" xml:space="preserve">
+    <value>Open a link</value>
+    <comment>File links. The action in Bridge that opens a link somebody else made, and the title of its sheet.</comment>
+  </data>
+  <data name="filelink_paste" xml:space="preserve">
+    <value>Paste the link here</value>
+    <comment>File links. The label of the field in the sheet of filelink_open.</comment>
+  </data>
+  <data name="filelink_row" xml:space="preserve">
+    <value>Share a file with people and devices in your network</value>
+    <comment>File links. Under the row's name on the Bridge page: what they are.</comment>
+  </data>
+  <data name="filelink_send" xml:space="preserve">
+    <value>Send link</value>
+    <comment>File links. The button that hands the link to the system's share sheet, beside Copy link.</comment>
+  </data>
+  <data name="filelink_title" xml:space="preserve">
+    <value>File links</value>
+    <comment>File links (Bridge). The heading of the page or section that lists the links to files that this device shares, and the name of its row.</comment>
+  </data>
+  <data name="filelink_unread" xml:space="preserve">
+    <value>This link can’t be read and no longer works</value>
+    <comment>File links, in the list: a link whose record is damaged. It works for nobody and can only be ended.</comment>
+  </data>
+  <data name="filelink_uses" xml:space="preserve">
+    <value>How often it can be opened</value>
+    <comment>File links, in the sheet of a new link: the heading of the choice how often it can be opened. The choices are filelink_uses_once, filelink_uses_ten and filelink_uses_any.</comment>
+  </data>
+  <data name="filelink_uses_any" xml:space="preserve">
+    <value>Any number of times</value>
+    <comment>File links, a choice under filelink_uses, and in the list of links.</comment>
+  </data>
+  <data name="filelink_uses_once" xml:space="preserve">
+    <value>Once</value>
+    <comment>File links, a choice under filelink_uses.</comment>
+  </data>
+  <data name="filelink_uses_ten" xml:space="preserve">
+    <value>10 times</value>
+    <comment>File links, a choice under filelink_uses.</comment>
+  </data>
+  <data name="filelink_waiting" xml:space="preserve">
+    <value>Waiting for a connection</value>
+    <comment>File links, in the list: a link that nobody can open just now, because this device has no connection. It works again by itself.</comment>
+  </data>
+  <data name="filelink_week" xml:space="preserve">
+    <value>7 days</value>
+    <comment>File links, a choice under filelink_ends.</comment>
+  </data>
+  <data name="filelink_while_app" xml:space="preserve">
+    <value>It works while this app is open. To share for longer, make the link on a computer that stays on.</value>
+    <comment>File links, in the sheet of a new link, before it is made, on a phone or tablet: how long the link is served.</comment>
+  </data>
+  <data name="filelink_while_app_runs" xml:space="preserve">
+    <value>It works while this app is running</value>
+    <comment>File links, in the sheet of a new link, before it is made, on a computer where the app itself shares the file: how long the link is served.</comment>
+  </data>
+  <data name="filelink_while_computer" xml:space="preserve">
+    <value>It works while this computer is on and connected</value>
+    <comment>File links, in the sheet of a new link, before it is made, on a computer: how long the link is served.</comment>
+  </data>
+  <data name="filelink_while_page" xml:space="preserve">
+    <value>It works only while this page is open. To share for longer, make the link on a computer that stays on.</value>
+    <comment>File links, in the sheet of a new link, before it is made, in the browser: how long the link is served.</comment>
+  </data>
+  <data name="filelink_who" xml:space="preserve">
+    <value>For people and devices in your network</value>
+    <comment>File links, in the sheet of a new link: whom the link works for.</comment>
+  </data>
   <data name="finish_signing_in" xml:space="preserve">
     <value>Finish signing in</value>
     <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
