@@ -133,6 +133,7 @@ advanced_reset_defaults
 advanced_residential_only
 advanced_residential_only_note
 advanced_residential_requires_pro
+advanced_speed_at_least
 advanced_speed_check
 advanced_speed_check_note
 advanced_speed_connect_first

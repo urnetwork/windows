@@ -430,6 +430,8 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		`const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);`,
 		`urnw::Format("dns_lookup_latency", result.LatencyMillis)`,
 		`urnw::Format("provide_share_speed_mbps", result.SpeedMbps)`,
+		// a test that could measure no more: the provider may be faster
+		`result.SpeedAtLeast ? urnw::Format("advanced_speed_at_least", result.SpeedMbps)`,
 		"row.remove.IsEnabled(result.Removable && !row.clientId.empty());")
 	row := DefinitionBody(t, "AdvancedSheet.cpp", sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId) {")
 	ProvideRequire(t, "AdvancedSheet::MakeSpeedRow", row,
@@ -532,6 +534,7 @@ func TestSpeedCheckRowIsOneComponent(t *testing.T) {
 		`urnw::Format("dns_lookup_latency", result.LatencyMillis);`,
 		"line.speedKey ? std::wstring{Loc(*line.speedKey)}",
 		`line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)`,
+		`result.SpeedAtLeast ? urnw::Format("advanced_speed_at_least", result.SpeedMbps)`,
 		`urnw::Format("provide_share_speed_mbps", result.SpeedMbps);`,
 		"const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};",
 		"row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});",
