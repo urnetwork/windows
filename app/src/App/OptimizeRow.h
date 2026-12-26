@@ -45,6 +45,7 @@ class OptimizeRow {
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock text_{nullptr};
   optimize::Snapshot snapshot_;
+  bool tapped_ = false;  // a tap here not answered yet, for what is announced
   optimize::Mark mark_ = optimize::Mark::None;
 };
 

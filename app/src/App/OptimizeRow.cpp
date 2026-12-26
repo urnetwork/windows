@@ -103,7 +103,9 @@ OptimizeRow::OptimizeRow(std::function<void()> onTap) {
   // the keyboard reaches the line in every state it draws, and Enter acts only
   // where the sdk takes a tap
   line_.Click([this, onTap = std::move(onTap)](auto const&, auto const&) {
-    if (optimize::RowFor(snapshot_).tap && onTap) onTap();
+    if (!optimize::RowFor(snapshot_).tap || !onTap) return;
+    tapped_ = true;
+    onTap();
   });
   SetLineShows(line_, false);
 }
@@ -118,7 +120,9 @@ void OptimizeRow::SetLineShows(Button const& line, bool shows) {
 
 void OptimizeRow::Apply(optimize::Snapshot const& snapshot) {
   if (snapshot == snapshot_) return;
-  const bool announces = optimize::Announces(snapshot_, snapshot);
+  const bool announces = optimize::Announces(snapshot_, snapshot, tapped_);
+  // the tap is answered by the next state, whatever it is
+  if (snapshot.state != optimize::kStateReady) tapped_ = false;
   snapshot_ = snapshot;
   Draw();
   if (!announces) return;

@@ -134,13 +134,14 @@ inline int SpokenPercent(double progress) {
 }
 
 // Whether a screen reader is told the row's words as the snapshot changes from
-// `last` to `next`: the start of a run the user asked for, never one that
-// starts by itself, and each run's result, once. Nothing for the first
-// snapshot of a controller (no state before it): a window shown again reads
-// what stands, it does not announce it.
-inline bool Announces(const Snapshot& last, const Snapshot& next) {
+// `last` to `next`: the start of a run the user asked for on this row
+// (`tapped`), never one that starts by itself or a speed check started in the
+// Advanced panel, which the row shows too; and each run's result, once.
+// Nothing for the first snapshot of a controller (no state before it): a
+// window shown again reads what stands, it does not announce it.
+inline bool Announces(const Snapshot& last, const Snapshot& next, bool tapped) {
   if (last.state.empty() || last.state == next.state || !RowFor(next).shows) return false;
-  if (next.state == kStateRunning) return !next.automatic;
+  if (next.state == kStateRunning) return tapped && !next.automatic;
   return next.state == kStateDone;
 }
 

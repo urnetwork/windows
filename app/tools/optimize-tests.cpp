@@ -106,16 +106,18 @@ void TestTapIsTheSdks() {
 
 void TestAnnounces() {
   const opt::Snapshot removed = Done("removed", 3, "connect_optimize_removed");
-  Check(opt::Announces(Ready(), Running(0, false)), "a run the user started is told");
-  Check(!opt::Announces(Ready(), Running(0, true)), "one that starts by itself is not");
-  Check(!opt::Announces(Make("waiting", ""), Running(0, true)), "nor the first one of a window");
-  Check(!opt::Announces(Running(0.2, false), Running(0.3, false)), "its progress is not");
-  Check(opt::Announces(Running(0.9, false), removed), "its result is");
-  Check(opt::Announces(Running(0.9, true), removed), "an automatic run's result too");
-  Check(!opt::Announces(removed, removed), "once");
-  Check(!opt::Announces(removed, Ready()), "the button's return is not");
-  Check(!opt::Announces(opt::Snapshot{}, Running(0.4, false)), "a window opened into a run tells nothing");
-  Check(!opt::Announces(opt::Snapshot{}, removed), "nor into a result");
+  Check(opt::Announces(Ready(), Running(0, false), true), "a run the user started here is told");
+  Check(!opt::Announces(Ready(), Running(0, false), false), "the Advanced panel's speed check is not");
+  Check(!opt::Announces(Ready(), Running(0, true), false), "one that starts by itself is not");
+  Check(!opt::Announces(Ready(), Running(0, true), true), "not even over a tap");
+  Check(!opt::Announces(Make("waiting", ""), Running(0, true), false), "nor the first one of a window");
+  Check(!opt::Announces(Running(0.2, false), Running(0.3, false), true), "its progress is not");
+  Check(opt::Announces(Running(0.9, false), removed, false), "its result is");
+  Check(opt::Announces(Running(0.9, true), removed, false), "an automatic run's result too");
+  Check(!opt::Announces(removed, removed, false), "once");
+  Check(!opt::Announces(removed, Ready(), false), "the button's return is not");
+  Check(!opt::Announces(opt::Snapshot{}, Running(0.4, false), true), "a window opened into a run tells nothing");
+  Check(!opt::Announces(opt::Snapshot{}, removed, false), "nor into a result");
 }
 
 void TestSpokenPercent() {

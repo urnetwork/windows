@@ -2637,7 +2637,11 @@ void SdkHost::OpenOptimizeLocked() {
     optimizeVcSub_.swap(sub);
   }
   sub.reset();
-  if (!vc) return;
+  if (!vc) {
+    // none opened: the page keeps no button that nothing answers
+    CloseOptimizeLocked(/*tellPage=*/true);
+    return;
+  }
   // the snapshot at once, complete from the open: a run that goes on shows
   try {
     if (auto snapshot = vc->getSnapshot()) PushOptimize(generation, std::move(*snapshot), /*heard=*/false);

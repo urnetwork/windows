@@ -99,7 +99,7 @@ func TestOptimizeRowDecidesNothing(t *testing.T) {
 
 	row := StripComments(ReadAppSource(t, "OptimizeRow.cpp"))
 	ProvideRequire(t, "OptimizeRow.cpp", row,
-		"if (optimize::RowFor(snapshot_).tap && onTap) onTap();",
+		"if (!optimize::RowFor(snapshot_).tap || !onTap) return;",
 		"urnw::Plural(row.key, snapshot_.removedCount)",
 		"Loc(row.key)",
 		"ring_.Value(advanced::ProgressPercent(snapshot_.progress));")
@@ -141,7 +141,8 @@ func TestOptimizeRowReadsToAScreenReader(t *testing.T) {
 	apply := DefinitionBody(t, "OptimizeRow.cpp", row, "void OptimizeRow::Apply(optimize::Snapshot const& snapshot) {")
 	// named before it is raised: the reader reads the name
 	quitRequireSequence(t, "OptimizeRow::Apply", apply,
-		regexp.QuoteMeta("optimize::Announces(snapshot_, snapshot);"),
+		regexp.QuoteMeta("optimize::Announces(snapshot_, snapshot, tapped_);"),
+		regexp.QuoteMeta("if (snapshot.state != optimize::kStateReady) tapped_ = false;"),
 		regexp.QuoteMeta("Draw();"),
 		regexp.QuoteMeta("if (!announces) return;"),
 		regexp.QuoteMeta("RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);"))
@@ -163,6 +164,8 @@ func TestOptimizeControllerFollowsTheConnectScreen(t *testing.T) {
 		regexp.QuoteMeta("sub = vc->addListener("),
 		// heard: the listener's
 		`PushOptimize\(generation, std::move\(\*snapshot\),\s*true\);`,
+		// none opened: the page is told, so no button stands that nothing answers
+		`if \(!vc\) \{\s*CloseOptimizeLocked\(\s*true\);\s*return;`,
 		regexp.QuoteMeta("vc->getSnapshot()"),
 		// not heard: the open's read
 		`PushOptimize\(generation, std::move\(\*snapshot\),\s*false\);`)
