@@ -5756,7 +5756,6 @@ storage_on_this_device
 storage_pair_act
 storage_pair_asks
 storage_pair_check
-storage_pair_choose
 storage_pair_compare
 storage_pair_ended
 storage_pair_intro

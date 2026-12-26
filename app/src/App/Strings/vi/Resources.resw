@@ -8561,7 +8561,7 @@ cách đúng đắn</value>
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>Ghép đôi với thiết bị nhận thư khi thiết bị trực tuyến hoặc thiết lập trình lập chỉ mục lưu trữ.</value>
+    <value>Ghép đôi với thiết bị nhận thư khi thiết bị trực tuyến.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -25168,7 +25168,7 @@ như nó vốn phải thế.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Mỗi thiết bị giữ bộ nhớ riêng. Ghép đôi để truy cập thiết bị này từ thiết bị kia, hoặc thiết lập bộ lập chỉ mục để dùng chung một bộ nhớ.</value>
+    <value>Mỗi thiết bị giữ bộ nhớ riêng. Ghép đôi để truy cập thiết bị này từ thiết bị kia.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

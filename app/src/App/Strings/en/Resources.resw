@@ -9360,7 +9360,7 @@ right way</value>
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>Pair with the receiver while it’s online or set up a store indexer.</value>
+    <value>Pair with the receiver while it’s online.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -31378,7 +31378,7 @@ as it should be.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all.</value>
+    <value>Each of your devices keeps its own. Pair them to reach one from another.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

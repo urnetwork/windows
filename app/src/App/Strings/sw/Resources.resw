@@ -8669,7 +8669,7 @@ kwa njia sahihi</value>
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>Oanisha na kipokezi kikiwa mtandaoni au usanidi kiunda faharasa cha hifadhi.</value>
+    <value>Oanisha na kipokezi kikiwa mtandaoni.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -25571,7 +25571,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Kila kifaa chako huweka hifadhi yake. Vioanishe ili kufikia kimoja kutoka kingine, au weka kielezo cha hifadhi ili vyote vitumie hifadhi moja.</value>
+    <value>Kila kifaa chako huweka hifadhi yake. Vioanishe ili kufikia kimoja kutoka kingine.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

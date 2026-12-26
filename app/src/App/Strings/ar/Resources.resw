@@ -9221,7 +9221,7 @@
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>اقترن بجهاز الاستقبال عند اتصاله بالإنترنت أو أعدّ مفهرس تخزين.</value>
+    <value>اقترن بجهاز الاستقبال عند اتصاله بالإنترنت.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -29355,7 +29355,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>يحتفظ كل جهاز من أجهزتك بتخزينه. اقرنها لتصل من أحدها إلى الآخر، أو أعدّ جهازًا يحفظ التخزين للجميع.</value>
+    <value>يحتفظ كل جهاز من أجهزتك بتخزينه. اقرنها لتصل من أحدها إلى الآخر.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

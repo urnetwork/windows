@@ -8884,7 +8884,7 @@ správným způsobem</value>
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>Spárujte přijímač, až bude online, nebo nastavte indexer úložiště.</value>
+    <value>Spárujte přijímač, až bude online.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -26378,7 +26378,7 @@ jaký by měl být.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Každé vaše zařízení si drží vlastní úložiště. Spárujte je, abyste se z jednoho dostali na druhé, nebo zvolte jedno úložiště pro všechna.</value>
+    <value>Každé vaše zařízení si drží vlastní úložiště. Spárujte je, abyste se z jednoho dostali na druhé.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

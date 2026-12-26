@@ -8669,7 +8669,7 @@ rätt sätt</value>
     <comment>Draft for Android Burner password and passkey provider. Open the paired device screen.</comment>
   </data>
   <data name="burner_provider_pair_or_store" xml:space="preserve">
-    <value>Parkoppla med mottagaren när den är online eller konfigurera en lagringsindexerare.</value>
+    <value>Parkoppla med mottagaren när den är online.</value>
     <comment>Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.</comment>
   </data>
   <data name="burner_provider_signup" xml:space="preserve">
@@ -25572,7 +25572,7 @@ som det borde vara.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Varje enhet har sin egen lagring. Para ihop dem för att nå en från en annan, eller ställ in en lagringsindexerare för en gemensam lagring.</value>
+    <value>Varje enhet har sin egen lagring. Para ihop dem för att nå en från en annan.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">

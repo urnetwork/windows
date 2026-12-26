@@ -50,9 +50,6 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
                    {.row = [this](const Device& device) { return RowOf(device); },
                     .group = [](const Device& device) { return device.group_id; },
                     .title = GroupTitle}) {
-    // Burner's, where an indexer is set up: one storage in pairing's place
-    page().SetMenu({{.label = Loc("storage_pair_choose"),
-                     .run = [this] { this->context().follow(Section::Burner, {{"B10", ""}}); }}});
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStoragePairingViewController(api);
     });
