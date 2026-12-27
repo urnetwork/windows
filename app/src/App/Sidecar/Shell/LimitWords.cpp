@@ -26,7 +26,8 @@ kit::hstring LimitText(const std::optional<urnet::SidecarLimitText>& limit) {
       Say(limit->fact_key, AmountText(limit->used, limit->used_size), AmountText(limit->limit, limit->limit_size))};
   const std::string& helpKey = limit->offer_key.empty() ? limit->help_key : limit->offer_key;
   if (helpKey.empty()) return kit::hstring{fact};
-  const std::wstring until{limit->until_is_day ? DayText(limit->until_millis) : DateTimeText(limit->until_millis)};
+  const std::wstring until{
+      InSentence(limit->until_is_day ? DayText(limit->until_millis) : DateTimeText(limit->until_millis))};
   return kit::hstring{fact + L" " + std::wstring{Say(helpKey, until)}};
 }
 
