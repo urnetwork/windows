@@ -398,6 +398,15 @@ void AddPreviews(Areas& areas) {
   update.shell.update_required = true;
   areas.AddPreview("update-required", std::move(update));
 
+  Areas::Preview held{.section = Section::Burner, .first = Make<KitPreview>()};
+  held.shell.open = true;
+  urnet::SidecarLimitText devices;
+  devices.fact_key = "limit_fact_devices";
+  devices.offer_key = "limit_help_disconnect_plan";
+  devices.used = devices.limit = 4;
+  held.shell.device_limit = devices;
+  areas.AddPreview("device-limit", std::move(held));
+
   const Areas::Factory account = [](const ScreenContext& context) {
     return std::make_shared<AccountList>(context, AccountRows());
   };

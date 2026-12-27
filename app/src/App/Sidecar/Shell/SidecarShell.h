@@ -240,6 +240,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
   // the network needs a newer version than this one
   std::unique_ptr<TopLine> updateLine_;
+  std::unique_ptr<TopLine> limitLine_;
   std::unique_ptr<MigrationBar> migrationBar_;
   std::unique_ptr<UnlockBar> unlockBar_;
   // what a screen says for a moment, over its foot
