@@ -187,6 +187,12 @@ func TestSidecarSaysWhoLosesARoleThatFollowsAGroup(t *testing.T) {
 			t.Errorf("%s gives a role that follows a group and doesn't say so: lacks %s", name, want)
 		}
 	}
+	// the role's own page says it too, and the review of a change, but not of a role that goes
+	if own := "AddFollowsGroup(items, NameText(role->name), role->follows_group);"; !strings.Contains(account("TeamOwnRoleScreen.cpp"), own) {
+		t.Error("a role's page lacks ", own)
+	}
+	ProvideRequireOrder(t, "a role's change", account("TeamReview.cpp"), "if (item.mark_id != urnet::SidecarTeamRulesMarkRemoved) {",
+		"AddFollowsGroup(follows, NameText(item.group), item.follows_group);")
 }
 
 // A message to support is approved with its files, and the sdk takes a file it handed over for one the person saw. So a

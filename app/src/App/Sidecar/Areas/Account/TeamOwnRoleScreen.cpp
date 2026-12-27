@@ -215,6 +215,7 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
                                                                  DrawSizes(&*shown_->role);
                                                                }}}}});
     items.push_back(NoteItem("shared", Loc("team_own_role_shared")));
+    AddFollowsGroup(items, NameText(role->name), role->follows_group);
     return items;
   }
 
