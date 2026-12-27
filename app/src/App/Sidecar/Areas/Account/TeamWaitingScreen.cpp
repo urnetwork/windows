@@ -9,6 +9,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -58,7 +59,17 @@ hstring ReadsWords(const std::string& id) {
   return {};
 }
 
+// What a browser can do once it is let in, "" for every other device. In the core's English
+// where this build has no words for it.
+hstring BrowserNote(const Request& request) {
+  if (request.browser_note_id.empty()) return {};
+  const std::string_view key = settings::ApprovalKey("approval_note_", request.browser_note_id);
+  return key.empty() ? NameText(request.browser_note_text) : Loc(key);
+}
+
 struct RequestActs {
+  // the page shows BrowserNote, whole and over its two buttons
+  std::function<void()> noteShown;
   std::function<void()> approve;
   std::function<void()> mismatch;
   std::function<void()> leave;
@@ -68,6 +79,10 @@ struct RequestActs {
 // buttons. "It matches" is the person's word that they compared, and approves, once the
 // page was in view to its end; "It doesn't match" can be said at once. After that nothing
 // was refused, and the page only warns. `canRefuse` once the core has such an act.
+//
+// What a browser can do stays in view over the buttons (settings::Asked). The core lets
+// nobody say yes to one before it was told that the sentence is there, so that is told once
+// it is drawn, and never of a page that has no such sentence or no such buttons.
 void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefuse, const RequestActs& acts) {
   const Device& device = *request.row;
   const bool mismatch = request.state_id == urnet::SidecarTeamStepMismatch;
@@ -95,8 +110,10 @@ void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefu
   }
   if ((offered || mismatch) && !canRefuse) items.push_back(NoteItem("leave", Loc("team_wait_leave")));
 
+  const hstring note = offered ? BrowserNote(request) : hstring{};
   settings::Asked asked;
   std::vector<kit::Action> foot;
+  if (!note.empty()) asked.said.push_back(WordsItem("browser", note));
   if (mismatch) {
     foot.push_back({.label = Loc("done"), .run = acts.leave});
   } else if (offered) {
@@ -110,6 +127,8 @@ void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefu
             {.label = Loc("team_wait_no_match"), .run = acts.mismatch, .enabled = request.can_approve}};
   }
   page.Show(std::move(items), std::move(asked), std::move(foot));
+  // each time: a request with another id, or of a controller that started anew, asks again
+  if (!note.empty()) acts.noteShown();
 }
 
 class TeamWaitingScreen final : public ListScreen<Controller, Snapshot, Device> {
@@ -143,7 +162,8 @@ class TeamWaitingScreen final : public ListScreen<Controller, Snapshot, Device> 
     const std::function<void()> leave = [this, id] { Act([id](const Controller& c) { c.closeRequest(id); }); };
     OpenInner(request.row->key, Loc("waiting_for_approval"), leave, asked_->root());
     ShowRequest(*asked_, request, snapshot->refuse_reason_id.empty(),
-                {.approve = [this, id] { Act([id](const Controller& c) { c.approve(id); }); },
+                {.noteShown = [this, id] { Act([id](const Controller& c) { c.sayBrowserNoteShown(id); }); },
+                 .approve = [this, id] { Act([id](const Controller& c) { c.approve(id); }); },
                  .mismatch = [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); },
                  .leave = leave});
   }
@@ -152,7 +172,8 @@ class TeamWaitingScreen final : public ListScreen<Controller, Snapshot, Device> 
   kit::Row RowOf(const Device& device) {
     return {.key = device.key,
             .title = DeviceName(device),
-            .supporting = FactsOf(device, WaitsFor(device.reason_id)),
+            .supporting = FactsLine({device.browser ? Loc("waiting_device_browser") : hstring{},
+                                     FactsOf(device, WaitsFor(device.reason_id))}),
             .end = kit::End::Go(AgoText(device.raised_millis)),
             .press = [this, key = device.key] { Act([key](const Controller& c) { c.openRequest(key); }); }};
   }
@@ -202,7 +223,8 @@ class DeviceApprovalScreen final : public ControllerScreen<Controller, Snapshot>
     if (snapshot && snapshot->request && snapshot->request->row) {
       const int64_t id = snapshot->request->id;
       ShowRequest(*asked_, *snapshot->request, snapshot->refuse_reason_id.empty(),
-                  {.approve = [this, id] { Act([id](const Controller& c) { c.approve(id); }); },
+                  {.noteShown = [this, id] { Act([id](const Controller& c) { c.sayBrowserNoteShown(id); }); },
+                   .approve = [this, id] { Act([id](const Controller& c) { c.approve(id); }); },
                    .mismatch = [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); },
                    .leave = [this] { Leave(); }});
       return;
@@ -270,6 +292,17 @@ Snapshot SampleRequest(size_t index, const char* step = urnet::SidecarTeamStepCo
   return snapshot;
 }
 
+// A browser, before the page said what one can do: neither button is on yet.
+Snapshot SampleBrowser(size_t index) {
+  Snapshot snapshot = SampleRequest(index);
+  Request& request = *snapshot.request;
+  snapshot.rows->at(index).browser = request.row->browser = true;
+  request.browser_note_id = urnet::SidecarApprovalNoteDoesAdmitBrowser;
+  request.browser_note_text = "This is a browser.";
+  request.can_approve = false;
+  return snapshot;
+}
+
 }  // namespace
 
 void AddTeamWaiting(Areas& areas) {
@@ -288,6 +321,14 @@ void AddTeamWaiting(Areas& areas) {
   add("team-request-own", SampleRequest(0));
   add("team-request-other", SampleRequest(2));
   add("team-request-mismatch", SampleRequest(1, urnet::SidecarTeamStepMismatch));
+  add("team-request-browser", SampleBrowser(1));
+  // once it said so, and a sentence that this build has no words for
+  Snapshot shown = SampleBrowser(0);
+  shown.request->can_approve = true;
+  add("team-request-browser-own", shown);
+  shown.request->browser_note_id = "does_a_newer_thing";
+  shown.request->browser_note_text = "This is a kind of device that this version of the app doesn't know.";
+  add("team-request-browser-newer", std::move(shown));
   areas.AddPreview("device-approval",
                    {.section = Section::Account, .detail = MakesSample<DeviceApprovalScreen>(SampleRequest(0))});
 }

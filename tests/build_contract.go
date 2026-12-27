@@ -131,3 +131,17 @@ func DefinitionBody(t *testing.T, name, source, signature string) string {
 	}
 	return source[start : start+end[0]+2]
 }
+
+// The same of a member that a class defines in place, whose end is indented as it is.
+func MemberBody(t *testing.T, name, source, signature string) string {
+	t.Helper()
+	_, after, found := strings.Cut(source, "\n  "+signature+"\n")
+	if !found {
+		t.Fatalf("%s no longer defines %s; update this contract", name, signature)
+	}
+	body, _, found := strings.Cut(after, "\n  }\n")
+	if !found {
+		t.Fatalf("cannot find the end of %s in %s", signature, name)
+	}
+	return body
+}

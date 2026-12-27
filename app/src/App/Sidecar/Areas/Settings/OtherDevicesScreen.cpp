@@ -248,7 +248,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   kit::Row WaitingRowOf(const urnet::SidecarWaitingDeviceRow& device) {
     kit::Row row{.key = WaitingKey(device.key),
                  .title = DeviceName(device.name),
-                 .supporting = AddedText(device.created_at_millis)};
+                 .supporting = FactsLine({device.browser ? Loc("waiting_device_browser") : hstring{},
+                                          AddedText(device.created_at_millis)})};
     row.end = device.key == waiting_->opening_key ? kit::End::Busy(Loc("loading")) : kit::End::Go();
     if (waiting_->opening_key.empty()) {
       row.press = [this, key = device.key] { ActOnWaiting([key](const WaitingController& c) { c.open(key); }); };
@@ -576,6 +577,14 @@ Waiting SampleWaiting() {
   return waiting;
 }
 
+Waiting SampleBrowser() {
+  Waiting waiting = SampleWaiting();
+  waiting.rows->resize(1);
+  waiting.rows->front().name = "Firefox on sam-laptop";
+  waiting.rows->front().browser = true;
+  return waiting;
+}
+
 void AddSamples(Areas& areas) {
   const auto add = [&areas](const char* name, const Snapshot& sample) {
     areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<OtherDevicesScreen>(sample)});
@@ -591,6 +600,7 @@ void AddSamples(Areas& areas) {
   };
   add("devices", Sample());
   addWaiting("devices-waiting", SampleWaiting());
+  addWaiting("devices-waiting-browser", SampleBrowser());
   const auto addDeletions = [&areas](const char* name, const char* read) {
     areas.AddPreview(name, {.section = Section::Account, .detail = [read](const ScreenContext& context) {
                               auto screen = std::make_shared<OtherDevicesScreen>(context);

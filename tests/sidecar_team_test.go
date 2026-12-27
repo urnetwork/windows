@@ -82,6 +82,49 @@ func TestSidecarTeamRulesUnlockSwitch(t *testing.T) {
 		`if (id == urnet::SidecarTeamRulesErrorTests) return Loc("team_rules_tests_fail");`)
 }
 
+// A browser can be let in only once the page says, whole and over its two buttons, what one can
+// do (decision 1550): the core is told so by the page that draws the sentence, after it did.
+func TestSidecarBrowserIsLetInWithItsNoteInView(t *testing.T) {
+	const name = "TeamWaitingScreen.cpp"
+	page, _, _ := strings.Cut(ReadAppSource(t, "Sidecar/Areas/Account/"+name), "// ---- to look at with no account")
+	page = StripComments(page)
+
+	note := DefinitionBody(t, name, page, "hstring BrowserNote(const Request& request) {")
+	ProvideRequireOrder(t, "BrowserNote", note, "if (request.browser_note_id.empty()) return {};",
+		`settings::ApprovalKey("approval_note_", request.browser_note_id)`)
+	ProvideRequire(t, "BrowserNote", note, "return key.empty() ? NameText(request.browser_note_text) : Loc(key);")
+
+	request := DefinitionBody(t, name, page,
+		"void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefuse, const RequestActs& acts) {")
+	for _, order := range [][2]string{
+		// not where the two buttons aren't
+		{"const hstring note = offered ? BrowserNote(request) : hstring{};",
+			`if (!note.empty()) asked.said.push_back(WordsItem("browser", note));`},
+		{`if (!note.empty()) asked.said.push_back(WordsItem("browser", note));`,
+			"page.Show(std::move(items), std::move(asked), std::move(foot));"},
+		{"page.Show(std::move(items), std::move(asked), std::move(foot));", "if (!note.empty()) acts.noteShown();"},
+	} {
+		ProvideRequireOrder(t, "ShowRequest", request, order[0], order[1])
+	}
+	if got := strings.Count(request, ".enabled = request.can_approve"); got != 2 {
+		t.Errorf("%d of the two buttons wait for the core's word", got)
+	}
+	// both pages of a request tell it, of the request that they draw, and nothing else does
+	if got := strings.Count(page, ".noteShown = [this, id] { Act([id](const Controller& c) { c.sayBrowserNoteShown(id); }); }"); got != 2 ||
+		strings.Count(page, "sayBrowserNoteShown") != 2 || strings.Count(page, "noteShown()") != 1 {
+		t.Errorf("%s says in another place than ShowRequest that the note is there", name)
+	}
+
+	// the lists say what it is
+	row := MemberBody(t, name, page, "kit::Row RowOf(const Device& device) {")
+	ProvideRequire(t, "RowOf", row, `device.browser ? Loc("waiting_device_browser") : hstring{}`)
+	const devices = "OtherDevicesScreen.cpp"
+	ProvideRequire(t, "WaitingRowOf", MemberBody(t, devices, StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/"+devices)),
+		"kit::Row WaitingRowOf(const urnet::SidecarWaitingDeviceRow& device) {"), `device.browser ? Loc("waiting_device_browser") : hstring{}`)
+	keys := ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalKeys.h")
+	ProvideRequire(t, "ApprovalKeys.h", keys, `"approval_note_does_admit_browser"`, `"approval_field_public_name_also"`)
+}
+
 // A device that the network's storage still comes from isn't removed the ordinary way: the page
 // says why, and offers to go on without it or to remove it as lost or stolen.
 func TestSidecarRemovalWhileTheStorageMoves(t *testing.T) {
