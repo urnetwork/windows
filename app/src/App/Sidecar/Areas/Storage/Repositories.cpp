@@ -101,7 +101,7 @@ urnet::SidecarStorageRepositories SampleRepositories() {
   own.folder_name = "website";
   own.own = own.for_team = true;
   own.access_id = urnet::SidecarStorageRepositoryWrites;
-  own.can_keep_offline = own.keeps_offline = true;
+  own.can_keep_offline = own.keeps_offline = own.can_open_folders = true;
   Repository unfinished;
   unfinished.key = "2";
   unfinished.name = "notes";

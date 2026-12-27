@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Repositories.h"
 #include "Sidecar/Areas/Storage/RepositoryAccess.h"
+#include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -195,6 +196,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       if (answer && answer->refusal_id.empty()) CloseRepository();
     }
     if (page_ == Page::One && !One()) CloseOne();
+    // another page led here to make one: once, when this device is known to be able to
+    if (opensNew_ && shown_ && shown_->repositories && shown_->repositories->can_make) {
+      opensNew_ = false;
+      OpenRepository({});
+      return;
+    }
     DrawHome();
     ShowPage();
   }
@@ -417,6 +424,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     AddActNotice(items);
     AddRepositoryAbout(items, one, ActsOfRepositories(*shown_->repositories));
+    if (one.can_open_folders) items.push_back(RepositoryFoldersItem(context(), one.key, one.name));
     AddRepositoryAccess(items, now, one.key, one.name, act);
     ShowInner(std::move(items));
     inner().SetFoot({});
@@ -724,6 +732,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::string repositorySent_;
   int64_t repositoryFill_ = 0;
   bool repositoryForTeam_ = false;
+  bool opensNew_ = route().argument == kNewRepository;
   // the last answer to what a size does, and the size it is of
   std::string effect_;
   std::optional<int64_t> effectOf_;

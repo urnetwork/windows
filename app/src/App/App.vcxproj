@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -860,6 +860,7 @@
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
     <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
+    <ClInclude Include="Sidecar\Core\FoldersWords.h" />
     <ClInclude Include="Sidecar\Core\TakeoutWords.h" />
     <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />
@@ -1241,6 +1242,7 @@
     <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\Repositories.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
@@ -1258,6 +1260,7 @@
     <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Repositories.h" />
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>
