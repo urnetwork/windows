@@ -18,6 +18,7 @@
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/MailFileSheet.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 #include "Sidecar/Areas/Burner/SentBody.h"
 
 namespace urnw::sidecar::burner {
@@ -231,7 +232,9 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       if (!leftOut.empty()) items.push_back({.key = "left-out", .part = kit::Note{leftOut}});
     }
     AddFiles(items);
-    if (!message.reply_from.empty()) {
+    if (const char* blocked = ReplyCategoryKey(message.reply_blocked)) {
+      items.push_back({.key = "replies", .part = kit::Note{WordsOf(blocked)}});
+    } else if (!message.reply_from.empty()) {
       items.push_back({.key = "replies",
                        .part = kit::Note{Say("burner_replies_from", InSentence(message.reply_from))}});
     } else if (message.reply_blocked == urnet::SidecarMailReplyNoAddress) {

@@ -13,6 +13,7 @@
 
 #include "Sidecar/Areas/Burner/BurnerRules.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 
 namespace urnw::sidecar::burner {
 namespace {
@@ -555,6 +556,8 @@ void AddPreviews(Areas& areas) {
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",
           // a code on a line of its own, and a line that reads from the right
           R"({"block":2,"text":"418 302"},{"block":3,"text":"شكرًا\n418 302\n+1 555 010 0199\nدانا"})"));
+  add("message-category-paused", message, PreviewMessage,
+      Message(R"(,"category":"w3q8.lee.ur.xyz","category_name":"trains.example","reply_from":"travel@w3q8.lee.ur.xyz","reply_blocked":"category_paused")"));
   add("message-spam", message, PreviewMessage,
       Message(
           R"(,"in_spam":true,"spam_reason":"filter","spam_percent":97,"can_block_sender":true)"));
@@ -673,10 +676,16 @@ void AddPreviews(Areas& areas) {
           Typed() + takesFiles +
           R"(,"can_send":true,"attach_error_id":"files_too_large","attach_error_name":"the whole film.mp4","files":[
       {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000}])"));
+  add("compose-files-not-copied", {place::kForward, "m2"}, PreviewCompose,
+      Form(Typed() + takesFiles + R"(,"can_copy_files_again":true,"files_byte_count":240000,"files":[
+      {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000},
+      {"id":"a3","name":"the way to the platform.png","missing":true}])"));
   add("compose-from-link", {place::kFromLink, JoinParts({"m2", "2"})}, PreviewCompose,
-      Form(
-          Typed() +
-          R"(,"kept":true,"from_link":true,"files_on_receiver":true,"receiver":"sam-laptop","can_send":true,"can_discard":true)"));
+      Form(Typed() + takesFiles + R"(,"from_link":true,"can_send":true)"));
+  add("compose-as-category", {place::kReply, "m2"}, PreviewCompose,
+      Form(Typed() + takesFiles + R"(,"from":"shop@p4k2.lee.ur.xyz","froms":["shop@p4k2.lee.ur.xyz"],"from_category":true,"can_send":true)"));
+  add("compose-category-paused", {place::kReply, "m2"}, PreviewCompose, With(R"("kind":"reply","state":"category_paused")"));
+  add("compose-category-ended", {place::kReply, "m2"}, PreviewCompose, With(R"("kind":"reply","state":"category_ended")"));
 
   const Route outbox{place::kOutbox};
   add("outbox", outbox, PreviewOutbox,
@@ -774,7 +783,7 @@ void AddPreviews(Areas& areas) {
 
   const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
   add("tools", tools, PreviewMailTools,
-      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"events_mode_id":"ask",)" +
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"can_forward":true,"forwarding_id":"on","events_mode_id":"ask",)" +
             std::string(kCalendars)));
   const auto toolsWithSpam = [](const ScreenContext& context, const std::string& snapshot) {
     return PreviewMailToolsWithSpam(context, snapshot, With(R"("choices":[],"chosen_id":"m2","chosen_name":"Qwen3 30B")"));
@@ -802,6 +811,27 @@ void AddPreviews(Areas& areas) {
   const Route passkey{place::kPasskeyUse, "l1"};
   add("passkey-use", passkey, PreviewPasskeyUse,
       With(R"("site":"shop.example","username":"sam@lee.ur.xyz","url":"https://shop.example","ready":false,"can_connect":true)"));
+
+  const Route forwarding{place::kForwarding};
+  const auto addForwarding = [&](const char* name, const std::string& more) {
+    add(name, forwarding, PreviewForwarding,
+        With(R"("limit_count":200,"list":)" + List(3) + R"(,"sources":[
+      {"key":"s1","version":1,"kind":"address","address":"sam@lee.ur.xyz","on":true},
+      {"key":"s2","version":1,"kind":"address","name":"Newsletters","address":"news@lee.ur.xyz"},
+      {"key":"s3","version":1,"kind":"category","name":"trains.example","address":"travel@w3q8.lee.ur.xyz"}],)" + more));
+  };
+  addForwarding("forwarding", R"("state_id":"off","address":"sam@example.com","can_send_code":true)");
+  addForwarding("forwarding-address-wrong", R"("state_id":"off","address":"sam@example","address_invalid":true)");
+  addForwarding("forwarding-waiting",
+                R"("state_id":"off","address":"sam@example.com","can_send_code":true,"task_kind":"send_code","task":{"state":"waiting","approval_id":"a1"})");
+  addForwarding("forwarding-code",
+                R"("state_id":"off","address":"sam@example.com","code_to":"sam@example.com","code_expires_millis":1766000000000,"tries_left":3,"can_confirm":true,"can_send_code":true,"task_kind":"confirm","task":{"state":"refused","error_id":"MAIL_FORWARD_CODE"})");
+  addForwarding("forwarding-on",
+                R"("state_id":"on","to":"sam@example.com","address":"sam@example.com","today_count":200,"left_count":12,"can_save":true,"can_turn_off":true)");
+  addForwarding("forwarding-paused",
+                R"("state_id":"paused","to":"sam@example.com","address":"sam@example.com","paused_reason_id":"refused","can_send_code":true,"can_turn_off":true)");
+  addForwarding("forwarding-stopped",
+                R"("state_id":"paused","to":"sam@example.com","address":"sam@example.com","paused_reason_id":"stopped","can_send_code":true,"can_turn_off":true)");
 
   const Route cleanup{place::kCleanup};
   add("cleanup", cleanup, PreviewCleanup,

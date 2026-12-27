@@ -957,6 +957,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\CleanupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\ForwardingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\GroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
@@ -988,11 +989,13 @@
     <ClInclude Include="Sidecar\Areas\Burner\InboxEdit.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\OutgoingRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
     <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentAddress.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\SessionAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentSettingsScreen.cpp" />
@@ -1052,6 +1055,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\TiersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentAddress.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\SessionAccess.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentSettingsScreen.h" />

@@ -1944,6 +1944,16 @@ class FieldView final : public ItemView {
       text_.IsSpellCheckEnabled(false);
       text_.IsTextPredictionEnabled(false);
     }
+    if (text_ && keys_ != part.keys) {
+      keys_ = part.keys;
+      xaml::Input::InputScopeName name;
+      name.NameValue(keys_ == Keys::Address  ? xaml::Input::InputScopeNameValue::EmailSmtpAddress
+                     : keys_ == Keys::Digits ? xaml::Input::InputScopeNameValue::Digits
+                                             : xaml::Input::InputScopeNameValue::Default);
+      xaml::Input::InputScope scope;
+      scope.Names().Append(name);
+      text_.InputScope(scope);
+    }
     if (hidden_) {
       hidden_.PlaceholderText(part.placeholder);
     } else {
@@ -2050,6 +2060,7 @@ class FieldView final : public ItemView {
   // the text the controller has
   std::string told_;
   bool wrong_ = false;
+  Keys keys_ = Keys::Any;
   // of the line under it
   Tone tone_ = Tone::Neutral;
   double least_ = 0;
