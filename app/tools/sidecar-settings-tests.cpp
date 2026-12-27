@@ -27,6 +27,7 @@
 #include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
+#include "Sidecar/Core/AutoApprovalWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
@@ -283,6 +284,30 @@ void TestSettingToConfirmWords() {
     CHECK(Is(SettingReasonKey(id), (std::string("settings_confirm_reason_") + id).c_str()));
   }
   CHECK(!SettingReasonKey("a_newer_one") && !SettingReasonKey(""));
+}
+
+// What the check of automatic approvals decided, and why it isn't here (DESIGN-COMPUTE 27).
+void TestAutoApprovalWords() {
+  using namespace urnw::sidecar;
+  for (const char* id : {"memory", "device", "no_approvals", "off", "offline", "space", "changed", "absent", "engine"}) {
+    CHECK(Is(SafetyCheckReasonKey(id), (std::string("auto_approvals_check_reason_") + id).c_str()));
+  }
+  CHECK(Is(SafetyCheckReasonKey("browser"), "auto_approvals_browser_asks"));
+  CHECK(!SafetyCheckReasonKey("") && !SafetyCheckReasonKey("a_newer_one"));
+  for (const char* kind : {"address", "enclave", "calendar", "service"}) {
+    const DecidedKey did = AutoApprovalKey("approved", kind, true);
+    const DecidedKey asked = AutoApprovalKey("asked", kind, true);
+    CHECK(did.takesPlace && asked.takesPlace);
+    CHECK(Is(did.key, (std::string("auto_approvals_did_") + kind).c_str()));
+    CHECK(Is(asked.key, (std::string("auto_approvals_asked_") + kind).c_str()));
+    // a sentence with a place in it is never said without one
+    CHECK(Is(AutoApprovalKey("approved", kind, false).key, "auto_approvals_did_other"));
+    CHECK(!AutoApprovalKey("asked", kind, false).takesPlace);
+  }
+  CHECK(Is(AutoApprovalKey("approved", "support", false).key, "auto_approvals_did_support"));
+  CHECK(!AutoApprovalKey("asked", "support", true).takesPlace);
+  CHECK(Is(AutoApprovalKey("asked", "", false).key, "auto_approvals_asked_other"));
+  CHECK(Is(AutoApprovalKey("asked", "a_newer_one", true).key, "auto_approvals_asked_other"));
 }
 
 void TestNetworkShareWords() {
@@ -580,6 +605,7 @@ int main() {
   TestSharedSessionWords();
   TestCloudSignIn();
   TestFileLinkWords();
+  TestAutoApprovalWords();
   TestNetworkShareWords();
   TestEnclaveInternetWords();
   TestSettingToConfirmWords();
