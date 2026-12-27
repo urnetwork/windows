@@ -62,6 +62,13 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 	parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalParts.cpp"))
 	ProvideRequire(t, "what a yes lets a teammate do", DefinitionBody(t, "ApprovalParts.cpp", parts, "void AddApprovalSessionTerms("),
 		`Say("agent_access_replaces_theirs",`, `Loc("agent_access_cant_yours")`)
+	// with large text in a small window those words are the end of the request, before the ids, and
+	// Approve waits for them there; which place it is was tried in SaidPlaceCases
+	asked := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/AskedPage.cpp"))
+	requireInOrder(t, "AskedPage::ShowItems", DefinitionBody(t, "AskedPage.cpp", asked, "void AskedPage::ShowItems()"),
+		"if (place_.inText()) {", "item.key == endsBefore_;", "items.insert(at, std::move(said))", "column_->Show(std::move(items));",
+		"said_->Show(place_.inText() ? std::vector<kit::Item>() : saidItems_);")
+	ProvideRequire(t, "AskedPage.cpp", asked, "page->body_.root().SizeChanged(fit);", "page->over_.SizeChanged(fit);", "  DrawFoot();\n  Fit();\n}")
 	// the feed's card gives the same yes: it says the same, last before its buttons
 	cards := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/RunCards.cpp"))
 	requireInOrder(t, "ApprovalCard", DefinitionBody(t, "RunCards.cpp", cards, "WaitingCard ApprovalCard("),
