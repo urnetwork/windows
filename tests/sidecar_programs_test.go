@@ -101,6 +101,43 @@ func TestSidecarSkillReportNamesItsRuns(t *testing.T) {
 		`wording = Loc(at == 1 ? "templates_with_skill" : "templates_skill_reworded");`)
 }
 
+// A repository that gets no plan says why under its field, in place of the review's general line, and
+// leads at most to one page: the connections, or that repository's own page in Storage.
+func TestSidecarTemplateRepositoryProblem(t *testing.T) {
+	const name = "Sidecar/Areas/Programs/TemplatesScreen.cpp"
+	screen := StripComments(ReadAppSource(t, name))
+	ProvideRequire(t, name, screen, "form_.Show(std::move(items), HasRepositoryProblem(*form) ? ReviewProblem{} : ReviewProblem(ReviewNow()));",
+		"if (HasRepositoryProblem(form)) AddRepositoryProblem(items, *form.repository_problem);")
+	problem := memberBody(t, screen, "void AddRepositoryProblem(std::vector<kit::Item>& items, const urnet::SidecarTemplateRepositoryProblem& problem) {")
+	ProvideRequireOrder(t, name, problem, "RepositoryProblemWordsOf(problem.id)", "InSentence(NameText(problem.name))",
+		"InSentence(NameText(problem.other))", `context().open({"connected_services", ""});`,
+		"storage::RepositoryArgument(problem.repository_key)", `context().open({"ST3", argument});`)
+	// one of the person's own is picked by its name, and its key is shown nowhere
+	own := memberBody(t, screen, "SheetParts OwnSheet(const Form& form) {")
+	ProvideRequireOrder(t, name, own, `PartReadItem("own", form.repositories_read,`, `Loc("templates_repository_pick_none")`,
+		`Loc("storage_repositories_failed")`, ".title = NameText(one.name)", "c.setRepository(key);", "OpenSheet({});")
+	if strings.Contains(screen, "to_hstring(one.key)") || strings.Contains(screen, "PathText(one.key)") || strings.Contains(screen, "NameText(one.key)") {
+		t.Error("a repository's key is shown")
+	}
+	ProvideRequire(t, name, screen, "if (form.teach && !(form.repository.empty() && form.repository_name.empty())) {")
+	if parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Programs/TemplateParts.cpp")); !strings.Contains(parts, "plan.repository_name.empty() ? PathText(plan.repository) : NameText(plan.repository_name)") {
+		t.Error("a plan for one of the person's own repositories doesn't name it")
+	}
+	const words = "Sidecar/Core/TemplateRepositoryWords.h"
+	table := ReadAppSource(t, words)
+	for id, names := range map[string]string{
+		"connect": "", "two_connections": ", 2", "models": ", 1", "write": ", 1", "read": ", 1", "host": "", "renamed": ", 1",
+		"enclave": ", 1", "empty": "", "large": "", "name": "", "browser": "",
+	} {
+		if row := `if (id == "` + id + `") return {"templates_repository_` + id + `"` + names + `};`; !strings.Contains(table, row) {
+			t.Errorf("%s lacks %s", words, row)
+		}
+	}
+	const storageName = "Sidecar/Areas/Storage/StorageScreen.cpp"
+	storage := StripComments(ReadAppSource(t, storageName))
+	ProvideRequire(t, storageName, storage, "std::string opensOne_ = OneOf(route().argument);", "cameForOne_ = true;")
+}
+
 // While nobody provides what templates and skills run in, their pages can be read and
 // nothing on them can be pressed (T51, T54 to T56). Both draw their button from ReviewOf,
 // which knows that; the snapshot's own review doesn't always say it.

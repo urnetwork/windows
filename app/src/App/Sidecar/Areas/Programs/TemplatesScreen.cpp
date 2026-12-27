@@ -18,6 +18,8 @@
 #include "Sidecar/Areas/Programs/TemplateParts.h"
 #include "Sidecar/Areas/Programs/TemplateSamples.h"
 #include "Sidecar/Areas/Programs/TimeParts.h"
+#include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Core/TemplateRepositoryWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -30,6 +32,7 @@ using Form = urnet::SidecarTemplateForm;
 
 // the sheets; a check's is named by its key
 constexpr char kHours[] = "hours";
+constexpr char kOwn[] = "own-repositories";
 constexpr char kInstructions[] = "instructions";
 constexpr char kFile[] = "file";
 // the pages after the form
@@ -146,7 +149,8 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
       OpenInner(RowKeyOf(form->template_ ? form->template_->key : std::string()), title,
                 [this] { Act([](const Controller& c) { c.choose(""); }); }, form_.root());
       AddForm(items, *form);
-      form_.Show(std::move(items), ReviewNow());
+      // what is wrong with the repository is said under its field
+      form_.Show(std::move(items), HasRepositoryProblem(*form) ? ReviewProblem{} : ReviewProblem(ReviewNow()));
       ShowFoot(inner(), true);
     }
     // the list says whose steps they are
@@ -256,6 +260,17 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .edited = [this](std::string repository) {
                                             Act([repository](const Controller& c) { c.setRepository(repository); });
                                           }}});
+      // one of the person's own is known by its name here, and by its key to the sdk alone
+      const bool picked = !form.repository_name.empty();
+      items.push_back({.key = "own",
+                       .part = kit::Group{{{.key = kOwn,
+                                            .title = picked ? NameText(form.repository_name) : Loc("templates_repository_pick"),
+                                            .whole = true,
+                                            .supporting = picked ? Loc("templates_repository_pick") : hstring{},
+                                            .end = kit::End::Go(),
+                                            .press = [this] { OpenSheet(kOwn); },
+                                            .enabled = open}}}});
+      if (HasRepositoryProblem(form)) AddRepositoryProblem(items, *form.repository_problem);
       if (form.teach) {
         items.push_back({.key = "library",
                          .part = kit::Field{.label = Loc("templates_teach_library"),
@@ -267,7 +282,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
       }
     } else {
       kit::Group fixed{{{.key = "repository",
-                         .title = PathText(form.repository),
+                         .title = form.repository_name.empty() ? PathText(form.repository) : NameText(form.repository_name),
                          .whole = true,
                          .supporting = Loc("programs_repository")}}};
       // the program keeps its library
@@ -293,10 +308,36 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     const hstring need = NeedOf(form);
     if (!need.empty()) items.push_back({.key = "still", .part = kit::Note{Say("programs_still_needs", InSentence(need))}});
   }
+  static bool HasRepositoryProblem(const Form& form) {
+    return form.repository_problem && RepositoryProblemWordsOf(form.repository_problem->id).key;
+  }
+  // Why the repository gets no plan, and the page where that is put right. The form stays as it
+  // is filled in.
+  void AddRepositoryProblem(std::vector<kit::Item>& items, const urnet::SidecarTemplateRepositoryProblem& problem) {
+    const RepositoryProblemWords words = RepositoryProblemWordsOf(problem.id);
+    const std::wstring name = InSentence(NameText(problem.name));
+    AddSaid(items, "repository-problem",
+            words.names == 2   ? Say(words.key, name, InSentence(NameText(problem.other)))
+            : words.names == 1 ? Say(words.key, name)
+                               : Loc(words.key),
+            kit::Tone::Danger);
+    kit::Action way;
+    if (problem.way_id == urnet::SidecarTemplateRepositoryWayConnections) {
+      way = {.label = Loc("templates_repository_connections"), .run = [this] { context().open({"connected_services", ""}); }};
+    } else if (problem.way_id == urnet::SidecarTemplateRepositoryWayAccess) {
+      way = {.label = Loc("templates_repository_access"), .run = [this, argument = storage::RepositoryArgument(problem.repository_key)] {
+               context().open({"ST3", argument});
+             }};
+    } else {
+      return;
+    }
+    way.plain = true;
+    items.push_back({.key = "repository-way", .part = kit::Actions{{std::move(way)}}});
+  }
   // The first thing that isn't there.
   static hstring NeedOf(const Form& form) {
     if (!form.when_problem.empty()) return NeedWords(form.when_problem);
-    if (form.teach && !form.repository.empty()) {
+    if (form.teach && !(form.repository.empty() && form.repository_name.empty())) {
       if (form.library.empty()) return Loc("templates_teach_library");
       if (form.needs_draft_model) return Loc("templates_drafts");
     }
@@ -331,6 +372,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!shown_) return {};
     if (shown_->file) return kFile;
     if (open_ == kHours) return FormNow() && !shown_->plan ? open_ : std::string();
+    if (open_ == kOwn) return FormNow() && FormNow()->change == urnet::SidecarTemplateInstall && !shown_->plan ? open_ : std::string();
     if (open_ == kInstructions) return shown_->plan ? open_ : std::string();
     return CheckNow() ? open_ : std::string();
   }
@@ -342,6 +384,23 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     return nullptr;
   }
   void DrawSheet() { sheet_.Show(root(), context(), SheetNow()); }
+  // The person's own repositories by name, in the order of the sdk. The field for one on a git
+  // host stands whatever this list's read came to.
+  SheetParts OwnSheet(const Form& form) {
+    SheetParts parts{.title = Loc("templates_repository_pick"), .leave = Loc("close")};
+    parts.items.push_back(PartReadItem("own", form.repositories_read,
+                                       {.empty = std::wstring(Loc("templates_repository_pick_none")),
+                                        .failed = std::wstring(Loc("storage_repositories_failed"))}));
+    kit::Group rows;
+    for (const auto& one : ValuesOf(form.repositories)) {
+      rows.rows.push_back({.key = "own-" + one.key, .title = NameText(one.name), .whole = true, .press = [this, key = one.key] {
+                             Act([key](const Controller& c) { c.setRepository(key); });
+                             OpenSheet({});
+                           }});
+    }
+    if (!rows.rows.empty()) parts.items.push_back({.key = "own-rows", .part = std::move(rows)});
+    return parts;
+  }
   SheetParts SheetOf(const std::string& sheet) {
     if (sheet == kFile) return TemplateFileSheet(*shown_->file);
     if (sheet == kInstructions) {
@@ -358,6 +417,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
       }));
       return parts;
     }
+    if (sheet == kOwn) return OwnSheet(*shown_->form);
     return CheckSheet(*CheckNow());
   }
 
@@ -395,6 +455,37 @@ void AddTemplates(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<R
   };
   add("programs.templates", SampleTemplates());
   add("programs.template", SampleTemplateForm());
+  const auto refused = [&add](const char* name, const char* id, const char* way) {
+    Snapshot sample = SampleTemplateForm();
+    sample.form->repository = "acme/api";
+    sample.form->whole = true;
+    urnet::SidecarTemplateRepositoryProblem problem;
+    problem.id = id;
+    problem.way_id = way;
+    problem.name = "GitHub of the northwind team, read and write";
+    problem.other = "GitHub";
+    sample.form->repository_problem = problem;
+    add(name, sample);
+  };
+  Snapshot own = SampleTemplateForm();
+  for (const char* name : {"parser", "The website that two of us write\nand nobody else"}) {
+    urnet::SidecarStorageRepository one;
+    one.key = "0193f0a2-0000-7000-8000-00000000000" + std::to_string(own.form->repositories ? own.form->repositories->size() : 0);
+    one.name = name;
+    if (!own.form->repositories) own.form->repositories.emplace();
+    own.form->repositories->push_back(std::move(one));
+  }
+  own.form->repositories_read = SampleRead("content");
+  add("programs.template-own", own, kOwn);
+  own.form->repository_name = "parser";
+  own.form->whole = true;
+  add("programs.template-own-picked", own);
+  Snapshot none = SampleTemplateForm();
+  none.form->repositories_read = SampleRead("empty");
+  add("programs.template-own-none", none, kOwn);
+  refused("programs.template-connections", urnet::SidecarTemplateRepositoryTwoConnections, urnet::SidecarTemplateRepositoryWayConnections);
+  refused("programs.template-access", urnet::SidecarTemplateRepositoryEnclave, urnet::SidecarTemplateRepositoryWayAccess);
+  refused("programs.template-host", urnet::SidecarTemplateRepositoryHost, "");
   add("programs.template-plan", SampleTemplatePlan());
   add("programs.template-check", SampleTemplatePlan(), "check:go:staticcheck");
   add("programs.template-file", SampleTemplateFile());

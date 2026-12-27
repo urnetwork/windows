@@ -869,6 +869,7 @@
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
     <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
     <ClInclude Include="Sidecar\Core\RecordEraseWords.h" />
+    <ClInclude Include="Sidecar\Core\TemplateRepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\FoldersWords.h" />
     <ClInclude Include="Sidecar\Core\StorageLineWords.h" />
     <ClInclude Include="Sidecar\Core\TakeoutWords.h" />
