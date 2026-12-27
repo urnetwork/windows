@@ -672,7 +672,10 @@ WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarTh
   settings::AddApprovalLines(card.items, "ids", approval.support_fields);
   settings::AddApprovalWarnings(card.items, "reason", approval.reasons);
   AddNote(card.items, "notes", Paragraphs({approval.parked ? Loc("bot_run_carries_on") : hstring{},
-                                           AnswerOnWords(approval.answer_devices, approval.answer_devices_more),
+                                           // answered on this device, and it goes out once it is online
+                                           approval.answer_unsent
+                                               ? Loc("bot_run_approval_unsent")
+                                               : AnswerOnWords(approval.answer_devices, approval.answer_devices_more),
                                            approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));
   return card;
 }

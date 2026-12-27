@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Words.h"
 
@@ -193,6 +194,37 @@ void AddPeople(std::vector<kit::Item>& items, const Change& change) {
   AddCard(items, "people", Loc("team_rules_people"), std::move(group));
 }
 
+// The repositories whose readers the save moves: how many devices may read each from then on, how
+// many no longer, and how many may and get no key.
+void AddRepos(std::vector<kit::Item>& items, const Change& change) {
+  if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
+  const auto count = [](const char* key, int64_t of) { return of == 0 ? hstring{} : Say(key, of); };
+  kit::Group moved;
+  for (const auto& repo : ValuesOf(change.repos)) {
+    moved.rows.push_back({.key = "repo-" + repo.repo_id,
+                          .title = NameText(repo.repo_id),
+                          .whole = true,
+                          .supporting = bot::RowLines({count("team_rules_repo_gains", repo.added_count),
+                                                       count("team_rules_repo_loses", repo.removed_count),
+                                                       count("team_rules_repo_unseated", repo.unseated_count)})});
+  }
+  AddCard(items, "repos-moved", Loc("team_rules_repos_moved"), std::move(moved));
+}
+
+// The cloud computers that an SSH rule of the save lets nobody into.
+void AddClosedEnclaves(std::vector<kit::Item>& items, const Change& change) {
+  kit::Group closed;
+  for (const auto& enclave : ValuesOf(change.closed_enclaves)) {
+    closed.rows.push_back({.key = "closed-" + std::to_string(closed.rows.size()),
+                           .title = PartName(enclave),
+                           .whole = true,
+                           .supporting = PartFacts(enclave)});
+  }
+  if (closed.rows.empty()) return;
+  AddCard(items, "closed-enclaves", Loc("team_rules_closed_enclaves"), std::move(closed));
+  items.push_back(NoteItem("closed-enclaves-why", Loc("team_rules_closed_enclaves_why")));
+}
+
 // The rules and the people themselves: a rule as the policy has it before and after.
 void AddItems(std::vector<kit::Item>& items, const Change& change) {
   int number = 0;
@@ -246,7 +278,8 @@ void AddAsked(std::vector<kit::Item>& items, const Change& change, const ReviewA
   }
   AddAddresses(items, change.addresses);
   AddPeople(items, change);
-  if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
+  AddRepos(items, change);
+  AddClosedEnclaves(items, change);
   AddItems(items, change);
   AddTexts(items, "added", Loc("team_rules_added"), change.added);
   AddTexts(items, "removed", Loc("team_rules_removed"), change.removed);

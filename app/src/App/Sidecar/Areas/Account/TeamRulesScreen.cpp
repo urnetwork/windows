@@ -1166,6 +1166,14 @@ Snapshot SampleReview(const char* step) {
   item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["443"]})";
   item.after = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
   change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
+  urnet::SidecarTeamRulesRepo repo;
+  repo.repo_id = "northwind-sessions";
+  repo.added_count = 3;
+  repo.removed_count = repo.unseated_count = 1;
+  change.repos = urnet::SidecarTeamRulesRepoList{std::move(repo)};
+  urnet::SidecarTeamRulePart closed;
+  closed.text = "tag:build";
+  change.closed_enclaves = urnet::SidecarTeamRulePartList{std::move(closed)};
   snapshot.change = std::move(change);
   return snapshot;
 }

@@ -915,6 +915,13 @@ void AddSamples(Areas& areas) {
   erase.erasure->entry = "100170";
   erase.erasure->team_keeps_row = true;
   add("support-erase", erase);
+  erase.erasure->state_id = urnet::SidecarSupportErasureRuns;
+  erase.erasure->waits = true;
+  add("support-erase-waits", erase);
+  erase.erasure->state_id = urnet::SidecarSupportErasureDone;
+  erase.erasure->waits = false;
+  erase.erasure->unread_count = 2;
+  add("support-erase-unread", erase);
   Snapshot secret = Sample(3);
   secret.asks_secret = true;
   secret.secret_file_name = "settings.txt";

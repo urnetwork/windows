@@ -92,6 +92,33 @@ func TestSidecarSupportSaysWhatAnAutomaticReportHolds(t *testing.T) {
 		"automatic->failed")
 }
 
+// Erasing one's own support record: that it waits, and what this device couldn't read, are said, the second
+// also once it is done.
+func TestSidecarSupportErasureSaysWhatIsLeft(t *testing.T) {
+	const page = "Sidecar/Areas/Support/SupportSheets.cpp"
+	sheet := DefinitionBody(t, page, StripComments(ReadAppSource(t, page)), "SheetParts ErasureSheet(")
+	ProvideRequireOrder(t, page, sheet, "if (erasure.waits) AddSaid(", `Loc("support_record_waiting")`)
+	ProvideRequireOrder(t, page, sheet, "if (erasure.unread_count != 0) AddSaid(", `Loc("support_record_unread")`)
+}
+
+// `/open` with words looks for a file by them and opens nothing by itself; an approval that was answered here
+// and has not gone out says so, in place of where it can be answered.
+func TestSidecarRunFindsAFileAndSaysAnUnsentAnswer(t *testing.T) {
+	const areas = "Sidecar/Areas/Bot/"
+	run := StripComments(ReadAppSource(t, areas+"RunScreen.cpp"))
+	ProvideRequire(t, "RunScreen.cpp", run,
+		`if (id == urnet::SidecarBotOpenFile) Go("T44", ArgumentOf({agentId_, words, "", "", "find"}));`)
+	file := StripComments(ReadAppSource(t, areas+"FileScreen.cpp"))
+	ProvideRequireOrder(t, "FileScreen.cpp", file, `exact = id(4) != "find"`, "c.show(path, agent, exact);")
+	cards := StripComments(ReadAppSource(t, areas+"RunCards.cpp"))
+	card := DefinitionBody(t, "RunCards.cpp", cards, "WaitingCard ApprovalElsewhereCard(")
+	ProvideRequireOrder(t, "ApprovalElsewhereCard", card, "approval.answer_unsent", `Loc("bot_run_approval_unsent")`)
+	ProvideRequireOrder(t, "ApprovalElsewhereCard", card, `Loc("bot_run_approval_unsent")`, "AnswerOnWords(")
+	if strings.Contains(card, "kit::Action") {
+		t.Error("an approval that isn't answered here has a button")
+	}
+}
+
 // A page that this computer's ur is too old for says so, in every page that draws a read, and never that it is to come.
 func TestSidecarSaysThatUrIsOlder(t *testing.T) {
 	const screen = "Sidecar/Shell/Screen.h"

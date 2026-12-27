@@ -317,6 +317,10 @@ SheetParts ErasureSheet(const urnet::SidecarSupportErasure& erasure, const Asks&
     words = Say("support_erase_failed", entry);
   }
   AddSaid(sheet.items, "words", words, kit::Tone::Neutral);
+  // it stopped for now, and this device goes on by itself
+  if (erasure.waits) AddSaid(sheet.items, "waits", Loc("support_record_waiting"), kit::Tone::Neutral);
+  // also once it is done: what this device couldn't read is still there
+  if (erasure.unread_count != 0) AddSaid(sheet.items, "unread", Loc("support_record_unread"), kit::Tone::Caution);
   if (erasure.team_keeps_row) sheet.items.push_back({.key = "team", .part = kit::Note{Loc("support_erase_team")}});
   if (offered || failed) {
     sheet.action = {.label = failed ? Loc("retry") : Loc("support_erase"),

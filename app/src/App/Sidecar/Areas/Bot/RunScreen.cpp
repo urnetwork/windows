@@ -1192,6 +1192,8 @@ class RunScreen final : public Screen {
       OnRun([](const RunController& c) { c.screenOpened(); });
       if (id == urnet::SidecarBotCommandModel) GoToModels();
       if (id == urnet::SidecarBotCommandOpen) Go("T9", words);
+      // the words of a file to look for, which open nothing by themselves
+      if (id == urnet::SidecarBotOpenFile) Go("T44", ArgumentOf({agentId_, words, "", "", "find"}));
       if (id == urnet::SidecarBotCommandSkills) Go("T54", words);
       if (id == urnet::SidecarBotCommandTemplates) Go("T50", words);
     }

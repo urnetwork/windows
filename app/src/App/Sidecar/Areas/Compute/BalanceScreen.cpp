@@ -437,14 +437,21 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!group.rows.empty()) items.push_back({.key = "plan", .part = std::move(group)});
   }
 
+  // The day the plan renews, or ends once it was cancelled.
+  hstring PlanDayWords(const Snapshot& now) const {
+    const auto& plans = context().plans->now();
+    if (plans && plans->paid_ending && plans->paid_end_millis != 0) {
+      return Say("compute_change_ends", InSentence(now.plan_name), InSentence(DayText(plans->paid_end_millis)));
+    }
+    return now.plan_renew_millis == 0 ? hstring{} : Say("compute_tier_renews", InSentence(DayText(now.plan_renew_millis)));
+  }
+
   void AddPlanRows(kit::Group& group) {
     const Snapshot& now = *shown_;
     kit::Row plan{.key = "plan", .title = NameText(now.plan_name), .whole = true, .end = kit::End::Go()};
     plan.supporting =
         FactsLine({now.plan_credits == 0 ? hstring{} : Say("compute_tier_monthly", now.plan_credits),
-                   now.plan_renew_millis == 0
-                       ? hstring{}
-                       : Say("compute_tier_renews", InSentence(DayText(now.plan_renew_millis)))});
+                   PlanDayWords(now)});
     plan.press = [this, sells = now.plan_credits == 0] {
       OpenPlans(sells ? urnet::SidecarComputeSheetPlans : urnet::SidecarComputeSheetNone);
     };

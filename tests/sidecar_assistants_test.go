@@ -85,7 +85,7 @@ func TestSidecarAssistantCodeStandsLarge(t *testing.T) {
 	requireInOrder(t, name, parts, `field.label_id == "assistant_code"`, "kit::WordsUse::Figure")
 	keys := ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalKeys.h")
 	for _, key := range []string{"approval_field_assistant_code", "approval_note_does_assistant_read",
-		"approval_note_does_assistant_change", "approval_word_assistant_reads_only"} {
+		"approval_note_does_assistant_change", "approval_note_does_assistant_code", "approval_word_assistant_reads_only"} {
 		if !strings.Contains(keys, `"`+key+`"`) {
 			t.Errorf("an approval has no words for %s", key)
 		}

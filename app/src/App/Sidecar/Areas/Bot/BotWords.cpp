@@ -368,6 +368,7 @@ hstring ApprovalOutcomeWords(const urnet::SidecarThreadApprovalView& approval) {
   if (approval.automatic) return Loc("bot_run_approved_auto");
   if (approval.state == "approved") return Loc("bot_run_approved");
   if (approval.state == "denied") return Loc("bot_run_denied");
+  if (approval.answer_unsent) return Loc("bot_run_approval_unsent");
   if (approval.state.empty()) return Loc("bot_run_approval_title");
   return Loc("bot_run_approval_closed");
 }
