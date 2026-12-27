@@ -129,6 +129,30 @@ void TestTheListsState() {
   Check(!StatusOf(snapshot, true).removeEnabled, "one removal at a time");
 }
 
+void TestTheWordsOfALongList() {
+  Snapshot snapshot;
+  Check(FilterKey(snapshot, kFilterAll) == std::string("manage_devices_filter_all") &&
+            FilterKey(snapshot, kFilterConnected) == std::string("manage_devices_filter_connected"),
+        "the filters with their counts");
+  Check(MatchKey(snapshot) == nullptr, "no search: no count of matches");
+  snapshot.search = "laptop";
+  Check(MatchKey(snapshot) == std::string("manage_devices_match_count"), "a search says how many match");
+  snapshot.countsMore = true;
+  Check(MatchKey(snapshot) == std::string("manage_devices_match_count_more") &&
+            FilterKey(snapshot, kFilterAll) == std::string("manage_devices_filter_all_more") &&
+            FilterKey(snapshot, kFilterConnected) == std::string("manage_devices_filter_connected_more"),
+        "a count of what was read so far says that there are more");
+  snapshot.emptyId = kEmptyNoMatch;
+  Check(MatchKey(snapshot) == nullptr, "nothing matches: said in the rows' place, not counted");
+  Check(EmptyKey("") == nullptr && EmptyKey(kEmptyNoMatch) == std::string("manage_devices_no_match") &&
+            EmptyKey(kEmptyNoneConnected) == std::string("manage_devices_none_connected") &&
+            EmptyKey("no_devices") == std::string("manage_devices_none"),
+        "each reason for no rows");
+  snapshot.loaded = true;
+  snapshot.errorId = kErrorLoadMoreFailed;
+  Check(StatusOf(snapshot, true).lineKey == nullptr, "more rows that failed are said at the list's end");
+}
+
 void TestRemovable() {
   Device self;
   self.clientId = "c0";
@@ -147,6 +171,7 @@ int main() {
   TestARowsTitle();
   TestTheLineUnderIt();
   TestTheListsState();
+  TestTheWordsOfALongList();
   TestRemovable();
   std::cout << (gCases - gFailures) << "/" << gCases << " manage devices checks passed\n";
   return gFailures == 0 ? 0 : 1;

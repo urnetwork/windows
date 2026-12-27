@@ -8,10 +8,12 @@
 #include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 
 #include "Localization.h"
 #include "Log.h"
 #include "ProFeaturesNoticeText.h"
+#include "Sidecar/Shell/Words.h"  // CountText
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // RelativeTime, the sessions screen's "Last used" words; FormatLocalDateTime
 #include "Strings.h"
@@ -75,6 +77,17 @@ managedevices::Snapshot PlainOf(urnet::ManageDevicesSnapshot const& snapshot) {
       plain.devices.push_back(std::move(row));
     }
   }
+  plain.showsSearch = snapshot.ShowsSearch;
+  plain.search = snapshot.Search;
+  plain.filterId = snapshot.FilterId;
+  plain.hasMore = snapshot.HasMore;
+  plain.hasBefore = snapshot.HasBefore;
+  plain.loadingMore = snapshot.LoadingMore;
+  plain.totalCount = snapshot.TotalCount;
+  plain.connectedCount = snapshot.ConnectedCount;
+  plain.matchCount = snapshot.MatchCount;
+  plain.countsMore = snapshot.CountsMore;
+  plain.emptyId = snapshot.EmptyId;
   plain.loaded = snapshot.Loaded;
   plain.loading = snapshot.Loading;
   plain.removingClientId = snapshot.RemovingClientId.value_or("");
@@ -188,12 +201,61 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
   loadingRing_.HorizontalAlignment(HorizontalAlignment::Left);
   listPanel_.Children().Append(loadingRing_);
 
-  rowsPanel_ = StackPanel();
-  rowsPanel_.Spacing(4);
-  ScrollViewer scroller;
-  scroller.MaxHeight(sheetfit::Height(root, 360, 260));
-  scroller.Content(rowsPanel_);
-  listPanel_.Children().Append(scroller);
+  // A network with many devices: the search, the two filters and how many match. Render
+  // shows them once the sdk says so.
+  searchPanel_ = StackPanel();
+  searchPanel_.Spacing(8);
+  searchPanel_.Visibility(Visibility::Collapsed);
+  search_ = AutoSuggestBox();
+  search_.PlaceholderText(Loc(managedevices::kSearchKey));
+  search_.QueryIcon(SymbolIcon(Symbol::Find));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(search_,
+                                                                       Loc(managedevices::kSearchKey));
+  search_.TextChanged([weak = weak_from_this()](auto const&, AutoSuggestBoxTextChangedEventArgs const& args) {
+    if (args.Reason() != AutoSuggestionBoxTextChangeReason::UserInput) return;
+    if (auto self = weak.lock(); self && !self->closed_) {
+      self->sdk_.SearchManagedDevices(Narrow(self->search_.Text()));
+    }
+  });
+  searchPanel_.Children().Append(search_);
+  StackPanel filters;
+  filters.Orientation(Orientation::Horizontal);
+  filters.Spacing(16);
+  filterAll_ = MakeFilter(managedevices::kFilterAll);
+  filterConnected_ = MakeFilter(managedevices::kFilterConnected);
+  filters.Children().Append(filterAll_);
+  filters.Children().Append(filterConnected_);
+  searchPanel_.Children().Append(filters);
+  matchText_ = MakeLine(hstring{}, 12, colors::MutedBrush());
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
+      matchText_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
+  searchPanel_.Children().Append(matchText_);
+  listPanel_.Children().Append(searchPanel_);
+
+  emptyText_ = MakeLine(hstring{}, 13, colors::MutedBrush());
+  emptyText_.Visibility(Visibility::Collapsed);
+  listPanel_.Children().Append(emptyText_);
+
+  // Only the rows in view are drawn, and the row being read keeps its place as others come
+  // and go at an end.
+  sidecar::kit::Load();
+  const std::weak_ptr<ManageDevicesSheet> weak = weak_from_this();
+  const auto load = [weak](bool after) {
+    return [weak, after] {
+      if (auto self = weak.lock(); self && !self->closed_) self->sdk_.LoadManagedDevices(after);
+    };
+  };
+  rows_ = sidecar::kit::WindowedList::Make(
+      sidecar::NewestAt::Start,
+      {.makeRow = sidecar::kit::KitWindowRows([weak](size_t index) {
+         auto self = weak.lock();
+         return self ? self->RowAt(index) : sidecar::kit::Row{};
+       }),
+       .loadOlder = load(/*after=*/true),
+       .loadNewer = load(/*after=*/false)},
+      Loc(managedevices::kTitleKey), Loc(managedevices::kLoadMoreFailedKey));
+  rows_->root().MaxHeight(sheetfit::Height(root, 360, 260));
+  listPanel_.Children().Append(rows_->root());
   content.Children().Append(listPanel_);
 
   // the confirmation, in the list's place while it asks
@@ -242,9 +304,9 @@ void ManageDevicesSheet::Apply(SdkHost::ManageDevicesUpdate const& update) {
   if (closed_) return;
   snapshot_ = PlainOf(update.snapshot);
   canManage_ = update.canManage;
-  // the device being confirmed went (removed elsewhere, or by this sheet):
-  // nothing left to ask about
-  if (confirming_) {
+  // the device being confirmed went (removed elsewhere, or by this sheet): nothing left to
+  // ask about. One of many may only have left the window of the rows
+  if (confirming_ && !snapshot_.showsSearch) {
     bool listed = false;
     for (const auto& device : snapshot_.devices) {
       if (device.clientId == confirming_->clientId) listed = true;
@@ -298,54 +360,84 @@ void ManageDevicesSheet::Render() {
   smtpWarningNotice_.IsOpen(smtpWarning);
   smtpWarningNotice_.Visibility(smtpWarning ? Visibility::Visible : Visibility::Collapsed);
 
-  rowsPanel_.Children().Clear();
-  if (!status.showsRows) return;
-  const managedevices::Text text = StoreText();
-  for (const managedevices::Device& device : snapshot_.devices) {
-    Grid row;
-    row.Padding(ThicknessHelper::FromLengths(0, 6, 0, 6));
-    ColumnDefinition grow;
-    grow.Width(GridLength{1, GridUnitType::Star});
-    ColumnDefinition fit;
-    fit.Width(GridLengthHelper::Auto());
-    row.ColumnDefinitions().Append(grow);
-    row.ColumnDefinitions().Append(fit);
+  RenderSearch(status);
 
-    StackPanel lines;
-    lines.Spacing(2);
-    auto title = MakeLine(hstring{Widen(managedevices::TitleOf(device, text))}, 14, colors::TextBrush());
-    lines.Children().Append(title);
-    const std::string detail = managedevices::DetailOf(device, text);
-    if (!detail.empty()) lines.Children().Append(MakeLine(hstring{Widen(detail)}, 12, colors::MutedBrush()));
-    Grid::SetColumn(lines, 0);
-    row.Children().Append(lines);
-
-    if (managedevices::Removable(device)) {
-      if (snapshot_.removingClientId == device.clientId) {
-        ProgressRing removing;
-        removing.IsActive(true);
-        removing.Width(16);
-        removing.Height(16);
-        removing.VerticalAlignment(VerticalAlignment::Center);
-        Grid::SetColumn(removing, 1);
-        row.Children().Append(removing);
-      } else {
-        HyperlinkButton remove;
-        remove.Content(winrt::box_value(Loc("remove")));
-        remove.Foreground(colors::DangerBrush());
-        remove.IsEnabled(status.removeEnabled);
-        remove.VerticalAlignment(VerticalAlignment::Center);
-        winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
-            remove, L"acceptance.manage-devices.remove");
-        remove.Click([weak = weak_from_this(), device](auto const&, auto const&) {
-          if (auto self = weak.lock()) self->AskRemove(device);
-        });
-        Grid::SetColumn(remove, 1);
-        row.Children().Append(remove);
-      }
-    }
-    rowsPanel_.Children().Append(row);
+  std::vector<sidecar::kit::WindowedList::RowId> ids;
+  if (status.showsRows) {
+    for (const managedevices::Device& device : snapshot_.devices) ids.push_back({.key = device.clientId});
   }
+  // the rows are few, so those in view are drawn again whenever anything changed
+  rows_->Show(ids,
+              {.hasMore = snapshot_.hasMore || snapshot_.loadingMore,
+               .failed = snapshot_.errorId == managedevices::kErrorLoadMoreFailed},
+              {.hasMore = snapshot_.hasBefore});
+  rows_->RedrawRows();
+  rows_->root().Visibility(ids.empty() ? Visibility::Collapsed : Visibility::Visible);
+}
+
+void ManageDevicesSheet::RenderSearch(managedevices::Status const& status) {
+  const bool shows = status.showsRows && snapshot_.showsSearch;
+  searchPanel_.Visibility(shows ? Visibility::Visible : Visibility::Collapsed);
+  if (shows) {
+    // the person's own typing is newer than what comes back for it
+    if (search_.FocusState() == FocusState::Unfocused && Narrow(search_.Text()) != snapshot_.search) {
+      search_.Text(Widen(snapshot_.search));
+    }
+    const auto show = [this](RadioButton const& button, const char* filter, int64_t count) {
+      button.Content(winrt::box_value(
+          hstring{Format(managedevices::FilterKey(snapshot_, filter), std::wstring{sidecar::CountText(count)})}));
+      button.IsChecked(snapshot_.filterId == filter);
+    };
+    drawing_ = true;
+    show(filterAll_, managedevices::kFilterAll, snapshot_.totalCount);
+    show(filterConnected_, managedevices::kFilterConnected, snapshot_.connectedCount);
+    drawing_ = false;
+    const char* match = managedevices::MatchKey(snapshot_);
+    matchText_.Text(match ? hstring{Plural(match, snapshot_.matchCount)} : hstring{});
+    matchText_.Visibility(match ? Visibility::Visible : Visibility::Collapsed);
+  }
+  const char* empty = status.showsRows ? managedevices::EmptyKey(snapshot_.emptyId) : nullptr;
+  if (empty) {
+    emptyText_.Text(snapshot_.emptyId == managedevices::kEmptyNoMatch
+                        ? hstring{Format(empty, Widen(kit::SanitizeExternalDisplayText(snapshot_.search)))}
+                        : Loc(empty));
+  }
+  emptyText_.Visibility(empty ? Visibility::Visible : Visibility::Collapsed);
+}
+
+RadioButton ManageDevicesSheet::MakeFilter(const char* filter) {
+  RadioButton button;
+  button.GroupName(L"manage-devices-filter");
+  button.Checked([weak = weak_from_this(), filter](auto const&, auto const&) {
+    if (auto self = weak.lock(); self && !self->closed_ && !self->drawing_) {
+      self->sdk_.FilterManagedDevices(filter);
+    }
+  });
+  return button;
+}
+
+sidecar::kit::Row ManageDevicesSheet::RowAt(size_t index) {
+  if (snapshot_.devices.size() <= index) return {};
+  const managedevices::Device& device = snapshot_.devices[index];
+  const managedevices::Text text = StoreText();
+  sidecar::kit::Row row{.key = device.clientId,
+                        .title = hstring{Widen(managedevices::TitleOf(device, text))},
+                        .whole = true,
+                        .supporting = hstring{Widen(managedevices::DetailOf(device, text))}};
+  if (managedevices::Removable(device)) {
+    if (snapshot_.removingClientId == device.clientId) {
+      row.end = sidecar::kit::End::Busy(Loc("remove"));
+    } else {
+      row.end = sidecar::kit::End::Act({.label = Loc("remove"),
+                                        .run =
+                                            [weak = weak_from_this(), device] {
+                                              if (auto self = weak.lock()) self->AskRemove(device);
+                                            },
+                                        .danger = true,
+                                        .enabled = managedevices::StatusOf(snapshot_, canManage_).removeEnabled});
+    }
+  }
+  return row;
 }
 
 void ManageDevicesSheet::AskRemove(managedevices::Device const& device) {

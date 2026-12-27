@@ -598,6 +598,8 @@ class ConnectPage {
   //                                  fixed block of controls that ends two
   //                                  thirds of the way down a tall window.
   void ApplyPeersList();
+  bool PeerListOff() const;
+  winrt::Microsoft::UI::Xaml::FrameworkElement PeersOffRow(winrt::hstring const& sentence);
 
   bool PreviewSampleActive() const;
   // A minute of synthetic throughput ending NOW. Regenerated on a cadence from

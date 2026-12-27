@@ -5054,6 +5054,26 @@ void SdkHost::RemoveManagedDevice(const std::string& clientId) {
   manageDevicesVc_.removeDevice(clientId);
 }
 
+void SdkHost::SearchManagedDevices(const std::string& search) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.setSearch(search);
+}
+
+void SdkHost::FilterManagedDevices(const std::string& filterId) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.setFilter(filterId);
+}
+
+void SdkHost::LoadManagedDevices(bool after) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (!manageDevicesVc_) return;
+  if (after) {
+    manageDevicesVc_.loadMore();
+  } else {
+    manageDevicesVc_.loadBefore();
+  }
+}
+
 void SdkHost::CloseManageDevices() {
   manageDevicesGeneration_.fetch_add(1);
   {
@@ -9988,11 +10008,13 @@ void SdkHost::EnsureLocationsLocked() {
   // PeerViewController: connected AND provide-enabled peers only (SDK filters).
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
-      [this](std::optional<urnet::NetworkPeerList> peers) {
+      [this, peerVc = *peerVc_](std::optional<urnet::NetworkPeerList> peers) {
+        peersListOff_.store(peerVc.getListOff());
         if (onPeersObserver_) onPeersObserver_(peers);
         if (onPeers_) onPeers_(std::move(peers));
       }));
   peerVc_->start();
+  peersListOff_.store(peerVc_->getListOff());
   // seed the chooser's peers + the drawer's peer-count sub-label (the
   // listener only fires on later changes)
   if (onPeers_ || onPeersObserver_) {
@@ -11697,6 +11719,7 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
       device_->closeProviderLocationsViewController(*providerLocationsVc_);
     }
     if (peerVc_) device_->closePeerViewController(*peerVc_);
+    peersListOff_.store(false);
     if (locationsVc_) device_->closeLocationsViewController(*locationsVc_);
     if (contractDetailsVc_) {
       device_->closeContractDetailsViewController(*contractDetailsVc_);

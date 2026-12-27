@@ -2024,6 +2024,11 @@ class SdkHost {
   // of its own, so both return at once.
   void RefreshManageDevices();
   void RemoveManagedDevice(const std::string& clientId);
+  // The open list's search, filter ("all", "connected") and the rows past an end of what
+  // it holds: the sdk waits for the typing to rest and makes one read at a time.
+  void SearchManagedDevices(const std::string& search);
+  void FilterManagedDevices(const std::string& filterId);
+  void LoadManagedDevices(bool after);
   // The sheet closed: the open list is closed, and its handler hears nothing
   // more.
   void CloseManageDevices();
@@ -2081,6 +2086,9 @@ class SdkHost {
   bool HasRefusedSignIn() const;
   void SetLocationsHandler(LocationsHandler h) { onLocations_ = std::move(h); }
   void SetPeersHandler(PeersHandler h) { onPeers_ = std::move(h); }
+  // The network has too many devices for the live list of peers: it stays empty, and
+  // Manage devices lists them. Read with each push of the peers.
+  bool PeersListOff() const { return peersListOff_.load(); }
   // R4: a SECOND, independent subscriber to the same two feeds.
   //
   // The chooser sheet owns the handlers above, and the Network destination is a
@@ -3817,6 +3825,7 @@ class SdkHost {
   // provider chooser feed; shared, so its listener holds it weakly
   std::shared_ptr<urnet::LocationsViewController> locationsVc_;
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
+  std::atomic<bool> peersListOff_{false};
   // the provider globe's selection + scroll wheel, shared across every app.
   // shared_ptr under drawerMutex_, as extenderVc_ is: the provider-locations
   // sheet calls it on the UI thread, which must not wait on mutex_, the sdk's
