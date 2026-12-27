@@ -508,10 +508,10 @@ void PlanSheet::AddElsewhere(Items& items, const Snapshot& now) {
 void PlanSheet::AddInForce(Items& items, const Snapshot& now) {
   const PlanRow* own = PlanOf(now, now.current_plan);
   if (!own) return;
-  kit::Group plan{{{.key = "own", .title = Say("compute_tier_monthly", own->compute_credits), .whole = true}}};
-  if (0 < now.paid_end_millis) {
-    plan.rows[0].supporting = Say("compute_tier_renews", InSentence(DayText(now.paid_end_millis)));
-  }
+  kit::Group plan{{{.key = "own",
+                    .title = Say("compute_tier_monthly", own->compute_credits),
+                    .whole = true,
+                    .supporting = PlanDayWords(now.paid_end_millis, now.paid_ending)}}};
   if (!now.paid_device_name.empty()) {
     plan.rows.push_back({.key = "device",
                          .title = Say("compute_monthly_device", InSentence(NameText(now.paid_device_name))),

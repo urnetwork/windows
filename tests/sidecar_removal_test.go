@@ -94,12 +94,18 @@ func TestSidecarSupportSaysWhatAnAutomaticReportHolds(t *testing.T) {
 
 // A plan that was cancelled says the day it ends, and never that it renews then.
 func TestSidecarBalanceSaysWhenAPlanEnds(t *testing.T) {
-	const name = "Sidecar/Areas/Compute/BalanceScreen.cpp"
-	page := StripComments(ReadAppSource(t, name))
-	day := memberBody(t, page, "static hstring PlanDayWords(const Snapshot& now) {")
-	ProvideRequireOrder(t, name, day, `now.plan_ending ? Say("compute_change_ends",`, `: Say("compute_tier_renews",`)
-	if got := strings.Count(page, `"compute_tier_renews"`); got != 1 {
-		t.Errorf("the plan's renewal is said in %d places, want 1", got)
+	for name, want := range map[string]string{
+		"PlanWords.cpp":     `Say(ends ? "site_sub_ends_on" : "compute_tier_renews",`,
+		"BalanceScreen.cpp": "PlanDayWords(now.plan_renew_millis, now.plan_ending)",
+		"PlanSheet.cpp":     "PlanDayWords(now.paid_end_millis, now.paid_ending)",
+	} {
+		page := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/"+name))
+		if !strings.Contains(page, want) {
+			t.Errorf("%s lacks %s", name, want)
+		}
+		if said := strings.Contains(page, `"compute_tier_renews"`); said != (name == "PlanWords.cpp") {
+			t.Errorf("%s says itself that a plan renews: %t", name, said)
+		}
 	}
 }
 

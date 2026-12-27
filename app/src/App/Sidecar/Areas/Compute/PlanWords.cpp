@@ -138,6 +138,11 @@ hstring MarketWords(const std::string& market) {
   return {};
 }
 
+hstring PlanDayWords(int64_t millis, bool ends) {
+  if (millis == 0) return {};
+  return Say(ends ? "site_sub_ends_on" : "compute_tier_renews", InSentence(DayText(millis)));
+}
+
 hstring ProRenewalWords(const urnet::SidecarComputeProRenewal& renewal) {
   const std::wstring date = InSentence(DayText(renewal.renew_millis));
   if (renewal.market == "app_store") return Say("delete_account_subscription_app_store", date);
