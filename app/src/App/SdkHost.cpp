@@ -2432,6 +2432,11 @@ std::string SdkHost::ExitFilterStatus() const {
   return exitFilterStatus_;
 }
 
+void SdkHost::SetNameReturnHandler(std::function<void(std::string url)> handler) {
+  std::scoped_lock lock(nameReturnMutex_);
+  nameReturnHandler_ = std::move(handler);
+}
+
 void SdkHost::SetExitFilterStatusHandler(std::function<void(std::string status)> handler) {
   std::scoped_lock lock(exitFilterMutex_);
   exitFilterHandler_ = std::move(handler);
@@ -3262,6 +3267,14 @@ void SdkHost::SetupWalletCallbacks() {
   // provider, which checks the echoed state and the token's nonce itself.
   wallet_.on_microsoft_return = [this](std::string url) {
     HandleBrowserSignInReturn(urnet::AuthJwtTypeMicrosoft, url);
+  };
+  wallet_.on_name_return = [this](std::string url) {
+    std::function<void(std::string)> handler;
+    {
+      std::scoped_lock lock(nameReturnMutex_);
+      handler = nameReturnHandler_;
+    }
+    if (handler) handler(std::move(url));
   };
   wallet_.on_x_return = [this](std::string url) {
     HandleBrowserSignInReturn(urnet::AuthJwtTypeX, url);
@@ -4810,10 +4823,10 @@ urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch)
 #if defined(_DEBUG)
   wchar_t developer[4] = {};
   const DWORD length = ::GetEnvironmentVariableW(L"URNETWORK_SIDECAR_SHELL", developer, 4);
-  shell.setBuild(/*developer_switch_allowed=*/true, /*test_channel=*/false);
+  shell.setBuild(/*developer_switch_allowed=*/true);
   shell.setDeveloperShell(length == 1 && developer[0] == L'1');
 #else
-  shell.setBuild(/*developer_switch_allowed=*/false, /*test_channel=*/false);
+  shell.setBuild(/*developer_switch_allowed=*/false);
 #endif
   return shell;
 }

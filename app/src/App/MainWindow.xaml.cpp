@@ -35,6 +35,7 @@
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Host/QuitQuestion.h"
@@ -850,6 +851,14 @@ MainWindow::MainWindow() {
     });
     ApplyServiceKeepsStopping(Sdk().CurrentServiceKeepsStopping());
   }
+
+  // ---- X's hand-back of a claim on the network's name ----
+  Sdk().SetNameReturnHandler([weak = get_weak(), queue = DispatcherQueue()](std::string url) {
+    queue.TryEnqueue([weak, url = std::move(url)] {
+      const auto self = weak.get();
+      if (self && self->sidecarShell_) self->sidecarShell_->NameReturned(url);
+    });
+  });
 }
 
 void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
@@ -2664,6 +2673,16 @@ void MainWindow::OpenSidecarShell() {
            [weak](bool shown) {
              if (auto self = weak.get()) self->account_->ShowDomainsNav(shown);
            },
+       .editName =
+           [weak] {
+             if (auto self = weak.get()) self->account_->EditNetworkName();
+           },
+       .nameChanged =
+           [weak](std::string const& name) {
+             if (auto self = weak.get()) self->account_->ShowNetworkName(name);
+             // the sign-in says the old one until it is renewed
+             Sdk().RefreshJwt();
+           },
        .plans =
            {.readAccount =
                 [weak](std::function<void()> then) {
@@ -2918,6 +2937,20 @@ void MainWindow::CloseApiKeys() {
   AccountView().Visibility(Visibility::Visible);
   // keyboard focus back on the row that opened the page
   account_->FocusApiKeysNav();
+}
+
+bool MainWindow::OpenNamePage() {
+  if (!sidecarShell_) return false;
+  sidecarShell_->OpenOver({urnw::sidecar::account::kName, ""}, [weak = get_weak()] {
+    if (auto self = weak.get()) self->account_->FocusNetworkName();
+  });
+  return true;
+}
+
+void MainWindow::OpenNameReport(std::string const& networkName) {
+  if (!sidecarShell_) return;
+  sidecarShell_->OpenOver(
+      urnw::sidecar::account::ReportOf(networkName, urnet::SidecarNameReportPlaceLeaderboard), {});
 }
 
 void MainWindow::OpenOwnDomains() {

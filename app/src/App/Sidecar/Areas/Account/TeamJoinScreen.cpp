@@ -9,6 +9,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -77,6 +78,7 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
           {.key = "as", .part = kit::Group{{{.key = "as", .title = Loc("team_join_as"), .supporting = addresses}}}});
     }
     column_.Show(std::move(items));
+    page().SetMenu({ReportNameAction(context(), snapshot->network_name, urnet::SidecarNameReportPlaceInvite)});
     const bool noAddress = snapshot->sign_in_reason_id == urnet::SidecarTeamJoinNoAddress;
     ShowFoot({.label = Loc("bot_sessions_join"), .run = [this] { Join(); }, .enabled = canJoin_, .busy = sending},
              noAddress ? Loc("team_join_no_address") : RefusalText(snapshot->error_id, snapshot->error_message));

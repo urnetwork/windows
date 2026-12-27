@@ -14,6 +14,7 @@
 
 #include "Log.h"
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/LimitWords.h"
@@ -339,6 +340,8 @@ void SidecarShell::MakePlans() {
   };
   plans_ = std::make_shared<Plans>(host_, std::move(callbacks));
   settingsWaiting_ = std::make_shared<settings::SettingsWaiting>(host_);
+  name_->edit = callbacks_.editName;
+  name_->changed = callbacks_.nameChanged;
   settingsListening_ = settingsWaiting_->Listen([this] {
     if (!ended_ && callbacks_.settingsGroups) callbacks_.settingsGroups();
   });
@@ -347,6 +350,7 @@ void SidecarShell::MakePlans() {
 std::string SidecarShell::End() {
   if (ended_) return {};
   ended_ = true;
+  *name_ = {};
   const Section section = navigator_.section();
 
   signOut_.reset();
@@ -456,6 +460,7 @@ ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
             const auto self = weak.lock();
             if (self && !self->ended_ && self->callbacks_.accountDomains) self->callbacks_.accountDomains(shown);
           },
+      .name = name_,
   };
 }
 
@@ -669,6 +674,16 @@ void SidecarShell::OpenOver(Route route, std::function<void()> returned) {
   navigator_.OpenOver(std::move(route));
   Show();
   if (const std::shared_ptr<Screen> opened = inSight_.page()) opened->TakeFocus();
+}
+
+void SidecarShell::NameReturned(const std::string& url) {
+  if (ended_) return;
+  name_->returned = url;
+  if (name_->onReturned) {
+    name_->onReturned();
+  } else {
+    Follow(Section::Account, {{account::kName, ""}});
+  }
 }
 
 bool SidecarShell::Land(const urnet::SidecarShellLanding& landing) {

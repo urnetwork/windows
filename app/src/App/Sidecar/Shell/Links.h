@@ -15,6 +15,8 @@ void OpenLink(const std::string& url);
 // An address on the person's own network, which the sdk made of one that it lists: a device
 // answers http there too.
 void OpenOnNetwork(const std::string& url);
+// An address that somebody wrote to be opened by others: http too.
+void OpenWritten(const std::string& url);
 // What the sdk opens a sign-in's page with (Sidecar.SetPageOpener): a service, the person's
 // own cloud or a plan. It is asked on a thread of the sdk's, and opens on `ui`.
 urnet::SidecarPageOpener PageOpener(Post ui);

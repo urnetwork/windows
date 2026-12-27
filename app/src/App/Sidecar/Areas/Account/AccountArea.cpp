@@ -6,6 +6,7 @@
 #include "pch.h"
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/Areas.h"
 
@@ -46,6 +47,10 @@ void AddAccount(Areas& areas) {
   account::AddFileLinks(areas);
   account::AddNetworkShares(areas);
   account::AddPublicNames(areas);
+  account::AddName(areas);
+  account::AddNameAddresses(areas);
+  account::AddNameCase(areas);
+  account::AddNameForms(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);

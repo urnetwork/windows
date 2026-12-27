@@ -29,10 +29,13 @@ class AccountList final : public Screen {
   // The page Account's own rows are the window's (AccountPage.h), but for the one to the
   // network's own domains: a Team's are in Team.
   void TellPage();
+  // Somebody claims the network's name: over all rows, until it is settled.
+  void ListenToName();
 
   // the controller's row for what is open, "" for none
   std::string openId_;
   urnet::SidecarAccountRowsSnapshot rows_;
+  std::optional<urnet::SidecarNameNotice> claimed_;
   // what the controller was told of Advanced Mode
   bool developer_ = false;
   ControllerHolder<urnet::SidecarAccountRowsViewController, urnet::SidecarAccountRowsSnapshot>* controller_ = nullptr;

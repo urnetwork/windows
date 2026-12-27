@@ -170,6 +170,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The network's own domains, from Account's Custom domain row: a screen of the sidecar's
   // shell over Account, and Back leads to the row.
   void OpenOwnDomains();
+  // The page of the network's name. False where the sidecar's shell, whose page it is, isn't
+  // there.
+  bool OpenNamePage();
+  // "Report this name", for another network's name on a leaderboard.
+  void OpenNameReport(std::string const& networkName);
   // The feedback page, from Settings' Rate URnetwork.
   void OpenSurvey();
   // Looks for a newer release, on Settings at the row that says what it finds.

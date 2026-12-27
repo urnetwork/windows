@@ -28,6 +28,7 @@
 #include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/AutoApprovalWords.h"
+#include "Sidecar/Core/NameWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
@@ -308,6 +309,32 @@ void TestAutoApprovalWords() {
   CHECK(!AutoApprovalKey("asked", "support", true).takesPlace);
   CHECK(Is(AutoApprovalKey("asked", "", false).key, "auto_approvals_asked_other"));
   CHECK(Is(AutoApprovalKey("asked", "a_newer_one", true).key, "auto_approvals_asked_other"));
+}
+
+void TestNameWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  // an error that this app doesn't know still says that nothing changed
+  CHECK(!NameErrorKey(""));
+  CHECK(Is(NameErrorKey(kNew), "name_error_failed"));
+  for (const char* id : {"changed", "expired", "limit", "name_taken", "not_started_here", "offline", "x_cancelled"}) {
+    CHECK(Is(NameErrorKey(id), (std::string("name_error_") + id).c_str()));
+  }
+  // anything else without words says nothing
+  for (const auto key : {NameReasonKey, NameClaimKey, NameOfferKey, NameAddressKey, NameCaseKindKey, NameCaseGroundKey,
+                         NameCaseByKey, NameCaseEntryKey, NameCaseStageKey, NameCaseOutcomeKey, NameGroundKey,
+                         NameGroundLineKey, NameReportKey}) {
+    CHECK(!key("") && !key(kNew));
+  }
+  for (const char* id : {"cancelled", "lapsed", "moved", "person", "refused", "waiting"}) {
+    CHECK(Is(NameClaimKey(id), (std::string("name_claim_") + id).c_str()));
+  }
+  // the side that has to answer is told so
+  CHECK(Is(NameCaseStateKey("answering", "holder"), "name_case_state_answering_you"));
+  CHECK(Is(NameCaseStateKey("answering", "claimant"), "name_case_state_answering"));
+  CHECK(!NameCaseStateKey(kNew, "holder"));
+  // a message's text says it all
+  CHECK(!NameCaseEntryKey("message"));
 }
 
 void TestNetworkShareWords() {
@@ -606,6 +633,7 @@ int main() {
   TestCloudSignIn();
   TestFileLinkWords();
   TestAutoApprovalWords();
+  TestNameWords();
   TestNetworkShareWords();
   TestEnclaveInternetWords();
   TestSettingToConfirmWords();

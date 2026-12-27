@@ -1885,6 +1885,9 @@ class SdkHost {
   std::string ExitFilterStatus() const;
   // Told each change, on the thread that saw it, under no lock of this host's.
   void SetExitFilterStatusHandler(std::function<void(std::string status)> handler);
+  // X's hand-back of a claim on a network's name, whole: for the page of the name
+  // (Sidecar/Areas/Account/NameScreen.cpp).
+  void SetNameReturnHandler(std::function<void(std::string url)> handler);
 
   // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
   // One controller, open while the window presents with a session, as the
@@ -3847,6 +3850,8 @@ class SdkHost {
   std::mutex networkNameVcMutex_;
   // network-name availability at sign-up; api-scoped, so it survives logout
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  std::mutex nameReturnMutex_;
+  std::function<void(std::string url)> nameReturnHandler_;
   // its listener, which calls the form's (networkNameChanged_)
   std::optional<urnet::Sub> networkNameSub_;
   std::vector<urnet::Sub> subs_;

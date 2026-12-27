@@ -844,6 +844,7 @@
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
+    <ClInclude Include="Sidecar\Core\NameWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
@@ -1215,6 +1216,11 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameAddressesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameCaseScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameFormScreens.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoriesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoryWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SharedSessionWords.cpp" />
@@ -1235,6 +1241,7 @@
     <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
+    <ClInclude Include="Sidecar\Areas\Account\Names.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamProviderChange.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>

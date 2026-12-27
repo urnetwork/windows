@@ -119,6 +119,8 @@ class WalletConnect {
   // the raw urnetwork://oauth/x hand-back link, a url the sdk says is an X
   // sign-in return (urnet::isXSignInReturnUrl)
   std::function<void(std::string url)> on_x_return;
+  // the same of a claim on a network's name with X (urnet::isSidecarNameReturnUrl)
+  std::function<void(std::string url)> on_name_return;
   // urnetwork://oauth/<provider>?state=<state>&id_token=<token>, or
   // ?state=<state>&error=<message>. `error` is non-empty when the api's
   // callback reported one or returned no token.
