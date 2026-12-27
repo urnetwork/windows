@@ -843,6 +843,8 @@
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentPlaces.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
