@@ -819,7 +819,6 @@ email_re_reason_slow
 email_re_reason_stopped
 email_re_reason_switched
 email_support_at
-embed_plan_many_proxies
 emoji_tag
 emoji_tag_counter
 emoji_tag_delete_last
@@ -1666,6 +1665,7 @@ solana_wallet
 solana_wallet_error_session_not_found
 solflare
 something_went_wrong
+special_proxy_needs
 split_rule_count
 split_rule_description
 split_rules

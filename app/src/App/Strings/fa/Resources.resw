@@ -4456,10 +4456,6 @@
     <value>ایمیل به پشتیبانی:</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
-  <data name="embed_plan_many_proxies" xml:space="preserve">
-    <value>پروکسی‌های زیادی اجرا می‌کنید؟ دربارهٔ طرح Embed بپرسید: {}</value>
-    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
-  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>فعالیت‌ها</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -9594,6 +9590,10 @@
   <data name="sorry_to_see_you_go" xml:space="preserve">
     <value>از رفتن شما متأسفیم!</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="special_proxy_needs" xml:space="preserve">
+    <value>نیاز ویژه‌ای به پروکسی دارید؟ دربارهٔ کاربردتان به ما بگویید: {}</value>
+    <comment>One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is "support@ur.io", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.</comment>
   </data>
   <data name="split_rule_count.one" xml:space="preserve">
     <value>{} قانون تونل تفکیکی</value>

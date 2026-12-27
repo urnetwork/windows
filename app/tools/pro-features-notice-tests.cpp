@@ -59,9 +59,9 @@ void TestHostedProxiesArePartOfPro() {
   const std::optional<Words> required = WordsFor(kPromptHostedProRequired);
   Check(KeysOf(required) == "hosted_proxies/hosted_proxies_pro_required_message" && !required->dated,
         "after it: hosted proxies are part of Pro, upgrade to use them again, and no date");
-  Check(stoppedGrace->namesEmbedPlan && grace->namesEmbedPlan && required->namesEmbedPlan,
-        "each names the Embed plan for someone running many");
-  Check(!WordsFor(kPromptUpgrade)->namesEmbedPlan && !WordsFor(kPromptStopped)->namesEmbedPlan &&
+  Check(stoppedGrace->asksProxyNeeds && grace->asksProxyNeeds && required->asksProxyNeeds,
+        "each asks about special proxy needs");
+  Check(!WordsFor(kPromptUpgrade)->asksProxyNeeds && !WordsFor(kPromptStopped)->asksProxyNeeds &&
             !WordsFor(kPromptUpgrade)->dated && !WordsFor(kPromptStopped)->dated,
         "before the server's word: today's words alone");
 }

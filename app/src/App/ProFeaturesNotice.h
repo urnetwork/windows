@@ -21,8 +21,8 @@
 // says that instead: until when the network's works, or that it needs Pro (sdk
 // hosted_proxies_status.go). The same status says what the Settings row that
 // leads to them reads and opens, and which benefits sentence the Get Pro sheet
-// shows. ProFeaturesNoticeText.h fills in the date and makes the Embed plan's
-// link.
+// shows. ProFeaturesNoticeText.h fills in the date and makes the mail link for
+// special proxy needs.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -49,8 +49,6 @@ inline constexpr const char* kPromptHostedProRequired = "hosted_proxies_pro_requ
 inline constexpr const char* kEntryUnchanged = "";
 inline constexpr const char* kEntrySite = "site";
 inline constexpr const char* kEntryUpgrade = "upgrade";
-// where someone running many proxies asks about the Embed plan
-inline constexpr const char* kEmbedAddress = "ur.io/embed";
 
 // The words: a title and a body for each prompt, each looked up here and
 // nowhere else. Before enforcement, SOCKS and WireGuard are part of Pro and an
@@ -68,11 +66,12 @@ inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_
 // The Settings row's, which also stands where the account never had a proxy: the
 // message's first sentence, without the call to upgrade.
 inline constexpr const char* kHostedProRequiredNoteKey = "hosted_proxies_pro_required";
-// One line under a notice about hosted proxies as a whole: the Embed plan, for
-// someone running many, a link to kEmbedAddress. The Microsoft Store lets a PC
+// One line under a notice about hosted proxies as a whole: someone whose needs go
+// beyond the plans can write to us, a mail link to SupportContact.h's address.
+// The Microsoft Store lets a PC
 // app that is no game sell and link outside it (its policy 10.8.1), so every
 // Windows build shows it.
-inline constexpr const char* kEmbedPlanKey = "embed_plan_many_proxies";
+inline constexpr const char* kProxyNeedsKey = "special_proxy_needs";
 
 // What the main window's notice shows: the sdk's MainPrompt, and the date its
 // words name, unix epoch milliseconds as the server sent it, 0 for none.
@@ -87,8 +86,8 @@ struct Words {
   const char* messageKey = nullptr;
   // the message has one placeholder, the day hosted proxies stop
   bool dated = false;
-  // the Embed plan's line stands under it
-  bool namesEmbedPlan = false;
+  // the line for special proxy needs stands under it
+  bool asksProxyNeeds = false;
 };
 
 // nullopt for no prompt, and for a prompt this app has no words for: a notice
