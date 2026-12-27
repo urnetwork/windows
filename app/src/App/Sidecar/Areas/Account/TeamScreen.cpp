@@ -508,6 +508,7 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
                              going && change && change->network_id == network.network_id));
       }
       if (!rows.empty()) items.push_back({.key = "networks", .part = kit::Group{std::move(rows)}});
+      if (snapshot->networks_more) items.push_back({.key = "more", .part = kit::Note{Loc("team_network_more")}});
       AddClosed(items, *snapshot, going);
     }
     Show(std::move(items));
