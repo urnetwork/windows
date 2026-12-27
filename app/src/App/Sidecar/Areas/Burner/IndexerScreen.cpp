@@ -106,7 +106,9 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
                                                     [this](bool on) {
                                                       Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); });
                                                     }),
-                            .enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)});
+                            // let in only where it is known who can read it there, taken back without that
+                            .enabled = (held_.can_share_mail || (shared && held_.can_change)) &&
+                                       !IsRunning(held_.mailbox_task)});
     }
     const hstring said = ActText(held_.mailbox_task);
     if (!said.empty()) group.rows.push_back({.key = "saved-mail-said", .title = said, .whole = true});
@@ -268,11 +270,11 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     const bool stopped = machine.state == "stopped" || machine.state == "stopping" || machine.state == "failed";
     std::vector<kit::Action> menu;
     // The switch isn't there while nobody knows how it stands. Whoever let the computer read
-    // their saved mail can end that all the same.
+    // their saved mail can end that all the same: only giving it waits for the notice.
     if (held_.saved_mail.empty()) {
       menu.push_back({.label = Loc("burner_indexer_mail_stop"),
                       .run = [this] { Act([](const Indexer& indexer) { indexer.reviewMailbox(false); }); },
-                      .enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)});
+                      .enabled = (held_.can_share_mail || held_.can_change) && !IsRunning(held_.mailbox_task)});
     }
     if (!stopped) {
       menu.push_back({.label = Loc("burner_indexer_stop"),
@@ -419,8 +421,8 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       says(line);
     }
     if (allows) {
-      // who could read the mail there
-      if (const char* readers = held_.notice ? ReadersKey(held_.notice->readers) : nullptr) {
+      // who could read the mail there, by the review: the notice may be missing
+      if (const char* readers = ReadersKey(review.readers)) {
         items.push_back({.key = "readers", .part = kit::Attention{.title = Loc(readers)}});
         says(Loc(readers));
       }

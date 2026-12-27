@@ -221,7 +221,7 @@ func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
 	draw := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void Draw(const IndexerSnapshot* snapshot)")
 	ProvideRequireOrder(t, "IndexerScreen::Draw", draw, "AddNotice(items, *held_.notice);", "AddStanding(items);")
 	saved := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSavedMail(")
-	for _, want := range []string{"indexer.reviewMailbox(on);", ".enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)"} {
+	for _, want := range []string{"indexer.reviewMailbox(on);", ".enabled = (held_.can_share_mail || (shared && held_.can_change)) &&"} {
 		if !strings.Contains(saved, want) {
 			t.Errorf("a member's own switch lacks %s", want)
 		}
@@ -232,8 +232,14 @@ func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
 	// while nobody knows how it stands there is no switch, and the menu can only end it
 	menu := DefinitionBody(t, "IndexerScreen.cpp", indexer, "std::vector<kit::Action> MachineMenu(")
 	ProvideRequireOrder(t, "MachineMenu", menu, "if (held_.saved_mail.empty()) {", "indexer.reviewMailbox(false);")
+	// taking it back waits for no notice, giving it does
+	ProvideRequireOrder(t, "MachineMenu", menu, "indexer.reviewMailbox(false);", ".enabled = (held_.can_share_mail || held_.can_change) && !IsRunning(held_.mailbox_task)")
 	review := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void DrawReview(")
-	ProvideRequireOrder(t, "IndexerScreen::DrawReview", review, "ReadersKey(held_.notice->readers)", "indexer.confirm(number);")
+	ProvideRequireOrder(t, "IndexerScreen::DrawReview", review, "ReadersKey(review.readers)", "indexer.confirm(number);")
+	// by the review alone: a notice whose read failed must not take the warning along
+	if strings.Contains(review, "held_.notice") {
+		t.Error("the question for saved mail takes its warning from the notice, which may be missing")
+	}
 	// Allow waits for the end of that text, and for the end of another one again
 	ProvideRequire(t, "IndexerScreen::DrawReview", review, "const bool allows = review.kind == urnet::SidecarMailIndexerMailbox && review.on;",
 		"says(line);", "says(Loc(readers));", "says(pill.text);", "parts.asked = std::move(asked);")

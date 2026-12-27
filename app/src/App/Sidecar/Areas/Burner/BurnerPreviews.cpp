@@ -842,11 +842,11 @@ void AddPreviews(Areas& areas) {
           R"(,"storage_full":true,"receiver_problem":true,"mailbox_task":{"state":"refused","error_id":"indexer_pending"})"));
   add("indexer-review", indexer, PreviewIndexer,
       Standing(
-          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","readers":"cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+  // the notice went missing: the review names the readers itself
   add("indexer-review-readers", indexer, PreviewIndexer,
       Standing(
-          R"(,"review":{"number":5,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","shape":"cpu-1","can_confirm":true},"notice":)" +
-          Notice(R"("receiving":true)")));
+          R"(,"review":{"number":5,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","readers":"cathedral","shape":"cpu-1","can_confirm":true})"));
   add("indexer-review-keeper", indexer, PreviewIndexer,
       Standing(
           R"(,"review":{"number":6,"kind":"keeper","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","shape":"cpu-1","keeper_id":"s1","terms":"In English.","can_confirm":true})"));
