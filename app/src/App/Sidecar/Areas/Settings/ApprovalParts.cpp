@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Words.h"
@@ -190,6 +191,16 @@ void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, con
   };
   for (const Field& field : ValuesOf(fields)) {
     kit::Fact fact = ApprovalFact(field);
+    // the person compares it with the one that the assistant shows: large, whole, and in every
+    // language from the left
+    if (field.label_id == "assistant_code") {
+      endCard();
+      const std::string at = key + "-code-" + std::to_string(cards++);
+      items.push_back({.key = at + "-title", .part = kit::SectionTitle{fact.label}});
+      items.push_back({.key = at, .part = kit::Words{hstring{LeftToRightText(std::wstring_view(fact.value))},
+                                                     kit::WordsUse::Figure}});
+      continue;
+    }
     if (!IsText(field)) {
       facts.facts.push_back(std::move(fact));
       continue;
