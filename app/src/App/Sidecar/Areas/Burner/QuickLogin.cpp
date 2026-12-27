@@ -25,6 +25,7 @@
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Strings.h"
 #include "Theme.h"
 
 namespace urnw::sidecar::burner {
