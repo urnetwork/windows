@@ -61,12 +61,6 @@ constexpr const wchar_t* kGlyphAdd = L"\xE710";
 
 bool IsDevice(const Choice& choice) { return choice.kind_id == urnet::SidecarTeamAccessDevice; }
 
-hstring ChoiceName(const Choice& choice) {
-  if (choice.kind_id == urnet::SidecarTeamAccessBuiltIn) return TeamRole(choice.role_id);
-  if (IsDevice(choice) && choice.name.empty()) return Loc("approval_field_device");
-  return NameText(choice.name);
-}
-
 // What it is, which tells two of one name apart.
 hstring ChoiceFacts(const Choice& choice) {
   if (choice.kind_id == urnet::SidecarTeamAccessGroup) return Loc("approval_field_group");
@@ -224,7 +218,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                      .part = kit::Group{std::vector<kit::Row>{
                          {.key = "of",
                           .title = Loc("team_rules_of"),
-                          .end = kit::End::Go(snapshot->role ? ChoiceName(*snapshot->role) : Loc("team_rules_of_all")),
+                          .end = kit::End::Go(snapshot->role ? AccessChoiceName(*snapshot->role) : Loc("team_rules_of_all")),
                           .press = [this] { Choose(Choosing::Role); }}}}});
     if (!snapshot->query.empty() || kSmallListRowCount < list_.count()) {
       items.push_back({.key = "search",
@@ -669,7 +663,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     const auto row = [this](const char* key, const hstring& title, const std::optional<Choice>& chosen, Choosing what) {
       return kit::Row{.key = key,
                       .title = title,
-                      .end = kit::End::Go(chosen ? ChoiceName(*chosen) : Loc("cloud_choose")),
+                      .end = kit::End::Go(chosen ? AccessChoiceName(*chosen) : Loc("cloud_choose")),
                       .press = [this, what] { Choose(what); }};
     };
     items.push_back({.key = "between",
@@ -739,7 +733,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                                                                .says = answer}}}});
     const std::optional<Choice>& device = check.of_host ? check.host : check.asker;
     if (const hstring state = DeviceReason(check.reason_id); device && !state.empty()) {
-      items.push_back({.key = "device", .part = kit::Facts{{kit::Fact{ChoiceName(*device), state}}}});
+      items.push_back({.key = "device", .part = kit::Facts{{kit::Fact{AccessChoiceName(*device), state}}}});
     }
     if (check.rule) {
       items.push_back({.key = "rule-title", .part = kit::SectionTitle{RuleTitle(*check.rule)}});
@@ -834,7 +828,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const Choice& choice : choices) {
       // rules are listed for a role, a group or a tag
       if (ofRole && IsDevice(choice)) continue;
-      group.rows.push_back(row(choice.key, ChoiceName(choice), ChoiceFacts(choice)));
+      group.rows.push_back(row(choice.key, AccessChoiceName(choice), ChoiceFacts(choice)));
     }
     if (group.rows.empty()) {
       parts.items.push_back(NoteItem("no-match", Loc("bot_agents_no_match")));

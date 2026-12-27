@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/ConnectionReplaces.h"
@@ -174,6 +175,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
  protected:
   void Draw(const Snapshot* snapshot) override {
     read_ = snapshot ? snapshot->read : std::nullopt;
+    thisLetIn_ = snapshot ? snapshot->this_let_in : std::nullopt;
     outcome_ = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
     kept_ = snapshot ? KeptWords(snapshot->outcome_kept_id) : hstring{};
     setAgain_ = snapshot ? ValuesOf(snapshot->outcome_set_again) : std::vector<std::string>{};
@@ -221,6 +223,12 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                              if (deletionsHolder_) deletionsHolder_->Act([](const RemovedDeletions& c) { c.refresh(); });
                            });
     AddWaiting(head);
+    if (const hstring thisOne = account::LetInWords(thisLetIn_); !thisOne.empty()) {
+      head.push_back({.key = "this-device",
+                      .part = kit::Group{{{.key = "this-device",
+                                           .title = Loc("manage_devices_this_device"),
+                                           .supporting = thisOne}}}});
+    }
     head.push_back(PartReadItem("read", read_,
                                 {.empty = std::wstring(Loc("other_devices_none")),
                                  .failed = std::wstring(Loc("manage_devices_load_failed"))}));
@@ -270,6 +278,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     } else if (device.not_kept) {
       row.supporting = FactsLine({row.supporting, Say("other_device_keep_not", InSentence(DeviceName(device.name)))});
     }
+    row.supporting = bot::RowLines({row.supporting, account::LetInWords(device.let_in)});
     if (device.can_revoke) {
       row.end = kit::End::Go(device.state_id == urnet::SidecarDeviceLive ? hstring{} : StateWords(device.state_id));
       row.press = [this, key = device.key] { Act([key](const Controller& c) { c.choose(key); }); };
@@ -507,6 +516,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
   // the last snapshot's, for a head that is drawn again without it
   std::optional<urnet::SidecarReadState> read_;
+  // what let this device in, "" for none
+  std::optional<urnet::SidecarDeviceLetIn> thisLetIn_;
   hstring outcome_;
   hstring kept_;
   std::vector<std::string> setAgain_;
@@ -527,6 +538,18 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
 // ---- previews ------------------------------------------------------------------
 
+urnet::SidecarDeviceLetIn SampleLetIn(const char* way) {
+  urnet::SidecarDeviceLetIn letIn;
+  letIn.way_id = way;
+  letIn.person = "sam@example.com";
+  if (letIn.way_id == urnet::SidecarLetInKey) {
+    letIn.key_name = "Servers in the office";
+    letIn.role = "Builds";
+    letIn.key_stands = true;
+  }
+  return letIn;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -545,6 +568,9 @@ Snapshot Sample() {
   add("3", "travel-laptop-with-a-long-name-from-the-office", urnet::SidecarDeviceParked, true);
   add("4", "", urnet::SidecarDevicePending, false);
   add("5", "old-phone", urnet::SidecarDeviceRevoked, true);
+  rows[0].let_in = SampleLetIn(urnet::SidecarLetInKey);
+  rows[1].let_in = SampleLetIn(urnet::SidecarLetInPerson);
+  snapshot.this_let_in = SampleLetIn(urnet::SidecarLetInFirst);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
   return snapshot;
 }

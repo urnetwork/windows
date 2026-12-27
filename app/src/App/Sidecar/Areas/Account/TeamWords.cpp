@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "urnetwork_sdk.hpp"
@@ -48,6 +49,25 @@ hstring ShortId(const std::string& id) {
 }
 
 hstring PersonId(const std::string& email, const std::string& id) { return email.empty() ? ShortId(id) : hstring{}; }
+
+hstring AccessChoiceName(const urnet::SidecarTeamAccessChoice& choice) {
+  if (choice.kind_id == urnet::SidecarTeamAccessBuiltIn) return TeamRole(choice.role_id);
+  if (choice.kind_id == urnet::SidecarTeamAccessDevice && choice.name.empty()) return Loc("approval_field_device");
+  return NameText(choice.name);
+}
+
+hstring LetInWords(const std::optional<urnet::SidecarDeviceLetIn>& letIn) {
+  if (!letIn) return {};
+  const std::string& way = letIn->way_id;
+  if (way == urnet::SidecarLetInFirst) return Loc("device_let_in_first");
+  if (way == urnet::SidecarLetInOwn) return Loc("device_let_in_own");
+  if (way == urnet::SidecarLetInPerson) return Say("device_let_in_person", InSentence(letIn->person));
+  if (way != urnet::SidecarLetInKey) return {};
+  const std::wstring key = letIn->key_name.empty() ? InSentence(Loc("team_key_unnamed")) : InSentence(letIn->key_name);
+  return bot::RowLines({Say("device_let_in_key", key, InSentence(letIn->person)),
+                        letIn->role.empty() ? hstring{} : Say("device_let_in_role", InSentence(letIn->role)),
+                        letIn->key_stands ? Loc("device_let_in_key_stands") : hstring{}});
+}
 
 hstring TeamReason(const std::string& id) {
   if (id.empty()) return {};

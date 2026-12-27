@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamProviderChange.h"
+#include "Sidecar/Areas/Account/TeamSignInKeys.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -49,12 +50,21 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
         items.push_back(
             NoteItem("days", SayCount("team_provider_days", snapshot->access_days, snapshot->access_days)));
       }
+      if (snapshot->keys && snapshot->keys->shown) {
+        AddSignInKeys(items, *snapshot->keys, snapshot->change ? &*snapshot->change : nullptr, KeyActs());
+      }
       AddLate(items, *snapshot);
       // not shown where it isn't known, which is never told as off
       if (snapshot->sync_known) {
         items.push_back({.key = "sync-title", .part = kit::SectionTitle{Loc("team_sync")}});
         items.push_back({.key = "sync", .part = kit::Group{SyncRows(*snapshot)}});
       }
+      const int64_t waiting = snapshot->groups_waiting_count;
+      items.push_back({.key = "groups",
+                       .part = kit::Group{{{.key = kTeamGroupRoles,
+                                            .title = Loc("team_groups_row"),
+                                            .end = kit::End::Go(waiting == 0 ? hstring{} : CountText(waiting)),
+                                            .press = [this] { context().open({kTeamGroupRoles, ""}); }}}}});
     }
     column_.Show(std::move(items));
     if (snapshot && ValuesOf(snapshot->providers).empty() &&
@@ -67,12 +77,41 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
       column_.SetWords({});
       page().SetFoot({});
     }
-    ShowForm(snapshot && snapshot->form ? &*snapshot->form : nullptr);
+    const auto* change = snapshot && snapshot->change ? &*snapshot->change : nullptr;
+    const auto* form = snapshot && snapshot->form ? &*snapshot->form : nullptr;
+    keyAsked_ = form && change && AsksForKey(*change) ? change->id : 0;
+    if (keyAsked_ != 0) {
+      // one sheet at a time: a key's question stands in the place of the provider's fields
+      form_.Show(root(), context(), change_.PartsOf(*change), FormLeft(form->id));
+    } else {
+      ShowForm(form, snapshot && snapshot->keys ? &*snapshot->keys : nullptr, change);
+    }
     ShowSync(snapshot && snapshot->sync ? &*snapshot->sync : nullptr);
-    change_.Show(root(), snapshot && snapshot->change ? &*snapshot->change : nullptr);
+    // the first key is made without a question: its own part of the page says how it went
+    const bool ownSheet = change && keyAsked_ == 0 && change->act_id != urnet::SidecarTeamSignInMakeKey;
+    change_.Show(root(), ownSheet ? change : nullptr);
   }
 
  private:
+  SignInKeyActs KeyActs() {
+    return {.make = [this] { Act([](const Controller& c) { c.makeKey(); }); },
+            .openNew = [this] { Act([](const Controller& c) { c.openNewKey(); }); },
+            .openUse = [this](const std::string& id) { Act([id](const Controller& c) { c.openUseKey(id); }); },
+            .copy = [this](const std::string& text) { Copy(winrt::to_hstring(text)); },
+            .close = [this](int64_t id) { Act([id](const Controller& c) { c.closeChange(id); }); }};
+  }
+
+  // The person leaves what the sheet shows then: a key's question, or the fields.
+  std::function<void()> FormLeft(int64_t id) {
+    return [this, id] {
+      if (keyAsked_ != 0) {
+        Act([change = keyAsked_](const Controller& c) { c.closeChange(change); });
+      } else {
+        Act([id](const Controller& c) { c.closeConnect(id); });
+      }
+    };
+  }
+
   std::vector<kit::Row> ProviderRows(const Snapshot& snapshot) {
     std::vector<kit::Row> rows;
     const bool required = snapshot.required_known && snapshot.required;
@@ -167,7 +206,8 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the provider's fields ----
 
-  void ShowForm(const Form* form) {
+  void ShowForm(const Form* form, const urnet::SidecarTeamSignInKeys* keys,
+                const urnet::SidecarTeamSignInChange* change) {
     if (!form) {
       form_.Close();
       return;
@@ -196,11 +236,11 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
       if (failed && !form->has_secret && !failed_) ++secretFill_;
       failed_ = failed;
       AddFields(parts.items, *form, !sending);
+      if (form->needs_key && keys) AddSignInKeys(parts.items, *keys, change, KeyActs());
       AddSaid(parts.foot, "why", TeamReason(form->send_reason_id), kit::Tone::Neutral);
       AddSaid(parts.foot, "refused", RefusalText(form->error_id, form->error_message), kit::Tone::Danger);
     }
-    form_.Show(root(), context(), std::move(parts),
-               [this, id] { Act([id](const Controller& c) { c.closeConnect(id); }); });
+    form_.Show(root(), context(), std::move(parts), FormLeft(id));
   }
 
   // Its secret is kept nowhere but in the entry.
@@ -295,6 +335,8 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
   // moves when the secret has to be typed again
   int64_t secretFill_ = 1;
   bool failed_ = false;
+  // the question about a key that stands in the form's sheet, 0 for none
+  int64_t keyAsked_ = 0;
   // last, so they close while what they draw still stands
   SheetSlot form_;
   SheetSlot sync_;
@@ -394,6 +436,39 @@ Snapshot SampleChange(const char* act) {
   return snapshot;
 }
 
+Snapshot SampleKeys(bool two) {
+  Snapshot snapshot = Sample(true);
+  snapshot.groups_waiting_count = 2;
+  urnet::SidecarTeamSignInKeys keys;
+  keys.shown = true;
+  keys.url = "https://example.com/oidc/northwind/jwks.json";
+  urnet::SidecarTeamSignInKey used;
+  used.id = "1";
+  used.state_id = urnet::SidecarTeamKeyUsed;
+  used.made_millis = 1'766'000'000'000;
+  used.pem = "a public key";
+  keys.keys = urnet::SidecarTeamSignInKeyList{used};
+  if (two) {
+    used.id = "2";
+    used.state_id = urnet::SidecarTeamKeyNext;
+    used.can_use = true;
+    keys.keys->push_back(used);
+  }
+  keys.can_new = !two;
+  snapshot.keys = std::move(keys);
+  return snapshot;
+}
+
+Snapshot SampleKeyForm() {
+  Snapshot snapshot = SampleForm();
+  snapshot.form->auth_id = urnet::SidecarTeamAuthPrivateKeyJwt;
+  snapshot.form->needs_secret = false;
+  snapshot.form->needs_key = true;
+  snapshot.keys = urnet::SidecarTeamSignInKeys{};
+  snapshot.keys->can_make = true;
+  return snapshot;
+}
+
 }  // namespace
 
 void AddTeamSignIn(Areas& areas) {
@@ -410,6 +485,16 @@ void AddTeamSignIn(Areas& areas) {
   add("team-sign-in-renew", SampleChange(urnet::SidecarTeamSignInRenew));
   add("team-sign-in-remove", SampleChange(urnet::SidecarTeamSignInRemove));
   add("team-sign-in-readmit", SampleChange(urnet::SidecarTeamSignInReadmit));
+  add("team-sign-in-key", SampleKeys(false));
+  Snapshot use = SampleKeys(true);
+  add("team-sign-in-keys", use);
+  use.change = urnet::SidecarTeamSignInChange{};
+  use.change->id = 1;
+  use.change->act_id = urnet::SidecarTeamSignInUseKey;
+  use.change->state_id = urnet::SidecarTeamStepConfirm;
+  use.change->key_fresh = use.change->can_send = true;
+  add("team-sign-in-use-key", std::move(use));
+  add("team-sign-in-key-form", SampleKeyForm());
   add("team-sync-new", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepConfirm));
   add("team-sync-token", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepDone));
 }

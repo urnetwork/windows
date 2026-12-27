@@ -84,6 +84,7 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     canAsk_ = !sending && snapshot->can_ask;
+    if (snapshot->key_refused) items.push_back(MessageItem("key-refused", Loc("device_key_refused")));
     const bool waits = snapshot->device_id == urnet::SidecarTeamAskWaits;
     if (waits) {
       items.push_back(WordsItem("waits", Loc("team_ask_waits")));

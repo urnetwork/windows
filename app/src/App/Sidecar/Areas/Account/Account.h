@@ -44,6 +44,8 @@ inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
+// the roles that follow the groups of that provider
+inline constexpr const char* kTeamGroupRoles = "team_group_roles";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
@@ -114,6 +116,7 @@ void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
+void AddTeamGroupRoles(Areas& areas);
 // The page of its repair is in no list: only its previews.
 void AddTeamRepairSamples(Areas& areas);
 void AddTeamDomains(Areas& areas);

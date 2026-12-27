@@ -1220,6 +1220,7 @@
     <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamSignInKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWaitingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWords.cpp" />
@@ -1264,6 +1265,7 @@
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamGroupRolesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamOwnRoleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamReview.cpp" />
@@ -1302,6 +1304,7 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleEditor.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamSignInKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamSigning.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />

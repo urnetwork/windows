@@ -33,6 +33,9 @@ hstring StateWords(const Domain& domain) {
   return Loc("team_people_pending");
 }
 
+// Segoe Fluent's CheckMark
+constexpr const wchar_t* kGlyphCheck = L"\xE73E";
+
 hstring UseWords(const std::string& id) {
   if (id == urnet::SidecarTeamRecordOwnership) return Loc("team_record_ownership");
   if (id == urnet::SidecarTeamRecordCertificate) return Loc("team_record_certificate");
@@ -115,6 +118,7 @@ class TeamDomainsScreen final : public ControllerScreen<Controller, Snapshot> {
     });
     std::vector<kit::Item> items;
     items.push_back({.key = "ownership", .part = kit::Group{{OwnershipRow(domain)}}});
+    AddMailWay(items, domain);
     std::vector<kit::Row> records;
     for (const Record& record : ValuesOf(domain.records)) {
       records.push_back(CopyRow(record.type + " " + record.name + " " + record.value, UseWords(record.use_id),
@@ -140,6 +144,33 @@ class TeamDomainsScreen final : public ControllerScreen<Controller, Snapshot> {
                                             }}}}});
     }
     ShowInner(std::move(items));
+  }
+
+  // How the domain's mail is signed: one delegated zone that we keep up to date, or a record
+  // for each key. The records under it are the chosen way's.
+  void AddMailWay(std::vector<kit::Item>& items, const Domain& domain) {
+    const auto& ways = ValuesOf(domain.mail_way_ids);
+    if (ways.empty()) return;
+    const bool zone = domain.mail_way_id == urnet::SidecarTeamMailZone;
+    items.push_back({.key = "mail-way-title", .part = kit::SectionTitle{Loc("team_mail_way")}});
+    kit::Choice choice{.name = Loc("team_mail_way"),
+                       .chosenKey = domain.mail_way_id,
+                       .chosen = [this, name = domain.domain](const std::string& way) {
+                         Act([name, way](const Controller& c) { c.setMailWay(name, way); });
+                       }};
+    for (const std::string& way : ways) {
+      if (way == urnet::SidecarTeamMailZone) choice.options.push_back({way, Loc("team_mail_way_zone")});
+      if (way == urnet::SidecarTeamMailNames) choice.options.push_back({way, Loc("team_mail_way_names")});
+    }
+    items.push_back({.key = "mail-way", .part = std::move(choice)});
+    items.push_back(NoteItem("mail-way-note", Loc(zone ? "team_mail_way_zone_note" : "team_mail_way_names_note")));
+    if (domain.zone_set) {
+      items.push_back({.key = "zone-set",
+                       .part = kit::Group{{{.key = "zone-set",
+                                            .title = Loc("team_mail_zone_set"),
+                                            .whole = true,
+                                            .glyph = kGlyphCheck}}}});
+    }
   }
 
   // Whether the network holds the domain, and when that was last looked at.
@@ -252,6 +283,20 @@ Domain SampleDomain(const std::string& name, const char* state) {
   return domain;
 }
 
+Domain SampleZone() {
+  Domain domain = SampleDomain("northwind.example", urnet::SidecarTeamDomainVerified);
+  domain.mail_way_ids = urnet::StringList{urnet::SidecarTeamMailZone, urnet::SidecarTeamMailNames};
+  domain.mail_way_id = urnet::SidecarTeamMailZone;
+  domain.zone_set = true;
+  Record zone;
+  zone.use_id = urnet::SidecarTeamRecordMailZone;
+  zone.type = "NS";
+  zone.name = "_domainkey.northwind.example";
+  zone.value = "ns1.example.com";
+  domain.records->push_back(zone);
+  return domain;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -274,6 +319,9 @@ void AddTeamDomains(Areas& areas) {
   };
   add("team-domains", Sample());
   add("team-domain", Sample(), "northwind.example");
+  Snapshot zone = Sample();
+  zone.domains->front() = SampleZone();
+  add("team-domain-mail-zone", std::move(zone), "northwind.example");
   Snapshot adds = Sample();
   adds.form = Form{};
   adds.form->id = 1;

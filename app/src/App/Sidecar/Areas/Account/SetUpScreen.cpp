@@ -462,6 +462,7 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
       items.push_back(unavailable_ ? PartReadItem("reading", std::optional<urnet::SidecarReadState>{}, {})
                                    : kit::Item{.key = "reading", .part = kit::Read{}});
     } else if (shown_->state_id == urnet::SidecarWaitingToBeLetIn) {
+      if (shown_->key_refused) items.push_back(MessageItem("key-refused", Loc("device_key_refused")));
       AddWho(items);
       AddCode(items, foot);
     } else if (shown_->state_id == urnet::SidecarWaitingLetIn) {

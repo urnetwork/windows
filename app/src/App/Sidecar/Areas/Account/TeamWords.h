@@ -10,11 +10,17 @@
 
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Kit/Kit.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
 
 // A role; one that no device has verified is said to be unavailable, never guessed.
 kit::hstring TeamRole(const std::string& id);
+// A role, a group, a tag or a device of the access policy.
+kit::hstring AccessChoiceName(const urnet::SidecarTeamAccessChoice& choice);
+// What let a device in: the first of the network, another device, a person, or a key that lets
+// devices in, on lines of their own. "" where nobody signed it.
+kit::hstring LetInWords(const std::optional<urnet::SidecarDeviceLetIn>& letIn);
 // A plan's name, "" for one that is not known.
 kit::hstring TeamTier(const std::string& id);
 
