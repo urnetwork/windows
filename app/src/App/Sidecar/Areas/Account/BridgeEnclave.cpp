@@ -112,6 +112,17 @@ kit::Row InternetRow(const urnet::SidecarBridgeInternet& internet, std::function
   return row;
 }
 
+// Whether its agents may use the person's own keys at AI providers.
+kit::Row KeysRow(const urnet::SidecarBridgeProviderKeys& keys, std::function<void(bool on)> turn) {
+  const hstring title = Loc("provider_keys_title");
+  return {.key = "enclave-keys",
+          .title = title,
+          .supporting = Loc("bridge_enclave_keys_note"),
+          .end = keys.step_id == urnet::SidecarBridgeStepWorking ? kit::End::Busy(title)
+                                                                 : kit::End::Switch(keys.is_on, std::move(turn)),
+          .enabled = keys.can_change || keys.step_id == urnet::SidecarBridgeStepWorking};
+}
+
 }  // namespace
 
 hstring HoldsWords(const urnet::SidecarBridgeDeviceRow& device) {
@@ -143,7 +154,7 @@ kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave) {
 
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
                      std::function<void()> stop, std::function<void()> deletes, std::function<void()> support,
-                     std::function<void()> internet) {
+                     std::function<void()> internet, std::function<void(bool on)> keys) {
   const hstring title = Loc("bridge_enclave");
   items.push_back({.key = "enclave-title", .part = kit::SectionTitle{title}});
   const std::optional<State> stands = EnclaveState(enclave.state_id);
@@ -180,6 +191,13 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
     items.push_back(
         {.key = "enclave-online", .part = kit::Group{{InternetRow(*enclave.internet, std::move(internet))}}});
   }
+  if (enclave.provider_keys) {
+    items.push_back({.key = "enclave-keys", .part = kit::Group{{KeysRow(*enclave.provider_keys, std::move(keys))}}});
+    if (enclave.provider_keys->step_id == urnet::SidecarBridgeStepFailed) {
+      items.push_back({.key = "enclave-keys-failed",
+                       .part = kit::Words{compute::ErrorWords(enclave.provider_keys->error_id, Loc("compute_launch_failed"))}});
+    }
+  }
   const bool deleting = enclave.delete_step_id == urnet::SidecarBridgeStepWorking;
   const bool failed = enclave.delete_step_id == urnet::SidecarBridgeStepFailed;
   if (!enclave.can_delete && !deleting && !failed) return;
@@ -190,6 +208,12 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
                                           .busy = deleting}}}});
   if (deleting) items.push_back(NoteItem("enclave-delete-waits", Loc("bridge_enclave_delete_waits")));
   if (failed) items.push_back(NoteItem("enclave-delete-failed", Loc("compute_launch_failed")));
+}
+
+std::vector<kit::Item> KeysQuestionItems(const urnet::SidecarBridgeProviderKeys& keys) {
+  std::vector<kit::Item> items{WordsItem("keys", Loc("bridge_enclave_keys_body"))};
+  if (const char* warning = EnclaveKeysWarningOf(keys.warning_id).key) items.push_back(WordsItem("keys-warning", Loc(warning)));
+  return items;
 }
 
 std::vector<kit::Item> InternetWayItems(const urnet::SidecarBridgeInternet& internet,
@@ -333,6 +357,8 @@ void SampleEnclaves(urnet::SidecarBridgeSnapshot& snapshot) {
       {"exit:1", urnet::SidecarBridgeInternetExit, "studio-desktop", false, false, urnet::SidecarBridgeInternetPolicy},
       {"direct", urnet::SidecarBridgeInternetDirect, "", false, false, urnet::SidecarBridgeInternetAfterInput}};
   enclave.internet = internet;
+  enclave.provider_keys = urnet::SidecarBridgeProviderKeys{};
+  enclave.provider_keys->can_change = true;
   snapshot.enclave = enclave;
   urnet::SidecarBridgeHarness own;
   own.key = "own";

@@ -16,6 +16,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamReview.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -236,7 +238,7 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
     }
     const int64_t id = change->id;
     const bool done = change->state_id == urnet::SidecarTeamStepDone;
-    if (done && !change->waits) {
+    if (done && !change->waits && !change->pending) {
       // the page shows what is so now
       sheet_.Close();
       Act([id](const Controller& c) { c.closeChange(id); });
@@ -250,22 +252,35 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
       act = {.label = ActLabel(*change),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmChange(id); }); },
              .danger = change->act_id == urnet::SidecarTeamGroupTake,
-             .enabled = change->can_send,
+             .enabled = change->can_send && SaysWarnings(change->warnings),
              .busy = change->state_id == urnet::SidecarTeamStepSending,
              // who gets or loses what is agreed to
              .agrees = true};
     }
     SheetParts parts = ActParts(ChangeTitle(*change), std::move(act));
-    parts.asked = AskedBy(*change, {"state_id", "can_send", "waits", "error_id", "error_message"});
+    parts.asked = AskedBy(*change, {"state_id", "can_send", "waits", "pending", "understood", "error_id",
+                                    "error_message", "presence_id"});
     if (done) {
-      parts.items.push_back(WordsItem("waits", Loc("team_groups_waits")));
+      if (change->pending) parts.items.push_back(WordsItem("pending", Loc("team_sign_pending")));
+      if (change->waits) parts.items.push_back(WordsItem("waits", Loc("team_groups_waits")));
     } else {
       AddEffect(parts.items, *change);
+      AddWarnings(parts.items, change->warnings,
+                  {.needed = change->needs_understood,
+                   .is = change->understood,
+                   .enabled = change->state_id != urnet::SidecarTeamStepSending,
+                   .set = [this, id](bool on) { Act([id, on](const Controller& c) { c.setChangeUnderstood(id, on); }); }});
     }
-    AddSaid(ended ? parts.items : parts.foot, "refused", RefusalText(change->error_id, change->error_message),
+    AddSaid(ended ? parts.items : parts.foot, "refused", Refusal(*change),
             kit::Tone::Danger);
     sheet_.Show(root(), context(), std::move(parts),
                 [this, id] { Act([id](const Controller& c) { c.closeChange(id); }); });
+  }
+
+  static hstring Refusal(const Change& change) {
+    if (change.error_id == urnet::SidecarTeamGroupErrorPolicy) return Loc("team_groups_error_policy");
+    return change.error_message.empty() ? SigningRefusal(change.error_id, change.presence_id)
+                                        : RefusalText(change.error_id, change.error_message);
   }
 
   static hstring ActLabel(const Change& change) {
@@ -313,17 +328,17 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
 
 // ---- to look at with no account ------------------------------------------------
 
-urnet::SidecarTeamAccessChoice SampleBuilt(const char* key, const char* name) {
+urnet::SidecarTeamAccessChoice SampleBuilt(const char* id, const char* name) {
   urnet::SidecarTeamAccessChoice role;
-  role.key = key;
+  role.key = id;
   role.kind_id = urnet::SidecarTeamAccessGroup;
   role.name = name;
   return role;
 }
 
-Person SampleMember(const char* key, const char* email, const char* reason = "") {
+Person SampleMember(const char* id, const char* email, const char* reason = "") {
   Person person;
-  person.key = key;
+  person.key = id;
   person.email = email;
   person.group = "Design";
   person.role = SampleBuilt("group:design", "Design");

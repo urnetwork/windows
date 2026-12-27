@@ -112,7 +112,7 @@ void AddShown(std::vector<kit::Item>& items, const Page& page, const ActOnAccess
   if (!page.is_copied) return;
   // Another maker's harness: the Team works on a copy, which showing it makes. That stands whole
   // under the switch before it is turned on.
-  items.push_back(account::NoteItem("access-copy", Say("agent_access_copy_yours", InSentence(page.harness_name))));
+  items.push_back(account::NoteItem("access-copy", Say("agent_access_copy_yours", account::HarnessIn(page.harness_name))));
   if (!page.shown) return;
   std::vector<hstring> copied{Say("agent_access_copy_files", page.copied_file_count)};
   if (0 < page.left_out_file_count) copied.push_back(Say("agent_access_copy_left_out", page.left_out_file_count));

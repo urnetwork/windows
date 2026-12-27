@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 
 namespace urnw::sidecar {
@@ -18,6 +19,7 @@ void AddStorage(Areas& areas) {
   storage::AddStorageJoin(areas);
   storage::AddStorageBringBack(areas);
   storage::AddStorageCopies(areas);
+  storage::AddRepositoryFolders(areas);
 }
 
 }  // namespace urnw::sidecar

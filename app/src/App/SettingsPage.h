@@ -89,6 +89,8 @@ class SettingsPage {
   // A sign-out's tail runs off the UI thread (SdkHost::Logout): Sign out stays
   // disabled until it ends, so the click that started it is the only one.
   void SetSigningOut(bool signingOut);
+  // The account that its open question is about is gone.
+  void CloseDeleteSheet();
   // Manage Subscription shows only for a Stripe subscription
   // (ShowsManageSubscription): the store family from the balance snapshot.
   void ApplySubscriptionStore(std::string const& storeFamily);

@@ -25,10 +25,14 @@ hstring JoinLine(const JoinStands& now) {
     return now.holderKind == urnet::SidecarStorageHolderHosted ? Loc("storage_join_about_hosted")
                                                                : Say("storage_join_about", HolderIn(now.holder));
   }
-  if (now.state == urnet::SidecarStorageJoinDone) {
-    return now.someStays ? Loc("storage_join_done_some") : Loc("storage_join_done");
-  }
+  // the sdk's word for it: "everything" stands only where nothing stayed on this device
+  if (now.state == urnet::SidecarStorageJoinDone) return Loc("storage_join_done");
+  if (now.state == urnet::SidecarStorageJoinDoneSome) return Loc("storage_join_done_some");
   return {};
+}
+
+bool JoinEnded(const std::string& state) {
+  return state == urnet::SidecarStorageJoinDone || state == urnet::SidecarStorageJoinDoneSome;
 }
 
 void AddBringing(std::vector<kit::Item>& items, const hstring& activity, const BringingNow& now) {
@@ -62,7 +66,8 @@ void AddStayed(std::vector<kit::Item>& items, const std::vector<Stayed>& stayed)
     group.rows.push_back({.key = "stays-" + std::to_string(group.rows.size()),
                           .title = BroughtName(one.kind, one.name),
                           .whole = true,
-                          .supporting = reason ? Loc(reason) : hstring{}});
+                          .supporting = reason ? Loc(reason) : hstring{},
+                          .end = one.bring ? kit::End::Act(*one.bring) : kit::End{}});
   }
   if (group.rows.empty()) return;
   items.push_back({.key = "stays-title", .part = kit::SectionTitle{Loc("storage_join_stays")}});

@@ -789,7 +789,7 @@ class FormPreview final : public Screen {
         why_(kit::Column::Make()),
         form_({.draft = [](std::string) {}, .send = [] {}}) {
     ShowsWithoutSidecar();
-    DesktopDaemon::View daemon;
+    DaemonView daemon;
     daemon.state = "unavailable";
     daemon.reasonId = "start_failed";
     daemon.actionId = "retry";

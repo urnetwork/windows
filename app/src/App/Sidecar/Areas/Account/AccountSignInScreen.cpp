@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <string_view>
 #include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
-#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Shell/Screen.h"
 
 namespace urnw::sidecar::account {
@@ -13,16 +13,21 @@ namespace {
 
 using pages::Loc;
 
-// the rule names the pages by their ids
-static_assert(AsksAccountSignIn(kTeam) && AsksAccountSignIn(kTeamNetworks) && AsksAccountSignIn(kTeamPeople) &&
-              AsksAccountSignIn(kTeamPlan) && AsksAccountSignIn(kTeamAdd) && AsksAccountSignIn(kTeamInvites) &&
-              AsksAccountSignIn(kTeamJoin) &&
-              AsksAccountSignIn(kTeamAsk) && AsksAccountSignIn(kTeamWaiting) && AsksAccountSignIn(kTeamRoles) &&
-              AsksAccountSignIn(kTeamRules) && AsksAccountSignIn(kTeamAuthKeys) &&
-              AsksAccountSignIn(kTeamOauthClients) && AsksAccountSignIn(kTeamSignIn) &&
-              AsksAccountSignIn(kTeamDomains) && AsksAccountSignIn(kTeamAudit) && AsksAccountSignIn(kTeamWebhooks) &&
-              AsksAccountSignIn(kDeviceApproval) && AsksAccountSignIn(kSetUp) && AsksAccountSignIn(kRestore) &&
-              AsksAccountSignIn(kTakeBack));
+// the shared rule names the pages by these ids (urnet::sidecarPageAsksAccountSignIn)
+constexpr bool Same(std::string_view page, std::string_view shared) { return page == shared; }
+static_assert(Same(kTeam, urnet::SidecarPageTeam) && Same(kTeamNetworks, urnet::SidecarPageTeamNetworks) &&
+              Same(kTeamPeople, urnet::SidecarPageTeamPeople) && Same(kTeamPlan, urnet::SidecarPageTeamPlan) &&
+              Same(kTeamAdd, urnet::SidecarPageTeamAdd) && Same(kTeamInvites, urnet::SidecarPageTeamInvites) &&
+              Same(kTeamJoin, urnet::SidecarPageTeamJoin) && Same(kTeamAsk, urnet::SidecarPageTeamAsk) &&
+              Same(kTeamWaiting, urnet::SidecarPageTeamWaiting) && Same(kTeamRoles, urnet::SidecarPageTeamRoles) &&
+              Same(kTeamGroup, urnet::SidecarPageTeamGroup) && Same(kTeamOwnRole, urnet::SidecarPageTeamRoleEdit) &&
+              Same(kTeamRights, urnet::SidecarPageTeamRoleRights) && Same(kTeamRules, urnet::SidecarPageTeamRules) &&
+              Same(kTeamAuthKeys, urnet::SidecarPageTeamAuthKeys) &&
+              Same(kTeamOauthClients, urnet::SidecarPageTeamOauthClients) &&
+              Same(kTeamSignIn, urnet::SidecarPageTeamSignIn) && Same(kTeamDomains, urnet::SidecarPageTeamDomains) &&
+              Same(kTeamAudit, urnet::SidecarPageTeamAudit) && Same(kTeamWebhooks, urnet::SidecarPageTeamWebhooks) &&
+              Same(kDeviceApproval, urnet::SidecarPageDeviceApproval) && Same(kSetUp, urnet::SidecarPageSetUp) &&
+              Same(kRestore, urnet::SidecarPageStorageRestore) && Same(kTakeBack, urnet::SidecarPageTakeBack));
 
 class AccountSignInScreen final : public Screen {
  public:

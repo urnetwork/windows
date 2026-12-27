@@ -14,6 +14,7 @@
 #include <winrt/Microsoft.UI.Xaml.Documents.h>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/MailFileSheet.h"
@@ -481,6 +482,10 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       menu.push_back({.label = Loc("burner_show_as_text"),
                       .run = [this, on = !held_.as_text] { Act([on](const Mail& mail) { mail.showAsText(on); }); },
                       .checked = held_.as_text});
+    }
+    // a message from another network
+    if (const std::string network = urnet::sidecarNameOfMailAddress(held_.message->sender_address); !network.empty()) {
+      menu.push_back(account::ReportNameAction(context(), network, urnet::SidecarNameReportPlaceMail));
     }
     page().SetMenu(std::move(menu));
   }

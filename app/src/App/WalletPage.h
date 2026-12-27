@@ -829,6 +829,7 @@ class WalletPage {
   void ScrollPointsToFirstRow();
   void PrependPointsRows(size_t count);
   winrt::Microsoft::UI::Xaml::UIElement MakePointsRow(PointsRow const& row, std::string const& ownId);
+  void AddNameMenu(winrt::Microsoft::UI::Xaml::UIElement const& row, std::string const& networkName);
   void ResetBoardList(Board board);  // a board tab activated (the active one included)
   void OnPointsRetry();
   void OnPointsPublicToggled();

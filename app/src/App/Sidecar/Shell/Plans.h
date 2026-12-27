@@ -24,7 +24,6 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -34,18 +33,6 @@
 
 namespace urnw::sidecar {
 
-// What the app's own balance says of the network.
-struct PlanAccount {
-  // urnet::SidecarComputeGuest*: "" while that isn't known
-  std::string guest;
-  // the store that bills UR Pro, as the balance names it, "" for none
-  std::string proStore;
-  // when UR Pro renews, in unix millis by its store; none while that wasn't read
-  std::optional<std::map<std::string, int64_t>> proRenewals;
-
-  bool operator==(const PlanAccount&) const = default;
-};
-
 class Plans : public std::enable_shared_from_this<Plans> {
  public:
   using Controller = urnet::SidecarComputePlansViewController;
@@ -53,8 +40,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   using Listening = std::shared_ptr<const std::function<void()>>;
 
   struct Callbacks {
-    // Reads the network's balance again, tells it with SetAccount, and answers.
-    std::function<void(std::function<void()> then)> readAccount;
+    // Reads the network's balance again, for the whole app, and tells it with SetGuest.
+    std::function<void()> readAccount;
     // The step in which a guest adds a sign-in. It answers whether one was added, and at
     // once where the step can't be shown.
     std::function<void(std::function<void(bool added)> ended)> addSignIn;
@@ -71,7 +58,9 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void OnHost();
   // The window came to the front: what was paid in the browser is asked for.
   void OnReturn();
-  void SetAccount(const PlanAccount& account);
+  // Whether the network is a guest's, as the app's own balance says it
+  // (urnet::SidecarComputeGuest*), "" while that isn't known.
+  void SetGuest(const std::string& guest);
   // A preview's, with no controller behind it.
   void ShowSample(Snapshot sample);
 
@@ -104,15 +93,18 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void OpenPaygo();
   // What was sent goes on.
   void ClosePaygo();
+  // Another amount for the monthly plan, whose page T7 shows
+  // (Areas/Compute/PlanChangePage.h).
+  void OpenChange();
+  void CloseChange();
   // The page where a renewal is ended, by its market. It ends nothing by itself.
   void ManageRenewal(const std::string& market);
 
   // ---- for another controller that sells ----
   using Answered = std::function<void(const char* outcome)>;
-  // What the balance last said of the network. `Listen` hears it change.
-  const PlanAccount& account() const { return account_; }
-  // Reads the balance again, for the whole app.
-  void ReadAccount() { callbacks_.readAccount({}); }
+  // What SetGuest last said, for the Team's plan. `Listen` hears it change.
+  const std::string& guest() const { return guest_; }
+  void ReadAccount() { callbacks_.readAccount(); }
   // Opens a payment's page, or the step that adds a sign-in, and answers with how it went
   // (urnet::SidecarComputeOutcome*). The caller has taken the handoff.
   void Do(const urnet::SidecarComputeHandoff& handoff, Answered answered);
@@ -125,6 +117,7 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void OpenController(std::function<Controller()> open);
   void OpenAlone();
   bool isPaygoOpen() const;
+  bool isChangeOpen() const;
   // A sheet or pay as you go is open, or something paid for is still on its way.
   bool isPaying() const;
   // A press that needs the sidecar while that is still on its way isn't lost, for a moment.
@@ -137,7 +130,7 @@ class Plans : public std::enable_shared_from_this<Plans> {
   SidecarHost& host_;
   const Callbacks callbacks_;
   const Post main_;
-  PlanAccount account_;
+  std::string guest_;
   std::string enclaveWhy_;
   std::optional<Snapshot> sample_;
   std::vector<std::weak_ptr<const std::function<void()>>> listeners_;

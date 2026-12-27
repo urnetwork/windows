@@ -4448,6 +4448,9 @@ void WalletPage::ApplyLeaderboard(urnet::LeaderboardEarnersList const& earners, 
                                {Loc("current_ranking"), Loc("network"), Loc("net_provided")},
                                /*textColumns=*/2));
 
+  // room for each row's menu, so the columns stay under their names
+  AddNameMenu(rows.Children().GetAt(0), {});
+
   int rank = 0;
   for (auto const& earner : earners) {
     ++rank;
@@ -4472,6 +4475,7 @@ void WalletPage::ApplyLeaderboard(urnet::LeaderboardEarnersList const& earners, 
     } else if (masked) {
       for (auto const& cell : row.cells) cell.Foreground(colors::MutedBrush());
     }
+    AddNameMenu(row.root, isOwn || masked ? std::string{} : earner.network_name);
     rows.Children().Append(row.root);
   }
   leaderboardCount_ = static_cast<int64_t>(earners.size());
@@ -5106,6 +5110,7 @@ void WalletPage::RenderPointsRows(size_t fromIndex) {
           weights,
           {Loc("current_ranking"), Loc("network"), Loc("points"), Loc("blocks"), Loc("streak")},
           /*textColumns=*/2));
+      AddNameMenu(rows.Children().GetAt(0), {});
     }
   }
   pointsRenderedSort_ = pointsSort_;
@@ -5131,6 +5136,44 @@ void WalletPage::PrependPointsRows(size_t count) {
     rows.Children().InsertAt(static_cast<uint32_t>(1 + i), MakePointsRow(pointsRows_[i], ownId));
   }
   pointsRenderedCount_ = pointsRows_.size();
+}
+
+// A last column with the menu of a row that names another network: "Report this name". Room
+// alone where `networkName` is "", so that every row's figures end at one place.
+void WalletPage::AddNameMenu(UIElement const& row, std::string const& networkName) {
+  constexpr double kMenuWidth = 32;
+  const auto border = row.try_as<Border>();
+  const auto grid = border ? border.Child().try_as<Grid>() : nullptr;
+  if (!grid) return;
+  ColumnDefinition column;
+  column.Width(GridLengthHelper::FromPixels(kMenuWidth));
+  grid.ColumnDefinitions().Append(column);
+  if (networkName.empty()) return;
+
+  MenuFlyoutItem report;
+  report.Text(Loc("name_report"));
+  report.Click([weak = w_.get_weak(), networkName](IInspectable const&, RoutedEventArgs const&) {
+    if (auto self = weak.get()) self->OpenNameReport(networkName);
+  });
+  MenuFlyout flyout;
+  flyout.Items().Append(report);
+
+  Button menu;
+  FontIcon glyph;
+  glyph.Glyph(L"\xE712");
+  glyph.FontSize(12);
+  menu.Content(glyph);
+  menu.Padding(ThicknessHelper::FromUniformLength(0));
+  menu.Width(kMenuWidth);
+  menu.Height(28);
+  menu.Background(winrt::Microsoft::UI::Xaml::Media::SolidColorBrush(winrt::Windows::UI::Colors::Transparent()));
+  menu.BorderThickness(ThicknessHelper::FromUniformLength(0));
+  menu.Flyout(flyout);
+  // which row's it is, for a screen reader
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+      menu, Loc("name_report") + L", " + Utf8(networkName));
+  Grid::SetColumn(menu, static_cast<int32_t>(grid.ColumnDefinitions().Size()) - 1);
+  grid.Children().Append(menu);
 }
 
 // One ranked row of the table, keyed by its position.
@@ -5173,6 +5216,7 @@ UIElement WalletPage::MakePointsRow(PointsRow const& r, std::string const& ownId
     for (auto const& cell : row.cells) cell.Foreground(own);
     row.root.Background(colors::MakeBrush(colors::kRowFill));
   }
+  AddNameMenu(row.root, isOwn || anon ? std::string{} : r.displayName);
   return row.root;
 }
 

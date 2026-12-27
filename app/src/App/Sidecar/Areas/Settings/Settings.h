@@ -26,6 +26,8 @@ void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);
 void AddCalendars(Areas& areas);
 void AddMemory(Areas& areas);
+// Assistants from outside, and which of them were let in.
+void AddAssistants(Areas& areas);
 void AddPrivacy(Areas& areas);
 // Its previews: the shell has the dialog itself (PrivateInput.h).
 void AddPrivateInput(Areas& areas);

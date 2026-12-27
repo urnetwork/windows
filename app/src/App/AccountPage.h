@@ -73,6 +73,11 @@ class AccountPage {
   // (AccountList.h), and the keyboard on it as its page closes.
   void ShowDomainsNav(bool shown);
   void FocusDomainsNav();
+  // The network has another name now: said by the page of the name.
+  void ShowNetworkName(std::string const& name) { ApplyNetworkName(name); }
+  // The form that changes the name, asked for from that page.
+  void EditNetworkName();
+  void FocusNetworkName();
 
   // Drop the signed-out account's identity. passwordResetUserAuth_ is the dangerous
   // one: SendPasswordReset mails a link to it, so a leftover value mails the

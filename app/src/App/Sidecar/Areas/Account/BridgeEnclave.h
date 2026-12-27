@@ -30,19 +30,22 @@ std::optional<kit::End> EnclaveEnd(const std::string& stateId);
 
 // ---- a device's page -----------------------------------------------------------
 
-// Its state with Stop, what it is, how it reaches the internet, and Delete by itself under
+// Its state with Stop, what it is, how it reaches the internet, whether its agents may use
+// the person's provider keys (`keys` hears the switch), and Delete by itself under
 // that. The person approves a
 // deletion in a request of its own, which nothing here opens. One that a hold on the
 // network's compute stopped says so with the way to `support`: nobody here knows why.
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
                      std::function<void()> stop, std::function<void()> deletes, std::function<void()> support,
-                     std::function<void()> internet);
+                     std::function<void()> internet, std::function<void(bool on)> keys);
 // The ways that it can reach the internet, the chosen one marked, with what holds for each.
 // `choose` hears the key of the one that was pressed.
 std::vector<kit::Item> InternetWayItems(const urnet::SidecarBridgeInternet& internet,
                                         const std::function<void(const std::string& key)>& choose);
 // The way that was asked for, and what follows from it.
 std::vector<kit::Item> InternetQuestionItems(const urnet::SidecarBridgeInternet& internet);
+// What its agents can do with the keys once the switch is on.
+std::vector<kit::Item> KeysQuestionItems(const urnet::SidecarBridgeProviderKeys& keys);
 // What is lost with it, asked before it is deleted.
 kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave);
 void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,

@@ -25,7 +25,7 @@ class UnlockAsk {
   // first letter came or the last went, and it is to be drawn again.
   UnlockAsk(std::function<void(settings::SecretPtr pass)> unlock, std::function<void()> changed);
   // The field where there is one, the button, and why the keys stayed locked.
-  void Add(std::vector<kit::Item>& items, const DesktopDaemon::View& daemon);
+  void Add(std::vector<kit::Item>& items, const DaemonView& daemon);
   ~UnlockAsk();
 
  private:
@@ -50,7 +50,7 @@ class UnlockBar {
   explicit UnlockBar(std::function<void(settings::SecretPtr pass)> unlock);
   kit::FrameworkElement root() const { return root_; }
   // `inSight`: one of the sidecar's pages is open, and not one of the app's own.
-  void Show(const DesktopDaemon::View& daemon, bool inSight);
+  void Show(const DaemonView& daemon, bool inSight);
 
  private:
   void Draw();
@@ -58,7 +58,7 @@ class UnlockBar {
   const std::function<void(settings::SecretPtr pass)> unlock_;
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
   const std::shared_ptr<kit::Column> column_;
-  DesktopDaemon::View daemon_;
+  DaemonView daemon_;
   // only while the keys are locked, so nothing that was typed is left after it
   std::shared_ptr<UnlockAsk> ask_;
 };

@@ -34,6 +34,7 @@ hstring RowTitle(const std::string& id) {
   if (id == "connected_services") return Loc("settings_connected_services");
   if (id == "calendars") return Loc("calendar_links_title");
   if (id == "agents") return Loc("bot_harness_title");
+  if (id == "assistants") return Loc("assistants_title");
   if (id == "models") return Loc("models_title");
   if (id == "memory") return Loc("amp_memory");
   if (id == "default_mentor") return Loc("amp_default");

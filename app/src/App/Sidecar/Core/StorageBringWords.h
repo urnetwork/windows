@@ -19,11 +19,10 @@ struct StorageCountKey {
 // What comes along (SidecarStorageBroughtPart.KindId).
 inline StorageCountKey StorageBroughtKey(std::string_view kind) {
   if (kind == "repositories") return {"storage_brought_repositories", true};
-  if (kind == "mail") return {"storage_brought_mail", true};
-  if (kind == "addresses") return {"storage_brought_addresses", true};
+  if (kind == "mail") return {"storage_brought_mail"};
+  if (kind == "addresses") return {"storage_brought_addresses"};
   if (kind == "vault") return {"storage_brought_vault"};
-  if (kind == "agents") return {"storage_brought_agents", true};
-  if (kind == "programs") return {"storage_brought_programs", true};
+  if (kind == "agents") return {"storage_brought_agents"};
   if (kind == "settings") return {"storage_brought_settings"};
   return {};
 }
@@ -47,7 +46,9 @@ inline const char* StorageStaysKey(std::string_view reason) {
   if (reason == "readers") return "storage_stays_readers";
   if (reason == "rules") return "storage_stays_rules";
   if (reason == "differs") return "storage_stays_differs";
+  if (reason == "access") return "storage_stays_access";
   if (reason == "left_out") return "storage_stays_left_out";
+  if (reason == "unfinished") return "storage_stays_unfinished";
   return nullptr;
 }
 

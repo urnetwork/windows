@@ -699,7 +699,7 @@ func TestCryptoPayAppAndWindowWiring(t *testing.T) {
 	auth := cryptoPayCode(DefinitionBody(t, "AppController.cpp", app,
 		"void AppController::OnAuthState(AuthState state, const std::string& error)"))
 	requireCryptoPayOrder(t, "AppController::OnAuthState", auth,
-		"if(state==AuthState::LoggedIn){balance_.Start();signedOutNotice_.Clear();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){balance_.Stop();}",
+		"if(state==AuthState::LoggedIn){balance_.Start();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){balance_.Stop();}",
 		"if(state==AuthState::LoggedIn){cryptoInvoice_.Start();}elseif(state==AuthState::LoggedOut&&wasLoggedIn){cryptoInvoice_.Stop(true);}")
 	requireCryptoPay(t, "AppController::ReconcileWindowPresentation",
 		cryptoPayCode(DefinitionBody(t, "AppController.cpp", app, "void AppController::ReconcileWindowPresentation(")),

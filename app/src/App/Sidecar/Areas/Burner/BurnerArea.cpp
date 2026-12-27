@@ -48,6 +48,8 @@ void AddBurner(Areas& areas) {
   }
   areas.AddScreen(place::kBlocked, burner::MakeBlocked);
   areas.AddScreen(place::kRules, burner::MakeRules);
+  areas.AddScreen(place::kBrowsers, burner::MakeBrowsers);
+  areas.AddScreen(place::kPasskeyUse, burner::MakePasskeyUse);
   burner::AddPreviews(areas);
 }
 

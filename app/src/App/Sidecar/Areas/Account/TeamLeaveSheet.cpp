@@ -87,11 +87,7 @@ void TeamLeaveSheet::Draw(const Snapshot& now) {
     if (why) AddSaid(parts.items, "why", Loc(why), kit::Tone::Danger);
     parts.action = {.label = Loc("team_leave_action"),
                     .run =
-                        [this, id = now.id, network = now.network_id, name = now.network_name] {
-                          Act([id, left = context_.host.LeavingTeam(network, name)](const Controller& c) {
-                            c.confirm(id, left);
-                          });
-                        },
+                        [this, id = now.id] { Act([id](const Controller& c) { c.confirm(id, {}); }); },
                     .danger = true,
                     .enabled = now.can_confirm || sent,
                     .busy = sent};

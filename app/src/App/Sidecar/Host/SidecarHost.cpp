@@ -4,7 +4,8 @@
 #include "Sidecar/Host/SidecarHost.h"
 
 #include <algorithm>
-#include <tuple>
+#include <chrono>
+#include <future>
 #include <utility>
 
 #include "Log.h"
@@ -14,123 +15,243 @@
 
 namespace urnw::sidecar {
 
-SidecarHostSettings DefaultSidecarHostSettings() {
-  return {.workers = DefaultWorkersSettings(), .unpaidTeamRest = std::chrono::minutes(1)};
+SidecarHostSettings DefaultSidecarHostSettings() { return {.workers = DefaultWorkersSettings()}; }
+
+DesktopHost::DesktopHost(std::shared_ptr<const urnet::SidecarDesktopHost> host) : state_(std::make_shared<State>()) {
+  state_->host = std::move(host);
 }
 
-DesktopDaemon::View DesktopDaemon::getSnapshot() const {
-  View view;
-  view.daemon = daemon_;
-  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_->getSnapshot();
-  if (!snapshot) return view;
-  view.version = snapshot->version;
-  view.state = snapshot->state;
-  view.reasonId = snapshot->reason;
-  view.actionId = snapshot->action;
-  view.helpReasonId = snapshot->help_reason_id;
-  view.busyId = snapshot->busy;
-  view.actionErrorId = snapshot->action_error;
-  view.actionLimit = snapshot->action_limit;
-  view.inApp = snapshot->in_app;
-  view.generation = snapshot->generation;
-  if (view.state != "ready" && view.state != "reconnecting") {
-    attached_.reset();
-  } else if (!attached_ || generation_ != view.generation) {
+std::shared_ptr<urnet::Sub> DesktopHost::addListener(std::function<void()> listener) const {
+  state_->changed = listener;
+  return std::make_shared<urnet::Sub>(
+      state_->host->addListener([listener = std::move(listener)](auto&&...) { listener(); }));
+}
+
+void DesktopHost::SetApi(urnet::Api api) const {
+  state_->api = api ? std::make_shared<const urnet::Api>(std::move(api)) : nullptr;
+}
+
+void DesktopHost::SetSignIn(std::optional<uint64_t> signIn) const {
+  state_->signIn = signIn;
+  if (state_->changed) state_->changed();
+}
+
+void DesktopHost::close() const {
+  state_->changed = {};
+  state_->shellSub.reset();
+  state_->shell = {};
+  state_->attached.reset();
+  state_->daemon.reset();
+}
+
+HostView DesktopHost::getSnapshot() const {
+  State& state = *state_;
+  HostView view;
+  view.version = ++state.reads;
+  view.signIn = state.signIn;
+  std::optional<urnet::SidecarDesktopHostSnapshot> said = state.host->getSnapshot();
+  if (!said) return view;
+  if (state.saidVersion != said->version) {
+    state.saidVersion = said->version;
+    // another network space has another shell, whose badges change without a word of the host
+    state.shellSub.reset();
+    state.shell = state.host->getShell();
+    if (state.shell && state.changed) {
+      state.shellSub.emplace(state.shell.addListener([changed = state.changed](auto&&...) { changed(); }));
+    }
+  }
+  if (said->open && state.shell) {
+    if (std::optional<urnet::SidecarShellSnapshot> shell = state.shell.getSnapshot()) view.shell = std::move(*shell);
+  }
+
+  if (said->session_id == 0) {
+    state.attached.reset();
+  } else if (!state.attached || state.sessionId != said->session_id) {
     // gone again between the two calls: the change that took it brings a snapshot
-    urnet::Sidecar sidecar = daemon_->getSidecar();
-    if (sidecar && pageOpener_) sidecar.setPageOpener(pageOpener_);
-    attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
-    generation_ = view.generation;
+    urnet::Sidecar sidecar = state.host->getSidecar(said->session_id);
+    state.attached =
+        sidecar && state.api ? std::make_shared<const Attached>(Attached{std::move(sidecar), state.api}) : nullptr;
   }
-  view.sidecar = attached_;
-  std::tie(view.networkState, view.networkReason) =
-      NetworkState(snapshot->network_start, snapshot->waiting, snapshot->waiting_by);
-  view.passNeeded = snapshot->pass_needed;
-  if (0 < snapshot->retry_after_seconds) {
-    const auto until = std::chrono::system_clock::now() + std::chrono::seconds(snapshot->retry_after_seconds);
-    view.retryAtMillis = std::chrono::duration_cast<std::chrono::milliseconds>(until.time_since_epoch()).count();
+  state.sessionId = said->session_id;
+
+  std::string person = said->network_id + "/" + said->member_id;
+  if (!said->daemon) {
+    state.daemon.reset();
+  } else {
+    // a hold counts its snapshots up, so a lower number is another hold's
+    if (!state.daemon || person != state.person || said->daemon->version < state.daemonVersion) {
+      auto daemon = std::make_shared<const urnet::SidecarDaemon>(state.host->getDaemon());
+      state.daemon = *daemon ? std::move(daemon) : nullptr;
+    }
+    state.daemonVersion = said->daemon->version;
+    const urnet::SidecarDaemonSnapshot& hold = *said->daemon;
+    view.daemon.state = hold.state;
+    view.daemon.reasonId = hold.reason;
+    view.daemon.actionId = hold.action;
+    view.daemon.helpReasonId = hold.help_reason_id;
+    view.daemon.busyId = hold.busy;
+    view.daemon.actionErrorId = hold.action_error;
+    view.daemon.actionLimit = hold.action_limit;
+    view.daemon.inApp = hold.in_app;
+    view.daemon.passNeeded = hold.pass_needed;
+    if (0 < hold.retry_after_seconds) {
+      const auto until = std::chrono::system_clock::now() + std::chrono::seconds(hold.retry_after_seconds);
+      view.daemon.retryAtMillis =
+          std::chrono::duration_cast<std::chrono::milliseconds>(until.time_since_epoch()).count();
+    }
   }
+  state.person = std::move(person);
+  view.daemon.daemon = state.daemon;
+  view.daemon.sidecar = state.attached;
+  if (said->state_id == urnet::SidecarAppHostSetUp || said->state_id == urnet::SidecarAppHostWaiting) {
+    view.daemon.networkState = said->state_id;
+    view.daemon.networkReason = said->reason_id;
+  }
+  said->daemon.reset();
+  view.said = std::move(*said);
   return view;
 }
 
 SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callbacks)
-    : settings_(settings),
-      callbacks_(std::move(callbacks)),
+    : callbacks_(std::move(callbacks)),
       workers_(settings.workers),
       loops_(MakeLoops()),
-      gate_(loops_,
-            {.openShell = callbacks_.openShell,
-             .connection = {.open =
-                                [open = callbacks_.openDaemon, ui = callbacks_.ui](uint64_t signIn) {
-                                  DesktopDaemon daemon = open ? open(signIn) : DesktopDaemon();
-                                  daemon.SetPageOpener(PageOpener(ui));
-                                  return daemon;
-                                },
-                            .tellForeground = [](const Attached& attached,
-                                                 bool foreground) { attached.sidecar.setForeground(foreground); },
-                            .attached = callbacks_.bindDevice,
-                            .onChanged = {}},
-             .onChanged = [this] { OnChanged(); },
-             .onSidecar =
-                 [this](const std::shared_ptr<const Attached>& attached) {
-                   compute_.Attach(attached ? std::shared_ptr<const urnet::Sidecar>(attached, &attached->sidecar)
-                                            : nullptr);
-                 }}),
-      compute_(loops_) {}
+      compute_(loops_),
+      holder_(loops_, [this](const HostHolder::SnapshotPtr& view) { OnView(view); }) {}
 
 SidecarHost::~SidecarHost() = default;
 
+void SidecarHost::Start(const std::string& languageTag) {
+  if (host_) return;
+  urnet::SidecarDesktopHostSettings settings =
+      urnet::defaultSidecarDesktopHostSettings().value_or(urnet::SidecarDesktopHostSettings{});
+#if defined(_DEBUG)
+  settings.developer_switch_allowed = true;
+#else
+  settings.developer_switch_allowed = false;
+#endif
+  // no presence signer: Windows has none, and the daemon refuses what needs one in its own words
+  auto host = std::make_shared<const urnet::SidecarDesktopHost>(urnet::newSidecarDesktopHost(settings, {}));
+  if (!*host) {
+    LogError("sidecar: the sdk made no host");
+    return;
+  }
+  host_ = std::move(host);
+  host_->setPageOpener(PageOpener(callbacks_.ui));
+  host_->setLocale(languageTag);
+  holder_.Open([host = host_] { return DesktopHost(host); });
+  OnSession();
+}
+
+void SidecarHost::OnSession() {
+  holder_.Act([tell = callbacks_.tellHost](const DesktopHost& host) {
+    if (tell) host.SetApi(tell(host.host()));
+  });
+}
+
 void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {
   // what the person who leaves joined with isn't the next one's
-  if (joined_.in && (!signIn || (this->signIn() && *this->signIn() != *signIn))) joined_ = {};
-  const bool changes = signIn != this->signIn();
+  if (joined_.in && (!signIn || (signIn_ && *signIn_ != *signIn))) joined_ = {};
+  if (signIn == signIn_) return;
+  const bool wasOpen = isOpen();
   // the last person's goes first, with the sidecar it holds
-  if (changes) compute_.Close();
-  gate_.SetSignIn(signIn);
-  if (changes && signIn) compute_.Open(ApiOpener());
+  compute_.Close();
+  signIn_ = signIn;
+  ++generation_;
+  ForgetPerson();
+  if (signIn) compute_.Open(ApiOpener());
+  holder_.Act([signIn](const DesktopHost& host) { host.SetSignIn(signIn); });
+  if (!wasOpen) return;
+  Log();
+  if (callbacks_.onChanged) callbacks_.onChanged();
+}
+
+void SidecarHost::ForgetPerson() {
+  view_.shell = {};
+  view_.daemon = {};
+  view_.said.account_notice_id.clear();
+}
+
+void SidecarHost::OnView(const HostHolder::SnapshotPtr& view) {
+  const std::shared_ptr<const Attached> before = attached();
+  const bool its = view && signIn_ && view->signIn == signIn_;
+  view_ = view ? *view : HostView{};
+  if (!its) ForgetPerson();
+  if (!view) view_.daemon.state = urnet::SidecarDaemonStateUnavailable;
+  if (attached() != before) {
+    ++generation_;
+    compute_.Attach(attached() ? std::shared_ptr<const urnet::Sidecar>(attached(), &attached()->sidecar) : nullptr);
+  }
+  compute_.SetOn(isOpen());
+  Log();
+  if (callbacks_.onChanged) callbacks_.onChanged();
+  if (view) AskApp(its);
+}
+
+void SidecarHost::AskApp(bool itsSignIn) {
+  const std::string deleted = view_.said.deleted_network_id;
+  if (std::exchange(deletedNetworkId_, deleted) != deleted && !deleted.empty() && callbacks_.networkDeleted) {
+    callbacks_.networkDeleted(deleted);
+  }
+  // nobody who signed in since is signed out
+  const int64_t signOut = view_.said.sign_out_id;
+  if (!itsSignIn || signOut == 0 || signOut == signOutId_) return;
+  signOutId_ = signOut;
+  LogInfo("sidecar: the app signs out ({})", signOutNoticeId().empty() ? "nothing to say" : signOutNoticeId());
+  if (callbacks_.signOut) callbacks_.signOut();
+}
+
+void SidecarHost::BeginSignOut() {
+  holder_.Act([](const DesktopHost& host) { host.host().beginSignOut(); });
+}
+
+void SidecarHost::SignedOut() {
+  holder_.Act([](const DesktopHost& host) { host.host().signedOut(); });
+}
+
+void SidecarHost::DismissAccountNotice() {
+  view_.said.account_notice_id.clear();
+  holder_.Act([](const DesktopHost& host) { host.host().dismissAccountNotice(); });
+}
+
+void SidecarHost::SignOutNoticeSeen() {
+  view_.said.sign_out_notice_id.clear();
+  view_.said.sign_out_notice_name.clear();
+  holder_.Act([](const DesktopHost& host) { host.host().noticeSeen(); });
 }
 
 void SidecarHost::SetForeground(bool foreground, HWND window) {
-  urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);
-  gate_.SetForeground(foreground);
-  // they may have paid in their browser, or somebody else did. Each try makes a client for
-  // this computer and removes it again, so a window that comes and goes waits between two
-  const auto now = std::chrono::steady_clock::now();
-  if (!foreground || now - triedUnpaidTeam_ < settings_.unpaidTeamRest) return;
-  if (SetUpUnpaidTeam()) triedUnpaidTeam_ = now;
-}
-
-void SidecarHost::OnDevice() {
-  if (callbacks_.bindDevice) gate_.connection().With(callbacks_.bindDevice);
+  const auto handle = static_cast<int64_t>(reinterpret_cast<intptr_t>(window));
+  holder_.Act([foreground, handle](const DesktopHost& host) {
+    host.host().setWindow(handle);
+    host.host().setForeground(foreground);
+  });
 }
 
 void SidecarHost::Do(const std::string& actionId) {
   if (actionId == "retry" || actionId == "update_ur") {
-    gate_.connection().Retry();
+    holder_.Act([](const DesktopHost& host) { host.host().retry(); });
   } else if (actionId == "update_app") {
     if (callbacks_.updateApp) callbacks_.updateApp();
   } else if (actionId == "pair") {
-    gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
+    holder_.Act([daemon = daemon().daemon](const DesktopHost&) {
+      if (daemon) daemon->pair();
+    });
   } else if (actionId == kUnlock) {
     Unlock(nullptr);
   }
 }
 
 void SidecarHost::Unlock(std::shared_ptr<const settings::SecretBytes> pass) {
-  gate_.connection().Act([pass = std::move(pass)](const DesktopDaemon& daemon) {
+  // the hold that the page showed as they pressed it
+  holder_.Act([daemon = daemon().daemon, pass = std::move(pass)](const DesktopHost&) {
+    if (!daemon) return;
     std::string typed;
     if (pass) typed.assign(reinterpret_cast<const char*>(pass->data()), static_cast<size_t>(pass->size()));
     // also where the call throws
     const std::shared_ptr<void> cleared(nullptr, [&typed](void*) { ::SecureZeroMemory(typed.data(), typed.size()); });
-    daemon.unlock(typed);
+    daemon->unlock(typed);
   });
-}
-
-bool SidecarHost::SetUpUnpaidTeam() {
-  // the sdk clears the refusal as the next try begins
-  if (daemon().actionErrorId != kTeamUnpaid || !daemon().busyId.empty()) return false;
-  Do("pair");
-  return true;
 }
 
 void SidecarHost::ShowDevices() const {
@@ -174,29 +295,17 @@ void SidecarHost::BackUpKey() const {
   if (callbacks_.backUpKey) callbacks_.backUpKey();
 }
 
-std::function<void(std::string)> SidecarHost::DeletingTeam(const std::string& networkId) const {
-  return callbacks_.deletingTeam ? callbacks_.deletingTeam(networkId) : [](std::string) {};
-}
-
-std::function<void(std::string)> SidecarHost::LeavingTeam(const std::string& networkId, const std::string& name) const {
-  return callbacks_.leavingTeam ? callbacks_.leavingTeam(networkId, name) : [](std::string) {};
-}
-
-void SidecarHost::TeamNotDeleted() const {
-  if (callbacks_.teamNotDeleted) callbacks_.teamNotDeleted();
-}
-
 void SidecarHost::OpenSignOut(
     std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened) {
   const auto answer = [ui = callbacks_.ui, opened = std::move(opened)](
                           std::shared_ptr<urnet::SidecarSignOutViewController> controller) {
     ui([opened, controller = std::move(controller)] { opened(controller); });
   };
-  gate_.connection().Act(
-      [answer](const DesktopDaemon& daemon) {
+  holder_.Act(
+      [answer](const DesktopHost& host) {
         std::shared_ptr<urnet::SidecarSignOutViewController> controller;
         try {
-          controller = std::make_shared<urnet::SidecarSignOutViewController>(daemon.openSignOut());
+          controller = std::make_shared<urnet::SidecarSignOutViewController>(host.host().openSignOutViewController());
         } catch (...) {
           LogWarn("sidecar: the question before a sign-out didn't open");
         }
@@ -215,9 +324,18 @@ std::function<void(const urnet::SidecarSupportViewController&)> SidecarHost::Log
   };
 }
 
-void SidecarHost::OnChanged() {
-  compute_.SetOn(isOpen());
-  const DesktopDaemon::View& view = daemon();
+std::function<urnet::SidecarDeletedNetworkViewController()> SidecarHost::DeletedNetworkOpener() const {
+  return [host = host_] {
+    return host ? host->openDeletedNetworkViewController() : urnet::SidecarDeletedNetworkViewController{};
+  };
+}
+
+std::function<urnet::SidecarLeftDataViewController()> SidecarHost::LeftDataOpener() const {
+  return [host = host_] { return host ? host->openLeftDataViewController() : urnet::SidecarLeftDataViewController{}; };
+}
+
+void SidecarHost::Log() {
+  const DaemonView& view = daemon();
   std::string stands = "closed";
   if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
   // the sdk looks again every half minute, and says "starting" each time it tries
@@ -226,7 +344,6 @@ void SidecarHost::OnChanged() {
     LogInfo("sidecar: {}", stands);
     logged_ = std::move(stands);
   }
-  if (callbacks_.onChanged) callbacks_.onChanged();
 }
 
 Loops SidecarHost::MakeLoops() const {
@@ -238,10 +355,20 @@ Loops SidecarHost::MakeLoops() const {
 void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {
   urnet::drainSidecarInApp();
   compute_.Close();
-  gate_.SetSignIn(std::nullopt);
-  // after the daemon's own handle has closed; it blocks until the files are free
-  loops_.worker([millis = static_cast<int64_t>(budget.count())] {
-    if (!urnet::closeSidecarInApp(millis)) LogWarn("sidecar: what still runs ends with the process");
+  signIn_.reset();
+  view_ = {};
+  holder_.Close();
+  // after the pages' last calls; it blocks until the files are free
+  loops_.worker([host = std::exchange(host_, nullptr), end = std::chrono::steady_clock::now() + budget] {
+    if (host) {
+      const auto closed = std::make_shared<std::promise<void>>();
+      host->close([closed](auto&&...) { closed->set_value(); });
+      closed->get_future().wait_until(end);
+    }
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(end - std::chrono::steady_clock::now());
+    if (!urnet::closeSidecarInApp((std::max)(left.count(), std::chrono::milliseconds::rep{0}))) {
+      LogWarn("sidecar: what still runs ends with the process");
+    }
   });
 }
 

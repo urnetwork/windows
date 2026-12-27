@@ -1,16 +1,15 @@
-// The app's sidecar, and the gate over all its screens.
+// The app's hold on the sdk's SidecarDesktopHost, which has this computer's Sidecar for
+// as long as the app runs (sdk sidecar_desktop_host.go).
 //
-// Agents, mail and files live in the sidecar daemon, which the sdk runs in this
-// process and which goes on with the window closed, until the app ends (owner
-// decision, 2026-12-24). Where the person's own `ur` runs one already, that one is
-// used and none is run here. For the signed-in session the app holds one
-// SidecarDaemon to it (Core/Connection.h; the sdk attaches and keeps the keys). The
-// gate is the sdk's one rule for every app, from its shell controller (Core/Gate.h):
-// closed until that says open, and until then no daemon is looked for or run and the
-// app is what it was.
+// The services live in this process and go on with the window closed, until the app ends
+// (owner decision, 2026-12-24); where the person's own `ur` runs them already, those are
+// used. The sdk's host reads the sign-in itself. It opens the shell and the Sidecar, says
+// where they stand, when the app signs its person out and what is said of it then. This
+// class passes in what only the app knows, brings the answers onto the UI thread, and
+// keeps the pages of one sign-in from the next one's: what it says of a person is drawn
+// only for the sign-in that the app itself has (SdkHost's auth epoch).
 //
-// Who may do what, which states exist and what they say are the sdk's; this class
-// connects and closes. On the UI thread, but for what MakeLoops gives.
+// On the UI thread, but for what MakeLoops gives.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -24,9 +23,7 @@
 #include <utility>
 
 #include "Sdk.h"
-#include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
-#include "Sidecar/Core/Gate.h"
 #include "Sidecar/Core/Strand.h"
 #include "Sidecar/Host/ComputeBalance.h"
 
@@ -38,14 +35,12 @@ namespace urnw::sidecar {
 
 struct SidecarHostSettings {
   WorkersSettings workers;
-  // the least time between two tries of an unpaid Team's set-up that nobody pressed
-  std::chrono::steady_clock::duration unpaidTeamRest;
 };
 
 SidecarHostSettings DefaultSidecarHostSettings();
 
-// What a screen's controller opens on: the daemon's sidecar, and the signed-in
-// member's Api with it. The sidecar is the daemon's: never close it.
+// What a screen's controller opens on: the Sidecar, and the signed-in member's Api with
+// it. The Sidecar is the host's: never close it.
 struct Attached {
   urnet::Sidecar sidecar;
   std::shared_ptr<const urnet::Api> api;
@@ -54,59 +49,93 @@ struct Attached {
   operator const urnet::Sidecar&() const { return sidecar; }
 };
 
-// The sdk's SidecarDaemon as a ControllerHolder takes it: it has no start or stop
-// of its own, and each snapshot comes with its Sidecar. The Sidecar is the
-// daemon's; nothing here closes it.
-class DesktopDaemon {
+// The hold on ur's daemon, as the pages without a Sidecar draw it: the sdk's
+// SidecarDaemonSnapshot, with what a page needs beside it.
+struct DaemonView {
+  // starting, ready, reconnecting or unavailable
+  std::string state = "starting";
+  // why, where it is unavailable
+  std::string reasonId;
+  // the one thing the person can do about it, "" for nothing
+  std::string actionId;
+  // why the person signed in has no sidecar, for Support's form, also while the daemon
+  // starts again: "" with one, before the first look and with nobody signed in
+  std::string helpReasonId;
+  // the action under way, and why the last one failed
+  std::string busyId;
+  std::string actionErrorId;
+  // the limit of the network behind actionErrorId, none for another reason
+  std::optional<urnet::SidecarLimitText> actionLimit;
+  // this process runs the daemon; false while the person's own ur does, or none runs
+  bool inApp = false;
+  // null unless it is ready or reconnecting
+  std::shared_ptr<const Attached> sidecar;
+  // the daemon itself, for a controller that opens from it and needs no sidecar
+  // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
+  // signed in
+  std::shared_ptr<const urnet::SidecarDaemon> daemon;
+  // with a sidecar on a computer that isn't in the person's network yet: the host's state
+  // "set_up" or "waiting", and its reason
+  std::string networkState;
+  std::string networkReason;
+  // with kUnlock (Core/StateWords.h): only the passphrase that the person set opens the
+  // keys, and until when none is tried after too many wrong ones, 0 for no wait
+  bool passNeeded = false;
+  int64_t retryAtMillis = 0;
+};
+
+// What the sdk's host said last.
+struct HostView {
+  // counts the reads: each one is drawn
+  int64_t version = 0;
+  // the app's sign-in as it was read (SidecarHost::SetSignIn)
+  std::optional<uint64_t> signIn;
+  // but for its daemon, which is below
+  urnet::SidecarDesktopHostSnapshot said;
+  urnet::SidecarShellSnapshot shell;
+  DaemonView daemon;
+};
+
+// The sdk's SidecarDesktopHost as a ControllerHolder takes it. The host itself lasts as
+// long as the app and is SidecarHost's to close: this closes nothing.
+class DesktopHost {
  public:
-  struct View : DaemonView<Attached> {
-    // the daemon itself, for a controller that opens from it and needs no sidecar
-    // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
-    // signed in
-    std::shared_ptr<const urnet::SidecarDaemon> daemon;
-    // with a sidecar on a computer that isn't in the person's network yet: "set_up" or
-    // "waiting", and who can let it in (NetworkState, Core/StateWords.h)
-    std::string networkState;
-    std::string networkReason;
-    // with kUnlock (Core/StateWords.h): only the passphrase that the person set opens the
-    // keys, and until when none is tried after too many wrong ones, 0 for no wait
-    bool passNeeded = false;
-    int64_t retryAtMillis = 0;
-    // the limit of the network behind actionErrorId, none for another reason
-    std::optional<urnet::SidecarLimitText> actionLimit;
-  };
+  DesktopHost() = default;
+  explicit DesktopHost(std::shared_ptr<const urnet::SidecarDesktopHost> host);
+  explicit operator bool() const { return state_ && state_->host && *state_->host; }
 
-  DesktopDaemon() = default;
-  DesktopDaemon(urnet::SidecarDaemon daemon, urnet::Api api)
-      : daemon_(std::make_shared<const urnet::SidecarDaemon>(std::move(daemon))),
-        api_(std::make_shared<const urnet::Api>(std::move(api))) {}
-  explicit operator bool() const { return daemon_ && *daemon_; }
-
-  // Each sidecar has it before anything asks whether a sign-in can begin.
-  void SetPageOpener(urnet::SidecarPageOpener opener) { pageOpener_ = std::move(opener); }
-
-  auto addListener(std::function<void()> listener) const {
-    return daemon_->addListener([listener = std::move(listener)](auto&&...) { listener(); });
-  }
-  View getSnapshot() const;
+  std::shared_ptr<urnet::Sub> addListener(std::function<void()> listener) const;
+  HostView getSnapshot() const;
   void start() const {}
   void stop() const {}
-  void close() const { daemon_->close(); }
+  void close() const;
 
-  void retry() const { daemon_->retry(); }
-  void pair() const { daemon_->pair(); }
-  void unlock(const std::string& pass) const { daemon_->unlock(pass); }
-  // The question before this computer is signed out: also where the daemon doesn't answer.
-  urnet::SidecarSignOutViewController openSignOut() const { return daemon_->openSignOutViewController(); }
+  const urnet::SidecarDesktopHost& host() const { return *state_->host; }
+  // The Api of the network space that the host was given last.
+  void SetApi(urnet::Api api) const;
+  // What is read from now on is for this sign-in of the app's.
+  void SetSignIn(std::optional<uint64_t> signIn) const;
 
  private:
-  // shared with the pages that opened from it, whose controllers end when it is closed
-  std::shared_ptr<const urnet::SidecarDaemon> daemon_;
-  std::shared_ptr<const urnet::Api> api_;
-  urnet::SidecarPageOpener pageOpener_;
-  // the sidecar given last, so the same one stays the same pointer
-  mutable int64_t generation_ = 0;
-  mutable std::shared_ptr<const Attached> attached_;
+  // The holder's worker alone uses it.
+  struct State {
+    std::shared_ptr<const urnet::SidecarDesktopHost> host;
+    std::shared_ptr<const urnet::Api> api;
+    std::optional<uint64_t> signIn;
+    std::function<void()> changed;
+    int64_t reads = 0;
+    // of the host's last snapshot
+    std::optional<int64_t> saidVersion;
+    urnet::SidecarShellViewController shell;
+    std::optional<urnet::Sub> shellSub;
+    // of whom the hold is, and its last snapshot's version
+    std::string person;
+    int64_t daemonVersion = 0;
+    std::shared_ptr<const urnet::SidecarDaemon> daemon;
+    int64_t sessionId = 0;
+    std::shared_ptr<const Attached> attached;
+  };
+  std::shared_ptr<State> state_;
 };
 
 class SidecarHost {
@@ -114,19 +143,12 @@ class SidecarHost {
   struct Callbacks {
     // onto the UI thread; false once the app is quitting
     Post ui;
-    // SdkHost::OpenSidecarShell, off the UI thread: empty where the sign-in has
-    // passed meanwhile
-    std::function<urnet::SidecarShellViewController(uint64_t signIn)> openShell;
-    // SdkHost::OpenSidecarDaemon, off the UI thread: empty where the sign-in has
-    // passed meanwhile
-    std::function<DesktopDaemon(uint64_t signIn)> openDaemon;
+    // SdkHost::TellSidecarHost, off the UI thread: gives the host the network space and the
+    // device of this moment, and answers that space's Api, empty for none
+    std::function<urnet::Api(const urnet::SidecarDesktopHost&)> tellHost;
     // SdkHost::OpenMemberApi, off the UI thread: empty where the sign-in has passed
     // meanwhile
     std::function<urnet::Api(uint64_t signIn)> openApi;
-    // SdkHost::OpenSignedOutDaemon, off the UI thread
-    std::function<urnet::SidecarDaemon()> openSignedOutDaemon;
-    // SdkHost::BindForwardingDevice, off the UI thread
-    std::function<void(const urnet::Sidecar&)> bindDevice;
     // SdkHost::GiveLogDevice, off the UI thread: whose service adds its logs to a message to
     // support
     std::function<void(const urnet::SidecarSupportViewController&)> giveLogDevice;
@@ -148,12 +170,11 @@ class SidecarHost {
     // and the page that saves it (BittensorKeyStore.h)
     std::function<bool(const std::string& networkId)> keyNeedsBackup;
     std::function<void()> backUpKey;
-    // AppController::DeletingTeam and TeamNotDeleted
-    std::function<std::function<void(std::string networkId)>(const std::string& networkId)> deletingTeam;
-    std::function<void()> teamNotDeleted;
-    // AppController::LeavingTeam
-    std::function<std::function<void(std::string networkId)>(const std::string& networkId, const std::string& name)>
-        leavingTeam;
+    // the app ends its sign-in now, without a question
+    std::function<void()> signOut;
+    // the person had this network deleted here, and the Sidecar's own data of it is gone:
+    // the app erases what it keeps by it itself
+    std::function<void(const std::string& networkId)> networkDeleted;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -164,34 +185,47 @@ class SidecarHost {
   SidecarHost(const SidecarHost&) = delete;
   SidecarHost& operator=(const SidecarHost&) = delete;
 
+  // Makes the sdk's host, once the sdk is up. `languageTag` is the app's own language.
+  void Start(const std::string& languageTag);
+
   // What the sdk's shell controller last said: the tabs with their badges, the rows
   // of Settings, the areas, the migration bar. The closed gate until it has said
   // more.
-  const urnet::SidecarShellSnapshot& shell() const { return gate_.shell(); }
-  bool isOpen() const { return gate_.isOpen(); }
+  const urnet::SidecarShellSnapshot& shell() const { return view_.shell; }
+  bool isOpen() const { return signIn_ && view_.shell.open; }
 
   // The signed-in session, by SdkHost's auth epoch, or none.
   void SetSignIn(std::optional<uint64_t> signIn);
-  std::optional<uint64_t> signIn() const { return gate_.signIn(); }
+  std::optional<uint64_t> signIn() const { return signIn_; }
+  // The app begins to end its sign-in, and is done with it.
+  void BeginSignOut();
+  void SignedOut();
   // The window came to the front or left it. In front, Windows' own password prompt
   // opens over it.
   void SetForeground(bool foreground, HWND window);
-  // The session's device was made: the sidecar's forwarding goes through it.
-  void OnDevice();
+  // The network space or the session's device is another one.
+  void OnSession();
+
+  // What the account says while this computer stays signed in, a SidecarAccountNotice*
+  // value, until the person closes it.
+  const std::string& accountNoticeId() const { return view_.said.account_notice_id; }
+  void DismissAccountNotice();
+  // This computer is being cleared of a network that the person just had deleted.
+  bool erasing() const { return view_.said.erasing; }
+  // What the sign-in page says of the last sign-out, a SidecarSignOutNotice* value with the
+  // name that goes with it, until it was said.
+  const std::string& signOutNoticeId() const { return view_.said.sign_out_notice_id; }
+  const std::string& signOutNoticeName() const { return view_.said.sign_out_notice_name; }
+  void SignOutNoticeSeen();
 
   // Where the daemon stands, for StateWords.h. "starting" until the first look.
-  const DesktopDaemon::View& daemon() const { return gate_.connection().view(); }
+  const DaemonView& daemon() const { return view_.daemon; }
   // The daemon's action for the person, by its id: the ones DaemonActionKey has a
   // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
   // Opens this computer's keys, as the person pressed it: with the passphrase they typed,
   // or with none, by what Windows keeps for them. It goes to the daemon and nowhere else.
   void Unlock(std::shared_ptr<const settings::SecretBytes> pass);
-  // Once a Team's plan is on: tries again to set this computer up where that was refused
-  // because nobody had bought it yet (kTeamUnpaid, Core/StateWords.h). True if it tries;
-  // false, and nothing done, in every other state.
-  bool SetUpUnpaidTeam();
-
   // Team's: the network's devices, and another of the person's networks in this one's
   // place. After the second this sign-in is over, and every page with it, but where the
   // person `stayed`: they are asked first about what this computer would lose.
@@ -212,24 +246,17 @@ class SidecarHost {
   // get back, and where it is saved.
   bool KeyNeedsBackup(const std::string& networkId) const;
   void BackUpKey() const;
-  // The person confirmed that deletion. What comes back is for the sdk to call once the
-  // server deleted the Team, on any thread: the app then erases what this computer has of
-  // it and signs out. TeamNotDeleted where the server refused.
-  std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId) const;
-  void TeamNotDeleted() const;
-  // The person confirmed that they leave the Team. What comes back is for the sdk to call
-  // once they are out, on any thread: the app then signs out, and says that they left. It
-  // erases nothing: the Team is still there, and nobody asked for that.
-  std::function<void(std::string networkId)> LeavingTeam(const std::string& networkId, const std::string& name) const;
-
-  // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
-  // null where nobody is there to ask; the caller closes what it gets, off that thread.
+  // Opens the question before a sign-out (Shell/SignOutAsk.h). It answers on the UI thread,
+  // with null where nothing is open to ask about; the caller closes what it gets, off that
+  // thread.
   void OpenSignOut(std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened);
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.
-  const std::shared_ptr<const Attached>& attached() const { return gate_.connection().sidecar(); }
-  uint64_t generation() const { return gate_.connection().generation(); }
+  const std::shared_ptr<const Attached>& attached() const { return view_.daemon.sidecar; }
+  // Another number for each sign-in and each sidecar: what opened a controller at another one
+  // opens it again.
+  uint64_t generation() const { return generation_; }
   // Mail and Bot stop on this computer when the app ends: the person's own ur, which
   // would go on, does not have them.
   bool endsWithApp() const { return !attached() || daemon().inApp; }
@@ -240,9 +267,10 @@ class SidecarHost {
   // Gives a support page's controller the device of the session, whose service keeps logs of
   // its own. Called off the UI thread; nothing where there is no device.
   std::function<void(const urnet::SidecarSupportViewController&)> LogDeviceGiver() const;
-  // The daemon while nobody is signed in, which the caller closes. The answer is called
-  // off the UI thread, and is empty once somebody is.
-  std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
+  // The sign-in page's two controllers, off the UI thread: the page of each network that is
+  // gone, and what earlier sign-ins left here. Each shows nothing where there is nothing.
+  std::function<urnet::SidecarDeletedNetworkViewController()> DeletedNetworkOpener() const;
+  std::function<urnet::SidecarLeftDataViewController()> LeftDataOpener() const;
 
   // The signed-in member's compute balance, for the bars that draw it. It is there without
   // a sidecar on this computer, and only while the gate is open.
@@ -268,23 +296,36 @@ class SidecarHost {
     bool asked = false;
   };
 
-  // Writes where the daemon stands into the app's log, by the sdk's ids.
-  void OnChanged();
+  using HostHolder = ControllerHolder<DesktopHost, HostView>;
 
-  const SidecarHostSettings settings_;
+  // Null where there is no host.
+  void OnView(const HostHolder::SnapshotPtr& view);
+  // Asks the app to do what the host waits for, each once.
+  void AskApp(bool itsSignIn);
+  // Nothing of a person is drawn.
+  void ForgetPerson();
+  // Writes where the daemon stands into the app's log, by the sdk's ids.
+  void Log();
+
   const Callbacks callbacks_;
   Workers workers_;
   std::string logged_ = "closed";
   Joined joined_;
-  // the last such try as the window came to the front
-  std::chrono::steady_clock::time_point triedUnpaidTeam_{};
   // counts the changes of network, so that a late answer is told from the last one's
   uint64_t switches_ = 0;
-  // the gate's, and the daemon's end after its last call
+  std::optional<uint64_t> signIn_;
+  uint64_t generation_ = 0;
+  HostView view_;
+  // the sign-out that the app was last asked for, and the network it last erased its notes of
+  int64_t signOutId_ = 0;
+  std::string deletedNetworkId_;
+  // the host's, and its end after its last call
   const Loops loops_;
-  Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
-  // on the gate's loops too
+  std::shared_ptr<const urnet::SidecarDesktopHost> host_;
+  // on the host's loops too
   ComputeBalance compute_;
+  // last, so it closes before what its callback uses
+  HostHolder holder_;
 };
 
 }  // namespace urnw::sidecar

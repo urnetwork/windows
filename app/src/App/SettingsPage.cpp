@@ -2912,6 +2912,10 @@ void SettingsPage::OnSignOut(IInspectable const&, RoutedEventArgs const&) {
   });
 }
 
+void SettingsPage::CloseDeleteSheet() {
+  if (deleteSheet_) deleteSheet_->Dialog().Hide();
+}
+
 void SettingsPage::SetSigningOut(bool signingOut) {
   signingOut_ = signingOut;
   if (signOutRow_) signOutRow_.IsEnabled(!signingOut);

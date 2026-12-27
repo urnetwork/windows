@@ -14,6 +14,7 @@
 
 #include "Log.h"
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/LimitWords.h"
@@ -125,6 +126,9 @@ void SidecarShell::Build() {
   signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
   privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
   privateInput_->OnHost();
+  if (callbacks_.browsers) {
+    browserAsk_ = std::make_unique<burner::BrowserAsk>(frame_.content, ContextFor({}), callbacks_.browsers);
+  }
   plans_->OnHost();
   settingsWaiting_->OnHost();
   Fit();
@@ -340,6 +344,8 @@ void SidecarShell::MakePlans() {
   };
   plans_ = std::make_shared<Plans>(host_, std::move(callbacks));
   settingsWaiting_ = std::make_shared<settings::SettingsWaiting>(host_);
+  name_->edit = callbacks_.editName;
+  name_->changed = callbacks_.nameChanged;
   settingsListening_ = settingsWaiting_->Listen([this] {
     if (!ended_ && callbacks_.settingsGroups) callbacks_.settingsGroups();
   });
@@ -348,10 +354,12 @@ void SidecarShell::MakePlans() {
 std::string SidecarShell::End() {
   if (ended_) return {};
   ended_ = true;
+  *name_ = {};
   const Section section = navigator_.section();
 
   signOut_.reset();
   privateInput_.reset();
+  browserAsk_.reset();
   planSheet_.reset();
   // the screens first, with their controllers
   inSight_ = {};
@@ -457,6 +465,7 @@ ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
             const auto self = weak.lock();
             if (self && !self->ended_ && self->callbacks_.accountDomains) self->callbacks_.accountDomains(shown);
           },
+      .name = name_,
   };
 }
 
@@ -548,7 +557,7 @@ std::shared_ptr<Screen> SidecarShell::OpenedAt(Place& place, const Route& route)
   const auto found = std::find_if(place.opened.begin(), place.opened.end(),
                                   [&](const Opened& opened) { return opened.route == route; });
   if (found != place.opened.end()) return found->screen;
-  const bool signIn = AsksAccountSignIn(route.screen) && callbacks_.accountSignInNeeded();
+  const bool signIn = callbacks_.accountSignInNeeded() && urnet::sidecarPageAsksAccountSignIn(route.screen);
   const std::shared_ptr<Screen> screen =
       signIn ? account::MakeAccountSignIn(ContextFor(route), callbacks_.signInToAccount) : ScreenFor(route);
   place.opened.push_back({route, screen, signIn});
@@ -670,6 +679,16 @@ void SidecarShell::OpenOver(Route route, std::function<void()> returned) {
   navigator_.OpenOver(std::move(route));
   Show();
   if (const std::shared_ptr<Screen> opened = inSight_.page()) opened->TakeFocus();
+}
+
+void SidecarShell::NameReturned(const std::string& url) {
+  if (ended_) return;
+  name_->returned = url;
+  if (name_->onReturned) {
+    name_->onReturned();
+  } else {
+    Follow(Section::Account, {{account::kName, ""}});
+  }
 }
 
 bool SidecarShell::Land(const urnet::SidecarShellLanding& landing) {

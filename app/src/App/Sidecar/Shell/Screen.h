@@ -410,7 +410,7 @@ struct HostStateActs {
   std::function<void(const std::string& screen)> open;
 };
 // `unlock` draws the way to open this computer's keys, where they are locked.
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts,
+std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs acts,
                                       UnlockAsk* unlock = nullptr);
 // `body`, which scrolls itself, over `foot`.
 kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);

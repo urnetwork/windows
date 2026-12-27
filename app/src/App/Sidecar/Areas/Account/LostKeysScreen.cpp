@@ -133,8 +133,7 @@ class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (!now.start_error_id.empty()) {
       AddSaid(items, "start-error", StartErrorWords(now.start_error_id), kit::Tone::Danger);
     }
-    // not offered where nobody could let the new device in
-    if (now.admitter_id == urnet::SidecarLostKeysAdmitterNobody) return;
+    if (!now.offers_start_new) return;
     items.push_back({.key = "start",
                      .part = kit::Actions{.actions = {{.label = Loc("lost_keys_start"),
                                                        .run = [this] { AskToStart(); },
@@ -187,7 +186,7 @@ Snapshot Sample(const char* admitter) {
   now.has_code_field = now.can_unlock = true;
   now.can_come_back = true;
   now.admitter_id = admitter;
-  now.can_start_new = true;
+  now.offers_start_new = now.can_start_new = true;
   return now;
 }
 
@@ -215,7 +214,7 @@ void AddLostKeys(Areas& areas) {
   wrong.code_wait_seconds = 72 * 60 * 60;
   add("lost-keys-code-wrong", std::move(wrong));
   Snapshot nobody = Sample(urnet::SidecarLostKeysAdmitterNobody);
-  nobody.can_start_new = nobody.can_come_back = false;
+  nobody.offers_start_new = nobody.can_start_new = nobody.can_come_back = false;
   nobody.has_code_field = false;
   add("lost-keys-nobody", std::move(nobody));
   Snapshot offline = Sample("");

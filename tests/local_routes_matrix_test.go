@@ -629,6 +629,8 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 		"app_split_paths = WidePaths(rules.app_paths)",
 		"bypass_routes = rules.bypass_routes",
 		"dns_client_image_path = DnsClientImagePath()",
+		// the network's own routes (network_routes_test.go)
+		"network_routes = HeldNetworkRoutes()",
 	}
 	if got := assigned(base); !slices.Equal(got, wantBase) {
 		t.Errorf("BaseWfpConfig sets %v, want %v", got, wantBase)

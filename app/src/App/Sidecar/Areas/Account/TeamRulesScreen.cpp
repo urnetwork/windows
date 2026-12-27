@@ -10,7 +10,6 @@
 #include "pch.h"
 
 #include <algorithm>
-#include <set>
 #include <utility>
 
 #include "PageContext.h"
@@ -45,7 +44,6 @@ using pages::Loc;
 
 // How many rows stand without a search over them.
 constexpr size_t kSmallListRowCount = 100;
-constexpr int64_t kMostPort = 65'535;
 // A rule in the list takes this many lines; its page has all of it.
 constexpr int kRuleLineCount = 4;
 
@@ -113,7 +111,7 @@ hstring AsOf(int64_t atMillis) {
 // 0 for what is no port.
 int64_t PortOf(const std::string& typed) {
   const int64_t port = WholeNumber(typed);
-  return kMostPort < port ? 0 : port;
+  return urnet::SidecarPortMax < port ? 0 : port;
 }
 
 class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
@@ -164,9 +162,6 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
-    if (shown_ && shown_->sign && shown_->sign->error_id == urnet::SidecarTeamErrorUnknown) {
-      unsure_.insert(shown_->sign->key);
-    }
     if (shown_) list_.Show(shown_->list, shown_->rows);
     list_.ShowHead(Head());
     DrawDraft();
@@ -557,15 +552,14 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- this person's signature on another admin's change ----
 
-  // Whether this app can say all of the change: nobody signs what the page leaves out.
+  // Whether this app has the words for all of the change: nobody signs what the page leaves
+  // out. That it can be signed at all is the sdk's to say.
   static bool Shows(const Waiting& change) {
     return SaysChange(change) && (change.change_id != "role_rights" || SaysRightsChange(change));
   }
 
-  hstring CantSign(const Waiting& change) const {
-    if (change.reason_id.empty() && !Shows(change)) return Loc("team_change_not_shown");
-    if (change.reason_id.empty() && unsure_.contains(change.key)) return Loc("connections_check");
-    return ChangeReason(change);
+  static hstring CantSign(const Waiting& change) {
+    return change.reason_id.empty() && !Shows(change) ? Loc("team_change_not_shown") : ChangeReason(change);
   }
 
   std::vector<kit::Action> SignFoot(const Waiting& change) {
@@ -573,7 +567,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (change.reason_id == "on_approvals") {
       return {{.label = Loc("other_device_review"), .run = [this] { context().open({kApprovals, ""}); }}};
     }
-    if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};
+    if (!change.reason_id.empty() || !Shows(change)) return {};
     return {{.label = Loc("team_sign"),
              .run = [this, key = change.key] { Act([key](const Controller& c) { c.openSign(key); }); }}};
   }
@@ -608,11 +602,10 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     } else {
       AddChange(parts.items, change);
       if (change) {
-        const int64_t missing = change->needed_count - change->signed_count - 1;
         if (sign.completes) {
           parts.items.push_back(WordsItem("completes", Loc("team_sign_completes")));
-        } else if (0 < missing) {
-          parts.items.push_back(WordsItem("missing", Say("team_sign_missing", missing)));
+        } else if (0 < sign.missing_after) {
+          parts.items.push_back(WordsItem("missing", Say("team_sign_missing", sign.missing_after)));
         }
         parts.asked = AskedBy(*change);
       }
@@ -865,9 +858,6 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
   int64_t portFill_ = 0;
   bool portLeft_ = false;
   Choosing choosing_ = Choosing::None;
-  // The changes whose signature got no answer. It may count already, so another isn't asked
-  // for until the page is opened again.
-  std::set<std::string> unsure_;
   // last, so they close while what they draw still stands
   SheetSlot choice_;
   SheetSlot new_;
@@ -1096,6 +1086,8 @@ Snapshot SampleEdit(bool request) {
         urnet::SidecarTeamRulePartList{SamplePart("autogroup:admin", urnet::SidecarTeamRulePartEveryone, "admin")};
     editor.approver_count = 1;
     editor.max_duration_millis = 8 * 3'600'000;
+    editor.max_duration_choices =
+        urnet::Int64List{4 * 3'600'000, 8 * 3'600'000, 24 * 3'600'000, urnet::SidecarTeamRuleNoEnd};
     // nothing says whom it is for
     editor.from.reset();
     editor.problem = urnet::SidecarTeamRuleProblem{};

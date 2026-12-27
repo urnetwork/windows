@@ -29,6 +29,7 @@
 #include "NetworkChangeNotify.h"
 #include "NetworkConfig.h"
 #include "NetworkCountry.h"
+#include "NetworkRoutesFeed.h"
 #include "PacketPump.h"
 #include "Protocol.h"
 #include "Sdk.h"
@@ -793,6 +794,31 @@ class TunnelController {
   // applies the policy again with them. Started at the first rules that name
   // an app; stops with this object.
   void RunSplitWatch();
+
+  // --- the network's own routes (TunnelNetworkRoutes.cpp, NetworkRoutes.h) --
+  // The routes the firewall holds off every adapter but the tun, in every state
+  // with a policy (BaseWfpConfig). Takes networkRoutesMutex_, a leaf, so the
+  // lock-free escapes rebuild the armed policy with them.
+  net::NetworkRouteSet HeldNetworkRoutes() const;
+  // Plan the sdk's list and hold it, without applying it; keeps it in the file
+  // network_routes. True when the routes changed.
+  bool HoldNetworkRoutes(const std::vector<std::string>& prefixes);
+  void LoadNetworkRoutes();
+  // A new tunnel's device: tell it this device's own addresses, listen, and
+  // take the list as it is. The capture stages that follow install it. Caller
+  // holds mutex_.
+  void StartNetworkRoutesLocked(const TunnelNetworkSettings& settings);
+  // The held routes onto the tun that was just configured. Caller holds mutex_.
+  void InstallNetworkRoutesLocked();
+  // A new list reaches the machine, the filters before the routes. False when
+  // Windows refused a part of it. Caller holds mutex_.
+  bool ApplyNetworkRoutesLocked(const std::vector<std::string>& prefixes);
+  // Applies what the listener left in networkRoutesFeed_, under the session's
+  // lock. Started by the first tunnel; stops with this object.
+  void RunNetworkRoutesWatch();
+  // This device's own addresses as Windows names them now, noted for the
+  // thread that tells the sdk. From any thread, the egress monitor's included.
+  std::optional<std::vector<std::string>> ReadLocalPath(NET_LUID tun);
   // Follow a binding that moved: the interface Status() reports (and pushes, so
   // the app re-pins its own sdk), and the driver's physical interface and
   // source address. Runs from the egress monitor's change callback, on a system
@@ -1038,6 +1064,25 @@ class TunnelController {
   std::condition_variable splitWatchWake_;
   std::thread splitWatchThread_;
   bool splitWatchStop_ = false;
+
+  // The network's own routes: the sdk's list as it came, and its plan. Under
+  // networkRoutesMutex_, a leaf held for a copy.
+  mutable std::mutex networkRoutesMutex_;
+  std::vector<std::string> networkRoutePrefixes_;
+  net::NetworkRouteSet networkRoutes_;
+  // From the sdk's listener to RunNetworkRoutesWatch; the listener shares it.
+  const std::shared_ptr<net::NetworkRoutesFeed> networkRoutesFeed_ =
+      std::make_shared<net::NetworkRoutesFeed>();
+  std::thread networkRoutesThread_;
+  // Under mutex_: the session's listener and its number in the feed, the tun's
+  // own addresses and resolvers (no route may cover them), and whether Windows
+  // refused a part of the last list.
+  urnet::Sub networkRoutesSub_;
+  uint64_t networkRoutesSession_ = 0;
+  std::vector<std::string> tunnelAddresses_;
+  bool networkRoutesPending_ = false;
+  // One reading of this device's own addresses at a time (ReadLocalPath).
+  std::mutex localPathMutex_;
 
   // The window trace (URNETWORK_SDK_TRACE). Inert unless the variable is set.
   //

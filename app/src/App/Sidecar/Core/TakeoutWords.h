@@ -1,5 +1,5 @@
-// The page of the readable copy (ST21): what it shows in each state, when a copy that the
-// person asked for begins, and what its ids say, as keys of the words. The ids are the sdk's
+// The page of the readable copy (ST21): what it shows in each state, and what its ids
+// say, as keys of the words. The ids are the sdk's
 // (sidecar_takeout.go). Null for what this app doesn't know: that row is left out.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -21,26 +21,6 @@ inline TakeoutFace TakeoutFaceOf(std::string_view state) {
   if (state == "stopped") return TakeoutFace::Stopped;
   if (state == "done") return TakeoutFace::Done;
   return TakeoutFace::Unknown;
-}
-
-// The person picked a folder for the copy. It begins once the snapshot has looked at that
-// folder and says that it can, and not at all where something stands in the way.
-enum class TakeoutStart { Wait, Begin, Stop };
-
-struct TakeoutPicked {
-  // the snapshot is of the folder that was picked
-  bool isPlace = false;
-  // which is still looked at
-  bool isReading = false;
-  bool canBegin = false;
-  // of this folder, not of what was tried before it
-  bool hasError = false;
-};
-
-inline TakeoutStart TakeoutStartOf(const TakeoutPicked& now) {
-  if (now.hasError) return TakeoutStart::Stop;
-  if (!now.isPlace || now.isReading) return TakeoutStart::Wait;
-  return now.canBegin ? TakeoutStart::Begin : TakeoutStart::Stop;
 }
 
 inline const char* TakeoutPartKey(std::string_view part) {

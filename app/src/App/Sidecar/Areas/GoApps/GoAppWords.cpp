@@ -28,7 +28,14 @@ ReadWords GoAppLogWords(const std::optional<urnet::SidecarReadState>& read, cons
                         failed, deviceName.empty() ? failed : Say("go_app_log_elsewhere", InSentence(deviceName)));
 }
 
+hstring GoAppLogAgeWords(int64_t asOfMillis, const std::string& deviceName) {
+  return asOfMillis == 0 ? hstring{}
+                         : Say("go_app_log_as_of", InSentence(deviceName), InSentence(AgoText(asOfMillis)));
+}
+
 // ---- what it does ----
+
+hstring GoAppRunOnWords(bool runsHere) { return Loc(runsHere ? "go_app_run_on" : "go_app_run_on_other"); }
 
 hstring GoAppStateWords(const std::string& stateId) {
   if (stateId == urnet::SidecarGoAppStateNotRun) return Loc("go_app_state_not_run");

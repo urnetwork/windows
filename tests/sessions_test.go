@@ -97,20 +97,14 @@ func TestSessionsMutationWorkWaitsForCaseRegistration(t *testing.T) {
 // way the three messages could go wrong: a failed bulk sign-out worded as the
 // generic error or as a row's, sign-in required in the app's generic login
 // words, the controller's trusted remote sign-out unread or ignored, a notice
-// for a cause that is not the trusted one or in the wrong words, a second
-// sign-out for the device's report of the same rejection, a notice shown
-// again, and an unshown notice outliving a sign-in. And each way the sessions
-// at scale could: the bulk sign-out offered by the rows on screen instead of
-// the controller's count, a truncated count without its "+", a hosted proxy's
-// confirmation in a device's words, a bulk body that says nothing of the
-// hosted proxies it keeps, a group's row named for its device, a collapsed
-// group's rows shown, a list of groups alone called empty, and a Show more
-// lost; and the session cap's sign-in refusal read as the server's English,
-// or the client limit's token left without its words. And the account's
-// sign-in refused while the device stays: this app's own sign-out from
-// Sessions not followed, a refusal from elsewhere signing the app out, and the
-// window's notice saying another device signed it out for a cause that is not
-// the trusted one, or for every notice.
+// for a cause that is not the trusted one or in the wrong words. And each way
+// the sessions at scale could: the bulk sign-out offered by the rows on screen
+// instead of the controller's count, a truncated count without its "+", a
+// hosted proxy's confirmation in a device's words, a bulk body that says
+// nothing of the hosted proxies it keeps, a group's row named for its device, a
+// collapsed group's rows shown, a list of groups alone called empty, and a Show
+// more lost; and the session cap's sign-in refusal read as the server's
+// English, or the client limit's token left without its words.
 func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 	t.Parallel()
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
@@ -134,23 +128,6 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source, "  out.sessionRevoked = error.getSessionRevoked();\n", "", 1)
 	}, "the error's trusted session-revoked cause is read")
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, "return cause == kCauseSessionRevoked ? Notice::SignedOutRemotely",
-			"return !cause.empty() ? Notice::SignedOutRemotely", 1)
-	}, `the cause "Session_Revoked" shows nothing new`)
-	// every report signs out, as each listener's did before
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, "    if (!signedIn) return false;\n", "    (void)signedIn;\n", 1)
-	}, "the Api's and the device's reports of one rejection sign out once")
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, "return std::exchange(pending_, Notice::None);", "return pending_;", 1)
-	}, "once: the sign-in page shown again says nothing new")
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, "void Clear() { pending_ = Notice::None; }", "void Clear() {}", 1)
-	}, "a sign-in forgets an unshown notice")
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, `return "sessions_signed_out_remotely";`, `return "sessions_sign_in_required";`, 1)
-	}, "the sign-in page's notice")
 	requireSessionsFailure(t, "RelativeTimeSpan.h", func(source string) string {
 		return strings.Replace(source,
 			"  if (seconds < kDateDays * kDay) return {Unit::Days, seconds / kDay};\n", "", 1)
@@ -220,30 +197,15 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 	requireSessionsFailure(t, "SessionLimitNotice.h", func(source string) string {
 		return strings.Replace(source, "  return clientlimit::SignInRefusalMessageKey(error);\n", "  return nullptr;\n", 1)
 	}, "the client limit's token, a plan an upgrade lifts")
-	// the account's sign-in refused while the device stays: this app's own
-	// session signed out from Sessions still signs the app out, and a refusal
-	// from elsewhere does not
+	// a sign-in that ended and one that the account asks for again: another device named for a cause that isn't it
 	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source,
-			"return ownSessionSignOut ? AccountSignInStep::SignOut : AccountSignInStep::Notice;",
-			"return ownSessionSignOut ? AccountSignInStep::Notice : AccountSignInStep::Notice;", 1)
-	}, "this app signed its own session out from Sessions: its sign-out follows")
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source,
-			"return ownSessionSignOut ? AccountSignInStep::SignOut : AccountSignInStep::Notice;",
-			"return ownSessionSignOut ? AccountSignInStep::SignOut : AccountSignInStep::SignOut;", 1)
-	}, "the account was signed out from elsewhere: this device stays signed in")
-	// and the window's words: another device's sign-out said only for the
-	// trusted cause, and only for it
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, "return cause == kCauseSessionRevoked ? AccountSignInNotice::SignedOutRemotely",
-			"return !cause.empty() ? AccountSignInNotice::SignedOutRemotely", 1)
-	}, `the cause "Session_Revoked" says only to sign in again`)
-	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source,
-			`return notice == AccountSignInNotice::SignedOutRemotely ? "sessions_signed_out_remotely" : "";`,
-			`return notice != AccountSignInNotice::None ? "sessions_signed_out_remotely" : "";`, 1)
+		return strings.Replace(source, `return id == "signed_out_remotely" ? "sessions_signed_out_remotely" : "";`,
+			`return !id.empty() ? "sessions_signed_out_remotely" : "";`, 1)
 	}, "the window's words for any other cause")
+	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
+		return strings.Replace(source, `if (id == "erase_failed") return "deleted_network_failed";`,
+			`if (id == "erase_failed") return "deleted_network_either";`, 1)
+	}, "something of it is still here")
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source, "  if (countryCode.empty()) return kUnknownCountryRgb;\n", "", 1)
 	}, "an empty code is the unknown-country colour")
@@ -642,9 +604,7 @@ func TestSessionsClientInfoAndAppVersion(t *testing.T) {
 	for _, want := range []string{
 		"api_->setClientInfo(urnet::newClientInfoWithDistribution(kClientDeviceType, appVersion_, kClientDistribution));",
 		"apiLogoutSub_.reset();",
-		"apiLogoutSub_.emplace(api_->addAuthLogoutListener(",
-		"if (!loggedIn_.load(std::memory_order_acquire) || !onAuthInvalid_) return;",
-		"onAuthInvalid_(authlogout::ApiCause(api));",
+		"apiLogoutSub_.emplace(api_->addAuthLogoutListener([this] { ReadStoredSignIn(); }));",
 	} {
 		if !strings.Contains(bind, want) {
 			t.Errorf("SdkHost::BindApiLocked: missing %s", want)
@@ -897,97 +857,10 @@ func requireSessionsOrder(t *testing.T, name, source string, ordered ...string) 
 }
 
 // "This session was signed out from another device." (server
-// session/REVOKE-UI-FINAL.md §5), the app-wide half, which needs Windows to
-// build and is read here from the sources; its decisions are the spec's
-// (AuthLogoutNotice.h, TestSessionsPresentation). Each logout listener reads
-// its rejection's cause inside the listener, by the handle it was added on,
-// before it marshals; the Api's report and the device's (built on that Api,
-// so a 401 that came back over the rpc reaches both) arrive at one UI-thread
-// decision, which signs out once and keeps the notice; nothing else asks it,
-// so the app's own Sign out leaves none; a sign-in forgets it; and the
-// sign-in page shows it once, in its own notice, whenever the page shows.
+// session/REVOKE-UI-FINAL.md §5), on the sign-in page: whenever the page shows,
+// after its reset, and gone signed in. When it is said, and once, is the shared
+// host's (sidecar_ended_sign_in_test.go).
 func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
-	// the handler carries the cause
-	if !strings.Contains(StripComments(ReadAppSource(t, "SdkHost.h")),
-		"using AuthInvalidHandler = std::function<void(std::string cause)>;") {
-		t.Error("SdkHost.h: the auth-invalid handler must carry the logout's cause")
-	}
-
-	// both listeners read their own object's cause, synchronously, as the
-	// argument of the one call that marshals; before it they read the stored
-	// sign-in again, which the rejection changed (ReadStoredSignIn,
-	// stored_sign_in_reads_test.go), and nothing else of SdkHost
-	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
-	requireSessionsOrder(t, "SdkHost::BindApiLocked",
-		sessionsCode(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BindApiLocked() {")),
-		"apiLogoutSub_.reset();",
-		"apiLogoutSub_.emplace(api_->addAuthLogoutListener([this,api=api_->handle()]{"+
-			"ReadStoredSignIn();"+
-			"if(!loggedIn_.load(std::memory_order_acquire)||!onAuthInvalid_)return;"+
-			"onAuthInvalid_(authlogout::ApiCause(api));}));")
-	requireSessionsOrder(t, "SdkHost::BootstrapSession",
-		sessionsCode(DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {")),
-		"device_=urnet::newDeviceRemoteWithDefaults(*networkSpace_,clientJwt,instanceId);",
-		"subs_.push_back(device_->addAuthLogoutListener([this,device=device_->handle()]{"+
-			"ReadStoredSignIn();"+
-			"if(onAuthInvalid_)onAuthInvalid_(authlogout::DeviceCause(device));}));")
-	if count := strings.Count(host, "onAuthInvalid_("); count != 2 {
-		t.Errorf("SdkHost.cpp reports a rejection from %d places; only the Api's and the device's logout listeners may, each with the cause it read", count)
-	}
-	// by handle, through the c abi, the sdk's string freed
-	cause := sessionsCode(ReadAppSource(t, "AuthLogoutCause.h"))
-	for _, want := range []string{
-		"inlinestd::stringTakeCause(char*cause){if(cause==nullptr)return{};std::stringvalue(cause);urnet_free_string(cause);returnvalue;}",
-		"inlinestd::stringApiCause(uint64_tapi){returnTakeCause(urnet_api_get_auth_logout_cause(api));}",
-		"inlinestd::stringDeviceCause(uint64_tdevice){returnTakeCause(urnet_device_get_auth_logout_cause(device));}",
-	} {
-		if !strings.Contains(cause, want) {
-			t.Errorf("AuthLogoutCause.h: missing %s", want)
-		}
-	}
-
-	// one decision on the UI thread: a report signs out only a signed-in app,
-	// so the second report of one rejection, or one behind the user's own
-	// sign-out, changes nothing
-	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
-	requireSessionsOrder(t, "AppController::Start",
-		sessionsCode(handlerSource(t, "AppController.cpp", controller, "sdk_.SetAuthInvalidHandler(")),
-		"sdk_.SetAuthInvalidHandler([this](std::stringcause){OnUi([this,cause]{OnAuthInvalid(cause);});")
-	requireSessionsOrder(t, "AppController::OnAuthInvalid",
-		sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnAuthInvalid(const std::string& cause) {")),
-		"if(!signedOutNotice_.Rejected(sdk_.IsLoggedIn(),cause))return;",
-		"sdk_.Logout();")
-	requireSessionsOrder(t, "AppController::OnAuthState",
-		sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnAuthState(AuthState state, const std::string& error) {")),
-		"if(state==AuthState::LoggedIn){balance_.Start();signedOutNotice_.Clear();}")
-	header := sessionsCode(ReadAppSource(t, "AppController.h"))
-	for _, want := range []string{
-		"authlogout::NoticeTakeSignedOutNotice(){returnsignedOutNotice_.Take();}",
-		"authlogout::SignedOutNoticesignedOutNotice_;",
-	} {
-		if !strings.Contains(header, want) {
-			t.Errorf("AppController.h: missing %s", want)
-		}
-	}
-	// nothing else reports a rejection or takes the notice: the user's own
-	// sign-outs (Settings, the account menu, delete account) call Logout alone
-	reports, takes, decisions := 0, 0, 0
-	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := StripComments(source)
-		decisions += strings.Count(code, "signedOutNotice_.Rejected(")
-		reports += strings.Count(code, "OnAuthInvalid(cause)")
-		if strings.Contains(code, "TakeSignedOutNotice()") && name != "AppController.h" && name != "MainWindow.xaml.cpp" {
-			t.Errorf("%s takes the signed-out notice; only the window's sign-in page does", name)
-		}
-		takes += strings.Count(code, "App().TakeSignedOutNotice()")
-	}
-	if decisions != 1 || reports != 1 || takes != 1 {
-		t.Errorf("the signed-out notice is decided %d times, reported to %d times and taken %d times; once each (OnAuthInvalid, the auth-invalid handler, MainWindow::ApplyAuthState)",
-			decisions, reports, takes)
-	}
-
-	// the sign-in page: after the sign-out's reset the window takes the
-	// notice and shows it; signed in, the notice goes
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	requireSessionsOrder(t, "MainWindow::ApplyAuthState",
 		sessionsCode(DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error) {")),
@@ -995,8 +868,7 @@ func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
 		"if(!loggedIn&&wasVisible){",
 		"login_->ResetToInitialStep();",
 		"if(showHome){login_->HideSignedOutNotice();}",
-		"elseif(constchar*notice=urnw::authlogout::NoticeKey(urnw::App().TakeSignedOutNotice());*notice){"+
-			"login_->ShowSignedOutNotice(urnw::sidecar::Say(notice,urnw::sidecar::InSentence(urnw::App().leftTeam())));}")
+		"else{settings_->CloseDeleteSheet();ApplySignedOutNotice();}")
 	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	loginBody := func(signature string) string {
 		return sessionsCode(DefinitionBody(t, "LoginPage.cpp", login, signature))
@@ -1037,7 +909,7 @@ func TestSignedOutRemotelyReachesTheSignInPage(t *testing.T) {
 	}
 
 	project := ReadAppSource(t, "App.vcxproj")
-	for _, item := range []string{`<ClInclude Include="AuthLogoutNotice.h" />`, `<ClInclude Include="AuthLogoutCause.h" />`} {
+	for _, item := range []string{`<ClInclude Include="AuthLogoutNotice.h" />`} {
 		if !strings.Contains(project, item) {
 			t.Errorf("App.vcxproj does not list %s", item)
 		}
@@ -1127,182 +999,27 @@ func TestSessionLimitSignInWiring(t *testing.T) {
 }
 
 // The account's own sign-in refused while this device's client stays signed
-// in: the sdk's AccountSignInRequired, which the Api reports in place of an
-// AuthLogout when the client is not of that sign-in's session, once it has
-// cleared the account's credential and kept the device (server
-// session/REVOKE-FINAL.md §10). Nothing signs out or disconnects: the main
-// window says the account needs a sign-in again, in the words the report's
-// cause calls for (REVOKE-UI-FINAL.md §5), until the notice is closed, or the
-// next sign-in or sign-out (TestAccountSignInNoticeWindowWiring). Every Api
-// the host binds subscribes, replacing the last one's subscription and
-// dropped with the host; its listener reads the report's cause by the Api's
-// handle before it marshals (a new sign-in clears the cause, so nothing reads
-// it later), and reports on its own handler (never the auth-invalid one,
-// which signs out whatever it hears). The one sign-out is this app's own
-// session signed out from Sessions, which its confirmation promised ("This
-// app will be signed out", REVOKE-UI-FINAL.md §4) and which shows no notice:
-// the controller signs out only when the Sessions page noted that confirmed
-// sign-out (AuthLogoutNotice.h AccountSignInStepFor, TestSessionsPresentation),
-// and a sign-in or a sign-out forgets the note and the notice.
-func TestAccountSignInRequiredKeepsTheDeviceAndShowsTheNotice(t *testing.T) {
-	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
-	requireSessionsOrder(t, "SdkHost::BindApiLocked",
-		sessionsCode(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BindApiLocked() {")),
-		"apiLogoutSub_.emplace(",
-		"apiAccountSignInSub_.reset();",
-		"apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this,api=api_->handle()]{"+
-			"ReadStoredSignIn();"+
-			"if(!onAccountSignInRequired_)return;"+
-			"onAccountSignInRequired_(authlogout::AccountSignInCause(api));}));")
-	// the sdk's report of a notice kept across a restart comes as the listener
-	// is added, before Initialize reads whether the app is signed in: the
-	// controller decides on the UI thread (AccountSignInStepFor), not this
-	// listener
-	bind := sessionsCode(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BindApiLocked() {"))
-	if at := strings.Index(bind, "apiAccountSignInSub_.emplace("); at < 0 || strings.Contains(bind[at:], "loggedIn_") {
-		t.Error("SdkHost::BindApiLocked drops an account sign-in report by its own reading of the sign-in")
-	}
-	if count := strings.Count(host, "addAccountSignInRequiredListener("); count != 1 {
-		t.Errorf("SdkHost.cpp subscribes to the account sign-in %d times; BindApiLocked does, for every Api", count)
-	}
-	if count := strings.Count(host, "onAccountSignInRequired_("); count != 1 {
-		t.Errorf("SdkHost.cpp reports the account sign-in from %d places; only the Api's listener may", count)
-	}
-	requireSessionsOrder(t, "SdkHost::~SdkHost", DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::~SdkHost() {"),
-		"apiLogoutSub_.reset();", "apiAccountSignInSub_.reset();")
-	header := sessionsCode(ReadAppSource(t, "SdkHost.h"))
-	for _, want := range []string{"usingAccountSignInRequiredHandler=std::function<void(std::stringcause)>;",
-		"voidSetAccountSignInRequiredHandler(AccountSignInRequiredHandlerh){onAccountSignInRequired_=std::move(h);}",
-		"std::optional<urnet::Sub>apiAccountSignInSub_;", "AccountSignInRequiredHandleronAccountSignInRequired_;"} {
-		if !strings.Contains(header, want) {
-			t.Errorf("SdkHost.h: missing %s", want)
-		}
-	}
-	// the report's own cause, through the c abi by the listener's handle
-	// (TestSessionsPresentationAgainstSdkHeader), and never through the
-	// wrapper later
-	if !strings.Contains(sessionsCode(ReadAppSource(t, "AuthLogoutCause.h")),
-		"inlinestd::stringAccountSignInCause(uint64_tapi){returnTakeCause(urnet_api_get_account_sign_in_required_cause(api));}") {
-		t.Error("AuthLogoutCause.h: AccountSignInCause no longer reads the Api's account sign-in cause by its handle")
-	}
-	reads := 0
-	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := StripComments(source)
-		reads += strings.Count(code, "urnet_api_get_account_sign_in_required_cause(")
-		if strings.Contains(code, "getAccountSignInRequiredCause(") {
-			t.Errorf("%s reads the account sign-in cause through the wrapper; the listener reads its report's, by its handle", name)
-		}
-	}
-	if reads != 1 {
-		t.Errorf("the app reads the account sign-in cause from %d places; AccountSignInCause only", reads)
-	}
-
-	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
-	requireSessionsOrder(t, "AppController::Start",
-		sessionsCode(handlerSource(t, "AppController.cpp", controller, "sdk_.SetAccountSignInRequiredHandler(")),
-		"sdk_.SetAccountSignInRequiredHandler([this](std::stringcause){OnUi([this,cause]{OnAccountSignInRequired(cause);});")
-	on := sessionsCode(DefinitionBody(t, "AppController.cpp", controller,
-		"void AppController::OnAccountSignInRequired(const std::string& cause) {"))
-	requireSessionsOrder(t, "AppController::OnAccountSignInRequired", on,
-		"switch(authlogout::AccountSignInStepFor(sdk_.IsLoggedIn(),ownSessionSignOut_)){",
-		"caseauthlogout::AccountSignInStep::None:", "return;",
-		"caseauthlogout::AccountSignInStep::SignOut:", "ownSessionSignOut_=false;", "sdk_.Logout();", "return;",
-		"caseauthlogout::AccountSignInStep::Notice:",
-		"SetAccountSignInNotice(authlogout::AccountSignInNoticeFor(cause));", "return;")
-	signOut := strings.Index(on, "caseauthlogout::AccountSignInStep::SignOut:")
-	notice := strings.Index(on, "caseauthlogout::AccountSignInStep::Notice:")
-	if signOut >= 0 && notice > signOut {
-		if strings.Contains(on[signOut:notice], "SetAccountSignInNotice(") {
-			t.Error("AppController::OnAccountSignInRequired shows the notice for this app's own sign-out from Sessions")
-		}
-		requireNone(t, "AppController::OnAccountSignInRequired, for a sign-in refused elsewhere", on[notice:],
-			"Logout(", "Disconnect", "StopServiceTunnel(", "SetProvideControlMode(", "signedOutNotice_")
-	}
-	if count := strings.Count(controller, "AccountSignInNoticeFor("); count != 1 {
-		t.Errorf("AppController.cpp words the account sign-in notice from %d places; OnAccountSignInRequired only", count)
-	}
-	requireSessionsOrder(t, "AppController::SetAccountSignInNotice",
-		sessionsCode(DefinitionBody(t, "AppController.cpp", controller,
-			"void AppController::SetAccountSignInNotice(authlogout::AccountSignInNotice notice) {")),
-		"if(notice==accountSignInNotice_)return;", "accountSignInNotice_=notice;",
-		"if(!windowVisible_||!window_)return;", "self->SetAccountSignInNotice(accountSignInNotice_);")
-	if count := strings.Count(sessionsCode(controller), "accountSignInNotice_="); count != 1 {
-		t.Errorf("AppController.cpp sets the account sign-in notice from %d places; SetAccountSignInNotice only", count)
-	}
-	// the close also ends the notice the sdk keeps across restarts
-	requireSessionsOrder(t, "AppController::DismissAccountSignInNotice",
-		sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::DismissAccountSignInNotice() {")),
-		"SetAccountSignInNotice(authlogout::AccountSignInNotice::None);", "sdk_.DismissAccountSignInNotice();")
-	requireSessionsOrder(t, "SdkHost::DismissAccountSignInNotice",
-		sessionsCode(DefinitionBody(t, "SdkHost.cpp", StripComments(ReadAppSource(t, "SdkHost.cpp")), "void SdkHost::DismissAccountSignInNotice() {")),
-		"std::lock_guard<std::mutex>lock(mutex_);", "if(api_)api_->dismissAccountSignInNotice();")
-	// a sign-in starting or a sign-out ends the notice; LoggedIn does not, so
-	// the notice the sdk reports again at a start from the stored sign-in stays
-	onAuthState := sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::OnAuthState(AuthState state, const std::string& error) {"))
-	requireSessionsOrder(t, "AppController::OnAuthState", onAuthState,
-		"if(state==AuthState::LoggedIn||state==AuthState::LoggedOut){ownSessionSignOut_=false;}",
-		"if(state==AuthState::Authenticating||state==AuthState::LoggedOut){"+
-			"SetAccountSignInNotice(authlogout::AccountSignInNotice::None);}")
-	// a refusal while the window was hidden shows on the next show, and a
-	// closed notice does not come back
-	requireSessionsOrder(t, "AppController::ReconcileWindowPresentation",
-		sessionsCode(DefinitionBody(t, "AppController.cpp", controller, "void AppController::ReconcileWindowPresentation() {")),
-		"if(!active)return;", "self->SetProFeaturesNotice(proFeaturesNotice_);",
-		"self->SetAccountSignInNotice(accountSignInNotice_);")
-	controllerHeader := sessionsCode(ReadAppSource(t, "AppController.h"))
-	public := controllerHeader
-	if at := strings.Index(controllerHeader, "private:"); at >= 0 {
-		public = controllerHeader[:at]
-	}
-	for _, want := range []string{"voidNoteOwnSessionSignOut(){ownSessionSignOut_=true;}", "voidDismissAccountSignInNotice();"} {
-		if !strings.Contains(public, want) {
-			t.Errorf("AppController.h: the public interface is missing %s", want)
-		}
-	}
-	if !strings.Contains(controllerHeader,
-		"authlogout::AccountSignInNoticeaccountSignInNotice_=authlogout::AccountSignInNotice::None;") {
-		t.Error("AppController.h: the account sign-in notice no longer starts with nothing to say")
-	}
-
-	// the page notes it for a confirmed sign-out of its current session, by the
-	// controller that signs it out, before the revoke; and nothing else does
-	page := StripComments(ReadAppSource(t, "SessionsPage.cpp"))
-	requireSessionsOrder(t, "SessionsPage::ConfirmSignOut",
-		sessionsCode(DefinitionBody(t, "SessionsPage.cpp", page, "winrt::fire_and_forget SessionsPage::ConfirmSignOut(std::string sessionId) {")),
-		"if(confirmed){",
-		"if(current&&controller_&&fence_.Admits(generation))urnw::App().NoteOwnSessionSignOut();",
-		"SignOut(sessionId,generation);")
-	notes := 0
-	for _, source := range appSourceFiles(t, ".cpp", ".h") {
-		notes += strings.Count(StripComments(source), "NoteOwnSessionSignOut(")
-	}
-	if notes != 2 {
-		t.Errorf("the app names NoteOwnSessionSignOut %d times; its definition and the Sessions page's confirmed sign-out of this session, once each", notes)
-	}
-}
-
-// The window's account sign-in notice (TestAccountSignInRequiredKeepsTheDeviceAndShowsTheNotice):
-// an InfoBar above every destination, inside HomeNav so it shows only while
-// signed in, in a row of its own over HomeContentRoot's, so it moves the
-// destinations down rather than covering them; closed and collapsed until it
-// has something to say. One writer gives it its words: the remote sign-out's
-// line and a space ahead of the sign-in line only when the cause called for
-// it (AuthLogoutNotice.h, TestSessionsPresentation). Its close button is the
-// controller's dismissal, and nothing else dismisses it.
+// in: nothing signs out or disconnects, and the main window says that the
+// account needs a sign-in again (REVOKE-UI-FINAL.md §5), as the shared host says
+// it (App/Sidecar/Host/SidecarHost.h). An InfoBar above every destination,
+// inside HomeNav so it shows only while signed in, in a row of its own over
+// HomeContentRoot's, so it moves the destinations down rather than covering
+// them; closed and collapsed until it has something to say. One writer gives it
+// its words: the remote sign-out's line and a space ahead of the sign-in line
+// only when the cause called for it (AuthLogoutNotice.h,
+// TestSessionsPresentation). Its close button is the person's dismissal, and
+// nothing else dismisses it.
 func TestAccountSignInNoticeWindowWiring(t *testing.T) {
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
-	requireSessionsOrder(t, "MainWindow::SetAccountSignInNotice",
-		sessionsCode(DefinitionBody(t, "MainWindow.xaml.cpp", window,
-			"void MainWindow::SetAccountSignInNotice(urnw::authlogout::AccountSignInNotice notice) {")),
-		"if(notice==accountSignInNotice_)return;", "accountSignInNotice_=notice;", "ApplyAccountSignInNotice();")
 	if count := strings.Count(window, "ApplyAccountSignInNotice();"); count != 1 {
-		t.Errorf("MainWindow.xaml.cpp writes the account sign-in notice from %d places, want 1 (SetAccountSignInNotice)", count)
+		t.Errorf("MainWindow.xaml.cpp writes the account sign-in notice from %d places, want 1 (OnSidecarChanged)", count)
 	}
 	apply := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAccountSignInNotice() {")
 	requireSessionsOrder(t, "MainWindow::ApplyAccountSignInNotice", sessionsCode(apply),
+		"urnw::App().sidecarHost().accountNoticeId();", "if(notice==accountNoticeId_)return;", "accountNoticeId_=notice;",
 		"autobar=AccountSignInNotice();",
-		"constchar*lead=urnw::authlogout::AccountSignInLeadKey(accountSignInNotice_);",
-		"constchar*line=urnw::authlogout::AccountSignInLineKey(accountSignInNotice_);",
+		"constchar*lead=urnw::authlogout::AccountSignInLeadKey(accountNoticeId_);",
+		"constchar*line=urnw::authlogout::AccountSignInLineKey(accountNoticeId_);",
 		"if(!*line){bar.IsOpen(false);bar.Visibility(Visibility::Collapsed);return;}",
 		"bar.Message(", "bar.Visibility(Visibility::Visible);", "bar.IsOpen(true);")
 	// with its whitespace: the space between the two lines is part of the words
@@ -1313,17 +1030,13 @@ func TestAccountSignInNoticeWindowWiring(t *testing.T) {
 		sessionsCode(handlerSource(t, "MainWindow.xaml.cpp", window, "AccountSignInNotice().Closed(")),
 		"sender.Visibility(Visibility::Collapsed);",
 		"if(args.Reason()!=Microsoft::UI::Xaml::Controls::InfoBarCloseReason::CloseButton)return;",
-		"urnw::App().DismissAccountSignInNotice();")
+		"urnw::App().sidecarHost().DismissAccountNotice();")
 	dismissals := 0
 	for _, source := range appSourceFiles(t, ".cpp", ".h") {
-		dismissals += strings.Count(StripComments(source), "App().DismissAccountSignInNotice(")
+		dismissals += strings.Count(StripComments(source), "sidecarHost().DismissAccountNotice(")
 	}
 	if dismissals != 1 {
 		t.Errorf("the app dismisses the account sign-in notice from %d places; its close button only", dismissals)
-	}
-	if !strings.Contains(sessionsCode(ReadAppSource(t, "MainWindow.xaml.h")),
-		"urnw::authlogout::AccountSignInNoticeaccountSignInNotice_=urnw::authlogout::AccountSignInNotice::None;") {
-		t.Error("MainWindow.xaml.h: the window's account sign-in notice no longer starts with nothing to say")
 	}
 
 	named, err := xamlNamedElements(ReadAppSource(t, "MainWindow.xaml"))

@@ -139,8 +139,8 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 // and on the session's page.
 func TestACopiedSessionSaysSo(t *testing.T) {
 	for _, place := range []struct{ file, function, words string }{
-		{"Sidecar/Areas/Bot/SessionAccess.cpp", "void AddShown(", `Say("agent_access_copy_yours", InSentence(page.harness_name))`},
-		{"Sidecar/Areas/Settings/ApprovalParts.cpp", "void AddApprovalSessionTerms(", `Say("agent_access_copy_asked", InSentence(session.harness_name))`},
+		{"Sidecar/Areas/Bot/SessionAccess.cpp", "void AddShown(", `Say("agent_access_copy_yours", account::HarnessIn(page.harness_name))`},
+		{"Sidecar/Areas/Settings/ApprovalParts.cpp", "void AddApprovalSessionTerms(", `Say("agent_access_copy_asked", account::HarnessIn(session.harness_name))`},
 		{"Sidecar/Areas/Account/SharedSessionsScreen.cpp", "static void AddCopied(", `Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name)`},
 	} {
 		body := DefinitionBody(t, place.file, StripComments(ReadAppSource(t, place.file)), place.function)

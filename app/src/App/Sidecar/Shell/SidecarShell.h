@@ -29,9 +29,9 @@
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
+#include "Sidecar/Areas/Burner/BrowserAsk.h"
 #include "Sidecar/Areas/Settings/PrivateInput.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
-#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -76,6 +76,12 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     std::function<void(bool leave)> leaveOutOfCapture;
     // the page Account has a row to the network's own domains, or none
     std::function<void(bool shown)> accountDomains;
+    // The network's name: the page Account shows the form that changes it, and the name that
+    // the network has now stands everywhere.
+    std::function<void()> editName;
+    std::function<void(const std::string& name)> nameChanged;
+    // the browsers that ask to use Burner, the app's one watch of them; null in a preview
+    std::shared_ptr<burner::BrowserWatch> browsers;
     // what the plans need of the app around the sidecar (Plans.h)
     Plans::Callbacks plans;
     // SettingsGroups says something new
@@ -109,7 +115,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void OnActivated() { plans_->OnReturn(); }
   void SetDeveloper(bool developer);
   // What the app's balance says of the network, at each change.
-  void SetPlanAccount(const PlanAccount& account) { plans_->SetAccount(account); }
+  void SetPlanGuest(const std::string& guest) { plans_->SetGuest(guest); }
   // The person signs out: asked first about what goes with it.
   void SignOut(SignOutStart start) { signOut_->Begin(std::move(start)); }
   // The width of the list beside the window's destinations, 0 for none.
@@ -119,6 +125,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // One of the window's destinations, opened by the window's own code.
   void OpenDestination(const std::string& tag);
   void Follow(Section section, std::vector<Route> routes);
+  // X's hand-back of a claim on a name: to the page of the network's name, which opens where
+  // it isn't there.
+  void NameReturned(const std::string& url);
   // A screen opened by one of the window's destinations, over it. `returned` runs once
   // Back has shown that destination again: the keyboard goes on where it was.
   void OpenOver(Route route, std::function<void()> returned);
@@ -207,6 +216,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // before the screens, which listen to it
   std::shared_ptr<Plans> plans_;
   std::shared_ptr<settings::SettingsWaiting> settingsWaiting_;
+  std::unique_ptr<burner::BrowserAsk> browserAsk_;
+  // the network's name, between its page and the window
+  const std::shared_ptr<NameLink> name_ = std::make_shared<NameLink>();
   std::shared_ptr<const std::function<void()>> settingsListening_;
 
   Navigator navigator_;

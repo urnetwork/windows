@@ -29,6 +29,7 @@
 #include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/AutoApprovalWords.h"
+#include "Sidecar/Core/NameWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
@@ -231,7 +232,7 @@ void TestFileLinkWords() {
 void TestTeamChangeKeys() {
   using namespace urnw::sidecar;
   for (const char* id : {"roles", "member_admit", "device_admit", "enclave_admit", "device_revoke", "suspend",
-                         "unsuspend", "role_rights", "recovery_code"}) {
+                         "unsuspend", "role_rights", "role_follow", "recovery_code"}) {
     CHECK(Is(TeamChangeTitleKey(id), (std::string("team_change_") + id).c_str()));
   }
   CHECK(Is(TeamChangeTitleKey("member_remove"), "team_remove"));
@@ -309,6 +310,32 @@ void TestAutoApprovalWords() {
   CHECK(!AutoApprovalKey("asked", "support", true).takesPlace);
   CHECK(Is(AutoApprovalKey("asked", "", false).key, "auto_approvals_asked_other"));
   CHECK(Is(AutoApprovalKey("asked", "a_newer_one", true).key, "auto_approvals_asked_other"));
+}
+
+void TestNameWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  // an error that this app doesn't know still says that nothing changed
+  CHECK(!NameErrorKey(""));
+  CHECK(Is(NameErrorKey(kNew), "name_error_failed"));
+  for (const char* id : {"changed", "expired", "limit", "name_taken", "not_started_here", "offline", "x_cancelled"}) {
+    CHECK(Is(NameErrorKey(id), (std::string("name_error_") + id).c_str()));
+  }
+  // anything else without words says nothing
+  for (const auto key : {NameReasonKey, NameClaimKey, NameOfferKey, NameAddressKey, NameCaseKindKey, NameCaseGroundKey,
+                         NameCaseByKey, NameCaseEntryKey, NameCaseStageKey, NameCaseOutcomeKey, NameGroundKey,
+                         NameGroundLineKey, NameReportKey}) {
+    CHECK(!key("") && !key(kNew));
+  }
+  for (const char* id : {"cancelled", "lapsed", "moved", "person", "refused", "waiting"}) {
+    CHECK(Is(NameClaimKey(id), (std::string("name_claim_") + id).c_str()));
+  }
+  // the side that has to answer is told so
+  CHECK(Is(NameCaseStateKey("answering", "holder"), "name_case_state_answering_you"));
+  CHECK(Is(NameCaseStateKey("answering", "claimant"), "name_case_state_answering"));
+  CHECK(!NameCaseStateKey(kNew, "holder"));
+  // a message's text says it all
+  CHECK(!NameCaseEntryKey("message"));
 }
 
 void TestNetworkShareWords() {
@@ -462,13 +489,10 @@ void TestRepositoryWords() {
 
 void TestCloudSignIn() {
   using namespace urnw::sidecar;
-  for (const char* id : {"CLOUD_SIGN_IN", "CLOUD_ACCESS_REMOVED", "CLOUD_SIGN_IN_ENDED", "CLOUD_OTHER_ACCOUNT"}) {
-    CHECK(CloudAsksSignIn(id));
-  }
-  CHECK(!CloudAsksSignIn("") && !CloudAsksSignIn("CLOUD_DENIED") && !CloudAsksSignIn("CLOUD_SIGN"));
-  // these say that nothing was lost, or that it was another account
-  CHECK(CloudSaysWhySignIn("CLOUD_SIGN_IN_ENDED") && CloudSaysWhySignIn("CLOUD_OTHER_ACCOUNT"));
-  CHECK(!CloudSaysWhySignIn("CLOUD_SIGN_IN") && !CloudSaysWhySignIn("CLOUD_ACCESS_REMOVED"));
+  CHECK(CloudCardSaysSignIn("CLOUD_SIGN_IN") && CloudCardSaysSignIn("CLOUD_ACCESS_REMOVED"));
+  // these say that nothing was lost, or that it was another account, and the rest what failed
+  CHECK(!CloudCardSaysSignIn("CLOUD_SIGN_IN_ENDED") && !CloudCardSaysSignIn("CLOUD_OTHER_ACCOUNT"));
+  CHECK(!CloudCardSaysSignIn("") && !CloudCardSaysSignIn("CLOUD_DENIED") && !CloudCardSaysSignIn("CLOUD_SIGN"));
 
   const auto foot = [](bool signingIn, bool failed, bool again, bool first) {
     const CloudMakingFoot made = CloudMakingFootOf(signingIn, failed, again, first);
@@ -621,6 +645,10 @@ void TestEnclaveInternetWords() {
   CHECK(Is(InternetWarningKey("took_input"), "approval_note_does_internet_after"));
   CHECK(Is(InternetWarningKey("provider_sees"), "approval_note_does_straight"));
   CHECK(!InternetWarningKey(""));
+  // the provider keys go on only with the warning that stood there
+  CHECK(!EnclaveKeysWarningOf("").key && EnclaveKeysWarningOf("").canAgree);
+  CHECK(Is(EnclaveKeysWarningOf("cathedral").key, "bridge_enclave_keys_cathedral") && EnclaveKeysWarningOf("cathedral").canAgree);
+  CHECK(!EnclaveKeysWarningOf("of_a_later_core").canAgree);
 }
 
 }  // namespace
@@ -636,6 +664,7 @@ int main() {
   TestCloudParts();
   TestFileLinkWords();
   TestAutoApprovalWords();
+  TestNameWords();
   TestNetworkShareWords();
   TestEnclaveInternetWords();
   TestSettingToConfirmWords();

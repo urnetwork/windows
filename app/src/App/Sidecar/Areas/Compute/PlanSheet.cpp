@@ -20,7 +20,6 @@
 #include "Sidecar/Areas/Compute/PayCode.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
-#include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::compute {
 
@@ -36,8 +35,6 @@ using PlanRow = urnet::SidecarComputePlanRow;
 
 namespace {
 
-// where the monthly cap of pay as you go is set
-constexpr char kWebPage[] = "https://ur.io/app/account/compute";
 constexpr std::chrono::seconds kTryAgainAfter{1};
 
 const PlanRow* PlanOf(const Snapshot& now, const std::string& plan) {
@@ -371,9 +368,14 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
   if (now.raise_cap && now.may_buy) {
     items.push_back({.key = "raise",
                      .part = kit::Group{{{.key = "raise",
-                                          .title = Loc("compute_tier_raise"),
+                                          .title = Loc("compute_paygo_raise"),
                                           .end = kit::End::Go(),
-                                          .press = [] { OpenLink(kWebPage); }}}}});
+                                          .press = [this] {
+                                            Leave([plans = context_.plans, open = context_.open] {
+                                              plans->OpenPaygo();
+                                              open({"T7", ""});
+                                            });
+                                          }}}}});
   }
 }
 

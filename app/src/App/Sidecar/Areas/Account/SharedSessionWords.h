@@ -19,6 +19,8 @@ namespace urnw::sidecar::account {
 
 // The person of a sentence: their address, or where the network has none their device.
 std::wstring TeammateIn(const std::string& personName, const std::string& deviceName);
+// The program that a session runs in, one with no name of its own too.
+std::wstring HarnessIn(const std::string& harnessName);
 // "Claude Code on Ben's laptop", or the one of them that is known.
 kit::hstring SessionPlaceText(const std::string& harnessName, const std::string& deviceName);
 // A SidecarAgentLevel* value; "" for nothing and for one that isn't known here.

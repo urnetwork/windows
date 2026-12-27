@@ -9,7 +9,6 @@
 #include <winrt/Windows.System.h>
 
 #include "Log.h"
-#include "Sidecar/Core/AccountSignIn.h"
 
 namespace urnw::sidecar {
 
@@ -18,18 +17,14 @@ namespace {
 // later than that the person is elsewhere, and a sheet would come out of nowhere
 constexpr std::chrono::seconds kAskedFor{5};
 
-void Tell(const Plans::Controller& controller, const PlanAccount& before, const PlanAccount& account) {
-  // the payment that waits for this goes on, so what it is judged by comes first
-  controller.setProStore(account.proStore);
-  if (account.proRenewals) {
-    if (before.proRenewals) {
-      for (const auto& [store, renewMillis] : *before.proRenewals) {
-        if (!account.proRenewals->contains(store)) controller.setProRenewal(store, 0);
-      }
-    }
-    for (const auto& [store, renewMillis] : *account.proRenewals) controller.setProRenewal(store, renewMillis);
-  }
-  controller.setGuest(account.guest);
+// Why the account's own sign-in is asked for: to buy, or for pay as you go.
+const char* MoneySignInKey(const std::string& purchaseState) {
+  return purchaseState == urnet::SidecarComputePurchaseAccountSignIn ? "compute_buy_sign_in" : "compute_paygo_sign_in";
+}
+
+const char* MoneySignInOutcome(std::optional<bool> kept) {
+  if (!kept) return urnet::SidecarComputeOutcomeFailed;
+  return *kept ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled;
 }
 
 }  // namespace
@@ -47,7 +42,7 @@ Plans::Plans(SidecarHost& host, Callbacks callbacks)
           if (purchase && purchase->state == urnet::SidecarComputePurchaseDone &&
               std::exchange(toldPurchase_, purchase->purchase_id) != purchase->purchase_id) {
             // the rest of the app learns of the plan
-            callbacks_.readAccount({});
+            callbacks_.readAccount();
           }
         }
         Changed();
@@ -57,11 +52,10 @@ Plans::Plans(SidecarHost& host, Callbacks callbacks)
 
 void Plans::OpenController(std::function<Controller()> open) {
   toldPurchase_ = 0;
-  holder_.Open([open = std::move(open), account = account_]() -> Controller {
+  holder_.Open([open = std::move(open)]() -> Controller {
     Controller controller = open();
     if (!controller) return {};
     controller.setBuild(urnet::ClientDistributionWindows, false);
-    Tell(controller, {}, account);
     return controller;
   });
 }
@@ -79,7 +73,7 @@ bool Plans::isPaying() const {
   const Snapshot* snapshot = now();
   if (!snapshot) return false;
   const std::string state = snapshot->purchase ? snapshot->purchase->state : std::string();
-  return !snapshot->sheet.empty() || isPaygoOpen() ||
+  return !snapshot->sheet.empty() || isPaygoOpen() || isChangeOpen() ||
          !(state == urnet::SidecarComputePurchaseNone || state == urnet::SidecarComputePurchaseDone ||
            state == urnet::SidecarComputePurchaseFailed || state == urnet::SidecarComputePurchaseNotPaid);
 }
@@ -106,18 +100,11 @@ void Plans::OnHost() {
 }
 
 void Plans::OnReturn() {
-  const Snapshot* snapshot = now();
-  if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;
-  // there it asks the sellers for their prices anew, which only the person does
-  if (snapshot->sheet == urnet::SidecarComputeSheetIndexer || snapshot->sheet == urnet::SidecarComputeSheetTask) return;
-  Act([](const Controller& controller) { controller.refresh(); });
+  Act([](const Controller& controller) { controller.returned(); });
 }
 
-void Plans::SetAccount(const PlanAccount& account) {
-  if (account == account_) return;
-  const PlanAccount before = std::exchange(account_, account);
-  Act([before, account](const Controller& controller) { Tell(controller, before, account); });
-  Changed();
+void Plans::SetGuest(const std::string& guest) {
+  if (std::exchange(guest_, guest) != guest) Changed();
 }
 
 void Plans::ShowSample(Snapshot sample) {
@@ -188,6 +175,19 @@ void Plans::ClosePaygo() {
   Act([](const Controller& controller) { controller.closePaygo(); });
 }
 
+bool Plans::isChangeOpen() const {
+  const Snapshot* snapshot = now();
+  return snapshot && snapshot->change && snapshot->change->open;
+}
+
+void Plans::OpenChange() {
+  Ask([](const Controller& controller) { controller.openChange(); }, Needs::SignIn);
+}
+
+void Plans::CloseChange() {
+  Act([](const Controller& controller) { controller.closeChange(); });
+}
+
 void Plans::ManageRenewal(const std::string& market) {
   Act([market](const Controller& controller) { controller.manageRenewal(market); });
 }
@@ -209,20 +209,15 @@ void Plans::RunHandoffs() {
 }
 
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
-  if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
-    callbacks_.readAccount([weak = weak_from_this()] {
-      const auto self = weak.lock();
-      if (!self) return;
-      // the same answer again is one too; the controller stops waiting by itself
-      self->Act([guest = self->account_.guest](const Controller& controller) { controller.setGuest(guest); });
-    });
-    return;
-  }
   // after a sign-in the payment goes on by itself, or is dropped where the person left the
   // step; it has no id of its own
   const int64_t id = handoff.kind == urnet::SidecarComputeHandoffAddSignIn ? 0 : handoff.handoff_id;
   Do(handoff, [weak = weak_from_this(), id, kind = handoff.kind](const char* outcome) {
-    if (const auto self = weak.lock()) self->Answer(id, kind, outcome);
+    const auto self = weak.lock();
+    if (!self) return;
+    self->Answer(id, kind, outcome);
+    // the network may be no guest's any more
+    if (kind == urnet::SidecarComputeHandoffAddSignIn) self->OnReturn();
   });
 }
 

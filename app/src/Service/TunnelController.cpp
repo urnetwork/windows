@@ -196,6 +196,8 @@ TunnelController::TunnelController()
   // config: the kept kill switch arms at service start (RestoreKillSwitchFloor)
   // with the apps and hosts the user sends directly already let out.
   LoadSplitRules();
+  // And the last network's own routes, which that floor holds off the LAN.
+  LoadNetworkRoutes();
   // An upload's end pushes the status that carries it, as a transition does.
   logUploadFlight_->SetOnFinished([this] { NotifyStateChanged(); });
   // Before any connect, the driver's image says whether per-app split
@@ -230,6 +232,9 @@ TunnelController::~TunnelController() {
   }
   splitWatchWake_.notify_all();
   if (splitWatchThread_.joinable()) splitWatchThread_.join();
+  // The same for the thread that installs the network's own routes.
+  networkRoutesFeed_->Stop();
+  if (networkRoutesThread_.joinable()) networkRoutesThread_.join();
   Stop();
   // A log upload still zipping is given a moment to come out of the sdk's
   // call, and no more: it holds nothing of this object, and the service's exit
@@ -389,6 +394,9 @@ WfpConfig TunnelController::BaseWfpConfig() const {
   cfg.app_split_paths = WidePaths(rules.app_paths);
   cfg.bypass_routes = rules.bypass_routes;
   cfg.dns_client_image_path = DnsClientImagePath();
+  // The network's own routes, in every state too: held off the LAN with the
+  // tunnel down or changing. Not session state either (TunnelNetworkRoutes.cpp).
+  cfg.network_routes = HeldNetworkRoutes();
   return cfg;
 }
 
@@ -1416,6 +1424,9 @@ proto::TunnelStatus TunnelController::StartLocked(const proto::StartTunnel& conf
     // it comes back. Recorded only, as the two above.
     egress_->SetOnNetworkAvailable(
         [this](bool available) { deadTunnelWatchdog_.NoteNetworkAvailable(available); });
+    // This device's own addresses, which the network's routes leave out. The
+    // tunnel's device only; an rpc-only one owns no tun.
+    if (!rpcOnly) egress_->SetOnObserved([this, tun = egressExcludeLuid] { ReadLocalPath(tun); });
     egress_->Start();  // logs the chosen interface; keeps it current on change
     // The binding Status() reports, from the monitor that owns it (see
     // liveEgressIndex4_). Start() has reported it already when there is one;
@@ -1717,6 +1728,7 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
               else
                 settings.dns_servers_v6 = {urnet::getDefaultTunnelDnsAddressIpv6()};
             }
+            StartNetworkRoutesLocked(settings);
             step = "packet pump and split tunnel";
             // Use the latest app rules, and prepare both directions before
             // capture routes exist. The pump starts with its destination gate
@@ -1757,6 +1769,7 @@ CaptureResult TunnelController::BringUpTunnelLocked(CaptureReadiness& readiness,
             SetActiveMarker(true);
             if (!netConfig_->Apply(settings))
               throw std::runtime_error("network configuration failed");
+            InstallNetworkRoutesLocked();
             appliedResolvers_ = settings.dns_servers_v4;
             tunAddressV4_ = settings.local_address_v4;
             appliedResolversV6_ = netConfig_->AppliedIpv6()
@@ -2102,6 +2115,9 @@ void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfIn
   // being called from its own evaluator thread — which it always is when the
   // failsafe is what got us here — and detaches instead of joining itself.
   deadTunnelWatchdog_.Stop();
+  // Nothing the ending session's device still says about its routes is applied;
+  // the last list stays held (TunnelNetworkRoutes.cpp).
+  networkRoutesFeed_->End();
 
   // --- THE ORDER OF THE UNWIND, WHICH IS THE FIX ----------------------------
   //
@@ -2369,6 +2385,7 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
     egress_->SetOnNetworkEvent(nullptr);
     egress_->SetOnNetworkQualityEvent(nullptr);
     egress_->SetOnNetworkAvailable(nullptr);
+    egress_->SetOnObserved(nullptr);
   }
 
   // Take splitMutex_ only to MOVE the client out, never across the close. The
@@ -2433,6 +2450,9 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
   // the worker has stopped the pump.
   auto device = std::move(device_);
   device_.reset();
+  // Closed with the device, on the worker, as any call into the sdk; it reaches
+  // only the feed, which has ended.
+  auto networkRoutes = std::move(networkRoutesSub_);
   auto adapter = std::move(adapter_);
   adapter_.reset();
   auto wintun = std::move(wintun_);
@@ -2468,7 +2488,8 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
   const bool finished = RunBounded(
       kSdkTeardownBudget,
       [pump = std::move(pump), split = std::move(split),
-       egress = std::move(egress), device = std::move(device),
+       egress = std::move(egress), networkRoutes = std::move(networkRoutes),
+       device = std::move(device),
        adapter = std::move(adapter), wintun = std::move(wintun),
        space = std::move(space), flight = logUploadFlight_, handback]() mutable {
         if (pump) pump->Stop();
@@ -2477,6 +2498,7 @@ bool TunnelController::TearDownSessionLocked(bool keepDevice, KeptSessionDevice*
         // After this returns no further change callbacks can run.
         if (egress) egress->Stop();
         egress.reset();
+        networkRoutes = urnet::Sub{};
         if (handback) {
           // The device stays: take off it only what the session put on it. The
           // destination first, so the window it carried ends with the session
@@ -2986,6 +3008,9 @@ bool TunnelController::Logout(const std::string& networkSpaceJson) {
   excludedPaths_.clear();
   allowlist_ = false;
   StoreSplitRules(split::Rules{});
+  // The network's own routes are the account's too: a kill switch that stays on
+  // no longer holds them off the LAN.
+  ApplyNetworkRoutesLocked({});
   // ...and what the sdk stored in the account's space: a DeviceLocal persists
   // its client credential and instance there when it starts, with its peer pins
   // and transport policy. Imported here rather than looked up, because a

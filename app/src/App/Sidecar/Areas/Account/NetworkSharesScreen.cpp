@@ -17,6 +17,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Settings/SecretField.h"
@@ -268,6 +269,10 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     OpenInner("share-" + share.key,
               share.network_name.empty() ? Loc("netshare_other_network") : NameText(share.network_name),
               [this] { Act([](const Controller& c) { c.select(""); }); });
+    inner().SetMenu(share.network_name.empty()
+                        ? std::vector<kit::Action>{}
+                        : std::vector<kit::Action>{ReportNameAction(context(), share.network_name,
+                                                                    urnet::SidecarNameReportPlaceShare)});
     std::vector<kit::Item> items;
     AddNotice(items, *now_, &share);
     AddNetwork(items, share.network_name, share.network_id);
@@ -419,6 +424,14 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
         parts.items.push_back(NoteItem("until", Say("bot_thr_until", DateIn(look->ends_at_millis))));
       }
       parts.items.push_back(WordsItem("line", Say("netshare_accept_line", NetworkIn(look->network_name))));
+      kit::Action report = ReportNameAction(context(), look->network_name, urnet::SidecarNameReportPlaceShare);
+      // the report is a page, and the sheet stands over every page
+      report.run = [this, open = report.run] {
+        CloseLook();
+        Act([](const Controller& c) { c.cancelLook(); });
+        look_.Close(open);
+      };
+      parts.items.push_back({.key = "report", .part = kit::Actions{{std::move(report)}}});
       parts.asked = AskedOf("accept", look->revision, look->network_name, look->network_id, look->targets);
       parts.action = {.label = Loc("netshare_accept"),
                       .run = [this, revision = look->revision] {

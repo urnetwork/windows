@@ -27,7 +27,6 @@
 #include <nlohmann/json.hpp>
 
 #include "ApiErrorKindSdk.h"
-#include "AuthLogoutCause.h"
 #include "BalanceGate.h"
 #include "Config.h"
 #include "BittensorWalletFlow.h"
@@ -759,43 +758,14 @@ void SdkHost::BindApiLocked() {
   // emails are placed in the reader's day and written in their language
   // (server controller/mail_context.go).
   api_->setMailLocale(LocalTimeZoneId(), DeviceLanguages());
-  // The sdk drops the account's credential on a confirmed 401 against it, and
-  // after a sign-out of this session from the Sessions page, and tells this
-  // Api's logout listeners. The app then signs out the way it does when the
-  // device's credential is rejected; without this it stayed signed in on a
-  // credential the sdk no longer had. A sign-out already done ignores it. The
-  // rejection's cause is read here, by the Api's handle, before the hop
-  // (AuthLogoutCause.h). On an sdk thread: the handler marshals, and signs
-  // out once for this report and the device's of the same rejection
-  // (AppController, AuthLogoutNotice.h).
+  // The sdk drops a rejected credential from the stored sign-in before its listeners
+  // run, on an sdk thread: read it again (ReadStoredSignIn). What the rejection means
+  // for this app, a sign-out or a notice, is the shared host's to say
+  // (Sidecar/Host/SidecarHost.h), which hears the same reports.
   apiLogoutSub_.reset();
-  apiLogoutSub_.emplace(api_->addAuthLogoutListener([this, api = api_->handle()] {
-    // a rejected network credential is dropped from the stored sign-in before
-    // the listeners run: read it again before anyone is told (ReadStoredSignIn)
-    ReadStoredSignIn();
-    if (!loggedIn_.load(std::memory_order_acquire) || !onAuthInvalid_) return;
-    onAuthInvalid_(authlogout::ApiCause(api));
-  }));
-  // When the device's client is not of the rejected sign-in's session (one
-  // registered before sessions were tagged, say), the sdk drops only the
-  // account's credential, keeps the client and signs nothing out: it tells
-  // this Api's account sign-in listeners instead of its logout listeners, and
-  // the main window says the account needs a sign-in again (AppController::
-  // OnAccountSignInRequired, AuthLogoutNotice.h). The report's cause is read
-  // here, by the Api's handle, before the hop (AuthLogoutCause.h
-  // AccountSignInCause). On an sdk thread: the handler marshals. The sdk
-  // keeps the notice across restarts and reports it again as this listener is
-  // added, from the space's start, before this host has read whether it is
-  // signed in: the controller decides on the UI thread whether a report still
-  // applies (AccountSignInStepFor with IsLoggedIn), so none is dropped here.
+  apiLogoutSub_.emplace(api_->addAuthLogoutListener([this] { ReadStoredSignIn(); }));
   apiAccountSignInSub_.reset();
-  apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this, api = api_->handle()] {
-    // the sdk dropped the account's credential from the stored sign-in before
-    // it reports: read it again before anyone is told (ReadStoredSignIn)
-    ReadStoredSignIn();
-    if (!onAccountSignInRequired_) return;
-    onAccountSignInRequired_(authlogout::AccountSignInCause(api));
-  }));
+  apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this] { ReadStoredSignIn(); }));
 }
 
 void SdkHost::OpenReengageLocked() {
@@ -2229,6 +2199,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         const std::uint64_t settingsRevision = BeginStoredSettingsRead();
         PublishStoredSettings(settingsRevision, ReadStoredSettingsFrom(*localState_));
       }
+      if (onSidecarSession_) onSidecarSession_();
       ok = true;
     } catch (const std::exception& e) {
       LogError("sdkhost: switch network space to '{}' failed: {}", hostName, e.what());
@@ -2430,6 +2401,11 @@ void SdkHost::WatchAdvancedLocked() {
 std::string SdkHost::ExitFilterStatus() const {
   std::scoped_lock lock(exitFilterMutex_);
   return exitFilterStatus_;
+}
+
+void SdkHost::SetNameReturnHandler(std::function<void(std::string url)> handler) {
+  std::scoped_lock lock(nameReturnMutex_);
+  nameReturnHandler_ = std::move(handler);
 }
 
 void SdkHost::SetExitFilterStatusHandler(std::function<void(std::string status)> handler) {
@@ -3262,6 +3238,14 @@ void SdkHost::SetupWalletCallbacks() {
   // provider, which checks the echoed state and the token's nonce itself.
   wallet_.on_microsoft_return = [this](std::string url) {
     HandleBrowserSignInReturn(urnet::AuthJwtTypeMicrosoft, url);
+  };
+  wallet_.on_name_return = [this](std::string url) {
+    std::function<void(std::string)> handler;
+    {
+      std::scoped_lock lock(nameReturnMutex_);
+      handler = nameReturnHandler_;
+    }
+    if (handler) handler(std::move(url));
   };
   wallet_.on_x_return = [this](std::string url) {
     HandleBrowserSignInReturn(urnet::AuthJwtTypeX, url);
@@ -4803,51 +4787,22 @@ void SdkHost::CloseNetworkMenu() {
   }
 }
 
-urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {
-  std::scoped_lock lock(mutex_);
-  if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};
-  urnet::SidecarShellViewController shell = networkSpace_->getApi().openSidecarShellViewController();
-#if defined(_DEBUG)
-  wchar_t developer[4] = {};
-  const DWORD length = ::GetEnvironmentVariableW(L"URNETWORK_SIDECAR_SHELL", developer, 4);
-  shell.setBuild(/*developer_switch_allowed=*/true, /*test_channel=*/false);
-  shell.setDeveloperShell(length == 1 && developer[0] == L'1');
-#else
-  shell.setBuild(/*developer_switch_allowed=*/false, /*test_channel=*/false);
-#endif
-  return shell;
-}
-
 urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {
   std::scoped_lock lock(mutex_);
   if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};
   return networkSpace_->getApi();
 }
 
-std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {
+urnet::Api SdkHost::TellSidecarHost(const urnet::SidecarDesktopHost& host) {
   std::scoped_lock lock(mutex_);
-  if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
-  // no presence signer: Windows has none yet, and the daemon refuses what needs
-  // one in its own words. It returns at once and asks the daemon on its own thread
-  urnet::Api api = networkSpace_->getApi();
-  urnet::SidecarDaemonSettings settings =
-      urnet::defaultSidecarDaemonSettings().value_or(urnet::SidecarDaemonSettings{});
-  // this process runs it, unless the person's own ur does; no program is started
-  settings.in_app = true;
-  urnet::SidecarDaemon daemon = api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, settings);
-  return {std::move(daemon), std::move(api)};
-}
-
-urnet::SidecarDaemon SdkHost::OpenSignedOutDaemon() {
-  std::scoped_lock lock(mutex_);
-  if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
-  return networkSpace_->getApi().openSidecarDaemon(asyncLocalState_->getLocalState(), {},
-                                                   urnet::defaultSidecarDaemonSettings());
-}
-
-void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {
-  std::scoped_lock lock(mutex_);
-  if (device_) sidecar.setForwardingDevice(*device_);
+  if (!networkSpace_) return {};
+  host.setNetworkSpace(*networkSpace_);
+  if (device_) {
+    host.setDevice(*device_);
+  } else {
+    host.setDevice(urnet::Device{});
+  }
+  return networkSpace_->getApi();
 }
 
 void SdkHost::GiveLogDevice(const urnet::SidecarSupportViewController& controller) {
@@ -5741,8 +5696,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     BeginExitFilterStatus(generation, device_->handle());
     // and the hotspot proxy's join notification (its listener is below)
     BeginProxyDeviceEvents(generation);
-    // and the sidecar's forwarding goes through it, while the gate is open
-    if (onSidecarDevice_) onSidecarDevice_();
+    // and the sidecar's forwarding goes through it
+    if (onSidecarSession_) onSidecarSession_();
     // and the DNS editor's blocked count reads by this handle, for this session
     {
       std::scoped_lock lock(dnsBlockedCountMutex_);
@@ -5832,19 +5787,11 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
 
     // These session listeners are functional rather than presentational: auth
     // invalidation and tray connection state must keep working while hidden.
-    // The device is built on this space's Api, so its logout reports the
-    // rejection the Api's listener reports (BindApiLocked), after it, a 401
-    // that came back over the rpc included. It reads the device's cause by the
-    // device's handle before the hop (AuthLogoutCause.h), and the app signs
-    // out once for the two reports (AppController, AuthLogoutNotice.h).
     // Each reads the stored sign-in again first (ReadStoredSignIn), so the ui
     // the handler tells reads what the sdk stored: the device removes its
     // sign-in before it reports a logout, and stores a refreshed jwt before it
     // reports the refresh.
-    subs_.push_back(device_->addAuthLogoutListener([this, device = device_->handle()] {
-      ReadStoredSignIn();
-      if (onAuthInvalid_) onAuthInvalid_(authlogout::DeviceCause(device));
-    }));
+    subs_.push_back(device_->addAuthLogoutListener([this] { ReadStoredSignIn(); }));
     subs_.push_back(device_->addJwtRefreshListener([this](std::string) {
       ReadStoredSignIn();
       if (onJwtRefreshed_) onJwtRefreshed_();
@@ -10006,8 +9953,9 @@ void SdkHost::EnsureLocationsLocked() {
   // PeerViewController: connected AND provide-enabled peers only (SDK filters).
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
-      [this, peerVc = *peerVc_](std::optional<urnet::NetworkPeerList> peers) {
-        peersListOff_.store(peerVc.getListOff());
+      // by its handle, which answers nothing once a teardown has released it
+      [this, peerVc = peerVc_->handle()](std::optional<urnet::NetworkPeerList> peers) {
+        peersListOff_.store(urnet_peer_view_controller_get_list_off(peerVc));
         if (onPeersObserver_) onPeersObserver_(peers);
         if (onPeers_) onPeers_(std::move(peers));
       }));
@@ -11958,7 +11906,11 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   // again on the api, so the sheet keeps a list (signed out, it stays closed).
   ReopenManageDevicesOffDeviceLocked();
   subs_.clear();
-  if (device_) { device_->close(); device_.reset(); }
+  if (device_) {
+    device_->close();
+    device_.reset();
+    if (onSidecarSession_) onSidecarSession_();
+  }
   // The close took the Api's credential with it: the stored one again, for the calls
   // that need no session. A sign-out clears it after this, with the store.
   if (networkSpace_) networkSpace_->restoreApiAuthorization();
@@ -12037,14 +11989,6 @@ void SdkHost::RemoveAbandonedClientLocked(const std::optional<std::string>& clie
   } catch (const std::exception& e) {
     LogWarn("sdkhost: sign-in: removing the abandoned client failed: {}", e.what());
   }
-}
-
-// See the contract in the header.
-void SdkHost::DismissAccountSignInNotice() {
-  PostWrite("dismiss the account sign-in notice", [this] {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (api_) api_->dismissAccountSignInNotice();
-  });
 }
 
 void SdkHost::Logout() {

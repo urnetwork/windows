@@ -73,6 +73,19 @@ ReviewActs ReviewActsOf(const ActsOn<Controller>& act) {
           .dropDeparted = [act](int64_t id) { act([id](const Controller& c) { c.dropDeparted(id); }); }};
 }
 
+// What to think of twice before a change, as the sdk has it, and the person's yes to it
+// where one of them is hard.
+using Warnings = std::optional<urnet::SidecarTeamRulesWarningList>;
+struct Understood {
+  bool needed = false;
+  bool is = false;
+  bool enabled = true;
+  std::function<void(bool on)> set;
+};
+void AddWarnings(std::vector<kit::Item>& items, const Warnings& warnings, Understood understood);
+// Whether this app has words for all of them: nobody agrees to one that it hasn't.
+bool SaysWarnings(const Warnings& warnings);
+
 // The sheet of a change of the access policy, and what came of it.
 SheetParts ReviewSheet(const urnet::SidecarTeamRulesChange& change, const ReviewActs& acts);
 

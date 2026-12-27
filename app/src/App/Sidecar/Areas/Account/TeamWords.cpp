@@ -79,6 +79,7 @@ hstring TeamReason(const std::string& id) {
   if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
   // nobody has let the person in yet, so there is no role to change
   if (id == "not_admitted") return Loc("team_role_not_let_in");
+  if (id == urnet::SidecarTeamErrorAddressUnconfirmed) return Loc("team_address_unconfirmed");
   return Loc("sidecar_state_unavailable");
 }
 

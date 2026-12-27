@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "Sidecar/Areas/Compute/PaygoPage.h"
+#include "Sidecar/Areas/Compute/PlanChangePage.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
@@ -217,11 +218,13 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
         refund_([this](const std::string&) { return RefundSheet(); }, [this](const std::string&) { EndRefund(); }),
         store_([this](const std::string& by) { return StoreSheet(by); },
                [this](const std::string&) { ShowStore({}); }),
-        paygo_(root(), context) {
+        paygo_(root(), context),
+        change_(root(), context) {
     listening_ = context.plans->Listen([this] {
-      // what renews beside the plan, and pay as you go
+      // what renews beside the plan, pay as you go, and a change of the plan
       if (shown_ && open_->load() == OpenList::None) DrawPage();
       DrawPaygo();
+      DrawChange();
     });
     // what was used, as the bar that leads here says it
     listeningBar_ = host().compute().Listen([this] {
@@ -232,6 +235,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   // It is open for as long as somebody looks at it.
   ~BalanceScreen() override {
     if (paygoShown_) context().plans->ClosePaygo();
+    if (changeShown_) context().plans->CloseChange();
   }
 
   void OpenController() {
@@ -271,6 +275,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   void ShowList(OpenList list) {
     // one page at a time
     if (list != OpenList::None && paygoShown_) context().plans->ClosePaygo();
+    if (list != OpenList::None && changeShown_) context().plans->CloseChange();
     open_->store(list);
     Act([list](const Controller& c) { TellOpen(c, list); });
     if (list == OpenList::None) CloseInner();
@@ -302,6 +307,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     DrawRedeem();
     DrawRefund();
     DrawPaygo();
+    DrawChange();
   }
 
  private:
@@ -426,6 +432,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     const Snapshot& now = *shown_;
     kit::Group group;
     if (!now.plan_name.empty()) AddPlanRows(group);
+    AddChange(group);
     AddPaygo(group);
     if (!group.rows.empty()) items.push_back({.key = "plan", .part = std::move(group)});
   }
@@ -465,9 +472,36 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
                  .end = kit::End::Go()};
     row.press = [this] {
       if (open_->load() != OpenList::None) ShowList(OpenList::None);
+      if (changeShown_) context().plans->CloseChange();
       context().plans->OpenPaygo();
     };
     group.rows.push_back(std::move(row));
+  }
+
+  // Another amount for the monthly plan, which opens its page.
+  void AddChange(kit::Group& group) {
+    const Plans::Snapshot* plans = context().plans->now();
+    if (!plans || !plans->change || !plans->change->shows) return;
+    kit::Row row{.key = "plan-change", .title = Loc("compute_change_title"), .whole = true, .end = kit::End::Go()};
+    row.press = [this] {
+      if (open_->load() != OpenList::None) ShowList(OpenList::None);
+      if (paygoShown_) context().plans->ClosePaygo();
+      context().plans->OpenChange();
+    };
+    group.rows.push_back(std::move(row));
+  }
+
+  // Its page, for as long as the plans' controller has it open and no other is.
+  void DrawChange() {
+    const bool isOpen = change_.shown() && !paygoShown_ && open_->load() == OpenList::None;
+    if (isOpen) {
+      changeShown_ = true;
+      OpenInner("plan-change", Loc("compute_change_title"), [this] { context().plans->CloseChange(); });
+      ShowInner(change_.Items());
+    } else if (std::exchange(changeShown_, false) && !paygoShown_ && open_->load() == OpenList::None) {
+      CloseInner();
+    }
+    change_.DrawAsk();
   }
 
   // Its page, for as long as the plans' controller has it open.
@@ -782,8 +816,10 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   bot::OneSheet refund_;
   bot::OneSheet store_;
   PaygoPage paygo_;
+  PlanChangePage change_;
   // its page stands over this one
   bool paygoShown_ = false;
+  bool changeShown_ = false;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -1185,6 +1221,36 @@ Areas::Preview PreviewOf(Snapshot sample, Then then,
           .bar = std::move(bar)};
 }
 
+// T7 with a change of the monthly plan as the plans' controller has it.
+void AddChangePreviews(Areas& areas) {
+  const auto add = [&areas](const char* name, Plans::Snapshot plans, bool open = true) {
+    plans.change->open = open;
+    Areas::Preview preview = PreviewOf(Sample(), [](BalanceScreen&) {});
+    preview.plans = std::move(plans);
+    areas.AddPreview(name, std::move(preview));
+  };
+  const char* renews = urnet::SidecarComputeChangeRenews;
+  const char* waits = urnet::SidecarComputeChangeWaits;
+  add("account.balance-change", SamplePlanChange(renews), false);
+  add("account.plan-change", SamplePlanChange(renews));
+  add("account.plan-change-waits", SamplePlanChange(waits));
+  add("account.plan-change-ends", SamplePlanChange(urnet::SidecarComputeChangeEnds));
+  Plans::Snapshot store = SamplePlanChange(renews);
+  store.change->where_id = urnet::SidecarComputeChangeInAppStore;
+  store.change->account_sign_in_first = true;
+  add("account.plan-change-store", std::move(store));
+  add("account.plan-change-ask", SamplePlanChange(renews, urnet::SidecarComputeChangeLineChange));
+  add("account.plan-change-keep", SamplePlanChange(waits, urnet::SidecarComputeChangeLineKeep));
+  add("account.plan-change-failed",
+      SamplePlanChange(renews, urnet::SidecarComputeChangeLineChange, urnet::SidecarComputeActionFailed,
+                       urnet::SidecarComputeErrorPlanPayer));
+  add("account.plan-change-unknown",
+      SamplePlanChange(renews, urnet::SidecarComputeChangeLineChange, urnet::SidecarComputeActionUnknown,
+                       urnet::SidecarComputeErrorUnanswered));
+  add("account.plan-change-done",
+      SamplePlanChange(renews, urnet::SidecarComputeChangeLineChanged, urnet::SidecarComputeActionDone));
+}
+
 // T7 with pay as you go as the plans' controller has it.
 void AddPaygoPreviews(Areas& areas) {
   const auto add = [&areas](const char* name, const urnet::SidecarComputePaygo& paygo) {
@@ -1253,6 +1319,7 @@ void AddBalance(Areas& areas) {
   areas.AddScreen("T7", MakeBalance);
   AddBarPreviews(areas);
   AddPaygoPreviews(areas);
+  AddChangePreviews(areas);
   const auto nothing = [](BalanceScreen&) {};
   areas.AddPreview("account.balance", PreviewOf(Sample(), nothing, SampleBar()));
   areas.AddPreview("account.balance-storage",

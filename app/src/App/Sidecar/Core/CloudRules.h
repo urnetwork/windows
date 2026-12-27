@@ -8,16 +8,10 @@
 
 namespace urnw::sidecar {
 
-// Whether an act on a machine was refused for want of a sign-in (SidecarCloudError*): its
-// way on is Sign in here, and not the same act again.
-inline bool CloudAsksSignIn(std::string_view errorId) {
-  return errorId == "CLOUD_SIGN_IN" || errorId == "CLOUD_ACCESS_REMOVED" || errorId == "CLOUD_SIGN_IN_ENDED" ||
-         errorId == "CLOUD_OTHER_ACCOUNT";
-}
-// Whether the refusal says more than that beside the button: that nothing was lost, or that
-// the sign-in was to another account.
-inline bool CloudSaysWhySignIn(std::string_view errorId) {
-  return errorId == "CLOUD_SIGN_IN_ENDED" || errorId == "CLOUD_OTHER_ACCOUNT";
+// Whether the card of an unfinished machine says a refusal itself, beside its Sign in here: the
+// others say more than that, as that nothing was lost.
+inline bool CloudCardSaysSignIn(std::string_view errorId) {
+  return errorId == "CLOUD_SIGN_IN" || errorId == "CLOUD_ACCESS_REMOVED";
 }
 
 // The foot of a machine's making.

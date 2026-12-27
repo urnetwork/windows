@@ -12,6 +12,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Bot/CalendarOffer.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
@@ -265,6 +266,7 @@ class ThreadRowView::CallPart final : public Part {
     for (const xaml::UIElement& element : {xaml::UIElement{plain_}, xaml::UIElement{press_}, xaml::UIElement{mailbox_},
                                            xaml::UIElement{mail_}, xaml::UIElement{line_},
                                            xaml::UIElement{notAdded_}, xaml::UIElement{calendars_},
+                                           xaml::UIElement{offers_},
                                            xaml::UIElement{out_}, xaml::UIElement{all_}}) {
       card.Children().Append(element);
     }
@@ -344,7 +346,17 @@ class ThreadRowView::CallPart final : public Part {
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
     SetWords(line_, FactsLine(facts));
 
-    SetWords(notAdded_, tool.calendar_not_added ? NotAddedWords(*tool.calendar_not_added) : hstring{});
+    const std::string offer = tool.calendar_not_added && links_.host ? tool.calendar_not_added->offer : std::string{};
+    if (!offer.empty() && !offer_) {
+      offer_ = std::make_unique<CalendarOffer>(*links_.host);
+      offers_.Child(offer_->root());
+    }
+    if (offer_) offer_->Set(offer);
+    SetShown(offers_, !offer.empty());
+    // the cards say what the titles would
+    SetWords(notAdded_, !tool.calendar_not_added ? hstring{}
+                        : offer.empty()          ? NotAddedWords(*tool.calendar_not_added)
+                                                 : Loc("calendar_not_added"));
     SetShown(calendars_, tool.calendar_not_added && links_.calendars);
 
     const hstring called = FactsLine({Text(tool.name), summary, mailbox_.Text(), mail_.Text(), state});
@@ -487,6 +499,9 @@ class ThreadRowView::CallPart final : public Part {
   // the events that it wanted to add, and the way to the calendars
   TextBlock notAdded_{nullptr};
   controls::Button calendars_{nullptr};
+  // a card for each, where they can be added by hand
+  controls::Border offers_;
+  std::unique_ptr<CalendarOffer> offer_;
   controls::Border out_;
   TextBlock output_{nullptr};
   GrowingText growing_;

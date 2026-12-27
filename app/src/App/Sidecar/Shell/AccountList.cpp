@@ -7,6 +7,7 @@
 
 #include "LeaderboardIndicator.h"
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Shell/Words.h"
 
 namespace urnw::sidecar {
@@ -72,7 +73,17 @@ AccountList::AccountList(const ScreenContext& context) : Screen(context, Loc("ac
         Draw();
         TellPage();
       });
+  ListenToName();
   OnShell();
+}
+
+void AccountList::ListenToName() {
+  HoldWithoutSidecar<urnet::SidecarNamePageViewController, urnet::SidecarNamePageSnapshot>(
+      [](const urnet::Api& api) { return api.openSidecarNamePageViewController(urnet::OAuthPlatformWindows); },
+      [this](const urnet::SidecarNamePageSnapshot* snapshot) {
+        claimed_ = snapshot ? snapshot->notice : std::nullopt;
+        Draw();
+      });
 }
 
 AccountList::AccountList(const ScreenContext& context, urnet::SidecarAccountRowsSnapshot rows)
@@ -110,6 +121,7 @@ bool AccountList::FocusRow(const Route& closed) { return Screen::FocusRow({RowId
 
 void AccountList::Draw() {
   std::vector<kit::Item> groups;
+  if (claimed_) groups.push_back(account::NameClaimedItem(*claimed_, context()));
   kit::Group group;
   std::string groupId;
   const auto endGroup = [&] {

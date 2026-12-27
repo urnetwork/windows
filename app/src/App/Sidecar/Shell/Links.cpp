@@ -44,6 +44,7 @@ void Open(const std::string& url, bool http) {
 }  // namespace
 
 void OpenLink(const std::string& url) { Open(url, false); }
+void OpenWritten(const std::string& url) { Open(url, true); }
 void OpenOnNetwork(const std::string& url) { Open(url, true); }
 
 urnet::SidecarPageOpener PageOpener(Post ui) {

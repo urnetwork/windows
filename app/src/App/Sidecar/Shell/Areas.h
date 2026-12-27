@@ -39,6 +39,19 @@ class SettingsWaiting;
 
 // What a screen may ask of the shell. Every call is safe after the screen or the
 // shell went: it then does nothing.
+// What the page of the network's name and the window around it tell each other. UI thread
+// only.
+struct NameLink {
+  // shows the window's own form that changes the name
+  std::function<void()> edit;
+  // the network has another name now
+  std::function<void(const std::string& name)> changed;
+  // X's hand-back that no page took so far, "" for none, and what tells the page that is there
+  std::string returned;
+  const void* page = nullptr;
+  std::function<void()> onReturned;
+};
+
 struct ScreenContext {
   SidecarHost& host;
   Route route;
@@ -66,6 +79,8 @@ struct ScreenContext {
   // Whether the person's own page Account leads to the network's own domains: told by
   // Account's list. Empty where nothing stands beside a list.
   std::function<void(bool)> accountDomains = {};
+  // The network's name, for its page (Areas/Account/Names.h). Empty where no window is.
+  std::shared_ptr<NameLink> name = {};
 };
 
 // Goes on with the session of one of this device's agents, in Bot.

@@ -423,8 +423,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!now.busy_name.empty() && now.failed_reason != urnet::SidecarTuningBusy) {
       items.push_back({.key = "busy", .part = kit::Note{Say("tuning_busy", InSentence(now.busy_name))}});
     }
-    // the page's one filled button, unless something found or Continue stands over it
-    if (now.state != urnet::SidecarTuningBetter) AddStart(items, now, !GoesOn(now));
+    if (now.state != urnet::SidecarTuningBetter) AddStart(items, now);
   }
 
   // On a computer that stops when the person leaves the app, said before it starts too.
@@ -436,8 +435,10 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = key, .part = kit::Actions{.actions = {std::move(action)}, .primary = primary}});
   }
 
-  void AddStart(std::vector<kit::Item>& items, const ModelSnapshot& now, bool primary) {
-    if (!now.can_open_start) return;
+  // The page's one filled button, unless something found or Continue stands over it.
+  void AddStart(std::vector<kit::Item>& items, const ModelSnapshot& now) {
+    const bool primary = now.first_act_id == urnet::SidecarTuningActBegin;
+    if (!primary && now.second_act_id != urnet::SidecarTuningActBegin) return;
     const bool again = !now.tuning_id.empty() || now.in_use;
     AddAct(items, "start",
            {.label = again ? Loc("tuning_again") : Loc("tuning_start"), .run = Runs([](const Model& m) { m.openStart(); })},
@@ -445,9 +446,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   // Whether Continue stands on the page.
-  static bool GoesOn(const ModelSnapshot& now) {
-    return now.state == urnet::SidecarTuningPaused && (now.can_go_on || now.act == urnet::SidecarTuningActGoOn);
-  }
+  static bool GoesOn(const ModelSnapshot& now) { return now.first_act_id == urnet::SidecarTuningActGoOn; }
   // Whether the limit of a paused tuning is refused, which its field says.
   static bool IsLimitWrong(const ModelSnapshot& now) {
     return GoesOn(now) && now.needs_limit && now.failed_reason == urnet::SidecarTuningLimitInvalid;
@@ -522,7 +521,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!now.result) return;
     const Result& result = *now.result;
     if (better) {
-      if (!now.in_use || now.in_use->tuning_id != result.tuning_id) {
+      if (now.first_act_id == urnet::SidecarTuningActUse) {
         AddAct(items, "use",
                {.label = Loc("tuning_use"),
                 .run = Runs([id = result.tuning_id](const Model& m) { m.use(id); }),
@@ -530,7 +529,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                 .busy = now.act == urnet::SidecarTuningActUse},
                true);
       }
-      AddStart(items, now, false);
+      AddStart(items, now);
     }
     if (!result.sent_day.empty()) {
       items.push_back({.key = "sent", .part = kit::Note{Say("tuning_sent", InSentence(TuningDay(result.sent_day)))}});
@@ -853,6 +852,7 @@ urnet::SidecarTuningProgress SampleProgress(int64_t runs, int64_t left, int64_t 
 ModelSnapshot SampleReady() {
   ModelSnapshot model = SampleOf("MiniMax M3", urnet::SidecarTuningReady);
   model.can_open_start = true;
+  model.first_act_id = urnet::SidecarTuningActBegin;
   return model;
 }
 
@@ -892,6 +892,7 @@ ModelSnapshot SamplePaused() {
   model.progress = SampleProgress(212, 88, 0, 24'800'000'000);
   model.pause_id = urnet::SidecarTuningPauseLimit;
   model.can_go_on = true;
+  model.first_act_id = urnet::SidecarTuningActGoOn;
   model.needs_limit = true;
   model.go_on_limit_text = "36";
   model.busy_name = "Qwen3 Coder";
@@ -904,6 +905,8 @@ ModelSnapshot SampleBetter() {
   model.tuning_id = "tuning-3";
   model.can_forget = true;
   model.can_open_start = true;
+  model.second_act_id = urnet::SidecarTuningActBegin;
+  model.first_act_id = urnet::SidecarTuningActUse;
   Result result;
   result.tuning_id = model.tuning_id;
   result.verdict = urnet::SidecarTuningBetter;
@@ -927,6 +930,8 @@ ModelSnapshot SampleBetter() {
 ModelSnapshot SampleInUse() {
   ModelSnapshot model = SampleBetter();
   model.in_use = urnet::SidecarTuningInUse{model.tuning_id, "2026-12-20", model.result->settings, ""};
+  model.second_act_id.clear();
+  model.first_act_id = urnet::SidecarTuningActBegin;
   model.result->can_send = false;
   model.result->sent_day = "2026-12-21";
   return model;

@@ -27,7 +27,7 @@ using kit::hstring;
 
 hstring ReaderWords(const Reader& reader) {
   const std::wstring people = bot::NamesInSentence(reader.people_names);
-  const std::wstring name = InSentence(reader.name);
+  const std::wstring name = InSentence(BroughtName(reader.kind_id, reader.name));
   if (reader.more_count == 0) return Say("storage_join_readers", people, name);
   return SayCount("storage_join_readers_more", reader.more_count, reader.more_count, people, name);
 }
@@ -62,7 +62,9 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
       AddReaders(items, *snapshot);
       AddNames(items, *snapshot);
       std::vector<Stayed> stayed;
-      for (const auto& row : ValuesOf(snapshot->stays)) stayed.push_back({row.kind_id, row.name, row.reason_id});
+      for (const auto& row : ValuesOf(snapshot->stays)) {
+        stayed.push_back({row.kind_id, row.name, row.reason_id, BringOf(*snapshot, row)});
+      }
       AddStayed(items, stayed);
       AddFoot(foot, *snapshot);
       if (snapshot->can_answer) {
@@ -76,6 +78,16 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  // What stayed can come after all.
+  std::optional<kit::Action> BringOf(const Snapshot& now, const urnet::SidecarStorageStayedRow& row) {
+    const bool busy = now.act_id == urnet::SidecarStorageJoinActBring && now.act_key == row.key;
+    if (!row.can_bring && !busy) return std::nullopt;
+    return kit::Action{.label = Loc("storage_join_bring_stayed"),
+                       .run = [this, key = row.key] { Act([key](const Controller& c) { c.bringStayed(key); }); },
+                       .enabled = now.act_id.empty(),
+                       .busy = busy};
+  }
+
   static void AddNumber(std::vector<kit::Item>& items, const Snapshot& now) {
     if (now.number_text.empty()) return;
     items.push_back({.key = "number", .part = kit::Words{winrt::to_hstring(now.number_text), kit::WordsUse::Code}});
@@ -88,8 +100,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
                   {now.done_byte_count, now.total_byte_count, now.waits_id, now.holder_name});
       return;
     }
-    const hstring line =
-        JoinLine({state, now.holder_kind_id, now.holder_name, !ValuesOf(now.stays).empty()});
+    const hstring line = JoinLine({state, now.holder_kind_id, now.holder_name});
     if (line.empty()) return;
     if (state == urnet::SidecarStorageJoinLooking) {
       items.push_back(
@@ -129,7 +140,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(
           {.key = "readers-" + reader.key,
            .part = kit::Attention{
-               .title = NameText(reader.name),
+               .title = BroughtName(reader.kind_id, reader.name),
                .text = ReaderWords(reader),
                .actions = {{.label = Loc("storage_join_readers_leave"),
                             .run = [this, key = reader.key] { Act([key](const Controller& c) { c.leaveOut(key); }); },
@@ -143,7 +154,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   static void AddNames(std::vector<kit::Item>& items, const Snapshot& now) {
-    const bool is = now.state_id == urnet::SidecarStorageJoinBringing || now.state_id == urnet::SidecarStorageJoinDone;
+    const bool is = now.state_id == urnet::SidecarStorageJoinBringing || JoinEnded(now.state_id);
     int number = 0;
     for (const auto& name : ValuesOf(now.names)) {
       items.push_back({.key = "name-" + std::to_string(++number),
@@ -154,7 +165,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void AddFoot(std::vector<kit::Action>& foot, const Snapshot& now) {
     const std::string& state = now.state_id;
-    if (state == urnet::SidecarStorageJoinDone) {
+    if (JoinEnded(state)) {
       foot.push_back({.label = Loc("done"),
                       .run = [this] { Act([](const Controller& c) { c.done(); }); },
                       .busy = now.act_id == urnet::SidecarStorageJoinActDone});
@@ -219,15 +230,24 @@ void AddStorageJoin(Areas& areas) {
   bringing.done_byte_count = 420'000'000;
   bringing.total_byte_count = 1'278'000'000;
   bringing.readers = urnet::SidecarStorageReaderRowList{
-      {.key = "1", .name = "reports", .people_names = urnet::StringList{"Ann", "Ben"}, .more_count = 3}};
+      {.key = "1",
+       .kind_id = urnet::SidecarStorageBroughtRepositories,
+       .name = "reports",
+       .people_names = urnet::StringList{"Ann", "Ben"},
+       .more_count = 3}};
   add("storage-join-bringing", bringing);
   bringing.waits_id = urnet::SidecarStorageBringWaitsHolder;
   add("storage-join-waits", bringing);
-  Snapshot done = Sample(urnet::SidecarStorageJoinDone);
-  done.stays = urnet::SidecarStorageStayedRowList{{.kind_id = urnet::SidecarStorageBroughtRepositories,
+  add("storage-join-done", Sample(urnet::SidecarStorageJoinDone));
+  Snapshot done = Sample(urnet::SidecarStorageJoinDoneSome);
+  done.stays = urnet::SidecarStorageStayedRowList{{.key = "1",
+                                                   .kind_id = urnet::SidecarStorageBroughtRepositories,
                                                    .name = "field-notes",
+                                                   .reason_id = urnet::SidecarStorageStaysLeftOut,
+                                                   .can_bring = true},
+                                                  {.kind_id = urnet::SidecarStorageBroughtAddresses,
                                                    .reason_id = urnet::SidecarStorageStaysOtherMember}};
-  add("storage-join-done", done);
+  add("storage-join-done-some", done);
   Snapshot declined = Sample(urnet::SidecarStorageJoinDeclined);
   declined.parts.reset();
   declined.names.reset();

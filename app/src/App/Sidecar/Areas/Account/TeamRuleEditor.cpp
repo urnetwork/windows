@@ -29,13 +29,6 @@ namespace {
 
 constexpr int kNoteLineCount = 4;
 
-constexpr int64_t kHourMillis = 3'600'000;
-constexpr int64_t kDayMillis = 24 * kHourMillis;
-// The times that a request rule offers. Another one that the policy has is shown with
-// them.
-constexpr int64_t kAtMost[] = {kHourMillis,    8 * kHourMillis, kDayMillis,
-                               7 * kDayMillis, 30 * kDayMillis, urnet::SidecarTeamRuleNoEnd};
-
 bool IsRequest(const Editor& editor) { return editor.kind_id == urnet::SidecarTeamAccessRuleRequest; }
 
 const Parts& PartsOf(const Editor& editor, const std::string& field) {
@@ -296,12 +289,8 @@ void TeamRuleEditor::AddExpires(std::vector<kit::Item>& items) {
 }
 
 void TeamRuleEditor::AddAtMost(std::vector<kit::Item>& items) {
-  std::vector<int64_t> times(std::begin(kAtMost), std::end(kAtMost));
-  if (0 < editor_.max_duration_millis) times.push_back(editor_.max_duration_millis);
-  std::sort(times.begin(), times.end());
-  times.erase(std::unique(times.begin(), times.end()), times.end());
   kit::Group group;
-  for (const int64_t millis : times) {
+  for (const int64_t millis : ValuesOf(editor_.max_duration_choices)) {
     group.rows.push_back({.key = "at-most-" + std::to_string(millis),
                           .title = AtMostWords(millis),
                           .end = kit::End::Choice(millis == editor_.max_duration_millis),
