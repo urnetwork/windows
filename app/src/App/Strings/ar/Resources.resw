@@ -98,7 +98,7 @@
   </data>
   <data name="account_plans" xml:space="preserve">
     <value>الخطط</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Account's row that opens the screen, and the screen's title.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Account's row that opens the screen, and the screen's title.</comment>
   </data>
   <data name="account_sign_in_body" xml:space="preserve">
     <value>سجّل الدخول مرة أخرى لعرض حسابك أو تغييره. يبقى هذا الجهاز متصلًا، وتبقى مسجّل الدخول إلى حسابك حتى تغلق التطبيق.</value>
@@ -938,10 +938,6 @@
   <data name="agent_access_for_team" xml:space="preserve">
     <value>إظهار هذه الجلسة للفريق</value>
     <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The switch. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
-  </data>
-  <data name="agent_access_for_team_harness" xml:space="preserve">
-    <value>لا يمكن بعد مشاركة جلسة {}، لأنه لا يمكن وضع حد لتكلفة مهام زميل الفريق هناك.</value>
-    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the switch, for a session of another maker's program. "Session" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.</comment>
   </data>
   <data name="agent_access_for_team_off" xml:space="preserve">
     <value>لا يرى فريقك هذه الجلسة.</value>
@@ -2648,6 +2644,22 @@
   <data name="approval_field_widens" xml:space="preserve">
     <value>الجديد في هذه الموافقة</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
+  </data>
+  <data name="approval_file_again" xml:space="preserve">
+    <value>فتح مرة أخرى</value>
+    <comment>The same button as approval_file_open once the person has seen that file whole: it shows the file again.</comment>
+  </data>
+  <data name="approval_file_failed" xml:space="preserve">
+    <value>لا يمكن عرض هذا الملف، لذا لا يمكنك الموافقة على الرسالة هنا.</value>
+    <comment>Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this device can't approve the message.</comment>
+  </data>
+  <data name="approval_file_open" xml:space="preserve">
+    <value>فتح</value>
+    <comment>Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.</comment>
+  </data>
+  <data name="approval_files_first" xml:space="preserve">
+    <value>افتح كل ملف قبل أن توافق.</value>
+    <comment>Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.</comment>
   </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>لفريق الدعم</value>
@@ -4446,278 +4458,6 @@
     <value>أفضل النتائج المطابقة</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="beta_app_banner" xml:space="preserve">
-    <value>الوضع التجريبي قيد التشغيل. Burner وBot جديدان وما زالا قيد الاختبار.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's banner on every screen while beta mode is on, beside Send feedback, Beta links and Leave the beta.</comment>
-  </data>
-  <data name="beta_app_banner_links" xml:space="preserve">
-    <value>الروابط التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's beta banner: the link to the account's beta links.</comment>
-  </data>
-  <data name="beta_app_bot_explainer" xml:space="preserve">
-    <value>يجب أن تكون ضمن النسخة التجريبية لتشغيل Bot. اطلب الانضمام إلى النسخة التجريبية وسنضيفك من قائمة الانتظار؛ نضيف أشخاصًا كل يوم.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.</comment>
-  </data>
-  <data name="beta_app_bot_guest" xml:space="preserve">
-    <value>يجب أن تكون ضمن النسخة التجريبية لتشغيل Bot، ولا يمكن لحسابات الضيوف الانضمام. أنشئ حسابًا، ثم اطلب الانضمام إلى النسخة التجريبية.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
-  </data>
-  <data name="beta_app_bot_title" xml:space="preserve">
-    <value>Bot في مرحلة تجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.</comment>
-  </data>
-  <data name="beta_app_bot_waiting" xml:space="preserve">
-    <value>أنت في قائمة الانتظار. مكانك: {0} من {1}. نضيف أشخاصًا كل يوم، وسيعمل Bot هنا عند انضمامك.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
-  </data>
-  <data name="beta_app_burner_explainer" xml:space="preserve">
-    <value>يجب أن تكون ضمن النسخة التجريبية لتشغيل Burner. اطلب الانضمام إلى النسخة التجريبية وسنضيفك من قائمة الانتظار؛ نضيف أشخاصًا كل يوم.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.</comment>
-  </data>
-  <data name="beta_app_burner_guest" xml:space="preserve">
-    <value>يجب أن تكون ضمن النسخة التجريبية لتشغيل Burner، ولا يمكن لحسابات الضيوف الانضمام. أنشئ حسابًا، ثم اطلب الانضمام إلى النسخة التجريبية.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
-  </data>
-  <data name="beta_app_burner_title" xml:space="preserve">
-    <value>Burner في مرحلة تجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.</comment>
-  </data>
-  <data name="beta_app_burner_waiting" xml:space="preserve">
-    <value>أنت في قائمة الانتظار. مكانك: {0} من {1}. نضيف أشخاصًا كل يوم، وسيعمل Burner هنا عند انضمامك.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
-  </data>
-  <data name="beta_card_bot_line" xml:space="preserve">
-    <value>بوت خاص يتذكّر، على نماذج محلية أو نماذج داخل TEE، مع رؤية عمل كل وكيل.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.</comment>
-  </data>
-  <data name="beta_card_burner_line" xml:space="preserve">
-    <value>بريد إلكتروني مشفّر يعمل خادمه على جهازك أنت. قابل للبحث بالكامل، مع عنوان جديد لكل موقع ومدير كلمات مرور يحفظ بيانات الدخول الخاصة بكل موقع.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.</comment>
-  </data>
-  <data name="beta_card_lead" xml:space="preserve">
-    <value>Burner وBot قيد الاختبار. انضم إلى النسخة التجريبية لتشغيلهما في التطبيقات وفي ur.io/app.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.</comment>
-  </data>
-  <data name="beta_channel_line" xml:space="preserve">
-    <value>تصل إصدارات النسخة التجريبية عبر TestFlight على iPhone وiPad وMac، وعبر اختبار Google Play على Android، وعلى الويب.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
-  </data>
-  <data name="beta_guest" xml:space="preserve">
-    <value>أنت مسجّل الدخول كضيف. لا يمكن لحسابات الضيوف الانضمام إلى النسخة التجريبية، لأنها ترتبط بحسابك على كل أجهزتك. أنشئ حسابًا ببريد إلكتروني أو هاتف أو Apple أو Google أو محفظة، ثم اطلب الانضمام إلى النسخة التجريبية.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.</comment>
-  </data>
-  <data name="beta_honesty_line" xml:space="preserve">
-    <value>Burner وBot جديدان ولم يخضعا للتدقيق بعد. شمل تدقيق Cure53 في نوفمبر 2026 بروتوكول connect ومستوى البيانات وتشفير الجلسات وهوية النظراء في URnetwork، مع إصلاح 9 ملاحظات والتحقق منها.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
-  </data>
-  <data name="beta_how_people_get_in.zero" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_people_get_in.one" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_people_get_in.two" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_people_get_in.few" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_people_get_in.many" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_people_get_in.other" xml:space="preserve">
-    <value>نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
-  </data>
-  <data name="beta_how_title" xml:space="preserve">
-    <value>كيف ينضم الناس</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).</comment>
-  </data>
-  <data name="beta_in_android_channel" xml:space="preserve">
-    <value>اختبار Google Play</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.</comment>
-  </data>
-  <data name="beta_in_android_how" xml:space="preserve">
-    <value>افتح الرابط وأنت مسجّل الدخول بحساب Google الموجود على هاتفك، واضغط على «أصبح مختبِرًا»، ثم حدّث URnetwork في Google Play.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.</comment>
-  </data>
-  <data name="beta_in_android_open" xml:space="preserve">
-    <value>فتح اختبار Play</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.</comment>
-  </data>
-  <data name="beta_in_apple_how" xml:space="preserve">
-    <value>احصل على TestFlight من App Store، ثم افتح هذا الرابط على الجهاز واضغط على «تثبيت». يحل الإصدار التجريبي محل تطبيق App Store، وتبقى مسجّل الدخول.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.</comment>
-  </data>
-  <data name="beta_in_apple_name" xml:space="preserve">
-    <value>iPhone وiPad وMac</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.</comment>
-  </data>
-  <data name="beta_in_apple_open" xml:space="preserve">
-    <value>فتح في TestFlight</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.</comment>
-  </data>
-  <data name="beta_in_body" xml:space="preserve">
-    <value>Burner وBot قيد التشغيل للحساب {}. ثبّت الإصدار التجريبي على كل جهاز تريدهما عليه.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
-  </data>
-  <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store أو على ur.io.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro). Only on ur.io: beta_in_pro_testflight_store is TestFlight's, and the app from Google Play has no such line.</comment>
-  </data>
-  <data name="beta_in_pro_testflight_store" xml:space="preserve">
-    <value>خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store.</value>
-    <comment>DRAFT (G13, owner approval pending). beta_in_pro_testflight for the app from TestFlight, whose beta card names no place to pay outside the App Store: the same words without "or on ur.io". Once approved, translate it from that key's translations by leaving out "or on ur.io".</comment>
-  </data>
-  <data name="beta_in_title" xml:space="preserve">
-    <value>أنت ضمن النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.</comment>
-  </data>
-  <data name="beta_in_web_how" xml:space="preserve">
-    <value>تجد Burner وBot في الشريط الجانبي. لا شيء لتثبيته.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).</comment>
-  </data>
-  <data name="beta_in_web_mode" xml:space="preserve">
-    <value>الوضع التجريبي قيد التشغيل</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.</comment>
-  </data>
-  <data name="beta_in_web_open" xml:space="preserve">
-    <value>فتح ur.io/app</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.</comment>
-  </data>
-  <data name="beta_join_title" xml:space="preserve">
-    <value>انضم إلى النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_leave_beta" xml:space="preserve">
-    <value>مغادرة النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.</comment>
-  </data>
-  <data name="beta_leave_beta_confirm" xml:space="preserve">
-    <value>هل تريد مغادرة النسخة التجريبية؟ سيتوقف Burner وBot لهذا الحساب في كل التطبيقات وفي ur.io/app. يبقى البريد وبيانات تسجيل الدخول الموجودة على أجهزتك فيها. للعودة إلى إصدار المتجر، أعد تثبيت URnetwork من App Store أو Google Play.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.</comment>
-  </data>
-  <data name="beta_leave_waitlist" xml:space="preserve">
-    <value>مغادرة قائمة الانتظار</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.</comment>
-  </data>
-  <data name="beta_leave_waitlist_confirm" xml:space="preserve">
-    <value>هل تريد مغادرة قائمة الانتظار؟ يمكنك أن تطلب مجددًا في أي وقت. ينضم الطلب الجديد إلى القائمة في اليوم الذي تقدّمه فيه.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.</comment>
-  </data>
-  <data name="beta_pause_reason_capacity" xml:space="preserve">
-    <value>ريثما نزيد السعة</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.</comment>
-  </data>
-  <data name="beta_pause_reason_fixing" xml:space="preserve">
-    <value>ريثما نصلح مشكلة في النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.</comment>
-  </data>
-  <data name="beta_pause_reason_review" xml:space="preserve">
-    <value>ريثما تنتهي مراجعة إصدار تجريبي جديد</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.</comment>
-  </data>
-  <data name="beta_paused" xml:space="preserve">
-    <value>أوقفنا مؤقتًا إضافة أشخاص إلى النسخة التجريبية {}. تبقى في قائمة الانتظار، وتُستأنف الإضافة بعد انتهاء ذلك.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.</comment>
-  </data>
-  <data name="beta_place_bar_front" xml:space="preserve">
-    <value>مقدمة الدور</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the start of the bar that marks this account's place, the end where the next people get in. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_place_bar_newest" xml:space="preserve">
-    <value>أحدث طلب</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the other end of the same bar, where the most recent request sits. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_place_note" xml:space="preserve">
-    <value>يتقدّم مكانك كلما دخل من هم قبلك. وكل يوم يُختار بعض الأشخاص عشوائيًا، لذا قد تدخل في وقت أقرب.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card, under the place in line: why the place changes. Each day most people get in in the order they asked, and a small share is picked at random from everyone waiting. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_place_position_label" xml:space="preserve">
-    <value>مكانك في الدور</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label under the large number that is this account's place in the waitlist (1 is next in line). Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_place_waiting_label" xml:space="preserve">
-    <value>في قائمة الانتظار</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card, beside the place in line: the label under the large number of people waiting on the waitlist in all (a count of people, not this account's state). Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_products_beta_links" xml:space="preserve">
-    <value>روابطك التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the member note's link to the beta links on the Install page.</comment>
-  </data>
-  <data name="beta_products_in" xml:space="preserve">
-    <value>أنت ضمن النسخة التجريبية. Burner وBot قيد التشغيل لحسابك. تجد الروابط التجريبية في صفحة التثبيت.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, once the account is in the beta.</comment>
-  </data>
-  <data name="beta_products_note" xml:space="preserve">
-    <value>Burner وBot في مرحلة تجريبية. يجب أن تكون ضمن النسخة التجريبية لتشغيلهما. اطلب ذلك في صفحة التثبيت؛ نضيف أشخاصًا من قائمة الانتظار كل يوم.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, for visitors not on the waitlist (and the static page). The Install page is ur.io/install.</comment>
-  </data>
-  <data name="beta_products_see_request" xml:space="preserve">
-    <value>عرض طلبك</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the waiting note's link to the beta card on the Install page.</comment>
-  </data>
-  <data name="beta_products_waiting" xml:space="preserve">
-    <value>أنت في قائمة الانتظار. مكانك: {0} من {1}. سيعمل Burner وBot لحسابك عندما تصبح ضمن النسخة التجريبية.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, while the account waits. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
-  </data>
-  <data name="beta_request" xml:space="preserve">
-    <value>اطلب الانضمام إلى النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.</comment>
-  </data>
-  <data name="beta_request_sign_in_line" xml:space="preserve">
-    <value>ستسجّل الدخول بحساب URnetwork الخاص بك.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card, signed out: the line under Request beta, which opens the sign-in dialog first.</comment>
-  </data>
-  <data name="beta_send_feedback" xml:space="preserve">
-    <value>إرسال ملاحظات</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.</comment>
-  </data>
-  <data name="beta_sign_in_notice" xml:space="preserve">
-    <value>تحتفظ قائمة الانتظار بحسابك في URnetwork. لا نطلب منك عنوان بريد إلكتروني لأجلها.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io's sign-in dialog opened by Request beta: the notice under its title. The waitlist keeps only the account, never an email address.</comment>
-  </data>
-  <data name="beta_sign_in_title" xml:space="preserve">
-    <value>سجّل الدخول لطلب الانضمام إلى النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The title of ur.io's sign-in dialog when Request beta opened it (signed out).</comment>
-  </data>
-  <data name="beta_state_in" xml:space="preserve">
-    <value>ضمن النسخة التجريبية</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip once the account is in the beta.</comment>
-  </data>
-  <data name="beta_state_paused" xml:space="preserve">
-    <value>الإضافة متوقفة مؤقتًا</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while adding people to the beta is paused.</comment>
-  </data>
-  <data name="beta_state_waitlisted" xml:space="preserve">
-    <value>في قائمة الانتظار</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while the account waits on the waitlist.</comment>
-  </data>
-  <data name="beta_tag" xml:space="preserve">
-    <value>تجريبي</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.</comment>
-  </data>
-  <data name="beta_waiting_account" xml:space="preserve">
-    <value>الحساب {}</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
-  </data>
-  <data name="beta_waiting_asked_on" xml:space="preserve">
-    <value>تاريخ الطلب: {}</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.</comment>
-  </data>
-  <data name="beta_waiting_body" xml:space="preserve">
-    <value>نضيف أشخاصًا كل يوم. عند انضمامك، ستعرض هذه البطاقة روابطك التجريبية، وستشغّل التطبيقات وur.io/app كلًا من Burner وBot.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.</comment>
-  </data>
-  <data name="beta_waiting_title" xml:space="preserve">
-    <value>أنت في قائمة الانتظار</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.</comment>
-  </data>
   <data name="bittensor_choose_wallet" xml:space="preserve">
     <value>اختر محفظة Bittensor</value>
     <comment>Title of the picker that chooses which Bittensor wallet (Talisman or TAO.com) signs.</comment>
@@ -5710,6 +5450,10 @@
     <value>لم تُرسل إلى {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
+  <data name="bot_agents_requests_unread" xml:space="preserve">
+    <value>ما زلنا نقرأ طلبات وكلائك. قد ينقص بعضها هنا.</value>
+    <comment>The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.</comment>
+  </data>
   <data name="bot_agents_search" xml:space="preserve">
     <value>ابحث في الوكلاء والرسائل</value>
     <comment>The agents’ feed (T5, T6).</comment>
@@ -5850,10 +5594,6 @@
     <value>الجلسات النشطة</value>
     <comment>Bot (T5 in DESIGN-UI.md). The title of the feed of what is at work now on all of the person's devices, and the pill at the head of Bot that opens it while the number isn't known. The list of all sessions, old ones too, is bot_sessions_title.</comment>
   </data>
-  <data name="bot_file_cant_edit" xml:space="preserve">
-    <value>لا يمكن تعديله هنا بعد</value>
-    <comment>Bot file editor (T43–T46). Can’t be edited here yet</comment>
-  </data>
   <data name="bot_file_changed" xml:space="preserve">
     <value>تغيّر {}</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".</comment>
@@ -5970,6 +5710,10 @@
     <value>تم دمج التغييرات</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
+  <data name="bot_file_open_in" xml:space="preserve">
+    <value>مفتوح في {0} على {1}</value>
+    <comment>Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.</comment>
+  </data>
   <data name="bot_file_redo" xml:space="preserve">
     <value>إعادة</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
@@ -6045,6 +5789,10 @@
   <data name="bot_harness_title" xml:space="preserve">
     <value>أداة التشغيل</value>
     <comment>Settings › Harness: the screen's title and its row in Settings. It holds the rules for every session on this device: the person's instructions, deadlines, folders and git. The same word as bridge_harness.</comment>
+  </data>
+  <data name="bot_harness_unmeasured" xml:space="preserve">
+    <value>لم تُقَس بعد</value>
+    <comment>The bench has not yet measured this model, so its harness uses the default strength.</comment>
   </data>
   <data name="bot_harness_weak" xml:space="preserve">
     <value>أداة تشغيل ضعيفة</value>
@@ -6229,6 +5977,10 @@
   <data name="bot_run_approval_title" xml:space="preserve">
     <value>مطلوب الموافقة</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
+  </data>
+  <data name="bot_run_approval_unsent" xml:space="preserve">
+    <value>لقد أجبت، لكن إجابتك لم تُرسل بعد</value>
+    <comment>Bot tab, on the card of an agent's request for approval: the person approved or denied it on this device, which has not been able to send the answer yet. It goes out by itself and takes no second answer.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
     <value>موافقة</value>
@@ -8320,10 +8072,6 @@
     <value>{} مرفق</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. How many files came with an email.</comment>
   </data>
-  <data name="burner_attachments_coming" xml:space="preserve">
-    <value>فتح المرفقات قريبًا.</value>
-    <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the list of files that came with an email: the app cannot open them yet.</comment>
-  </data>
   <data name="burner_autofill_app_not_linked" xml:space="preserve">
     <value>لم يؤكد {} أن هذا التطبيق يمكنه استخدام بيانات تسجيل الدخول الخاصة به، لذلك لن يملأه Burner.</value>
     <comment>Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown when the website of the login the person picked did not confirm (or could not be reached to confirm) that the app asking for the login belongs to it, so Burner fills nothing. The placeholder is the site's host name, such as shop.example.</comment>
@@ -8371,6 +8119,10 @@
   <data name="burner_bcc" xml:space="preserve">
     <value>نسخة مخفية</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the addresses that get a copy nobody else sees. Short.</comment>
+  </data>
+  <data name="burner_bot_audit_line" xml:space="preserve">
+    <value>Burner وBot جديدان ولم يخضعا للتدقيق بعد. شمل تدقيق Cure53 في نوفمبر 2026 بروتوكول connect ومستوى البيانات وتشفير الجلسات وهوية النظراء في URnetwork، مع إصلاح 9 ملاحظات والتحقق منها.</value>
+    <comment>The line at the foot of the Burner and Bot pages, until Burner and Bot are audited. Burner and Bot are product names, never translated. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
   </data>
   <data name="burner_burned.zero" xml:space="preserve">
     <value>لا فئات محروقة</value>
@@ -8599,6 +8351,14 @@
   <data name="burner_cleanup_cleaned" xml:space="preserve">
     <value>عدد المرسلين المحظورين {}</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
+  </data>
+  <data name="burner_cleanup_contacts" xml:space="preserve">
+    <value>تجاهل الأشخاص في جهات اتصالي</value>
+    <comment>Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.</comment>
+  </data>
+  <data name="burner_cleanup_contacts_line" xml:space="preserve">
+    <value>تُقرأ عناوين البريد الإلكتروني في جهات اتصالك على هذا الهاتف فقط ولا تغادره.</value>
+    <comment>Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.</comment>
   </data>
   <data name="burner_cleanup_count" xml:space="preserve">
     <value>معالج الحظر، {} من المرسلين للمراجعة</value>
@@ -10556,18 +10316,6 @@
     <value>القواعد</value>
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
   </data>
-  <data name="burner_rules_ask_admin" xml:space="preserve">
-    <value>لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد. اطلب من مالك هذه الشبكة أو أحد مشرفيها تشغيل العناوين.</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.</comment>
-  </data>
-  <data name="burner_rules_failed" xml:space="preserve">
-    <value>تعذّر تشغيل العناوين. حاول مرة أخرى.</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.</comment>
-  </data>
-  <data name="burner_rules_older_devices" xml:space="preserve">
-    <value>تتوقف الأجهزة التي تعمل بإصدار أقدم من URnetwork عن المزامنة حتى يتم تحديثها.</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.</comment>
-  </data>
   <data name="burner_rules_on.zero" xml:space="preserve">
     <value>لا قاعدة مفعّلة</value>
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
@@ -10595,18 +10343,6 @@
   <data name="burner_rules_policy" xml:space="preserve">
     <value>لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المشرف تغيير ذلك.</value>
     <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
-  </data>
-  <data name="burner_rules_turn_on" xml:space="preserve">
-    <value>لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد. شغّل العناوين مرة واحدة للجميع.</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.</comment>
-  </data>
-  <data name="burner_rules_turn_on_button" xml:space="preserve">
-    <value>تشغيل العناوين</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.</comment>
-  </data>
-  <data name="burner_rules_wait" xml:space="preserve">
-    <value>لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد، لأن خوادم URnetwork ليست جاهزة لذلك. حاول مرة أخرى لاحقًا.</value>
-    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.</comment>
   </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>البحث في كل صناديق الوارد</value>
@@ -10856,10 +10592,6 @@
     <value>هذا أطول من أن تتسع له رسالة واحدة. لم يُحفظ ما أضفته للتو.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The person pasted more text than one email holds here. None of what they pasted was taken; the text from before it is still there.</comment>
   </data>
-  <data name="burner_text_only" xml:space="preserve">
-    <value>معروضة كنص. تحميل الصور قريبًا.</value>
-    <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email's text. Pictures in it are not fetched from the web, since that would tell the sender it was read.</comment>
-  </data>
   <data name="burner_this_week" xml:space="preserve">
     <value>هذا الأسبوع</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the mail that came in the last days, before yesterday.</comment>
@@ -11091,10 +10823,6 @@
   <data name="calendar_add_error_not_allowed" xml:space="preserve">
     <value>لا يمكن لهذا الجهاز تغيير تقويماتك. استخدم جهازًا آخر من أجهزتك.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
-  </data>
-  <data name="calendar_add_error_private_name" xml:space="preserve">
-    <value>هذا العنوان داخل شبكتك الخاصة. يعمل حاليًا في تطبيق سطح المكتب لنظامي Windows أو Linux، وفي ur.</value>
-    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.</comment>
   </data>
   <data name="calendar_add_error_rejected" xml:space="preserve">
     <value>لم يقبل الخادم اسم المستخدم أو كلمة المرور.</value>
@@ -12063,10 +11791,6 @@
   <data name="coming_compute_balance_line" xml:space="preserve">
     <value>رصيد الحوسبة لديك، وأين أُنفق خلال آخر ثلاثين يومًا ومنذ البداية.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
-  <data name="coming_plans_line" xml:space="preserve">
-    <value>خطط ChatGPT وGrok الخاصة بك: سجّل الدخول مرة واحدة، واستخدم نماذجها في Bot على كل أجهزتك.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
     <value>قريبًا</value>
@@ -14392,6 +14116,34 @@
     <value>حذف حسابي</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
+  <data name="delete_account_connections" xml:space="preserve">
+    <value>حذف حسابك ينهي أيضًا عمليات تسجيل الدخول هذه:</value>
+    <comment>The delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.</comment>
+  </data>
+  <data name="delete_account_connections_anyway" xml:space="preserve">
+    <value>حذف على أي حال</value>
+    <comment>The delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.</comment>
+  </data>
+  <data name="delete_account_connections_check_failed" xml:space="preserve">
+    <value>تعذّرت قراءة خدماتك المتصلة. حاول مرة أخرى، فلا شيء يمكنه إنهاء تسجيل الدخول إليها بعد حذف حسابك.</value>
+    <comment>The delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.</comment>
+  </data>
+  <data name="delete_account_connections_checking" xml:space="preserve">
+    <value>جارٍ التحقق من خدماتك المتصلة…</value>
+    <comment>The delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.</comment>
+  </data>
+  <data name="delete_account_connections_not_ended" xml:space="preserve">
+    <value>حسابك لم يُحذف بعد، لأن عمليات تسجيل الدخول هذه لم تنتهِ. حاول مرة أخرى، أو احذف حسابك على أي حال وستنتهي بعد فترة من عدم الاستخدام:</value>
+    <comment>The delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.</comment>
+  </data>
+  <data name="delete_account_connections_page" xml:space="preserve">
+    <value>أزِل وصول URnetwork على صفحة {}</value>
+    <comment>The delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.</comment>
+  </data>
+  <data name="delete_account_connections_row" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>The delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.</comment>
+  </data>
   <data name="delete_account_effect" xml:space="preserve">
     <value>ستفقد تسجيل الدخول وعضويتك في كل الفرق وشبكتك الشخصية إن وجدت. ستبقى الفرق.</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
@@ -15931,6 +15683,10 @@
   <data name="device_clock_fix_dual_boot" xml:space="preserve">
     <value>إذا كان هذا الكمبيوتر يشغّل أيضًا نظام تشغيل آخر، أو كان هذا جهازًا افتراضيًا، فقد يختلف النظامان حول المنطقة الزمنية لساعة العتاد: اضبط كليهما على إبقائها بتوقيت UTC.</value>
     <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
+  <data name="device_clock_settings" xml:space="preserve">
+    <value>التاريخ والوقت</value>
+    <comment>The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.</comment>
   </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>هذا الجهاز قابل للاكتشاف</value>
@@ -18537,10 +18293,6 @@
     <value>السجل</value>
     <comment>Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what it printed.</comment>
   </data>
-  <data name="go_app_log_elsewhere" xml:space="preserve">
-    <value>سجله على {}، ولا يمكن لهذا التطبيق قراءته من هنا بعد.</value>
-    <comment>Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log: it ran on another device.</comment>
-  </data>
   <data name="go_app_log_empty" xml:space="preserve">
     <value>لم يُخرج شيئًا بعد.</value>
     <comment>Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.</comment>
@@ -18799,7 +18551,7 @@
   </data>
   <data name="go_app_tools_title" xml:space="preserve">
     <value>هل تريد تنزيل أدوات البناء؟</value>
-    <comment>Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. The title of a question before the first build in this browser, over a sentence with the size of the download. The buttons are Cancel and Build.</comment>
+    <comment>Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. The title of a question before the first build in this browser, over a sentence with the size of the download. In the Android app from F-Droid the sentence is go_app_tools_outside and the buttons are Not now and Download; on the web page they are Cancel and Build.</comment>
   </data>
   <data name="go_app_uncertain" xml:space="preserve">
     <value>ربما تم ذلك</value>
@@ -18848,90 +18600,6 @@
   <data name="google_auth_btn_text" xml:space="preserve">
     <value>تسجيل الدخول باستخدام Google</value>
     <comment>Login initial</comment>
-  </data>
-  <data name="google_plan_credits" xml:space="preserve">
-    <value>أرصدة الذكاء الاصطناعي مفعلة</value>
-    <comment>Android account plans and the Google AI connection screen. AI credits on</comment>
-  </data>
-  <data name="google_plan_disconnect" xml:space="preserve">
-    <value>يبقى هذا الكمبيوتر متصلًا. لتسجيل الخروج استخدم Antigravity عليه.</value>
-    <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
-  </data>
-  <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>يزيل تسجيل دخول الخطة من الحاوية المعزولة.</value>
-    <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
-  </data>
-  <data name="google_plan_footer" xml:space="preserve">
-    <value>يعمل Google AI في Antigravity التابع لـGoogle. لا يرى URnetwork بيانات دخولك إلى Google أبدًا.</value>
-    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
-  </data>
-  <data name="google_plan_identity" xml:space="preserve">
-    <value>تم الدخول باسم {}</value>
-    <comment>Android account plans and the Google AI connection screen. Signed in as {account} {account} is the connected account name.</comment>
-  </data>
-  <data name="google_plan_missing" xml:space="preserve">
-    <value>لم يتم العثور على Antigravity</value>
-    <comment>Android account plans and the Google AI connection screen. Antigravity not found</comment>
-  </data>
-  <data name="google_plan_no_machine" xml:space="preserve">
-    <value>لا يتوفر كمبيوتر أو حاوية معزولة مؤهلة.</value>
-    <comment>Android account plans and the Google AI connection screen. No eligible computer or enclave is available.</comment>
-  </data>
-  <data name="google_plan_old" xml:space="preserve">
-    <value>تحديث Antigravity</value>
-    <comment>Android account plans and the Google AI connection screen. Update Antigravity</comment>
-  </data>
-  <data name="google_plan_open" xml:space="preserve">
-    <value>فتح</value>
-    <comment>Android account plans and the Google AI connection screen. Open</comment>
-  </data>
-  <data name="google_plan_open_signin" xml:space="preserve">
-    <value>افتح هذا العنوان وسجّل الدخول</value>
-    <comment>Android account plans and the Google AI connection screen. Open this address and sign in</comment>
-  </data>
-  <data name="google_plan_paste" xml:space="preserve">
-    <value>ألصق الرمز الذي تعرضه Google</value>
-    <comment>Android account plans and the Google AI connection screen. Paste the code Google shows</comment>
-  </data>
-  <data name="google_plan_remaining" xml:space="preserve">
-    <value>المتبقي {0}، التجديد {1}</value>
-    <comment>Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.</comment>
-  </data>
-  <data name="google_plan_restart" xml:space="preserve">
-    <value>سجّل الدخول مجددًا بعد إعادة تشغيل الحاوية المعزولة.</value>
-    <comment>Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.</comment>
-  </data>
-  <data name="google_plan_sandbox" xml:space="preserve">
-    <value>وضع العزل {}</value>
-    <comment>Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.</comment>
-  </data>
-  <data name="google_plan_setup" xml:space="preserve">
-    <value>إعداد</value>
-    <comment>Android account plans and the Google AI connection screen. Set up</comment>
-  </data>
-  <data name="google_plan_setup_warning" xml:space="preserve">
-    <value>ينفذ أمر تثبيت Google في حاويتك المعزولة.</value>
-    <comment>Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.</comment>
-  </data>
-  <data name="google_plan_signed_out" xml:space="preserve">
-    <value>لم تسجل الدخول</value>
-    <comment>Android account plans and the Google AI connection screen. Not signed in</comment>
-  </data>
-  <data name="google_plan_title" xml:space="preserve">
-    <value>Google AI</value>
-    <comment>Android account plans and the Google AI connection screen. Google AI</comment>
-  </data>
-  <data name="google_plan_version" xml:space="preserve">
-    <value>Antigravity {}</value>
-    <comment>Android account plans and the Google AI connection screen. Antigravity {version} {version} is the version of Antigravity.</comment>
-  </data>
-  <data name="google_plan_where" xml:space="preserve">
-    <value>مكان تشغيل Antigravity</value>
-    <comment>Android account plans and the Google AI connection screen. Where Antigravity runs</comment>
-  </data>
-  <data name="google_plan_workspace" xml:space="preserve">
-    <value>يحدد مشرف Workspace شروط البيانات.</value>
-    <comment>Android account plans and the Google AI connection screen. Your Workspace administrator sets the data terms.</comment>
   </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>تمت إضافة طريقة تسجيل الدخول عبر Google</value>
@@ -19298,6 +18966,50 @@
   <data name="in_guest_mode" xml:space="preserve">
     <value>أنت في وضع الضيف</value>
     <comment>Guest mode overlay</comment>
+  </data>
+  <data name="inbox_keys_admin" xml:space="preserve">
+    <value>صندوق وارد المشرفين</value>
+    <comment>As inbox_keys_group, for the inbox that a Team's Owners and Admins read (SidecarInboxKindAdmin).</comment>
+  </data>
+  <data name="inbox_keys_group" xml:space="preserve">
+    <value>صندوق وارد مشترك</value>
+    <comment>The name of a thing whose keys may be lost, in the review before a person is removed from a Team or gets another role, before another device is removed, and before a sign-out: an inbox that several people read (SidecarInboxKindGroup). Its own name isn't known there. Under it stands one of inbox_keys_waiting, inbox_keys_nobody, inbox_keys_others or inbox_keys_unhanded.</comment>
+  </data>
+  <data name="inbox_keys_moved" xml:space="preserve">
+    <value>مشروع</value>
+    <comment>As inbox_keys_group, for a project that content was moved into, where this device doesn't know the project's name (SidecarInboxKindMoved). Under it stands one of the inbox_keys_moved_ sentences.</comment>
+  </data>
+  <data name="inbox_keys_moved_nobody" xml:space="preserve">
+    <value>لا يمكن لأحد ممن سيبقون التوقيع على ما نُقل إليه، لذا لن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءته. اجعل جهازًا آخر مشرفًا عليه أولًا.</value>
+    <comment>As inbox_keys_moved_waiting: nobody who stays can sign for it (SidecarInboxKeysNobody).</comment>
+  </data>
+  <data name="inbox_keys_moved_others" xml:space="preserve">
+    <value>سيوقّع جهاز آخر يديره على ما نُقل إليه تلقائيًا عندما يتصل. وحتى ذلك الحين، لن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءة ما نُقل.</value>
+    <comment>As inbox_keys_moved_waiting: another device can sign for it (SidecarInboxKeysOthers).</comment>
+  </data>
+  <data name="inbox_keys_moved_unread" xml:space="preserve">
+    <value>لا أحد ممن سيبقون يديره، وهذا الجهاز لا يقرؤه، لذا لا يمكنه معرفة ما إذا كان قد نُقل إليه شيء. اسأل أولًا شخصًا يقرؤه.</value>
+    <comment>As inbox_keys_moved_waiting: this device doesn't read the project (SidecarInboxKeysUnread).</comment>
+  </data>
+  <data name="inbox_keys_moved_waiting" xml:space="preserve">
+    <value>لم يقرأ هذا الجهاز بعد ما نُقل إليه، ولا يمكن لأحد غيره التوقيع عليه. افتح المشروع هنا أولًا، وإلا فلن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءة ما نُقل.</value>
+    <comment>Under a project's name, in the same reviews: content was moved into the project from another one, and only this device could sign for it later (SidecarInboxKindMoved with SidecarInboxKeysWaiting).</comment>
+  </data>
+  <data name="inbox_keys_nobody" xml:space="preserve">
+    <value>لا أحد غيره يقرؤه، لذا سيصبح ما فيه غير قابل للقراءة للجميع. اجعل شخصًا آخر يقرؤه أولًا.</value>
+    <comment>As inbox_keys_waiting: nobody who stays reads it (SidecarInboxKeysNobody).</comment>
+  </data>
+  <data name="inbox_keys_others" xml:space="preserve">
+    <value>هذا الجهاز لا يقرؤه، لذا لا يمكنه معرفة ما إذا كانت مفاتيحه لدى من يقرؤونه. اسأل أحدهم أولًا.</value>
+    <comment>As inbox_keys_waiting: others go on reading it, and this device can't tell whether they have its keys (SidecarInboxKeysOthers).</comment>
+  </data>
+  <data name="inbox_keys_record" xml:space="preserve">
+    <value>سجل الفريق</value>
+    <comment>As inbox_keys_group, for the Team's record, the log of what its admins did (SidecarInboxKindRecord).</comment>
+  </data>
+  <data name="inbox_keys_waiting" xml:space="preserve">
+    <value>لم تصل مفاتيحه إلى هذا الجهاز بعد، لذا قد يصبح ما فيه غير قابل للقراءة للجميع. أبقِ جهازًا يقرؤه متصلًا، وانظر مرة أخرى لاحقًا.</value>
+    <comment>Under the name of a shared inbox or the Team's record, in the review before a removal, a change of role or a sign-out: this device goes on reading it but has no keys yet (SidecarInboxKeysWaiting).</comment>
   </data>
   <data name="include_app" xml:space="preserve">
     <value>التوجيه عبر VPN</value>
@@ -21455,10 +21167,6 @@
     <value>لا يمكن المشاركة مع الشبكات الأخرى إلا لمشرف.</value>
     <comment>Shared with other networks (netshare_title): under the list, for a person who is no admin of the network.</comment>
   </data>
-  <data name="netshare_blocked_own_storage" xml:space="preserve">
-    <value>تتطلب المشاركة مع شبكة أخرى أن يكون تخزينك لدينا في الوقت الحالي.</value>
-    <comment>Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.</comment>
-  </data>
   <data name="netshare_blocked_plan" xml:space="preserve">
     <value>لا تتضمن خطتك المشاركة مع الشبكات الأخرى.</value>
     <comment>Shared with other networks (netshare_title): under the list, for a plan without it.</comment>
@@ -21646,10 +21354,6 @@
   <data name="netshare_reason_own_standing" xml:space="preserve">
     <value>لا يمكن لشبكتك المشاركة الآن</value>
     <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network may not share outward now, for example after an unpaid bill.</comment>
-  </data>
-  <data name="netshare_reason_own_storage" xml:space="preserve">
-    <value>يتطلب أن يكون تخزينك لدينا في الوقت الحالي</value>
-    <comment>Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.</comment>
   </data>
   <data name="netshare_reason_renewal" xml:space="preserve">
     <value>افتح Sidecar على {}</value>
@@ -22539,10 +22243,6 @@
     <value>ما يبقى</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): the title over what the deletion doesn’t remove.</comment>
   </data>
-  <data name="old_versions_stays_full_copies" xml:space="preserve">
-    <value>يحتفظ جهاز مضبوط على إبقاء نسخ كاملة بهذا المحتوى في الوقت الحالي.</value>
-    <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.</comment>
-  </data>
   <data name="old_versions_stays_may_full_copies" xml:space="preserve">
     <value>إذا كان أحد أجهزتك يحتفظ بنسخ كاملة، فسيحتفظ بهذا المحتوى في الوقت الحالي.</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays, where this device can’t tell whether there is such a device.</comment>
@@ -22858,6 +22558,10 @@
   <data name="other_device_live" xml:space="preserve">
     <value>نشط</value>
     <comment>Android Settings L18 other-device revocation review. Active</comment>
+  </data>
+  <data name="other_device_lose" xml:space="preserve">
+    <value>قد يُفقد مع هذا الجهاز</value>
+    <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
   </data>
   <data name="other_device_lost" xml:space="preserve">
     <value>فقدت الجهاز</value>
@@ -23425,8 +23129,8 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_harness_note" xml:space="preserve">
-    <value>تحتاج النماذج الأصغر إلى توجيه أكثر والأقوى إلى توجيه أقل.</value>
-    <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
+    <value>تنظيم أكثر للنماذج الصغيرة وأقل للنماذج القوية.</value>
+    <comment>The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.</comment>
   </data>
   <data name="picker_hidden.zero" xml:space="preserve">
     <value>{} نموذج آخر</value>
@@ -23517,16 +23221,16 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
   </data>
   <data name="picker_strong" xml:space="preserve">
-    <value>نمط النماذج القوية</value>
-    <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
+    <value>أداة تشغيل قوية</value>
+    <comment>The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.</comment>
   </data>
   <data name="picker_use_for" xml:space="preserve">
     <value>استخدام في {}</value>
     <comment>The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.</comment>
   </data>
   <data name="picker_weak" xml:space="preserve">
-    <value>نمط النماذج الضعيفة</value>
-    <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
+    <value>أداة تشغيل ضعيفة</value>
+    <comment>The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.</comment>
   </data>
   <data name="picker_why_best" xml:space="preserve">
     <value>أكبر قدر من العمل مقابل مالك ووقتك</value>
@@ -23766,131 +23470,95 @@
   </data>
   <data name="plans_connect" xml:space="preserve">
     <value>ربط</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
-  </data>
-  <data name="plans_connect_computer" xml:space="preserve">
-    <value>وصّلها من أحد أجهزة الكمبيوتر لديك. لا يستطيع هذا التطبيق فتح صفحة تسجيل الدخول بعد.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>المتابعة إلى {}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
     <value>افتح {} في أي متصفح وأدخل هذا الرمز:</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.</comment>
   </data>
   <data name="plans_disconnect" xml:space="preserve">
     <value>فصل</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.</comment>
-  </data>
-  <data name="plans_disconnect_body" xml:space="preserve">
-    <value>سيُنهي هذا تسجيل الدخول لدى {} على كل أجهزتك ويحذفه.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices and is removed.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.</comment>
   </data>
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>هل تريد فصل {}؟</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
   </data>
   <data name="plans_error_closed" xml:space="preserve">
     <value>أُغلقت صفحة {} قبل اكتمال تسجيل الدخول.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
-  </data>
-  <data name="plans_error_code" xml:space="preserve">
-    <value>هذا ليس رمزًا تعرضه Google. انسخه مرة أخرى.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_denied" xml:space="preserve">
     <value>رُفض تسجيل الدخول لدى {}.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_expired" xml:space="preserve">
     <value>انتهت صلاحية تسجيل الدخول. وصّل مرة أخرى.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
-  </data>
-  <data name="plans_error_no_copy" xml:space="preserve">
-    <value>لا ينهي تسجيل الدخول هذا إلا جهاز يحتفظ به.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
-  </data>
-  <data name="plans_error_not_ended" xml:space="preserve">
-    <value>لا يزال تسجيل الدخول هذا لدى {}. افصله مرة أخرى.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
-  </data>
-  <data name="plans_error_stopped" xml:space="preserve">
-    <value>هذه البيئة المعزولة متوقفة.</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in that took too long.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>تعذّرت قراءة خططك.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
     <value>تحتفظ URnetwork بنسخة كاملة ومشفّرة من هذه الطلبات في خزنتك الخاصة.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
   </data>
   <data name="plans_gateway_row" xml:space="preserve">
     <value>{0} على {1}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. One row under that heading: the app {harness} (such as Codex) on the computer {device} (its name, such as "laptop"); On or Off follows beside it.</comment>
+    <comment>Account › Your keys: one row under the apps that may use a provider's key: the app {harness} (such as Codex) on the computer {device} (its name, such as "laptop"); On or Off follows beside it.</comment>
   </data>
   <data name="plans_gateway_title" xml:space="preserve">
     <value>تطبيقات أخرى يمكنها استخدامها</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A heading over the other AI apps (such as Codex) on the person's computers that may use the plan through URnetwork.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A heading over the other AI apps (such as Codex) on the person's computers that may use the plan through URnetwork.</comment>
   </data>
   <data name="plans_gateway_warning" xml:space="preserve">
     <value>تمنح {} تسجيل الدخول هذا لتطبيق واحد، وقد تحظر حسابك إذا استُخدم في تطبيق آخر.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
-  </data>
-  <data name="plans_grok_notice" xml:space="preserve">
-    <value>ستعرض صفحة xAI اسم Grok Build، وليس URnetwork. لم توافق xAI على URnetwork، وقد تحظر ذلك أو تعلّق حسابك على Grok.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
   </data>
   <data name="plans_limit_reached" xml:space="preserve">
     <value>تم بلوغ الحد</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
   </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>تم بلوغ الحد. يُعاد ضبطه في {}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
   </data>
   <data name="plans_off" xml:space="preserve">
     <value>أوقفت سياسة شبكتك هذه الخطة.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
   </data>
   <data name="plans_refused" xml:space="preserve">
     <value>{}: لم ينجح ذلك</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.</comment>
-  </data>
-  <data name="plans_rejected" xml:space="preserve">
-    <value>توقف تسجيل الدخول هذا عن العمل. استبدله لتسجّل الدخول من جديد.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.</comment>
   </data>
   <data name="plans_replace" xml:space="preserve">
     <value>استبدال</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and sign in again.</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Also on the pages of a provider's key and of a connected service: put a new key or sign-in in place of the old one.</comment>
   </data>
   <data name="plans_replace_body" xml:space="preserve">
     <value>سيُنهي هذا تسجيل الدخول لدى {} على كل أجهزتك. ثم تسجّل الدخول من جديد.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices, and they then sign in again.</comment>
+    <comment>Under that question: the sign-in at {company} (the service's company, such as Google) ends on all the person's devices, and they then sign in again.</comment>
   </data>
   <data name="plans_replace_title" xml:space="preserve">
     <value>هل تريد استبدال تسجيل دخولك إلى {}؟</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Replace: the plan {name} (ChatGPT or Grok, product names).</comment>
-  </data>
-  <data name="plans_sign_in_here" xml:space="preserve">
-    <value>تسجيل الدخول هنا</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button on a device that has no copy of the login yet: sign in on this device instead of waiting.</comment>
+    <comment>The question before a removed device's sign-in to a connected service (such as Google Drive) is replaced: {name} is the service.</comment>
   </data>
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>أكمل تسجيل الدخول في صفحة {}.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
   </data>
   <data name="plans_wait_limit" xml:space="preserve">
     <value>انتظار إعادة ضبط الحد</value>
-    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>في انتظار جهاز آخر من أجهزتك</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.</comment>
+    <comment>On the pages of a provider's key and of the Bot's memory: this device waits for another of the person's devices to share its key or copy.</comment>
   </data>
   <data name="please_install_phantom_or_solflare_to_use_this" xml:space="preserve">
     <value>يرجى تثبيت Phantom أو Solflare لاستخدام هذه الميزة</value>
@@ -24043,6 +23711,10 @@
   <data name="private_counts" xml:space="preserve">
     <value>عدد التطابقات {0}، مرات التشغيل {1}، عمليات التصدير {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
+  </data>
+  <data name="private_counts_more" xml:space="preserve">
+    <value>ملاحظات الذاكرة {0}، سلاسل المحادثات {1}، سجلات أخرى {2}</value>
+    <comment>The confirmation of a redaction: where else the value stands, under the matches, runs and exports.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">
     <value>القرار</value>
@@ -24263,6 +23935,14 @@
   <data name="private_title" xml:space="preserve">
     <value>الخصوصية</value>
     <comment>Android privacy settings and secure prompts. The title text.</comment>
+  </data>
+  <data name="private_unreached" xml:space="preserve">
+    <value>قد يظل النص موجودًا في مخرجات الطرفية السابقة وسجلاتها، ومخازن اللصق، والإشعارات، ولقطات الشاشة، والنسخ الملصقة.</value>
+    <comment>After a redaction: the places no program can take the text back from.</comment>
+  </data>
+  <data name="private_unverified" xml:space="preserve">
+    <value>لم يتم التأكيد. لم يُرسل شيء. حاول مرة أخرى.</value>
+    <comment>Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.</comment>
   </data>
   <data name="private_use_run" xml:space="preserve">
     <value>استخدام في عملية التشغيل هذه</value>
@@ -25002,7 +24682,7 @@
   </data>
   <data name="programs_place_this_device" xml:space="preserve">
     <value>هذا الجهاز</value>
-    <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.</comment>
+    <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: the device in hand. Also a choice in the form of a new run (programs_run_where).</comment>
   </data>
   <data name="programs_plan" xml:space="preserve">
     <value>الخطة</value>
@@ -25323,6 +25003,10 @@
   <data name="programs_share_closed" xml:space="preserve">
     <value>لا يمكن لأحد فتحه الآن: أوقفت شبكتك المشاركة، أو لم يقرأ هذا الجهاز إعدادها بعد</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
+  </data>
+  <data name="programs_share_description" xml:space="preserve">
+    <value>الوصف (اختياري)</value>
+    <comment>The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
     <value>إعداد شبكتك يسمح الآن لأعضائها فقط بفتحه</value>
@@ -26471,10 +26155,6 @@
   <data name="publish_name_next" xml:space="preserve">
     <value>بعد ذلك توافق عليه ضمن «الموافقات المعلقة». لا يُفتح شيء قبل ذلك. يعمل الاسم ما دام الكمبيوتر نشطًا، ويعود تلقائيًا كلما عمل ur أو التطبيق عليه من جديد.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
-  </data>
-  <data name="publish_name_no_enclave" xml:space="preserve">
-    <value>لا يمكن أن تكون لمنافذ البيئة المعزولة أسماء عامة.</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.</comment>
   </data>
   <data name="publish_name_no_link" xml:space="preserve">
     <value>لا يوجد رابط بعد، لذا لا يمكن لأحد فتحه.</value>
@@ -28780,6 +28460,10 @@
     <value>الإصدار كاملًا كما يُحفظ</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label over a block of text: the whole of what is saved of a program for agents, as it is written.</comment>
   </data>
+  <data name="sheet_fact_reconnects" xml:space="preserve">
+    <value>تحصل على عنوان جديد وتعيد الاتصال</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line. Before the devices that get another address by this change, and lose their connection for a moment.</comment>
+  </data>
   <data name="sheet_fact_replaces" xml:space="preserve">
     <value>يحل محل وصول هذا الشخص</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line about what the teammate may do there now, which an approval ends. The value follows as a word, for example "See whether it's working".</comment>
@@ -28876,6 +28560,14 @@
     <value>يمنع جهازًا أو شخصًا من الاتصال في الوقت الحالي</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
   </data>
+  <data name="sheet_storage_join_compare" xml:space="preserve">
+    <value>جهاز آخر يحتفظ بتخزين شبكتك. قارن هذا الرقم بالرقم الذي يعرضه ذلك الجهاز لهذا المتصفح.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io): the number of a store that another device holds, before this browser joins it. Under this stands the number, then that device's id</comment>
+  </data>
+  <data name="sheet_storage_join_title" xml:space="preserve">
+    <value>انضم إلى تخزين شبكتك</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io): the title of the sheet that asks whether this browser joins a store that another device holds, above sheet_storage_join_compare</comment>
+  </data>
   <data name="sheet_window_blocked" xml:space="preserve">
     <value>لم يفتح متصفحك النافذة. اسمح بالنوافذ من ur.io، ثم حاول مرة أخرى.</value>
     <comment>The same sheet, after its button: the browser refused to open the window.</comment>
@@ -28900,6 +28592,10 @@
     <value>ينهي الوصول إلى مستودع</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.</comment>
   </data>
+  <data name="sheet_word_address_moves_on" xml:space="preserve">
+    <value>من الآن فصاعدًا تتغيّر عناوين أجهزة الفريق مع أدوارها. لا يمكن إيقاف ذلك بعدها.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what a change of the team's roles does. From then on a device gets another address when its role changes, or when the role's address range does, and nobody can turn that off again.</comment>
+  </data>
   <data name="sheet_word_address_unsigned" xml:space="preserve">
     <value>لم يوقّع فريقك عنوانًا لهذا الشخص. تحقّق من معرّف العضو.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): in place of a person's address, and warns: the team has signed no address for them, so only their member ID, on the next line, says who they are.</comment>
@@ -28915,6 +28611,10 @@
   <data name="sheet_word_at_once" xml:space="preserve">
     <value>فورًا. لا يمكن إيقاف ذلك.</value>
     <comment>A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the value of a line. After approval_field_runs_at.</comment>
+  </data>
+  <data name="sheet_word_clients_removed" xml:space="preserve">
+    <value>إزالة أجهزة أو وكلاء (بروكسي) لأشخاص آخرين</value>
+    <comment>the key origin's own sheet (sidecar.ur.io): what a passkey confirms, as its title. Under it stands how many devices</comment>
   </data>
   <data name="sheet_word_cloud_deleted" xml:space="preserve">
     <value>يحذف جهازًا في سحابتك</value>
@@ -30746,14 +30446,6 @@
     <value>خططك الخاصة</value>
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
-  <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>يعمل على خطتك الخاصة في ChatGPT أو Grok أو Google AI. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يوقفه «TEE فقط».</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
-  </data>
-  <data name="site_bot_page_words_plans_who" xml:space="preserve">
-    <value>شركة الخطة: OpenAI أو xAI أو Google</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.</comment>
-  </data>
   <data name="site_bot_page_words_search" xml:space="preserve">
     <value>البحث على الويب</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
@@ -30983,7 +30675,7 @@
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
-    <value>تحقّق من الحدود. يجب أن يغطي الحد الشهري المبالغ المضافة هذا الشهر.</value>
+    <value>تحقّق من الحدود. لا يمكن ضبط أحدها على هذا المبلغ.</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_off" xml:space="preserve">
@@ -32374,6 +32066,10 @@
     <value>مواقع تنزيل الإعداد</value>
     <comment>Android personal skill review, setup.</comment>
   </data>
+  <data name="skills_setup_minutes" xml:space="preserve">
+    <value>الحد الأقصى لمدة الإعداد بالدقائق</value>
+    <comment>Getting a skill (the review of what it runs with): the value beside it is the most minutes the skill's setup may take.</comment>
+  </data>
   <data name="skills_size" xml:space="preserve">
     <value>حجم الجهاز</value>
     <comment>Android personal skill review, size.</comment>
@@ -33182,10 +32878,6 @@
     <value>يمكن لـ Google Cloud قراءة ذاكرة ذلك الجهاز الافتراضي، كأي خادم مستأجر، بينما يبقى ما يخزّنه مختومًا.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
-  <data name="storage_devices_own" xml:space="preserve">
-    <value>يحتفظ كل جهاز من أجهزتك بتخزينه. اقرنها لتصل من أحدها إلى الآخر.</value>
-    <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
-  </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
     <value>بياناتك موجودة على جهازك الافتراضي السري في حساب AWS {}. إنها مختومة: ترى Amazon أحجامها وتوقيتها، ولا ترى محتواها أبدًا.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.</comment>
@@ -33281,6 +32973,18 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>مفهرس التخزين</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_join_compare_hosted" xml:space="preserve">
+    <value>لدى شبكتك تخزين مستضاف. قارن هذا الرقم بالرقم الذي يعرضه لهذا المتصفح أحد أجهزتك التي تستخدمه.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io): the same as sheet_storage_join_compare for hosted storage, which any device that uses it shows the number of. Under this stands the number, then the id of the device that set the storage up</comment>
+  </data>
+  <data name="storage_join_opens" xml:space="preserve">
+    <value>إذا أكدت تطابق الرقمين، فسيستخدم هذا المتصفح ذلك التخزين لجلساتك وملفاتك وبريدك بعد أن توافق عليه على ذلك الجهاز.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io): what saying that the numbers match leads to, for a browser that joins the network's storage</comment>
+  </data>
+  <data name="storage_join_opens_mailbox" xml:space="preserve">
+    <value>إذا أكدت تطابق الرقمين، فسيتمكن هذا المتصفح من قراءة صندوق البريد الذي تشاركه معه على ذلك الجهاز، ولا شيء غيره.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io): what saying that the numbers match leads to, for a browser tab that reads one mailbox for a while and keeps nothing</comment>
   </data>
   <data name="storage_keep_offline" xml:space="preserve">
     <value>الاحتفاظ به دون اتصال</value>
@@ -34652,11 +34356,11 @@
   </data>
   <data name="support_attach_device_logs" xml:space="preserve">
     <value>سجلات هذا الهاتف</value>
-    <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own diagnostic logs, which is not built yet: Coming soon is beneath it.</comment>
+    <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own logs, with a switch.</comment>
   </data>
   <data name="support_attach_device_logs_computer" xml:space="preserve">
     <value>سجلات هذا الكمبيوتر</value>
-    <comment>Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.</comment>
+    <comment>Support, adding to a message: the row for the app's own logs on this computer, with a switch.</comment>
   </data>
   <data name="support_attach_note" xml:space="preserve">
     <value>عاين ما تضيفه قبل إرساله. لا يُرفق شيء ما لم تحدده.</value>
@@ -34669,6 +34373,18 @@
   <data name="support_attach_title" xml:space="preserve">
     <value>أضف إلى رسالتك</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The sheet's title, and what a screen reader says for the paperclip button that opens it.</comment>
+  </data>
+  <data name="support_automatic" xml:space="preserve">
+    <value>إرسال تقارير الأعطال تلقائيًا</value>
+    <comment>The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.</comment>
+  </data>
+  <data name="support_automatic_detail" xml:space="preserve">
+    <value>عند تعطل التطبيق أو أحد الوكلاء، يتلقى فريق الدعم رمز العطل وعدد مرات حدوثه وإصدار التطبيق، دون نص أو أسماء أو ملفات. يتوقف بعد {} يومًا.</value>
+    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.</comment>
+  </data>
+  <data name="support_automatic_until" xml:space="preserve">
+    <value>مفعّل حتى {}</value>
+    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.</comment>
   </data>
   <data name="support_bundle_events.zero" xml:space="preserve">
     <value>لا أحداث</value>
@@ -34869,6 +34585,22 @@
   <data name="support_read_more" xml:space="preserve">
     <value>قراءة المزيد</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
+  </data>
+  <data name="support_record_count" xml:space="preserve">
+    <value>{0} من {1}</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.</comment>
+  </data>
+  <data name="support_record_team" xml:space="preserve">
+    <value>يحتفظ الفريق بسطره الخاص: الوقت والحجم والمرسِل. يمكن للمشرف وحده مسحه.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.</comment>
+  </data>
+  <data name="support_record_unread" xml:space="preserve">
+    <value>تعذّر على هذا الجهاز قراءة بعض المدخلات، فبقيت في خزنتك.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.</comment>
+  </data>
+  <data name="support_record_waiting" xml:space="preserve">
+    <value>في الانتظار. سيحاول جهازك مرة أخرى من تلقاء نفسه.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
     <value>لم تُرسل رسالتك</value>
@@ -36194,6 +35926,26 @@
     <value>يمكن لمالك أو مشرف أو مشرف فوترة تغيير هذا.</value>
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
+  <data name="team_client_name_said" xml:space="preserve">
+    <value>هذا الاسم مصدره الموقع ولم يوقّعه فريقك. تحقق من معرّف الجهاز أيضًا.</value>
+    <comment>the same sheet, a warning under the device's name and its id</comment>
+  </data>
+  <data name="team_client_remove" xml:space="preserve">
+    <value>إزالة جهاز من أجهزة الفريق</value>
+    <comment>the title of the key origin's own sheet that asks before a device, a proxy or a server of the team that isn't the person's own is removed</comment>
+  </data>
+  <data name="team_client_remove_effect" xml:space="preserve">
+    <value>إنه يخص شخصًا آخر أو يخص الفريق. سيفقد اتصاله بالفريق فورًا.</value>
+    <comment>the same sheet, what it does. It is a device, a proxy or a server</comment>
+  </data>
+  <data name="team_client_remove_failed" xml:space="preserve">
+    <value>لم تتم إزالة أي شيء. هذا يخص شخصًا آخر: يتطلب الأمر دورًا يدير أجهزة الفريق، ومتصفحًا أو تطبيقًا سمح الفريق بدخوله.</value>
+    <comment>ur.io's Proxies page, after somebody pressed remove on a proxy of another person of their team and it wasn't done, or couldn't be asked</comment>
+  </data>
+  <data name="team_client_remove_there" xml:space="preserve">
+    <value>هذا يخص شخصًا آخر في فريقك. أزله من صفحة الوكلاء (البروكسي).</value>
+    <comment>ur.io's account panel, after somebody pressed remove on a proxy of another person of their team. Beside it a link opens the Proxies page</comment>
+  </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>يمكنك ترقية شبكتك الشخصية كما هي. تبقى أجهزتها وعناوينها وبريدها معها وتصبح مالكها الأول.</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
@@ -36302,6 +36054,30 @@
     <value>موفّر الهوية</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
+  <data name="team_idp_bounded" xml:space="preserve">
+    <value>الأشخاص الذين عليهم تسجيل الدخول عبر موفّر الهوية التالي قبل الموعد المحدد لهم: {}</value>
+    <comment>Account › Team: what the removal of an identity provider does to people who can sign in through the team's next provider.</comment>
+  </data>
+  <data name="team_idp_more" xml:space="preserve">
+    <value>لدى الفريق موفّرو هوية أكثر من المدرجين هنا.</value>
+    <comment>Android, the Team page: the identity provider page, below a list that is not complete.</comment>
+  </data>
+  <data name="team_idp_open" xml:space="preserve">
+    <value>الأشخاص الذين يبقى وصولهم مفتوحًا من دونه: {}. أزِل كل من كان الموفّر قد منعه من قبل.</value>
+    <comment>Account › Team: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.</comment>
+  </data>
+  <data name="team_idp_open_more" xml:space="preserve">
+    <value>يحتفظ بالوصول أشخاص أكثر من المذكورين هنا. يذكرهم سجل الفريق جميعًا.</value>
+    <comment>Account › Team: below the people named by team_idp_open, where there are more of them.</comment>
+  </data>
+  <data name="team_idp_over" xml:space="preserve">
+    <value>الأشخاص الذين انقضى موعدهم ويبقون دون وصول: {}</value>
+    <comment>Account › Team: what the removal of an identity provider does to people whose access had ended already.</comment>
+  </data>
+  <data name="team_idp_sync_ends" xml:space="preserve">
+    <value>تنتهي معه مزامنة الدليل.</value>
+    <comment>Account › Team: what the removal of an identity provider does: the directory changes nothing in the team any more.</comment>
+  </data>
   <data name="team_invite_by" xml:space="preserve">
     <value>بدعوة من {}</value>
     <comment>Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.</comment>
@@ -36369,6 +36145,10 @@
   <data name="team_join_done" xml:space="preserve">
     <value>أصبحت في الفريق. يحصل هذا الجهاز على وصول عندما يوافق عليه أحد أعضائه.</value>
     <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
+  </data>
+  <data name="team_join_here" xml:space="preserve">
+    <value>هذا الجهاز في هذا الفريق بالفعل.</value>
+    <comment>Account › Team: the invite is to the Team this device is in already.</comment>
   </data>
   <data name="team_join_invalid" xml:space="preserve">
     <value>هذه ليست دعوة إلى فريق.</value>
@@ -36578,9 +36358,17 @@
     <value>غادرت {}.</value>
     <comment>The page where a person signs in, right after they left a Team, which signed this device out. {team} is the Team's name, as a person wrote it.</comment>
   </data>
+  <data name="team_loses_title" xml:space="preserve">
+    <value>قد يُفقد نهائيًا</value>
+    <comment>The heading over the shared inboxes, the Team's record and the projects whose keys may be lost, in the review before a person is removed from a Team and before they get another role.</comment>
+  </data>
   <data name="team_mdm_profile" xml:space="preserve">
     <value>ملف تعريف MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
+  </data>
+  <data name="team_network_more" xml:space="preserve">
+    <value>لديك شبكات أخرى لا تظهر هنا.</value>
+    <comment>Account &gt; Team &gt; the page to go to another network: under the list of the person's networks, which shows only the first ones.</comment>
   </data>
   <data name="team_network_switch" xml:space="preserve">
     <value>تبديل الشبكة</value>
@@ -36605,6 +36393,10 @@
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>لهذا الفريق مالك واحد فقط. إذا فقد أجهزته ولم يكن لديه مفتاح استرداد، فلن يستطيع أحد تعيين مالك جديد. عيّن شخصًا ثانيًا مالكًا أيضًا.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_open_phrase" xml:space="preserve">
+    <value>احفظ عبارة الاسترداد من الإعدادات أولًا. من دونها لا يمكنك العودة إلى هذا الحساب.</value>
+    <comment>Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
     <value>مفاتيح المزوّدين الخاصة بالأعضاء</value>
@@ -37006,9 +36798,21 @@
     <value>الوكلاء الذين يبقون مع الفريق</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
+  <data name="team_remove_agents_count" xml:space="preserve">
+    <value>وكلاؤه الذين يبقون: %1$s</value>
+    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
+  </data>
+  <data name="team_remove_anyway" xml:space="preserve">
+    <value>قرأت هذا. أزل هذا الشخص رغم ذلك.</value>
+    <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
+  </data>
   <data name="team_remove_devices" xml:space="preserve">
     <value>الأجهزة التي تفقد الوصول</value>
     <comment>Team, removing a person. Label of a count.</comment>
+  </data>
+  <data name="team_remove_devices_count" xml:space="preserve">
+    <value>الأجهزة التي تفقد الوصول: %1$s</value>
+    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>يفقد الوصول إلى هذا الفريق على جميع أجهزته، ويحتفظ بحسابه الخاص.</value>
@@ -37017,6 +36821,10 @@
   <data name="team_remove_invites" xml:space="preserve">
     <value>تنتهي أيضًا الدعوات المفتوحة التي أرسلها أو تلقاها.</value>
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
+  <data name="team_remove_keeps" xml:space="preserve">
+    <value>لن تتلقى أجهزته أي جديد من هذه الشبكة، لكنها تحتفظ بما نزّلته من قبل.</value>
+    <comment>The same dialog: what the removal can't take back.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>لا يزال بإمكان نسخة من مفتاح المصادقة إضافة جهاز حتى انتهاء صلاحية المفتاح.</value>
@@ -37029,6 +36837,10 @@
   <data name="team_remove_projects" xml:space="preserve">
     <value>المشاريع التي تحصل على مفتاح جديد</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
+  </data>
+  <data name="team_remove_services" xml:space="preserve">
+    <value>تُحذف نسخة الشبكة من عمليات تسجيل دخوله إلى الخدمات المتصلة. لا يتم إبلاغ Google وMicrosoft.</value>
+    <comment>The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.</comment>
   </data>
   <data name="team_remove_waits_log" xml:space="preserve">
     <value>لم يُزل أحد. تعذّرت قراءة سجل الفريق الآن. يُرجى المحاولة مرة أخرى.</value>
@@ -37182,6 +36994,10 @@
     <value>تغيير الدور</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. The row that opens it, and its button.</comment>
   </data>
+  <data name="team_role_change_anyway" xml:space="preserve">
+    <value>قرأت هذا. غيّر الدور رغم ذلك.</value>
+    <comment>The switch under team_loses_title in the review before a person gets another role in a Team: the change waits until it is on. team_remove_anyway is the same before a removal.</comment>
+  </data>
   <data name="team_role_change_done" xml:space="preserve">
     <value>تم تغيير الدور.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. It worked, and the new role counts.</comment>
@@ -37226,6 +37042,10 @@
     <value>لا أحد لديه هذا الدور.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
   </data>
+  <data name="team_role_enclave" xml:space="preserve">
+    <value>قاعدة SSH إلى {} لا تسمح لأحد بعد بدخول إنكليف.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
+  </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>لم يعد هذا موجودًا في السياسة.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.</comment>
@@ -37241,6 +37061,22 @@
   <data name="team_role_manages" xml:space="preserve">
     <value>يمكنه إدارة</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.</comment>
+  </data>
+  <data name="team_role_moves_more" xml:space="preserve">
+    <value>والمزيد</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.</comment>
+  </data>
+  <data name="team_role_moves_save" xml:space="preserve">
+    <value>ابتداءً من هذا الحفظ، يتغيّر عنوان الجهاز مع دوره الأول. لا يمكن إيقاف ذلك مرة أخرى.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.</comment>
+  </data>
+  <data name="team_role_moves_unknown" xml:space="preserve">
+    <value>تحتفظ الأجهزة بعناوينها. لا يُعرف هنا بعد إن كان بإمكان كل جهاز الانتقال.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.</comment>
+  </data>
+  <data name="team_role_moves_update" xml:space="preserve">
+    <value>تحتفظ الأجهزة بعناوينها حتى يتم تحديث هذه:</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.</comment>
   </data>
   <data name="team_role_no_rules" xml:space="preserve">
     <value>لا توجد قاعدة تتيح الوصول إلى أي شيء.</value>
