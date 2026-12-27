@@ -924,14 +924,20 @@ std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
   return {attached, &attached->sidecar};
 }
 
-void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done) {
+void AppController::SignOutOfDeletedNetwork(std::optional<std::uint64_t> signIn, const std::string& networkId,
+                                            std::function<void()> done) {
   static_assert(authlogout::kCauseNetworkDeleted == urnet::AuthLogoutCauseNetworkDeleted);
   static_assert(authlogout::kEraseOtherMember == urnet::SidecarErrorOtherMember);
+  static_assert(authlogout::kErasePending == urnet::SidecarErrorErasePending);
+  // somebody else's sign-in neither asks for the erase nor ends with it
+  if (signIn && !sdk_.AuthEventIsCurrent(*signIn)) {
+    done();
+    return;
+  }
   deletedDone_.push_back(std::move(done));
   if (signingOutDeleted_) return;
   signingOutDeleted_ = true;
-  const std::optional<std::uint64_t> signIn = sidecar_.signIn();
-  const auto finish = [this, signIn](authlogout::Notice notice) {
+  const auto finish = [this, signIn, networkId](authlogout::Notice notice) {
     signingOutDeleted_ = false;
     deletion_.Over();
     // its sheet closes before the sign-in page comes
@@ -939,7 +945,7 @@ void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::f
     // not somebody who signed in meanwhile
     if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
       signedOutNotice_.Deleted(notice);
-      KeepDeletedNetwork();
+      KeepDeletedNetwork(networkId);
       sdk_.Logout();
     }
   };
@@ -990,7 +996,7 @@ void AppController::DeletedTeam(const std::string& networkId) {
   // a report that comes now waits for the erase, which asks with this sign-in
   deletion_.Sent();
   ForgetBittensorKey(networkId);
-  SignOutOfDeletedNetwork(networkId, [] {});
+  SignOutOfDeletedNetwork(sidecar_.signIn(), networkId, [] {});
 }
 
 bool AppController::DeletionFailed() {
@@ -1028,14 +1034,18 @@ void AppController::OnAuthInvalid(const std::string& cause) {
   // sign-in page its notice.
   if (!signedOutNotice_.Rejected(sdk_.IsLoggedIn(), cause)) return;
   LogInfo("app: the server ended this sign-in (cause \"{}\"); signing out", cause);
-  if (cause == authlogout::kCauseNetworkDeleted) KeepDeletedNetwork();
+  if (cause == authlogout::kCauseNetworkDeleted) {
+    const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
+    KeepDeletedNetwork(jwt ? jwt->NetworkId.value_or(std::string()) : std::string());
+  }
   sdk_.Logout();
 }
 
-void AppController::KeepDeletedNetwork() {
+void AppController::KeepDeletedNetwork(const std::string& networkId) {
+  if (networkId.empty()) return;
   const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
-  if (!jwt || !jwt->NetworkId || jwt->NetworkId->empty()) return;
-  sidecar::KeepDeletedNetwork({.id = *jwt->NetworkId, .name = jwt->NetworkName});
+  const bool its = jwt && jwt->NetworkId.value_or(std::string()) == networkId;
+  sidecar::KeepDeletedNetwork({.id = networkId, .name = its ? jwt->NetworkName : std::string()});
 }
 
 void AppController::OnAccountSignInRequired(const std::string& cause) {

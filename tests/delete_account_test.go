@@ -40,7 +40,7 @@ func TestDeleteAccountOutcome(t *testing.T) {
 func TestDeletedAccountIsErasedBeforeTheSignOut(t *testing.T) {
 	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "if (self) self->ShowErasing();", "App().SignOutOfDeletedNetwork(deletedId,")
+	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "if (self) self->ShowErasing();", "App().SignOutOfDeletedNetwork(signIn, deletedId,")
 	if strings.Contains(submit, "Logout()") {
 		t.Error("the sheet signs out itself, before the erase has answered")
 	}
@@ -51,7 +51,18 @@ func TestDeletedAccountIsErasedBeforeTheSignOut(t *testing.T) {
 	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "eraseDeletedNetwork(", "finish(authlogout::NoticeForErase(erased, errorId));")
 	// it may say so before the deletion's own answer comes
 	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "App().DeletionSent();", "networkDelete(")
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "ok || App().DeletionFailed()", "App().SignOutOfDeletedNetwork(deletedId,")
+	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "ok || App().DeletionFailed()", "App().SignOutOfDeletedNetwork(signIn, deletedId,")
+	// somebody else signed in meanwhile: their sign-in erases nothing and doesn't end
+	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "const auto signIn = App().DeletionSent();", "networkDelete(")
+	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "if (signIn && !sdk_.AuthEventIsCurrent(*signIn)) {", "eraseDeletedNetwork(")
+	if strings.Contains(signOut, "sidecar_.signIn()") {
+		t.Error("the sign-out asks for the sign-in of now, not for the one that sent the deletion")
+	}
+	// somebody signed in to a Team deletes their personal network: that one is kept, without
+	// the Team's name
+	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "KeepDeletedNetwork(networkId);", "sdk_.Logout();")
+	keep := DefinitionBody(t, "AppController.cpp", app, "void AppController::KeepDeletedNetwork(")
+	ProvideRequireOrder(t, "KeepDeletedNetwork", keep, "value_or(std::string()) == networkId;", "{.id = networkId, .name = its ? jwt->NetworkName : std::string()}")
 	for _, signature := range []string{"void AppController::OnAuthInvalid(const std::string& cause) {",
 		"void AppController::OnAccountSignInRequired(const std::string& cause) {"} {
 		ProvideRequireOrder(t, signature, DefinitionBody(t, "AppController.cpp", app, signature), "if (deletion_.Holds(cause,", "sdk_.Logout();")

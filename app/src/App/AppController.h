@@ -167,11 +167,18 @@ class AppController {
   // The person's account or team was deleted from here, and the server said so: the
   // sidecar erases what this computer kept of it, while the sign-in is still there to
   // ask with, and then the app signs out. `done` runs right before that, at once where there
-  // is no sidecar. A page that waits for it may be gone by then. UI thread.
-  void SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done);
+  // is no sidecar. A page that waits for it may be gone by then. `signIn` is what
+  // DeletionSent gave: where somebody else signed in since, nothing is erased and only
+  // `done` runs. The network may be another than that sign-in's: somebody signed in to a
+  // Team deletes their account with their personal network. UI thread.
+  void SignOutOfDeletedNetwork(std::optional<std::uint64_t> signIn, const std::string& networkId,
+                               std::function<void()> done);
   // That deletion's request goes out now: the server's report that it ended the sign-in
-  // waits for the answer. UI thread.
-  void DeletionSent() { deletion_.Sent(); }
+  // waits for the answer. Gives the sign-in that sends it. UI thread.
+  std::optional<std::uint64_t> DeletionSent() {
+    deletion_.Sent();
+    return sidecar_.signIn();
+  }
   // The person confirmed here that the Team they are signed in to is deleted. What comes
   // back hears, on any thread and whether or not the page still stands, that the server
   // did it: this computer erases what it has of the Team and signs out, unless somebody
@@ -489,9 +496,9 @@ class AppController {
   bool authErrorUndelivered_ = false;
   // the one sign-out a rejection takes, and the sign-in page's notice for it
   authlogout::SignedOutNotice signedOutNotice_;
-  // Before that sign-out, while the sign-in still names it: for the page that offers to
+  // Before that sign-out, while the sign-in may still name it: for the page that offers to
   // erase what this computer has of it (Sidecar/Host/DeletedNetworkKept.h).
-  void KeepDeletedNetwork();
+  void KeepDeletedNetwork(const std::string& networkId);
   // from a deletion confirmed here until its sign-out, and its erase alone
   authlogout::DeletionHere deletion_;
   bool signingOutDeleted_ = false;

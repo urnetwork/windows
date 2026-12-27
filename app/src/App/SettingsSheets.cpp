@@ -3510,8 +3510,8 @@ void DeleteAccountSheet::Submit() {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   // the server's report that the account's sign-in is over may come before this answer
-  App().DeletionSent();
-  sdk_.api().networkDelete([queue, weak, networkId = networkId_](
+  const auto signIn = App().DeletionSent();
+  sdk_.api().networkDelete([queue, weak, signIn, networkId = networkId_](
                                std::optional<urnet::NetworkDeleteResult> result,
                                std::optional<std::string> err) {
     // A refused deletion is a result with an error (HTTP 200): the account
@@ -3530,7 +3530,7 @@ void DeleteAccountSheet::Submit() {
     // the network the server deleted, as it names it
     const std::string deletedId =
         ok && result->deleted_network_id ? *result->deleted_network_id : networkId;
-    queue.TryEnqueue([weak, ok, detail, networkId, deletedId] {
+    queue.TryEnqueue([weak, signIn, ok, detail, networkId, deletedId] {
       auto self = weak.lock();
       const bool deleted = ok || App().DeletionFailed();
       if (deleted) {
@@ -3541,7 +3541,7 @@ void DeleteAccountSheet::Submit() {
         // iOS does too, and it is the only coherent next state. What this
         // computer kept of it goes first, whether or not the sheet still stands.
         if (self) self->ShowErasing();
-        App().SignOutOfDeletedNetwork(deletedId, [weak] {
+        App().SignOutOfDeletedNetwork(signIn, deletedId, [weak] {
           if (auto self = weak.lock()) self->Close();
         });
         return;
