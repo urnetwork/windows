@@ -3194,7 +3194,18 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
   add(snapshot.storage == urnet::AccountDeletionStorageHosted       ? Loc("delete_account_storage_hosted")
       : snapshot.storage == urnet::AccountDeletionStorageOwnDevices ? Loc("delete_account_storage_own_devices")
                                                                     : Loc("delete_account_storage_either"));
-  add(Loc("delete_account_save_first"));
+  add(Loc("delete_account_take_out_first"));
+  // a copy that opens without us (DESIGN-UI.md ST21). The deletion waits for none.
+  HyperlinkButton takeOut;
+  takeOut.Content(winrt::box_value(Loc("takeout_before_delete")));
+  takeOut.Padding(Thickness{0, 0, 0, 0});
+  takeOut.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->deleting_) return;
+    self->takeOutChosen_ = true;
+    self->Close();
+  });
+  storagePanel_.Children().Append(takeOut);
 }
 
 // The Teams that can't do without the person yet (owner decision 1446): what to do in each

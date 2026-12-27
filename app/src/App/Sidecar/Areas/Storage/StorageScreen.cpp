@@ -20,6 +20,8 @@ namespace {
 
 using Controller = urnet::SidecarStorageViewController;
 using Snapshot = urnet::SidecarStorageSnapshot;
+using CopyController = urnet::SidecarTakeoutViewController;
+using CopySnapshot = urnet::SidecarTakeoutSnapshot;
 using kit::hstring;
 
 bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
@@ -131,9 +133,18 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     compiler_.SetHolder(&Hold<bot::GoCompilerRow::Controller, bot::GoCompilerRow::Snapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGoCompilerViewController(api); },
         [this](const bot::GoCompilerRow::Snapshot* snapshot) { compiler_.Draw(snapshot); }));
+    Hold<CopyController, CopySnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTakeoutViewController(api); },
+        [this](const CopySnapshot* copy) { ShowCopy(copy ? std::optional(*copy) : std::nullopt); });
     left_ = &HoldFromDaemon<KeptController, KeptSnapshot>(
         [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
+  }
+
+  // How the readable copy stands, for its row.
+  void ShowCopy(std::optional<CopySnapshot> copy) {
+    copy_ = std::move(copy);
+    DrawHome();
   }
 
   // What an earlier sign-in, the old device or another person left here.
@@ -203,6 +214,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     // what is left here is there also while the network's own storage can't be read
     if (!shown_ || !HasContent(*shown_)) {
+      // so is the way to take out what can be read
+      if (copy_ && !copy_->state_id.empty()) {
+        items.push_back({.key = "takeout-alone", .part = kit::Group{{TakeoutRow()}}});
+      }
       AddLeft(items);
       Show(std::move(items));
       return;
@@ -518,7 +533,17 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       .end = kit::End::Go(),
                       .press = [this] { Go(Page::Export); }});
     }
+    rows.push_back(TakeoutRow());
     return rows;
+  }
+
+  // On every plan, also one that has ended.
+  kit::Row TakeoutRow() {
+    return {.key = kTakeout,
+            .title = Loc("takeout_title"),
+            .supporting = TakeoutLine(copy_),
+            .end = kit::End::Go(),
+            .press = [this] { context().open({kTakeout, ""}); }};
   }
 
   // The page over the first, or none, as the last snapshot has it.
@@ -643,6 +668,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   bot::GoCompilerRow compiler_{[this] { DrawHome(); }};
   std::optional<Snapshot> shown_;
+  std::optional<CopySnapshot> copy_;
   std::optional<KeptSnapshot> kept_;
   ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
   Page page_ = Page::Home;

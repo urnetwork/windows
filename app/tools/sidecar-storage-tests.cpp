@@ -15,6 +15,7 @@
 #define near
 #define far
 #include "Sidecar/Core/KeptChangesWords.h"
+#include "Sidecar/Core/TakeoutWords.h"
 
 namespace {
 
@@ -72,12 +73,55 @@ void TestFolderOfPath() {
   CHECK(FolderOfPath("a.txt").empty() && FolderOfPath("").empty());
 }
 
+void TestTakeoutWords() {
+  CHECK(TakeoutFaceOf("idle") == TakeoutFace::Ask && TakeoutFaceOf("counting") == TakeoutFace::Ask);
+  CHECK(TakeoutFaceOf("ready") == TakeoutFace::Ask);
+  CHECK(TakeoutFaceOf("running") == TakeoutFace::Running && TakeoutFaceOf("waiting") == TakeoutFace::Running);
+  CHECK(TakeoutFaceOf("stopped") == TakeoutFace::Stopped && TakeoutFaceOf("done") == TakeoutFace::Done);
+  CHECK(TakeoutFaceOf("") == TakeoutFace::Unknown && TakeoutFaceOf(kNew) == TakeoutFace::Unknown);
+  for (const char* id : {"files", "repositories", "mail", "logins", "sessions", "programs", "settings"}) {
+    CHECK(Is(TakeoutPartKey(id), std::string("takeout_part_") + id));
+  }
+  // what this app can't name is left out
+  CHECK(!TakeoutPartKey(kNew) && !TakeoutPartKey(""));
+  for (const char* id : {"old_versions", "elsewhere", "mail_elsewhere", "calendars", "passkeys", "logins",
+                         "logins_here", "team", "unread"}) {
+    CHECK(Is(TakeoutLeftKey(id).key, std::string("takeout_left_") + id));
+  }
+  CHECK(TakeoutLeftKey("team").counted && TakeoutLeftKey("unread").counted && !TakeoutLeftKey("passkeys").counted);
+  CHECK(!TakeoutLeftKey(kNew).key);
+  for (const char* id : {"folder", "folder_gone", "folder_other", "no_room", "network", "locked", "busy", "typed",
+                         "unlock", "person_only", "unavailable", "failed"}) {
+    CHECK(Is(TakeoutErrorKey(id), std::string("takeout_error_") + id));
+  }
+  CHECK(!TakeoutErrorKey(""));
+  CHECK(Is(TakeoutErrorKey(kNew), "takeout_error_failed"));
+  CHECK(Is(TakeoutUnlockKey("UNLOCK_TOO_MANY"), "unlock_too_many"));
+  // what speaks of a saved login isn't said here
+  CHECK(Is(TakeoutUnlockKey("UNLOCK_CHANGED"), "takeout_error_unlock"));
+  CHECK(TakeoutFolderMoved("folder_gone") && TakeoutFolderMoved("folder_other") && !TakeoutFolderMoved("folder"));
+}
+
+// The copy begins in the folder that was picked and in no other, once it was looked at.
+void TestTakeoutStart() {
+  CHECK(TakeoutStartOf({}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isReading = true, .canBegin = true}) == TakeoutStart::Wait);
+  // the snapshot is of the folder before
+  CHECK(TakeoutStartOf({.canBegin = true}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isPlace = true, .isReading = true, .canBegin = true}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true}) == TakeoutStart::Begin);
+  CHECK(TakeoutStartOf({.isPlace = true}) == TakeoutStart::Stop);
+  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true, .hasError = true}) == TakeoutStart::Stop);
+}
+
 }  // namespace
 
 int main() {
   TestKeptChangesWords();
   TestKeptChangesAsk();
   TestFolderOfPath();
+  TestTakeoutWords();
+  TestTakeoutStart();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

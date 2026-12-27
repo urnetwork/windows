@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Account/TeamPlan.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -406,6 +407,14 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     parts.items.push_back(WordsItem("storage", Loc("team_delete_storage")));
     if (needsBackup_ && !sent) {
       parts.items.push_back(WordsItem("key", Loc("team_delete_key_warning")));
+    if (!sent) {
+      // the deletion waits for no copy: the page is there for the person who wants one
+      std::vector<kit::Action> actions{{.label = Loc("takeout_before_delete"), .run = [this, id] {
+                                          Act([id](const Controller& c) { c.cancelDeletion(id); });
+                                          delete_.Close([this] { context().open({storage::kTakeout, ""}); });
+                                        }}};
+      parts.items.push_back({.key = "take-out", .part = kit::Actions{.actions = std::move(actions)}});
+    }
       std::vector<kit::Action> actions{{.label = Loc("bittensor_key_back_up_first"), .run = [this, id] {
                                           Act([id](const Controller& c) { c.cancelDeletion(id); });
                                           // its page has a dialog of its own

@@ -3,14 +3,16 @@
 package tests
 
 import (
+	"io/fs"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// What the pages over Storage work out for themselves (App/Sidecar/Core/KeptChangesWords.h) as
-// a C++ spec.
+// What the pages over Storage work out for themselves (KeptChangesWords.h and TakeoutWords.h in
+// App/Sidecar/Core) as a C++ spec.
 func TestSidecarStorageRules(t *testing.T) {
 	root := RepositoryRoot(t)
 	compiler, err := exec.LookPath("c++")
@@ -74,5 +76,65 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 				t.Errorf("%s lacks %q", path, want)
 			}
 		}
+	}
+}
+
+// Only the person starts the readable copy, which isn't sealed (decisions 1497, 1500 to 1502): the
+// page says so before the button, chooses nothing ahead, saved logins least of all, and nothing else
+// in the app begins one. Both deletions lead to it, and wait for none.
+func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
+	const name = "Sidecar/Areas/Storage/TakeoutScreen.cpp"
+	page, _, _ := strings.Cut(StripComments(ReadAppSource(t, name)), "Snapshot SampleReady()")
+	// the logins are off each time the page comes into sight, and what there is is counted then
+	requireInOrder(t, name, page, "sidecar.openTakeoutViewController(api)", "c.setLogins(false);", "c.measure();")
+	ask := memberBody(t, page, "void AddAsk(Items& items) {")
+	requireInOrder(t, name, ask, "AddLeft(items);", `Loc("takeout_logins_warning")`, `kit::Attention{.title = Loc("takeout_plain")}`)
+	// a folder that was picked is the place of the copy, and of no other
+	start := memberBody(t, page, "void BeginWithPicked() {")
+	requireInOrder(t, name, start, ".isPlace = now_.place == picked_->path", "picked_.reset();", "start == TakeoutStart::Begin", "c.begin(word)")
+	if sight := memberBody(t, page, "void OnSight(const Sight& sight) override {"); !strings.Contains(sight, "if (!sight.shown) picked_.reset();") {
+		t.Error("a folder that was picked begins a copy after the person left")
+	}
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	begins := 0
+	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" {
+			return err
+		}
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if strings.Contains(string(source), "SidecarTakeoutViewController") {
+			begins += strings.Count(string(source), "c.begin(") + strings.Count(string(source), "c.choosePlace(")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// where the folder was picked, where the word was typed, and the choice of the folder
+	if begins != 3 {
+		t.Errorf("a copy is begun in %d places, want 3", begins)
+	}
+	for path, wants := range map[string][]string{
+		"Sidecar/Areas/Storage/StorageScreen.cpp": {"rows.push_back(TakeoutRow());", "context().open({kTakeout, \"\"});"},
+		"Sidecar/Areas/Account/TeamScreen.cpp":    {`Loc("takeout_before_delete")`, "context().open({storage::kTakeout, \"\"});"},
+		"SettingsSheets.cpp":                      {`Loc("takeout_before_delete")`, "self->takeOutChosen_ = true;"},
+		"SettingsPage.cpp":                        {"if (takeOut) self->OpenSidecarTakeout();"},
+	} {
+		source := StripComments(ReadAppSource(t, path))
+		for _, want := range wants {
+			if !strings.Contains(source, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+	}
+}
+
+// Each of needles stands in text, and before the next.
+func requireInOrder(t *testing.T, where, text string, needles ...string) {
+	t.Helper()
+	for i := 1; i < len(needles); i++ {
+		ProvideRequireOrder(t, where, text, needles[i-1], needles[i])
 	}
 }

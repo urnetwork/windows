@@ -36,6 +36,7 @@
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Host/QuitQuestion.h"
 #include "Sidecar/Shell/Words.h"
 #include "StatsFormat.h"
@@ -2557,6 +2558,11 @@ void MainWindow::OpenSidecarTeam(std::string const& networkId, bool current) {
   if (!sidecarShell_) return;
   sidecarShell_->Follow(Section::Account, {{account::kTeam, ""}, current ? Route{account::kTeamPeople, ""}
                                                                          : Route{account::kTeamNetworks, networkId}});
+}
+
+void MainWindow::OpenSidecarTakeout() {
+  using namespace urnw::sidecar;
+  if (sidecarShell_) sidecarShell_->Follow(Section::Account, {{"ST3", ""}, {storage::kTakeout, ""}});
 }
 
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------

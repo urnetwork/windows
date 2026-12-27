@@ -5,6 +5,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,6 +34,11 @@ void AddOldVersions(Areas& areas);
 // ST20: changes made here that the storage doesn't have, until the person decides.
 inline constexpr const char* kStorageConflicts = "ST20";
 void AddStorageConflicts(Areas& areas);
+// ST21: a copy of everything that opens without us, in a folder of the person's.
+inline constexpr const char* kTakeout = "ST21";
+void AddTakeout(Areas& areas);
+// What Storage's row says of that copy: how it stands, or what it is.
+kit::hstring TakeoutLine(const std::optional<urnet::SidecarTakeoutSnapshot>& now);
 
 // What an act that did not simply succeed says, with Dismiss; nothing for none.
 // Storage, its pairings and its moves share the ids.

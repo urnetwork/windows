@@ -161,7 +161,7 @@ func TestDeleteAccountSheetSaysWhatIsLost(t *testing.T) {
 		`Loc("delete_account_storage_hosted")`,
 		`Loc("delete_account_storage_own_devices")`,
 		`: Loc("delete_account_storage_either")`,
-		`Loc("delete_account_save_first")`,
+		`Loc("delete_account_take_out_first")`,
 	} {
 		at := strings.Index(storage, want)
 		if at < 0 {

@@ -742,6 +742,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // opens it.
   std::string const& TeamChosen() const { return teamChosen_; }
   bool TeamIsCurrent() const { return teamChosen_ == networkId_; }
+  // They chose to take everything out first: the page opens where that is done.
+  bool TakeOutChosen() const { return takeOutChosen_; }
 
  private:
   explicit DeleteAccountSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -778,6 +780,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   std::string networkId_;
   bool backUpFirstChosen_ = false;
   std::string teamChosen_;
+  bool takeOutChosen_ = false;
   // the sdk's AccountDeletionViewController and its listener while the sheet shows
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
   std::optional<urnet::Sub> deletionSub_;
