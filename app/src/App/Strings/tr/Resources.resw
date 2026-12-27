@@ -5230,6 +5230,10 @@
     <value>Denendi, saklanmadı</value>
     <comment>The Bot tab shows the run's deadline. The outcome of a rejected later attempt.</comment>
   </data>
+  <data name="bot_feed_title" xml:space="preserve">
+    <value>Etkin oturumlar</value>
+    <comment>Bot (T5 in DESIGN-UI.md). The title of the feed of what is at work now on all of the person's devices, and the pill at the head of Bot that opens it while the number isn't known. The list of all sessions, old ones too, is bot_sessions_title.</comment>
+  </data>
   <data name="bot_file_cant_edit" xml:space="preserve">
     <value>Henüz burada düzenlenemez</value>
     <comment>Bot file editor (T43–T46). Can’t be edited here yet</comment>
@@ -5406,6 +5410,10 @@
     <value>Güçlü çalıştırma ortamı</value>
     <comment>The Bot run and model picker. A strong harness gives a model more structure.</comment>
   </data>
+  <data name="bot_harness_title" xml:space="preserve">
+    <value>Çalıştırma ortamı</value>
+    <comment>Settings › Harness: the screen's title and its row in Settings. It holds the rules for every session on this device: the person's instructions, deadlines, folders and git. The same word as bridge_harness.</comment>
+  </data>
   <data name="bot_harness_weak" xml:space="preserve">
     <value>Zayıf çalıştırma ortamı</value>
     <comment>The Bot run and model picker. A weak harness gives a model less structure.</comment>
@@ -5458,6 +5466,10 @@
     <value>Eşleşen harness yok.</value>
     <comment>Harnesses (T2).</comment>
   </data>
+  <data name="bot_harnesses_no_sessions" xml:space="preserve">
+    <value>Oturum yok</value>
+    <comment>Bot's list of harnesses (T2 in DESIGN-UI.md) and Account › Bridge. In place of the number of sessions beside a harness that has none now, which is normal. The same word for session as in bot_sessions_title.</comment>
+  </data>
   <data name="bot_harnesses_not_ready" xml:space="preserve">
     <value>Hazır değil</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).</comment>
@@ -5469,6 +5481,14 @@
   <data name="bot_harnesses_search" xml:space="preserve">
     <value>Harness ve ajan ara</value>
     <comment>Harnesses (T2).</comment>
+  </data>
+  <data name="bot_harnesses_sessions.one" xml:space="preserve">
+    <value>{} oturum</value>
+    <comment>Bot (T1 and T2 in DESIGN-UI.md) and Account › Bridge. Beside a harness: how many sessions are open there now. On the pill at the head of Bot: how many are active on all devices. A session is the work of one agent and its helpers, which a person starts, opens and stops; the same word as in bot_sessions_title.</comment>
+  </data>
+  <data name="bot_harnesses_sessions.other" xml:space="preserve">
+    <value>{} oturum</value>
+    <comment>Bot (T1 and T2 in DESIGN-UI.md) and Account › Bridge. Beside a harness: how many sessions are open there now. On the pill at the head of Bot: how many are active on all devices. A session is the work of one agent and its helpers, which a person starts, opens and stops; the same word as in bot_sessions_title.</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
     <value>Harness’ler</value>

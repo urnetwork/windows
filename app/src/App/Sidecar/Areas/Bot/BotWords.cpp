@@ -115,6 +115,12 @@ hstring Joined(const std::vector<hstring>& parts, std::wstring_view between) {
 
 std::wstring CountIn(int64_t count) { return std::wstring{kit::CountText(count)}; }
 
+hstring SessionsText(const std::string& status, int64_t count) {
+  if (0 < count) return SayCount("bot_harnesses_sessions", count, CountIn(count));
+  const bool answers = status == urnet::SidecarHarnessReady || status == urnet::SidecarHarnessWorking;
+  return answers ? Loc("bot_harnesses_no_sessions") : hstring{};
+}
+
 hstring LeftToRight(const std::wstring& text) { return hstring{LeftToRightText(text)}; }
 
 hstring PathText(const std::string& path) { return LeftToRight(std::wstring{NameText(path)}); }

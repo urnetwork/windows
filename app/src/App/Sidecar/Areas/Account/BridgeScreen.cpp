@@ -390,7 +390,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (device) {
       AddHarnesses(head, ValuesOf(snapshot.harnesses), [this](const urnet::SidecarBridgeHarness& harness) {
-        OpenHarness(context(), openAgent_, harness, shown_ && shown_->device ? &*shown_->device : nullptr);
+        Follow(harness);
       });
     }
     if (snapshot.local) AddLocal(head, *snapshot.local);
@@ -714,7 +714,9 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       stop_.Close();
       delete_.Close();
       change_.Close();
+      sessionsOf_ = {};
     }
+    ShowSessions();
     // who can read what runs there comes once before the first machine
     const bool explains = tiers_.Show(
         root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.cancelEnclave(); }); },
@@ -725,6 +727,40 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     ShowStop(enclave);
     ShowDelete(enclave);
     ShowChange(snapshot);
+  }
+
+  // Goes to what a harness's row opens; the sessions of one that has more stand in a sheet.
+  // A copy: the sheet that has the row goes first.
+  void Follow(urnet::SidecarBridgeHarness harness) {
+    if (!shown_ || !shown_->device) return;
+    if (harness.open_id == urnet::SidecarBridgeOpenSessions) {
+      sessionsOf_ = {shown_->device->key, harness.key};
+      ShowSessions();
+      return;
+    }
+    sessionsOf_ = {};
+    sessions_.Close();
+    OpenHarness(context(), openAgent_, harness, &*shown_->device);
+  }
+
+  // The sessions as they are now; the sheet goes with the last but one of them, and with
+  // the page of their device.
+  void ShowSessions() {
+    const urnet::SidecarBridgeHarness* open = nullptr;
+    if (shown_ && shown_->device && shown_->harnesses && shown_->device->key == sessionsOf_.first) {
+      for (const urnet::SidecarBridgeHarness& harness : *shown_->harnesses) {
+        if (harness.key == sessionsOf_.second && 1 < ValuesOf(harness.sessions).size()) open = &harness;
+      }
+    }
+    if (!open) {
+      sessionsOf_ = {};
+      sessions_.Close();
+      return;
+    }
+    sessions_.Show(root(), context(),
+                   {.title = NameText(open->name),
+                    .items = HarnessSessionItems(*open, [this](const urnet::SidecarBridgeHarness& s) { Follow(s); })},
+                   [this] { sessionsOf_ = {}; });
   }
 
   // What isn't pushed is lost with it, so it is asked first.
@@ -861,12 +897,15 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   LabelEdit edit_;
   // the last that was copied or opened
   int64_t used_ = 0;
+  // the device and its harness whose sessions are open in the sheet
+  std::pair<std::string, std::string> sessionsOf_;
   // last, so they close while what they draw still stands
   SheetSlot label_;
   SheetSlot use_;
   SheetSlot change_;
   SheetSlot stop_;
   SheetSlot delete_;
+  SheetSlot sessions_;
   bot::TiersOverAct tiers_;
 };
 

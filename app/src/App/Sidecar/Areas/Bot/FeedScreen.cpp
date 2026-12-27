@@ -198,7 +198,7 @@ class FeedComposer {
 class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
  public:
   FeedScreen(const ScreenContext& context, std::shared_ptr<RunLink> link, std::shared_ptr<FeedLink> feed)
-      : ListScreen(context, Loc("bot_agents_title"), Loc("something_went_wrong"),
+      : ListScreen(context, Loc("bot_feed_title"), Loc("something_went_wrong"),
                    {.row = [this](const FeedRow& row) { return RowOf(row); }},
                    {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}),
         feed_(std::move(feed)),

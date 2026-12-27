@@ -210,7 +210,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     const std::string read = now.runs_read ? now.runs_read->state : std::string(urnet::SidecarReadLoading);
     if (read == urnet::SidecarReadFailed) {
       group.rows.push_back({.key = kRuns,
-                            .title = Loc("bot_runs"),
+                            .title = Loc("bot_sessions_title"),
                             .supporting = Loc("something_went_wrong"),
                             .end = kit::End::Act({.label = Loc("retry"), .run = [this] { Refresh(); }})});
       return;
@@ -219,7 +219,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     hstring none = Loc("sidecar_state_unavailable");
     if (read == urnet::SidecarReadLoading) none = Loc("loading");
     if (read == urnet::SidecarReadContent || read == urnet::SidecarReadEmpty) none = Loc("bot_agent_no_runs");
-    AddPart(group, kRuns, Loc("bot_runs"), now.run_count, none);
+    AddPart(group, kRuns, Loc("bot_sessions_title"), now.run_count, none);
   }
 
   // ---- the page of one of them ----
@@ -247,7 +247,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
       for (const auto& child : children) rows.rows.push_back(RowOf(child));
     } else {
       const auto& runs = ValuesOf(now.runs);
-      title = Counted(Loc("bot_runs"), now.run_count, runs.size());
+      title = Counted(Loc("bot_sessions_title"), now.run_count, runs.size());
       for (const auto& run : runs) rows.rows.push_back(RowOf(run));
     }
     items.push_back({.key = "rows", .part = std::move(rows)});

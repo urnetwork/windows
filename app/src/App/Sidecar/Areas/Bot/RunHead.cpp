@@ -210,11 +210,11 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::Sidecar
 void RunHead::ShowAgents() {
   SetShown(agents_->mark->root(), !wide_ && 0 <= agentCount_);
   if (agentCount_ < 0) {
-    agents_->Show(Loc("support_agents"));
+    agents_->Show(Loc("bot_feed_title"));
     return;
   }
   const std::wstring count = CountIn(agentCount_);
-  agents_->Show(wide_ ? SayCount("bot_harnesses_agents", agentCount_, count) : hstring{count},
+  agents_->Show(wide_ ? SayCount("bot_harnesses_sessions", agentCount_, count) : hstring{count},
                 Say(agentsWait_ ? "bot_run_agents_waiting" : "bot_run_agents_active", count), agentsWait_);
 }
 

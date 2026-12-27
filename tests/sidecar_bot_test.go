@@ -446,3 +446,52 @@ func TestEndingAnAgentAsksFirst(t *testing.T) {
 		}
 	}
 }
+
+// A device has harnesses, a harness has sessions and a session has agents: what is counted for
+// a harness and at the Bot's head are sessions, and "agents" stays for those inside one session.
+func TestSidecarCountsSessions(t *testing.T) {
+	source := func(name string) string { return StripComments(ReadAppSource(t, "Sidecar/Areas/"+name)) }
+
+	words := DefinitionBody(t, "BotWords.cpp", source("Bot/BotWords.cpp"), "hstring SessionsText(")
+	ProvideRequireOrder(t, "SessionsText", words, "if (0 < count) return SayCount(\"bot_harnesses_sessions\"",
+		"const bool answers = status == urnet::SidecarHarnessReady || status == urnet::SidecarHarnessWorking;")
+	if !strings.Contains(words, `return answers ? Loc("bot_harnesses_no_sessions") : hstring{};`) {
+		t.Error("a harness that doesn't answer says that it has no sessions")
+	}
+
+	head := source("Bot/RunHead.cpp")
+	for _, want := range []string{`agents_->Show(Loc("bot_feed_title"));`, `SayCount("bot_harnesses_sessions", agentCount_, count)`} {
+		if !strings.Contains(head, want) {
+			t.Errorf("the Bot's head has no %s", want)
+		}
+	}
+	harnesses := source("Bot/HarnessesScreen.cpp")
+	for _, want := range []string{"SessionsText(here->status, here->agent_count)", "SessionsText(harness.status, count)", "1 < agent.agent_count"} {
+		if !strings.Contains(harnesses, want) {
+			t.Errorf("Harnesses has no %s", want)
+		}
+	}
+	for name, title := range map[string]string{
+		"Bot/FeedScreen.cpp":          `ListScreen(context, Loc("bot_feed_title")`,
+		"Bot/AgentSettingsScreen.cpp": `ControllerScreen(context, Loc("bot_harness_title"))`,
+	} {
+		if !strings.Contains(source(name), title) {
+			t.Errorf("%s has not the title %s", name, title)
+		}
+	}
+	if strings.Contains(source("Bot/AgentScreen.cpp"), `Loc("bot_runs")`) {
+		t.Error("an agent's page calls its sessions runs")
+	}
+
+	// the sheet of a connected harness's sessions follows its row, and closes with it
+	page := source("Account/BridgeScreen.cpp")
+	sheet := DefinitionBody(t, "BridgeScreen.cpp", page, "void ShowSessions() {")
+	for _, want := range []string{"shown_->device->key == sessionsOf_.first", "harness.key == sessionsOf_.second", "1 < ValuesOf(harness.sessions).size()"} {
+		if !strings.Contains(sheet, want) {
+			t.Errorf("ShowSessions has no %s", want)
+		}
+	}
+	ProvideRequireOrder(t, "ShowSessions", sheet, "if (!open) {", "sessions_.Close();")
+	follow := DefinitionBody(t, "BridgeScreen.cpp", page, "void Follow(urnet::SidecarBridgeHarness harness) {")
+	ProvideRequireOrder(t, "Follow", follow, "sessions_.Close();", "OpenHarness(")
+}

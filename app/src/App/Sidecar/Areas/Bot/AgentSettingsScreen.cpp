@@ -113,7 +113,7 @@ hstring SettingErrorWords(const std::string& errorId) {
 class AgentSettingsScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit AgentSettingsScreen(const ScreenContext& context)
-      : ControllerScreen(context, Loc("bot_agents_title")),
+      : ControllerScreen(context, Loc("bot_harness_title")),
         review_([this](const std::string&) { return ReviewSheet(*shown_->review); },
                 [this](const std::string&) { Act([](const Controller& c) { c.cancelReview(); }); }) {
     LoadLook();

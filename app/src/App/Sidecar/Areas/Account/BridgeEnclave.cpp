@@ -7,6 +7,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
@@ -53,6 +54,25 @@ std::optional<State> HarnessState(const std::string& statusId) {
   }
   if (statusId == urnet::SidecarHarnessStopped) return State{kit::Dot::Idle, Loc("bot_harnesses_not_ready")};
   return std::nullopt;
+}
+
+// The device's own harness tells how many sessions it has, also none; a connected one from
+// two on, as its row tells of a single one by itself.
+hstring SessionsOf(const urnet::SidecarBridgeHarness& harness) {
+  if (harness.name.empty()) return bot::SessionsText(harness.status_id, harness.agent_count);
+  return 1 < harness.agent_count ? bot::SessionsText(harness.status_id, harness.agent_count) : hstring{};
+}
+
+// How it stands, and what a press opens.
+void EndHarnessRow(kit::Row& row, const urnet::SidecarBridgeHarness& harness,
+                   const std::function<void(const urnet::SidecarBridgeHarness&)>& open) {
+  const std::optional<State> state = HarnessState(harness.status_id);
+  if (harness.open_id.empty()) {
+    if (state) row.end = kit::End::Status(state->dot, state->words);
+    return;
+  }
+  row.end = state ? kit::End::Go(state->dot, state->words) : kit::End::Go();
+  row.press = [open, harness] { open(harness); };
 }
 
 // Whose machine it is, where the seller's name doesn't say it.
@@ -141,25 +161,27 @@ void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::Sideca
   items.push_back({.key = "harnesses-title", .part = kit::SectionTitle{Loc("bot_harnesses_title")}});
   kit::Group group;
   for (const urnet::SidecarBridgeHarness& harness : harnesses) {
-    const bool own = harness.name.empty();
-    const int64_t agents = own ? harness.agent_count : 0;
     kit::Row row{.key = "harness:" + harness.key,
-                 .title = own ? Loc("bridge_harness") : NameText(harness.name),
+                 .title = harness.name.empty() ? Loc("bridge_harness") : NameText(harness.name),
                  .pill = bot::TierPill(harness.tier_id),
-                 .supporting = FactsLine(
-                     {NameText(harness.text),
-                      0 < agents ? SayCount("bot_harnesses_agents", agents, std::wstring{kit::CountText(agents)})
-                                 : hstring{}})};
-    const std::optional<State> state = HarnessState(harness.status_id);
-    if (harness.open_id.empty()) {
-      if (state) row.end = kit::End::Status(state->dot, state->words);
-    } else {
-      row.end = state ? kit::End::Go(state->dot, state->words) : kit::End::Go();
-      row.press = [open, harness] { open(harness); };
-    }
+                 .supporting = FactsLine({NameText(harness.text), SessionsOf(harness)})};
+    EndHarnessRow(row, harness, open);
     group.rows.push_back(std::move(row));
   }
   items.push_back({.key = "harnesses", .part = std::move(group)});
+}
+
+std::vector<kit::Item> HarnessSessionItems(const urnet::SidecarBridgeHarness& harness,
+                                           const std::function<void(const urnet::SidecarBridgeHarness&)>& open) {
+  kit::Group group;
+  for (const urnet::SidecarBridgeHarness& session : ValuesOf(harness.sessions)) {
+    kit::Row row{.key = "session:" + session.key,
+                 .title = NameText(session.text.empty() ? harness.name : session.text),
+                 .pill = bot::TierPill(session.tier_id)};
+    EndHarnessRow(row, session, open);
+    group.rows.push_back(std::move(row));
+  }
+  return {{.key = "sessions", .part = std::move(group)}};
 }
 
 void OpenHarness(const ScreenContext& context, const std::shared_ptr<const OpenAgent>& openAgent,
@@ -255,7 +277,19 @@ void SampleEnclaves(urnet::SidecarBridgeSnapshot& snapshot) {
   codex.text = "clock skew in the token test";
   codex.status_id = urnet::SidecarBridgeHarnessWaiting;
   codex.tier_id = urnet::SidecarModelTierNotPrivate;
-  codex.open_id = urnet::SidecarBridgeOpenAttachedRuns;
+  codex.open_id = urnet::SidecarBridgeOpenSessions;
+  codex.agent_count = 2;
+  urnet::SidecarBridgeHarness session = codex;
+  session.key = "codex:1";
+  session.agent_count = 1;
+  session.open_id = urnet::SidecarBridgeOpenAttached;
+  session.attached_run_id = "r1";
+  urnet::SidecarBridgeHarness other = session;
+  other.key = "codex:2";
+  other.text = "release notes";
+  other.status_id = urnet::SidecarHarnessWorking;
+  other.attached_run_id = "r2";
+  codex.sessions = urnet::SidecarBridgeHarnessList{session, other};
   snapshot.harnesses = urnet::SidecarBridgeHarnessList{own, codex};
 }
 
