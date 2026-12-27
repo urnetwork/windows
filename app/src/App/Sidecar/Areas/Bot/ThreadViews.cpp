@@ -123,15 +123,22 @@ class ThreadRowView::TextPart final : public Part {
   void Set(const ThreadRow& row, const ListText& text, bool open) override {
     key_ = row.key;
     const bool asks = row.kind == urnet::SidecarThreadUser;
+    // a teammate's task: never the person's own, whatever else the row says
+    const bool guest = asks && row.is_guest;
+    const bool own = asks && row.person && !guest;
     const bool thinks = row.kind == urnet::SidecarThreadThinking;
     const bool writes = row.writing && !asks;
     // while it is written its last lines are the ones to see, and after that its first
     const std::optional<std::string_view> folded =
         thinks ? FoldedLines(text.text, kThinkingLineCount, writes) : std::nullopt;
 
-    SetShown(mark_, asks);
+    SetShown(mark_, asks && !guest);
     mark_.Text(row.continues ? L"" : L"\x203A");
-    SetShown(title_, thinks && !row.continues && !folded);
+    const hstring from = !guest                   ? hstring{}
+                         : row.guest_name.empty() ? Loc("agent_access_from_teammate")
+                                                  : Say("agent_access_from", InSentence(row.guest_name));
+    title_.Text(guest ? from : Loc("bot_run_thinking"));
+    SetShown(title_, !row.continues && (guest || (thinks && !folded)));
     SetShown(fold_, folded.has_value());
     if (folded) {
       foldText_.Text(!row.continues ? Loc("bot_run_thinking")
@@ -144,7 +151,7 @@ class ThreadRowView::TextPart final : public Part {
 
     const wchar_t* styleKey = thinks               ? L"KitDetailTextStyle"
                               : !asks              ? L"KitBodyTextStyle"
-                              : row.person         ? L"BotPromptTextStyle"
+                              : own                ? L"BotPromptTextStyle"
                                                    : L"KitBodyMutedTextStyle";
     const NamedFiles* files =
         links_.files && !asks && !thinks && !writes ? links_.files(row.key, text.text) : nullptr;
@@ -172,8 +179,8 @@ class ThreadRowView::TextPart final : public Part {
     SetWords(whole_, Text(folded && !open ? *folded : TrimmedEnd(text.text)));
     name_ = writes ? Loc("bot_run_thinking")
                    : FactsLine({thinks                      ? Loc("bot_run_thinking")
-                                : asks && row.person        ? Loc("bot_agents_you")
-                                                            : hstring{},
+                                : own                       ? Loc("bot_agents_you")
+                                                            : from,
                                 whole_.Text()});
   }
 

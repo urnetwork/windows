@@ -971,6 +971,7 @@
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\SessionAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentSettingsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentStrip.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AttachedParts.cpp" />
@@ -1015,6 +1016,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\SessionAccess.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentSettingsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentStrip.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AttachedParts.h" />
@@ -1201,10 +1203,10 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoriesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoryWords.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SharedSessionWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SharedSessionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
     <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
@@ -1215,9 +1217,9 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
-    <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamProviderChange.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>

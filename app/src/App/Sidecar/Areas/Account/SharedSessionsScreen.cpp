@@ -154,6 +154,10 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
                  .title = StartOf(session.name),
                  .supporting = StateWords(session)};
     const char* work = SessionWorkKey(session.work_id);
+    // what stands can be used, also while a request for more waits
+    if (session.can_open) {
+      row.press = [this, key = session.key] { Act([key](const Controller& c) { c.openUse(key); }); };
+    }
     if (session.can_take_back || session.is_taking_back) {
       row.end = kit::End::Act({.label = Loc("approvals_lasting_take_back"),
                                .run = [this, key = session.key] { Act([key](const Controller& c) { c.takeBack(key); }); },
@@ -161,7 +165,6 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
                                .busy = session.is_taking_back});
     } else if (session.can_open) {
       row.end = work ? kit::End::Go(WorkDot(session.work_id), Loc(work)) : kit::End::Go();
-      row.press = [this, key = session.key] { Act([key](const Controller& c) { c.openUse(key); }); };
     } else if (session.state_id == urnet::SidecarTeamAgentOwn) {
       row.end = kit::End::Go();
       row.press = [this, name = session.name] { context().follow(Section::Bot, {{"T8", name}}); };
@@ -312,14 +315,7 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
     AddAnswer(items, use, session);
     if (const char* held = SessionHeldKey(use.held_id)) AddSaid(items, "held", Loc(held), kit::Tone::Caution);
     if (session.level_id == urnet::SidecarAgentLevelPrompt) AddTask(items, use, session);
-    if (use.state_id != urnet::SidecarAgentUseEnded) {
-      items.push_back({.key = "give-up",
-                       .part = kit::Actions{{{.label = Loc("agent_access_give_up"),
-                                              .run = [this, key = session.key] {
-                                                Act([key](const Controller& c) { c.askGiveUp(key); });
-                                              },
-                                              .danger = true}}}});
-    }
+    AddWays(items, use, session);
     ShowInner(std::move(items));
   }
 
@@ -338,10 +334,23 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
                                .run = [this, id = use.id] { Act([id](const Controller& c) { c.stopTask(id); }); },
                                .enabled = use.can_stop,
                                .busy = use.is_stopping});
-    } else if (ended && session.can_ask) {
-      row.end = kit::End::Act({.label = Loc("agent_access_ask"), .run = [this, key = session.key] { StartAsk(key); }});
     }
     return row;
+  }
+
+  // In every state: to ask for more, for a new limit after the last one was spent, or again
+  // after the access ended. The sheet says what a yes would replace.
+  void AddWays(std::vector<kit::Item>& items, const Use& use, const Session& session) {
+    kit::Actions ways;
+    if (session.can_ask) {
+      ways.actions.push_back({.label = Loc("agent_access_ask"), .run = [this, key = session.key] { StartAsk(key); }});
+    }
+    if (use.state_id != urnet::SidecarAgentUseEnded) {
+      ways.actions.push_back({.label = Loc("agent_access_give_up"),
+                              .run = [this, key = session.key] { Act([key](const Controller& c) { c.askGiveUp(key); }); },
+                              .danger = true});
+    }
+    if (!ways.actions.empty()) items.push_back({.key = "ways", .part = std::move(ways)});
   }
 
   // The newest task's, and no earlier one: there is no list of them.
@@ -542,7 +551,7 @@ void AddSharedSessions(Areas& areas) {
     open.use = SampleUse(tasks, state);
     open.use->held_id = held;
     open.use->answer = std::move(answer);
-    if (open.use->state_id == urnet::SidecarAgentUseEnded) open.use->agent->can_ask = true;
+    open.use->agent->can_ask = true;
     add(name, open);
   };
   use("shared-session-works", urnet::SidecarAgentUseWorks, "", SampleAnswer(urnet::SidecarAgentAnswerWorking));
@@ -560,6 +569,7 @@ void AddSharedSessions(Areas& areas) {
   use("shared-session-ended", urnet::SidecarAgentUseEnded, urnet::SidecarAgentHeldEnded, std::nullopt);
   Snapshot looks = all;
   looks.use = SampleUse(all.agents->at(4), urnet::SidecarAgentUseWorks);
+  looks.use->agent->can_ask = true;
   add("shared-session-look", looks);
   looks.end = urnet::SidecarTeamAgentEnd{};
   looks.end->id = 1;
