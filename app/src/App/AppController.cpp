@@ -846,6 +846,8 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             sidecar.setDisclosureLocale(PrimaryLanguage());
             sdk_.BindForwardingDevice(sidecar);
           },
+      .giveLogDevice =
+          [this](const urnet::SidecarSupportViewController& controller) { sdk_.GiveLogDevice(controller); },
       .updateApp =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())

@@ -4850,6 +4850,11 @@ void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {
   if (device_) sidecar.setForwardingDevice(*device_);
 }
 
+void SdkHost::GiveLogDevice(const urnet::SidecarSupportViewController& controller) {
+  std::scoped_lock lock(mutex_);
+  if (device_) controller.setDeviceLogsDevice(*device_);
+}
+
 networkmenu::Snapshot SdkHost::NetworkMenu() {
   networkmenu::Snapshot plain;
   if (!IsLoggedIn()) return plain;

@@ -23,6 +23,10 @@ struct ApprovalKeyActs {
   std::function<void()> dismissOutcome;
   // both ask the person first
   std::function<void()> add;
+  // The same for a person who was asked for a recovery code first and goes on without one.
+  std::function<void()> addWithoutCode;
+  // the page where a recovery code is made
+  std::function<void()> makeCode;
   // `key` is empty for this computer's
   std::function<void(const std::string& key, const kit::hstring& device)> remove;
 };

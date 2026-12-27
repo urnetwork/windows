@@ -1176,6 +1176,7 @@
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportForm.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportImages.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportLogText.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportSheets.cpp" />
@@ -1183,6 +1184,7 @@
     <ClInclude Include="Sidecar\Areas\Support\SupportComposer.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportForm.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportImages.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportLogText.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportParts.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportDraft.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportRules.h" />

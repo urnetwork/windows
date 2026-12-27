@@ -213,8 +213,10 @@ void SupportComposer::ShowTags(const Snapshot& snapshot) {
     shown += "reply " + snapshot.reply_entry + "\n";
     tags.push_back({Say("support_reply_on", InSentence(snapshot.reply_entry)), acts_.clearReply});
   }
-  if (snapshot.attached && snapshot.attached->files_checked) {
+  if (snapshot.attached) {
     for (const auto& file : ValuesOf(snapshot.attached->files)) {
+      // this computer's logs go while they are there, the pictures by their switch
+      if (!file.device_logs && !snapshot.attached->files_checked) continue;
       shown += "file " + file.key + "\n";
       tags.push_back({NameText(file.name), [remove = acts_.removeFile, key = file.key] { remove(key); }});
     }

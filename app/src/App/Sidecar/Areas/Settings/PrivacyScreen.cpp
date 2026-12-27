@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Settings/ApprovalKeyPart.h"
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Areas/Settings/Settings.h"
@@ -41,6 +42,13 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     keyHolder_ = &Hold<KeyController, KeySnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openPresenceKeyViewController(api); },
         [this](const KeySnapshot* snapshot) { DrawKey(snapshot); });
+  }
+
+  // Back from the page of the recovery code: the key is offered without the question once
+  // there is one.
+  bool FocusRow(const Route& closed) override {
+    if (closed.screen == account::kRecoveryCode) ActOnKey([](const KeyController& c) { c.refresh(); });
+    return ControllerScreen::FocusRow(closed);
   }
 
   // For a preview.
@@ -83,6 +91,11 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     return {.refresh = [this] { ActOnKey([](const KeyController& c) { c.refresh(); }); },
             .dismissOutcome = [this] { ActOnKey([](const KeyController& c) { c.dismissOutcome(); }); },
             .add = [this] { Ask(AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.add(); }); })); },
+            .addWithoutCode =
+                [this] {
+                  Ask(AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.addWithoutRecoveryCode(); }); }));
+                },
+            .makeCode = [this] { context().open({account::kRecoveryCode}); },
             .remove =
                 [this](const std::string& key, const hstring& device) {
                   Ask(AskToRemoveApprovalKey(
@@ -416,6 +429,9 @@ void AddPrivacy(Areas& areas) {
   key.state_id = urnet::SidecarPresenceKeyNone;
   key.can_add = true;
   addKey("privacy-key-none", key);
+  key.asks_recovery_code = true;
+  addKey("privacy-key-code-first", key);
+  key.asks_recovery_code = false;
   key.can_add = false;
   key.changing_id = urnet::SidecarPresenceActAddKey;
   addKey("privacy-key-adding", key);

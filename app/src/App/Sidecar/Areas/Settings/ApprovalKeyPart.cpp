@@ -48,6 +48,13 @@ void AddOwn(std::vector<kit::Item>& items, const Snapshot& now, const ApprovalKe
                           .enabled = now.can_remove || isChanging,
                           .busy = isChanging}));
     items.push_back({.key = "key-note", .part = kit::Note{Loc("approval_key_hello_lost")}});
+  } else if (state == urnet::SidecarPresenceKeyNone && now.asks_recovery_code) {
+    // their only device, and nothing else that lets them back in
+    items.push_back({.key = "key", .part = kit::Words{Loc("approval_key_code_first")}});
+    items.push_back(
+        {.key = "key-acts",
+         .part = kit::Actions{{{.label = Loc("approval_key_make_code"), .run = acts.makeCode},
+                               {.label = Loc("approval_key_without_code"), .run = acts.addWithoutCode, .plain = true}}}});
   } else if (state == urnet::SidecarPresenceKeyNone) {
     addRow(Loc("private_add_key"), {},
            kit::End::Act({.label = Loc("add"),
@@ -62,6 +69,7 @@ void AddOwn(std::vector<kit::Item>& items, const Snapshot& now, const ApprovalKe
   } else if (state == urnet::SidecarPresenceKeyLost) {
     // only another device can mend it
     items.push_back(MessageItem("key", ApprovalKeyWords(state)));
+    items.push_back({.key = "key-note", .part = kit::Note{Loc("approval_key_hello_lost")}});
   } else if (!state.empty()) {
     items.push_back(
         MessageItem("key", ApprovalKeyWords(state), kit::Action{.label = Loc("retry"), .run = acts.refresh}));

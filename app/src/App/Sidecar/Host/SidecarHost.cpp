@@ -209,6 +209,12 @@ std::function<urnet::Api()> SidecarHost::ApiOpener() const {
   return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
 }
 
+std::function<void(const urnet::SidecarSupportViewController&)> SidecarHost::LogDeviceGiver() const {
+  return [give = callbacks_.giveLogDevice](const urnet::SidecarSupportViewController& controller) {
+    if (give) give(controller);
+  };
+}
+
 void SidecarHost::OnChanged() {
   compute_.SetOn(isOpen());
   const DesktopDaemon::View& view = daemon();

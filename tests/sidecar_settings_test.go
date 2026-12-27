@@ -259,3 +259,34 @@ func TestLettingADeviceInSaysWhyItWasNotUnlocked(t *testing.T) {
 		t.Error("a refusal that is no unlock's is said as one")
 	}
 }
+
+// This computer's logs go to support only after they were read (DESIGN-UI.md S2): the switch and Preview show the
+// whole text, its Add alone adds it, and leaving it adds nothing. The service's own come from the session's device.
+func TestSupportShowsTheLogsBeforeTheyGo(t *testing.T) {
+	const areas = "Sidecar/Areas/Support/"
+	sheets := StripComments(ReadAppSource(t, areas+"SupportSheets.cpp"))
+	if strings.Count(sheets, "c.addDeviceLogs();") != 1 {
+		t.Error("the logs are added by more than the button under their text")
+	}
+	sheet := DefinitionBody(t, "SupportSheets.cpp", sheets, "SheetParts DeviceLogsSheet(")
+	ProvideRequireOrder(t, "DeviceLogsSheet", sheet, `Loc("support_device_logs_warning")`, "MakeLogText(", "c.addDeviceLogs();", ".enabled = logs.can_add")
+	row := DefinitionBody(t, "SupportSheets.cpp", sheets, "void AddDeviceLogsRow(")
+	ProvideRequireOrder(t, "AddDeviceLogsRow", row, "c.readDeviceLogs();", "c.removeDeviceLogs();")
+	screen := StripComments(ReadAppSource(t, areas+"SupportScreen.cpp"))
+	ProvideRequireOrder(t, "SupportScreen.cpp", screen, "controller.setDeviceLogsHost(", "giveDevice(controller);")
+	left := DefinitionBody(t, "SupportScreen.cpp", screen, "void OnSheetLeft(")
+	ProvideRequireOrder(t, "OnSheetLeft", left, `sheet == "logs"`, "c.closeDeviceLogs();", `sheet == "attach"`)
+}
+
+// A person whose only device this is, and who has no recovery code, is asked for one before the first approval key.
+func TestTheFirstApprovalKeyAsksForARecoveryCode(t *testing.T) {
+	part := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalKeyPart.cpp"))
+	own := DefinitionBody(t, "ApprovalKeyPart.cpp", part, "void AddOwn(")
+	ProvideRequireOrder(t, "AddOwn", own, "now.asks_recovery_code", `Loc("approval_key_make_code")`, `Loc("approval_key_without_code")`, `Loc("private_add_key")`)
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/PrivacyScreen.cpp"))
+	if strings.Count(page, "c.addWithoutRecoveryCode();") != 1 {
+		t.Error("a key is made without a recovery code by more than the quiet button")
+	}
+	ProvideRequireOrder(t, "PrivacyScreen.cpp", page, "AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.addWithoutRecoveryCode(); })",
+		"context().open({account::kRecoveryCode});")
+}

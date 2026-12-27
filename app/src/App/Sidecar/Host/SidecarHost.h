@@ -127,6 +127,9 @@ class SidecarHost {
     std::function<urnet::SidecarDaemon()> openSignedOutDaemon;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
+    // SdkHost::GiveLogDevice, off the UI thread: whose service adds its logs to a message to
+    // support
+    std::function<void(const urnet::SidecarSupportViewController&)> giveLogDevice;
     // looks for a newer release of this app, and shows the person what it found
     std::function<void()> updateApp;
     // shows the network's devices, the list the app has always had
@@ -234,6 +237,9 @@ class SidecarHost {
   // The signed-in member's Api, for a controller that is there without a sidecar. The
   // answer is called off the UI thread, and is empty once the sign-in has passed.
   std::function<urnet::Api()> ApiOpener() const;
+  // Gives a support page's controller the device of the session, whose service keeps logs of
+  // its own. Called off the UI thread; nothing where there is no device.
+  std::function<void(const urnet::SidecarSupportViewController&)> LogDeviceGiver() const;
   // The daemon while nobody is signed in, which the caller closes. The answer is called
   // off the UI thread, and is empty once somebody is.
   std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }

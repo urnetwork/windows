@@ -2073,6 +2073,9 @@ class SdkHost {
   // Gives the sidecar the session's device, whose service forwards for it; without
   // a session this does nothing, and SetSidecarDeviceHandler says when there is one.
   void BindForwardingDevice(const urnet::Sidecar& sidecar);
+  // The same device for a message to support, whose service adds its own logs; without a
+  // session, nothing.
+  void GiveLogDevice(const urnet::SidecarSupportViewController& controller);
   // A session's device was made; called on the thread that made it, inside mutex_.
   void SetSidecarDeviceHandler(std::function<void()> handler) { onSidecarDevice_ = std::move(handler); }
   // A sign-in the network's client limit refused is kept, so its device list
