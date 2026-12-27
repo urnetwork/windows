@@ -35306,6 +35306,10 @@ as it should be.</value>
     <value>Take everything out first</value>
     <comment>The page that deletes the person's account, a button beside the delete button that opens takeout_title's page.</comment>
   </data>
+  <data name="takeout_before_delete_personal" xml:space="preserve">
+    <value>You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it.</value>
+    <comment>The page that deletes the person's account, in place of the button takeout_before_delete while they are signed in to a Team: the deletion takes their personal network, and a copy made here would be the Team's.</comment>
+  </data>
   <data name="takeout_begin" xml:space="preserve">
     <value>Take everything out</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.</comment>
@@ -35370,6 +35374,10 @@ as it should be.</value>
     <value>Go on</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): a copy that stopped goes on.</comment>
   </data>
+  <data name="takeout_keep_open_page" xml:space="preserve">
+    <value>Keep this page open until the copy is finished. If you close it, the copy starts from the beginning.</value>
+    <comment>ur.io, Take everything out (takeout_title), under the bar while the copy runs. In a browser a copy can't go on after its page was closed.</comment>
+  </data>
   <data name="takeout_left_calendars" xml:space="preserve">
     <value>Calendars. They’re only linked here, so export them where you keep them.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.</comment>
@@ -35421,6 +35429,30 @@ as it should be.</value>
   <data name="takeout_left_elsewhere.other" xml:space="preserve">
     <value>{} folders that this device can’t open</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: folders that only another device of the person has, or that can't be opened here.</comment>
+  </data>
+  <data name="takeout_left_groups.zero" xml:space="preserve">
+    <value>Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
+  </data>
+  <data name="takeout_left_groups.one" xml:space="preserve">
+    <value>Mail of {} group in your Team that you aren’t in. It goes into its members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
+  </data>
+  <data name="takeout_left_groups.two" xml:space="preserve">
+    <value>Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
+  </data>
+  <data name="takeout_left_groups.few" xml:space="preserve">
+    <value>Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
+  </data>
+  <data name="takeout_left_groups.many" xml:space="preserve">
+    <value>Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
+  </data>
+  <data name="takeout_left_groups.other" xml:space="preserve">
+    <value>Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.</comment>
   </data>
   <data name="takeout_left_logins" xml:space="preserve">
     <value>Saved logins, unless you include them</value>
@@ -35510,6 +35542,30 @@ as it should be.</value>
     <value>{} folders of your Team. Its Owner can take them out.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: things of the person's Team that they can open. {count} is how many folders.</comment>
   </data>
+  <data name="takeout_left_team_closed.zero" xml:space="preserve">
+    <value>{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_team_closed.one" xml:space="preserve">
+    <value>{} folder or repository of your Team that its Owner can’t open. Whoever made it has it in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_team_closed.two" xml:space="preserve">
+    <value>{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_team_closed.few" xml:space="preserve">
+    <value>{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_team_closed.many" xml:space="preserve">
+    <value>{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_team_closed.other" xml:space="preserve">
+    <value>{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.</comment>
+  </data>
   <data name="takeout_left_title" xml:space="preserve">
     <value>Not in the copy</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): over the list of what the copy leaves out.</comment>
@@ -35549,6 +35605,66 @@ as it should be.</value>
   <data name="takeout_measuring" xml:space="preserve">
     <value>Counting what you have</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): it counts what there is, before the person can start.</comment>
+  </data>
+  <data name="takeout_missing_count.zero" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_count.one" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_count.two" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_count.few" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_count.many" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_count.other" xml:space="preserve">
+    <value>About {} missing</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.</comment>
+  </data>
+  <data name="takeout_missing_done" xml:space="preserve">
+    <value>This copy isn’t complete. Try again later, or on another device of yours. It goes without some or all of:</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), in place of takeout_done where the finished copy lacks something that belongs in it. The list of parts and folders follows.</comment>
+  </data>
+  <data name="takeout_missing_more.zero" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names them all.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_more.one" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names it.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_more.two" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names them all.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_more.few" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names them all.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_more.many" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names them all.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_more.other" xml:space="preserve">
+    <value>And {} more. The file index.csv in the copy names them all.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.</comment>
+  </data>
+  <data name="takeout_missing_named" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), a line under takeout_missing_now or takeout_missing_done: {part} is the part, as takeout_part_files, and {name} the folder's or repository's own name.</comment>
+  </data>
+  <data name="takeout_missing_now" xml:space="preserve">
+    <value>Some things can’t be read right now. A copy you make now goes without some or all of:</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), before the button takeout_begin, a warning: what belongs in the copy and can't be read at the moment. The list of parts and folders follows.</comment>
   </data>
   <data name="takeout_needs" xml:space="preserve">
     <value>Needs {0}. {1} is free there.</value>
@@ -35591,12 +35707,16 @@ as it should be.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): a part of the copy, what the person's agents remember and the settings.</comment>
   </data>
   <data name="takeout_parts" xml:space="preserve">
-    <value>It’s saved as ZIP files of up to {}. Unpack them all into the same folder.</value>
+    <value>It’s saved as ZIP files of about {} each. Unpack them all into the same folder.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): where the copy can't be a folder, on phones and in a browser. {size} is the most one file has.</comment>
   </data>
   <data name="takeout_plain" xml:space="preserve">
     <value>The copy isn’t encrypted. Anyone who has it can read all of it.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): a caution above the button, before the person chooses where the copy goes.</comment>
+  </data>
+  <data name="takeout_plain_page" xml:space="preserve">
+    <value>The copy isn’t encrypted, and ur.io’s page saves it on this computer.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey before Take everything out (takeout_title): what the person says yes to. ur.io's page, and not only the sheet, gets the files.</comment>
   </data>
   <data name="takeout_plan_ended" xml:space="preserve">
     <value>Your plan has ended. You can still read and take out everything here.</value>

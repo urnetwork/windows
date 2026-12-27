@@ -97,7 +97,24 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 	// the logins are off each time the page comes into sight, and what there is is counted then
 	requireInOrder(t, name, page, "sidecar.openTakeoutViewController(api)", "c.setLogins(false);", "c.measure();")
 	ask := memberBody(t, page, "void AddAsk(Items& items) {")
-	requireInOrder(t, name, ask, "AddLeft(items);", `Loc("takeout_logins_warning")`, `kit::Attention{.title = Loc("takeout_plain")}`)
+	requireInOrder(t, name, ask, `AddMissing(items, "takeout_missing_now");`, "AddLeft(items);", `Loc("takeout_logins_warning")`, `kit::Attention{.title = Loc("takeout_plain")}`)
+	// a copy that goes without something is called ready nowhere, and what it lacks isn't folded away
+	done := memberBody(t, page, "void AddDone(Items& items) {")
+	requireInOrder(t, name, done, "if (0 < now_.missing_count) {", `AddMissing(items, "takeout_missing_done");`, "} else {", `Loc("takeout_done")`)
+	missing := memberBody(t, page, "void AddMissing(Items& items, const char* key) {")
+	requireInOrder(t, name, missing, "if (now_.missing_count <= 0) return;", "kit::Attention{.title = Loc(key)}",
+		"TakeoutMissingRows(listed, allMissing_)", "face_ == TakeoutFace::Done && 0 < more", `SayCount("takeout_missing_more", more, more)`)
+	whole := StripComments(ReadAppSource(t, name))
+	requireInOrder(t, name, DefinitionBody(t, name, whole, "hstring TakeoutLine("), "if (now->missing_count <= 0)", `Loc("takeout_done")`)
+	if got := strings.Count(whole, `Loc("takeout_done")`); got != 2 {
+		t.Errorf("a copy is called ready in %d places, want 2", got)
+	}
+	// from a Team the account's deletion takes another network than a copy made here would have
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	requireInOrder(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplyStorage("),
+		"if (snapshot.other_network) {", "add(Loc(\"takeout_before_delete_personal\"));\n    return;\n  }", `Loc("takeout_before_delete")`)
+	ProvideRequire(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions("),
+		"failed.other_network = true;")
 	// a folder that was picked is the place of the copy, and of no other
 	start := memberBody(t, page, "void BeginWithPicked() {")
 	requireInOrder(t, name, start, ".isPlace = now_.place == picked_->path", "picked_.reset();", "start == TakeoutStart::Begin", "c.begin(word)")

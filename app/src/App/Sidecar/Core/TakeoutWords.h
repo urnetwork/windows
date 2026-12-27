@@ -5,6 +5,9 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <string_view>
 
 namespace urnw::sidecar {
@@ -66,10 +69,27 @@ inline TakeoutLeftWords TakeoutLeftKey(std::string_view left) {
   if (left == "logins") return {"takeout_left_logins"};
   if (left == "logins_here") return {"takeout_left_logins_here"};
   if (left == "team") return {"takeout_left_team", true};
+  if (left == "team_closed") return {"takeout_left_team_closed", true};
+  if (left == "groups") return {"takeout_left_groups", true};
   if (left == "members") return {"takeout_left_members", true};
   if (left == "drafts") return {"takeout_left_drafts", true};
   if (left == "unread") return {"takeout_left_unread", true};
   return {};
+}
+
+// What belongs in the copy and can't be read is told in rows: the first ones, and the rest once
+// the person asks for them.
+constexpr size_t kTakeoutMissingShown = 5;
+
+inline size_t TakeoutMissingRows(size_t listed, bool all) {
+  return all ? listed : std::min(listed, kTakeoutMissingShown);
+}
+
+// How many a copy that has ended goes without beyond its rows. Nothing while some of them are
+// still folded away.
+inline int64_t TakeoutMissingMore(int64_t missing, size_t listed, size_t shown) {
+  if (shown < listed) return 0;
+  return std::max<int64_t>(0, missing - static_cast<int64_t>(shown));
 }
 
 // Why it didn't begin, or stopped: null for no error. The unlock's own ids go to
