@@ -54,6 +54,15 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	if !strings.Contains(page, "kit::Actions pair{.equal = true};") || strings.Contains(page, ".primary = true") {
 		t.Error("one of the choices is pushed on the person")
 	}
+	// what no folder had a path for is over with the next act, and a text that can't be shown is
+	// offered once
+	if strings.Count(page, "noPath_.clear();") != 1 || strings.Count(page, "Act([key") != 1 ||
+		strings.Count(page, "Press([key") != 2 {
+		t.Error("a folder without a path stands over what came of a later act")
+	}
+	if !strings.Contains(page, "(!compared && version->text_state_id == urnet::SidecarStorageConflictTextNone)") {
+		t.Error("a text that can't be read is offered again without a word")
+	}
 	// the text of a file is text
 	if !strings.Contains(page, ".title = winrt::to_hstring(version.text), .code = true") {
 		t.Error("a version's text isn't drawn as it is")
@@ -96,7 +105,7 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 		t.Error("a folder that was picked begins a copy after the person left")
 	}
 	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
-	begins := 0
+	begins, places := 0, 0
 	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" {
 			return err
@@ -106,16 +115,28 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 			return err
 		}
 		if strings.Contains(string(source), "SidecarTakeoutViewController") {
-			begins += strings.Count(string(source), "c.begin(") + strings.Count(string(source), "c.choosePlace(")
+			begins += strings.Count(string(source), "c.begin(")
+			places += strings.Count(string(source), "c.choosePlace(")
 		}
 		return nil
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// where the folder was picked, where the word was typed, and the choice of the folder
-	if begins != 3 {
-		t.Errorf("a copy is begun in %d places, want 3", begins)
+	// where the folder was picked, and where the word was typed
+	if begins != 2 {
+		t.Errorf("a copy is begun in %d places, want 2", begins)
 	}
+	// the choice of the folder, and of another one while the word is typed, which begins nothing
+	if places != 2 {
+		t.Errorf("a folder is chosen in %d places, want 2", places)
+	}
+	if got := strings.Count(page, "picked_ = Picked{"); got != 1 {
+		t.Errorf("%d choices of a folder begin a copy, want 1", got)
+	}
+	// each Owner sees the way to a copy, also one whose key is backed up
+	team := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamScreen.cpp"))
+	requireInOrder(t, "TeamScreen.cpp", team, `Loc("team_delete_storage")`, "if (!sent) {", `Loc("takeout_before_delete")`,
+		"if (needsBackup_ && !sent) {", `Loc("team_delete_key_warning")`, `Loc("bittensor_key_back_up_first")`)
 	for path, wants := range map[string][]string{
 		"Sidecar/Areas/Storage/StorageScreen.cpp": {"rows.push_back(TakeoutRow());", "context().open({kTakeout, \"\"});"},
 		"Sidecar/Areas/Account/TeamScreen.cpp":    {`Loc("takeout_before_delete")`, "context().open({storage::kTakeout, \"\"});"},

@@ -66,6 +66,8 @@ inline TakeoutLeftWords TakeoutLeftKey(std::string_view left) {
   if (left == "logins") return {"takeout_left_logins"};
   if (left == "logins_here") return {"takeout_left_logins_here"};
   if (left == "team") return {"takeout_left_team", true};
+  if (left == "members") return {"takeout_left_members", true};
+  if (left == "drafts") return {"takeout_left_drafts", true};
   if (left == "unread") return {"takeout_left_unread", true};
   return {};
 }

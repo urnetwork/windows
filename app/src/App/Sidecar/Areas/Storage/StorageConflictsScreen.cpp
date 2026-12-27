@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -60,19 +61,27 @@ hstring TheirsText(const Version& theirs) {
   return Say("unsent_there_deleted", InSentence(name), when);
 }
 
-// What stands under a version's line.
-hstring VersionNote(const Version& version) {
+// What stands under a version's line. One that is still without a word after its text was
+// asked for has none to show here.
+hstring VersionNote(const Version& version, bool compared) {
   if (version.removed) return version.at_millis <= 0 ? Loc("old_versions_removed") : hstring{};
-  if (version.text_state_id == urnet::SidecarStorageConflictTextOther) return Loc("unsent_text_other");
+  if (version.text_state_id == urnet::SidecarStorageConflictTextOther ||
+      (compared && version.text_state_id == urnet::SidecarStorageConflictTextNone)) {
+    return Loc("unsent_text_other");
+  }
   if (version.text_state_id == urnet::SidecarStorageConflictTextFailed) return Loc("unsent_text_failed");
   return {};
 }
 
 // Its text wasn't asked for, or may be there at the next try.
-bool CanAskText(const std::optional<Version>& version) {
+bool CanAskText(const std::optional<Version>& version, bool compared) {
   return version && !version->removed &&
-         (version->text_state_id == urnet::SidecarStorageConflictTextNone ||
+         ((!compared && version->text_state_id == urnet::SidecarStorageConflictTextNone) ||
           version->text_state_id == urnet::SidecarStorageConflictTextFailed);
+}
+
+bool IsReading(const std::optional<Version>& version) {
+  return version && version->text_state_id == urnet::SidecarStorageConflictTextReading;
 }
 
 struct Choice {
@@ -171,15 +180,18 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
 
   void AddConflict(Items& items, const Conflict& conflict) {
     const std::string at = conflict.key + "-";
+    const std::string asked = conflict.key + "/" + conflict.version_key;
+    if (IsReading(conflict.mine) || IsReading(conflict.theirs)) compared_.insert(asked);
+    const bool compared = compared_.contains(asked);
     kit::Group card;
     card.rows.push_back({.key = at + "what",
                          .title = NameOf(conflict),
                          .whole = true,
                          .supporting = bot::RowLines({bot::PathText(conflict.folder_path),
                                                       Loc(KeptChangeReasonKey(conflict.reason_id))})});
-    if (conflict.mine) AddVersion(card, at + "mine", *conflict.mine, MineText(*conflict.mine));
+    if (conflict.mine) AddVersion(card, at + "mine", *conflict.mine, MineText(*conflict.mine), compared);
     if (conflict.theirs) {
-      AddVersion(card, at + "theirs", *conflict.theirs, TheirsText(*conflict.theirs));
+      AddVersion(card, at + "theirs", *conflict.theirs, TheirsText(*conflict.theirs), compared);
     } else if (conflict.reason_id == urnet::SidecarStorageConflictReasonChanged) {
       card.rows.push_back({.key = at + "theirs",
                            .title = Loc(conflict.theirs_offline ? "unsent_there_offline" : "unsent_there_unread"),
@@ -195,11 +207,12 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
     const char* error = KeptChangeErrorKey(
         noPath_ == conflict.key ? urnet::SidecarStorageConflictErrorFolder : conflict.error_id);
     if (error) AddSaid(items, at + "error", Loc(error), kit::Tone::Danger);
-    AddActs(items, conflict, at);
+    AddActs(items, conflict, at, compared);
   }
 
-  static void AddVersion(kit::Group& card, const std::string& key, const Version& version, const hstring& who) {
-    kit::Row row{.key = key, .title = who, .whole = true, .supporting = VersionNote(version)};
+  static void AddVersion(kit::Group& card, const std::string& key, const Version& version, const hstring& who,
+                         bool compared) {
+    kit::Row row{.key = key, .title = who, .whole = true, .supporting = VersionNote(version, compared)};
     if (version.text_state_id == urnet::SidecarStorageConflictTextReading) row.end = kit::End::Busy(Loc("unsent_compare"));
     card.rows.push_back(std::move(row));
     // plain text, whatever is in it: the sdk took out what no screen may draw
@@ -209,14 +222,14 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
   }
 
   // Every choice in view and all alike, two beside each other where they fit.
-  void AddActs(Items& items, const Conflict& conflict, const std::string& at) {
+  void AddActs(Items& items, const Conflict& conflict, const std::string& at, bool compared) {
     // nothing else begins while one of them is on its way
     const bool free = conflict.taking_id.empty() && !conflict.saving;
     std::vector<kit::Action> actions;
-    if (conflict.can_save && (CanAskText(conflict.mine) || CanAskText(conflict.theirs))) {
+    if (conflict.can_save && (CanAskText(conflict.mine, compared) || CanAskText(conflict.theirs, compared))) {
       actions.push_back({.label = Loc("unsent_compare"),
                          .run = [this, key = conflict.key] {
-                           Act([key](const Controller& c) { c.compareConflict(key); });
+                           Press([key](const Controller& c) { c.compareConflict(key); });
                          },
                          .enabled = free});
     }
@@ -252,7 +265,7 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
   // For the versions that stood there as it was pressed: the sdk takes none for others.
   void Take(const Conflict& conflict, const Choice& choice) {
     const auto settle = [this, key = conflict.key, versionKey = conflict.version_key, take = choice.take] {
-      Act([key, versionKey, take](const Controller& c) { c.settleConflict(key, versionKey, take); });
+      Press([key, versionKey, take](const Controller& c) { c.settleConflict(key, versionKey, take); });
     };
     std::optional<kit::Question> question = QuestionOf(conflict, choice);
     if (!question) {
@@ -277,6 +290,13 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
     question.Hide();
   }
 
+  // Whatever the person does next, the folder that had no path is a thing of the past, and
+  // no longer in the way of what came of the act.
+  void Press(std::function<void(const Controller&)> act) {
+    noPath_.clear();
+    Act(std::move(act));
+  }
+
   void ChooseFolder(const std::string& key) {
     PickFolder([this, weak = weak_from_this(), key](std::string path) {
       if (!weak.lock()) return;
@@ -293,6 +313,8 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
   std::optional<Snapshot> now_;
   // the change whose folder can't be written to
   std::string noPath_;
+  // the changes whose texts were asked for, each with the versions it had then
+  std::set<std::string> compared_;
   // the open question, and what it is of
   winrt::weak_ref<winrt::Microsoft::UI::Xaml::Controls::ContentDialog> question_;
   std::string askedKey_;

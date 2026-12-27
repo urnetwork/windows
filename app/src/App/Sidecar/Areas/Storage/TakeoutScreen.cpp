@@ -283,6 +283,17 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
                           },
                       .enabled = now_.state_id == urnet::SidecarTakeoutStateReady && rests && HasWord(),
                       .busy = !rests});
+      // another one in its place, which begins nothing
+      if (HasPlace()) {
+        foot.push_back({.label = Loc("storage_export_choose"),
+                        .run =
+                            [this] {
+                              ChooseFolder([this](const std::string& path) {
+                                Press([path](const Controller& c) { c.choosePlace(path, ""); });
+                              });
+                            },
+                        .enabled = rests});
+      }
     } else if (face_ == TakeoutFace::Running) {
       foot.push_back({.label = Loc("cancel"),
                       .run = [this] { Press([](const Controller& c) { c.cancel(); }); },

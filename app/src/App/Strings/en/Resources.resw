@@ -35338,6 +35338,30 @@ as it should be.</value>
     <value>Calendars. They’re only linked here, so export them where you keep them.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.</comment>
   </data>
+  <data name="takeout_left_drafts.zero" xml:space="preserve">
+    <value>{} branches that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_drafts.one" xml:space="preserve">
+    <value>{} branch that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_drafts.two" xml:space="preserve">
+    <value>{} branches that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_drafts.few" xml:space="preserve">
+    <value>{} branches that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_drafts.many" xml:space="preserve">
+    <value>{} branches that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_drafts.other" xml:space="preserve">
+    <value>{} branches that only one device keeps</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.</comment>
+  </data>
   <data name="takeout_left_elsewhere.zero" xml:space="preserve">
     <value>{} folders that this device can’t open</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: folders that only another device of the person has, or that can't be opened here.</comment>
@@ -35373,6 +35397,30 @@ as it should be.</value>
   <data name="takeout_left_mail_elsewhere" xml:space="preserve">
     <value>Your mail is kept on another device. Take it out there too.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title), takeout_left_title: another device of the person receives and keeps the mail.</comment>
+  </data>
+  <data name="takeout_left_members.zero" xml:space="preserve">
+    <value>{} folders and repositories that other members keep to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_members.one" xml:space="preserve">
+    <value>{} folder or repository that another member keeps to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_members.two" xml:space="preserve">
+    <value>{} folders and repositories that other members keep to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_members.few" xml:space="preserve">
+    <value>{} folders and repositories that other members keep to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_members.many" xml:space="preserve">
+    <value>{} folders and repositories that other members keep to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
+  </data>
+  <data name="takeout_left_members.other" xml:space="preserve">
+    <value>{} folders and repositories that other members keep to themselves</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.</comment>
   </data>
   <data name="takeout_left_old_versions.zero" xml:space="preserve">
     <value>{} older versions of files</value>

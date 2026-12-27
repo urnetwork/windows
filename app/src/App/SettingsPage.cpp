@@ -2856,7 +2856,7 @@ winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet() {
   try {
     // No cached name is handed over: the sheet reads the CURRENT session's own
     // name and refuses to arm without it (SettingsSheets.h).
-    deleteSheet_ = urnw::DeleteAccountSheet::Create(self->Content().XamlRoot(), Sdk());
+    deleteSheet_ = urnw::DeleteAccountSheet::Create(self->Content().XamlRoot(), Sdk(), self->HasSidecarPages());
     co_await deleteSheet_->Dialog().ShowAsync();
   } catch (...) {
   }

@@ -85,7 +85,7 @@ void TestTakeoutWords() {
   // what this app can't name is left out
   CHECK(!TakeoutPartKey(kNew) && !TakeoutPartKey(""));
   for (const char* id : {"old_versions", "elsewhere", "mail_elsewhere", "calendars", "passkeys", "logins",
-                         "logins_here", "team", "unread"}) {
+                         "logins_here", "team", "members", "drafts", "unread"}) {
     CHECK(Is(TakeoutLeftKey(id).key, std::string("takeout_left_") + id));
   }
   CHECK(TakeoutLeftKey("team").counted && TakeoutLeftKey("unread").counted && !TakeoutLeftKey("passkeys").counted);

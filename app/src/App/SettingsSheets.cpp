@@ -3116,8 +3116,9 @@ std::wstring DeleteAccountSubscriptionLine(std::string const& store, std::wstrin
 }  // namespace
 
 std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& root,
-                                                               SdkHost& sdk) {
+                                                               SdkHost& sdk, bool canTakeOut) {
   auto sheet = std::shared_ptr<DeleteAccountSheet>(new DeleteAccountSheet(sdk));
+  sheet->canTakeOut_ = canTakeOut;
   sheet->Build(root);
   sheet->LoadNetworkName();  // the gate arms only on a fresh read
   sheet->OpenSubscriptions();  // the subscriptions' warning comes before the confirmation
@@ -3195,6 +3196,7 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
       : snapshot.storage == urnet::AccountDeletionStorageOwnDevices ? Loc("delete_account_storage_own_devices")
                                                                     : Loc("delete_account_storage_either"));
   add(Loc("delete_account_take_out_first"));
+  if (!canTakeOut_) return;
   // a copy that opens without us (DESIGN-UI.md ST21). The deletion waits for none.
   HyperlinkButton takeOut;
   takeOut.Content(winrt::box_value(Loc("takeout_before_delete")));

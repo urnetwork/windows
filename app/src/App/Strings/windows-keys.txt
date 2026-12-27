@@ -6243,10 +6243,12 @@ takeout_error_unavailable
 takeout_error_unlock
 takeout_go_on
 takeout_left_calendars
+takeout_left_drafts
 takeout_left_elsewhere
 takeout_left_logins
 takeout_left_logins_here
 takeout_left_mail_elsewhere
+takeout_left_members
 takeout_left_old_versions
 takeout_left_passkeys
 takeout_left_team

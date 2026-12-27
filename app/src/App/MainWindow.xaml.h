@@ -184,6 +184,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OpenSidecarTeam(std::string const& networkId, bool current);
   // The page that takes everything out as files, over Storage. It starts nothing.
   void OpenSidecarTakeout();
+  // The sidecar's gate is open, so its pages can be led to.
+  bool HasSidecarPages() const { return sidecarShell_ != nullptr; }
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.
