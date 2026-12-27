@@ -153,7 +153,7 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	elsewhere := map[string]bool{"storage_home_offer_browser": true, "storage_move_blocked_reload": true, "storage_move_blocked_session": true,
 		"storage_move_load": true, "storage_move_load_failed": true, "storage_move_use_mobile_data": true, "storage_move_wait_unmetered": true}
 	key := regexp.MustCompile(`"((?:storage|migration)_\w+|account_compute_balance|done|not_now|retry|try_again|templates_resume|takeout_title)"`)
-	for _, file := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go"} {
+	for _, file := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go", "sidecar_storage_stays.go"} {
 		source, err := os.ReadFile(filepath.Join(beside, "sdk", file))
 		if err != nil {
 			t.Logf("no sdk beside this repository: %v", err)
