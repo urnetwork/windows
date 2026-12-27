@@ -156,7 +156,11 @@ Said StatusOf(const Snapshot& now) {
     if (launch->state == urnet::SidecarComputeLaunchStarted) {
       said.money = Say("compute_launch_started", InSentence(launch->name));
     }
-    if (!launch->error_id.empty()) said.why = ErrorWords(launch->error_id, Loc("compute_launch_failed"));
+    if (launch->error_id == urnet::SidecarComputeErrorDeviceLimit && 0 < launch->device_limit) {
+      said.why = Say("compute_launch_device_limit", std::wstring{kit::CountText(launch->device_limit)});
+    } else if (!launch->error_id.empty()) {
+      said.why = ErrorWords(launch->error_id, Loc("compute_launch_failed"));
+    }
     return said;
   }
   if (now.request_state == urnet::SidecarComputeRequestSent) return {.money = Loc("compute_request_sent")};
@@ -635,6 +639,18 @@ void PlanSheet::ShowTimeLeft() {
 
 // ---- what stays in view ------------------------------------------------------------
 
+// A start that was refused before anything was made or paid: what helps, beside why.
+void PlanSheet::AddWayOn(Items& foot, const Snapshot& now) {
+  const bool credit = now.launch->error_id == urnet::SidecarComputeErrorCreditFirst;
+  if (!credit && now.launch->error_id != urnet::SidecarComputeErrorDeviceLimit) return;
+  const char* sheet = credit ? urnet::SidecarComputeSheetCredits : urnet::SidecarComputeSheetPlans;
+  foot.push_back({.key = "way-on",
+                  .part = kit::Actions{{{.label = credit ? Loc("compute_add_credit") : Loc("compute_tier_plans"),
+                                         .run = [this, sheet, action = now.action] {
+                                           Act([sheet, action](const Plans::Controller& c) { c.open(sheet, action); });
+                                         }}}}});
+}
+
 void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   const Purchase& purchase = PurchaseOf(now);
   const urnet::SidecarComputeButton& button = ButtonOf(now);
@@ -652,6 +668,7 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   const Said said = StatusOf(now);
   AddTold(foot, "money", said.money, true);
   AddTold(foot, "why", said.why, said.money.empty() || said.isPlain);
+  if (now.launch) AddWayOn(foot, now);
   // the list of sellers says why it is empty
   const bool isSaid = now.launch && !now.launch->terms && !button.reason.empty() &&
                       button.reason == now.launch->sellers_reason;

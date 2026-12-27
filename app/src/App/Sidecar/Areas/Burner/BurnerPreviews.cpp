@@ -307,6 +307,12 @@ std::string Blocked(const std::string& more) {
 
 // ---- the indexer ------------------------------------------------------------------------------
 
+// A cloud computer that receives the network's mail, as a member is told of it.
+std::string Notice(const std::string& more) {
+  return R"({"key":"n1:1","enclave_id":"n1","provider":"cathedral","provider_name":"Cathedral","readers":"cathedral",
+    "set_up_at_millis":)" +
+         Ago(60 * 4) + "," + more + "}";
+}
 std::string Setup(const std::string& more) {
   return With(R"("indexer":"none","ask":"set_up","options_read":{"state":"content","stale":"none"},
     "options":[{"id":"computer"},{"id":"cloud"},{"id":"sellers"},{"id":"pair"},{"id":"move"}],
@@ -439,6 +445,9 @@ void AddPreviews(Areas& areas) {
   std::string own = FullHome();
   own.insert(own.size() - 1, R"(,"login_count":3,"login_list":)" + List(3) + "," + kLogins);
   AddHome(areas, "home-logins", own);
+  std::string told = FullHome();
+  told.insert(told.size() - 1, R"(,"indexer_notice":)" + Notice(R"("set_up_by":"Dana Lee","receives_from_millis":)" + Ago(-60 * 20)));
+  AddHome(areas, "home-indexer-notice", told);
   std::string offline = FullHome();
   offline.replace(
       offline.find(kContent), std::string(kContent).size(),
@@ -811,13 +820,36 @@ void AddPreviews(Areas& areas) {
   add("indexer-ask", indexer, PreviewIndexer,
       With(
           R"("indexer":"none","ask":"ask_admin","receiver":"sam-laptop","options_read":{"state":"content","stale":"none"})"));
+  // a network that keeps its own storage: an Owner, and somebody else
+  add("indexer-own-storage", indexer, PreviewIndexer,
+      With(
+          R"("indexer":"none","ask":"set_up","computer_ask":"set_up","options_read":{"state":"content","stale":"none"},"options":[{"id":"pair"}])"));
+  add("indexer-own-storage-ask", indexer, PreviewIndexer,
+      With(
+          R"("indexer":"none","ask":"ask_admin","computer_ask":"ask_owner","options_read":{"state":"empty","stale":"none"})"));
   add("indexer", indexer, PreviewIndexer, Standing({}));
+  add("indexer-notice", indexer, PreviewIndexer,
+      Standing(R"(,"saved_mail":"not_shared","can_share_mail":true,"notice":)" +
+               Notice(R"("set_up_by_me":true,"receiving":true,"restarted":true,"started_by_device":"sam-laptop","answered_at_millis":)" +
+                      Ago(3))));
+  // a member with no machine to see
+  add("indexer-notice-member", indexer, PreviewIndexer,
+      With(R"("indexer":"standing","domains":["example.com"],"search_read":{"state":"content","stale":"none"},
+    "saved_mail":"shared","can_share_mail":true,"notice":)" +
+           Notice(R"("set_up_by":"Dana Lee","receiving":true)")));
   add("indexer-full", indexer, PreviewIndexer,
       Standing(
           R"(,"storage_full":true,"receiver_problem":true,"mailbox_task":{"state":"refused","error_id":"indexer_pending"})"));
   add("indexer-review", indexer, PreviewIndexer,
       Standing(
           R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+  add("indexer-review-readers", indexer, PreviewIndexer,
+      Standing(
+          R"(,"review":{"number":5,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","shape":"cpu-1","can_confirm":true},"notice":)" +
+          Notice(R"("receiving":true)")));
+  add("indexer-review-keeper", indexer, PreviewIndexer,
+      Standing(
+          R"(,"review":{"number":6,"kind":"keeper","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","shape":"cpu-1","keeper_id":"s1","terms":"In English.","can_confirm":true})"));
   add("indexer-unknown", indexer, PreviewIndexer, With(R"("indexer":"unknown")"));
 
   const Route records{place::kRecords};

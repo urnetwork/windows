@@ -8839,6 +8839,10 @@ right way</value>
     <value>Indexer</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The title of the screen the line opens.</comment>
   </data>
+  <data name="burner_indexer_answered" xml:space="preserve">
+    <value>It last answered this device {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). When that computer last answered this device. It says nothing about what runs on it: never say checked or verified.</comment>
+  </data>
   <data name="burner_indexer_ask" xml:space="preserve">
     <value>Ask an Owner or Admin of this network to set one up.</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. For people who may not set one up. Owner and Admin are roles in the network.</comment>
@@ -8875,6 +8879,10 @@ right way</value>
     <value>That device can’t be the keeper.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
   </data>
+  <data name="burner_indexer_keeper_terms" xml:space="preserve">
+    <value>If Cathedral loses this computer, {} starts a new one by itself, at most twice a week. Owners and Admins are told each time.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. Before the person chooses its keeper, their own device that starts it again. Owner and Admin are roles in the network.</comment>
+  </data>
   <data name="burner_indexer_lost" xml:space="preserve">
     <value>Stopped: its machine was lost</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
@@ -8886,6 +8894,10 @@ right way</value>
   <data name="burner_indexer_mail_allow_line" xml:space="preserve">
     <value>It can then read and search everything in your mailbox, now and later.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.</comment>
+  </data>
+  <data name="burner_indexer_mail_shared" xml:space="preserve">
+    <value>You let it search your saved mail</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. On the Indexer status screen (B11): this member let it search their saved mail.</comment>
   </data>
   <data name="burner_indexer_mail_stop" xml:space="preserve">
     <value>Stop it reading your mail</value>
@@ -8899,13 +8911,29 @@ right way</value>
     <value>Move your mail to another device</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.</comment>
   </data>
+  <data name="burner_indexer_not_answered" xml:space="preserve">
+    <value>It hasn’t answered this device yet.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). That computer hasn't answered this device since it was set up.</comment>
+  </data>
   <data name="burner_indexer_not_set_up" xml:space="preserve">
     <value>No mail indexer is set up</value>
     <comment>A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.</comment>
   </data>
+  <data name="burner_indexer_notice" xml:space="preserve">
+    <value>A cloud computer receives this network’s mail</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Its title.</comment>
+  </data>
   <data name="burner_indexer_online" xml:space="preserve">
     <value>Indexer online</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_own_computer" xml:space="preserve">
+    <value>This network keeps its own storage. To receive mail while your devices are off, it needs an always-on computer of its own running ur, with mail turned on.</value>
+    <comment>Burner &gt; Mail indexer, where none stands and the network keeps its files and mail on its own devices, not with URnetwork. ur is a program’s name and isn’t translated.</comment>
+  </data>
+  <data name="burner_indexer_own_computer_owner" xml:space="preserve">
+    <value>An Owner of this network can set it up.</value>
+    <comment>Burner &gt; Mail indexer, right after burner_indexer_own_computer, for a person who can’t do it. Owner is a role in the network, as in burner_indexer_ask.</comment>
   </data>
   <data name="burner_indexer_pending" xml:space="preserve">
     <value>Done here. Another device still has to follow.</value>
@@ -8915,9 +8943,21 @@ right way</value>
     <value>It can’t receive mail right now.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.</comment>
   </data>
+  <data name="burner_indexer_readers_cathedral" xml:space="preserve">
+    <value>Cathedral and anyone with URnetwork’s account key there can read this mail, including password reset messages.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Also shown before the person starts one, and before they let it search their saved mail. It is the warning: who can read the mail there. The account key is URnetwork's own key at Cathedral. Never say that the computer is genuine, checked or secure.</comment>
+  </data>
   <data name="burner_indexer_receives" xml:space="preserve">
     <value>Receives mail for {}</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.</comment>
+  </data>
+  <data name="burner_indexer_receives_from" xml:space="preserve">
+    <value>It receives everybody’s new mail from {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). In a Team it begins 24 hours after it was set up. The time is a date with an hour.</comment>
+  </data>
+  <data name="burner_indexer_receives_now" xml:space="preserve">
+    <value>It receives everybody’s new mail as it arrives.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). It has begun.</comment>
   </data>
   <data name="burner_indexer_reserve" xml:space="preserve">
     <value>Reserve each month</value>
@@ -8931,13 +8971,41 @@ right way</value>
     <value>Reserved until {}</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.</comment>
   </data>
+  <data name="burner_indexer_restarted" xml:space="preserve">
+    <value>{} started it on a new computer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.</comment>
+  </data>
+  <data name="burner_indexer_restarted_unknown" xml:space="preserve">
+    <value>If you don’t know this device, remove it and stop the indexer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Under the line that names the device which started it on a new computer. Only Owners and Admins see it.</comment>
+  </data>
+  <data name="burner_indexer_restarted_unnamed" xml:space="preserve">
+    <value>A device without a name started it on a new computer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The device that did it has no name. Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.</comment>
+  </data>
   <data name="burner_indexer_running" xml:space="preserve">
     <value>Running</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.</comment>
   </data>
+  <data name="burner_indexer_saved_mail" xml:space="preserve">
+    <value>It can search your saved mail only if you let it.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Saved mail is what the person already has. Each member decides for themselves.</comment>
+  </data>
   <data name="burner_indexer_set_up" xml:space="preserve">
     <value>Set up</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.</comment>
+  </data>
+  <data name="burner_indexer_set_up_by" xml:space="preserve">
+    <value>{0} set it up on {1}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Who set it up, and when. The name is a member's.</comment>
+  </data>
+  <data name="burner_indexer_set_up_by_me" xml:space="preserve">
+    <value>You set it up on {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The person reading it set it up themselves.</comment>
+  </data>
+  <data name="burner_indexer_set_up_on" xml:space="preserve">
+    <value>It was set up on {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Nobody's name is known for who set it up.</comment>
   </data>
   <data name="burner_indexer_standing" xml:space="preserve">
     <value>Indexer set up</value>
@@ -11195,6 +11263,10 @@ right way</value>
     <value>You denied this machine.</value>
     <comment>Cloud setup stopped: the person denied the new machine.</comment>
   </data>
+  <data name="cloud_error_device_limit" xml:space="preserve">
+    <value>This computer counts as a device, and your plan has no room for one more right now. Disconnect one, or change your plan.</value>
+    <comment>Cloud setup stopped, in the person's own cloud account: the new machine would be one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was made.</comment>
+  </data>
   <data name="cloud_error_enroll" xml:space="preserve">
     <value>The machine didn’t join your network in time.</value>
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
@@ -11850,6 +11922,14 @@ right way</value>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>The seller’s terms changed. Check them, then continue.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
+  </data>
+  <data name="compute_launch_credit_first" xml:space="preserve">
+    <value>Your balance doesn’t cover the 30 days to set aside. Add credit, or start without setting them aside.</value>
+    <comment>Before a cloud computer is rented from the network's balance: the person chose to set 30 days aside for it, and the balance is lower than that. Nothing was started.</comment>
+  </data>
+  <data name="compute_launch_device_limit" xml:space="preserve">
+    <value>A cloud computer counts as a device. Your plan allows {} at once, and all are in use. Disconnect one, or change your plan.</value>
+    <comment>Before a cloud computer is rented: it counts as one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was started and nothing was paid.</comment>
   </data>
   <data name="compute_launch_failed" xml:space="preserve">
     <value>That didn’t go through. Check your enclaves, then try again.</value>

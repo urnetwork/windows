@@ -239,6 +239,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     if (held_.body == urnet::SidecarBurnerHomeMail) {
       AddMail(items);
     } else if (held_.body == urnet::SidecarBurnerHomeElsewhere) {
+      AddNotice(items);
       items.push_back({.key = "elsewhere",
                        .part = MailElsewhere(
                            held_.receiver, [this] { OpenPairing(context()); }, [this] { OpenStoreIndexer(context()); })});
@@ -257,6 +258,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     } else if (0 < held_.starts_at_millis) {
       items.push_back({.key = "starts-at", .part = kit::Note{StartsAtText(held_.starts_at_millis)}});
     }
+    AddNotice(items);
     if (held_.rules) AddMailRules(items, *held_.rules);
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
@@ -274,6 +276,17 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     AddGroups(items);
     AddCategories(items);
     AddLogins(items);
+  }
+
+  // A cloud computer receives the network's mail: told until the person says Got it here, and
+  // on the indexer's page for as long as there is one.
+  void AddNotice(std::vector<kit::Item>& items) {
+    if (!held_.indexer_notice) return;
+    const std::string key = held_.indexer_notice->key;
+    AddIndexerNotice(items, *held_.indexer_notice, {},
+                     {{.label = Loc("got_it"),
+                       .run = [this, key] { Act([key](const Home& home) { home.dismissIndexerNotice(key); }); }},
+                      {.label = Loc("burner_indexer"), .run = [this] { Go({place::kIndexer}); }}});
   }
 
   // To the page that turns the mail on, for the one who may.
@@ -308,6 +321,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     } else {
       items.push_back(MessageItem("off", Loc("burner_mail_off"), std::move(turnOn)));
     }
+    AddNotice(items);
     const kit::Tier tier = kit::TierFor(held_.login_count);
     if (tier == kit::Tier::Medium || tier == kit::Tier::Large) AddFilter(items, "burner_search_title");
     if (!held_.logins_error_id.empty()) {
