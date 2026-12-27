@@ -396,6 +396,7 @@ void AppController::Start() {
                           return tray_.ShowBalloon(title, text, kBalloonLeftOpen);
                         },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
+  quickLogin_ = std::make_unique<sidecar::burner::QuickLogin>(sidecar_);
 
   // Every connect entry point (button, hero, tray, location and peer rows)
   // asks the sdk's start gate before it starts anything (SdkHost::
@@ -787,6 +788,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   programNotices_.reset();
   providerNotices_.reset();
   leftOpenNotice_.reset();
+  // what it copied goes off the clipboard with it
+  quickLogin_.reset();
   // The sidecar's work ends with the app, once its pages are gone, which hold its
   // controllers. It ends on its own threads, beside the service's stop, and is
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
@@ -886,6 +889,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (programNotices_) programNotices_->OnHost();
             if (providerNotices_) providerNotices_->OnHost();
             if (leftOpenNotice_) leftOpenNotice_->OnHost();
+            if (quickLogin_) quickLogin_->OnHost();
           },
   };
 }
@@ -2573,6 +2577,7 @@ void AppController::SetSidecarSight() {
 void AppController::SetSidecarLocked(bool locked) {
   if (programNotices_) programNotices_->SetLocked(locked);
   if (providerNotices_) providerNotices_->SetLocked(locked);
+  if (locked && quickLogin_) quickLogin_->OnLocked();
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
 }

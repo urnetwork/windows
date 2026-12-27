@@ -959,6 +959,9 @@
     <ClCompile Include="Sidecar\Areas\Burner\NewGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLogin.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginPlatform.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
@@ -972,6 +975,10 @@
     <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLogin.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginPlatform.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-quick-login-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">

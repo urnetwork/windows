@@ -472,6 +472,7 @@ void AddPreviews(Areas& areas) {
          .detail = [preview, snapshot](const ScreenContext& context) { return preview(context, snapshot); },
          .at = inside ? std::vector<Route>{{place::kAllInboxes, ""}, route} : std::vector<Route>{route}});
   };
+  add("find-login", {place::kQuickLogin}, [](const ScreenContext& context, const std::string&) { return MakeQuickLogin(context); }, {});
   const Route all{place::kAllInboxes};
   const Route inbox{place::kInbox, "sam@lee.ur.xyz"};
   const auto drawMail = [](const ScreenContext& context, const std::string& snapshot) {

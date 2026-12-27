@@ -193,6 +193,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .end = kit::End::Go(),
                     .press = [this] { context().open({place::kMailTools}); }});
     items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
+    AddLoginRows(items);
     const bool turningOff = IsBusy() && now.act == urnet::SidecarMailRecordsActTurnOff;
     if (now.can_turn_off || turningOff) {
       items.push_back({.key = "turn-off-network",
@@ -201,6 +202,16 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                               .danger = true,
                                               .busy = turningOff}}}});
     }
+  }
+
+  // Where the logins are used outside of the app.
+  void AddLoginRows(std::vector<kit::Item>& items) {
+    std::vector<kit::Row> rows{{.key = place::kQuickLogin,
+                                .title = Loc("quick_login_title"),
+                                .supporting = Loc("quick_login_line"),
+                                .end = kit::End::Go(),
+                                .press = [this] { context().open({place::kQuickLogin}); }}};
+    items.push_back({.key = "logins", .part = kit::Group{std::move(rows)}});
   }
 
   // What the question says of the network's own domains, whose MX records the person keeps.

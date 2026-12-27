@@ -51,6 +51,8 @@ ScreenPtr MakeNewGroup(const ScreenContext& context);
 ScreenPtr MakeSearchScreen(const ScreenContext& context);
 // The inboxes, or one's tools.
 ScreenPtr MakeMailTools(const ScreenContext& context);
+// Find a login: its window and its shortcut.
+ScreenPtr MakeQuickLogin(const ScreenContext& context);
 ScreenPtr MakeIndexer(const ScreenContext& context);
 // Burner settings, or one domain's records.
 ScreenPtr MakeRecords(const ScreenContext& context);
