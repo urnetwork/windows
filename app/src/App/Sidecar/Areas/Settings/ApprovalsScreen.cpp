@@ -757,6 +757,24 @@ void AddSamples(Areas& areas) {
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
 
+  Snapshot browser = Sample(5);
+  browser.detail = SampleDetail(2, "admission", "");
+  const std::vector<urnet::SidecarApprovalNoteValue> out{
+      SampleValue(urnet::SidecarApprovalValueDevice, "device", "Firefox on Linux"),
+      SampleValue(urnet::SidecarApprovalValueDay, "day", "4 September 2025", 1'757'000'000'000)};
+  browser.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesAdmitBrowser),
+                                     SampleNote(urnet::SidecarApprovalNoteSignsOutBrowser, "", out)};
+  add("approval-signs-out", browser);
+  browser.detail->meanings = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteDoesAdmitBrowser),
+      SampleNote(urnet::SidecarApprovalNoteSignsOutBrowsers, "",
+                 {SampleValue(urnet::SidecarApprovalValueCount, "count", "", 2),
+                  SampleValue(urnet::SidecarApprovalValueCount, "days", "", 90)})};
+  browser.detail->fields = urnet::SidecarApprovalFieldList{SampleLine(urnet::SidecarApprovalFieldSignsOut, out),
+                                                           SampleLine(urnet::SidecarApprovalFieldSignsOut, out)};
+  add("approval-signs-out-several", browser);
+
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail(4, "recovery_unseen", "");
   revoke.detail->can_revoke = true;

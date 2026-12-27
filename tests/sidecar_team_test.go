@@ -103,7 +103,8 @@ func TestSidecarBrowserIsLetInWithItsNoteInView(t *testing.T) {
 			`if (!note.empty()) asked.said.push_back(WordsItem("browser", note));`},
 		{`if (!note.empty()) asked.said.push_back(WordsItem("browser", note));`,
 			"page.Show(std::move(items), std::move(asked), std::move(foot));"},
-		{"page.Show(std::move(items), std::move(asked), std::move(foot));", "if (!note.empty()) acts.noteShown();"},
+		{"page.Show(std::move(items), std::move(asked), std::move(foot));",
+			"if (offered && whole && !(note.empty() && signsOut.empty())) acts.noteShown();"},
 	} {
 		ProvideRequireOrder(t, "ShowRequest", request, order[0], order[1])
 	}

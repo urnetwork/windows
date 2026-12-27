@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -28,6 +29,17 @@ kit::hstring ApprovalFieldText(const std::string& label, const std::string& text
 // that. Each keeps its own order: beside Arabic words a date's parts would change places.
 kit::hstring ApprovalFieldValue(const std::string& label, const std::string& text, const std::string& before,
                                 bool changes);
+// The browsers that letting one in also signs out: the only one with the day it was last used,
+// or how many there are and for how many days nobody used them.
+struct SignedOut {
+  kit::hstring device;
+  kit::hstring day;
+  int64_t count = 0;
+  int64_t days = 0;
+};
+// The sentence that says so, by its id. "" where this build has no words for the id or misses
+// what they name: then the core's own sentence has to stand there.
+kit::hstring SignsOutWords(const std::string& id, const SignedOut& out);
 // What an event of a calendar write does.
 kit::hstring ApprovalOperation(const std::string& operation);
 // Before Approve where Windows asks for the person's PIN, face or fingerprint: its prompt

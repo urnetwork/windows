@@ -52,6 +52,7 @@ hstring ApprovalActWords(std::string_view action) {
   if (action == "git_push") return Loc("approval_act_git_push");
   if (action == "git_repository_use") return Loc("approval_act_git_repository_use");
   if (action == "assistant_use") return Loc("approval_act_assistant_use");
+  if (action == "given_folder_change") return Loc("approval_act_given_folder_change");
   return {};
 }
 
@@ -75,6 +76,16 @@ hstring ApprovalTitle(const std::string& kind, const std::string& action) {
 hstring UnnamedApprovalAct(const std::string& kind, const std::string& action) {
   if (kind != "request" || !ApprovalActWords(action).empty()) return {};
   return NameText(action);
+}
+
+hstring SignsOutWords(const std::string& id, const SignedOut& out) {
+  const SignsOutForm form = SignsOutFormOf(id);
+  const std::string_view key = form.known ? ApprovalKey("approval_note_", id) : std::string_view{};
+  if (key.empty()) return {};
+  if (form.several) {
+    return out.count <= 0 || out.days <= 0 ? hstring{} : SayCount(key, out.count, out.count, out.days);
+  }
+  return out.device.empty() || out.day.empty() ? hstring{} : Say(key, InSentence(out.device), InSentence(out.day));
 }
 
 namespace {

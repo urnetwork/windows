@@ -42,6 +42,8 @@ std::optional<hstring> ValueText(const Value& value) {
   const std::string& kind = value.kind_id;
   if (kind == urnet::SidecarApprovalValueCount) return kit::CountText(value.number);
   if (kind == urnet::SidecarApprovalValueTime) return DateTimeText(value.number);
+  // without its time of day, which nobody has to know
+  if (kind == urnet::SidecarApprovalValueDay) return DayText(value.number);
   if (kind == urnet::SidecarApprovalValueAmount) {
     if (value.text != "USD") return std::nullopt;
     return kit::MoneyText(value.number, kit::MoneyForm::Exact);
@@ -58,12 +60,31 @@ std::optional<hstring> ValueText(const Value& value) {
   return std::nullopt;
 }
 
+// Which browsers letting this one in also signs out, "" for any other note.
+hstring SignsOutText(const Note& note) {
+  SignedOut out;
+  for (const Value& value : ValuesOf(note.values)) {
+    if (value.id == "count") {
+      out.count = value.number;
+    } else if (value.id == "days") {
+      out.days = value.number;
+    } else if (value.id == "device") {
+      // without a name the core's own sentence is the better one
+      if (!value.text.empty()) out.device = NameText(value.text);
+    } else if (value.id == "day") {
+      out.day = ValueText(value).value_or(hstring{});
+    }
+  }
+  return SignsOutWords(note.id, out);
+}
+
 // The note in this build's words, empty where they don't say all of it: then the core's own
 // sentence stands, which has its values in it. The words name the line that the note is
 // about, or the device that may have done the act already and when it began, or a time.
 hstring NoteWords(const Note& note) {
   const std::string_view key = ApprovalKey("approval_note_", note.id);
   if (key.empty()) return {};
+  if (SignsOutFormOf(note.id).known) return SignsOutText(note);
   const auto& values = ValuesOf(note.values);
   const std::wstring words = Localized(key);
   const bool names = words.find(L'{') != std::wstring::npos;

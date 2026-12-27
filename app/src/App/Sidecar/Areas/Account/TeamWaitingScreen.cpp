@@ -10,6 +10,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
+#include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -67,6 +68,32 @@ hstring BrowserNote(const Request& request) {
   return key.empty() ? NameText(request.browser_note_text) : Loc(key);
 }
 
+// Which of the person's browsers that nobody used for long the yes also signs out, "" for none.
+// In the core's English where this build has no words for it.
+hstring SignsOutNote(const Request& request) {
+  if (request.signs_out_note_id.empty()) return {};
+  const auto& browsers = ValuesOf(request.signs_out_browsers);
+  settings::SignedOut out{.count = std::ssize(browsers), .days = request.signs_out_days};
+  if (browsers.size() == 1) {
+    out.device = NameText(browsers.front().name);
+    out.day = DayText(browsers.front().last_use_millis);
+  }
+  const hstring words = settings::SignsOutWords(request.signs_out_note_id, out);
+  return words.empty() ? NameText(request.signs_out_note_text) : words;
+}
+
+// Under that sentence, where it says how many they are: a line for each.
+void AddSignedOut(std::vector<kit::Item>& items, const Request& request) {
+  const auto& browsers = ValuesOf(request.signs_out_browsers);
+  if (browsers.size() < 2) return;
+  kit::Facts lines;
+  for (const auto& browser : browsers) {
+    lines.facts.push_back({settings::ApprovalFieldLabel(urnet::SidecarApprovalFieldSignsOut),
+                           hstring{InSentence(browser.name) + L"\n" + InSentence(DayText(browser.last_use_millis))}});
+  }
+  items.push_back({.key = "signs-out-browsers", .part = std::move(lines)});
+}
+
 // Whether the question of the refusal is over the page: asked, or being sent.
 bool Refuses(const Request& request) {
   return request.state_id == urnet::SidecarTeamStepRefuse ||
@@ -92,7 +119,7 @@ hstring WentWrong(const Request& request) {
 }
 
 struct RequestActs {
-  // the page shows BrowserNote, whole and over its two buttons
+  // the page shows BrowserNote and SignsOutNote, whole and over its two buttons
   std::function<void()> noteShown;
   std::function<void()> approve;
   std::function<void()> mismatch;
@@ -108,9 +135,10 @@ struct RequestActs {
 // button: a row under what is asked where both answers have the foot. `notRefused` is why this
 // person can't refuse it, "" where they can.
 //
-// What a browser can do stays in view over the buttons (settings::Asked). The core lets
-// nobody say yes to one before it was told that the sentence is there, so that is told once
-// it is drawn, and never of a page that has no such sentence or no such buttons.
+// What a browser can do and which others the yes signs out stay in view over the buttons
+// (settings::Asked). The core lets nobody say yes before it was told that these sentences are
+// there, so that is told once each that the request has is drawn, and never of a page that has
+// none or no such buttons.
 void ShowRequest(settings::AskedPage& page, const Request& request, const std::string& notRefused,
                  const RequestActs& acts) {
   const Device& device = *request.row;
@@ -146,6 +174,7 @@ void ShowRequest(settings::AskedPage& page, const Request& request, const std::s
   }
 
   const hstring note = offered ? BrowserNote(request) : hstring{};
+  const hstring signsOut = offered ? SignsOutNote(request) : hstring{};
   settings::Asked asked;
   std::vector<kit::Action> foot;
   // over the buttons, and part of what the yes is for: AskedBy has the device's own values,
@@ -154,6 +183,10 @@ void ShowRequest(settings::AskedPage& page, const Request& request, const std::s
     asked.said.push_back(WordsItem("lets-in", letsIn));
   }
   if (!note.empty()) asked.said.push_back(WordsItem("browser", note));
+  if (!signsOut.empty()) {
+    asked.said.push_back(WordsItem("signs-out", signsOut));
+    AddSignedOut(asked.said, request);
+  }
   if (mismatch) foot.push_back({.label = Loc("done"), .run = acts.leave});
   if (offered) {
     asked.endsBefore = "refuse";
@@ -171,7 +204,9 @@ void ShowRequest(settings::AskedPage& page, const Request& request, const std::s
   }
   page.Show(std::move(items), std::move(asked), std::move(foot));
   // each time: a request with another id, or of a controller that started anew, asks again
-  if (!note.empty()) acts.noteShown();
+  const bool whole = note.empty() == request.browser_note_id.empty() &&
+                     signsOut.empty() == request.signs_out_note_id.empty();
+  if (offered && whole && !(note.empty() && signsOut.empty())) acts.noteShown();
 }
 
 // The question whether to refuse the device, over the page of its request, where what went
@@ -393,6 +428,29 @@ Snapshot SampleBrowser(size_t index) {
   return snapshot;
 }
 
+// One that signs out `count` others, of the person's own or of a colleague.
+Snapshot SampleSignsOut(size_t index, size_t count) {
+  Snapshot snapshot = SampleBrowser(index);
+  Request& request = *snapshot.request;
+  const bool mine = request.row->mine;
+  request.signs_out_note_id = count == 1 ? (mine ? urnet::SidecarApprovalNoteSignsOutBrowser
+                                                 : urnet::SidecarApprovalNoteSignsOutTheirBrowser)
+                                         : (mine ? urnet::SidecarApprovalNoteSignsOutBrowsers
+                                                 : urnet::SidecarApprovalNoteSignsOutTheirBrowsers);
+  request.signs_out_note_text = "This also signs out other browsers.";
+  request.signs_out_days = 90;
+  urnet::SidecarTeamSignedOutBrowserList browsers;
+  for (size_t i = 0; i < count; ++i) {
+    urnet::SidecarTeamSignedOutBrowser browser;
+    browser.sidecar_id = "01931f2c-88f1-7a4f-9d10-2f6c1b7e000" + std::to_string(i);
+    browser.name = !mine ? "01931f2" + std::to_string(i) : i % 2 == 0 ? "Firefox on Linux" : "Safari on a Mac in the office";
+    browser.last_use_millis = 1'757'000'000'000 - static_cast<int64_t>(i) * 86'400'000 * 9;
+    browsers.push_back(std::move(browser));
+  }
+  request.signs_out_browsers = std::move(browsers);
+  return snapshot;
+}
+
 }  // namespace
 
 void AddTeamWaiting(Areas& areas) {
@@ -425,6 +483,14 @@ void AddTeamWaiting(Areas& areas) {
   invited.request->row->gives_role_id = urnet::SidecarTeamRoleMember;
   add("team-request-invited", std::move(invited));
   add("team-request-browser", SampleBrowser(1));
+  add("team-request-signs-out", SampleSignsOut(0, 1));
+  add("team-request-signs-out-theirs", SampleSignsOut(1, 1));
+  add("team-request-signs-out-several", SampleSignsOut(0, 9));
+  // one that only reads has no other sentence
+  Snapshot reads = SampleSignsOut(1, 3);
+  reads.request->browser_note_id.clear();
+  reads.request->browser_note_text.clear();
+  add("team-request-signs-out-alone", std::move(reads));
   // once it said so, and a sentence that this build has no words for
   Snapshot shown = SampleBrowser(0);
   shown.request->can_approve = true;
