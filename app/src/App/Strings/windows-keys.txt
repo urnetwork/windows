@@ -5203,6 +5203,7 @@ publish_name_no_enclave
 publish_name_no_link
 publish_name_none
 publish_name_old_device
+publish_name_open_until_ended
 publish_name_opening
 publish_name_own_allow
 publish_name_own_checking
@@ -5226,6 +5227,7 @@ publish_name_stop_title
 publish_name_strangers
 publish_name_title
 publish_name_unknown_service
+publish_name_until_ended
 publish_name_way
 publish_name_way_address
 publish_name_way_address_note
