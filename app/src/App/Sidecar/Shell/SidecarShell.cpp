@@ -15,6 +15,7 @@
 #include "Log.h"
 #include "PageContext.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
@@ -747,6 +748,20 @@ void SidecarShell::OnHost() {
     if (place.side) place.side->OnHost();
     for (const Opened& opened : place.opened) opened.screen->OnHost();
   }
+  OpenStorageJoin();
+}
+
+void SidecarShell::OpenStorageJoin() {
+  if (!Snapshot().opens_storage_join) {
+    joinOpened_ = false;
+    return;
+  }
+  // a question or a sheet is answered first
+  if (joinOpened_ || preview_ || ended_ || callbacks_.sheetOpen()) return;
+  joinOpened_ = true;
+  navigator_.OpenOver({storage::kStorageJoin, ""});
+  Show();
+  if (const std::shared_ptr<Screen> opened = inSight_.page()) opened->TakeFocus();
 }
 
 std::vector<SettingsGroup> SidecarShell::SettingsGroups() const {
@@ -855,6 +870,7 @@ winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   }
   self->sheet_ = nullptr;
   self->callbacks_.setSheetOpen(false);
+  self->OpenStorageJoin();
 }
 
 }  // namespace urnw::sidecar

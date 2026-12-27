@@ -103,16 +103,6 @@ hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
   return Loc("storage_moving");
 }
 
-// Where bringing this device's own storage in stands, in short. "" where the page itself
-// says it with the holder's name.
-hstring JoinLine(const std::string& state) {
-  if (state == urnet::SidecarStorageJoinLooking) return Loc("storage_join_looking");
-  if (state == urnet::SidecarStorageJoinBringing) return Loc("storage_join_bringing");
-  if (state == urnet::SidecarStorageJoinDone) return Loc("storage_join_done");
-  if (state == urnet::SidecarStorageJoinDeclined) return Loc("storage_join_declined");
-  return {};
-}
-
 // Why the storage on this device isn't open.
 hstring NotOpenWords(const std::string& reason) {
   if (reason == urnet::SidecarStorageNotOpenUnsupported) return Loc("storage_not_open_unsupported");
@@ -275,7 +265,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                          .part = kit::Group{{{.key = kStorageJoin,
                                               .title = Loc("storage_join_title"),
                                               .whole = true,
-                                              .supporting = JoinLine(storage.join_state_id),
+                                              .supporting = JoinLine({storage.join_state_id, storage.join_holder_kind_id,
+                                                                      storage.join_holder_name, storage.join_some_stays}),
                                               .end = kit::End::Go(),
                                               .press = [this] { context().open({kStorageJoin, ""}); }}}}});
       }

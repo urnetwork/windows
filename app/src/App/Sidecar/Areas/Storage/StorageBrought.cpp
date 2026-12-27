@@ -11,10 +11,30 @@ namespace urnw::sidecar::storage {
 
 using kit::hstring;
 
+std::wstring HolderIn(const std::string& holder) {
+  return holder.empty() ? InSentence(Loc("remote_harnesses_unnamed")) : InSentence(holder);
+}
+
+hstring JoinLine(const JoinStands& now) {
+  if (now.state == urnet::SidecarStorageJoinLooking) return Loc("storage_join_looking");
+  if (now.state == urnet::SidecarStorageJoinBringing) return Loc("storage_join_bringing");
+  if (now.state == urnet::SidecarStorageJoinDeclined) return Loc("storage_join_declined");
+  if (now.state == urnet::SidecarStorageJoinAway) return Say("storage_join_away", HolderIn(now.holder));
+  if (now.state == urnet::SidecarStorageJoinLetIn) return Say("storage_join_let_in", HolderIn(now.holder));
+  if (now.state == urnet::SidecarStorageJoinCompare || now.state == urnet::SidecarStorageJoinAsk) {
+    return now.holderKind == urnet::SidecarStorageHolderHosted ? Loc("storage_join_about_hosted")
+                                                               : Say("storage_join_about", HolderIn(now.holder));
+  }
+  if (now.state == urnet::SidecarStorageJoinDone) {
+    return now.someStays ? Loc("storage_join_done_some") : Loc("storage_join_done");
+  }
+  return {};
+}
+
 void AddBringing(std::vector<kit::Item>& items, const hstring& activity, const BringingNow& now) {
   hstring words;
   if (now.waits == urnet::SidecarStorageBringWaitsHolder) {
-    words = Say("storage_brought_waits_holder", now.holder.empty() ? InSentence(Loc("remote_harnesses_unnamed")) : InSentence(now.holder));
+    words = Say("storage_brought_waits_holder", HolderIn(now.holder));
   } else if (const char* waits = StorageBringWaitsKey(now.waits)) {
     words = Loc(waits);
   } else if (0 < now.totalByteCount) {

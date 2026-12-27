@@ -114,7 +114,7 @@ class StorageBringBackScreen final : public ControllerScreen<Controller, Snapsho
                       .busy = isBusy(urnet::SidecarStorageBringBackActBring)});
     } else if (state == urnet::SidecarStorageBringBackBringing) {
       AddBringing(items, Loc("storage_back_bringing"),
-                  {now.done_byte_count, now.total_byte_count, now.waits_id, {}});
+                  {now.done_byte_count, now.total_byte_count, now.waits_id, now.holder_name});
       AddCancel(foot, now);
     } else if (state == urnet::SidecarStorageBringBackDone) {
       items.push_back(WordsItem("state", Loc("storage_back_done")));

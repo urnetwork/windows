@@ -13,6 +13,21 @@
 
 namespace urnw::sidecar::storage {
 
+// The device that holds the network's storage, in a sentence.
+std::wstring HolderIn(const std::string& holder);
+
+// Where bringing this device's own storage in stands: the page's first line, and the row's
+// that leads there. "" for a state without one.
+struct JoinStands {
+  std::string state;
+  std::string holderKind;
+  // the device that holds the network's storage, "" where its name isn't known
+  std::string holder;
+  // something stays on this device: then not everything is in the network's storage
+  bool someStays = false;
+};
+kit::hstring JoinLine(const JoinStands& now);
+
 // How far it is, or what it waits for: then it goes on by itself.
 struct BringingNow {
   int64_t doneByteCount = 0;

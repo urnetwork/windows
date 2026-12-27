@@ -25,12 +25,6 @@ using Reader = urnet::SidecarStorageReaderRow;
 using account::WordsItem;
 using kit::hstring;
 
-hstring AboutWords(const Snapshot& now) {
-  return now.holder_kind_id == urnet::SidecarStorageHolderHosted
-             ? Loc("storage_join_about_hosted")
-             : Say("storage_join_about", InSentence(now.holder_name));
-}
-
 hstring ReaderWords(const Reader& reader) {
   const std::wstring people = bot::NamesInSentence(reader.people_names);
   const std::wstring name = InSentence(reader.name);
@@ -89,33 +83,25 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
 
   static void AddState(std::vector<kit::Item>& items, const Snapshot& now) {
     const std::string& state = now.state_id;
-    const std::wstring holder = InSentence(now.holder_name);
-    if (state == urnet::SidecarStorageJoinAway) {
-      items.push_back(WordsItem("state", Say("storage_join_away", holder)));
-    } else if (state == urnet::SidecarStorageJoinLooking) {
-      items.push_back({.key = "looking",
-                       .part = kit::Group{{{.key = "looking",
-                                            .title = Loc("storage_join_looking"),
-                                            .whole = true,
-                                            .end = kit::End::Busy(Loc("storage_join_looking"))}}}});
-    } else if (state == urnet::SidecarStorageJoinCompare) {
-      items.push_back(WordsItem("about", AboutWords(now)));
-      items.push_back(WordsItem("state", Say("storage_join_compare", holder)));
-      AddNumber(items, now);
-    } else if (state == urnet::SidecarStorageJoinAsk) {
-      items.push_back(WordsItem("about", AboutWords(now)));
-    } else if (state == urnet::SidecarStorageJoinLetIn) {
-      items.push_back(WordsItem("state", Say("storage_join_let_in", holder)));
-      AddNumber(items, now);
-    } else if (state == urnet::SidecarStorageJoinBringing) {
+    if (state == urnet::SidecarStorageJoinBringing) {
       AddBringing(items, Loc("storage_join_bringing"),
                   {now.done_byte_count, now.total_byte_count, now.waits_id, now.holder_name});
-    } else if (state == urnet::SidecarStorageJoinDone) {
-      items.push_back(
-          WordsItem("state", ValuesOf(now.stays).empty() ? Loc("storage_join_done") : Loc("storage_join_done_some")));
-    } else if (state == urnet::SidecarStorageJoinDeclined) {
-      items.push_back(WordsItem("state", Loc("storage_join_declined")));
+      return;
     }
+    const hstring line =
+        JoinLine({state, now.holder_kind_id, now.holder_name, !ValuesOf(now.stays).empty()});
+    if (line.empty()) return;
+    if (state == urnet::SidecarStorageJoinLooking) {
+      items.push_back(
+          {.key = "looking",
+           .part = kit::Group{{{.key = "looking", .title = line, .whole = true, .end = kit::End::Busy(line)}}}});
+      return;
+    }
+    items.push_back(WordsItem("state", line));
+    if (state == urnet::SidecarStorageJoinCompare) {
+      items.push_back(WordsItem("compare", Say("storage_join_compare", HolderIn(now.holder_name))));
+    }
+    if (state == urnet::SidecarStorageJoinCompare || state == urnet::SidecarStorageJoinLetIn) AddNumber(items, now);
   }
 
   static void AddParts(std::vector<kit::Item>& items, const Snapshot& now) {

@@ -151,12 +151,17 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
                     .danger = true}});
   }
 
-  // It can't be taken back: what the old device alone had is gone, and the question says so.
+  // It can't be taken back: what the old device alone had is gone, and the question says so,
+  // with what the copy never had.
   void AskTakeOver(const CopyRow& copy, const std::string& old) {
     const std::wstring device = InSentence(DeviceName(copy.device_name));
+    hstring text = Say("storage_copy_take_over_body", device, InSentence(bot::ClockText(copy.current_at_millis)),
+                       InSentence(DeviceName(old)));
+    if (0 < copy.unread_count) {
+      text = text + L"\n\n" + SayCount("storage_copy_unread", copy.unread_count, copy.unread_count);
+    }
     Ask({.title = Say("storage_copy_take_over_title", device),
-         .text = Say("storage_copy_take_over_body", device, InSentence(bot::ClockText(copy.current_at_millis)),
-                     InSentence(DeviceName(old))),
+         .text = text,
          .action = {.label = Loc("storage_copy_take_over"),
                     .run = [this, key = copy.key] { Act([key](const Controller& c) { c.takeOver(key); }); },
                     .danger = true}});

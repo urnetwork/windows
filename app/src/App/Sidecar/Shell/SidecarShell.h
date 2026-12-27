@@ -166,6 +166,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   bool GoBack();
   void Back();
   void OpenFrom(const Route& from, Route route);
+  // "Bring this device's files in" by itself, over what shows, while the sdk says so: until
+  // the page's controller has started, once and for good.
+  void OpenStorageJoin();
   // What a screen opened by `route` may ask, or, without one, the sheet over them all.
   ScreenContext ContextFor(std::optional<Route> route);
   std::shared_ptr<Screen> ScreenFor(const Route& route);
@@ -198,6 +201,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   Sight sight_;
   bool locked_ = false;
   bool ended_ = false;
+  // the page is open and its controller hasn't told the sdk yet
+  bool joinOpened_ = false;
 
   // before the screens, which listen to it
   std::shared_ptr<Plans> plans_;

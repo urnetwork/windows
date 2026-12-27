@@ -20,13 +20,15 @@ func ProvideRequire(t *testing.T, where, text string, needles ...string) {
 	}
 }
 
-// first must occur in text, and before second, which must occur too.
-func ProvideRequireOrder(t *testing.T, where, text, first, second string) {
+// Each must occur in text, and before the one that follows it.
+func ProvideRequireOrder(t *testing.T, where, text string, needles ...string) {
 	t.Helper()
-	a := strings.Index(text, first)
-	b := strings.Index(text, second)
-	if a < 0 || b < 0 || a >= b {
-		t.Errorf("%s must have %q before %q", where, first, second)
+	for i := 1; i < len(needles); i++ {
+		a := strings.Index(text, needles[i-1])
+		b := strings.Index(text, needles[i])
+		if a < 0 || b < 0 || a >= b {
+			t.Errorf("%s must have %q before %q", where, needles[i-1], needles[i])
+		}
 	}
 }
 
