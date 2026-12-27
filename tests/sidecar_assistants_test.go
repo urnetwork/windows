@@ -40,12 +40,16 @@ func TestSidecarAssistantsWords(t *testing.T) {
 func TestSidecarAssistantsAskFirst(t *testing.T) {
 	const name = "Sidecar/Areas/Settings/AssistantsScreen.cpp"
 	page, _, _ := strings.Cut(StripComments(ReadAppSource(t, name)), "constexpr int64_t kSampleTime")
-	for _, want := range []string{"c.askTurnOn()", "c.askTurnOff()", "c.askRemove(key)", "c.confirm(revision)", "c.cancelReview()"} {
+	for _, want := range []string{"c.askTurnOn()", "c.askTurnOff()", "c.askRemove(key)", "c.confirm(revision)", "c.cancelReview()",
+		"c.askTurnOnCloud(key)", "c.askTurnOffCloud(key)", "c.connectCloud(key)", "AddComputer(items, of, *cloud.status,"} {
 		if got := strings.Count(page, want); got != 1 {
 			t.Errorf("%s calls %q in %d places, want 1", name, want, got)
 		}
 	}
 	question := memberBody(t, page, "void ShowQuestion(const urnet::SidecarAssistantsReview* review) {")
+	// who else could read it is over the button of a cloud computer's question, not in what scrolls
+	requireInOrder(t, name, question, "review->cloud) {", `Loc("assistants_cloud_turn_on_body")`,
+		`AddSaid(parts.foot, "warning", Loc("assistants_cloud_cathedral"), kit::Tone::Caution);`, `Loc("assistants_turn_on_body")`)
 	requireInOrder(t, name, question,
 		`Loc("assistants_turn_on_body")`,
 		`SayCount("assistants_turn_off_body", review->assistant_count, review->assistant_count)`,
@@ -85,7 +89,8 @@ func TestSidecarAssistantCodeStandsLarge(t *testing.T) {
 	requireInOrder(t, name, parts, `field.label_id == "assistant_code"`, "kit::WordsUse::Figure")
 	keys := ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalKeys.h")
 	for _, key := range []string{"approval_field_assistant_code", "approval_note_does_assistant_read",
-		"approval_note_does_assistant_change", "approval_note_does_assistant_code", "approval_word_assistant_reads_only"} {
+		"approval_note_does_assistant_change", "approval_note_does_assistant_code",
+		"approval_note_does_assistants_open", "approval_note_does_assistants_provider", "approval_word_assistant_reads_only"} {
 		if !strings.Contains(keys, `"`+key+`"`) {
 			t.Errorf("an approval has no words for %s", key)
 		}
