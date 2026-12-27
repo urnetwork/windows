@@ -383,6 +383,16 @@ func TestSidecarPublicNameWithoutAnEnd(t *testing.T) {
 	ProvideRequireOrder(t, "AddChoices", choices, `Loc("publish_name_until_ended")`, "bot::DurationText(millis / 1000)")
 }
 
+// A name that waits after a restart says what for, or which limit of the plan is used up. It
+// has no time, since it may wait for days.
+func TestSidecarPublicNameThatWaits(t *testing.T) {
+	const name = "PublicNamesScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	words := DefinitionBody(t, name, page, "hstring StateWords(const Name& name) {")
+	ProvideRequireOrder(t, "StateWords", words, "if (IsIn(name, urnet::SidecarPublishNameStateWaiting)) {",
+		"return name.limit ? LimitText(name.limit) : Loc(PublicNameWaitingKey(name.waits_id));")
+}
+
 // A name on a domain of the network's own (BR6): the person agrees to the terms and to what
 // the simpler record lets URnetwork do with the words in view, sets the records from this
 // page, and adds the address by a press of their own.

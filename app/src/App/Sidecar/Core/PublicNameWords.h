@@ -35,6 +35,18 @@ inline const char* PublicNameEndedKey(std::string_view id) {
   return "publish_name_ended_failed";
 }
 
+// What a name waits for that was open before ur or the app started again on the computer. It
+// opens by itself, which may take days. An id that this app doesn't know is `failed`.
+inline const char* PublicNameWaitingKey(std::string_view id) {
+  if (id == "network") return "publish_name_waiting_network";
+  if (id == "port_closed") return "publish_name_waiting_port_closed";
+  if (id == "changed") return "publish_name_waiting_changed";
+  if (id == "plan") return "publish_name_waiting_plan";
+  if (id == "rules") return "publish_name_waiting_rules";
+  if (id == "taken") return "publish_name_waiting_taken";
+  return "publish_name_waiting_failed";
+}
+
 // What is wrong with a name or the request, null for nothing.
 inline const char* PublicNameErrorKey(std::string_view id) {
   if (id.empty()) return nullptr;
