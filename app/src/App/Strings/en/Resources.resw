@@ -28975,6 +28975,10 @@ world's content</value>
     <value>The whole version, as it’s saved</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label over a block of text: the whole of what is saved of a program for agents, as it is written.</comment>
   </data>
+  <data name="sheet_fact_reconnects" xml:space="preserve">
+    <value>Get a new address and reconnect</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line. Before the devices that get another address by this change, and lose their connection for a moment.</comment>
+  </data>
   <data name="sheet_fact_replaces" xml:space="preserve">
     <value>Replaces their access</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line about what the teammate may do there now, which an approval ends. The value follows as a word, for example "See whether it's working".</comment>
@@ -29071,6 +29075,22 @@ world's content</value>
     <value>Stops a device or person from connecting for now</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.</comment>
   </data>
+  <data name="sheet_store_compare" xml:space="preserve">
+    <value>Another device holds this network’s storage. Compare this number with the one that device shows for this browser.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io), which shows the number of a store of the network that another device holds: what the person does before they answer. The number stands under it.</comment>
+  </data>
+  <data name="sheet_store_different" xml:space="preserve">
+    <value>They differ</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io), which shows the number of a store of the network that another device holds: the button for a number that isn't the same on both. This browser then leaves that store alone.</comment>
+  </data>
+  <data name="sheet_store_pretends" xml:space="preserve">
+    <value>If they differ, someone else’s device may be pretending to be that one.</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io), which shows the number of a store of the network that another device holds: under the number, why the person has to look closely. The device that is meant is the one that holds the storage.</comment>
+  </data>
+  <data name="sheet_store_same" xml:space="preserve">
+    <value>They match</value>
+    <comment>ur.io, the key origin's own sheet (sidecar.ur.io), which shows the number of a store of the network that another device holds: the button for a number that is the same on both.</comment>
+  </data>
   <data name="sheet_window_blocked" xml:space="preserve">
     <value>Your browser didn’t open the window. Allow windows from ur.io, then try again.</value>
     <comment>The same sheet, after its button: the browser refused to open the window.</comment>
@@ -29094,6 +29114,10 @@ world's content</value>
   <data name="sheet_word_access_taken_back" xml:space="preserve">
     <value>Ends access to a repository</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.</comment>
+  </data>
+  <data name="sheet_word_address_moves_on" xml:space="preserve">
+    <value>From now on, the addresses of the team’s devices change with their roles. This can’t be turned off again.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what a change of the team's roles does. From then on a device gets another address when its role changes, or when the role's address range does, and nobody can turn that off again.</comment>
   </data>
   <data name="sheet_word_address_unsigned" xml:space="preserve">
     <value>Your team hasn’t signed an address for this person. Check the member ID.</value>
