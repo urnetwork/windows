@@ -15,7 +15,8 @@ using pages::Loc;
 
 // the rule names the pages by their ids
 static_assert(AsksAccountSignIn(kTeam) && AsksAccountSignIn(kTeamNetworks) && AsksAccountSignIn(kTeamPeople) &&
-              AsksAccountSignIn(kTeamPlan) && AsksAccountSignIn(kTeamAdd) && AsksAccountSignIn(kTeamJoin) &&
+              AsksAccountSignIn(kTeamPlan) && AsksAccountSignIn(kTeamAdd) && AsksAccountSignIn(kTeamInvites) &&
+              AsksAccountSignIn(kTeamJoin) &&
               AsksAccountSignIn(kTeamAsk) && AsksAccountSignIn(kTeamWaiting) && AsksAccountSignIn(kTeamRoles) &&
               AsksAccountSignIn(kTeamRules) && AsksAccountSignIn(kTeamAuthKeys) &&
               AsksAccountSignIn(kTeamOauthClients) && AsksAccountSignIn(kTeamSignIn) &&

@@ -13,9 +13,9 @@ namespace urnw::sidecar {
 
 constexpr bool AsksAccountSignIn(std::string_view screen) {
   for (const std::string_view id :
-       {"TM1", "TM2", "TM3", "TM4", "TM5", "TM7", "TM8", "TM9", "team_networks", "team_people", "team_join",
-        "team_ask", "team_oauth_clients", "team_audit", "team_webhooks", "device_approval", "A4", "A5", "set_up",
-        "storage_restore", "take_back"}) {
+       {"TM1", "TM2", "TM3", "TM4", "TM5", "TM7", "TM8", "TM9", "team_networks", "team_people",
+        "team_invites", "team_join", "team_ask", "team_oauth_clients", "team_audit", "team_webhooks",
+        "device_approval", "A4", "A5", "set_up", "storage_restore", "take_back"}) {
     if (id == screen) return true;
   }
   return false;

@@ -268,3 +268,59 @@ func TestSidecarNetworkSharesSayWhatCame(t *testing.T) {
 	look := DefinitionBody(t, "NetworkSharesScreen.cpp", screen, "void DrawLook() {")
 	ProvideRequireOrder(t, "DrawLook", look, "if (look) AddRefused(parts);", "look_.Show(")
 }
+
+// The Team's open invitations (PORTING-TEAM-INVITES, decision 1452): whoever may invite sees
+// them, each is somebody's words and no link, and taking one back is asked first. It gives
+// nobody anything, so it takes no unlock (decision 1489).
+func TestSidecarTeamOpenInvitations(t *testing.T) {
+	const name = "TeamInvitesScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	row := MemberBody(t, name, page, "kit::Row RowOf(const Invite& invite, bool changes) {")
+	ProvideRequire(t, "RowOf", row, ".title = NameText(invite.email),", "TeamRole(invite.role_id)")
+	ProvideRequireOrder(t, "RowOf", row, "if (changes) {", "c.openTakeBack(key);")
+	back := MemberBody(t, name, page, "void ShowTakeBack(const TakeBack* back) {")
+	ProvideRequireOrder(t, "ShowTakeBack", back, "back->state_id == urnet::SidecarTeamStepDone", "back_.Close();")
+	ProvideRequireOrder(t, "ShowTakeBack", back, "if (!failed) {", "c.confirmTakeBack(id);")
+	ProvideRequire(t, "ShowTakeBack", back, `Say("team_invite_take_back_effect", InSentence(back->email))`)
+	if strings.Count(page, "c.confirmTakeBack(") != 1 {
+		t.Error("an invitation is taken back from more than one place")
+	}
+	refusal := DefinitionBody(t, name, page, "hstring NotTakenBack(const TakeBack& back) {")
+	ProvideRequireOrder(t, "NotTakenBack", refusal, `Loc("team_invite_take_back_accepted")`, "return RefusalText(")
+
+	access := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamAccessScreen.cpp"))
+	ProvideRequireOrder(t, "TeamAccessScreen.cpp", access,
+		"if (way.id != urnet::SidecarTeamWayInvite) continue;", `context().open({kTeamInvites, ""});`)
+}
+
+// A device that somebody doesn't know can be refused (decision 1452): asked first, by whoever
+// may, for the request that is drawn, and never by the filled button. A refusal that failed is
+// told as one, and a device with another number can't be approved after it.
+func TestSidecarTeamWaitingDeviceIsRefused(t *testing.T) {
+	const name = "TeamWaitingScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	shows := DefinitionBody(t, name, page,
+		"void ShowRequest(settings::AskedPage& page, const Request& request, const std::string& notRefused,\n                 const RequestActs& acts) {")
+	ProvideRequireOrder(t, "ShowRequest", shows, "if (offered && request.can_refuse) {", ".press = acts.refuse")
+	ProvideRequireOrder(t, "ShowRequest", shows, "} else if (request.can_refuse) {", ".run = acts.refuse, .danger = true, .plain = true")
+	ProvideRequire(t, "ShowRequest", shows, `asked.endsBefore = "refuse";`, "const bool mismatch = Mismatched(request);",
+		"!mismatch && !Refuses(request)")
+	asks := DefinitionBody(t, name, page,
+		"void ShowRefusal(SheetSlot& sheet, const Request& request, const kit::FrameworkElement& over,\n                 const ScreenContext& context, std::function<void()> refuse, std::function<void()> cancel) {")
+	ProvideRequireOrder(t, "ShowRefusal", asks, "if (!Refuses(request)) {", ".run = std::move(refuse)")
+	ProvideRequireOrder(t, "Mismatched", DefinitionBody(t, name, page, "bool Mismatched(const Request& request) {"),
+		"urnet::SidecarTeamStepMismatch", "(RefusalFailed(request) && !request.can_approve")
+	for _, call := range []string{"c.openRefusal(id);", "c.refuse(id);", "c.cancelRefusal(id);"} {
+		if found := strings.Count(page, call); found != 2 {
+			t.Errorf("%s: %s stands there %d times, want once on each of the two pages", name, call, found)
+		}
+	}
+	if strings.Contains(page, "team_wait_leave") {
+		t.Error("the page still says that a device can't be refused")
+	}
+
+	// an approval that another admin has to sign too isn't in yet, and a page that went
+	// without a word would say that it is
+	ProvideRequireOrder(t, "DeviceApprovalScreen", page[strings.Index(page, "class DeviceApprovalScreen"):],
+		"snapshot->approved_id == urnet::SidecarTeamApprovedSigned", "if (snapshot && !snapshot->approved_id.empty()) {")
+}
