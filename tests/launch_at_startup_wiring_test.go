@@ -49,9 +49,11 @@ func TestLaunchAtStartupTheSettingsToggle(t *testing.T) {
 	}
 }
 
-// Off until the user turns it on, as on macOS: the toggle is the only place
-// that turns it on or off, and a launch only brings an existing registration
-// up to date (AppController::Start), so a first run registers nothing.
+// Off until the user turns it on, as on macOS: only the Settings page turns it on
+// or off, by the toggle and by the auto-connect offer's Turn on
+// (SettingsPage::TurnOnAutoConnect), and a launch only brings an existing
+// registration up to date (AppController::Start), so a first run registers
+// nothing.
 func TestLaunchAtStartupNothingRegistersByDefault(t *testing.T) {
 	setters := 0
 	for name, source := range appSourceFiles(t, ".cpp") {
@@ -59,7 +61,7 @@ func TestLaunchAtStartupNothingRegistersByDefault(t *testing.T) {
 		if name != "LaunchAtStartup.cpp" && strings.Contains(code, "SetLaunchAtStartup(") {
 			setters++
 			if name != "SettingsPage.cpp" {
-				t.Errorf("%s turns launch on system startup on or off: only the Settings toggle may", name)
+				t.Errorf("%s turns launch on system startup on or off: only the Settings page may", name)
 			}
 		}
 		if name != "LaunchAtStartup.cpp" &&

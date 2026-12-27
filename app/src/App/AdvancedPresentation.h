@@ -22,6 +22,8 @@
 //     words; and its accessible name. The sdk gives the latency in whole
 //     milliseconds and the speed in whole Mbps.
 //   * the speed check's button, as the sdk's button value says.
+//   * the line under New address, as the sdk's note says: what the button
+//     needs, what it is doing, or what the last change came to.
 //
 // WinRT-free, so tools/advanced-tests.cpp runs it on any host.
 //
@@ -76,6 +78,16 @@ inline constexpr std::string_view kToneWarning = "warning";
 inline constexpr std::string_view kReasonNone = "";
 inline constexpr std::string_view kReasonUniqueIp = "unique_ip";
 inline constexpr std::string_view kReasonFixedIpOff = "fixed_ip_off";
+
+// the note under New address (sdk AdvancedNewAddressNote*)
+inline constexpr std::string_view kNewAddressNone = "";
+inline constexpr std::string_view kNewAddressNotConnected = "not_connected";
+inline constexpr std::string_view kNewAddressChanging = "changing";
+inline constexpr std::string_view kNewAddressChanged = "changed";
+inline constexpr std::string_view kNewAddressRateLimited = "rate_limited";
+inline constexpr std::string_view kNewAddressNoSupply = "no_supply";
+inline constexpr std::string_view kNewAddressUnconfirmed = "unconfirmed";
+inline constexpr std::string_view kNewAddressFailed = "failed";
 
 // the speed check's button (sdk ProviderSpeedButton*)
 inline constexpr std::string_view kButtonTest = "test";
@@ -184,6 +196,25 @@ inline SpeedTestButton SpeedTestButtonFor(std::string_view button) {
   if (button == kButtonStop) return SpeedTestButton{"advanced_speed_stop", true, true};
   if (button == kButtonTest) return SpeedTestButton{"advanced_test_providers", true, false};
   return SpeedTestButton{"advanced_test_providers", false, false};
+}
+
+// The line under the New address button, and whether it is in the exit filter
+// status's amber: a change that did not happen is, a state is not. None for no
+// note, or for one this build does not know.
+struct NewAddressLine {
+  std::string_view key;
+  bool warning = false;
+};
+
+inline std::optional<NewAddressLine> NewAddressLineFor(std::string_view note) {
+  if (note == kNewAddressNotConnected) return NewAddressLine{"advanced_new_address_not_connected", false};
+  if (note == kNewAddressChanging) return NewAddressLine{"advanced_new_address_changing", false};
+  if (note == kNewAddressChanged) return NewAddressLine{"advanced_new_address_changed", false};
+  if (note == kNewAddressUnconfirmed) return NewAddressLine{"advanced_new_address_unconfirmed", false};
+  if (note == kNewAddressRateLimited) return NewAddressLine{"advanced_new_address_rate_limited", true};
+  if (note == kNewAddressNoSupply) return NewAddressLine{"advanced_new_address_no_supply", true};
+  if (note == kNewAddressFailed) return NewAddressLine{"advanced_new_address_failed", true};
+  return std::nullopt;
 }
 
 // The note under a greyed row, by the reason the sdk gives for greying it

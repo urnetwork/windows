@@ -158,7 +158,18 @@ Viewbox MakeLogo(sso::Provider provider) {
   return box;
 }
 
+// A disabled button dims itself (its template), so one that is off as well is
+// dimmed once, not twice.
+void ApplyOffOpacity(Button const& root, bool off) {
+  root.Opacity(off && root.IsEnabled() ? SsoButton::kOffOpacity : 1.0);
+}
+
 }  // namespace
+
+winrt::hstring SsoOffLine(sso::Provider provider) {
+  return winrt::hstring{
+      Format("sign_in_method_off", Localized(sso::ServiceNameKey(provider)))};
+}
 
 SsoButton::SsoButton(sso::Provider provider) : provider_(provider) {
   root_ = Button();
@@ -195,6 +206,10 @@ SsoButton::SsoButton(sso::Provider provider) : provider_(provider) {
   group.Children().Append(slot);
   group.Children().Append(label_);
   root_.Content(group);
+  root_.IsEnabledChanged([off = off_](winrt::Windows::Foundation::IInspectable const& sender,
+                                      DependencyPropertyChangedEventArgs const&) {
+    if (auto root = sender.try_as<Button>()) ApplyOffOpacity(root, *off);
+  });
 
   ApplyStrings();
 }
@@ -203,12 +218,22 @@ void SsoButton::ApplyStrings() {
   const winrt::hstring label{Localized(sso::ButtonKey(provider_))};
   label_.Text(label);
   Automation::AutomationProperties::SetName(root_, label);
+  Automation::AutomationProperties::SetHelpText(
+      root_, *off_ ? SsoOffLine(provider_) : winrt::hstring{});
 }
 
 void SsoButton::SetInFlight(bool inFlight) {
   logo_.Visibility(inFlight ? Visibility::Collapsed : Visibility::Visible);
   ring_.Visibility(inFlight ? Visibility::Visible : Visibility::Collapsed);
   ring_.IsActive(inFlight);
+}
+
+void SsoButton::SetOff(bool off) {
+  if (*off_ == off) return;
+  *off_ = off;
+  ApplyOffOpacity(root_, off);
+  Automation::AutomationProperties::SetHelpText(
+      root_, off ? SsoOffLine(provider_) : winrt::hstring{});
 }
 
 }  // namespace urnw::kit

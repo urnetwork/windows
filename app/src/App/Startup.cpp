@@ -179,6 +179,9 @@ bool WriteStdout(HANDLE out, std::wstring_view text) {
 
 }  // namespace
 
+// for the callers outside this file
+std::wstring WindowsVersion() { return OsVersion(); }
+
 void StartupLogInit() {
   const std::filesystem::path logFile = LogDir(/*isService=*/false) / L"urnetwork-app.log";
   const bool opened = LogInit(logFile, "app");

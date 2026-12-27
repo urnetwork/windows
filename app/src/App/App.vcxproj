@@ -327,6 +327,10 @@
     <ClCompile Include="StatsFormat.cpp" />
     <ClCompile Include="StatsSheets.cpp" />
     <ClCompile Include="Startup.cpp" />
+    <!-- the crash reports kept and their question; the sdk decides all of it -->
+    <ClCompile Include="CrashReports.cpp" />
+    <!-- which sign-in services a sign-in surface offers, and which are off -->
+    <ClCompile Include="SignInMethods.cpp" />
     <ClCompile Include="SubscriptionBalance.cpp" />
     <ClCompile Include="ProFeaturesNoticeText.cpp" />
     <ClCompile Include="SubscriptionStateText.cpp" />
@@ -403,6 +407,10 @@
          are Common/InstanceHandover.h, which tools/instance-handover-tests.cpp
          runs on any host. -->
     <ClCompile Include="SingleInstance.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <!-- The record of a crash, written in the crashed process: plain Win32, no pch.
+         Its text is CrashRecord.h, which tools/crash-record-tests.cpp runs on any
+         host. -->
+    <ClCompile Include="CrashHandler.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <!-- "Launch URnetwork on system startup": the user's Run value (plain Win32,
          no WinRT, so no pch). Its decisions are Common/StartupRegistration.h,
          which tools/startup-registration-tests.cpp runs on any host. -->
@@ -568,6 +576,10 @@
     <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
     <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />
+    <ClInclude Include="CrashHandler.h" />
+    <ClInclude Include="CrashRecord.h" />
+    <ClInclude Include="CrashReports.h" />
+    <ClInclude Include="SignInMethods.h" />
     <ClInclude Include="SubscriptionBalance.h" />
     <ClInclude Include="SupportContact.h" />
     <ClInclude Include="CloudProxyLink.h" />
@@ -708,6 +720,7 @@
     <ClInclude Include="SystemProxy.h" />
     <ClInclude Include="SingleInstance.h" />
     <ClInclude Include="LaunchAtStartup.h" />
+    <ClInclude Include="ConnectOnLaunch.h" />
     <ClInclude Include="ProtocolHandler.h" />
     <ClInclude Include="ServiceClient.h" />
     <ClInclude Include="ServiceSetup.h" />

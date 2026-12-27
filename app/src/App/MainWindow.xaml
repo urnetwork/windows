@@ -191,11 +191,11 @@
                          Google's and Apple's own with the api's callback,
                          Microsoft's and X's through the api's start url, and the
                          identity token comes back on urnetwork://oauth/<provider>.
-                         A provider shows only while the sdk's SignInStack lists
-                         it: the api completes it (GET /auth/sign-in-methods) and
-                         this build runs it. LoginPage::RenderSsoStack fills this
-                         panel; its spacing is the column's, so the pills sit as
-                         the column's own rows would. -->
+                         A provider shows while the sdk's rows list it
+                         (SignInMethods.h); one the server switched off for now
+                         keeps its place, greyed. LoginPage::RenderSsoStack fills
+                         this panel; its spacing is the column's, so the pills sit
+                         as the column's own rows would. -->
                     <StackPanel x:Name="SsoStackPanel" Spacing="12" />
 
                     <!-- Create Instant Account: mints a seedphrase-only network

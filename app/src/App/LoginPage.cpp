@@ -244,8 +244,6 @@ void LoginPage::Initialize() {
     if (auto self = weak.get()) self->login().ApplyLoginLayout();
   });
   ApplyLoginLayout();
-  // the single sign-on stack is the sdk's default (ApplyStrings): the screen
-  // asks the api nothing when it opens
   // a new account's saved sign-in found at launch (owner decision 10)
   RenderFinishSignIn();
 }
@@ -323,8 +321,27 @@ void LoginPage::ApplyLoginLayout() {
 }
 
 void LoginPage::SetPresentationActive(bool active) {
+  // Off the screen, the sign-in screen's opening is over. The next one's rows
+  // are drawn now, while nobody looks, and ask the server once it shows.
+  if (presentationActive_ && !active) signInMethods_.Close();
   presentationActive_ = active;
   UpdateCarouselRunning();
+  ShowSignInMethods(signInShows_);
+}
+
+void LoginPage::ShowSignInMethods(bool shows) {
+  signInShows_ = shows;
+  if (!shows) {
+    signInMethods_.Close();
+    return;
+  }
+  signInMethods_.Follow(Sdk(), [queue = w_.DispatcherQueue(), weak = w_.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) self->login().RenderSsoStack();
+    });
+  });
+  if (presentationActive_) signInMethods_.Start();
+  RenderSsoStack();
 }
 
 // Only the initial step shows the carousel; the later steps collapse the whole
@@ -346,7 +363,7 @@ void LoginPage::ApplyStrings() {
   // stack, Google, Apple, Microsoft and X, then Create Instant Account), then
   // the other ways in as square icon tiles four per row, then a bare centred
   // "or" and the email / phone field with its URTextInputLabel above it. The
-  // stack is the sdk's default until the api answers (Initialize asks it); its
+  // stack is the sdk's default until the screen shows (ShowSignInMethods); its
   // buttons carry their own labels and names (SsoButton).
   for (auto& button : ssoButtons_) button.ApplyStrings();
   RenderSsoStack();
@@ -1928,6 +1945,10 @@ void LoginPage::OnWindowReactivated() {
 // words.
 
 void LoginPage::StartSsoSignIn(sso::Provider provider) {
+  if (signInMethods_.Off(provider)) {
+    SetInitialLoginError(kit::SsoOffLine(provider));
+    return;
+  }
   SetInitialLoginError(hstring());
   SetWalletSignInEnabled(false);
   walletSignInInFlight_ = true;
@@ -1953,27 +1974,30 @@ void LoginPage::StartSsoSignIn(sso::Provider provider) {
 // ---- the single sign-on stack (SsoStack.h) ----------------------------------
 
 void LoginPage::RenderSsoStack() {
-  const std::vector<sso::Provider> providers = SdkHost::SignInStack();
+  const std::vector<sso::Row> rows = signInMethods_.Rows();
   auto panel = w_.SsoStackPanel();
   // a stack with none of them: no row, and no gap for one
-  panel.Visibility(providers.empty() ? Visibility::Collapsed : Visibility::Visible);
-  bool unchanged = providers.size() == ssoButtons_.size();
-  for (size_t i = 0; unchanged && i < providers.size(); ++i) {
-    unchanged = ssoButtons_[i].provider() == providers[i];
+  panel.Visibility(rows.empty() ? Visibility::Collapsed : Visibility::Visible);
+  bool unchanged = rows.size() == ssoButtons_.size();
+  for (size_t i = 0; unchanged && i < rows.size(); ++i) {
+    unchanged = ssoButtons_[i].provider() == rows[i].provider;
   }
-  if (unchanged) return;
-  panel.Children().Clear();
-  ssoButtons_.clear();
-  for (sso::Provider provider : providers) {
-    kit::SsoButton button(provider);
-    button.Root().Click([weak = w_.get_weak(), provider](auto const&, auto const&) {
-      if (auto self = weak.get()) self->login().StartSsoSignIn(provider);
-    });
-    button.Root().IsEnabled(ssoEnabled_);
-    button.SetInFlight(ssoInFlight_ == provider);
-    panel.Children().Append(button.Root());
-    ssoButtons_.push_back(button);
+  if (!unchanged) {
+    panel.Children().Clear();
+    ssoButtons_.clear();
+    for (sso::Provider provider : sso::ProvidersOf(rows)) {
+      kit::SsoButton button(provider);
+      button.Root().Click([weak = w_.get_weak(), provider](auto const&, auto const&) {
+        if (auto self = weak.get()) self->login().StartSsoSignIn(provider);
+      });
+      button.Root().IsEnabled(ssoEnabled_);
+      button.SetInFlight(ssoInFlight_ == provider);
+      panel.Children().Append(button.Root());
+      ssoButtons_.push_back(button);
+    }
   }
+  // the server's answer only greys a button, or lights it again, in its place
+  for (size_t i = 0; i < rows.size(); ++i) ssoButtons_[i].SetOff(rows[i].off);
 }
 
 // ---- Sign in with a seedphrase (macOS LoginSeedphraseView) -----------------
@@ -2270,8 +2294,6 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   } catch (std::exception const& e) {
     urnw::LogError("network server sheet: {}", e.what());
   }
-  // a switch talks to another api, which lists its own providers
-  const bool switched = networkServerSheet_ && networkServerSheet_->Switched();
   networkServerSheet_.reset();
   // The sheet's VLESS button: the VLESS sheet in its place, for the space that
   // is active now, still under the one-sheet gate. A hide to the tray closes
@@ -2304,8 +2326,9 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   }
   w_.SetSheetOpen(false);
   // A switch re-derives the Api and the LocalState, so the flow starts over on
-  // whatever the new server says about this client. The single sign-on stack
-  // stays the sdk's default: no api is asked which providers it completes.
+  // whatever the new server says about this client, with that server's sign-in
+  // services: the screen shows them, so that server is asked which are off.
+  ShowSignInMethods(signInShows_);
   ResetToInitialStep();
 }
 

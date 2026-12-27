@@ -27,6 +27,7 @@
 #include <urnetwork_sdk.h>
 #include "GuestConversion.h"
 #include "SettingsSheets.h"  // rows::MakeSheet: the guest's sign-in request
+#include "LaunchAtStartup.h"  // whether the auto-connect offer has anything left to turn on
 #include "Log.h"
 #include "OnboardingRouting.h"
 #include "NewAccountSignIn.h"  // Show recovery phrase (owner decision 10)
@@ -4099,6 +4100,88 @@ winrt::fire_and_forget MainWindow::ShowRedeemSheet() {
   self->sheetOpen_ = false;
 }
 
+// ---- the crash reports' question (CrashReports.h) --------------------------------
+
+void MainWindow::OfferCrashQuestion() {
+  if (previewUi_) return;
+  urnw::CrashReportPrompt* const reports = urnw::App().crashReports();
+  const bool asks = reports && reports->Asks();
+  if (crashQuestion_) {
+    // the network space it was asked for went, and the controller with it
+    if (!asks) {
+      crashQuestionWithdrawn_ = true;
+      crashQuestion_.Hide();
+    }
+    return;
+  }
+  // out of sight: the window's return asks (AppController::ObserveCrashQuestion)
+  if (!asks || !Visible()) return;
+  const auto content = Content();
+  if (sheetOpen_ || (onboarding_ && onboarding_->Visible()) ||
+      (proCelebration_ && proCelebration_->Active()) || !content || !content.XamlRoot()) {
+    if (!crashQuestionRetry_) {
+      crashQuestionRetry_ = DispatcherQueue().CreateTimer();
+      crashQuestionRetry_.Interval(std::chrono::seconds(1));
+      crashQuestionRetry_.IsRepeating(false);
+      crashQuestionRetry_.Tick([weak = get_weak()](auto const&, auto const&) {
+        if (auto self = weak.get()) self->OfferCrashQuestion();
+      });
+    }
+    crashQuestionRetry_.Stop();
+    crashQuestionRetry_.Start();
+    return;
+  }
+  ShowCrashQuestion();
+}
+
+winrt::fire_and_forget MainWindow::ShowCrashQuestion() {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  bool opened = false;
+  bool send = false;
+  try {
+    const winrt::hstring question = Loc("crash_report_prompt");
+    ContentDialog dialog = urnw::rows::MakeSheet(Content().XamlRoot(), winrt::hstring{});
+    // the question is the dialog's only text, so it has no title to leave room for
+    dialog.Title(nullptr);
+    TextBlock body;
+    body.Text(question);
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MaxWidth(440);
+    dialog.Content(body);
+    dialog.PrimaryButtonText(Loc("send"));
+    dialog.CloseButtonText(Loc("dont_send"));
+    // Accented as the dialog's one step, but not what Enter presses: it comes up
+    // by itself, over whatever the user was typing, and only Send may send.
+    if (auto style = Application::Current()
+                         .Resources()
+                         .TryLookup(winrt::box_value(L"AccentButtonStyle"))
+                         .try_as<winrt::Microsoft::UI::Xaml::Style>()) {
+      dialog.PrimaryButtonStyle(style);
+    }
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(dialog, question);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+        dialog, L"acceptance.crash-reports.question");
+    dialog.Opened([&opened](auto const&, auto const&) { opened = true; });
+    self->crashQuestion_ = dialog;
+    self->crashQuestionWithdrawn_ = false;
+    send = co_await dialog.ShowAsync() == ContentDialogResult::Primary;
+  } catch (...) {
+  }
+  self->crashQuestion_ = nullptr;
+  self->sheetOpen_ = false;
+  // a dialog that never opened asked nobody, and one the app took away was not
+  // answered: the reports stay
+  urnw::CrashReportPrompt* const reports = urnw::App().crashReports();
+  if (!opened || self->crashQuestionWithdrawn_ || !reports) co_return;
+  if (send) {
+    reports->Send();
+  } else {
+    reports->DontSend();
+  }
+}
+
 // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----------------
 
 bool MainWindow::OfferWelcomeBack() {
@@ -4157,6 +4240,69 @@ winrt::fire_and_forget MainWindow::ShowWelcomeBackSheet(urnet::ReengageWelcomeBa
     case urnw::WelcomeBackSheet::Outcome::Dismissed:
       break;
   }
+}
+
+// ---- the offer to connect automatically (ReengageInApp.h) ------------------------
+
+void MainWindow::OfferAutoConnect() {
+  if (autoConnectAsked_ || previewUi_ || !Sdk().IsLoggedIn()) return;
+  const auto content = Content();
+  // something else holds the window: the next stats push asks
+  if (sheetOpen_ || (onboarding_ && onboarding_->Visible()) ||
+      (proCelebration_ && proCelebration_->Active()) || !content || !content.XamlRoot()) {
+    return;
+  }
+  const std::shared_ptr<urnw::ReengageInApp> reengage = Sdk().Reengage();
+  if (!reengage) return;
+  autoConnectAsked_ = true;
+  const bool alreadyOn = urnw::LaunchAtStartupEnabled() && urnw::pages::ConnectsOnLaunch();
+  if (reengage->ShouldOfferAutoConnect(/*available=*/true, alreadyOn)) ShowAutoConnectOffer();
+}
+
+winrt::fire_and_forget MainWindow::ShowAutoConnectOffer() {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  const std::shared_ptr<urnw::ReengageInApp> reengage = Sdk().Reengage();
+  bool opened = false;
+  bool turnOn = false;
+  try {
+    ContentDialog dialog =
+        urnw::rows::MakeSheet(Content().XamlRoot(), Loc("reengage_auto_connect_title"));
+    TextBlock body;
+    // the text of the platforms whose Turn on is these two switches
+    body.Text(Loc("reengage_auto_connect_linux"));
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MaxWidth(440);
+    dialog.Content(body);
+    dialog.PrimaryButtonText(Loc("reengage_auto_connect_turn_on"));
+    dialog.CloseButtonText(Loc("not_now"));
+    // Accented as the dialog's one step, but not what Enter presses: it comes up
+    // by itself, over whatever the user was typing or pressing.
+    if (auto style = Application::Current()
+                         .Resources()
+                         .TryLookup(winrt::box_value(L"AccentButtonStyle"))
+                         .try_as<winrt::Microsoft::UI::Xaml::Style>()) {
+      dialog.PrimaryButtonStyle(style);
+    }
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+        dialog, L"acceptance.reengage.auto-connect");
+    dialog.Opened([&opened, reengage](auto const&, auto const&) {
+      if (opened) return;
+      opened = true;
+      if (reengage) reengage->AutoConnectOfferShown();
+    });
+    turnOn = co_await dialog.ShowAsync() == ContentDialogResult::Primary;
+  } catch (...) {
+  }
+  self->sheetOpen_ = false;
+  if (!opened) co_return;  // it never showed: a later connection asks again
+  if (!turnOn) {
+    if (reengage) reengage->AutoConnectOfferDismissed();
+    co_return;
+  }
+  if (reengage) reengage->AutoConnectOfferAccepted();
+  if (self->settings_) self->settings_->TurnOnAutoConnect();
 }
 
 // ---- the product-updates email opt-in's prompt (ProductUpdatesPromptSheet.h) ----
@@ -4252,6 +4398,9 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   const bool showHome = loggedIn || previewUi_;
   LoginRoot().Visibility(showHome ? Visibility::Collapsed : Visibility::Visible);
   HomeNav().Visibility(showHome ? Visibility::Visible : Visibility::Collapsed);
+  // the sign-in services belong to the sign-in screen: nothing of them is open,
+  // and the server is not asked about them, while the app is signed in
+  login_->ShowSignInMethods(!showHome);
   if (!error.empty()) {
     // surface the error on the sign-in step the user is looking at (raw: the
     // page maps the machine tokens it knows to their friendly copy)
@@ -4557,6 +4706,8 @@ void MainWindow::OnTunnelStateChanged(urnw::proto::TunnelStatus const& status) {
 // its own button refuses this one too and comes back with the window: the
 // seedphrase sheet, which holds the only copy of a new network's credential.
 void MainWindow::CloseSheetsForHide() {
+  // nobody answered the crash question: it comes again with the window
+  if (crashQuestion_) crashQuestionWithdrawn_ = true;
   // the Key screen closes whatever its step, a phrase only in memory with it
   wallet_->CloseKeyScreenForHide();
   const auto content = Content();
@@ -4599,7 +4750,12 @@ void MainWindow::OnStatsChanged(urnw::LiveStats const& stats) {
   // and the counters are zero, and the strip says "No traffic yet" rather than
   // printing two honest-looking zero rates under the word Connected.
   if (statusSamplePinned_) return;
-  if (stats.connected) NoteConnected();
+  if (stats.connected) {
+    NoteConnected();
+    OfferAutoConnect();
+  } else {
+    autoConnectAsked_ = false;
+  }
   statusConnected_ = stats.connected;
   // the provider name is an external string, like the jwt's network name
   // above: filtered where it enters the strip (ConnectPage filters its own

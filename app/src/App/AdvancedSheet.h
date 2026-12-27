@@ -10,7 +10,9 @@
 //   Providers          the fewest and the most providers, two steppers in the
 //                      sdk's bounds, and what each mode keeps of them
 //   Exit type (Pro)    residential exits only and unique IP; a network that is
-//                      not Pro is offered the existing upgrade flow instead
+//                      not Pro is offered the existing upgrade flow instead.
+//                      While Unique IP is on, New address gives this device
+//                      another exit no other device in the network uses
 //   Speed check        Test connected providers, the last test's rows
 //                      (latency, speed, slow ones marked), Remove slow
 //                      providers
@@ -151,6 +153,10 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::Button maxMore_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch residential_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch uniqueIp_{nullptr};
+  // New address and the line under it, there while Unique IP is on
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel newAddressBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button newAddress_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock newAddressNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
