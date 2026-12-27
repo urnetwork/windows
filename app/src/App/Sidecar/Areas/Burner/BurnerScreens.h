@@ -71,6 +71,10 @@ ScreenPtr PreviewMessageFile(const ScreenContext& context, const std::string& me
 // What a link of it asks.
 ScreenPtr PreviewMessageLink(const ScreenContext& context, const std::string& message, const std::string& link);
 ScreenPtr PreviewCompose(const ScreenContext& context, const std::string& compose);
+// A sent message with what this device allows (AllowedDomains.h), and the question for
+// `domain` over it unless that is empty.
+ScreenPtr PreviewAllowing(const ScreenContext& context, const std::string& compose, const std::string& allowed,
+                          const std::string& domain);
 ScreenPtr PreviewOutbox(const ScreenContext& context, const std::string& outbox);
 // `secret` is the text of the one that shows, which no snapshot has.
 ScreenPtr PreviewCategory(const ScreenContext& context, const std::string& category, const std::string& secret);
@@ -81,6 +85,7 @@ ScreenPtr PreviewSearch(const ScreenContext& context, const std::string& search)
 ScreenPtr PreviewMailTools(const ScreenContext& context, const std::string& tools);
 ScreenPtr PreviewIndexer(const ScreenContext& context, const std::string& indexer);
 ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records);
+ScreenPtr PreviewAllowedDomains(const ScreenContext& context, const std::string& records, const std::string& allowed);
 ScreenPtr PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 ScreenPtr PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 ScreenPtr PreviewRules(const ScreenContext& context, const std::string& rules);

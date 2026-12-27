@@ -1615,6 +1615,15 @@ burner_address_label
 burner_address_receives_until
 burner_all
 burner_all_inboxes
+burner_allow_domain
+burner_allow_domain_body
+burner_allow_domain_write
+burner_allowed_domains
+burner_allowed_domains_note
+burner_allowed_end
+burner_allowed_full
+burner_allowed_no_end
+burner_allowed_until
 burner_approval_creates
 burner_approval_sends
 burner_archive
@@ -1895,6 +1904,8 @@ burner_mail_off_gives
 burner_mail_off_here
 burner_mail_off_here_nobody_receives
 burner_mail_off_here_other_receives
+burner_mail_receive_here
+burner_mail_receive_here_ask
 burner_mail_starts_at
 burner_mail_tools
 burner_mail_tools_checking_access
@@ -1912,6 +1923,9 @@ burner_mail_turn_on_again_domains
 burner_mail_turn_on_again_note
 burner_mail_turned_off
 burner_mail_turned_off_ask
+burner_mail_waits
+burner_mail_waits_more
+burner_mail_waits_note
 burner_mark_spam
 burner_mark_unread
 burner_maybe_sent
@@ -2440,6 +2454,7 @@ compute_for_named
 compute_for_storage
 compute_for_web_search
 compute_held
+compute_hold
 compute_holder_cathedral
 compute_holder_claim
 compute_holder_indexer

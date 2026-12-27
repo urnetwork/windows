@@ -260,9 +260,26 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
                          .part = kit::Note{SayCount("burner_trash_unerased", count, std::wstring{CountText(count)})}});
       }
     }
+    AddWaiting(items, now);
     items.push_back({.key = "read",
                      .part = kit::Read{.view = view, .skeletonRowCount = 6, .retry = [this] { Refresh(); }}});
     return items;
+  }
+
+  // Mail that the person's storage takes nothing of now, over the list and no part of it. It
+  // can't be opened before it came in: a row is text, with no press and no unread mark, and
+  // its key goes to no call.
+  void AddWaiting(std::vector<kit::Item>& items, const MailSnapshot& now) {
+    const auto& waiting = ValuesOf(now.waiting);
+    if (waiting.empty() && !now.waiting_more) return;
+    items.push_back({.key = "waits-title", .part = kit::SectionTitle{Loc("burner_mail_waits")}});
+    items.push_back({.key = "waits-note", .part = kit::Note{Loc("burner_mail_waits_note")}});
+    MailCard::Rows rows;
+    for (const urnet::SidecarMailRow& mail : waiting) {
+      rows.push_back(std::make_shared<const urnet::SidecarMailRow>(mail));
+    }
+    waits_.Add(items, "waits", rows);
+    if (now.waiting_more) items.push_back({.key = "waits-more", .part = kit::Note{Loc("burner_mail_waits_more")}});
   }
 
   // The folders of one list, and the addresses that All inboxes or a category whose
@@ -375,6 +392,9 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
   controls::Button further_{nullptr};
   // the list, over the notice or the button that looks further
   std::unique_ptr<FootedBody> body_;
+
+  // what waits to come in: with nothing to press
+  MailCard waits_{MailRowActs{}};
 
   std::unique_ptr<InboxEditSheet> edit_;
   ControllerHolder<InboxEdit, InboxEditSnapshot>* editing_ = nullptr;

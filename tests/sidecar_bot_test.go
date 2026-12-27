@@ -264,6 +264,8 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		// everything that earlier sign-ins left here, and a repository for the cloud computers
 		{"../Account/LeftDataPane.cpp", `.label = Loc("deleted_network_erase")`, ".agrees = true}"},
 		{"GitScreen.cpp", `sheet.action = Agrees(Loc("turn_on")`, "c.setRepositoryCloudComputers(name, true);"},
+		// mail to a server that can't be authenticated
+		{"../Burner/AllowedDomains.cpp", `parts.action = {.label = Say("burner_allow_domain"`, ".agrees = true}"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {

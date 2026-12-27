@@ -31,9 +31,10 @@ std::optional<kit::End> EnclaveEnd(const std::string& stateId);
 // ---- a device's page -----------------------------------------------------------
 
 // Its state with Stop, what it is, and Delete by itself under that. The person approves a
-// deletion in a request of its own, which nothing here opens.
+// deletion in a request of its own, which nothing here opens. One that a hold on the
+// network's compute stopped says so with the way to `support`: nobody here knows why.
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
-                     std::function<void()> stop, std::function<void()> deletes);
+                     std::function<void()> stop, std::function<void()> deletes, std::function<void()> support);
 // What is lost with it, asked before it is deleted.
 kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave);
 void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,

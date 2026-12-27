@@ -7104,6 +7104,42 @@
     <value>所有收件匣</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
+  <data name="burner_allow_domain" xml:space="preserve">
+    <value>允許傳送到 {}</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.</comment>
+  </data>
+  <data name="burner_allow_domain_body" xml:space="preserve">
+    <value>無法驗證其郵件伺服器的身分，因此活動中的 URnetwork 邊緣伺服器可能讀到你傳送過去的內容。在到期之前，此裝置傳送到 {} 的所有郵件都適用。要允許多久？</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.</comment>
+  </data>
+  <data name="burner_allow_domain_write" xml:space="preserve">
+    <value>再次寫信到 {}</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.</comment>
+  </data>
+  <data name="burner_allowed_domains" xml:space="preserve">
+    <value>允許的網域</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.</comment>
+  </data>
+  <data name="burner_allowed_domains_note" xml:space="preserve">
+    <value>儘管無法驗證這些網域的郵件伺服器的身分，此裝置仍會向它們傳送郵件。</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.</comment>
+  </data>
+  <data name="burner_allowed_end" xml:space="preserve">
+    <value>停止允許</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.</comment>
+  </data>
+  <data name="burner_allowed_full" xml:space="preserve">
+    <value>此裝置無法再儲存更多允許的網域。請先停止允許其中一個。</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.</comment>
+  </data>
+  <data name="burner_allowed_no_end" xml:space="preserve">
+    <value>允許，直到你結束為止</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.</comment>
+  </data>
+  <data name="burner_allowed_until" xml:space="preserve">
+    <value>允許至 {}</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.</comment>
+  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>批准後即會建立此地址。</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -8292,6 +8328,14 @@
     <value>應用程式鎖定期間，郵件會暫停。</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_receive_here" xml:space="preserve">
+    <value>在此接收郵件</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.</comment>
+  </data>
+  <data name="burner_mail_receive_here_ask" xml:space="preserve">
+    <value>你的郵件由網絡中的另一部裝置接收，而它無法連線。如果它再也找不回來，今後可以由此裝置接收。舊裝置上的郵件和地址不會轉移過來。</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.</comment>
+  </data>
   <data name="burner_mail_starts_at" xml:space="preserve">
     <value>郵件將由 {} 起送達。在此之前，寄件人會重試。</value>
     <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
@@ -8359,6 +8403,18 @@
   <data name="burner_mail_turned_off_ask" xml:space="preserve">
     <value>擁有人或管理員可以重新開啟。</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_waits" xml:space="preserve">
+    <value>等待進入郵箱</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.</comment>
+  </data>
+  <data name="burner_mail_waits_more" xml:space="preserve">
+    <value>還有更多郵件在等待。</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.</comment>
+  </data>
+  <data name="burner_mail_waits_note" xml:space="preserve">
+    <value>你在 URnetwork 的儲存空間目前不接收新內容，因此這些郵件尚未能開啟。當你擁有包含儲存空間的計劃，或你的郵件已轉移後，它們便會進入郵箱。</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>標示為垃圾郵件</value>
@@ -10379,6 +10435,10 @@
   <data name="compute_held" xml:space="preserve">
     <value>為進行中的工作預留</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
+  </data>
+  <data name="compute_hold" xml:space="preserve">
+    <value>此網絡的運算已暫停。你的雲端電腦已停止，已同步的內容仍然保留。請聯絡支援。</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.</comment>
   </data>
   <data name="compute_holder_cathedral" xml:space="preserve">
     <value>Cathedral：URnetwork 和 Cathedral 可在內部執行指令</value>

@@ -469,6 +469,16 @@ void AddPreviews(Areas& areas) {
     return PreviewMailList(context, snapshot);
   };
   add("mail", all, drawMail, MailList(R"({"state":"content","stale":"none"})"));
+  // what the person's storage takes nothing of now: over the list, and nothing to press
+  add("mail-waits", all, drawMail,
+      MailList(R"({"state":"content","stale":"none"})",
+               R"(,"waiting_more":true,"waiting":[)" +
+                   MailRowOf(1, "Shop Example", "Your order is on its way", "", 6,
+                             R"(,"inbox_name":"shop@p4k2.lee.ur.xyz")") +
+                   "," +
+                   MailRowOf(2, "Dana Lee", "The tickets, and the map of the station for Saturday", "", 52,
+                             R"(,"attachment_count":2,"inbox_name":"sam@lee.ur.xyz")") +
+                   "]"));
   add("mail-loading", all, drawMail, Only(kReading));
   add("mail-empty", inbox, drawMail,
       R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
@@ -586,13 +596,35 @@ void AddPreviews(Areas& areas) {
       {"domain":"mail.example","recipients":["mo@mail.example"],"outcome":"deferred","retry_at_millis":)" +
           Ago(-30) + "}]}"));
 
-  const auto sent = [](const std::string& state, const std::string& outcome, const std::string& more) {
+  const auto sent = [](const std::string& state, const std::string& outcome, const std::string& more,
+                       const std::string& ofDomain = {}) {
     return With(R"("kind":"new","state":"sent","sent":{"state":")" + state +
                 R"(","from":"sam@lee.ur.xyz","subject":"Saturday","recipients":["dana@example.com"],
     "read":{"state":"content","stale":"none"},"domains":[
       {"domain":"example.com","recipients":["dana@example.com"],"outcome":")" +
-                outcome + R"("}])" + more + "}");
+                outcome + "\"" + ofDomain + "}]" + more + "}");
   };
+  // a mail server that can't be authenticated: the question, its wait for the approval, and
+  // the message again once the domain is allowed
+  const auto addAllowing = [&](const char* name, const std::string& shown, const char* asked) {
+    add(
+        name, compose,
+        [shown, asked](const ScreenContext& context, const std::string& snapshot) {
+          return PreviewAllowing(context, snapshot,
+                                 With(R"("domains":[)" + (*asked ? std::string{} : shown) + R"(],"shown":)" + shown),
+                                 asked);
+        },
+        sent("sent", "tls_refused", R"(,"can_remove":true)", R"(,"can_allow":true)"));
+  };
+  addAllowing("compose-allow", R"({"domain":"example.com","can_allow":true})", "example.com");
+  addAllowing("compose-allow-waiting",
+              R"({"domain":"example.com","can_allow":true,"act":"allow","task":{"state":"waiting","approval_id":"a1"}})",
+              "example.com");
+  addAllowing("compose-allow-full",
+              R"({"domain":"example.com","can_allow":true,"act":"allow","task":{"state":"refused","error_id":"allowed_full"}})",
+              "example.com");
+  addAllowing("compose-allowed", R"({"domain":"example.com","allowed":true,"can_end":true,"end_millis":1767744000000})",
+              "");
   add("compose-waits", compose, PreviewCompose,
       sent("on_way", "queued_needs_computer", R"(,"can_cancel":true,"cancel_error_id":"MAIL_NOT_WAITING")"));
   add("compose-unconfirmed", compose, PreviewCompose,
@@ -805,6 +837,25 @@ void AddPreviews(Areas& areas) {
       Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")"));
   add("records-off-here", records, PreviewRecords,
       Records(R"(,"here_state":"off","can_turn_on_here":true,"others":"none")"));
+  // the device that has the mail is gone for good, or can only not be reached
+  add("records-receive-here", records, PreviewRecords,
+      Records(R"(,"here_state":"off","can_receive_here":true,"others":"")"));
+  add("records-receive-here-refused", records, PreviewRecords,
+      Records(
+          R"(,"here_state":"off","can_receive_here":true,"others":"some","act":"receive_here","task":{"state":"refused","error_id":"receive_here"})"));
+  const auto addAllowed = [&](const char* name, const std::string& allowed) {
+    add(
+        name, records,
+        [allowed](const ScreenContext& context, const std::string& snapshot) {
+          return PreviewAllowedDomains(context, snapshot, allowed);
+        },
+        Records({}));
+  };
+  addAllowed("records-allowed",
+             With(R"("domains":[{"domain":"example.com","allowed":true,"can_end":true,"end_millis":1767744000000},
+    {"domain":"a-very-long-name-for-a-domain.mail.example","allowed":true,"act":"end","task":{"state":"running"}},
+    {"domain":"mail.example","allowed":true,"can_end":true}])"));
+  addAllowed("records-allowed-failed", Only(kFailed));
   add("records-begun", records, PreviewRecords,
       With(R"("mail_state":"off","unfinished":{"id":"d2","device":"sam-desktop","can_start_again":true})"));
   add("records-begun-elsewhere", records, PreviewRecords,

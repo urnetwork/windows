@@ -155,3 +155,50 @@ func TestSidecarBurnerMessageIsOutside(t *testing.T) {
 		}
 	}
 }
+
+// A domain whose mail server can't be authenticated is allowed by the yes to its question
+// alone, for the days that stand there, and what is sent there again is only written: the
+// person sends it. A list that couldn't be read never reads as none.
+func TestSidecarBurnerAllowsADomainByItsQuestion(t *testing.T) {
+	compose := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/ComposeScreen.cpp"))
+	if strings.Count(compose, "mail.allow(") != 1 || strings.Contains(compose, "mail.end(") {
+		t.Error("a message allows a domain by more than the question")
+	}
+	draw := DefinitionBody(t, "ComposeScreen.cpp", compose, "void DrawAllowing()")
+	ProvideRequireOrder(t, "ComposeScreen::DrawAllowing", draw, "allowing_.Draw(", "mail.allow(domain, days);")
+	again := DefinitionBody(t, "ComposeScreen.cpp", compose, "void AddAllowing(")
+	ProvideRequireOrder(t, "ComposeScreen::AddAllowing", again, "if (!domain.can_allow) continue;", "c.sendToAllowed(name);")
+	ProvideRequireOrder(t, "ComposeScreen::AddAllowing", again, "if (IsAllowed(allowed_, name)) {", "c.sendToAllowed(name);")
+	if strings.Contains(again, ".send()") {
+		t.Error("a message to an allowed domain goes without the person's Send")
+	}
+	parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/AllowedDomains.cpp"))
+	sheet := DefinitionBody(t, "AllowedDomains.cpp", parts, "void AllowDomainSheet::Draw(")
+	for _, want := range []string{`Say("burner_allow_domain_body", InSentence(domain_))`, "parts.asked = domain_;", ".enabled = shown && shown->can_allow,"} {
+		if !strings.Contains(sheet, want) {
+			t.Errorf("the question before a domain is allowed lacks %s", want)
+		}
+	}
+	list := DefinitionBody(t, "AllowedDomains.cpp", parts, "void AddAllowedDomains(")
+	ProvideRequireOrder(t, "AddAllowedDomains", list, "if (now.read->state != urnet::SidecarReadContent) {", "items.push_back(std::move(state));")
+	ProvideRequireOrder(t, "AddAllowedDomains", list, "items.push_back(std::move(state));", "ValuesOf(now.domains)")
+}
+
+// Another device's mail is taken over by the person's yes alone, and mail that the storage
+// takes nothing of now is only shown: its row opens nothing and has no unread mark.
+func TestSidecarBurnerReceivesHereAndWaits(t *testing.T) {
+	records := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/RecordsScreen.cpp"))
+	ask := DefinitionBody(t, "RecordsScreen.cpp", records, "void AskToReceiveHere()")
+	if strings.Count(records, "mail.receiveHere();") != 1 || !strings.Contains(ask, "mail.receiveHere();") ||
+		!strings.Contains(ask, `Loc("burner_mail_receive_here_ask")`) {
+		t.Error("a device takes the mail over by more than the question")
+	}
+	list := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/MailListScreen.cpp"))
+	if !strings.Contains(list, "MailCard waits_{MailRowActs{}};") {
+		t.Error("mail that waits to come in can be pressed")
+	}
+	row := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/MailRow.cpp"))
+	if !strings.Contains(row, "const bool unread = row.unread && !still_;") || !strings.Contains(row, "SetShown(unread_, unread);") {
+		t.Error("mail that waits to come in has an unread mark")
+	}
+}

@@ -924,6 +924,7 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <Page Include="Sidecar\Areas\Burner\Burner.xaml"><SubType>Designer</SubType></Page>
+    <ClCompile Include="Sidecar\Areas\Burner\AllowedDomains.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BlockedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerParts.cpp" />
@@ -939,6 +940,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\MailFileSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
+    <ClInclude Include="Sidecar\Areas\Burner\AllowedDomains.h" />
     <ClInclude Include="Sidecar\Areas\Burner\LoginEnd.h" />
     <ClCompile Include="Sidecar\Areas\Burner\LoginEnd.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />

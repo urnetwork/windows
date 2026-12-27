@@ -33,6 +33,8 @@ hstring ThreadLinkWords(const std::string& errorId, const std::string& device) {
   if (errorId == urnet::SidecarThreadLinkNotAnswering) return Say("sidecar_thread_link_not_answering", name);
   if (errorId == urnet::SidecarThreadLinkStopped) return Say("sidecar_thread_link_stopped", name);
   if (errorId == urnet::SidecarThreadLinkStoppedCredit) return Say("sidecar_thread_link_stopped_credit", name);
+  // nobody here knows why there is a hold
+  if (errorId == urnet::SidecarThreadLinkStoppedHold) return Loc("compute_hold");
   if (errorId == urnet::SidecarThreadLinkDenied) return Say("sidecar_thread_link_denied", name);
   if (errorId == urnet::SidecarThreadLinkSessionEnded) return Say("sidecar_thread_link_ended", name);
   return DeniedWords(errorId);

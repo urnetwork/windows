@@ -60,7 +60,8 @@ void Hide(const xaml::UIElement& element) {
 
 }  // namespace
 
-MailRow::MailRow(std::shared_ptr<const MailRowActs> acts) : acts_(std::move(acts)), code_(acts_->copyCode) {
+MailRow::MailRow(std::shared_ptr<const MailRowActs> acts)
+    : acts_(std::move(acts)), still_(!acts_->open), code_(acts_->copyCode) {
   LoadLook();
   controls::Grid words;
   for (const auto& [value, unit] : {std::pair{1.0, xaml::GridUnitType::Star}, {0.0, xaml::GridUnitType::Auto},
@@ -109,11 +110,11 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts) : acts_(std::move(acts
   line.Children().Append(circle_.root());
   controls::Grid::SetColumn(words, 1);
   line.Children().Append(words);
-  open_.Style(kit::StyleOf(L"KitRowButtonStyle"));
-  open_.Content(line);
-  open_.Click([acts = acts_, key = key_](const IInspectable&, const xaml::RoutedEventArgs&) {
-    if (acts->open) acts->open(*key);
-  });
+  if (!still_) {
+    open_.Style(kit::StyleOf(L"KitRowButtonStyle"));
+    open_.Content(line);
+    open_.Click([acts = acts_, key = key_](const IInspectable&, const xaml::RoutedEventArgs&) { acts->open(*key); });
+  }
 
   // beside the row's button and not in it, so each is pressed and read by itself
   actions_ = controls::StackPanel();
@@ -131,7 +132,14 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts) : acts_(std::move(acts
 
   root_.RowDefinitions().Append(AutoRow());
   root_.RowDefinitions().Append(AutoRow());
-  root_.Children().Append(open_);
+  if (still_) {
+    // where the button has its words
+    line.Margin(ThicknessHelper::FromLengths(16, 10, 16, 10));
+    line.VerticalAlignment(VerticalAlignment::Center);
+    root_.Children().Append(line);
+  } else {
+    root_.Children().Append(open_);
+  }
   controls::Grid::SetRow(actions_, 1);
   root_.Children().Append(actions_);
   // over the first row's edge there is none
@@ -148,7 +156,10 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   hstring from = NameText(row.sender_name);
   if (from.empty()) from = AddressText(row.sender_address);
   if (from.empty()) from = Loc("burner_no_sender");
-  sender_.Style(kit::StyleOf(row.unread ? L"BurnerMailSenderUnreadTextStyle" : L"BurnerMailSenderTextStyle"));
+  const bool unread = row.unread && !still_;
+  sender_.Style(kit::StyleOf(still_   ? L"BurnerMailSubjectTextStyle"
+                             : unread ? L"BurnerMailSenderUnreadTextStyle"
+                                      : L"BurnerMailSenderTextStyle"));
   SetText(sender_, from);
   SetShown(flag_, row.flagged);
   const hstring time = MailTime(row.time_millis, day);
@@ -156,10 +167,12 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   SetText(time_, time);
   SetShown(time_, rule == nullptr);
   SetShown(left_, rule != nullptr);
-  SetShown(unread_, row.unread);
+  SetShown(unread_, unread);
   hstring subject = NameText(row.subject);
   if (subject.empty()) subject = Loc("burner_no_subject");
-  subject_.Style(kit::StyleOf(row.unread ? L"BurnerMailSubjectUnreadTextStyle" : L"BurnerMailSubjectTextStyle"));
+  subject_.Style(kit::StyleOf(still_   ? L"BurnerMailSnippetTextStyle"
+                              : unread ? L"BurnerMailSubjectUnreadTextStyle"
+                                       : L"BurnerMailSubjectTextStyle"));
   SetText(subject_, subject);
   const hstring snippet = NameText(row.snippet);
   SetText(snippet_, snippet);
@@ -188,6 +201,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const bool first = place == kit::Place::First || place == kit::Place::Only;
   const bool last = place == kit::Place::Last || place == kit::Place::Only;
   SetShown(line_, !first);
+  if (still_) return;
   open_.Style(kit::StyleOf(chosen ? L"KitRowButtonSelectedStyle" : L"KitRowButtonStyle"));
   const double top = first ? kRadius : 0;
   const double bottom = last && !under ? kRadius : 0;

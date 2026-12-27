@@ -135,6 +135,15 @@ void TestTakenBack() {
   CHECK(Is(RecordsRefusalKey("MAIL_BEGUN_ELSEWHERE"), "burner_records_unfinished_unnamed"));
   CHECK(Is(RecordsRefusalKey("MAIL_TURNED_OFF"), "burner_mail_turned_off"));
   CHECK(Is(RecordsRefusalKey("sign_in_again"), "api_error_sign_in_again"));
+  // taking the mail over failed: only a device that was reached is said to receive it
+  CHECK(Is(RecordsRefusalKey("receive_here", "some"), "burner_mail_off_here_other_receives"));
+  CHECK(Is(RecordsRefusalKey("receive_here", "none"), "burner_unavailable"));
+  CHECK(Is(RecordsRefusalKey("receive_here"), "burner_unavailable"));
+  CHECK(Is(AllowedRefusalKey("allowed_full"), "burner_allowed_full"));
+  CHECK(Is(AllowedRefusalKey("another"), "burner_unavailable"));
+  CHECK(IsSameDomain("Example.COM", "example.com"));
+  CHECK(!IsSameDomain("example.com", "example.com.example"));
+  CHECK(!IsSameDomain("example.com", "example.org"));
   // who can turn the network's mail on again gets the button, and everybody else the way
   CHECK(!TurnedOffAskKey(true));
   CHECK(Is(TurnedOffAskKey(false), "burner_mail_turned_off_ask"));
