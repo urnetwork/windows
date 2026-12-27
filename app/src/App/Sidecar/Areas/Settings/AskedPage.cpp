@@ -93,14 +93,14 @@ void AskedPage::ShowItems() {
 
 void AskedPage::Fit() {
   if (laidOut_ || saidItems_.empty()) return;
-  const std::weak_ptr<AskedPage> weak = weak_from_this();
-  laidOut_ = body_.root().LayoutUpdated(winrt::auto_revoke, [weak](const auto&, const auto&) {
+  laidOut_ = body_.root().LayoutUpdated(winrt::auto_revoke, [weak = weak_from_this()](const auto&, const auto&) {
     const auto self = weak.lock();
     if (!self) return;
+    // what this holds can go with it: from here on `self` alone
     self->laidOut_.revoke();
     // not from within the layout, where nothing may be drawn
-    self->body_.root().DispatcherQueue().TryEnqueue([weak] {
-      const auto page = weak.lock();
+    self->body_.root().DispatcherQueue().TryEnqueue([later = self->weak_from_this()] {
+      const auto page = later.lock();
       if (!page || page->saidItems_.empty()) return;
       const kit::FrameworkElement root = page->body_.root();
       const bool stands = page->over_.Visibility() == xaml::Visibility::Visible;
