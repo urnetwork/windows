@@ -10019,8 +10019,9 @@ void SdkHost::EnsureLocationsLocked() {
   // PeerViewController: connected AND provide-enabled peers only (SDK filters).
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
-      [this, peerVc = *peerVc_](std::optional<urnet::NetworkPeerList> peers) {
-        peersListOff_.store(peerVc.getListOff());
+      // by its handle, which answers nothing once a teardown has released it
+      [this, peerVc = peerVc_->handle()](std::optional<urnet::NetworkPeerList> peers) {
+        peersListOff_.store(urnet_peer_view_controller_get_list_off(peerVc));
         if (onPeersObserver_) onPeersObserver_(peers);
         if (onPeers_) onPeers_(std::move(peers));
       }));
