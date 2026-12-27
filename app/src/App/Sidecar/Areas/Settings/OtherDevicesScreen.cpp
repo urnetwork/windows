@@ -388,6 +388,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     head.push_back({.key = "facts", .part = std::move(facts)});
     if (cosigned) head.push_back({.key = "cosign", .part = kit::Note{Loc("other_device_admin_approval")}});
     if (!used) head.push_back({.key = "lost", .part = kit::Note{Loc("other_device_lost_effect")}});
+    // a plan's sign-in was on that device alone: only its company can end it
+    if (used) head.push_back({.key = "plans", .part = kit::Note{Loc("plans_lost_device")}});
     if (revocation.asks_keep) AddKeep(head, revocation);
     if (!revocation.loss_id.empty()) AddLoss(head, revocation);
 

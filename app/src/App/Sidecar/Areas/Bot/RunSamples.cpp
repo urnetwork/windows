@@ -430,6 +430,18 @@ RunSample PlanLimit() {
   return WithRequests({request});
 }
 
+RunSample PlanLimitUnknown() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposePlanLimit);
+  request.plan = "Grok";
+  request.plan_company = "xAI";
+  request.retry_millis = InMinutes(60);
+  request.usage_url = "https://example.com/usage";
+  request.can_always_wait = true;
+  request.options = {Choice(urnet::SidecarRunChoiceWaitForReset, "wait"), Choice(urnet::SidecarRunChoiceRetry, "retry"),
+                     Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
 RunSample SettingsWait() {
   urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeSettings);
   urnet::SidecarSettingToConfirmList waits;
@@ -924,6 +936,7 @@ void AddRunSamples(Areas& areas) {
   two.view.questions = Question().view.questions;
   add("bot.run-two", two);
   add("bot.run-limit", PlanLimit());
+  add("bot.run-limit-unknown", PlanLimitUnknown());
   add("bot.run-key", ProviderKeyStopped());
   add("bot.run-settings", SettingsWait());
   add("bot.run-held", HeldDelivery());

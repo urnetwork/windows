@@ -239,8 +239,8 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActStart || !now.launch) return;`,
 			"sheet.action.agrees = true;"},
 		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
-		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},
-		{"PlansScreen.cpp", `Say("plans_gateway_warning", company)`, "agrees();"},
+		{"PlansScreen.cpp", `goesOn(step.act == urnet::SidecarPersonalPlanAllow ?`, "agrees();"},
+		{"PlansScreen.cpp", `goesOn(Loc("plans_background_allow"));`, "agrees();"},
 		// decision 1156: a session with all that comes with it, other models with their
 		// prices, a domain's records, and the number that two devices compare
 		{"SwitchSheet.cpp", `.label = Loc("bot_sessions_switch_action")`, ".agrees = true}"},
@@ -250,6 +250,7 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"../Burner/IndexerScreen.cpp", `.label = Loc(act)`, ".agrees = allows}"},
 		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_fix")`, ".agrees = true}"},
 		{"../Storage/StoragePairScreen.cpp", `.label = Loc("storage_pair_match")`, ".agrees = true}"},
+		{"../Storage/StorageJoinScreen.cpp", `.run = answer(true),`, ".agrees = true}"},
 		{"../Settings/ApprovalsScreen.cpp", `.label = Loc("bot_run_approve")`, ".agrees = true}"},
 		// the same where they are asked on a page of Account
 		{"../Account/TeamWaitingScreen.cpp", `.label = Loc("team_wait_matches")`, ".agrees = true}"},

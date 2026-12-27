@@ -150,13 +150,13 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       AddRecommended(items);
       if (kSearchFrom < TotalCount() || !now.query.empty()) AddSearch(items);
       AddModels(items);
-      if (now.can_connect_google) {
-        kit::Action connect{.label = Loc("plans_connect"),
-                            .run = [this] { this->context().open({"A6", "google"}); }};
-        items.push_back({.key = "google",
-                         .part = kit::Group{{{.key = "google-row",
-                                              .title = Loc("google_plan_title"),
-                                              .end = kit::End::Act(std::move(connect))}}}});
+      if (now.can_connect_plan) {
+        items.push_back({.key = "own-plan",
+                         .part = kit::Group{{{.key = "own-plan-row",
+                                              .title = Loc("plans_connect_yours"),
+                                              .whole = true,
+                                              .end = kit::End::Go(),
+                                              .press = [this] { this->context().open({"A6", ""}); }}}}});
       }
       items.push_back({.key = "add-key",
                        .part = kit::Group{{{.key = "add-key-row",
@@ -397,10 +397,6 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
   kit::Action FixOf(const Row& row) {
     if (row.fix == urnet::SidecarModelFixProviders) {
       return {.label = Loc("overrun_title"), .run = [this] { this->context().open({"T60", ""}); }};
-    }
-    // a Google AI plan comes from a computer, and not from a sign-in here
-    if (row.fix == urnet::SidecarModelFixGoogle) {
-      return {.label = Loc("plans_connect"), .run = [this] { this->context().open({"A6", "google"}); }};
     }
     if (row.fix == urnet::SidecarModelFixPlans) {
       return {.label = Loc("plans_connect"), .run = [this] { this->context().open({"A6", ""}); }};
