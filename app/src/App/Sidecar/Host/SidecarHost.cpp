@@ -30,6 +30,7 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   view.helpReasonId = snapshot->help_reason_id;
   view.busyId = snapshot->busy;
   view.actionErrorId = snapshot->action_error;
+  view.actionLimit = snapshot->action_limit;
   view.inApp = snapshot->in_app;
   view.generation = snapshot->generation;
   if (view.state != "ready" && view.state != "reconnecting") {

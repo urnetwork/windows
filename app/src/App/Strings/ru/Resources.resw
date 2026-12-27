@@ -10446,19 +10446,19 @@
   </data>
   <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
     <value>Бесплатный тариф позволяет подключать одновременно {} устройство. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_limit_upgrade_message_count.few" xml:space="preserve">
     <value>Бесплатный тариф позволяет подключать одновременно {} устройства. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_limit_upgrade_message_count.many" xml:space="preserve">
     <value>Бесплатный тариф позволяет подключать одновременно {} устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
     <value>Бесплатный тариф позволяет подключать одновременно {} устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_statistics" xml:space="preserve">
     <value>Статистика клиента</value>
@@ -18135,6 +18135,186 @@
     <value>ПО с открытым исходным кодом</value>
     <comment>Licenses screen: section header for the open source libraries and fonts</comment>
   </data>
+  <data name="limit_fact_access" xml:space="preserve">
+    <value>Записи в списке доступа вашей сети: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.</comment>
+  </data>
+  <data name="limit_fact_addresses" xml:space="preserve">
+    <value>Публичные адреса в работе: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.</comment>
+  </data>
+  <data name="limit_fact_changes" xml:space="preserve">
+    <value>Изменений на данный момент: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_credit" xml:space="preserve">
+    <value>Вашего баланса вычислений для этого не хватает.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_data" xml:space="preserve">
+    <value>Ваш трафик израсходован.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_devices" xml:space="preserve">
+    <value>Подключённые устройства: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.</comment>
+  </data>
+  <data name="limit_fact_dns" xml:space="preserve">
+    <value>Записи DNS: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses" xml:space="preserve">
+    <value>Почтовые адреса: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses_day" xml:space="preserve">
+    <value>Почтовых адресов создано сегодня: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_burst" xml:space="preserve">
+    <value>Писем отправлено за короткое время: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_day" xml:space="preserve">
+    <value>Писем отправлено сегодня: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_outside" xml:space="preserve">
+    <value>Ваша сеть пока не может отправлять почту на адреса вне URnetwork.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_fact_mail_people" xml:space="preserve">
+    <value>Адресатов в этом письме: {0}, не больше {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_people_day" xml:space="preserve">
+    <value>Адресатов сегодня: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_size" xml:space="preserve">
+    <value>Размер этого письма: {0}, не больше {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_mail_size_day" xml:space="preserve">
+    <value>Объём отправленной сегодня почты: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_other" xml:space="preserve">
+    <value>Ваша сеть достигла одного из своих лимитов.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.</comment>
+  </data>
+  <data name="limit_fact_plan" xml:space="preserve">
+    <value>Ваш тариф этого не включает.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_fact_requests" xml:space="preserve">
+    <value>Запросы доступа: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.</comment>
+  </data>
+  <data name="limit_fact_review" xml:space="preserve">
+    <value>Сначала это имя проверит сотрудник URnetwork.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.</comment>
+  </data>
+  <data name="limit_fact_rules" xml:space="preserve">
+    <value>Правила: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_storage" xml:space="preserve">
+    <value>Занято в хранилище: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_store_cap" xml:space="preserve">
+    <value>Место на устройстве, где хранятся ваши файлы: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_store_disk" xml:space="preserve">
+    <value>Устройство, где хранятся ваши файлы, почти заполнено.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_uploads" xml:space="preserve">
+    <value>Загружено сегодня: {0} из {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_verify" xml:space="preserve">
+    <value>Для этого нужен подтверждённый адрес почты или номер телефона.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_help_credit" xml:space="preserve">
+    <value>Пополните баланс и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_disconnect" xml:space="preserve">
+    <value>Отключите URnetwork на другом устройстве и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_help_disconnect_plan" xml:space="preserve">
+    <value>Отключите URnetwork на другом устройстве или перейдите на тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_later" xml:space="preserve">
+    <value>Попробуйте позже.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_new" xml:space="preserve">
+    <value>Ваша сеть новая. Чтобы не допустить злоупотреблений, до {} этот лимит ниже. Чтобы добавить что-то раньше, удалите что-нибудь другое.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.</comment>
+  </data>
+  <data name="limit_help_new_mail" xml:space="preserve">
+    <value>Чтобы не допустить злоупотреблений, новая сеть ждёт до {}.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.</comment>
+  </data>
+  <data name="limit_help_plan" xml:space="preserve">
+    <value>Это входит в тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_remove" xml:space="preserve">
+    <value>Удалите что-нибудь ненужное и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_remove_plan" xml:space="preserve">
+    <value>Удалите что-нибудь ненужное или перейдите на тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_review" xml:space="preserve">
+    <value>Попробуйте снова, когда проверка закончится.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.</comment>
+  </data>
+  <data name="limit_help_smaller" xml:space="preserve">
+    <value>Уменьшите его или отправьте меньшему числу людей.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.</comment>
+  </data>
+  <data name="limit_help_smaller_plan" xml:space="preserve">
+    <value>Уменьшите его, отправьте меньшему числу людей или перейдите на тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_space" xml:space="preserve">
+    <value>Удалите ненужные файлы или письма и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_space_plan" xml:space="preserve">
+    <value>Удалите ненужные файлы или письма или перейдите на тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_stop" xml:space="preserve">
+    <value>Остановите один из них и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.</comment>
+  </data>
+  <data name="limit_help_stop_plan" xml:space="preserve">
+    <value>Остановите один из них или перейдите на тариф больше.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_verify" xml:space="preserve">
+    <value>Подтвердите что-то одно в своём аккаунте и попробуйте снова.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.</comment>
+  </data>
+  <data name="limit_help_wait" xml:space="preserve">
+    <value>Продолжить можно с {}.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.</comment>
+  </data>
+  <data name="limit_help_wait_plan" xml:space="preserve">
+    <value>Продолжить можно с {}, а с тарифом больше — сразу.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.</comment>
+  </data>
   <data name="link_another_way_to_sign_in_to" xml:space="preserve">
     <value>Привяжите еще один способ входа в аккаунт.</value>
     <comment>A description of the add auth sheet.</comment>
@@ -18514,7 +18694,7 @@
   </data>
   <data name="manage_devices_help" xml:space="preserve">
     <value>Каждое подключённое устройство или прокси занимает одно место в тарифе. Удалите то, которым больше не пользуетесь, чтобы освободить место.</value>
-    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.</comment>
+    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.</comment>
   </data>
   <data name="manage_devices_last_seen" xml:space="preserve">
     <value>Последняя активность: {}</value>

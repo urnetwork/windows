@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/StateWords.h"
+#include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/ReadThrough.h"
 #include "Sidecar/Shell/Unlock.h"
 
@@ -363,7 +364,7 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostSta
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
   if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
-    items.push_back({.key = "daemon-error", .part = kit::Note{Loc(error)}});
+    items.push_back({.key = "daemon-error", .part = kit::Note{daemon.actionLimit ? LimitText(daemon.actionLimit) : Loc(error)}});
   }
   if (daemon.actionErrorId == kTeamUnpaid) {
     kit::Actions buy;

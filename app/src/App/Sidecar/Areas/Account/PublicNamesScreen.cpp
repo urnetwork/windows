@@ -23,6 +23,7 @@
 #include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/TypedText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Words.h"
@@ -52,7 +53,9 @@ hstring StateWords(const Name& name) {
   if (IsIn(name, urnet::SidecarPublishNameStateOpen)) {
     return 0 < name.until_millis ? Say("bot_thr_until", InSentence(DateTimeText(name.until_millis))) : hstring{};
   }
-  if (IsIn(name, urnet::SidecarPublishNameStateEnded)) return Loc(PublicNameEndedKey(name.ended_id));
+  if (IsIn(name, urnet::SidecarPublishNameStateEnded)) {
+    return name.limit ? LimitText(name.limit) : Loc(PublicNameEndedKey(name.ended_id));
+  }
   return {};
 }
 

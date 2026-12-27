@@ -7,6 +7,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
+#include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "StatsFormat.h"
 
@@ -42,6 +43,11 @@ Said SendLineText(const urnet::SidecarMailSendLine& line) {
 Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   const std::wstring name = InSentence(domain.domain);
   const std::string& outcome = domain.outcome;
+  // not an answer of the domain's server
+  if (domain.limit) {
+    return {LimitText(domain.limit),
+            outcome == urnet::SidecarMailOutcomeDeferred ? kit::Tone::Caution : kit::Tone::Danger};
+  }
   if (outcome == urnet::SidecarMailOutcomeSent) return {Loc("burner_state_sent"), kit::Tone::Good};
   if (outcome == urnet::SidecarMailOutcomeQueued) return {Loc("burner_outcome_queued"), kit::Tone::Caution};
   if (outcome == urnet::SidecarMailOutcomeQueuedNeedsComputer) {

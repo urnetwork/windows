@@ -15,6 +15,7 @@
 #include "Log.h"
 #include "PageContext.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
@@ -31,10 +32,11 @@ namespace {
 
 constexpr int kNoticeRow = 0;
 constexpr int kUpdateRow = 1;
-constexpr int kMigrationRow = 2;
-constexpr int kUnlockRow = 3;
-constexpr int kDestinationBarRow = 4;
-constexpr int kContentRow = 5;
+constexpr int kLimitRow = 2;
+constexpr int kMigrationRow = 3;
+constexpr int kUnlockRow = 4;
+constexpr int kDestinationBarRow = 5;
+constexpr int kContentRow = 6;
 
 // a tab's icon, and the one that fills the empty side of a list
 constexpr double kIconSize = 20;
@@ -204,6 +206,8 @@ void SidecarShell::BuildContent() {
                                        if (const auto self = weak.lock()) self->host_.Do("update_app");
                                      }});
   place(updateLine_->root(), kUpdateRow, 0, 2);
+  limitLine_ = std::make_unique<TopLine>();
+  place(limitLine_->root(), kLimitRow, 0, 2);
   migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId) {
     const auto self = weak.lock();
     if (!self) return;
@@ -372,7 +376,8 @@ std::string SidecarShell::End() {
   screens_.Children().Clear();
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
-       {updateLine_->root().as<xaml::UIElement>(), migrationBar_->root().as<xaml::UIElement>(),
+       {updateLine_->root().as<xaml::UIElement>(), limitLine_->root().as<xaml::UIElement>(),
+        migrationBar_->root().as<xaml::UIElement>(),
         unlockBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
         screens_.as<xaml::UIElement>(), listLine_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
         toldBar_.as<xaml::UIElement>()}) {
@@ -722,6 +727,9 @@ void SidecarShell::ShowLines() {
   // it closes nothing: what still works stays in reach under it
   const bool old = Snapshot().update_required;
   updateLine_->Say(old ? Loc("sidecar_update_required") : hstring{}, old ? "update" : "");
+  // the network has as many devices connected as its plan allows, so this one isn't
+  const auto limit = Snapshot().device_limit;
+  limitLine_->Say(LimitText(limit), limit ? "device_limit" : "");
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   ShowUnlock();
 }
