@@ -62,6 +62,17 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 	parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalParts.cpp"))
 	ProvideRequire(t, "what a yes lets a teammate do", DefinitionBody(t, "ApprovalParts.cpp", parts, "void AddApprovalSessionTerms("),
 		`Say("agent_access_replaces_theirs",`, `Loc("agent_access_cant_yours")`)
+	// the feed's card gives the same yes: it says the same, last before its buttons
+	cards := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/RunCards.cpp"))
+	requireInOrder(t, "ApprovalCard", DefinitionBody(t, "RunCards.cpp", cards, "WaitingCard ApprovalCard("),
+		"if (detail.agent) {", "settings::AddApprovalRequest(items, detail);",
+		"if (detail.agent && detail.offers_approve) settings::AddApprovalSessionTerms(items, *detail.agent);", `decision("bot_run_approve",`)
+	// a session that ended, or can't be read, still has the answers that wait and the access that
+	// was given: neither stands in what is drawn from the session itself
+	page := memberBody(t, StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/AgentScreen.cpp")), "void DrawPage() {")
+	requireInOrder(t, "AgentScreen::DrawPage", page, "\n    AddSessionAnswers(items, access, name_, act);\n",
+		"\n    if (shown_ && shown_->facts) {\n", "\n    }\n", "\n    AddSessionAccess(items, access, name_, act);\n",
+		"    ShowSessionAccessEnd(accessEnd_, root(), context(), access, name_, act);")
 	// an answer among them is a way to its page and nothing else
 	if strings.Contains(approvals, "sendAnswer(") || strings.Contains(approvals, "keepAnswer(") {
 		t.Error("an answer is sent before it was read")

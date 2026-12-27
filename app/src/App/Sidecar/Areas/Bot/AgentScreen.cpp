@@ -520,6 +520,8 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   gone.version = 1;
   gone.read = SampleRead(urnet::SidecarReadEmpty);
   add("bot.agent-gone", MakesAgent(gone));
+  // what waits for the person's word, and what they gave, outlives it
+  add("bot.agent-gone-answer", MakesAgent(gone, {}, SampleSessionAnswer("build1")));
 }
 
 }  // namespace urnw::sidecar::bot

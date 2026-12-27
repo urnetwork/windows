@@ -564,8 +564,13 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   // what a yes means and what to look out for come before what it is about: that can be
   // longer than the card
   AddNote(items, key + "-act", settings::ApprovalActWords(detail.action_id));
-  settings::AddApprovalAsked(items, key + "-", detail.meanings, detail.warnings, detail.fields, approval.tainted,
-                             UsesOf(detail));
+  if (detail.agent) {
+    // a teammate asks for a session: who, for what and how long, as on the approval's page
+    settings::AddApprovalRequest(items, detail);
+  } else {
+    settings::AddApprovalAsked(items, key + "-", detail.meanings, detail.warnings, detail.fields, approval.tainted,
+                               UsesOf(detail));
+  }
   // the core's own text, where this build's words don't say it all. The events of a calendar,
   // the machines of a removal and the number to compare have words on the approval's page alone
   const bool wholeHere = settings::ApprovalIsWorded(detail) && ValuesOf(detail.events).empty() &&
@@ -592,6 +597,8 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
   // its run ended: a yes does nothing any more, a no takes it off the list
   if (detail.retired) AddNote(items, key + "-retired", Loc("approval_retired"));
+  // what a yes lets a teammate do, and what it replaces: the last words before the buttons
+  if (detail.agent && detail.offers_approve) settings::AddApprovalSessionTerms(items, *detail.agent);
   if (detail.can_approve) {
     AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
   }
