@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Areas/Compute/SpendChart.h"
+#include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Core/ComputeBarLook.h"
 #include "Sidecar/Core/RefundLook.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -35,7 +36,6 @@ using Snapshot = urnet::SidecarComputeViewSnapshot;
 using Charge = urnet::SidecarComputeChargeRow;
 using Credit = urnet::SidecarComputeCreditRow;
 
-constexpr wchar_t kMigrateCommand[] = L"ur storage migrate";
 constexpr int64_t kWeek = 7;
 
 hstring BalanceText(int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Balance); }
@@ -251,6 +251,17 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openModelProvidersViewController(api);
         },
         [this](const urnet::SidecarModelProvidersSnapshot* snapshot) { ShowProviders(snapshot); });
+    // what our servers do with the files of a plan that ended is the storage's to say
+    Hold<urnet::SidecarStorageViewController, urnet::SidecarStorageSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); },
+        [this](const urnet::SidecarStorageSnapshot* storage) {
+          ShowPlanEnd(storage ? storage->plan_end : std::nullopt);
+        });
+  }
+
+  void ShowPlanEnd(std::optional<urnet::SidecarStoragePlanEnd> end) {
+    planEnd_ = std::move(end);
+    if (shown_) DrawPage();
   }
 
   void ShowProviders(const urnet::SidecarModelProvidersSnapshot* snapshot) {
@@ -308,6 +319,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void DrawPage() {
     Items items;
+    storage::AddPlanEnd(items, planEnd_, context());
     providers_.Add(items);
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, Words()));
     if (shown_ && HasContent(*shown_)) AddBalance(items);
@@ -349,12 +361,11 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
       }
       items.push_back({.key = "state", .part = std::move(low)});
     }
-    if (const int64_t days = now.storage_days_left; 0 < days) {
-      kit::Attention files{.title = SayCount("compute_storage_delete_days", days, days)};
-      files.text = bot::Paragraphs({hstring{InSentence(DateTimeText(now.storage_delete_millis))},
-                                    Say("compute_storage_move_files", InSentence(bot::LeftToRight(kMigrateCommand)))});
-      files.command = kMigrateCommand;
-      items.push_back({.key = "storage-warning", .part = std::move(files)});
+    // the card on top of the page says it, where the storage can be asked
+    if (const int64_t days = now.storage_days_left; 0 < days && !planEnd_) {
+      items.push_back({.key = "storage-warning",
+                       .part = kit::Attention{.title = SayCount("compute_storage_delete_days", days, days),
+                                              .text = DateTimeText(now.storage_delete_millis)}});
     }
     const ComputeBarLook bar = ComputeBarLookOf(host().compute().now());
     if (bar.shown) AddBar(items, bar);
@@ -754,6 +765,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   // the controller is told of it each time the page is back in sight, off this thread
   const std::shared_ptr<std::atomic<OpenList>> open_ = std::make_shared<std::atomic<OpenList>>(OpenList::None);
   std::optional<Snapshot> shown_;
+  std::optional<urnet::SidecarStoragePlanEnd> planEnd_;
   RowList<Charge> charges_;
   RowList<Credit> credits_;
   ControllerHolder<urnet::SidecarModelProvidersViewController, urnet::SidecarModelProvidersSnapshot>* providerHolder_ =
@@ -1246,6 +1258,9 @@ void AddBalance(Areas& areas) {
   areas.AddPreview("account.balance-storage",
                    PreviewOf(Sample(), nothing, SampleBarStorage(3'200'000'000, 384)));
   areas.AddPreview("account.balance-low", PreviewOf(SampleLow(), nothing));
+  areas.AddPreview("account.balance-plan-end", PreviewOf(SampleLow(), [](BalanceScreen& screen) {
+                     screen.ShowPlanEnd(storage::SamplePlanEnd(urnet::SidecarStoragePlanEndKept, 3));
+                   }));
   areas.AddPreview("account.balance-unread", PreviewOf(SampleUnread(), nothing));
   areas.AddPreview("account.balance-providers", PreviewOf(Sample(), [](BalanceScreen& screen) {
                      const urnet::SidecarModelProvidersSnapshot providers = bot::SampleProviders();

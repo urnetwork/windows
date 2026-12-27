@@ -26,6 +26,12 @@ void AddStorageMove(Areas& areas);
 inline constexpr const char* kMoveForTeam = "team";
 // ST7's argument from Storage, where a person on Pro moves theirs without buying anything.
 inline constexpr const char* kMoveForPro = "pro";
+// ST7's arguments for the storage's way to a device of the person's: to this one, and to one
+// that they choose.
+inline constexpr const char* kMoveHome = "home";
+inline constexpr const char* kMoveToDevice = "device";
+// ST3's argument to begin at the export.
+inline constexpr const char* kStorageExport = "export";
 // ST18.
 void AddPairedDevices(Areas& areas);
 // ST19: which files have old versions, and deleting those.
