@@ -3295,6 +3295,12 @@
                                                            Style="{StaticResource UrRowNoteStyle}"
                                                            TextWrapping="Wrap" TextTrimming="None" />
                                             </StackPanel>
+                                            <!-- a claimed spot that hasn't started: when
+                                                 it does -->
+                                            <TextBlock x:Name="Top200Starts" TextWrapping="Wrap"
+                                                       Style="{StaticResource UrRowNoteStyle}"
+                                                       Foreground="{StaticResource UrTextBrush}"
+                                                       TextTrimming="None" Visibility="Collapsed" />
                                             <TextBlock x:Name="Top200Detail" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" />

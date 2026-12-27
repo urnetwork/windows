@@ -10433,6 +10433,14 @@ como ela deveria ser.</value>
     <value>Este dispositivo</value>
     <comment>Top 200 sign screen: label of the section showing this device's client ID and client key.</comment>
   </data>
+  <data name="top200_starts_epoch" xml:space="preserve">
+    <value>Sua vaga começa com a época {0}, por volta de {1}.</value>
+    <comment>Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.</comment>
+  </data>
+  <data name="top200_starts_epoch_undated" xml:space="preserve">
+    <value>Sua vaga começa com a época {}.</value>
+    <comment>top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.</comment>
+  </data>
   <data name="top200_you_qualify" xml:space="preserve">
     <value>Você se qualifica</value>
     <comment>Headline of the Top 200 tile when eligible.</comment>
