@@ -4119,7 +4119,7 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用或 ur.io 上购买或续订 Pro。</value>
+    <value>你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用上购买或续订 Pro。</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
@@ -15180,6 +15180,10 @@
     <value>您也可以在列表中选择其他位置或“最佳可用提供商”。</value>
     <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
+  <data name="extension_waiting_sign_in" xml:space="preserve">
+    <value>你的数据可能已用完。请重新登录以确认。</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork 无法在此浏览器中限制 WebRTC，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -21882,10 +21886,6 @@
     <value>无法读取你的提供商密钥。</value>
     <comment>In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.</comment>
   </data>
-  <data name="provider_keys_in_app" xml:space="preserve">
-    <value>请在手机或电脑上的应用中添加或替换密钥。</value>
-    <comment>Bot &gt; Plans &gt; Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key</comment>
-  </data>
   <data name="provider_keys_removed" xml:space="preserve">
     <value>已从你的设备中移除。在 {} 删除之前，它仍然有效。</value>
     <comment>After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.</comment>
@@ -23394,7 +23394,7 @@
     <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
-    <value>此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。</value>
+    <value>此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续。如果以后要在这里创建恢复码，请为你在此电脑上的账户设置密码；如果是 Linux，请安装 URnetwork 的软件包。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
   </data>
   <data name="set_up_error_presence" xml:space="preserve">
@@ -25128,8 +25128,8 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>你和你的智能体无需账户、也不使用你的地址即可搜索网页。Parallel 以及托管其网关的 Vercel 会读取每次搜索，但两者都不知道是谁在搜索，也没有任何 URnetwork 服务器能看到。Parallel 可能会保留搜索内容并用其训练，因此切勿搜索密码或个人信息。每次搜索的费用从你的算力余额中支付。</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
+    <value>你和你的智能体搜索网页时，无需账户，也不会暴露你的地址。Brave 会读取每次搜索。如果 Brave 无法处理，搜索会转到 Parallel，托管其网关的 Vercel 也会读取。它们都不知道是谁在搜索，URnetwork 的服务器也看不到。Brave 最多可将搜索保留 90 天，Parallel 可能保留搜索并用于训练，因此切勿搜索密码或个人信息。每次搜索都从你的计算余额中支付。</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
     <value>无需账户的网页搜索</value>
@@ -25208,12 +25208,12 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>经由 URnetwork 的网络发送给 Parallel，后者可能会保留并用其训练，但永远不知道是谁在搜索。你的历史记录保留你搜索的内容，不保留结果。</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
+    <value>经由 URnetwork 的网络发送到 Brave（最多可保留 90 天）或 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
-    <value>Parallel，以及托管其网关的 Vercel</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
+    <value>Brave，或 Parallel 以及托管其网关的 Vercel</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
   </data>
   <data name="site_bot_page_words_tee" xml:space="preserve">
     <value>在 TEE 中</value>
@@ -30030,10 +30030,6 @@
   <data name="team_plan_none" xml:space="preserve">
     <value>此团队没有套餐，适用 Community 的限额。</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
-  </data>
-  <data name="team_plan_on_web" xml:space="preserve">
-    <value>更多席位在 ur.io 上出售。</value>
-    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
   </data>
   <data name="team_plan_other_team" xml:space="preserve">
     <value>你已将另一个网络转为团队。每人只能这样做一次。</value>

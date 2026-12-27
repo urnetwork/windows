@@ -851,6 +851,7 @@
     <ClInclude Include="Sidecar\Core\Strand.h" />
     <ClInclude Include="Sidecar\Core\OldVersionsWords.h" />
     <ClInclude Include="Sidecar\Core\KeptChangesWords.h" />
+    <ClInclude Include="Sidecar\Core\SearchEngineWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />

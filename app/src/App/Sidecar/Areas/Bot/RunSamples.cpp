@@ -96,6 +96,8 @@ RowText Search(int number) {
   found.disclosure_id = "search:web";
   found.provider_name = "Example Search";
   found.tier_id = urnet::SidecarModelTierNotPrivate;
+  found.passed_over = urnet::SidecarThreadSearchPassedList{
+      {"first", "First Example Search", urnet::SidecarThreadSearchPassedRateLimited}};
   search.first.tool->search = found;
   return search;
 }

@@ -815,6 +815,274 @@
     <value>Works with Fixed IP on.</value>
     <comment>Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).</comment>
   </data>
+  <data name="agent_access_agent" xml:space="preserve">
+    <value>Session</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. The label of the session's name. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_agent_unknown" xml:space="preserve">
+    <value>This device doesn't know this session</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. A warning in place of the session's name. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_answer" xml:space="preserve">
+    <value>Answer</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The heading over the session's answer.</comment>
+  </data>
+  <data name="agent_access_answer_ended" xml:space="preserve">
+    <value>Their access has ended, so it can't be sent any more.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the button to send.</comment>
+  </data>
+  <data name="agent_access_answer_keep" xml:space="preserve">
+    <value>Don't send</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button beside it.</comment>
+  </data>
+  <data name="agent_access_answer_kept" xml:space="preserve">
+    <value>The answer wasn't sent</value>
+    <comment>A short message after a person did something with a shared session.</comment>
+  </data>
+  <data name="agent_access_answer_long" xml:space="preserve">
+    <value>This answer is too long to send.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the button to send.</comment>
+  </data>
+  <data name="agent_access_answer_none" xml:space="preserve">
+    <value>It ended without an answer</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The session ended its work and wrote no answer.</comment>
+  </data>
+  <data name="agent_access_answer_not_sent" xml:space="preserve">
+    <value>{} didn't send the answer</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The teammate decided not to send it, or didn't decide in time. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_answer_ready" xml:space="preserve">
+    <value>{0} has an answer for {1}</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The title over an answer that the person reads before a teammate gets it. Also the text of a notification. "Session" is work with an AI in the Bot area, never a sign-in on a device. {session} is the session's name. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_answer_send" xml:space="preserve">
+    <value>Send the answer to {}</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_answer_sent_done" xml:space="preserve">
+    <value>Answer sent to {}</value>
+    <comment>A short message after a person did something with a shared session. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_answer_until" xml:space="preserve">
+    <value>If you don't send it by {}, they don't get it.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the answer. {date} is a date and time.</comment>
+  </data>
+  <data name="agent_access_answer_waiting" xml:space="preserve">
+    <value>Waiting for {} to send the answer</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The answer is there, and the teammate hasn't decided yet. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_answered_by" xml:space="preserve">
+    <value>{} decides on your request.</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. Who decides on the request. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_ask" xml:space="preserve">
+    <value>Ask to use it</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The button that opens the sheet to ask.</comment>
+  </data>
+  <data name="agent_access_ask_title" xml:space="preserve">
+    <value>Ask to use {}'s session</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The sheet's title. "Session" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_ask_title_unnamed" xml:space="preserve">
+    <value>Ask to use this session</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The sheet's title where the teammate's name isn't known. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_away" xml:space="preserve">
+    <value>Can't be reached</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The device can't be reached now.</comment>
+  </data>
+  <data name="agent_access_away_line" xml:space="preserve">
+    <value>The device it runs on can't be reached now. Try again when that device is on.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The device can't be reached now.</comment>
+  </data>
+  <data name="agent_access_cant" xml:space="preserve">
+    <value>For you it can't run shell commands, open web pages, read mail or calendars, use other sessions, or change what others in the team can read. {} reads its answer first and decides whether you get it.</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What it can't do for them. Shown before they ask. "Session" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_cant_yours" xml:space="preserve">
+    <value>For them it can't run shell commands, open web pages, read your mail or calendar, use your other sessions, or change what others in the team can read. It can read and change the files it works with, also ones that you or your sessions run later. You read its answer first and decide whether they get it.</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. What it can't do for the teammate, and what it can. Shown directly over Approve. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_empty" xml:space="preserve">
+    <value>Nobody shares a session yet</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Nobody shares any. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_empty_line" xml:space="preserve">
+    <value>To share one of yours, open it and turn on “Show this session to the team”.</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Under that. The quoted words are the switch agent_access_for_team. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_end_done" xml:space="preserve">
+    <value>{} can't use this session any more</value>
+    <comment>A short message after a person did something with a shared session. "Session" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_end_line" xml:space="preserve">
+    <value>It stops working for them, and nothing new starts. What is already being paid may still finish.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under that question.</comment>
+  </data>
+  <data name="agent_access_end_title" xml:space="preserve">
+    <value>End {}'s access to this session?</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The question before a teammate's access ends. "Session" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_ended_line" xml:space="preserve">
+    <value>Your access to this session has ended.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The access is over. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_error_busy" xml:space="preserve">
+    <value>It can't take another task now. Try again later.</value>
+    <comment>A short message after a person did something with a shared session. The session can't take a task now.</comment>
+  </data>
+  <data name="agent_access_error_level" xml:space="preserve">
+    <value>You can only see whether it's working. To give it tasks, ask for more access.</value>
+    <comment>A short message after a person did something with a shared session. The person's access is only to look.</comment>
+  </data>
+  <data name="agent_access_for_team" xml:space="preserve">
+    <value>Show this session to the team</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The switch. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_for_team_harness" xml:space="preserve">
+    <value>A session of {} can't be shared yet, because what a teammate's tasks cost there can't be limited.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the switch, for a session of another maker's program. "Session" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.</comment>
+  </data>
+  <data name="agent_access_for_team_off" xml:space="preserve">
+    <value>Your team doesn't see this session.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the switch while it is off. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_for_team_on" xml:space="preserve">
+    <value>Your team sees its name and the device it runs on. Teammates can ask to use it, and you decide.</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the switch while it is on.</comment>
+  </data>
+  <data name="agent_access_from" xml:space="preserve">
+    <value>From {}</value>
+    <comment>A session's conversation, over a text that a teammate wrote. {person} is a teammate's name or address.</comment>
+  </data>
+  <data name="agent_access_from_teammate" xml:space="preserve">
+    <value>From a teammate</value>
+    <comment>A session's conversation, over a text that a teammate wrote. The teammate's name isn't known.</comment>
+  </data>
+  <data name="agent_access_give_up" xml:space="preserve">
+    <value>Give up access</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The button to end one's own access.</comment>
+  </data>
+  <data name="agent_access_give_up_line" xml:space="preserve">
+    <value>You can't give it tasks any more. To use it again, you have to ask again.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Under that question.</comment>
+  </data>
+  <data name="agent_access_give_up_title" xml:space="preserve">
+    <value>Give up your access to this session?</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. The question before that. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_given_up" xml:space="preserve">
+    <value>You gave up your access</value>
+    <comment>A short message after a person did something with a shared session.</comment>
+  </data>
+  <data name="agent_access_held" xml:space="preserve">
+    <value>It stopped and does no more for you now.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more, where the reason isn't known.</comment>
+  </data>
+  <data name="agent_access_held_ended" xml:space="preserve">
+    <value>Your access ended while it was working, so it stopped.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.</comment>
+  </data>
+  <data name="agent_access_held_limit" xml:space="preserve">
+    <value>The spending limit for your tasks is reached, so it does no more for you.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.</comment>
+  </data>
+  <data name="agent_access_held_model" xml:space="preserve">
+    <value>It uses an AI model on a plan that may serve only the person it belongs to. Ask them to choose another model.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more: its AI model belongs to a subscription that may serve only the person who pays for it.</comment>
+  </data>
+  <data name="agent_access_held_tool" xml:space="preserve">
+    <value>It needed something that it can't do for you, for example a shell command.</value>
+    <comment>The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.</comment>
+  </data>
+  <data name="agent_access_hidden" xml:space="preserve">
+    <value>Your team doesn't see this session any more</value>
+    <comment>A short message after a person did something with a shared session. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_limit" xml:space="preserve">
+    <value>Spending limit</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The label of the amount that the tasks may cost.</comment>
+  </data>
+  <data name="agent_access_limit_note" xml:space="preserve">
+    <value>The most that your tasks may cost the person it belongs to, until your access ends.</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. Under the amount.</comment>
+  </data>
+  <data name="agent_access_limit_note_yours" xml:space="preserve">
+    <value>Only AI models that you pay for by use cost money here. Models on your plans aren't used for them.</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. Under the spending limit.</comment>
+  </data>
+  <data name="agent_access_line" xml:space="preserve">
+    <value>AI sessions that your teammates share. You can ask to use one, and the person it belongs to decides.</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Under the title. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_look" xml:space="preserve">
+    <value>See whether it's working</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What is asked for: only to see whether it works. Also in a list, under the session's name.</comment>
+  </data>
+  <data name="agent_access_on_device" xml:space="preserve">
+    <value>{0} on {1}</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The heading over the sessions of one program on one device. {harness} is the program that runs the session, for example Claude Code. {device} is a device's name.</comment>
+  </data>
+  <data name="agent_access_prompt" xml:space="preserve">
+    <value>Give it tasks and stop it</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What is asked for: to give it tasks and to stop it. Also in a list, under the session's name.</comment>
+  </data>
+  <data name="agent_access_replaces_theirs" xml:space="preserve">
+    <value>They have access until {}. If you approve, the new access replaces it.</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. The teammate has access already, with an end. {date} is a date and time.</comment>
+  </data>
+  <data name="agent_access_replaces_yours" xml:space="preserve">
+    <value>You have access until {}. If they approve, the new access replaces it.</value>
+    <comment>The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The person has access already, with an end. {date} is a date and time.</comment>
+  </data>
+  <data name="agent_access_rules_closed" xml:space="preserve">
+    <value>Your team's rules don't allow asking for sessions yet. An administrator has to allow it first.</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The team's access rules don't allow it. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_rules_closed_admin" xml:space="preserve">
+    <value>Your team's rules don't allow asking for sessions yet. You can allow it in the team's access rules.</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The same for an administrator. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_shown" xml:space="preserve">
+    <value>Your team sees this session now</value>
+    <comment>A short message after a person did something with a shared session. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_spent_of" xml:space="preserve">
+    <value>{0} of {1} spent</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row: how much of the limit is used. {spent} is an amount of money. {limit} is an amount of money.</comment>
+  </data>
+  <data name="agent_access_task" xml:space="preserve">
+    <value>Their task</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The label over the task that the teammate gave.</comment>
+  </data>
+  <data name="agent_access_teammate" xml:space="preserve">
+    <value>your teammate</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Stands in a sentence where the teammate's name isn't known, for example "Waiting for your teammate to send the answer".</comment>
+  </data>
+  <data name="agent_access_title" xml:space="preserve">
+    <value>Shared sessions</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The page's title. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
+  </data>
+  <data name="agent_access_up_to" xml:space="preserve">
+    <value>Up to {}</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Beside the kind of access: what the tasks may cost. {amount} is an amount of money.</comment>
+  </data>
+  <data name="agent_access_waits" xml:space="preserve">
+    <value>Waiting for a task</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The session does nothing now and can take a task.</comment>
+  </data>
+  <data name="agent_access_wants" xml:space="preserve">
+    <value>{0} asks to use your session {1}</value>
+    <comment>The page where a person approves or denies a teammate's request to use one of their sessions. The first line. "Session" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address. {session} is the session's name.</comment>
+  </data>
+  <data name="agent_access_works" xml:space="preserve">
+    <value>Working</value>
+    <comment>The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The session is at work now.</comment>
+  </data>
+  <data name="agent_access_works_for_them" xml:space="preserve">
+    <value>Working for them now</value>
+    <comment>A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row.</comment>
+  </data>
   <data name="agent_prefs_add" xml:space="preserve">
     <value>Add folder</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Add folder</comment>
@@ -1379,6 +1647,10 @@
   <data name="approval_act_agent_config_write" xml:space="preserve">
     <value>Change agent settings</value>
     <comment>What an agent asks to do: change an agent's settings</comment>
+  </data>
+  <data name="approval_act_agent_request" xml:space="preserve">
+    <value>Session request</value>
+    <comment>A teammate asks to use one of this person's sessions. "Session" is work with an AI in the Bot area, never a sign-in on a device.</comment>
   </data>
   <data name="approval_act_alias_create" xml:space="preserve">
     <value>Create an email address</value>
@@ -4282,7 +4554,7 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io.</value>
+    <value>Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
@@ -8911,6 +9183,10 @@ right way</value>
     <value>Indexer</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The title of the screen the line opens.</comment>
   </data>
+  <data name="burner_indexer_answered" xml:space="preserve">
+    <value>It last answered this device {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). When that computer last answered this device. It says nothing about what runs on it: never say checked or verified.</comment>
+  </data>
   <data name="burner_indexer_ask" xml:space="preserve">
     <value>Ask an Owner or Admin of this network to set one up.</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. For people who may not set one up. Owner and Admin are roles in the network.</comment>
@@ -8947,6 +9223,10 @@ right way</value>
     <value>That device can’t be the keeper.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
   </data>
+  <data name="burner_indexer_keeper_terms" xml:space="preserve">
+    <value>If Cathedral loses this computer, {} starts a new one by itself, at most twice a week. Owners and Admins are told each time.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. Before the person chooses its keeper, their own device that starts it again. Owner and Admin are roles in the network.</comment>
+  </data>
   <data name="burner_indexer_lost" xml:space="preserve">
     <value>Stopped: its machine was lost</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
@@ -8958,6 +9238,10 @@ right way</value>
   <data name="burner_indexer_mail_allow_line" xml:space="preserve">
     <value>It can then read and search everything in your mailbox, now and later.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.</comment>
+  </data>
+  <data name="burner_indexer_mail_shared" xml:space="preserve">
+    <value>You let it search your saved mail</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. On the Indexer status screen (B11): this member let it search their saved mail.</comment>
   </data>
   <data name="burner_indexer_mail_stop" xml:space="preserve">
     <value>Stop it reading your mail</value>
@@ -8971,13 +9255,29 @@ right way</value>
     <value>Move your mail to another device</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.</comment>
   </data>
+  <data name="burner_indexer_not_answered" xml:space="preserve">
+    <value>It hasn’t answered this device yet.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). That computer hasn't answered this device since it was set up.</comment>
+  </data>
   <data name="burner_indexer_not_set_up" xml:space="preserve">
     <value>No mail indexer is set up</value>
     <comment>A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.</comment>
   </data>
+  <data name="burner_indexer_notice" xml:space="preserve">
+    <value>A cloud computer receives this network’s mail</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Its title.</comment>
+  </data>
   <data name="burner_indexer_online" xml:space="preserve">
     <value>Indexer online</value>
     <comment>Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.</comment>
+  </data>
+  <data name="burner_indexer_own_computer" xml:space="preserve">
+    <value>This network keeps its own storage. To receive mail while your devices are off, it needs an always-on computer of its own running ur, with mail turned on.</value>
+    <comment>Burner &gt; Mail indexer, where none stands and the network keeps its files and mail on its own devices, not with URnetwork. ur is a program’s name and isn’t translated.</comment>
+  </data>
+  <data name="burner_indexer_own_computer_owner" xml:space="preserve">
+    <value>An Owner of this network can set it up.</value>
+    <comment>Burner &gt; Mail indexer, right after burner_indexer_own_computer, for a person who can’t do it. Owner is a role in the network, as in burner_indexer_ask.</comment>
   </data>
   <data name="burner_indexer_pending" xml:space="preserve">
     <value>Done here. Another device still has to follow.</value>
@@ -8987,9 +9287,21 @@ right way</value>
     <value>It can’t receive mail right now.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.</comment>
   </data>
+  <data name="burner_indexer_readers_cathedral" xml:space="preserve">
+    <value>Cathedral and anyone with URnetwork’s account key there can read this mail, including password reset messages.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Also shown before the person starts one, and before they let it search their saved mail. It is the warning: who can read the mail there. The account key is URnetwork's own key at Cathedral. Never say that the computer is genuine, checked or secure.</comment>
+  </data>
   <data name="burner_indexer_receives" xml:space="preserve">
     <value>Receives mail for {}</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.</comment>
+  </data>
+  <data name="burner_indexer_receives_from" xml:space="preserve">
+    <value>It receives everybody’s new mail from {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). In a Team it begins 24 hours after it was set up. The time is a date with an hour.</comment>
+  </data>
+  <data name="burner_indexer_receives_now" xml:space="preserve">
+    <value>It receives everybody’s new mail as it arrives.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). It has begun.</comment>
   </data>
   <data name="burner_indexer_reserve" xml:space="preserve">
     <value>Reserve each month</value>
@@ -9003,13 +9315,41 @@ right way</value>
     <value>Reserved until {}</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.</comment>
   </data>
+  <data name="burner_indexer_restarted" xml:space="preserve">
+    <value>{} started it on a new computer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.</comment>
+  </data>
+  <data name="burner_indexer_restarted_unknown" xml:space="preserve">
+    <value>If you don’t know this device, remove it and stop the indexer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Under the line that names the device which started it on a new computer. Only Owners and Admins see it.</comment>
+  </data>
+  <data name="burner_indexer_restarted_unnamed" xml:space="preserve">
+    <value>A device without a name started it on a new computer.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The device that did it has no name. Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.</comment>
+  </data>
   <data name="burner_indexer_running" xml:space="preserve">
     <value>Running</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.</comment>
   </data>
+  <data name="burner_indexer_saved_mail" xml:space="preserve">
+    <value>It can search your saved mail only if you let it.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Saved mail is what the person already has. Each member decides for themselves.</comment>
+  </data>
   <data name="burner_indexer_set_up" xml:space="preserve">
     <value>Set up</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.</comment>
+  </data>
+  <data name="burner_indexer_set_up_by" xml:space="preserve">
+    <value>{0} set it up on {1}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Who set it up, and when. The name is a member's.</comment>
+  </data>
+  <data name="burner_indexer_set_up_by_me" xml:space="preserve">
+    <value>You set it up on {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The person reading it set it up themselves.</comment>
+  </data>
+  <data name="burner_indexer_set_up_on" xml:space="preserve">
+    <value>It was set up on {}.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Nobody's name is known for who set it up.</comment>
   </data>
   <data name="burner_indexer_standing" xml:space="preserve">
     <value>Indexer set up</value>
@@ -10707,6 +11047,10 @@ right way</value>
     <value>This device can’t change your calendars. Use another of your devices.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
   </data>
+  <data name="calendar_add_error_private_name" xml:space="preserve">
+    <value>This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.</comment>
+  </data>
   <data name="calendar_add_error_rejected" xml:space="preserve">
     <value>The server didn’t accept the username or the password.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error.</comment>
@@ -11943,6 +12287,14 @@ right way</value>
     <value>The seller’s terms changed. Check them, then continue.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
   </data>
+  <data name="compute_launch_credit_first" xml:space="preserve">
+    <value>Your balance doesn’t cover the 30 days to set aside. Add credit, or start without setting them aside.</value>
+    <comment>Before a cloud computer is rented from the network's balance: the person chose to set 30 days aside for it, and the balance is lower than that. Nothing was started.</comment>
+  </data>
+  <data name="compute_launch_device_limit" xml:space="preserve">
+    <value>A cloud computer counts as a device. Your plan allows {} at once, and all are in use. Disconnect one, or change your plan.</value>
+    <comment>Before a cloud computer is rented: it counts as one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was started and nothing was paid.</comment>
+  </data>
   <data name="compute_launch_failed" xml:space="preserve">
     <value>That didn’t go through. Check your enclaves, then try again.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
@@ -12611,6 +12963,10 @@ right way</value>
     <value>These files are read-only. To move them to local storage islands, run {} on your computer.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_move_home" xml:space="preserve">
+    <value>These files are read-only. To keep them, move them to one of your own devices.</value>
+    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
+  </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Reserved for storage retention</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
@@ -12811,6 +13167,10 @@ right way</value>
     <value>This accepts the text below for every later run.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over a provider's name and the text that is accepted, which says what the provider sees of the work sent to it.</comment>
   </data>
+  <data name="confirm_save_git_host" xml:space="preserve">
+    <value>Your agents can use git outside URnetwork with this. Each push still asks you.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say which SSH key is made or added, which git repository agents may use, or which git host is trusted.</comment>
+  </data>
   <data name="confirm_save_go_app_budget" xml:space="preserve">
     <value>The app may spend up to this much every day, from your balance.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
@@ -12862,6 +13222,10 @@ right way</value>
   <data name="confirm_save_program" xml:space="preserve">
     <value>Every later run of this program will follow this version.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.</comment>
+  </data>
+  <data name="confirm_save_provider_key" xml:space="preserve">
+    <value>Your agents can spend from this key without asking you, with these models and up to this limit.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say whose key it is, its models and its monthly limit. The key is the person's own at a company that runs AI models, which bills them.</comment>
   </data>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>This changes who checks your agents’ results before they go out.</value>
@@ -16935,6 +17299,10 @@ right way</value>
     <value>You can also pick another location or "Best available provider" in the list.</value>
     <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
+  <data name="extension_waiting_sign_in" xml:space="preserve">
+    <value>You may be out of data. Sign in again to check.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -17460,6 +17828,10 @@ right way</value>
     <value>Add an SSH key</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.</comment>
   </data>
+  <data name="git_key_bare" xml:space="preserve">
+    <value>A key file without a passphrase works for anyone who gets the file.</value>
+    <comment>ur.io, the key origin's own sheet that takes an SSH key that the person has, under the passphrase's field: advice to keep the key's file safe.</comment>
+  </data>
   <data name="git_key_bring" xml:space="preserve">
     <value>Use my key</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.</comment>
@@ -17488,6 +17860,10 @@ right way</value>
     <value>{} opens with an SSH key, and you have none yet.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.</comment>
   </data>
+  <data name="git_key_for" xml:space="preserve">
+    <value>ur.io asks for this key for {host}. The key opens any host that you add it to.</value>
+    <comment>ur.io, the key origin's own sheet that makes or takes an SSH key: the git server that the page named, which this sheet can't check. {host} is its name.</comment>
+  </data>
   <data name="git_key_former" xml:space="preserve">
     <value>{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.</comment>
@@ -17507,6 +17883,14 @@ right way</value>
   <data name="git_key_name" xml:space="preserve">
     <value>Name for this key</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field.</comment>
+  </data>
+  <data name="git_key_only_copy" xml:space="preserve">
+    <value>Your own devices keep this key encrypted. If this browser is your only one, clearing its data deletes the key, and your recovery words don’t bring it back.</value>
+    <comment>ur.io, the key origin's own sheet that makes or takes an SSH key, above the button: where the key is kept, and that a browser that is the person's only device loses it with its data. Recovery words are the 24 words that restore an account.</comment>
+  </data>
+  <data name="git_key_paste_field" xml:space="preserve">
+    <value>Or paste the key’s text</value>
+    <comment>ur.io, the key origin's own sheet that takes an SSH key that the person has: the label of the field for the private key's text, below the button that chooses its file.</comment>
   </data>
   <data name="git_key_pasted" xml:space="preserve">
     <value>Copied text</value>
@@ -17699,6 +18083,10 @@ right way</value>
   <data name="git_refused_own_connection" xml:space="preserve">
     <value>Only this device’s own connection reaches this host. Add the host again to allow it.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
+  </data>
+  <data name="git_refused_own_never" xml:space="preserve">
+    <value>A browser can’t reach this host. An app on a phone or a computer can.</value>
+    <comment>ur.io, Git and sign-ins: the git server's port can't be reached by a browser at all. The apps on a phone or a computer reach it.</comment>
   </data>
   <data name="git_refused_own_off" xml:space="preserve">
     <value>Your team sends git through its own exit, which can’t reach this host.</value>
@@ -20682,6 +21070,34 @@ sent you to verify your identity.</value>
   <data name="models_residency_off_tee" xml:space="preserve">
     <value>Turns off models from {}: they don’t run in a TEE.</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_search_engine" xml:space="preserve">
+    <value>Web search engine</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. The row's title, and the setting's name in a list of settings.</comment>
+  </data>
+  <data name="models_search_engine_auto" xml:space="preserve">
+    <value>Automatic</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. The first choice, and the row's value for it.</comment>
+  </data>
+  <data name="models_search_engine_auto_note" xml:space="preserve">
+    <value>{0} first. {1} gets a search that {0} can't take, and then both may have read it.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under the choice Automatic. {first} and {next} are the companies' names.</comment>
+  </data>
+  <data name="models_search_engine_not_offered" xml:space="preserve">
+    <value>{} isn't offered now.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_one_note" xml:space="preserve">
+    <value>Searches go to {} alone. If it can't take one, there is no search.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under the choice of one company alone, {provider}, which is its name.</comment>
+  </data>
+  <data name="models_search_engine_price" xml:space="preserve">
+    <value>{} a search</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Beside a company: what one search costs, as an amount with its currency.</comment>
+  </data>
+  <data name="models_search_engine_team_off" xml:space="preserve">
+    <value>Your team doesn't allow searches with {}.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
   </data>
   <data name="models_seller_prices.zero" xml:space="preserve">
     <value>From {0} in / {1} out per M at {2} verified sellers</value>
@@ -25368,10 +25784,6 @@ run on community devices in a large selection of countries.</value>
     <value>Your provider keys couldn’t be read.</value>
     <comment>In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.</comment>
   </data>
-  <data name="provider_keys_in_app" xml:space="preserve">
-    <value>Add or replace a key in the app on a phone or computer.</value>
-    <comment>Bot &gt; Plans &gt; Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key</comment>
-  </data>
   <data name="provider_keys_removed" xml:space="preserve">
     <value>Removed from your devices. It still works until you delete it at {}.</value>
     <comment>After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.</comment>
@@ -27416,7 +27828,7 @@ world's content</value>
     <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
-    <value>This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device.</value>
+    <value>This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now. To make a code here later, give your account on this computer a password, or on Linux install URnetwork’s package.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
   </data>
   <data name="set_up_error_presence" xml:space="preserve">
@@ -27983,6 +28395,10 @@ world's content</value>
     <value>An agent may ask for at most</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line. Before the longest time that an agent may ask for.</comment>
   </data>
+  <data name="sheet_fact_model_price" xml:space="preserve">
+    <value>The price you entered, per million tokens in and out</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line. After it a model's name and two amounts in dollars that the person typed: for a million tokens of input, and for a million tokens of output.</comment>
+  </data>
   <data name="sheet_fact_more_files" xml:space="preserve">
     <value>More files in it</value>
     <comment>A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the label of the line. Before a number: the deletion that is stopped takes that many files beside the one named above.</comment>
@@ -28119,9 +28535,21 @@ world's content</value>
     <value>Go on in a window of its own</value>
     <comment>A sheet that the site's own key origin draws over ur.io in a browser that can't tell what lies over it (Safari, Firefox): its title. The password, SSH key or decision itself is shown in the new window.</comment>
   </data>
+  <data name="sheet_word_access_given" xml:space="preserve">
+    <value>Gives access to a repository</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.</comment>
+  </data>
+  <data name="sheet_word_access_taken_back" xml:space="preserve">
+    <value>Ends access to a repository</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.</comment>
+  </data>
   <data name="sheet_word_address_unsigned" xml:space="preserve">
     <value>Your team hasn’t signed an address for this person. Check the member ID.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): in place of a person's address, and warns: the team has signed no address for them, so only their member ID, on the next line, says who they are.</comment>
+  </data>
+  <data name="sheet_word_admins_needed" xml:space="preserve">
+    <value>Changes how many admins must sign</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the title of one change that the passkey confirms, about a Team. Under it stand how many admins had to sign a change until now, and how many must from now on.</comment>
   </data>
   <data name="sheet_word_all_agents" xml:space="preserve">
     <value>All of your agents</value>
@@ -28187,6 +28615,46 @@ world's content</value>
     <value>Nobody can open them any more, on any device. That can’t be undone.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io), before a lost device is removed: a warning beside the label other_device_files_title. Under it stand how many projects, vaults and others are lost.</comment>
   </data>
+  <data name="sheet_word_git_host" xml:space="preserve">
+    <value>Trusts a git host’s key</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the host's name and its key's fingerprint: git takes this server's key from now on.</comment>
+  </data>
+  <data name="sheet_word_git_key_brought" xml:space="preserve">
+    <value>Adds your own SSH key</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the key's name and fingerprint: the person adds an SSH key that they already have.</comment>
+  </data>
+  <data name="sheet_word_git_key_made" xml:space="preserve">
+    <value>Makes a new SSH key</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the key's name and fingerprint: this browser makes a new SSH key for git.</comment>
+  </data>
+  <data name="sheet_word_git_key_replaced" xml:space="preserve">
+    <value>Replaces an SSH key</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the new key's name, its fingerprint and the repositories that it opens: an SSH key takes another's place.</comment>
+  </data>
+  <data name="sheet_word_git_repository" xml:space="preserve">
+    <value>Lets your agents use a repository</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the repository's name and the key that opens it: the person's agents may use this git repository.</comment>
+  </data>
+  <data name="sheet_word_git_repository_cloud" xml:space="preserve">
+    <value>Lets your agents use a repository, on your cloud computers too</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens, above the repository's name and the key that opens it: the person's agents may use this git repository, also those that run on the person's cloud computers.</comment>
+  </data>
+  <data name="sheet_word_key_changed" xml:space="preserve">
+    <value>Changes what your own key may be used for</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: the models or the monthly limit of the person's own key change.</comment>
+  </data>
+  <data name="sheet_word_key_connected" xml:space="preserve">
+    <value>Connects your own key</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: a key of the person's own at a company that runs AI models is saved for their agents.</comment>
+  </data>
+  <data name="sheet_word_key_kept" xml:space="preserve">
+    <value>Keeps a key that a device you removed also had</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: a device that the person removed had this key too, and they say that it need not be replaced. The device's name follows.</comment>
+  </data>
+  <data name="sheet_word_key_replaced" xml:space="preserve">
+    <value>Replaces your own key</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: another key takes the place of the one that the person's agents use.</comment>
+  </data>
   <data name="sheet_word_member_admitted" xml:space="preserve">
     <value>Lets a person in</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a person's address and role: what happens.</comment>
@@ -28247,9 +28715,17 @@ world's content</value>
     <value>Lets this browser use what another network shares</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over what another network shares: what happens.</comment>
   </data>
+  <data name="sheet_word_ssh_key_revoked" xml:space="preserve">
+    <value>Removes an SSH key</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the title of one change that the passkey confirms. An SSH key that one of the person's devices registered is removed. The device and the key stand under it.</comment>
+  </data>
   <data name="sheet_word_versions_deleted" xml:space="preserve">
     <value>Old versions are deleted</value>
     <comment>A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the heading above its lines, which says what happens.</comment>
+  </data>
+  <data name="sheet_word_work_lost" xml:space="preserve">
+    <value>Everything on its machine, and work that your agents haven’t pushed to a repository</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io), before an enclave is deleted: a warning after the label sheet_fact_cloud_loses (Gone for good). Its machine is the cloud computer; agents worked on it.</comment>
   </data>
   <data name="shortcut_connect_long" xml:space="preserve">
     <value>Connect to URnetwork</value>
@@ -28286,6 +28762,10 @@ world's content</value>
   <data name="sidecar_add_sign_in_first" xml:space="preserve">
     <value>Add a sign-in to this account first, so you can get back to it.</value>
     <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_notice_answer" xml:space="preserve">
+    <value>Your request was answered</value>
+    <comment>A phone's notification while the app is closed: a teammate answered the person's own request for access to something of the team's. It shows on a locked phone too, so it names neither the answer, nor the person, nor what was asked for.</comment>
   </data>
   <data name="sidecar_notice_approval" xml:space="preserve">
     <value>An approval waits for you</value>
@@ -29822,8 +30302,8 @@ world's content</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance.</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
+    <value>You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
     <value>Web search without an account</value>
@@ -29902,12 +30382,12 @@ world's content</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results.</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
+    <value>Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results.</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
-    <value>Parallel, and Vercel, which hosts its gateway</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
+    <value>Brave, or Parallel and Vercel, which hosts its gateway</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
   </data>
   <data name="site_bot_page_words_tee" xml:space="preserve">
     <value>In a TEE</value>
@@ -30264,6 +30744,10 @@ world's content</value>
   <data name="site_consent_command_network" xml:space="preserve">
     <value>in your network {}</value>
     <comment>ur.io/authorize and ur.io/authorize/device: goes on from the heading "{app} wants to run one command". {network} is the network's name.</comment>
+  </data>
+  <data name="site_consent_command_secret" xml:space="preserve">
+    <value>With a secret that ur sends once you allow it</value>
+    <comment>ur.io/authorize and ur.io/authorize/device: a line among the fields of a terminal's command, in place of a secret that the person typed there, such as an identity provider's client secret. ur is the command's name and is never translated.</comment>
   </data>
   <data name="site_consent_command_title" xml:space="preserve">
     <value>{} wants to run one command</value>
@@ -36182,10 +36666,6 @@ as it should be.</value>
     <value>This team has no plan. It has the limits of Community.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
   </data>
-  <data name="team_plan_on_web" xml:space="preserve">
-    <value>More seats are sold on ur.io.</value>
-    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
-  </data>
   <data name="team_plan_other_team" xml:space="preserve">
     <value>You already made another network a team. A person can do this once.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.</comment>
@@ -38317,6 +38797,26 @@ as it should be.</value>
   <data name="this_region" xml:space="preserve">
     <value>this region</value>
     <comment>dns settings</comment>
+  </data>
+  <data name="thread_search_passed_busy" xml:space="preserve">
+    <value>{0} had too many searches at once, so {1} answered this one. {0} may have read it too.</value>
+    <comment>A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first had too many at once.</comment>
+  </data>
+  <data name="thread_search_passed_closed" xml:space="preserve">
+    <value>Searches with {0} are turned off, so {1} answered this one. {0} may have read it too.</value>
+    <comment>A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. URnetwork turned searches with the first off.</comment>
+  </data>
+  <data name="thread_search_passed_payment" xml:space="preserve">
+    <value>{0} asked for a payment that isn't allowed, so nothing was paid to it and {1} answered. {0} may have read the search too.</value>
+    <comment>A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first asked for more money than allowed, or for it to be paid to an unknown address.</comment>
+  </data>
+  <data name="thread_search_passed_refused" xml:space="preserve">
+    <value>{0} refused the search, so {1} answered it. {0} may have read it too.</value>
+    <comment>A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first takes no searches from URnetwork.</comment>
+  </data>
+  <data name="thread_search_passed_unavailable" xml:space="preserve">
+    <value>{0} didn't answer, so {1} did. {0} may have read the search too.</value>
+    <comment>A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first gave no answer.</comment>
   </data>
   <data name="tile_status_connected" xml:space="preserve">
     <value>Connected</value>

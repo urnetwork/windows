@@ -320,6 +320,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     AddDefault(items);
     AddRules(items);
     if (now.can_set_cache) AddCache(items);
+    AddSearch(items);
     items.push_back({.key = "more",
                      .part = kit::Group{{{.key = "to-tuning",
                                           .title = Loc("tuning_title"),
@@ -462,6 +463,26 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     if (!shares.rows.empty()) items.push_back({.key = "cache-shares", .part = std::move(shares)});
   }
 
+  // Who reads what is searched for: each choice says whom a search goes to and what it
+  // costs. With an older daemon there is nothing to choose.
+  void AddSearch(std::vector<kit::Item>& items) {
+    std::vector<urnet::SidecarModelSearchEngineRow> engines = ValuesOf(shown_->search_engines);
+    if (engines.empty()) return;
+    kit::Group group;
+    for (size_t at = 0; at < engines.size(); ++at) {
+      const std::string& id = engines[at].id;
+      group.rows.push_back({.key = "search-" + id,
+                            .title = SearchEngineName(engines[at]),
+                            .whole = true,
+                            .supporting = SearchEngineNote(engines, at),
+                            .end = kit::End::Choice(id == shown_->search_engine),
+                            .enabled = shown_->can_change && engines[at].state_id.empty(),
+                            .press = [this, id] { Act([id](const Controller& c) { c.setSearchEngine(id); }); }});
+    }
+    items.push_back({.key = "search-title", .part = kit::SectionTitle{Loc("models_search_engine")}});
+    items.push_back({.key = "search", .part = std::move(group)});
+  }
+
   // ---- the page beside it ----
 
   // What was chosen and not saved goes.
@@ -578,6 +599,10 @@ void AddModelSettings(Areas& areas, std::shared_ptr<RunLink> link) {
   add("bot.model-settings", SampleModelSettings());
   add("bot.model-settings-allowed", SampleModelsAllowed());
   add("bot.model-settings-reset", SampleModelsReset());
+  Snapshot searches = SampleModelSettings();
+  searches.search_engine = urnet::SidecarModelSearchEngineParallel;
+  (*searches.search_engines)[1].state_id = urnet::SidecarModelSearchEngineTeamOff;
+  add("bot.model-settings-search", std::move(searches));
   Snapshot unreadable = SampleModelSettings();
   unreadable.unreadable = true;
   unreadable.unreadable_reason = "A newer app wrote them.";

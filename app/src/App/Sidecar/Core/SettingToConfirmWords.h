@@ -20,6 +20,7 @@ inline const char* SettingNameKey(std::string_view setting) {
   if (setting == "models.any_seller") return "models_any_seller";
   if (setting == "models.mcp_mail") return "settings_confirm_name_mcp_mail";
   if (setting == "models.sign_in_mail") return "settings_confirm_name_sign_in_mail";
+  if (setting == "models.search_engine") return "models_search_engine";
   if (setting == "harness.cache_longer") return "models_cache_longer";
   if (setting == "deadline_defaults") return "settings_confirm_name_deadlines";
   if (setting == "compute.disclosures") return "settings_confirm_name_disclosures";

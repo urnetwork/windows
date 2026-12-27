@@ -4111,7 +4111,7 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>Pro yang sudah Anda miliki tetap ada di akun Anda. Pembelian di versi TestFlight hanya uji coba, jadi beli atau perpanjang Pro di aplikasi App Store atau di ur.io.</value>
+    <value>Pro yang sudah Anda miliki tetap ada di akun Anda. Pembelian di versi TestFlight hanya uji coba, jadi beli atau perpanjang Pro di aplikasi App Store.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
@@ -15056,6 +15056,10 @@ cara yang benar</value>
     <value>Anda juga bisa memilih lokasi lain atau "Penyedia terbaik yang tersedia" di daftar.</value>
     <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
+  <data name="extension_waiting_sign_in" xml:space="preserve">
+    <value>Data Anda mungkin sudah habis. Masuk lagi untuk memeriksanya.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork tidak dapat membatasi WebRTC di browser ini, jadi situs web masih dapat melihat alamat IP asli Anda melalui WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -23262,7 +23266,7 @@ konten dunia</value>
     <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
-    <value>Komputer ini tidak bisa memastikan bahwa ini Anda, padahal kode pemulihan memerlukannya. Lanjutkan dulu tanpa kata-kata itu, lalu buat kode nanti di perangkat lain.</value>
+    <value>Komputer ini tidak bisa memastikan bahwa ini Anda, padahal kode pemulihan memerlukannya. Lanjutkan dulu tanpa kata-kata itu. Untuk membuat kode di sini nanti, beri kata sandi pada akun Anda di komputer ini, atau di Linux instal paket URnetwork.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
   </data>
   <data name="set_up_error_presence" xml:space="preserve">
@@ -27798,10 +27802,6 @@ sebagaimana mestinya.</value>
   <data name="team_plan_none" xml:space="preserve">
     <value>Tim ini tidak punya paket. Batasnya adalah batas Community.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
-  </data>
-  <data name="team_plan_on_web" xml:space="preserve">
-    <value>Kursi tambahan dijual di ur.io.</value>
-    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
   </data>
   <data name="team_plan_other_team" xml:space="preserve">
     <value>Anda sudah menjadikan jaringan lain sebuah tim. Setiap orang hanya bisa melakukannya sekali.</value>

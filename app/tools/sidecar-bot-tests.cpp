@@ -25,6 +25,7 @@
 #include "Sidecar/Areas/Bot/FileText.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Core/Evidence.h"
+#include "Sidecar/Core/SearchEngineWords.h"
 
 namespace {
 
@@ -349,6 +350,25 @@ void FileCases() {
 
 }  // namespace
 
+// Another company may have read a search before the one that answered it: whatever the
+// reason, also one of a newer daemon, the person is told.
+void SearchCases() {
+  using urnw::sidecar::SearchEngineOffKey;
+  using urnw::sidecar::SearchPassedKey;
+  const std::pair<const char*, std::string> kPassed[] = {
+      {"unavailable", "unavailable"}, {"offer", "unavailable"}, {"refused", "refused"}, {"rate_limited", "busy"},
+      {"price", "payment"},           {"payee", "payment"},     {"closed", "closed"},   {"a_newer_one", "unavailable"},
+      {"", "unavailable"}};
+  for (const auto& [reason, key] : kPassed) {
+    Check(SearchPassedKey(reason) == "thread_search_passed_" + key, "a company that was asked first is told");
+  }
+  Check(!SearchEngineOffKey(""), "a company that is offered can be chosen");
+  Check(SearchEngineOffKey("team_off") == std::string("models_search_engine_team_off"), "the team's rule is told");
+  Check(SearchEngineOffKey("not_offered") == std::string("models_search_engine_not_offered") &&
+            SearchEngineOffKey("a_newer_one") == std::string("models_search_engine_not_offered"),
+        "one that is off can't be chosen, whatever the reason");
+}
+
 int main() {
   StreamCases();
   ChangeCases();
@@ -357,6 +377,7 @@ int main() {
   GapCases();
   EvidenceCases();
   FileCases();
+  SearchCases();
   std::cout << "sidecar bot: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

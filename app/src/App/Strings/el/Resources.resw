@@ -4131,7 +4131,7 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>Το Pro που έχετε ήδη παραμένει στον λογαριασμό σας. Οι αγορές σε έκδοση TestFlight είναι μόνο δοκιμαστικές, γι’ αυτό αγοράστε ή ανανεώστε το Pro στην εφαρμογή του App Store ή στο ur.io.</value>
+    <value>Το Pro που έχετε ήδη παραμένει στον λογαριασμό σας. Οι αγορές σε έκδοση TestFlight είναι μόνο δοκιμαστικές, γι’ αυτό αγοράστε ή ανανεώστε το Pro στην εφαρμογή του App Store.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
@@ -15244,6 +15244,10 @@
     <value>Μπορείτε επίσης να επιλέξετε από τη λίστα άλλη τοποθεσία ή «Καλύτερος διαθέσιμος πάροχος».</value>
     <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
+  <data name="extension_waiting_sign_in" xml:space="preserve">
+    <value>Ίσως έχουν εξαντληθεί τα δεδομένα σας. Συνδεθείτε ξανά για να το ελέγξετε.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>Το URnetwork δεν μπορεί να περιορίσει το WebRTC σε αυτό το πρόγραμμα περιήγησης, οπότε οι ιστότοποι μπορούν ακόμα να βλέπουν την πραγματική σας διεύθυνση IP μέσω WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -23622,7 +23626,7 @@
     <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
-    <value>Αυτός ο υπολογιστής δεν μπορεί να ελέγξει ότι είστε εσείς, και ο κωδικός ανάκτησης το χρειάζεται. Συνεχίστε προς το παρόν χωρίς τις λέξεις και δημιουργήστε κωδικό αργότερα σε άλλη συσκευή.</value>
+    <value>Αυτός ο υπολογιστής δεν μπορεί να ελέγξει ότι είστε εσείς, και ο κωδικός ανάκτησης το χρειάζεται. Συνεχίστε προς το παρόν χωρίς τις λέξεις. Για να δημιουργήσετε κωδικό εδώ αργότερα, ορίστε κωδικό πρόσβασης για τον λογαριασμό σας σε αυτόν τον υπολογιστή ή, στο Linux, εγκαταστήστε το πακέτο του URnetwork.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
   </data>
   <data name="set_up_error_presence" xml:space="preserve">
@@ -28238,10 +28242,6 @@
   <data name="team_plan_none" xml:space="preserve">
     <value>Αυτή η ομάδα δεν έχει πρόγραμμα. Ισχύουν τα όρια του Community.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
-  </data>
-  <data name="team_plan_on_web" xml:space="preserve">
-    <value>Περισσότερες θέσεις πωλούνται στο ur.io.</value>
-    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
   </data>
   <data name="team_plan_other_team" xml:space="preserve">
     <value>Έχετε ήδη κάνει ομάδα ένα άλλο δίκτυο. Κάθε άτομο μπορεί να το κάνει μία φορά.</value>

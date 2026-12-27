@@ -342,6 +342,11 @@ Settings SampleModelSettings() {
   share.name = "DeepSeek R2";
   share.cached_basis_points = 6'200;
   now.cache_rows = {share};
+  now.search_engine = urnet::SidecarModelSearchEngineAuto;
+  now.search_engines = urnet::SidecarModelSearchEngineRowList{
+      {urnet::SidecarModelSearchEngineAuto, "", "", ""},
+      {urnet::SidecarModelSearchEngineBrave, "Brave", "0.005", ""},
+      {urnet::SidecarModelSearchEngineParallel, "Parallel", "0.004", ""}};
   now.allowed_count = 38;
   now.model_count = 41;
   now.residency.emplace();

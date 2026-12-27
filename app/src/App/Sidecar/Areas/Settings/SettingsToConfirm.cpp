@@ -23,6 +23,12 @@ namespace {
 // One of the setting's own words, as its page has it.
 hstring WordOf(const std::string& key, const std::string& word) {
   if (key == urnet::SidecarSettingApprovals && word == "ask") return Loc("settings_auto_approval_ask");
+  if (key == urnet::SidecarSettingModelsSearchEngine) {
+    if (word == urnet::SidecarModelSearchEngineAuto) return Loc("models_search_engine_auto");
+    // the companies' own names
+    if (word == urnet::SidecarModelSearchEngineBrave) return L"Brave";
+    if (word == urnet::SidecarModelSearchEngineParallel) return L"Parallel";
+  }
   if (word == "auto") return Loc("auto");
   if (word == "on") return Loc("on");
   if (word == "off") return Loc("off");
@@ -53,6 +59,7 @@ hstring SettingValueWords(const std::string& key, const urnet::SidecarSettingVal
     }
     return lines.empty() ? Loc("settings_confirm_list_none") : bot::RowLines(lines);
   }
+  if (key == urnet::SidecarSettingModelsSearchEngine) return Loc("models_search_engine_auto");
   return Loc("default_option");
 }
 

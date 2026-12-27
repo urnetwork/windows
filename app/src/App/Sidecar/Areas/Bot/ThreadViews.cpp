@@ -12,6 +12,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 
@@ -256,7 +257,9 @@ class ThreadRowView::CallPart final : public Part {
     card_.Child(card);
     terms_ = kit::MakeText(L"KitDetailTextStyle");
     root_.Children().Append(card_);
+    passed_ = kit::MakeText(L"KitDetailTextStyle");
     root_.Children().Append(found_.root());
+    root_.Children().Append(passed_);
     root_.Children().Append(seenBy_);
     root_.Children().Append(terms_);
   }
@@ -417,6 +420,14 @@ class ThreadRowView::CallPart final : public Part {
     }
     SetShown(found_.root(), !rows.empty());
     found_.Show(rows);
+    // another company may have read the search before: that shows always, whatever is folded
+    std::vector<hstring> passed;
+    if (named) {
+      for (const auto& each : ValuesOf(tool.search->passed_over)) {
+        passed.push_back(SearchPassedWords(each, tool.search->provider_name));
+      }
+    }
+    SetWords(passed_, RowLines(passed));
     SetShown(seenBy_, named);
     if (named) ShowPillLine(seenBy_, NameText(tool.search->provider_name), TierPill(tool.search->tier_id), cost);
     SetWords(terms_, terms.empty() ? terms : FactsLine({terms, cost}));
@@ -447,6 +458,8 @@ class ThreadRowView::CallPart final : public Part {
   controls::StackPanel diff_;
   controls::Button all_{nullptr};
   kit::GroupView found_;
+  // who was asked before the one that answered
+  TextBlock passed_{nullptr};
   const controls::Panel seenBy_ = MakePillLine();
   TextBlock terms_{nullptr};
 };

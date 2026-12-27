@@ -6,8 +6,6 @@
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Windows.Foundation.h>
 
-#include <charconv>
-#include <cmath>
 #include <optional>
 #include <string>
 #include <utility>
@@ -54,14 +52,6 @@ struct Target {
     return {parts[0], parts[1], parts[2], parts[3], parts[4]};
   }
 };
-
-// What a search costs is written as an exact decimal number.
-std::optional<int64_t> NanoUsdOf(const std::string& usd) {
-  double value = 0;
-  const auto read = std::from_chars(usd.data(), usd.data() + usd.size(), value);
-  if (read.ec != std::errc{} || read.ptr != usd.data() + usd.size()) return std::nullopt;
-  return std::llround(value * 1e9);
-}
 
 class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
  public:

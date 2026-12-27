@@ -267,6 +267,7 @@ void TestSettingToConfirmWords() {
       {"models.any_seller", "models_any_seller"},
       {"models.mcp_mail", "settings_confirm_name_mcp_mail"},
       {"models.sign_in_mail", "settings_confirm_name_sign_in_mail"},
+      {"models.search_engine", "models_search_engine"},
       {"harness.cache_longer", "models_cache_longer"},
       {"deadline_defaults", "settings_confirm_name_deadlines"},
       {"compute.disclosures", "settings_confirm_name_disclosures"},

@@ -37,6 +37,8 @@ hstring ModelTagWords(const std::optional<urnet::SidecarModelTag>& tag);
 // "Local · free", the prices of a million tokens, or the catalog's words for a plan or a pair.
 hstring ModelPriceWords(const urnet::SidecarModelRow& row);
 hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers);
+// What a search costs, which is written as an exact decimal number; none for not known.
+std::optional<int64_t> NanoUsdOf(const std::string& usd);
 // Its company, label, harness and what it is told, whole. Its name is its row's title.
 hstring ModelMemberWords(const urnet::SidecarModelMember& member);
 // "US$0.04 per finished task · 83% success · 12 min".
@@ -65,6 +67,13 @@ std::optional<kit::Row> NoModelWayRow(const urnet::SidecarNoModelWay& way);
 hstring WayWords(const std::string& kind, const std::string& target);
 hstring WaySeesWords(const std::string& kind);
 hstring WayRefusalWords(const urnet::SidecarModelExitRow& way);
+
+// Who web searches go to, as one of the choices: a company's own name, or "Automatic".
+hstring SearchEngineName(const urnet::SidecarModelSearchEngineRow& engine);
+// What the choice at `at` means and costs, or why it can't be made.
+hstring SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRow>& engines, size_t at);
+// That a search was sent to one company and `next` answered it: the first may have read it.
+hstring SearchPassedWords(const urnet::SidecarThreadSearchPassed& passed, const std::string& next);
 
 // Where models may run.
 hstring ResidencyRuleWords(const std::string& rule);
