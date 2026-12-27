@@ -2625,6 +2625,22 @@
     <value>Nové v tomto schválení</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
   </data>
+  <data name="approval_file_again" xml:space="preserve">
+    <value>Otevřít znovu</value>
+    <comment>The same button as approval_file_open once the person has seen that file whole: it shows the file again.</comment>
+  </data>
+  <data name="approval_file_failed" xml:space="preserve">
+    <value>Tento soubor nelze zobrazit, takže zprávu tady nemůžete schválit.</value>
+    <comment>Android Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this phone cannot approve the message.</comment>
+  </data>
+  <data name="approval_file_open" xml:space="preserve">
+    <value>Otevřít</value>
+    <comment>Android Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.</comment>
+  </data>
+  <data name="approval_files_first" xml:space="preserve">
+    <value>Než žádost schválíte, otevřete každý soubor.</value>
+    <comment>Android Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.</comment>
+  </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>Pro podporu</value>
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
@@ -3944,6 +3960,10 @@
   <data name="approvals_lasting_ask_limit" xml:space="preserve">
     <value>Znovu platí předchozí limit. Co už bylo utraceno, zůstává utracené.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
+  </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>Pošta na tuto doménu se odešle, jen když půjde ověřit její poštovní server.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
   </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>Druhá síť a ta vaše se už tímto způsobem nespojí.</value>
@@ -5494,6 +5514,10 @@
     <value>Neodesláno: {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
+  <data name="bot_agents_requests_unread" xml:space="preserve">
+    <value>Žádosti vašich agentů se ještě načítají. Některé tu mohou chybět.</value>
+    <comment>The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.</comment>
+  </data>
   <data name="bot_agents_search" xml:space="preserve">
     <value>Hledat agenty a zprávy</value>
     <comment>The agents’ feed (T5, T6).</comment>
@@ -5746,6 +5770,10 @@
     <value>Změny sloučeny</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
+  <data name="bot_file_open_in" xml:space="preserve">
+    <value>Otevřeno v {0} na {1}</value>
+    <comment>Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.</comment>
+  </data>
   <data name="bot_file_redo" xml:space="preserve">
     <value>Znovu</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
@@ -5989,6 +6017,10 @@
   <data name="bot_run_approval_title" xml:space="preserve">
     <value>Vyžaduje schválení</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
+  </data>
+  <data name="bot_run_approval_unsent" xml:space="preserve">
+    <value>Odpověděli jste, ale vaše odpověď ještě nebyla odeslána</value>
+    <comment>Android Bot tab, on the card of an agent's request for approval: the person approved or denied it on this phone, and the phone has not been able to send the answer yet. It goes out by itself and takes no second answer.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
     <value>Schválit</value>
@@ -8163,6 +8195,14 @@ správným způsobem</value>
     <value>Počet zablokovaných odesílatelů je {}</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_cleanup_contacts" xml:space="preserve">
+    <value>Vynechat lidi z mých kontaktů</value>
+    <comment>Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.</comment>
+  </data>
+  <data name="burner_cleanup_contacts_line" xml:space="preserve">
+    <value>E-mailové adresy vašich kontaktů se čtou jen v tomto telefonu a neopustí ho.</value>
+    <comment>Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.</comment>
+  </data>
   <data name="burner_cleanup_count" xml:space="preserve">
     <value>Průvodce blokováním · {} odesílatelů ke kontrole</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -9026,6 +9066,18 @@ správným způsobem</value>
   <data name="burner_left_out_text" xml:space="preserve">
     <value>Toto je jen text zprávy. Zařízení ji neumí zobrazit tak, jak byla odeslána.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email whose layout could not be read, so its plain text shows instead.</comment>
+  </data>
+  <data name="burner_limit_bytes" xml:space="preserve">
+    <value>Vaše síť dosáhla denního limitu objemu pošty ve svém tarifu: {}.</value>
+    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a size, such as 50 MB: how much mail a day the network may send.</comment>
+  </data>
+  <data name="burner_limit_recipients" xml:space="preserve">
+    <value>Vaše síť dosáhla denního limitu příjemců ve svém tarifu: {}.</value>
+    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many people a day the network may write to.</comment>
+  </data>
+  <data name="burner_limit_sends" xml:space="preserve">
+    <value>Vaše síť dosáhla denního limitu odeslání ve svém tarifu: {}.</value>
+    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many times a day the network may send.</comment>
   </data>
   <data name="burner_link_line" xml:space="preserve">
     <value>Otevře se v prohlížeči. Ověřte, že víte, komu patří.</value>
@@ -13755,6 +13807,34 @@ správným způsobem</value>
     <value>Smazat můj účet</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
+  <data name="delete_account_connections" xml:space="preserve">
+    <value>Smazáním účtu skončí i tato přihlášení:</value>
+    <comment>Android, the delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.</comment>
+  </data>
+  <data name="delete_account_connections_anyway" xml:space="preserve">
+    <value>Přesto smazat</value>
+    <comment>Android, the delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.</comment>
+  </data>
+  <data name="delete_account_connections_check_failed" xml:space="preserve">
+    <value>Připojené služby se nepodařilo načíst. Zkuste to znovu, protože po smazání účtu už jejich přihlášení nic neukončí.</value>
+    <comment>Android, the delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.</comment>
+  </data>
+  <data name="delete_account_connections_checking" xml:space="preserve">
+    <value>Kontrolujeme vaše připojené služby…</value>
+    <comment>Android, the delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.</comment>
+  </data>
+  <data name="delete_account_connections_not_ended" xml:space="preserve">
+    <value>Účet zatím není smazaný, protože tato přihlášení se nepodařilo ukončit. Zkuste to znovu, nebo účet přesto smažte a přihlášení skončí, až se nějakou dobu nepoužijí:</value>
+    <comment>Android, the delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.</comment>
+  </data>
+  <data name="delete_account_connections_page" xml:space="preserve">
+    <value>Odebrat přístup URnetwork na stránce {}</value>
+    <comment>Android, the delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.</comment>
+  </data>
+  <data name="delete_account_connections_row" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Android, the delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.</comment>
+  </data>
   <data name="delete_account_effect" xml:space="preserve">
     <value>Přijdete o přihlášení, členství ve všech týmech a případnou osobní síť. Týmy zůstanou zachovány.</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
@@ -15262,6 +15342,10 @@ správným způsobem</value>
   <data name="device_clock_fix_dual_boot" xml:space="preserve">
     <value>Pokud na tomto počítači běží i jiný operační systém nebo jde o virtuální počítač, mohou se neshodovat v tom, v jakém časovém pásmu jsou hardwarové hodiny: nastavte oba tak, aby je udržovaly v UTC.</value>
     <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
+  <data name="device_clock_settings" xml:space="preserve">
+    <value>Datum a čas</value>
+    <comment>The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.</comment>
   </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>Toto zařízení je viditelné pro ostatní</value>
@@ -20118,10 +20202,6 @@ správným způsobem</value>
     <value>Úroveň soukromí tohoto modelu je vypnutá. Vyberte jiný model.</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>Vyhledávání na webu je vypnuté, protože je vypnutá úroveň „Bez soukromí“.</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>Zobrazit, kdo to může číst</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -20465,6 +20545,10 @@ správným způsobem</value>
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>Váš tým nepovoluje hledání přes {}.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>{} nedostává žádná hledání, dokud je jeho úroveň soukromí vypnutá.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.</comment>
   </data>
   <data name="models_seller_prices.one" xml:space="preserve">
     <value>Od {0} za vstup / {1} za výstup za milion tokenů u {2} ověřeného prodejce</value>
@@ -21931,6 +22015,10 @@ Získejte svůj bonus vytvořením sítě!</value>
     <value>Aktivní</value>
     <comment>Android Settings L18 other-device revocation review. Active</comment>
   </data>
+  <data name="other_device_lose" xml:space="preserve">
+    <value>Může být s tímto zařízením ztraceno</value>
+    <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
+  </data>
   <data name="other_device_lost" xml:space="preserve">
     <value>Zařízení je ztracené</value>
     <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
@@ -22497,8 +22585,8 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_harness_note" xml:space="preserve">
-    <value>Menší modely dostávají více pokynů, silnější méně.</value>
-    <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
+    <value>Více struktury pro menší modely, méně pro ty silné.</value>
+    <comment>The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.</comment>
   </data>
   <data name="picker_hidden.one" xml:space="preserve">
     <value>{} další model</value>
@@ -22581,16 +22669,16 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
   </data>
   <data name="picker_strong" xml:space="preserve">
-    <value>Režim silného modelu</value>
-    <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
+    <value>Silný harness</value>
+    <comment>The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.</comment>
   </data>
   <data name="picker_use_for" xml:space="preserve">
     <value>Použít pro {}</value>
     <comment>The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.</comment>
   </data>
   <data name="picker_weak" xml:space="preserve">
-    <value>Režim slabého modelu</value>
-    <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
+    <value>Slabý harness</value>
+    <comment>The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.</comment>
   </data>
   <data name="picker_why_best" xml:space="preserve">
     <value>Nejvíc práce za vaše peníze a čas</value>
@@ -23092,6 +23180,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Shody {0} · Spuštění {1} · Exporty {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
+  <data name="private_counts_more" xml:space="preserve">
+    <value>{0} poznámek v paměti · {1} vláken · {2} dalších záznamů</value>
+    <comment>Android confirmation of a redaction: where else the value stands, under the matches, runs and exports.</comment>
+  </data>
   <data name="private_decision" xml:space="preserve">
     <value>Rozhodnutí</value>
     <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
@@ -23303,6 +23395,14 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="private_title" xml:space="preserve">
     <value>Soukromí</value>
     <comment>Android privacy settings and secure prompts. The title text.</comment>
+  </data>
+  <data name="private_unreached" xml:space="preserve">
+    <value>Text mohou stále obsahovat dřívější výstupy a protokoly terminálu, schránky, oznámení, snímky obrazovky a vložené kopie.</value>
+    <comment>Android, after a redaction: the places no program can take the text back from.</comment>
+  </data>
+  <data name="private_unverified" xml:space="preserve">
+    <value>Nepotvrzeno. Nic se neodeslalo. Zkuste to znovu.</value>
+    <comment>Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.</comment>
   </data>
   <data name="private_use_run" xml:space="preserve">
     <value>Použít pro toto spuštění</value>
@@ -24307,6 +24407,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="programs_share_closed" xml:space="preserve">
     <value>Teď ho nemůže otevřít nikdo: vaše síť sdílení vypnula nebo toto zařízení její nastavení ještě nenačetlo</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
+  </data>
+  <data name="programs_share_description" xml:space="preserve">
+    <value>Popis (nepovinný)</value>
+    <comment>The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
     <value>Nastavení vaší sítě ho teď dovoluje otevřít jen jejím členům</value>
@@ -25432,6 +25536,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Aktualizujte URnetwork na tomto počítači, aby jeho porty mohly mít veřejné názvy.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
   </data>
+  <data name="publish_name_open_until_ended" xml:space="preserve">
+    <value>Otevřeno, dokud to neukončíte</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.</comment>
+  </data>
   <data name="publish_name_opening" xml:space="preserve">
     <value>Otevírání. Certifikát může trvat několik minut. Aplikaci můžete zavřít.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
@@ -25523,6 +25631,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>Neznámý program</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_until_ended" xml:space="preserve">
+    <value>Dokud to neukončím</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>Záznamy DNS</value>
@@ -28741,6 +28853,10 @@ kontent světa</value>
     <value>Weby ke stažení při instalaci</value>
     <comment>Android personal skill review, setup.</comment>
   </data>
+  <data name="skills_setup_minutes" xml:space="preserve">
+    <value>Časový limit instalace v minutách</value>
+    <comment>Android personal skill review: the value beside it is the most minutes the skill's setup may take.</comment>
+  </data>
   <data name="skills_size" xml:space="preserve">
     <value>Velikost stroje</value>
     <comment>Android personal skill review, size.</comment>
@@ -29393,6 +29509,18 @@ jaký by měl být.</value>
     <value>Mezipaměť tohoto zařízení: {}, bez limitu</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
+  <data name="storage_cache_change" xml:space="preserve">
+    <value>Nastavení mezipaměti</value>
+    <comment>Account › Storage (ST4): the button that opens the editor of this phone's cache of a store another device holds.</comment>
+  </data>
+  <data name="storage_cache_default" xml:space="preserve">
+    <value>Výchozí nastavení tohoto telefonu</value>
+    <comment>Account › Storage (ST4): a choice of the cache editor: the size the app sets on phones by itself, 2 GiB.</comment>
+  </data>
+  <data name="storage_cache_line" xml:space="preserve">
+    <value>Jako první odejdou synchronizované položky, které jste nejdéle nepoužili. Co máte uložené offline a změny čekající na synchronizaci zůstanou.</value>
+    <comment>Account › Storage (ST4): what a cache at its limit drops, and what it never drops.</comment>
+  </data>
   <data name="storage_cap" xml:space="preserve">
     <value>Limit úložiště</value>
     <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
@@ -29409,9 +29537,21 @@ jaký by měl být.</value>
     <value>To je méně, než se teď používá, takže nejdéle nepoužité kopie se z tohoto zařízení odstraní. Co čeká na synchronizaci nebo je ponecháno offline, zůstane.</value>
     <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
   </data>
+  <data name="storage_cap_limit" xml:space="preserve">
+    <value>Omezit úložiště</value>
+    <comment>Account › Storage (ST4): a choice of the cap editor: a size the person types.</comment>
+  </data>
+  <data name="storage_cap_line" xml:space="preserve">
+    <value>Po dosažení limitu nelze nic přidávat. Číst, mazat a měnit nastavení můžete dál.</value>
+    <comment>Account › Storage (ST4): what a store at its cap does: files, mail and history are no longer added, while reading, deleting and changing settings still work.</comment>
+  </data>
   <data name="storage_cap_none" xml:space="preserve">
     <value>Bez limitu</value>
     <comment>Account &gt; Storage: this device's storage has no cap</comment>
+  </data>
+  <data name="storage_cap_none_line" xml:space="preserve">
+    <value>Využít volné místo na disku</value>
+    <comment>Account › Storage (ST4): the line under "No cap": the store or the cache may use what the disk has.</comment>
   </data>
   <data name="storage_cap_of" xml:space="preserve">
     <value>Limit {}</value>
@@ -29420,6 +29560,10 @@ jaký by měl být.</value>
   <data name="storage_cap_refuses" xml:space="preserve">
     <value>To je méně, než se teď používá. Nové soubory, pošta a historie se neuloží, dokud nebude místo. Nic se nesmaže.</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
+  </data>
+  <data name="storage_cap_size" xml:space="preserve">
+    <value>Velikost v GB</value>
+    <comment>Account › Storage (ST4): the label of the field where the person types a cap, in gigabytes, the unit the screen shows its sizes in.</comment>
   </data>
   <data name="storage_cap_store_note" xml:space="preserve">
     <value>Při dosažení limitu se nové soubory, pošta a historie neuloží, dokud nebude místo. Číst a mazat jde dál.</value>
@@ -29529,6 +29673,46 @@ jaký by měl být.</value>
     <value>Otevřete URnetwork na zařízení, které jste nastavili jako první. Dokončí nastavení vašeho soukromého úložiště.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
+  <data name="storage_format_drop" xml:space="preserve">
+    <value>Mazat odstraněnou historii</value>
+    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: history the person removed is deleted.</comment>
+  </data>
+  <data name="storage_format_drop_line" xml:space="preserve">
+    <value>Odstraněná historie se po uplynutí čekací doby trvale smaže.</value>
+    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
+  </data>
+  <data name="storage_format_line" xml:space="preserve">
+    <value>Když je zapnutý, cesta může být bez verzování, uchovávají se vyhledávací index a přihlášení k tarifům a historii lze odstranit. Samotné zapnutí nic nesmaže.</value>
+    <comment>Account › Storage (ST4): what storage format 2 allows. "Plan sign-ins" are the person's logins to AI companies' plans.</comment>
+  </data>
+  <data name="storage_format_off" xml:space="preserve">
+    <value>Vypnout formát úložiště 2</value>
+    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned off.</comment>
+  </data>
+  <data name="storage_format_off_line" xml:space="preserve">
+    <value>Co je zapsáno, zůstane čitelné. Co formát 2 potřebuje, bude od teď odmítnuto a nic dalšího se podle něj nesmaže.</value>
+    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned off.</comment>
+  </data>
+  <data name="storage_format_on" xml:space="preserve">
+    <value>Zapnout formát úložiště 2</value>
+    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned on.</comment>
+  </data>
+  <data name="storage_format_on_line" xml:space="preserve">
+    <value>Repozitář na něj přejde při prvním zápisu, který ho potřebuje, a zpět se už nevrátí. Zařízení se starší verzí aplikace ho nepřečte, dokud se neaktualizuje, a do hostovaného úložiště URnetwork ho lze přesunout, až bude pro vaši síť přijímat formát 2.</value>
+    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned on. A repo is one of the person's storage repositories.</comment>
+  </data>
+  <data name="storage_format_purge" xml:space="preserve">
+    <value>Mazat nahrazený obsah</value>
+    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: earlier content of a file without versions is deleted.</comment>
+  </data>
+  <data name="storage_format_purge_line" xml:space="preserve">
+    <value>Obsah nahrazený na cestě s vypnutým verzováním se asi po minutě trvale smaže.</value>
+    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
+  </data>
+  <data name="storage_format_switch" xml:space="preserve">
+    <value>Formát úložiště 2</value>
+    <comment>Account › Storage (ST4): the switch for the second storage format of the store this device holds. 2 is the format's version number.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Nové soubory, pošta a historie se tam neuloží, dokud nebude místo. Číst a mazat jde dál a příchozí pošta čeká u odesílatelů.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -29556,6 +29740,34 @@ jaký by měl být.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indexer úložiště</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_join_approve" xml:space="preserve">
+    <value>Na zařízení, které toto úložiště už používá, schvalte toto zařízení a zkontrolujte, že se shoduje každá číslice. Na počítači spusťte: %1$s</value>
+    <comment>The same card, above the safety number: what the person does on another device that already uses the network's storage. %1$s is the command to type there, such as: ur approve device 0193f1a2-….</comment>
+  </data>
+  <data name="storage_join_declined" xml:space="preserve">
+    <value>Čísla se neshodovala, takže si toto zařízení ponechává vlastní úložiště.</value>
+    <comment>The same card once the person said the numbers don't match: nothing was joined.</comment>
+  </data>
+  <data name="storage_join_hosted" xml:space="preserve">
+    <value>Vaše síť má hostované úložiště.</value>
+    <comment>The same card, for a network on Pro or Team: another of its devices already uses the storage URnetwork hosts for it.</comment>
+  </data>
+  <data name="storage_join_line" xml:space="preserve">
+    <value>Toto zařízení ho začne používat po připojení. Co má nyní, tu zůstane, dokud to nepřesunete.</value>
+    <comment>The same card, before the person compares the number: what joining changes on this phone.</comment>
+  </data>
+  <data name="storage_join_on" xml:space="preserve">
+    <value>Vaše síť má své úložiště na zařízení %1$s.</value>
+    <comment>The same card: which device holds the network's storage. %1$s is that device's name.</comment>
+  </data>
+  <data name="storage_join_title" xml:space="preserve">
+    <value>Připojte se k úložišti své sítě</value>
+    <comment>Android Account › Storage, title of the card for a phone that keeps its own storage while its network has shared storage it found.</comment>
+  </data>
+  <data name="storage_join_waiting" xml:space="preserve">
+    <value>Čeká se, až úložiště toto zařízení přijme</value>
+    <comment>The same card once the person said the numbers match: another device has yet to admit this phone.</comment>
   </data>
   <data name="storage_keep_offline" xml:space="preserve">
     <value>Nechat dostupné offline</value>
@@ -30817,6 +31029,18 @@ jaký by měl být.</value>
     <value>Přidat ke zprávě</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The sheet's title, and what a screen reader says for the paperclip button that opens it.</comment>
   </data>
+  <data name="support_automatic" xml:space="preserve">
+    <value>Odesílat hlášení o selhání automaticky</value>
+    <comment>The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.</comment>
+  </data>
+  <data name="support_automatic_detail" xml:space="preserve">
+    <value>Když selže aplikace nebo agent, podpora dostane kód selhání, jeho četnost a verzi aplikace, bez textu, jmen a souborů. Vypne se po {} dnech.</value>
+    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.</comment>
+  </data>
+  <data name="support_automatic_until" xml:space="preserve">
+    <value>Zapnuto do {}</value>
+    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.</comment>
+  </data>
   <data name="support_bundle_events.one" xml:space="preserve">
     <value>{} událost</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The support bundle's preview: how many events it holds. {count} is the number.</comment>
@@ -30992,6 +31216,54 @@ jaký by měl být.</value>
   <data name="support_read_more" xml:space="preserve">
     <value>Číst dál</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
+  </data>
+  <data name="support_record_confirm" xml:space="preserve">
+    <value>Vymazat záznam</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's button that erases the person's own record.</comment>
+  </data>
+  <data name="support_record_count" xml:space="preserve">
+    <value>{0} z {1}</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.</comment>
+  </data>
+  <data name="support_record_done" xml:space="preserve">
+    <value>Váš záznam o #{} je vymazán.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Once the record is erased. {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_record_erase" xml:space="preserve">
+    <value>Vymazat i můj záznam</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The button on the card. It asks once more before anything is erased.</comment>
+  </data>
+  <data name="support_record_erasing" xml:space="preserve">
+    <value>Maže se váš záznam o #{}</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. While the record is being erased, over a progress bar. {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_record_failed" xml:space="preserve">
+    <value>Váš záznam o #{} se nepodařilo vymazat celý. Zkuste to znovu a vymaže se zbytek.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The erasure stopped with a part of the record still there; the button under it erases the rest. {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_record_offer" xml:space="preserve">
+    <value>Podpora smazala svou kopii #{}. Váš vlastní záznam zůstává ve vašem trezoru.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. What the card says. {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_record_team" xml:space="preserve">
+    <value>Tým si ponechává vlastní řádek: čas, velikost a autora. Vymazat ho může jen správce.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.</comment>
+  </data>
+  <data name="support_record_text" xml:space="preserve">
+    <value>Vymaže se vše, co váš trezor o této konverzaci uchovává, na všech vašich zařízeních. Nelze to vrátit zpět.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's text: what is erased.</comment>
+  </data>
+  <data name="support_record_title" xml:space="preserve">
+    <value>Vymazat váš záznam o #{}?</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The title of the dialog that asks before the person's own record is erased. {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_record_unread" xml:space="preserve">
+    <value>Některé položky toto zařízení nedokázalo přečíst, takže ve vašem trezoru zůstaly.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.</comment>
+  </data>
+  <data name="support_record_waiting" xml:space="preserve">
+    <value>Čeká se. Vaše zařízení to zkusí znovu samo.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
     <value>Zpráva nebyla odeslána</value>
@@ -31697,6 +31969,10 @@ jaký by měl být.</value>
     <value>Přístup</value>
     <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
   </data>
+  <data name="team_access_rules" xml:space="preserve">
+    <value>Pravidla přístupu</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the row of the team's access rules, whose screen is coming.</comment>
+  </data>
   <data name="team_add" xml:space="preserve">
     <value>Přidat do týmu</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -32261,6 +32537,10 @@ jaký by měl být.</value>
     <value>Pošta týmu, uložené přihlašovací údaje, relace bota a soubory na URnetwork se nadobro smažou. Nikdo je nedokáže obnovit.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
+  <data name="team_device_waiting" xml:space="preserve">
+    <value>Toto zařízení čeká na schválení do týmu. Přečtěte toto číslo tomu, kdo ho schvaluje; vidí totéž.</value>
+    <comment>Android, the Team page: on the Team page of a device its Team has not let in yet, over the 60 digits of its safety number.</comment>
+  </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Přidat doménu</value>
     <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
@@ -32321,6 +32601,62 @@ jaký by měl být.</value>
     <value>Poskytovatel identity</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
+  <data name="team_idp_bounded" xml:space="preserve">
+    <value>Lidé, kteří se musí do svého termínu přihlásit přes dalšího poskytovatele identity: {}</value>
+    <comment>Android, the Team page: what the removal of an identity provider does to people who can sign in through the team's next provider.</comment>
+  </data>
+  <data name="team_idp_failed" xml:space="preserve">
+    <value>Poskytovatel identity nebyl odebrán.</value>
+    <comment>Android, the Team page: below the provider's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
+  </data>
+  <data name="team_idp_more" xml:space="preserve">
+    <value>Tým má víc poskytovatelů identity, než je zde uvedeno.</value>
+    <comment>Android, the Team page: the identity provider page, below a list that is not complete.</comment>
+  </data>
+  <data name="team_idp_none" xml:space="preserve">
+    <value>Není připojen žádný poskytovatel identity.</value>
+    <comment>Android, the Team page: the identity provider page, for a team with no provider.</comment>
+  </data>
+  <data name="team_idp_open" xml:space="preserve">
+    <value>Lidé, kterým bez něj zůstane přístup otevřený: {}. Odeberte každého, komu ho už dříve ukončil.</value>
+    <comment>Android, the Team page: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.</comment>
+  </data>
+  <data name="team_idp_open_more" xml:space="preserve">
+    <value>Přístup si ponechá víc lidí, než je zde uvedeno. Všechny uvádí protokol týmu.</value>
+    <comment>Android, the Team page: below the people named by team_idp_open, where there are more of them.</comment>
+  </data>
+  <data name="team_idp_over" xml:space="preserve">
+    <value>Lidé, kterým termín uplynul a zůstanou bez přístupu: {}</value>
+    <comment>Android, the Team page: what the removal of an identity provider does to people whose access had ended already.</comment>
+  </data>
+  <data name="team_idp_owner_only" xml:space="preserve">
+    <value>Poskytovatele identity může odebrat jen Vlastník.</value>
+    <comment>Android, the Team page: the identity provider page, for an Admin, and after a removal by somebody who is no longer an Owner.</comment>
+  </data>
+  <data name="team_idp_remove" xml:space="preserve">
+    <value>Odebrat poskytovatele identity {}</value>
+    <comment>Android, the Team page: title of the dialog that removes an identity provider, and what a screen reader says of its Remove button. The placeholder is the provider's address.</comment>
+  </data>
+  <data name="team_idp_removed" xml:space="preserve">
+    <value>Poskytovatel identity byl odebrán.</value>
+    <comment>Android, the Team page: below the provider's address, after its removal.</comment>
+  </data>
+  <data name="team_idp_required" xml:space="preserve">
+    <value>Všichni se musí přihlašovat přes poskytovatele identity.</value>
+    <comment>Android, the Team page: the identity provider page: the team refuses every other way of signing in.</comment>
+  </data>
+  <data name="team_idp_sync_ends" xml:space="preserve">
+    <value>Skončí s ním i synchronizace adresáře.</value>
+    <comment>Android, the Team page: what the removal of an identity provider does: the directory changes nothing in the team any more.</comment>
+  </data>
+  <data name="team_idp_unknown" xml:space="preserve">
+    <value>Nepřišla žádná odpověď, takže poskytovatel identity už může být odebraný. Zkontrolujte seznam a v protokolu týmu, komu zůstává přístup otevřený.</value>
+    <comment>Android, the Team page: below the provider's address, after a removal that no answer came to.</comment>
+  </data>
+  <data name="team_idp_unread" xml:space="preserve">
+    <value>Poskytovatele identity teď nelze načíst.</value>
+    <comment>Android, the Team page: the identity provider page: the providers could not be read. The reason, where there is one, follows on its own line.</comment>
+  </data>
   <data name="team_invite_by" xml:space="preserve">
     <value>Pozvánku poslal(a) {}</value>
     <comment>Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.</comment>
@@ -32373,6 +32709,14 @@ jaký by měl být.</value>
     <value>Jste v týmu. Toto zařízení získá přístup, až ho tam někdo schválí.</value>
     <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
   </data>
+  <data name="team_join_failed" xml:space="preserve">
+    <value>K týmu se nepodařilo připojit.</value>
+    <comment>Android, the Team page: the server refused the invite or did not answer. The server's own sentence can follow on the next line.</comment>
+  </data>
+  <data name="team_join_here" xml:space="preserve">
+    <value>Toto zařízení už v tomto týmu je.</value>
+    <comment>Android, the Team page: the invite is to the Team this device is in already.</comment>
+  </data>
   <data name="team_join_invalid" xml:space="preserve">
     <value>Tohle není pozvánka do týmu.</value>
     <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
@@ -32381,9 +32725,25 @@ jaký by měl být.</value>
     <value>Pozvánka</value>
     <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
   </data>
+  <data name="team_join_invite" xml:space="preserve">
+    <value>Pozvánka</value>
+    <comment>Android, the Team page: the label of the field a person pastes the invite into.</comment>
+  </data>
+  <data name="team_join_malformed" xml:space="preserve">
+    <value>Tohle není celá pozvánka. Zkopírujte ji celou, od ur-invite- až do konce.</value>
+    <comment>Android, the Team page: the pasted text is not a whole invite. ur-invite- is how each invite begins and is not translated.</comment>
+  </data>
   <data name="team_join_no_address" xml:space="preserve">
     <value>Pozvánka je vždy pro e-mailovou adresu a toto přihlášení žádnou nemá. Nejdřív si ji přidejte k účtu.</value>
     <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
+  </data>
+  <data name="team_join_not_kept" xml:space="preserve">
+    <value>Zařízení nemohlo pozvánku uložit a potřebuje ji ke vstupu do týmu. Připojte se znovu stejnou pozvánkou.</value>
+    <comment>Android, the Team page: the Team took the person in, but this device could not store the invite, which it needs once more to sign in to the Team. The same invite works again.</comment>
+  </data>
+  <data name="team_join_note" xml:space="preserve">
+    <value>Vložte celou pozvánku, kterou vám tým poslal.</value>
+    <comment>Android, the Team page: the line over the invite's field on the Join a Team page.</comment>
   </data>
   <data name="team_join_open" xml:space="preserve">
     <value>Otevřít tým</value>
@@ -32392,6 +32752,10 @@ jaký by měl být.</value>
   <data name="team_join_role" xml:space="preserve">
     <value>Vaše role</value>
     <comment>Join a team (TM2 in DESIGN-UI.md), once the person joined: the label before the role that the invitation gave them, such as Member or Admin.</comment>
+  </data>
+  <data name="team_join_seat" xml:space="preserve">
+    <value>Tým nemá volné místo. Otevřít ho můžete, až správce místo přidá.</value>
+    <comment>Android, the Team page: every seat the Team paid for is taken, so the Team opens for this person only once one is free.</comment>
   </data>
   <data name="team_join_sign_in" xml:space="preserve">
     <value>Přihlaste se e-mailovou adresou, na kterou vám přišla pozvánka.</value>
@@ -32561,6 +32925,18 @@ jaký by měl být.</value>
     <value>Profil MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
   </data>
+  <data name="team_network_here" xml:space="preserve">
+    <value>Otevřená na tomto zařízení</value>
+    <comment>Android, the Team page: under the name of the network this device is signed in to, in the list of the person's networks.</comment>
+  </data>
+  <data name="team_network_more" xml:space="preserve">
+    <value>Máte další sítě, které tu nejsou vidět.</value>
+    <comment>Android, the Team page: under the list of the person's networks, which shows only the first ones.</comment>
+  </data>
+  <data name="team_network_open" xml:space="preserve">
+    <value>Otevřít {}</value>
+    <comment>Android, the Team page: the button that opens the named network on this device.</comment>
+  </data>
   <data name="team_network_switch" xml:space="preserve">
     <value>Přepnout síť</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
@@ -32584,6 +32960,18 @@ jaký by měl být.</value>
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>Tento tým má jen jednoho vlastníka. Pokud přijde o svá zařízení a nemá obnovovací klíč, nikdo už nemůže určit nového vlastníka. Udělejte vlastníkem ještě někoho.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_open_failed" xml:space="preserve">
+    <value>Síť se nepodařilo otevřít. Na tomto zařízení se nic nezměnilo.</value>
+    <comment>Android, the Team page: the other network did not open, and this device is signed in where it was. The server's own sentence can follow on the next line.</comment>
+  </data>
+  <data name="team_open_note" xml:space="preserve">
+    <value>Otevřením jiné sítě se toto zařízení odhlásí z té současné.</value>
+    <comment>Android, the Team page: over the buttons that open another of the person's networks on this device.</comment>
+  </data>
+  <data name="team_open_phrase" xml:space="preserve">
+    <value>Nejdřív si v Nastavení uložte frázi pro obnovení. Bez ní se k tomuto účtu nevrátíte.</value>
+    <comment>Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
     <value>Vlastní klíče poskytovatelů členů</value>
@@ -32977,29 +33365,69 @@ jaký by měl být.</value>
     <value>Agenti, kteří zůstanou v týmu</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
+  <data name="team_remove_agents_count" xml:space="preserve">
+    <value>Agenti této osoby, kteří zůstávají: %1$s</value>
+    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
+  </data>
+  <data name="team_remove_anyway" xml:space="preserve">
+    <value>Četl(a) jsem to. Přesto odebrat.</value>
+    <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
+  </data>
   <data name="team_remove_devices" xml:space="preserve">
     <value>Zařízení, která ztratí přístup</value>
     <comment>Team, removing a person. Label of a count.</comment>
+  </data>
+  <data name="team_remove_devices_count" xml:space="preserve">
+    <value>Zařízení, která ztratí přístup: %1$s</value>
+    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Ztratí přístup k tomuto týmu na všech svých zařízeních. Vlastní účet jim zůstane.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_failed" xml:space="preserve">
+    <value>Tato osoba nebyla odebrána.</value>
+    <comment>Android Account › Team › People, below the person's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
+  </data>
   <data name="team_remove_invites" xml:space="preserve">
     <value>Skončí i otevřené pozvánky, které odeslali nebo dostali.</value>
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
+  <data name="team_remove_keeps" xml:space="preserve">
+    <value>Jejich zařízení už z této sítě nedostanou nic nového. Co už stáhla, si ponechají.</value>
+    <comment>The same dialog: what the removal can't take back.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Kopie ověřovacího klíče může přidat zařízení, dokud klíč nevyprší.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
   </data>
+  <data name="team_remove_owed" xml:space="preserve">
+    <value>Přihlásit se už nemůže, ale odebrání ještě není podepsané.</value>
+    <comment>Android Account › Team › People, below the person's address, above a Try again button: the server already refuses the person, but this admin's signature did not get through, so members still encrypt to the person's devices.</comment>
+  </data>
   <data name="team_remove_pending" xml:space="preserve">
     <value>Podepsáno na tomto zařízení. Začne platit, až budete online.</value>
     <comment>Team. The removal was signed while this device was offline.</comment>
   </data>
+  <data name="team_remove_person" xml:space="preserve">
+    <value>Odebrat: %1$s</value>
+    <comment>Android Account › Team › People, title of the dialog that removes a person from the team, and what a screen reader says of the row's Remove button. %1$s is the person's email address or member ID.</comment>
+  </data>
   <data name="team_remove_projects" xml:space="preserve">
     <value>Projekty, které dostanou nový klíč</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
+  </data>
+  <data name="team_remove_services" xml:space="preserve">
+    <value>Kopie přihlášení této osoby k připojeným službám se ze sítě smaže. Google a Microsoft se to nedozví.</value>
+    <comment>The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.</comment>
+  </data>
+  <data name="team_remove_signatures" xml:space="preserve">
+    <value>Počet správců, kteří musí podepsat: %1$s. Odebrání platí, až podepíší.</value>
+    <comment>The same dialog, in a team whose admins sign such changes together. %1$s is how many admins must sign, this one among them.</comment>
+  </data>
+  <data name="team_remove_waits" xml:space="preserve">
+    <value>Zde podepsáno. Odebrání platí, až podepíší i ostatní správci.</value>
+    <comment>Android Account › Team › People, below the person's address, after a removal other admins must sign too.</comment>
   </data>
   <data name="team_remove_waits_log" xml:space="preserve">
     <value>Nikdo nebyl odebrán. Protokol týmu se teď nepodařilo načíst. Zkuste to prosím znovu.</value>
@@ -33193,17 +33621,33 @@ jaký by měl být.</value>
     <value>Spravuje poskytovatel identity</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.</comment>
   </data>
+  <data name="team_role_edit" xml:space="preserve">
+    <value>Změnit roli</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form that changes a role.</comment>
+  </data>
   <data name="team_role_empty" xml:space="preserve">
     <value>Tuto roli nikdo nemá.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
+  </data>
+  <data name="team_role_enclave" xml:space="preserve">
+    <value>Pravidlo SSH pro {} zatím nikoho do enklávy nepustí.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>Zásady to už neobsahují.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.</comment>
   </data>
+  <data name="team_role_group" xml:space="preserve">
+    <value>Skupina poskytovatele identity</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of an identity provider's group whose people a new role takes.</comment>
+  </data>
   <data name="team_role_group_empty" xml:space="preserve">
     <value>V této skupině nikdo není.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.</comment>
+  </data>
+  <data name="team_role_group_hint" xml:space="preserve">
+    <value>Nepovinné, například {}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of an identity provider's group.</comment>
   </data>
   <data name="team_role_group_people" xml:space="preserve">
     <value>Kdo je v této skupině</value>
@@ -33213,9 +33657,57 @@ jaký by měl být.</value>
     <value>Může spravovat</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.</comment>
   </data>
+  <data name="team_role_moves_more" xml:space="preserve">
+    <value>A další</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.</comment>
+  </data>
+  <data name="team_role_moves_next" xml:space="preserve">
+    <value>Zařízení si ponechají adresy do příští změny některé role. Potom se adresy mění s rolemi.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the next change of any role turns address moves on.</comment>
+  </data>
+  <data name="team_role_moves_on" xml:space="preserve">
+    <value>Přesune se do rozsahu, jakmile bude zapnuté</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that moves into it by itself.</comment>
+  </data>
+  <data name="team_role_moves_room" xml:space="preserve">
+    <value>Přesune se, až bude v rozsahu místo</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range, which is full.</comment>
+  </data>
+  <data name="team_role_moves_save" xml:space="preserve">
+    <value>Od tohoto uložení se adresa zařízení mění s jeho první rolí. Tohle už nejde vypnout.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.</comment>
+  </data>
+  <data name="team_role_moves_unknown" xml:space="preserve">
+    <value>Zařízení si ponechají adresy. Zda se už mohou přesunout všechna, zde není známo.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.</comment>
+  </data>
+  <data name="team_role_moves_update" xml:space="preserve">
+    <value>Zařízení si ponechají adresy, dokud nebudou aktualizována tato:</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.</comment>
+  </data>
+  <data name="team_role_name" xml:space="preserve">
+    <value>Název role</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a new role's name.</comment>
+  </data>
+  <data name="team_role_new" xml:space="preserve">
+    <value>Nová role</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form of a new role.</comment>
+  </data>
+  <data name="team_role_no_address" xml:space="preserve">
+    <value>Zatím bez adresy</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device that has no bridge address yet.</comment>
+  </data>
+  <data name="team_role_no_member" xml:space="preserve">
+    <value>Není členem týmu</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside an email of the role that no member of the team has.</comment>
+  </data>
   <data name="team_role_no_rules" xml:space="preserve">
     <value>Žádné pravidlo sem nedává k ničemu přístup.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.</comment>
+  </data>
+  <data name="team_role_none" xml:space="preserve">
+    <value>Tento tým zatím nemá vlastní role.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the list holds no role yet.</comment>
   </data>
   <data name="team_role_not_in_force" xml:space="preserve">
     <value>Platí, až se zásady znovu uloží</value>
@@ -33229,9 +33721,73 @@ jaký by měl být.</value>
     <value>Zatím ho nikdo nevpustil do týmu, takže jeho roli nelze změnit.</value>
     <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
+  <data name="team_role_outside" xml:space="preserve">
+    <value>Mimo rozsah</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that does not move.</comment>
+  </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Kdo má tuto roli</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.</comment>
+  </data>
+  <data name="team_role_people_add" xml:space="preserve">
+    <value>Přidat lidi e-mailem</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of the emails of people to add.</comment>
+  </data>
+  <data name="team_role_preview" xml:space="preserve">
+    <value>Toto zařízení může změnu zobrazit, ale ne uložit.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot sign the team's rules.</comment>
+  </data>
+  <data name="team_role_range" xml:space="preserve">
+    <value>Rozsah adres</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a role's address range.</comment>
+  </data>
+  <data name="team_role_range_hint" xml:space="preserve">
+    <value>Nepovinné: velikost od /24 do /20 nebo rozsah sítě</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of a role's address range.</comment>
+  </data>
+  <data name="team_role_reach" xml:space="preserve">
+    <value>Kam má přístup</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads what the role's people and devices can reach.</comment>
+  </data>
+  <data name="team_role_reach_add" xml:space="preserve">
+    <value>Přidat přístup</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of what the role is to reach as well.</comment>
+  </data>
+  <data name="team_role_reach_hint" xml:space="preserve">
+    <value>Jeden na řádek, například {}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of what the role is to reach.</comment>
+  </data>
+  <data name="team_role_reach_more" xml:space="preserve">
+    <value>Pravidla přístupu týmu jí dávají víc.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the rules' own text gives the role access that this page does not list.</comment>
+  </data>
+  <data name="team_role_readers" xml:space="preserve">
+    <value>Čtenáři {0}: přidáno {1}, odebráno {2}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many devices may read a repo from the change on, and how many no longer may.</comment>
+  </data>
+  <data name="team_role_remove" xml:space="preserve">
+    <value>Odebrat roli</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): shows what taking the role away does, and on that page signs it.</comment>
+  </data>
+  <data name="team_role_remove_effect" xml:space="preserve">
+    <value>Lidé a servery s touto rolí ihned ztratí to, kam dává přístup. Zařízení si ponechají adresy.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does.</comment>
+  </data>
+  <data name="team_role_remove_moves" xml:space="preserve">
+    <value>Zařízení s jinou rolí se přesune do rozsahu té role.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does to a device with a second role.</comment>
+  </data>
+  <data name="team_role_rights" xml:space="preserve">
+    <value>Práva ke správě</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads the built-in role whose management rights the role's people are given.</comment>
+  </data>
+  <data name="team_role_rights_due" xml:space="preserve">
+    <value>Práva ke správě zatím nebyla udělena</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a person the role gives management rights, whose own role has not been changed for them yet.</comment>
+  </data>
+  <data name="team_role_rights_kept" xml:space="preserve">
+    <value>{0} si ponechá roli {1}, dokud nedostane jinou.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): a change of the role leaves a person's built-in role as it is.</comment>
   </data>
   <data name="team_role_rule_number" xml:space="preserve">
     <value>Pravidlo {}</value>
@@ -33241,9 +33797,29 @@ jaký by měl být.</value>
     <value>Jen když někdo schválí žádost</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.</comment>
   </data>
+  <data name="team_role_rules" xml:space="preserve">
+    <value>Pravidla přístupu: přidáno {0}, odebráno {1}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many access rules the change adds and takes away.</comment>
+  </data>
   <data name="team_role_rules_shown" xml:space="preserve">
     <value>Prvních {0} z {1} pravidel</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.</comment>
+  </data>
+  <data name="team_role_save" xml:space="preserve">
+    <value>Podepsat a uložit</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): signs and saves the change that the page shows.</comment>
+  </data>
+  <data name="team_role_stands" xml:space="preserve">
+    <value>{0} znamená {1}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the member an email or the id a name of the rules is signed as.</comment>
+  </data>
+  <data name="team_role_stood" xml:space="preserve">
+    <value>Dříve: {}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the id the same name was signed as before.</comment>
+  </data>
+  <data name="team_role_stranger" xml:space="preserve">
+    <value>{0} znamená {1}, což není člen této sítě.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an email of the rules that names nobody in the network.</comment>
   </data>
   <data name="team_role_tag" xml:space="preserve">
     <value>Štítek</value>
@@ -33264,6 +33840,18 @@ jaký by měl být.</value>
   <data name="team_role_temporary_device" xml:space="preserve">
     <value>Dočasné zařízení</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md): a fact about one device in the list of those that carry a tag. The device is removed by itself when it goes offline. The key team_key_ephemeral has the same words for many.</comment>
+  </data>
+  <data name="team_role_tests_fail" xml:space="preserve">
+    <value>Nelze uložit. Testy pravidel přístupu týmu, které by neprošly: {}.</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the team's own tests of its rules stop the save.</comment>
+  </data>
+  <data name="team_role_unseated" xml:space="preserve">
+    <value>Zařízení čekající bez klíče k {0}: {1}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): devices the change lets read a repo that cannot be given its key yet.</comment>
+  </data>
+  <data name="team_role_usage" xml:space="preserve">
+    <value>Použité adresy: {0} z {1}</value>
+    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how much of a role's address range is in use.</comment>
   </data>
   <data name="team_roles" xml:space="preserve">
     <value>Role</value>
@@ -34357,6 +34945,10 @@ jaký by měl být.</value>
     <value>Toto zařízení už nečeká.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
   </data>
+  <data name="team_wait_joins_as" xml:space="preserve">
+    <value>Toto je první zařízení osoby, kterou jste pozvali. Schválením ji také přihlásíte do týmu v roli: {}.</value>
+    <comment>Account › Team, a device that waits for approval: it belongs to a person this device invited, and approving it gives them {role}, a role's name such as Member, Billing admin or Auditor.</comment>
+  </data>
   <data name="team_wait_leave" xml:space="preserve">
     <value>Zařízení zatím nejde odmítnout. Pokud ho neznáte, nechte ho být. Bez schválení nezíská přístup.</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
@@ -34420,6 +35012,10 @@ jaký by měl být.</value>
   <data name="team_wait_refused" xml:space="preserve">
     <value>Zařízení je odmítnuté. Stejná osoba může požádat znovu.</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>Schválením tohoto zařízení vpustíte do týmu také {0} s rolí {1}.</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Přidat webhook</value>
