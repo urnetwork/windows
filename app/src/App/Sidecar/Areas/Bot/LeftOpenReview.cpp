@@ -51,6 +51,9 @@ hstring NoteWords(const urnet::SidecarLeftOpenNote& note) {
   if (note.id == "restores") return Say("bot_thr_note_restores", text);
   if (note.id == "archive_bytes") return Say("bot_thr_note_archive_bytes", SizeInSentence(note.count));
   if (note.id == "standing") return Say("bot_thr_note_standing", text);
+  if (note.id == "archive_partial") return Loc("bot_thr_note_archive_partial");
+  if (note.id == "enclave_ends") return Say("bot_thr_note_enclave_ends", text);
+  if (note.id == "stays_open") return Say("bot_thr_note_stays_open", text);
   return FactsLine({NameText(note.id), NameText(note.text)});
 }
 
@@ -67,6 +70,16 @@ hstring BlockedWords(const Review& review) {
   if (id == "no_session") return Loc("bot_thr_blocked_session");
   if (id == "run_busy") return Loc("bot_thr_blocked_busy");
   if (id == "open_harness") return Say("bot_thr_blocked_harness", InSentence(DeviceName(review.blocked_text)));
+  if (id == "approval") return Loc("bot_thr_blocked_approval");
+  if (id == "changed") return Loc("bot_thr_blocked_changed");
+  if (id == "unreadable") return Loc("bot_thr_blocked_unreadable");
+  // a device, an enclave, a branch or a repository
+  const std::wstring where = InSentence(review.blocked_text);
+  if (id == "returning") return Say("bot_thr_blocked_returning", where);
+  if (id == "enclave") return Say("bot_thr_blocked_enclave", where);
+  if (id == "other_device") return Say("bot_thr_blocked_other_device", where);
+  if (id == "needs_branch") return Say("bot_thr_blocked_needs_branch", where);
+  if (id == "other_first") return Say("bot_thr_blocked_other_first", where);
   return Loc("sidecar_state_unavailable");
 }
 

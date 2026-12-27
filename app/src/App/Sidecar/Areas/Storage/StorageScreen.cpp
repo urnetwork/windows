@@ -11,7 +11,10 @@
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Repositories.h"
 #include "Sidecar/Areas/Storage/RepositoryAccess.h"
+#include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageBrought.h"
+#include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -27,6 +30,7 @@ using kit::hstring;
 bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
 
 hstring CapWords(int64_t byteCount) {
+  if (byteCount == urnet::SidecarStorageCapUsual) return Loc("storage_cache_default");
   return byteCount == 0 ? Loc("storage_cap_none") : Say("storage_cap_of", SizeInSentence(byteCount));
 }
 
@@ -101,14 +105,6 @@ hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
   }
   if (moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed) return Loc("storage_moving_waits_unnamed");
   return Loc("storage_moving");
-}
-
-// Why this device has a storage of its own beside the network's. "" for a reason that this
-// app doesn't know.
-hstring ApartWords(const std::string& apart) {
-  if (apart == urnet::SidecarStorageApartKeeps) return Loc("storage_apart_keeps_own");
-  if (apart == urnet::SidecarStorageApartOutside) return Loc("storage_apart_outside");
-  return {};
 }
 
 // Why the storage on this device isn't open.
@@ -193,6 +189,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (opensExport_ && shown_ && HasContent(*shown_)) {
+      opensExport_ = false;
+      page_ = Page::Export;
+    }
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
@@ -203,6 +203,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       if (answer && answer->refusal_id.empty()) CloseRepository();
     }
     if (page_ == Page::One && !One()) CloseOne();
+    // another page led here to make one: once, when this device is known to be able to
+    if (opensNew_ && shown_ && shown_->repositories && shown_->repositories->can_make) {
+      opensNew_ = false;
+      OpenRepository({});
+      return;
+    }
     DrawHome();
     ShowPage();
   }
@@ -224,6 +230,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void DrawHome() {
     std::vector<kit::Item> items;
+    if (shown_) AddPlanEnd(items, shown_->plan_end, context());
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
     AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
@@ -267,9 +274,16 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
       }
-      // nothing is lost by it, and there is nothing to do
-      if (const hstring apart = ApartWords(storage.apart_id); !apart.empty()) {
-        items.push_back({.key = "apart", .part = kit::Note{apart}});
+      // this device has files of its own beside it
+      if (!storage.join_state_id.empty()) {
+        items.push_back({.key = "join",
+                         .part = kit::Group{{{.key = kStorageJoin,
+                                              .title = Loc("storage_join_title"),
+                                              .whole = true,
+                                              .supporting = JoinLine({storage.join_state_id, storage.join_holder_kind_id,
+                                                                      storage.join_holder_name}),
+                                              .end = kit::End::Go(),
+                                              .press = [this] { context().open({kStorageJoin, ""}); }}}}});
       }
       if (0 < storage.included_byte_count) {
         items.push_back({.key = "included",
@@ -418,6 +432,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     AddActNotice(items);
     AddRepositoryAbout(items, one, ActsOfRepositories(*shown_->repositories));
+    if (one.can_open_folders) items.push_back(RepositoryFoldersItem(context(), one.key, one.name));
     AddRepositoryAccess(items, now, one.key, one.name, act);
     ShowInner(std::move(items));
     inner().SetFoot({});
@@ -532,6 +547,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
+  // The storage's way to a device of the person's.
+  kit::Row MoveRow(const char* words, const char* argument) {
+    return {.key = argument, .title = Loc(words), .end = kit::End::Go(),
+            .press = [this, argument] { context().open({"ST7", argument}); }};
+  }
+
   std::vector<kit::Row> MoreRows(const Snapshot& storage) {
     std::vector<kit::Row> rows;
     if (storage.can_move_to_hosted) {
@@ -540,12 +561,23 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       .end = kit::End::Go(),
                       .press = [this] { context().open({"ST7", kMoveForPro}); }});
     }
+    if (storage.can_move_home) rows.push_back(MoveRow("storage_home_row", kMoveHome));
+    if (storage.can_move_to_device) rows.push_back(MoveRow("storage_device_row", kMoveToDevice));
     if (storage.can_pair) {
       rows.push_back(
           {.key = "ST18",
            .title = Loc("storage_pair_title"),
            .end = kit::End::Go(storage.paired_count == 0 ? hstring{} : CountText(storage.paired_count)),
            .press = [this] { context().open({"ST18", ""}); }});
+    }
+    if (storage.can_keep_copies) {
+      rows.push_back({.key = kStorageCopies,
+                      .title = Loc("storage_copy_title"),
+                      .supporting = storage.copy_count == 0
+                                        ? Loc("storage_copy_none")
+                                        : SayCount("storage_copy_count", storage.copy_count, storage.copy_count),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({kStorageCopies, ""}); }});
     }
     if (storage.can_choose_indexer) {
       const std::string holder = storage.where ? storage.where->holder_name : std::string();
@@ -561,6 +593,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       .supporting = ExportLine(storage),
                       .end = kit::End::Go(),
                       .press = [this] { Go(Page::Export); }});
+    }
+    if (storage.can_bring_back) {
+      rows.push_back({.key = kStorageBringBack,
+                      .title = Loc("storage_back_title"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({kStorageBringBack, ""}); }});
     }
     rows.push_back(TakeoutRow());
     return rows;
@@ -631,9 +669,14 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     AddActNotice(items);
     items.push_back({.key = "used", .part = kit::Note{Say("storage_used_now", SizeInSentence(part.used_byte_count))}});
     std::vector<kit::Row> rows;
-    for (const int64_t size : ValuesOf(part.cap_choices)) {
+    std::vector<int64_t> sizes = ValuesOf(part.cap_choices);
+    // no size, but the one that the device gives it by itself
+    if (part.has_usual_cap) sizes.insert(sizes.begin(), urnet::SidecarStorageCapUsual);
+    for (const int64_t size : sizes) {
       rows.push_back({.key = "cap-" + std::to_string(size),
-                      .title = size == 0 ? Loc("storage_cap_none") : SizeText(size),
+                      .title = size == urnet::SidecarStorageCapUsual ? Loc("storage_cache_default")
+                               : size == 0                           ? Loc("storage_cap_none")
+                                                                     : SizeText(size),
                       .end = kit::End::Choice(size == chosen_),
                       .enabled = !saving,
                       .press = [this, size] {
@@ -701,6 +744,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<KeptSnapshot> kept_;
   ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
   Page page_ = Page::Home;
+  // opened for the export (kStorageExport): once, as soon as it is known whether there is one
+  bool opensExport_ = route().argument == kStorageExport;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
   // the new repository as it is typed, the name that it began with and the one that was
@@ -710,6 +755,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::string repositorySent_;
   int64_t repositoryFill_ = 0;
   bool repositoryForTeam_ = false;
+  bool opensNew_ = route().argument == kNewRepository;
   // the last answer to what a size does, and the size it is of
   std::string effect_;
   std::optional<int64_t> effectOf_;
@@ -761,6 +807,33 @@ Areas::Factory InnerSample(Snapshot sample, StorageScreen::Page page) {
   };
 }
 
+// The card of a plan that ended, and the ways to a device of the person's.
+void AddPlanEndSamples(Areas& areas) {
+  const auto end = [&areas](const char* name, const char* state, int64_t daysLeft) {
+    Snapshot ended = Sample(urnet::SidecarStorageWhereHosted);
+    ended.plan_end = SamplePlanEnd(state, daysLeft);
+    ended.can_move_home = ended.can_move_to_device = !ValuesOf(ended.plan_end->buttons).empty();
+    areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<StorageScreen>(ended)});
+  };
+  end("storage-end-60", urnet::SidecarStoragePlanEndKept, 60);
+  end("storage-end-3", urnet::SidecarStoragePlanEndKept, 3);
+  end("storage-end-today", urnet::SidecarStoragePlanEndKept, 0);
+  end("storage-end-held", urnet::SidecarStoragePlanEndHeld, 0);
+  end("storage-end-moving", urnet::SidecarStoragePlanEndMoving, 0);
+  end("storage-end-deleted", urnet::SidecarStoragePlanEndDeleted, 0);
+  // the line over the sections
+  Areas::Preview over{.section = Section::Account, .open = "account"};
+  over.shell.open = true;
+  over.shell.bar = urnet::SidecarShellBar{};
+  over.shell.bar->kind_id = "plan_end";
+  over.shell.bar->action_id = "open";
+  over.shell.bar->screen_id = "storage";
+  over.shell.bar->lines =
+      std::vector<SaidLine>{SampleLine("storage_end_title", urnet::SidecarStorageLineToneTitle),
+                            SampleLine("storage_end_kept", urnet::SidecarStorageLineToneCaution)};
+  areas.AddPreview("storage-end-bar", std::move(over));
+}
+
 void AddSamples(Areas& areas) {
   const auto add = [&areas](const char* name, Areas::Factory made) {
     areas.AddPreview(name, {.section = Section::Account, .detail = std::move(made)});
@@ -772,6 +845,7 @@ void AddSamples(Areas& areas) {
   Snapshot pro = island;
   pro.can_move_to_hosted = true;
   add("storage-pro", MakesSample<StorageScreen>(pro));
+  AddPlanEndSamples(areas);
   Snapshot included = Sample(urnet::SidecarStorageWhereHosted);
   included.hosted_byte_count = 3'200'000'000;
   included.included_byte_count = 10'000'000'000;
@@ -825,7 +899,8 @@ void AddSamples(Areas& areas) {
   starting.where_not_known = true;
   add("storage-starting", MakesSample<StorageScreen>(starting));
   Snapshot apart = island;
-  apart.apart_id = urnet::SidecarStorageApartKeeps;
+  apart.join_state_id = urnet::SidecarStorageJoinDeclined;
+  apart.can_bring_back = apart.can_keep_copies = true;
   add("storage-apart", MakesSample<StorageScreen>(apart));
   Snapshot held = starting;
   held.not_open_id = urnet::SidecarStorageNotOpenHeld;

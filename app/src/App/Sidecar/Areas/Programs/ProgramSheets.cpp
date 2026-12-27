@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/TimeItem.h"
 
@@ -16,8 +17,10 @@ namespace {
 // a long answer's field, which grows with what is typed
 constexpr int kTextLines = 3;
 
-hstring UnfitWords(const urnet::SidecarProgramInput& input) {
-  if (input.value.empty() || input.fits) return {};
+// `refused`: the run was asked for and this is why it didn't start, so an empty one is
+// marked too.
+hstring UnfitWords(const urnet::SidecarProgramInput& input, bool refused) {
+  if (input.fits || (input.value.empty() && !refused)) return {};
   return input.kind == urnet::SidecarProgramInputDate ? Loc("programs_input_date") : Loc("programs_input_unfit");
 }
 
@@ -44,26 +47,82 @@ void AddDue(std::vector<kit::Item>& items, const urnet::SidecarProgramRunForm& f
                                           .plain = true}}}});
 }
 
+// Where it runs: this device or one of the person's enclaves.
+void AddPlaces(std::vector<kit::Item>& items, const urnet::SidecarProgramRunForm& form, bool starts,
+               const RunFormActs& acts) {
+  const auto& places = ValuesOf(form.places);
+  if (places.empty()) return;
+  items.push_back({.key = "where-title", .part = kit::SectionTitle{Loc("programs_run_where")}});
+  kit::Group group;
+  for (const auto& place : places) {
+    group.rows.push_back({.key = "place:" + place.key,
+                          .title = place.this_ ? Loc("programs_place_this_device") : NameText(place.name),
+                          .whole = true,
+                          .end = kit::End::Choice(place.key == form.place_key),
+                          .enabled = !starts,
+                          .press = [pick = acts.place, key = place.key] { pick(key); }});
+  }
+  items.push_back({.key = "where", .part = std::move(group)});
+}
+
+hstring RefusedWords(const urnet::SidecarProgramRunRefusal& refusal) {
+  using Names = RunRefusedLine::Names;
+  const RunRefusedLine line = RunRefusedLineOf(refusal.reason_id);
+  switch (line.names) {
+    case Names::Agent:
+      return Say(line.key, InSentence(refusal.agent));
+    case Names::AgentModel:
+      return Say(line.key, InSentence(refusal.agent), InSentence(refusal.model));
+    case Names::Input:
+      return Say(line.key, InSentence(refusal.input));
+    case Names::Place:
+      return Say(line.key, InSentence(refusal.place));
+    case Names::None:
+      break;
+  }
+  return Loc(line.key);
+}
+
+// Why it didn't start, and the way out. Both stay in view over the form's button.
+void AddRefusal(SheetParts& sheet, const urnet::SidecarProgramRunRefusal& refusal, bool starts, const RunFormActs& acts) {
+  AddSaid(sheet.foot, "refused", RefusedWords(refusal), kit::Tone::Danger);
+  if (const char* way = RunWayKey(refusal.way_id)) {
+    sheet.foot.push_back(
+        {.key = "refused-way",
+         .part = kit::Actions{{{.label = Loc(way), .run = acts.way, .enabled = !starts, .plain = true}}}});
+  }
+}
+
 }  // namespace
 
-SheetParts RunFormSheet(const urnet::SidecarProgramRunForm& form, bool picksDue, bool starts, bool failed,
-                        const RunFormActs& acts) {
+SheetParts RunFormSheet(const urnet::SidecarProgramSnapshot& now, bool picksDue, const RunFormActs& acts) {
+  const urnet::SidecarProgramRunForm form = now.form.value_or(urnet::SidecarProgramRunForm{});
+  const bool starts = now.making == urnet::SidecarProgramActRun;
+  const bool failed = now.failed == urnet::SidecarProgramActRun;
+  const std::string unfit = now.refusal ? now.refusal->input : std::string();
   SheetParts sheet{.title = Loc("programs_run")};
   // instructions nobody read yet: said where the run is started
   if (form.untrusted) sheet.items.push_back({.key = "untrusted", .part = kit::Words{Loc("programs_run_untrusted")}});
   for (const auto& input : ValuesOf(form.inputs)) {
+    const hstring wrong = UnfitWords(input, !unfit.empty() && input.name == unfit);
     sheet.items.push_back(
         {.key = "input-" + input.name,
          .part = kit::Field{.label = NameText(input.prompt.empty() ? input.name : input.prompt),
                             .text = winrt::to_hstring(input.value),
                             .lines = input.kind == urnet::SidecarProgramInputText ? kTextLines : 1,
                             .enabled = !starts,
-                            .line = UnfitWords(input),
+                            .line = wrong,
                             .tone = kit::Tone::Danger,
                             .edited = [set = acts.input, name = input.name](std::string text) { set(name, text); }}});
   }
-  AddDue(sheet.items, form, picksDue, starts, acts);
-  AddSaid(sheet.items, "failed", failed ? Loc("connected_apps_unconfirmed") : hstring{}, kit::Tone::Danger);
+  AddPlaces(sheet.items, form, starts, acts);
+  // a run in an enclave has the program's own deadline
+  if (form.can_run_by) AddDue(sheet.items, form, picksDue, starts, acts);
+  if (now.refusal) {
+    AddRefusal(sheet, *now.refusal, starts, acts);
+  } else {
+    AddSaid(sheet.foot, "failed", failed ? Loc("connected_apps_unconfirmed") : hstring{}, kit::Tone::Danger);
+  }
   sheet.action = {.label = Loc("programs_run"), .run = acts.start, .enabled = form.can_start || starts, .busy = starts};
   return sheet;
 }

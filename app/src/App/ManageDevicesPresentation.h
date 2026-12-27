@@ -28,7 +28,12 @@ namespace urnw::managedevices {
 inline constexpr const char* kKindProxy = "proxy";
 inline constexpr const char* kErrorSignInRequired = "sign_in_required";
 inline constexpr const char* kErrorLoadFailed = "load_failed";
+inline constexpr const char* kErrorLoadMoreFailed = "load_more_failed";
 inline constexpr const char* kErrorRemoveFailed = "remove_failed";
+inline constexpr const char* kFilterAll = "all";
+inline constexpr const char* kFilterConnected = "connected";
+inline constexpr const char* kEmptyNoMatch = "no_match";
+inline constexpr const char* kEmptyNoneConnected = "none_connected";
 
 // One ManagedDevice in plain values.
 struct Device {
@@ -48,6 +53,21 @@ struct Device {
 // One ManageDevicesSnapshot in plain values.
 struct Snapshot {
   std::vector<Device> devices;
+  // a network with many devices: a search and two filters over the rows, which are a
+  // window of the list then, and more is read as the person comes to an end of it
+  bool showsSearch = false;
+  std::string search;
+  std::string filterId;
+  bool hasMore = false;
+  bool hasBefore = false;
+  bool loadingMore = false;
+  int64_t totalCount = 0;
+  int64_t connectedCount = 0;
+  int64_t matchCount = 0;
+  // the counts are of what was read, and there are more
+  bool countsMore = false;
+  // why there are no rows, "" where there are
+  std::string emptyId;
   bool loaded = false;
   bool loading = false;
   // the client a removal is in flight for, "" with none
@@ -95,6 +115,8 @@ inline constexpr const char* kRemoveTitleKey = "manage_devices_remove_title";
 inline constexpr const char* kRemoveBodyKey = "sessions_confirm_body_no_place";
 inline constexpr const char* kSignInRequiredKey = "manage_devices_sign_in_required";
 inline constexpr const char* kLoadFailedKey = "manage_devices_load_failed";
+inline constexpr const char* kLoadMoreFailedKey = "manage_devices_load_more_failed";
+inline constexpr const char* kSearchKey = "manage_devices_search";
 inline constexpr const char* kRemoveFailedKey = "manage_devices_remove_failed";
 // the SMTP warning: its title, its words with the warning's time and when
 // another try starts to suspend the network, and the repeat's window
@@ -129,6 +151,27 @@ inline std::string DetailOf(const Device& device, const Text& text) {
     detail += part;
   }
   return detail;
+}
+
+// The two filters and the count of a search, each with its number.
+inline const char* FilterKey(const Snapshot& snapshot, const char* filter) {
+  if (std::string(kFilterConnected) == filter) {
+    return snapshot.countsMore ? "manage_devices_filter_connected_more" : "manage_devices_filter_connected";
+  }
+  return snapshot.countsMore ? "manage_devices_filter_all_more" : "manage_devices_filter_all";
+}
+
+inline const char* MatchKey(const Snapshot& snapshot) {
+  if (snapshot.search.empty() || !snapshot.emptyId.empty()) return nullptr;
+  return snapshot.countsMore ? "manage_devices_match_count_more" : "manage_devices_match_count";
+}
+
+// In the rows' place; nullptr while there are rows.
+inline const char* EmptyKey(const std::string& emptyId) {
+  if (emptyId.empty()) return nullptr;
+  if (emptyId == kEmptyNoMatch) return "manage_devices_no_match";
+  if (emptyId == kEmptyNoneConnected) return "manage_devices_none_connected";
+  return "manage_devices_none";
 }
 
 // What the sheet shows about the list's state, above the rows.

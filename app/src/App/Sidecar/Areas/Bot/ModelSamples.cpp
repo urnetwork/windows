@@ -171,7 +171,7 @@ Picker SampleModelsAll() {
   failed.on_device->error_id = "download_no_space";
   Picker now = Of({Own(), failed, Pair(), Remote(), Refused(), plan, direct, open, busy});
   now.show_all = true;
-  now.can_connect_google = true;
+  now.can_connect_plan = true;
   now.tiers_off_count = 1;
   urnet::SidecarModelSearchRow search;
   search.key = "example-search";

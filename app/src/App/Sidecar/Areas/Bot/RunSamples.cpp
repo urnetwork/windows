@@ -430,6 +430,18 @@ RunSample PlanLimit() {
   return WithRequests({request});
 }
 
+RunSample PlanLimitUnknown() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposePlanLimit);
+  request.plan = "Grok";
+  request.plan_company = "xAI";
+  request.retry_millis = InMinutes(60);
+  request.usage_url = "https://example.com/usage";
+  request.can_always_wait = true;
+  request.options = {Choice(urnet::SidecarRunChoiceWaitForReset, "wait"), Choice(urnet::SidecarRunChoiceRetry, "retry"),
+                     Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
 RunSample SettingsWait() {
   urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeSettings);
   urnet::SidecarSettingToConfirmList waits;
@@ -535,6 +547,27 @@ RunSample Disclosure() {
   urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestDisclosure, urnet::SidecarRunPurposeNone);
   request.title = "Claude Code runs this task";
   request.disclosure = SampleDisclosure();
+  return WithRequests({request});
+}
+
+// `connection`: more of one that the person has.
+RunSample ServiceAsked(const char* connection) {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestConnect, urnet::SidecarRunPurposeNone);
+  request.can_answer = false;
+  urnet::SidecarRunRequestService asked;
+  asked.service_id = "google";
+  asked.service_name = "Google";
+  asked.connection = connection;
+  asked.feature_ids = "calendar mail";
+  urnet::SidecarConnectionFeature calendar;
+  calendar.id = "calendar";
+  calendar.words = "See and change events in your calendars";
+  urnet::SidecarConnectionFeature mail;
+  mail.id = "mail";
+  asked.features = urnet::SidecarConnectionFeatureList{calendar, mail};
+  asked.agent_reason = "To find a time for the review with Ana, I need to see when both of you are free next week.";
+  asked.tainted = *connection != 0;
+  request.connect = asked;
   return WithRequests({request});
 }
 
@@ -678,6 +711,51 @@ RunSample NotTaken(const char* failedId) {
   run.draft_version = 1;
   run.can_send = true;
   return Sample(std::move(run), std::make_shared<urnet::SidecarThreadSnapshot>(*Thread(Talk())));
+}
+
+// Two jobs that go on beside the agent, one of them told to stop, and what waits to be read.
+urnet::SidecarThreadSnapshot Jobs() {
+  std::vector<RowText> rows = Talk();
+  rows.push_back(Tool(51, "bash", "make integration", urnet::SidecarThreadToolBackground, "starting postgres"));
+  rows.back().first.tool->job_id = "job-1";
+  rows.push_back(Tool(52, "bash", "make docs", urnet::SidecarThreadToolQueued, ""));
+  rows.back().first.tool->job_id = "job-2";
+  urnet::SidecarThreadSnapshot thread = *Thread(std::move(rows), true);
+  const auto message = [](const char* id, const char* how, const char* text, bool mine) {
+    urnet::SidecarQueuedMessage queued;
+    queued.id = id;
+    queued.how = how;
+    queued.text = text;
+    queued.can_take_back = mine;
+    return queued;
+  };
+  thread.queued = urnet::SidecarQueuedMessageList{
+      message("m1", urnet::SidecarThreadSaySteer, "Leave the check for phones as it is.", true),
+      message("m2", urnet::SidecarThreadSayFollowUp,
+              "When that passes, open a pull request and ask Dana to look at it.\nSay in it what changed for people "
+              "who use the app, which of the old tokens still work, and what somebody has to do who was signed out.",
+              true),
+      message("m3", urnet::SidecarThreadSayFollowUp, "The nightly run starts at 02:00.", false)};
+  return thread;
+}
+
+// `failedId`: why the last act did nothing, "" while two are on their way.
+urnet::SidecarRunActs ActsOf(const char* act, const char* failedId) {
+  urnet::SidecarRunActs acts;
+  if (std::string_view(failedId).empty()) {
+    acts.stopping_job_ids = urnet::StringList{"job-1"};
+    acts.taking_back_ids = urnet::StringList{"m1"};
+  } else {
+    acts.failed = act;
+    acts.failed_id = failedId;
+  }
+  return acts;
+}
+
+RunSample JobsSample(const char* act = "", const char* failedId = "") {
+  urnet::SidecarBotRunSnapshot run = Working();
+  run.acts = ActsOf(act, failedId);
+  return Sample(std::move(run), std::make_shared<urnet::SidecarThreadSnapshot>(Jobs()));
 }
 
 RunSample Failed() {
@@ -839,6 +917,8 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
     found.ExportCount = 1;
     found.FileRepositories = urnet::StringList{"https://code.example.com/acme/login"};
     found.Caveats = urnet::SidecarPrivacyCaveatList{sent};
+    found.MemoryCount = 2;
+    found.ThreadCount = 1;
     found.Version = 1;
     secrets->now.Preview = found;
   }
@@ -888,6 +968,12 @@ urnet::SidecarThreadSnapshot SampleThread(bool asks) {
   return *Thread(Talk(), asks, std::move(waiting));
 }
 
+urnet::SidecarThreadSnapshot SampleJobs() {
+  urnet::SidecarThreadSnapshot thread = Jobs();
+  thread.acts = ActsOf(urnet::SidecarRunActTakeBack, urnet::SidecarRunActTaken);
+  return thread;
+}
+
 void AddRunSamples(Areas& areas) {
   const auto add = [&areas](const char* name, RunSample sample) {
     AddBotPreview(areas, name, MakesRunSample(std::move(sample)));
@@ -897,6 +983,9 @@ void AddRunSamples(Areas& areas) {
   working.view.deadline = Deadline();
   working.view.leftOpen = LeftOpen(true);
   add("bot.run", working);
+  urnet::SidecarBotRunSnapshot onPlan = Working();
+  onPlan.model->plan_name = "ChatGPT";
+  add("bot.run-plan", Sample(std::move(onPlan), Thread(Talk(), true)));
   working.sheet = "details";
   add("bot.run-details", working);
   working.sheet = "due";
@@ -906,6 +995,8 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-kept-unread", Kept(urnet::SidecarLeftOpenKeptUnread, 0, true));
   add("bot.run-nothing-left", Kept(urnet::SidecarLeftOpenKeptNone, 0));
   add("bot.run-kinds", Kinds());
+  add("bot.run-jobs", JobsSample());
+  add("bot.run-jobs-refused", JobsSample(urnet::SidecarRunActStopJob, urnet::SidecarRunActRefused));
   std::vector<RowText> shared = Talk();
   shared.push_back(Guest(8, "sam@northwind.example", "Does the same happen on phones?\nSee https://example.com/ first."));
   shared.push_back(Answer(9, "No. A phone sets its clock before the token is checked."));
@@ -924,11 +1015,14 @@ void AddRunSamples(Areas& areas) {
   two.view.questions = Question().view.questions;
   add("bot.run-two", two);
   add("bot.run-limit", PlanLimit());
+  add("bot.run-limit-unknown", PlanLimitUnknown());
   add("bot.run-key", ProviderKeyStopped());
   add("bot.run-settings", SettingsWait());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());
   add("bot.run-disclosure", Disclosure());
+  add("bot.run-connect", ServiceAsked(""));
+  add("bot.run-connect-more", ServiceAsked("Work"));
   RunSample disclosing = Disclosure();
   disclosing.sheet = "disclosure";
   add("bot.run-disclosure-sheet", disclosing);

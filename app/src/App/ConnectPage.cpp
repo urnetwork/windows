@@ -4860,6 +4860,29 @@ void ConnectPage::UpdateContractRow(ContractRowEntry const& entry,
                         urnw::FormatByteCountCompact(peer.receiveByteCount)));
 }
 
+// The network has too many devices for the live list. Only while a session's own
+// controller says so: a service without one has its own list.
+bool ConnectPage::PeerListOff() const { return peerLine_.remoteConnected && Sdk().PeersListOff(); }
+
+FrameworkElement ConnectPage::PeersOffRow(hstring const& sentence) {
+  Border box;
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  StackPanel parts;
+  parts.Spacing(8);
+  TextBlock text;
+  text.Text(sentence);
+  text.FontSize(12);
+  text.TextWrapping(TextWrapping::Wrap);
+  text.Foreground(urnw::colors::MutedBrush());
+  parts.Children().Append(text);
+  Button manage;
+  manage.Content(winrt::box_value(Loc("manage_devices")));
+  manage.Click([this](auto const&, auto const&) { w_.ShowManageDevicesSheet(false); });
+  parts.Children().Append(manage);
+  box.Child(parts);
+  return box;
+}
+
 // The connect pane's list: the other devices on this network. This feed already
 // arrived on every peers push and only its COUNT was ever drawn.
 //
@@ -4871,8 +4894,10 @@ void ConnectPage::ApplyPeersList() {
   // What the line under the connect button says, so the two never disagree:
   // discovery disabled, or how many devices are online (none of them
   // provides, or this list would hold it).
+  const bool listOff = PeerListOff();
   const hstring sentence =
-      listed ? hstring{}
+      listed    ? hstring{}
+      : listOff ? Loc("network_peers_list_off")
       : PeerDiscoveryLive(peerLine_)
           ? hstring{urnw::Plural("network_peer_count", peerLine_.connectedPeerCount)}
           : Loc("peer_discovery_disabled");
@@ -4887,6 +4912,11 @@ void ConnectPage::ApplyPeersList() {
   w_.PeersGroupCount().Text(count == 0 ? hstring{L""}
                                        : H(urnw::FormatCountCompact(count)));
   if (!listed) {
+    if (listOff) {
+      // the whole list is a page of its own
+      host.Children().Append(PeersOffRow(sentence));
+      return;
+    }
     auto row = urnw::kit::MakePaneKeyValueRow(sentence, {}, 34);
     host.Children().Append(row.root);
     return;
@@ -5523,6 +5553,10 @@ void ConnectPage::OnPostQuantumNoticeTurnOff(IInspectable const&, RoutedEventArg
 }
 
 void ConnectPage::OnPeersLineClick(IInspectable const&, RoutedEventArgs const&) {
+  if (PeerListOff()) {
+    w_.ShowManageDevicesSheet(false);
+    return;
+  }
   ShowLocationChooserSheet();
 }
 
@@ -5692,6 +5726,13 @@ void ConnectPage::ApplyPeerCount(std::optional<urnet::NetworkPeerList> const& pe
     winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.PeersLine(),
                                                                          disabled);
     w_.PeerDot().Fill(urnw::colors::MutedBrush());
+    return;
+  }
+  if (PeerListOff()) {
+    const hstring off = Loc("network_peers_list_off");
+    w_.PeerCountText().Text(off);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(w_.PeersLine(), off);
+    w_.PeerDot().Fill(urnw::colors::MakeBrush(urnw::colors::kUrGreen));
     return;
   }
   const int64_t count = peerLine_.connectedPeerCount;

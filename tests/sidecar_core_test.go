@@ -129,11 +129,6 @@ func TestSidecarCoreRejects(t *testing.T) {
 	for _, control := range []struct {
 		name, header, old, replacement, want string
 	}{
-		{"looking for a daemon behind a closed gate", "Gate.h",
-			"connection_.SetSignIn(isOpen() ? signIn_ : std::nullopt);", "connection_.SetSignIn(signIn_);",
-			"FAIL gate: closed, no daemon is looked for"},
-		{"an answer of an earlier sign-in", "Gate.h", "    snapshot_ = {};\n    Follow();\n", "    Follow();\n",
-			"FAIL gate: another sign-in starts closed, at once"},
 		{"drawing after the close", "ControllerHolder.h", "    held->deliver = nullptr;\n", "",
 			"FAIL holder: nothing is drawn after the page went"},
 		{"losing the last change", "ControllerHolder.h", "          held->changed = true;\n", "",

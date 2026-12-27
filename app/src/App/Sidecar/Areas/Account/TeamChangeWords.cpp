@@ -37,6 +37,14 @@ hstring RoleChangeWords(const urnet::SidecarTeamAccessRoleChange& role) {
   return words;
 }
 
+// The role that a change is about: one of the Team's own, or a built-in one.
+hstring RoleOf(const Change& change) {
+  if (!change.role_name.empty()) return NameText(change.role_name);
+  return change.role_id.empty() ? hstring{} : TeamRole(change.role_id);
+}
+
+bool IsFollow(const Change& change) { return change.change_id == urnet::SidecarTeamChangeRoleFollow; }
+
 }  // namespace
 
 hstring SubjectName(const Subject& subject) {
@@ -58,7 +66,10 @@ hstring ChangeTitle(const Change& change) {
   return Loc(title ? title : "team_change_other");
 }
 
-bool SaysChange(const Change& change) { return TeamChangeTitleKey(change.change_id) != nullptr; }
+bool SaysChange(const Change& change) {
+  if (IsFollow(change) && (RoleOf(change).empty() || (change.follows && change.follow_group.empty()))) return false;
+  return TeamChangeTitleKey(change.change_id) != nullptr;
+}
 
 hstring SignaturesLine(const Change& change) {
   return Say("team_change_signatures", change.signed_count, change.needed_count);
@@ -114,6 +125,11 @@ kit::Facts ChangeFacts(const Change& change) {
 
 std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
+  if (IsFollow(change) && SaysChange(change)) {
+    const std::wstring role = InSentence(RoleOf(change));
+    notes.push_back(change.follows ? Say("team_change_role_follow_to", role, InSentence(change.follow_group))
+                                   : Say("team_change_role_follow_none", role));
+  }
   if (IsEnclave(change)) {
     notes.push_back(Loc("team_change_enclave_admit_body"));
     if (0 < change.enclave_ends_millis) {
@@ -170,6 +186,8 @@ hstring ChangeReason(const Change& change) {
   if (change.reason_id == "no_device") return Loc("team_right_no_device");
   // before this person can
   if (change.reason_id == "owner_first") return Loc("team_sign_owner_needed");
+  // their signature may be there: the change says so once it is opened anew
+  if (change.reason_id == urnet::SidecarTeamChangeNoAnswer) return Loc("team_sign_no_answer");
   return TeamReason(change.reason_id);
 }
 

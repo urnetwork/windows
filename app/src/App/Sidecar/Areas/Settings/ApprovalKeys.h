@@ -29,6 +29,13 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_field_app_mode",
     "approval_field_applies_to",
     "approval_field_approved_before",
+    "approval_field_assistant",
+    "approval_field_assistant_address",
+    "approval_field_assistant_changes",
+    "approval_field_assistant_code",
+    "approval_field_assistant_days",
+    "approval_field_assistant_reads",
+    "approval_field_assistant_site",
     "approval_field_branch",
     "approval_field_branch_prefix",
     "approval_field_budget",
@@ -137,6 +144,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_field_port_program",
     "approval_field_practice",
     "approval_field_preview",
+    "approval_field_price",
     "approval_field_price_per_hour",
     "approval_field_program",
     "approval_field_program_changed",
@@ -180,6 +188,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_field_setup_sites",
     "approval_field_severity",
     "approval_field_shares",
+    "approval_field_signs_out",
     "approval_field_size",
     "approval_field_socket_name",
     "approval_field_strangers",
@@ -240,6 +249,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_check_hidden",
     "approval_note_check_instructions",
     "approval_note_check_limit",
+    "approval_note_check_marked",
     "approval_note_check_member",
     "approval_note_check_new_destination",
     "approval_note_check_not_acknowledged",
@@ -256,6 +266,9 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_disclosure_missing",
     "approval_note_does_admit_browser",
     "approval_note_does_admit_device",
+    "approval_note_does_assistant_change",
+    "approval_note_does_assistant_code",
+    "approval_note_does_assistant_read",
     "approval_note_does_attached_task",
     "approval_note_does_call_service",
     "approval_note_does_create_address",
@@ -264,11 +277,14 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_delete_record",
     "approval_note_does_delete_ref",
     "approval_note_does_finish_work",
+    "approval_note_does_git_away",
     "approval_note_does_git_cloud",
     "approval_note_does_git_list",
     "approval_note_does_git_run",
     "approval_note_does_git_session",
     "approval_note_does_git_use",
+    "approval_note_does_given_folder_delete",
+    "approval_note_does_given_folder_replace",
     "approval_note_does_host_runs",
     "approval_note_does_import",
     "approval_note_does_internet_after",
@@ -284,6 +300,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_open_address",
     "approval_note_does_own_cloud",
     "approval_note_does_price_unknown",
+    "approval_note_does_prompt_agent",
     "approval_note_does_push",
     "approval_note_does_push_again",
     "approval_note_does_raise_budget",
@@ -292,11 +309,13 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_recover_from",
     "approval_note_does_recover_mine",
     "approval_note_does_recover_owner",
+    "approval_note_does_recover_refused",
     "approval_note_does_recover_same_code",
     "approval_note_does_recover_signed",
     "approval_note_does_replace_commits",
     "approval_note_does_schedule",
     "approval_note_does_scheduled",
+    "approval_note_does_see_agent",
     "approval_note_does_send_device",
     "approval_note_does_send_enclave",
     "approval_note_does_send_mail",
@@ -306,6 +325,8 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_share_in",
     "approval_note_does_share_out",
     "approval_note_does_share_program",
+    "approval_note_does_start_device",
+    "approval_note_does_start_enclave",
     "approval_note_does_straight",
     "approval_note_does_support",
     "approval_note_does_unsubscribe",
@@ -325,6 +346,8 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_host_international",
     "approval_note_import_offline",
     "approval_note_import_online",
+    "approval_note_import_price",
+    "approval_note_import_price_unread",
     "approval_note_import_reads_all",
     "approval_note_import_reads_repos",
     "approval_note_indexer_reads_mail",
@@ -347,6 +370,10 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_request_sealed",
     "approval_note_request_unread",
     "approval_note_runs_unwatched",
+    "approval_note_signs_out_browser",
+    "approval_note_signs_out_browsers",
+    "approval_note_signs_out_their_browser",
+    "approval_note_signs_out_their_browsers",
     "approval_note_support_files",
     "approval_note_support_readers",
     "approval_note_support_readers_own",
@@ -361,6 +388,12 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_word_any_account",
     "approval_word_any_connection",
     "approval_word_asks_later",
+    "approval_word_assistant_also_changes",
+    "approval_word_assistant_files",
+    "approval_word_assistant_mail",
+    "approval_word_assistant_network",
+    "approval_word_assistant_reads_only",
+    "approval_word_assistant_sessions",
     "approval_word_blocker",
     "approval_word_bug",
     "approval_word_calendar_viewers",
@@ -373,6 +406,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_word_everyone",
     "approval_word_feature",
     "approval_word_friday",
+    "approval_word_from_assistant",
     "approval_word_from_container",
     "approval_word_from_enclave",
     "approval_word_goes_on",
@@ -408,6 +442,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_word_off",
     "approval_word_on_device",
     "approval_word_on_time",
+    "approval_word_once",
     "approval_word_other_text",
     "approval_word_other_topic",
     "approval_word_own_data",
@@ -472,6 +507,31 @@ constexpr std::string_view ApprovalKey(std::string_view prefix, std::string_view
   for (const std::string_view key : kApprovalKeys) {
     if (key.size() == prefix.size() + id.size() && key.starts_with(prefix) && key.ends_with(id)) return key;
   }
+  return {};
+}
+
+// One of the ways to go on where this computer couldn't ask for its unlock (SidecarUnlockWay*).
+// null for one of a later core, which draws nothing.
+constexpr const char* UnlockWayKey(std::string_view way) {
+  if (way == "device") return "unlock_way_device";
+  if (way == "package") return "unlock_way_package";
+  if (way == "password") return "unlock_way_password";
+  if (way == "terminal") return "unlock_way_terminal";
+  if (way == "here") return "unlock_way_here";
+  if (way == "key") return "unlock_way_key";
+  if (way == "browser") return "unlock_way_browser";
+  return nullptr;
+}
+
+// Whether a sentence about the browsers that letting one in also signs out says how many they
+// are, and not which one it is and when it was last used. `known` is false for any other id.
+struct SignsOutForm {
+  bool known = false;
+  bool several = false;
+};
+constexpr SignsOutForm SignsOutFormOf(std::string_view id) {
+  if (id == "signs_out_browser" || id == "signs_out_their_browser") return {.known = true};
+  if (id == "signs_out_browsers" || id == "signs_out_their_browsers") return {.known = true, .several = true};
   return {};
 }
 

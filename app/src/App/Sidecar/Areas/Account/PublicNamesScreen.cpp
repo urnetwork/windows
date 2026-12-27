@@ -76,6 +76,9 @@ hstring StateWords(const Name& name) {
     if (name.until_ended) return Loc("publish_name_open_until_ended");
     return 0 < name.until_millis ? Say("bot_thr_until", InSentence(DateTimeText(name.until_millis))) : hstring{};
   }
+  if (IsIn(name, urnet::SidecarPublishNameStateWaiting)) {
+    return name.limit ? LimitText(name.limit) : Loc(PublicNameWaitingKey(name.waits_id));
+  }
   if (IsIn(name, urnet::SidecarPublishNameStateEnded)) {
     return name.limit ? LimitText(name.limit) : Loc(PublicNameEndedKey(name.ended_id));
   }
@@ -133,6 +136,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .title = Loc("publish_name_new"),
                                           .end = kit::End::Go(),
                                           .press = [this] { Act([](const Controller& c) { c.openForm(0); }); }}}}});
+    if (now->cloud_computer) items.push_back(NoteItem("cloud", Loc("publish_name_cloud_note")));
     for (const Name& name : ValuesOf(now->names)) AddName(items, name);
     return items;
   }
@@ -354,6 +358,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(NoteItem("also", Say("publish_name_also", InSentence(bot::PathText(form.also_host)))));
     }
     if (own) AddRecordWays(items, form, working);
+    if (now_->cloud_computer) items.push_back(NoteItem("cloud", Loc("publish_name_cloud_note")));
     AddChoices(items, form, working);
     if (form.strangers) AddSaid(items, "strangers", Loc("publish_name_strangers"), kit::Tone::Caution);
     if (form.shows_network) {
@@ -401,6 +406,14 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
                                               }}}}});
       } else if (reason == urnet::SidecarPublishNameDomainsRole) {
         items.push_back(NoteItem("domain-role", Loc("publish_name_domain_role")));
+      } else if (reason == urnet::SidecarPublishNameDomainsSignIn) {
+        // read again once the person is signed in, which can take minutes
+        items.push_back(MessageItem("domain-sign-in", Loc("publish_name_domain_sign_in"),
+                                    kit::Action{.label = Loc("sign_in"), .run = [this] {
+                                                  host().SignInToAccount([this, weak = weak_from_this()] {
+                                                    if (weak.lock()) Refresh();
+                                                  });
+                                                }}));
       } else if (reason == urnet::SidecarPublishNameDomainsUnread) {
         items.push_back(MessageItem("domain-unread", Loc("publish_name_domain_unread"),
                                     kit::Action{.label = Loc("retry"), .run = [this] { Refresh(); }}));
@@ -691,6 +704,21 @@ void AddPublicNames(Areas& areas) {
   stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
   add("public-names-until-ended-new", stays);
 
+  Snapshot waits = names;
+  waits.names->clear();
+  for (const char* id : {urnet::SidecarPublishNameWaitsNetwork, urnet::SidecarPublishNameWaitsPortClosed,
+                         urnet::SidecarPublishNameWaitsChanged, urnet::SidecarPublishNameWaitsPlan,
+                         urnet::SidecarPublishNameWaitsRules, urnet::SidecarPublishNameWaitsTaken,
+                         urnet::SidecarPublishNameWaitsFailed}) {
+    Name name = SampleName(id, "docs.northwind.ur.network", urnet::SidecarPublishNameStateWaiting);
+    name.url.clear();
+    name.until_millis = 0;
+    name.waits_id = id;
+    name.until_ended = true;
+    waits.names->push_back(name);
+  }
+  add("public-names-waiting", waits);
+
   Snapshot own = names;
   own.form = SampleOwnForm(urnet::SidecarPublishNameWayAddress);
   add("public-names-own-address", own);
@@ -698,6 +726,7 @@ void AddPublicNames(Areas& areas) {
   add("public-names-own-alias", own);
   for (const auto& [name, reason] : {std::pair{"public-names-domain-none", urnet::SidecarPublishNameDomainsNone},
                                      std::pair{"public-names-domain-role", urnet::SidecarPublishNameDomainsRole},
+                                     std::pair{"public-names-domain-sign-in", urnet::SidecarPublishNameDomainsSignIn},
                                      std::pair{"public-names-domain-unread", urnet::SidecarPublishNameDomainsUnread}}) {
     own.form = SampleForm();
     own.form->domains_reason_id = reason;

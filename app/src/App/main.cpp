@@ -39,6 +39,7 @@
 #include "Ids.h"
 #include "InstanceHandover.h"
 #include "Log.h"
+#include "NativeHost.h"
 #include "SingleInstance.h"
 #include "Startup.h"
 #include "Strings.h"
@@ -324,10 +325,13 @@ std::wstring InstanceProbe() {
 }  // namespace
 
 int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
+  // Started by a browser for the extension: no app, and not a line of its log.
+  if (const std::optional<int> served = urnw::RunAsNativeHost()) return *served;
+
   std::vector<std::wstring> diagnostics;
   bool diagnose = false;
 
-  // The first instructions, and themselves guarded: they do filesystem work,
+  // The app's first instructions, and themselves guarded: they do filesystem work,
   // formatting and a LoadLibrary, and an exception escaping wWinMain is
   // std::terminate — a silent exit produced by the very code whose job is to
   // make failure visible. The fallback box is hard-coded and allocates nothing.

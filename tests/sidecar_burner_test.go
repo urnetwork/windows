@@ -219,7 +219,15 @@ func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
 
 	indexer := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/IndexerScreen.cpp"))
 	draw := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void Draw(const IndexerSnapshot* snapshot)")
-	ProvideRequireOrder(t, "IndexerScreen::Draw", draw, "AddNotice(items, *held_.notice);", "AddStanding(items);")
+	ProvideRequireOrder(t, "IndexerScreen::Draw", draw, "if (held_.mail_off) {", "Show(MailOffItems());",
+		"AddNotice(items, *held_.notice);", "AddStanding(items);")
+	if _, off, _ := strings.Cut(draw, "Show(MailOffItems());"); !strings.HasPrefix(strings.TrimSpace(off), "return;") {
+		t.Error("IndexerScreen::Draw goes on to the mail computer while the network's mail is off")
+	}
+	// who can't turn mail on is offered nothing
+	off := DefinitionBody(t, "IndexerScreen.cpp", indexer, "std::vector<kit::Item> MailOffItems()")
+	ProvideRequireOrder(t, "IndexerScreen::MailOffItems", off, "held_.mail_off_ask == urnet::SidecarBurnerAskSetUp",
+		"context().open({place::kRecords});", "held_.mail_off_ask == urnet::SidecarBurnerAskAdmin", `"burner_mail_turned_off_ask"`)
 	saved := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSavedMail(")
 	for _, want := range []string{"indexer.reviewMailbox(on);", ".enabled = (held_.can_share_mail || (shared && held_.can_change)) &&"} {
 		if !strings.Contains(saved, want) {

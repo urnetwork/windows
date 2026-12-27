@@ -1,5 +1,5 @@
 // What the ids of the page "Changes that aren't in your storage" (ST20) say, as keys of the
-// words, and what a choice there asks before it is taken.
+// words, and what a choice there says and asks. Which there are is the sdk's.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -29,21 +29,38 @@ inline const char* KeptChangeErrorKey(std::string_view error) {
   if (error == "holder_offline") return "unsent_error_holder_offline";
   if (error == "folder") return "unsent_error_folder";
   if (error == "unsure") return "unsent_error_unsure";
+  if (error == "update_required") return "ur_older_than_app";
   return "unsent_error_failed";
 }
 
-// Asked is what can't be taken back, or puts one version in the place of the other.
-enum class KeptChangeAsk { Nothing, Keep, KeepDeletes, Take, Delete };
-// `take` is the sdk's SidecarStorageConflictTake*, and `removed` that the version deletes the
-// file: there is nothing in it to lose.
-inline KeptChangeAsk KeptChangeAskOf(std::string_view take, bool mineRemoved, bool theirsRemoved) {
-  if (take == "mine") {
-    if (mineRemoved) return KeptChangeAsk::KeepDeletes;
-    return theirsRemoved ? KeptChangeAsk::Nothing : KeptChangeAsk::Keep;
-  }
-  if (take == "theirs") return mineRemoved ? KeptChangeAsk::Nothing : KeptChangeAsk::Take;
-  if (take == "delete") return mineRemoved ? KeptChangeAsk::Nothing : KeptChangeAsk::Delete;
-  return KeptChangeAsk::Nothing;
+// What a choice's button says, by urnet::SidecarStorageConflictChoice's label. Null for one
+// this app doesn't know, which it then doesn't offer.
+inline const char* KeptChangeLabelKey(std::string_view label) {
+  if (label == "again") return "unsent_again";
+  if (label == "mine") return "bot_file_keep";
+  if (label == "keep_deleted") return "unsent_keep_deleted";
+  if (label == "bring_back") return "unsent_keep_back";
+  if (label == "theirs") return "bot_file_take";
+  if (label == "keep_file") return "unsent_take_kept";
+  if (label == "both") return "bot_file_copy";
+  if (label == "delete") return "delete";
+  if (label == "forget") return "unsent_forget";
+  return nullptr;
+}
+
+// The question before a choice, by what it asks: its title and its line. Nulls for one this
+// app doesn't know, whose choice it doesn't offer either.
+struct KeptChangeQuestion {
+  const char* title = nullptr;
+  const char* line = nullptr;
+};
+inline KeptChangeQuestion KeptChangeQuestionOf(std::string_view asks, bool keepsNoOldVersions) {
+  const char* kept = keepsNoOldVersions ? "unsent_keep_line_none" : "unsent_keep_line";
+  if (asks == "keep") return {"unsent_keep_title", kept};
+  if (asks == "keep_deleted") return {"unsent_keep_deleted_title", kept};
+  if (asks == "take") return {"unsent_take_title", "unsent_take_line"};
+  if (asks == "delete") return {"unsent_delete_title", "unsent_delete_line"};
+  return {};
 }
 
 // The folder that the file at `path` is in, "" for none.

@@ -18,6 +18,7 @@ inline const char* TeamChangeTitleKey(std::string_view change) {
   if (change == "suspend") return "team_change_suspend";
   if (change == "unsuspend") return "team_change_unsuspend";
   if (change == "role_rights") return "team_change_role_rights";
+  if (change == "role_follow") return "team_change_role_follow";
   if (change == "recovery_code") return "team_change_recovery_code";
   return nullptr;
 }

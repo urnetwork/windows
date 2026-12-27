@@ -10,11 +10,17 @@
 
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Kit/Kit.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
 
 // A role; one that no device has verified is said to be unavailable, never guessed.
 kit::hstring TeamRole(const std::string& id);
+// A role, a group, a tag or a device of the access policy.
+kit::hstring AccessChoiceName(const urnet::SidecarTeamAccessChoice& choice);
+// What let a device in: the first of the network, another device, a person, or a key that lets
+// devices in, on lines of their own. "" where nobody signed it.
+kit::hstring LetInWords(const std::optional<urnet::SidecarDeviceLetIn>& letIn);
 // A plan's name, "" for one that is not known.
 kit::hstring TeamTier(const std::string& id);
 
@@ -41,5 +47,14 @@ ReadWords TeamReadWords(const std::optional<Read>& read, const kit::hstring& emp
 
 // "7 days", in the person's language.
 kit::hstring DaysText(int64_t days);
+
+// That a yes to the first device of a person who was invited lets the person into the Team
+// too, and as what (decision 1575).
+kit::hstring LetsPersonIn(const std::string& email, const std::string& roleId);
+// Of a request; "" where the person is in the Team already, and for any other device.
+template <class Asked>
+kit::hstring LetsPersonIn(const Asked& asked) {
+  return asked.invited && !asked.in_team ? LetsPersonIn(asked.invited_email, asked.gives_role_id) : kit::hstring{};
+}
 
 }  // namespace urnw::sidecar::account

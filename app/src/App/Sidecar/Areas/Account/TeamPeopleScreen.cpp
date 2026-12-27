@@ -9,6 +9,8 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/InboxKeys.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
@@ -79,16 +81,22 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     head.push_back(ReadItem(snapshot, words));
     list().ShowHead(std::move(head));
     const Suspension* suspension = snapshot && snapshot->suspension ? &*snapshot->suspension : nullptr;
-    if (snapshot && snapshot->person && snapshot->person->row) {
-      ShowPerson(*snapshot->person, suspension);
+    const urnet::SidecarTeamPerson* open =
+        snapshot && snapshot->person && snapshot->person->row ? &*snapshot->person : nullptr;
+    if (open) {
+      ShowPerson(*open, suspension);
     } else {
       CloseInner();
     }
     // the one follows the other in the same sheet
     const Removal* removal = snapshot && snapshot->removal ? &*snapshot->removal : nullptr;
     if (!removal || !removal->can_suspend) asksSuspension_ = 0;
-    if (!removal && suspension && suspension->suspends) {
+    const bool suspends = suspension && suspension->suspends;
+    if (removal || suspends || !open || !open->can_suspend || open->row->key != endsFor_) endsFor_.clear();
+    if (!removal && suspends) {
       ShowSuspension(*suspension);
+    } else if (!endsFor_.empty()) {
+      AskSuspension(open->row->email, endsFor_, [this] { endsFor_.clear(); });
     } else {
       ShowRemoval(removal);
     }
@@ -158,6 +166,16 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
            [this, key = person.key] { Act([key](const Controller& c) { c.openRoleChange(key); }); });
     AddAct(acts, "remove", Loc("team_remove"), open.remove_reason_id,
            [this, key = person.key] { Act([key](const Controller& c) { c.openRemoval(key); }); });
+    // the access alone, which can be given back
+    if (open.can_suspend) {
+      acts.rows.push_back({.key = "suspend",
+                           .title = Loc("team_suspend"),
+                           .end = kit::End::Go(),
+                           .press = [this, key = person.key, email = person.email] {
+                             endsFor_ = key;
+                             AskSuspension(email, key, [this] { endsFor_.clear(); });
+                           }});
+    }
     if (!acts.rows.empty()) items.push_back({.key = "acts", .part = std::move(acts)});
     ShowInner(std::move(items));
   }
@@ -192,7 +210,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     if (!done) {
       act = {.label = Loc("team_role_change"),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmRoleChange(id); }); },
-             .enabled = step == urnet::SidecarTeamStepConfirm,
+             .enabled = change->can_confirm,
              .busy = sending,
              .agrees = true};
     }
@@ -224,7 +242,14 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
         AddSaid(parts.items, "failed", SigningRefusal(change->error_id, change->presence_id), kit::Tone::Danger);
       } else if (sending || step == urnet::SidecarTeamStepConfirm) {
         AddRoleEffect(parts.items, *change);
-        parts.asked = AskedBy(*change, {"state_id", "error_id", "error_message", "presence_id"});
+        AddInboxKeysLosses(parts.items, change->inbox_keys, Loc("team_loses_title"));
+        if (change->asks_lose_keys) {
+          parts.items.push_back(LoseKeysItem(Loc("team_role_change_anyway"), change->loses_keys, !sending, [this, id](bool on) {
+            Act([id, on](const Controller& c) { c.setRoleChangeLosesKeys(id, on); });
+          }));
+        }
+        parts.asked =
+            AskedBy(*change, {"state_id", "can_confirm", "loses_keys", "error_id", "error_message", "presence_id"});
       }
     }
     role_.Show(root(), context(), std::move(parts),
@@ -246,6 +271,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
                      .part = kit::Facts{{kit::Fact{
                          Loc("team_change_role"), Say("team_change_from_to", InSentence(TeamRole(change.from_role_id)),
                                                       InSentence(TeamRole(change.to_role_id)))}}}});
+    AddFollowsGroup(items, TeamRole(change.to_role_id), change.follows_group);
     if (change.ends_invites) items.push_back(WordsItem("invites", Loc("team_role_change_invites")));
     AddSignatures(items, change.signatures_needed, change.replaces_waiting);
     if (change.needs_owner) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
@@ -261,7 +287,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       return;
     }
     if (asksSuspension_ != 0 && asksSuspension_ == removal->id) {
-      AskSuspension(*removal);
+      AskInstead(*removal);
       return;
     }
     const std::string& step = removal->state_id;
@@ -272,15 +298,17 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       act = {.label = Loc("remove"),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmRemoval(id); }); },
              .danger = true,
-             .enabled = step == urnet::SidecarTeamStepConfirm,
-             .busy = step == urnet::SidecarTeamStepSending};
+             .enabled = removal->can_confirm,
+             .busy = step == urnet::SidecarTeamStepSending,
+             // what is lost for good is what is agreed to
+             .agrees = removal->asks_lose_keys};
     } else if (removal->can_suspend) {
       // nobody was removed, and the access can end without that
       act = {.label = Loc("team_suspend"),
              .run =
                  [this, waits = *removal] {
                    asksSuspension_ = waits.id;
-                   AskSuspension(waits);
+                   AskInstead(waits);
                  },
              .danger = true};
     }
@@ -300,6 +328,14 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       AddRemoved(parts.items, *removal);
     } else {
       AddEffect(parts.items, *removal);
+      AddInboxKeysLosses(parts.items, removal->inbox_keys, Loc("team_loses_title"));
+      if (removal->asks_lose_keys) {
+        parts.items.push_back(LoseKeysItem(Loc("team_remove_anyway"), removal->loses_keys,
+                                           step == urnet::SidecarTeamStepConfirm, [this, id](bool on) {
+                                             Act([id, on](const Controller& c) { c.setRemovalLosesKeys(id, on); });
+                                           }));
+        parts.asked = AskedBy(*removal, {"state_id", "can_confirm", "loses_keys", "error_id", "error_message"});
+      }
     }
     removal_.Show(root(), context(), std::move(parts),
                   [this, id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); });
@@ -321,15 +357,19 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
   }
 
   // What the end of a person's access does, asked before it is sent.
-  void AskSuspension(const Removal& removal) {
-    SheetParts parts = SuspensionParts(removal.email, removal.member_id,
+  void AskSuspension(const std::string& email, const std::string& member, std::function<void()> left) {
+    SheetParts parts = SuspensionParts(email, member,
                                        {.label = Loc("team_suspend"),
-                                        .run = [this, member = removal.member_id] {
+                                        .run = [this, member] {
                                           Act([member](const Controller& c) { c.suspendPerson(member); });
                                         },
                                         .danger = true});
     AddSuspensionEffect(parts.items);
-    removal_.Show(root(), context(), std::move(parts),
+    removal_.Show(root(), context(), std::move(parts), std::move(left));
+  }
+  // In the place of a removal that waits.
+  void AskInstead(const Removal& removal) {
+    AskSuspension(removal.email, removal.member_id,
                   [this, id = removal.id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); });
   }
 
@@ -375,6 +415,8 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
   static void AddEffect(std::vector<kit::Item>& items, const Removal& removal) {
     items.push_back(WordsItem("effect", Loc("team_remove_effect")));
     items.push_back(WordsItem("invites", Loc("team_remove_invites")));
+    items.push_back(WordsItem("keeps", Loc("team_remove_keeps")));
+    items.push_back(WordsItem("services", Loc("team_remove_services")));
     if (removal.needs_owner) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     kit::Facts facts{{{Loc("team_remove_devices"), CountText(removal.device_count)}}};
     if (0 < removal.agent_count) facts.facts.push_back({Loc("team_remove_agents"), CountText(removal.agent_count)});
@@ -389,6 +431,8 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
   // the removal that waits whose person the end of the access is asked for, 0 for none
   int64_t asksSuspension_ = 0;
+  // the person whose page is open and whose access the question is about, "" for none
+  std::string endsFor_;
   // last, so it closes while what it draws still stands
   SheetSlot removal_;
   SheetSlot role_;
@@ -428,6 +472,7 @@ Snapshot SampleOpen(size_t index, const char* reason) {
   snapshot.person = urnet::SidecarTeamPerson{};
   snapshot.person->row = snapshot.rows->at(index);
   snapshot.person->remove_reason_id = reason;
+  snapshot.person->can_suspend = index == 2;
   return snapshot;
 }
 
@@ -441,10 +486,26 @@ Snapshot SampleRemoval(const char* step) {
   removal.device_count = 3;
   removal.agent_count = 2;
   removal.signatures_needed = 2;
+  removal.can_confirm = removal.state_id == urnet::SidecarTeamStepConfirm;
   removal.signature_id = urnet::SidecarTeamSignaturePending;
   removal.key_still_admits = true;
   snapshot.removal = std::move(removal);
   return snapshot;
+}
+
+// Keys that nobody else has, and a yes of its own to that.
+urnet::SidecarInboxKeysLossList SampleLosses() {
+  const auto loss = [](const char* kind, const char* name, const char* keys) {
+    urnet::SidecarInboxKeysLoss lost;
+    lost.kind_id = kind;
+    lost.name = name;
+    lost.keys_id = keys;
+    lost.holds = true;
+    return lost;
+  };
+  return {loss(urnet::SidecarInboxKindGroup, "", urnet::SidecarInboxKeysNobody),
+          loss(urnet::SidecarInboxKindRecord, "", urnet::SidecarInboxKeysOthers),
+          loss(urnet::SidecarInboxKindMoved, "website-with-a-very-long-name-of-its-own", urnet::SidecarInboxKeysUnread)};
 }
 
 Snapshot SampleRoleChange(const char* step) {
@@ -462,6 +523,7 @@ Snapshot SampleRoleChange(const char* step) {
   change.needed_before = 2;
   change.needed_after = 3;
   change.replaces_waiting = true;
+  change.follows_group = "Design";
   change.signature_id = urnet::SidecarTeamSignatureProposed;
   change.ends_millis = 1'798'000'000'000;
   if (change.state_id == urnet::SidecarTeamStepFailed) change.error_id = "no_device";
@@ -493,6 +555,15 @@ void AddTeamPeople(Areas& areas) {
   add("team-person-off", SampleOpen(3, urnet::SidecarTeamNotOffline));
   add("team-person-waits", SampleOpen(4, ""));
   add("team-remove", SampleRemoval(urnet::SidecarTeamStepConfirm));
+  Snapshot loses = SampleRemoval(urnet::SidecarTeamStepConfirm);
+  loses.removal->inbox_keys = SampleLosses();
+  loses.removal->asks_lose_keys = true;
+  loses.removal->can_confirm = false;
+  add("team-remove-loses", std::move(loses));
+  Snapshot roleLoses = SampleRoleChange(urnet::SidecarTeamStepConfirm);
+  roleLoses.role_change->inbox_keys = SampleLosses();
+  roleLoses.role_change->asks_lose_keys = true;
+  add("team-role-loses", std::move(roleLoses));
   add("team-removed", SampleRemoval(urnet::SidecarTeamStepDone));
   Snapshot waits = SampleRemoval(urnet::SidecarTeamStepFailed);
   waits.removal->error_id = urnet::SidecarTeamErrorAdminsUnsigned;

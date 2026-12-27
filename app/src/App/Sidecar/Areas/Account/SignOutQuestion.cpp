@@ -11,6 +11,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/InboxKeys.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -65,6 +66,13 @@ void AddAsk(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) {
                    // also beside a count: there may be more
                    now.changes_unread ? Loc("sign_out_unsaved_changes_unknown") : hstring{},
                    WhereItStays(now)});
+  // what nobody could open any more. The yes of the page stands for these too
+  if (now.losses_unread) AddLines(parts, {Loc("sign_out_lost_unread")});
+  AddInboxKeysLosses(parts.items, now.lost_inboxes, Loc("other_device_lose"));
+  for (const auto& loss : ValuesOf(now.lost_inboxes)) {
+    parts.asked += winrt::to_string(InboxKeysName(loss.kind_id, loss.name)) + "\n" +
+                   winrt::to_string(InboxKeysText(loss.kind_id, loss.keys_id)) + "\n";
+  }
   // what no other device has: saved first, or let go with a yes
   std::vector<kit::Action> links;
   if (acts.unsavedWork && (0 < now.unsaved_session_count || 0 < now.unread_session_count)) {
@@ -190,6 +198,13 @@ void AddSignOutSamples(Areas& areas) {
   ask.where->id = urnet::SidecarStorageWhereIndexer;
   ask.where->holder_name = "nas";
   add("sign-out", ask);
+  Snapshot loses = ask;
+  loses.losses_unread = true;
+  urnet::SidecarInboxKeysLoss inbox;
+  inbox.kind_id = urnet::SidecarInboxKindAdmin;
+  inbox.keys_id = urnet::SidecarInboxKeysUnhanded;
+  loses.lost_inboxes = urnet::SidecarInboxKeysLossList{std::move(inbox)};
+  add("sign-out-loses", std::move(loses));
   ask.last_device = true;
   ask.where->id = urnet::SidecarStorageWhereHosted;
   add("sign-out-last-device", std::move(ask));

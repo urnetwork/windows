@@ -2609,22 +2609,6 @@
     <value>Nouveau dans cette approbation</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
   </data>
-  <data name="approval_file_again" xml:space="preserve">
-    <value>Rouvrir</value>
-    <comment>The same button as approval_file_open once the person has seen that file whole: it shows the file again.</comment>
-  </data>
-  <data name="approval_file_failed" xml:space="preserve">
-    <value>Ce fichier ne peut pas être affiché : vous ne pouvez donc pas approuver le message ici.</value>
-    <comment>Android Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this phone cannot approve the message.</comment>
-  </data>
-  <data name="approval_file_open" xml:space="preserve">
-    <value>Ouvrir</value>
-    <comment>Android Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.</comment>
-  </data>
-  <data name="approval_files_first" xml:space="preserve">
-    <value>Ouvrez chaque fichier avant d’approuver.</value>
-    <comment>Android Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.</comment>
-  </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>Pour l’assistance</value>
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
@@ -5442,10 +5426,6 @@
     <value>Non envoyé à {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
-  <data name="bot_agents_requests_unread" xml:space="preserve">
-    <value>Lecture des demandes de vos agents en cours. Il peut en manquer ici.</value>
-    <comment>The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.</comment>
-  </data>
   <data name="bot_agents_search" xml:space="preserve">
     <value>Rechercher des agents et des messages</value>
     <comment>The agents’ feed (T5, T6).</comment>
@@ -5690,10 +5670,6 @@
     <value>Modifications fusionnées</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
-  <data name="bot_file_open_in" xml:space="preserve">
-    <value>Ouvert dans {0} sur {1}</value>
-    <comment>Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.</comment>
-  </data>
   <data name="bot_file_redo" xml:space="preserve">
     <value>Rétablir</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
@@ -5921,10 +5897,6 @@
   <data name="bot_run_approval_title" xml:space="preserve">
     <value>Approbation requise</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
-  </data>
-  <data name="bot_run_approval_unsent" xml:space="preserve">
-    <value>Vous avez répondu, mais votre réponse n’a pas encore été envoyée</value>
-    <comment>Android Bot tab, on the card of an agent's request for approval: the person approved or denied it on this phone, and the phone has not been able to send the answer yet. It goes out by itself and takes no second answer.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
     <value>Approuver</value>
@@ -7972,14 +7944,6 @@ bonne manière</value>
     <value>{} expéditeurs bloqués</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_cleanup_contacts" xml:space="preserve">
-    <value>Ignorer les personnes de mes contacts</value>
-    <comment>Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.</comment>
-  </data>
-  <data name="burner_cleanup_contacts_line" xml:space="preserve">
-    <value>Les adresses e-mail de vos contacts sont lues sur ce téléphone et ne le quittent jamais.</value>
-    <comment>Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.</comment>
-  </data>
   <data name="burner_cleanup_count" xml:space="preserve">
     <value>Assistant de blocage · {} expéditeurs à examiner</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -8827,18 +8791,6 @@ bonne manière</value>
   <data name="burner_left_out_text" xml:space="preserve">
     <value>Ce n’est que le texte du message. Cet appareil ne peut pas l’afficher tel qu’il a été envoyé.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email whose layout could not be read, so its plain text shows instead.</comment>
-  </data>
-  <data name="burner_limit_bytes" xml:space="preserve">
-    <value>Ton réseau a atteint la limite quotidienne de volume d'e-mails de son forfait : {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a size, such as 50 MB: how much mail a day the network may send.</comment>
-  </data>
-  <data name="burner_limit_recipients" xml:space="preserve">
-    <value>Ton réseau a atteint la limite quotidienne de destinataires de son forfait : {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many people a day the network may write to.</comment>
-  </data>
-  <data name="burner_limit_sends" xml:space="preserve">
-    <value>Ton réseau a atteint la limite quotidienne d'envois de son forfait : {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many times a day the network may send.</comment>
   </data>
   <data name="burner_link_line" xml:space="preserve">
     <value>Il s’ouvre dans votre navigateur. Vérifiez que vous savez à qui il appartient.</value>
@@ -13440,34 +13392,6 @@ bonne manière</value>
     <value>Supprimer mon compte</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
-  <data name="delete_account_connections" xml:space="preserve">
-    <value>Supprimer votre compte met aussi fin à ces connexions :</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.</comment>
-  </data>
-  <data name="delete_account_connections_anyway" xml:space="preserve">
-    <value>Supprimer quand même</value>
-    <comment>Android, the delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.</comment>
-  </data>
-  <data name="delete_account_connections_check_failed" xml:space="preserve">
-    <value>Impossible de lire vos services connectés. Réessayez, car rien ne peut mettre fin à leurs connexions une fois votre compte supprimé.</value>
-    <comment>Android, the delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.</comment>
-  </data>
-  <data name="delete_account_connections_checking" xml:space="preserve">
-    <value>Vérification de vos services connectés…</value>
-    <comment>Android, the delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.</comment>
-  </data>
-  <data name="delete_account_connections_not_ended" xml:space="preserve">
-    <value>Votre compte n’est pas encore supprimé, car ces connexions n’ont pas pu être arrêtées. Réessayez, ou supprimez-le quand même : elles prendront fin après un temps sans utilisation :</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.</comment>
-  </data>
-  <data name="delete_account_connections_page" xml:space="preserve">
-    <value>Retirer l’accès d’URnetwork sur la page de {}</value>
-    <comment>Android, the delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.</comment>
-  </data>
-  <data name="delete_account_connections_row" xml:space="preserve">
-    <value>{0} ({1})</value>
-    <comment>Android, the delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.</comment>
-  </data>
   <data name="delete_account_effect" xml:space="preserve">
     <value>Vous perdrez votre accès, votre appartenance à toutes les équipes et votre éventuel réseau personnel. Les équipes resteront en place.</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
@@ -14943,10 +14867,6 @@ bonne manière</value>
   <data name="device_clock_fix_dual_boot" xml:space="preserve">
     <value>Si cet ordinateur exécute aussi un autre système d’exploitation, ou s’il s’agit d’une machine virtuelle, ils peuvent ne pas s’accorder sur le fuseau horaire de l’horloge matérielle : réglez les deux pour qu’ils la gardent en UTC.</value>
     <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
-  </data>
-  <data name="device_clock_settings" xml:space="preserve">
-    <value>Date et heure</value>
-    <comment>The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.</comment>
   </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>Cet appareil est détectable</value>
@@ -20013,8 +19933,8 @@ vous avons envoyé pour vérifier votre identité.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
   </data>
   <data name="models_search_engine_tier_off" xml:space="preserve">
-    <value>{} ne reçoit aucune recherche tant que son niveau de confidentialité est désactivé.</value>
-    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.</comment>
+    <value>Désactivé tant que « {} » est désactivé. Le réglage se trouve dans « Qui peut lire votre travail ».</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.one" xml:space="preserve">
     <value>Dès {0} en entrée / {1} en sortie par million de jetons chez {2} vendeur vérifié</value>
@@ -21400,10 +21320,6 @@ vous avons envoyé pour vérifier votre identité.</value>
     <value>Actif</value>
     <comment>Android Settings L18 other-device revocation review. Active</comment>
   </data>
-  <data name="other_device_lose" xml:space="preserve">
-    <value>Peut être perdu avec cet appareil</value>
-    <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
   <data name="other_device_lost" xml:space="preserve">
     <value>Je l’ai perdu</value>
     <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
@@ -21970,8 +21886,8 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_harness_note" xml:space="preserve">
-    <value>Plus de structure pour les petits modèles, moins pour les plus puissants.</value>
-    <comment>The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.</comment>
+    <value>Les petits modèles reçoivent plus de consignes, les plus puissants en reçoivent moins.</value>
+    <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
   <data name="picker_hidden.one" xml:space="preserve">
     <value>{} autre modèle</value>
@@ -22046,16 +21962,16 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
   </data>
   <data name="picker_strong" xml:space="preserve">
-    <value>Harness fort</value>
-    <comment>The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.</comment>
+    <value>Mode pour modèles puissants</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
   </data>
   <data name="picker_use_for" xml:space="preserve">
     <value>Utiliser pour {}</value>
     <comment>The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.</comment>
   </data>
   <data name="picker_weak" xml:space="preserve">
-    <value>Harness faible</value>
-    <comment>The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.</comment>
+    <value>Mode pour modèles faibles</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
   </data>
   <data name="picker_why_best" xml:space="preserve">
     <value>Le plus de travail pour votre argent et votre temps</value>
@@ -22541,10 +22457,6 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <value>Occurrences {0} · Exécutions {1} · Exports {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
-  <data name="private_counts_more" xml:space="preserve">
-    <value>{0} notes de mémoire · {1} fils · {2} autres enregistrements</value>
-    <comment>Android confirmation of a redaction: where else the value stands, under the matches, runs and exports.</comment>
-  </data>
   <data name="private_decision" xml:space="preserve">
     <value>Décision</value>
     <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
@@ -22748,14 +22660,6 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   <data name="private_title" xml:space="preserve">
     <value>Confidentialité</value>
     <comment>Android privacy settings and secure prompts. The title text.</comment>
-  </data>
-  <data name="private_unreached" xml:space="preserve">
-    <value>Les sorties et journaux antérieurs du terminal, les presse-papiers, les notifications, les captures d’écran et les copies collées peuvent encore contenir le texte.</value>
-    <comment>Android, after a redaction: the places no program can take the text back from.</comment>
-  </data>
-  <data name="private_unverified" xml:space="preserve">
-    <value>Non confirmé. Rien n’a été envoyé. Réessayez.</value>
-    <comment>Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.</comment>
   </data>
   <data name="private_use_run" xml:space="preserve">
     <value>Utiliser pour cette exécution</value>
@@ -23705,10 +23609,6 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <value>Personne ne peut l’ouvrir pour l’instant : votre réseau a désactivé le partage, ou cet appareil n’a pas encore lu son paramètre</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
-  <data name="programs_share_description" xml:space="preserve">
-    <value>Description (facultative)</value>
-    <comment>The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.</comment>
-  </data>
   <data name="programs_share_held" xml:space="preserve">
     <value>Le paramètre de votre réseau ne laisse actuellement que ses membres l’ouvrir</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
@@ -24643,7 +24543,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   </data>
   <data name="publish_name_ended_restarted" xml:space="preserve">
     <value>Terminé parce que ur ou l’application a redémarré sur l’ordinateur. Personne ne peut y accéder maintenant.</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
   </data>
   <data name="publish_name_ended_rules" xml:space="preserve">
     <value>Les règles du réseau n’autorisent pas ce nom, rien n’a donc été ouvert.</value>
@@ -24774,7 +24674,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
   </data>
   <data name="publish_name_next" xml:space="preserve">
-    <value>Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et prend fin quand ur ou l’application y redémarre.</value>
+    <value>Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et revient tout seul chaque fois que ur ou l’application y fonctionne à nouveau.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_no_enclave" xml:space="preserve">
@@ -24810,7 +24710,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Ensuite, vous l’approuvez dans « Approbations en attente » et définissez ses enregistrements DNS. Rien n’est ouvert avant. La page fonctionne tant que l’ordinateur est actif, et prend fin quand ur ou l’application y redémarre.</value>
+    <value>Ensuite, vous l’approuvez dans « Approbations en attente » et définissez ses enregistrements DNS. Rien n’est ouvert avant. La page fonctionne tant que l’ordinateur est actif, et revient toute seule chaque fois que ur ou l’application y fonctionne à nouveau.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
@@ -24892,6 +24792,34 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   <data name="publish_name_until_ended" xml:space="preserve">
     <value>Jusqu’à ce que j’y mette fin</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
+  </data>
+  <data name="publish_name_waiting_changed" xml:space="preserve">
+    <value>Pas ouvert : un autre programme est sur le port, ou un que l’ordinateur ne reconnaît pas. Pour lui donner le nom, arrêtez celui-ci et publiez à nouveau.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.</comment>
+  </data>
+  <data name="publish_name_waiting_failed" xml:space="preserve">
+    <value>Pas encore ouvert : l’ouverture a échoué. L’ordinateur réessaiera tout seul.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.</comment>
+  </data>
+  <data name="publish_name_waiting_network" xml:space="preserve">
+    <value>Pas encore ouvert : l’ordinateur se connecte encore à votre réseau. Il s’ouvrira tout seul.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.</comment>
+  </data>
+  <data name="publish_name_waiting_plan" xml:space="preserve">
+    <value>Pas ouvert : votre forfait ne permet pas cette adresse actuellement. Elle s’ouvrira toute seule dès qu’il la permettra.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.</comment>
+  </data>
+  <data name="publish_name_waiting_port_closed" xml:space="preserve">
+    <value>Pas ouvert : aucun programme n’est sur le port. Il s’ouvrira tout seul dès que le programme fonctionnera à nouveau.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.</comment>
+  </data>
+  <data name="publish_name_waiting_rules" xml:space="preserve">
+    <value>Pas ouvert : les règles du réseau ne le permettent pas actuellement. Il s’ouvrira tout seul dès qu’elles le permettront.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.</comment>
+  </data>
+  <data name="publish_name_waiting_taken" xml:space="preserve">
+    <value>Pas ouvert : un autre appareil a ce nom. Il s’ouvrira tout seul dès que le nom sera libre.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>Enregistrements DNS</value>
@@ -28007,10 +27935,6 @@ du monde</value>
     <value>Sites de téléchargement à l’installation</value>
     <comment>Android personal skill review, setup.</comment>
   </data>
-  <data name="skills_setup_minutes" xml:space="preserve">
-    <value>Durée maximale de l’installation en minutes</value>
-    <comment>Android personal skill review: the value beside it is the most minutes the skill's setup may take.</comment>
-  </data>
   <data name="skills_size" xml:space="preserve">
     <value>Taille de la machine</value>
     <comment>Android personal skill review, size.</comment>
@@ -28631,18 +28555,6 @@ comme il devrait être.</value>
     <value>Cache de cet appareil : {}, sans plafond</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
-  <data name="storage_cache_change" xml:space="preserve">
-    <value>Réglages du cache</value>
-    <comment>Account › Storage (ST4): the button that opens the editor of this phone's cache of a store another device holds.</comment>
-  </data>
-  <data name="storage_cache_default" xml:space="preserve">
-    <value>Valeur par défaut de ce téléphone</value>
-    <comment>Account › Storage (ST4): a choice of the cache editor: the size the app sets on phones by itself, 2 GiB.</comment>
-  </data>
-  <data name="storage_cache_line" xml:space="preserve">
-    <value>Les éléments synchronisés que vous n’avez pas utilisés depuis le plus longtemps partent en premier. Ce que vous gardez hors ligne et les modifications en attente de synchronisation restent.</value>
-    <comment>Account › Storage (ST4): what a cache at its limit drops, and what it never drops.</comment>
-  </data>
   <data name="storage_cap" xml:space="preserve">
     <value>Limite de stockage</value>
     <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
@@ -28659,21 +28571,9 @@ comme il devrait être.</value>
     <value>C’est moins que ce qui est utilisé actuellement : les copies utilisées il y a le plus longtemps quittent donc cet appareil. Ce qui attend la synchronisation ou reste hors ligne est conservé.</value>
     <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
   </data>
-  <data name="storage_cap_limit" xml:space="preserve">
-    <value>Limiter le stockage</value>
-    <comment>Account › Storage (ST4): a choice of the cap editor: a size the person types.</comment>
-  </data>
-  <data name="storage_cap_line" xml:space="preserve">
-    <value>Une fois la limite atteinte, les ajouts s’arrêtent. Vous pouvez toujours lire, supprimer et modifier les réglages.</value>
-    <comment>Account › Storage (ST4): what a store at its cap does: files, mail and history are no longer added, while reading, deleting and changing settings still work.</comment>
-  </data>
   <data name="storage_cap_none" xml:space="preserve">
     <value>Aucune limite</value>
     <comment>Account &gt; Storage: this device's storage has no cap</comment>
-  </data>
-  <data name="storage_cap_none_line" xml:space="preserve">
-    <value>Utiliser l’espace disque disponible</value>
-    <comment>Account › Storage (ST4): the line under "No cap": the store or the cache may use what the disk has.</comment>
   </data>
   <data name="storage_cap_of" xml:space="preserve">
     <value>Limite {}</value>
@@ -28682,10 +28582,6 @@ comme il devrait être.</value>
   <data name="storage_cap_refuses" xml:space="preserve">
     <value>C’est moins que ce qui est utilisé actuellement. Les nouveaux fichiers, e-mails et historiques ne seront pas enregistrés tant qu’il n’y a pas de place. Rien n’est supprimé.</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
-  </data>
-  <data name="storage_cap_size" xml:space="preserve">
-    <value>Taille en Go</value>
-    <comment>Account › Storage (ST4): the label of the field where the person types a cap, in gigabytes, the unit the screen shows its sizes in.</comment>
   </data>
   <data name="storage_cap_store_note" xml:space="preserve">
     <value>À la limite, les nouveaux fichiers, e-mails et historiques ne sont pas enregistrés tant qu’il n’y a pas de place. Lire et supprimer restent possibles.</value>
@@ -28795,46 +28691,6 @@ comme il devrait être.</value>
     <value>Ouvrez URnetwork sur l’appareil que vous avez configuré en premier. Il terminera la configuration de votre stockage privé.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
-  <data name="storage_format_drop" xml:space="preserve">
-    <value>Supprimer l’historique retiré</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: history the person removed is deleted.</comment>
-  </data>
-  <data name="storage_format_drop_line" xml:space="preserve">
-    <value>L’historique retiré est supprimé définitivement à la fin de son délai d’attente.</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_line" xml:space="preserve">
-    <value>Quand il est activé, un chemin peut se passer de versions, l’index de recherche et les connexions aux forfaits sont conservés, et l’historique peut être retiré. L’activer ne supprime rien.</value>
-    <comment>Account › Storage (ST4): what storage format 2 allows. "Plan sign-ins" are the person's logins to AI companies' plans.</comment>
-  </data>
-  <data name="storage_format_off" xml:space="preserve">
-    <value>Désactiver le format de stockage 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_off_line" xml:space="preserve">
-    <value>Ce qui est écrit reste lisible. Ce qui a besoin du format 2 est désormais refusé, et rien d’autre n’est supprimé à ce titre.</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_on" xml:space="preserve">
-    <value>Activer le format de stockage 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned on.</comment>
-  </data>
-  <data name="storage_format_on_line" xml:space="preserve">
-    <value>Un dépôt y passe à la première écriture qui en a besoin et n’en revient jamais. Un appareil doté d’une version plus ancienne de l’application ne peut pas lire ce dépôt avant d’être mis à jour, et le dépôt ne peut rejoindre le stockage hébergé d’URnetwork que lorsque celui-ci accepte le format 2 pour votre réseau.</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned on. A repo is one of the person's storage repositories.</comment>
-  </data>
-  <data name="storage_format_purge" xml:space="preserve">
-    <value>Supprimer le contenu remplacé</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: earlier content of a file without versions is deleted.</comment>
-  </data>
-  <data name="storage_format_purge_line" xml:space="preserve">
-    <value>Le contenu remplacé sur un chemin sans versions est supprimé définitivement environ une minute plus tard.</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_switch" xml:space="preserve">
-    <value>Format de stockage 2</value>
-    <comment>Account › Storage (ST4): the switch for the second storage format of the store this device holds. 2 is the format's version number.</comment>
-  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Les nouveaux fichiers, e-mails et historiques n’y sont pas enregistrés tant qu’il n’y a pas de place. Lire et supprimer restent possibles, et le courrier entrant attend chez ses expéditeurs.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -28862,34 +28718,6 @@ comme il devrait être.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indexeur de stockage</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
-  </data>
-  <data name="storage_join_approve" xml:space="preserve">
-    <value>Sur un appareil qui utilise déjà ce stockage, approuvez cet appareil et vérifiez que chaque chiffre est identique. Sur un ordinateur, exécutez : %1$s</value>
-    <comment>The same card, above the safety number: what the person does on another device that already uses the network's storage. %1$s is the command to type there, such as: ur approve device 0193f1a2-….</comment>
-  </data>
-  <data name="storage_join_declined" xml:space="preserve">
-    <value>Les numéros ne correspondaient pas : cet appareil garde donc son propre stockage.</value>
-    <comment>The same card once the person said the numbers don't match: nothing was joined.</comment>
-  </data>
-  <data name="storage_join_hosted" xml:space="preserve">
-    <value>Votre réseau dispose d’un stockage hébergé.</value>
-    <comment>The same card, for a network on Pro or Team: another of its devices already uses the storage URnetwork hosts for it.</comment>
-  </data>
-  <data name="storage_join_line" xml:space="preserve">
-    <value>Cet appareil l’utilise dès qu’il l’a rejoint. Ce qu’il garde maintenant reste ici jusqu’à ce que vous le déplaciez.</value>
-    <comment>The same card, before the person compares the number: what joining changes on this phone.</comment>
-  </data>
-  <data name="storage_join_on" xml:space="preserve">
-    <value>Votre réseau conserve son stockage sur %1$s.</value>
-    <comment>The same card: which device holds the network's storage. %1$s is that device's name.</comment>
-  </data>
-  <data name="storage_join_title" xml:space="preserve">
-    <value>Rejoignez le stockage de votre réseau</value>
-    <comment>Android Account › Storage, title of the card for a phone that keeps its own storage while its network has shared storage it found.</comment>
-  </data>
-  <data name="storage_join_waiting" xml:space="preserve">
-    <value>En attente de l’admission de cet appareil par ce stockage</value>
-    <comment>The same card once the person said the numbers match: another device has yet to admit this phone.</comment>
   </data>
   <data name="storage_keep_offline" xml:space="preserve">
     <value>Garder hors ligne</value>
@@ -30119,18 +29947,6 @@ comme il devrait être.</value>
     <value>Ajouter à votre message</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The sheet's title, and what a screen reader says for the paperclip button that opens it.</comment>
   </data>
-  <data name="support_automatic" xml:space="preserve">
-    <value>Envoyer automatiquement les rapports d’échec</value>
-    <comment>The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.</comment>
-  </data>
-  <data name="support_automatic_detail" xml:space="preserve">
-    <value>Quand l’app ou un agent échoue, l’assistance reçoit le code de l’échec, sa fréquence et la version de l’app, sans texte, nom ni fichier. S’arrête après {} jours.</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.</comment>
-  </data>
-  <data name="support_automatic_until" xml:space="preserve">
-    <value>Activé jusqu’au {}</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.</comment>
-  </data>
   <data name="support_bundle_events.one" xml:space="preserve">
     <value>{} événement</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The support bundle's preview: how many events it holds. {count} is the number.</comment>
@@ -30282,54 +30098,6 @@ comme il devrait être.</value>
   <data name="support_read_more" xml:space="preserve">
     <value>Lire la suite</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
-  </data>
-  <data name="support_record_confirm" xml:space="preserve">
-    <value>Effacer la trace</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's button that erases the person's own record.</comment>
-  </data>
-  <data name="support_record_count" xml:space="preserve">
-    <value>{0} sur {1}</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.</comment>
-  </data>
-  <data name="support_record_done" xml:space="preserve">
-    <value>Votre trace de #{} est effacée.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Once the record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_erase" xml:space="preserve">
-    <value>Effacer aussi ma trace</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The button on the card. It asks once more before anything is erased.</comment>
-  </data>
-  <data name="support_record_erasing" xml:space="preserve">
-    <value>Effacement de votre trace de #{}</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. While the record is being erased, over a progress bar. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_failed" xml:space="preserve">
-    <value>Votre trace de #{} n’a pas été entièrement effacée. Réessayez pour effacer le reste.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The erasure stopped with a part of the record still there; the button under it erases the rest. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_offer" xml:space="preserve">
-    <value>L’assistance a supprimé sa copie de #{}. Votre propre trace est toujours dans votre coffre.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. What the card says. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_team" xml:space="preserve">
-    <value>Une équipe garde sa propre ligne : l’heure, la taille et l’expéditeur. Seul un administrateur peut l’effacer.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.</comment>
-  </data>
-  <data name="support_record_text" xml:space="preserve">
-    <value>Tout ce que votre coffre garde de cette conversation est effacé, sur tous vos appareils. Cette action est irréversible.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's text: what is erased.</comment>
-  </data>
-  <data name="support_record_title" xml:space="preserve">
-    <value>Effacer votre trace de #{} ?</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The title of the dialog that asks before the person's own record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_unread" xml:space="preserve">
-    <value>Cet appareil n’a pas pu lire certaines entrées : elles sont toujours dans votre coffre.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.</comment>
-  </data>
-  <data name="support_record_waiting" xml:space="preserve">
-    <value>En attente. Votre appareil réessaiera tout seul.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
     <value>Votre message n’a pas été envoyé</value>
@@ -30939,10 +30707,6 @@ comme il devrait être.</value>
     <value>Accès</value>
     <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
   </data>
-  <data name="team_access_rules" xml:space="preserve">
-    <value>Règles d’accès</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the row of the team's access rules, whose screen is coming.</comment>
-  </data>
   <data name="team_add" xml:space="preserve">
     <value>Ajouter à l’équipe</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -31507,10 +31271,6 @@ comme il devrait être.</value>
     <value>Les e-mails, les identifiants enregistrés, les sessions de bot et les fichiers de l’équipe sur URnetwork sont supprimés définitivement. Personne ne peut les récupérer.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
-  <data name="team_device_waiting" xml:space="preserve">
-    <value>Cet appareil attend d’être admis dans l’équipe. Lisez ce numéro à la personne qui l’approuve : elle voit le même.</value>
-    <comment>Android, the Team page: on the Team page of a device its Team has not let in yet, over the 60 digits of its safety number.</comment>
-  </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Ajouter un domaine</value>
     <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
@@ -31571,62 +31331,6 @@ comme il devrait être.</value>
     <value>Fournisseur d’identité</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_bounded" xml:space="preserve">
-    <value>Personnes qui doivent se connecter par le fournisseur d’identité suivant avant leur échéance : {}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people who can sign in through the team's next provider.</comment>
-  </data>
-  <data name="team_idp_failed" xml:space="preserve">
-    <value>Le fournisseur d’identité n’a pas été retiré.</value>
-    <comment>Android, the Team page: below the provider's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
-  <data name="team_idp_more" xml:space="preserve">
-    <value>L’équipe a plus de fournisseurs d’identité que ceux affichés ici.</value>
-    <comment>Android, the Team page: the identity provider page, below a list that is not complete.</comment>
-  </data>
-  <data name="team_idp_none" xml:space="preserve">
-    <value>Aucun fournisseur d’identité n’est connecté.</value>
-    <comment>Android, the Team page: the identity provider page, for a team with no provider.</comment>
-  </data>
-  <data name="team_idp_open" xml:space="preserve">
-    <value>Personnes dont l’accès reste ouvert sans lui : {}. Retirez toutes celles qu’il avait déjà exclues.</value>
-    <comment>Android, the Team page: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.</comment>
-  </data>
-  <data name="team_idp_open_more" xml:space="preserve">
-    <value>Plus de personnes gardent leur accès que celles nommées ici. Le journal de l’équipe les nomme toutes.</value>
-    <comment>Android, the Team page: below the people named by team_idp_open, where there are more of them.</comment>
-  </data>
-  <data name="team_idp_over" xml:space="preserve">
-    <value>Personnes dont l’échéance est passée et qui restent sans accès : {}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people whose access had ended already.</comment>
-  </data>
-  <data name="team_idp_owner_only" xml:space="preserve">
-    <value>Seul un Propriétaire peut retirer un fournisseur d’identité.</value>
-    <comment>Android, the Team page: the identity provider page, for an Admin, and after a removal by somebody who is no longer an Owner.</comment>
-  </data>
-  <data name="team_idp_remove" xml:space="preserve">
-    <value>Retirer le fournisseur d’identité {}</value>
-    <comment>Android, the Team page: title of the dialog that removes an identity provider, and what a screen reader says of its Remove button. The placeholder is the provider's address.</comment>
-  </data>
-  <data name="team_idp_removed" xml:space="preserve">
-    <value>Le fournisseur d’identité a été retiré.</value>
-    <comment>Android, the Team page: below the provider's address, after its removal.</comment>
-  </data>
-  <data name="team_idp_required" xml:space="preserve">
-    <value>Tout le monde doit se connecter par le fournisseur d’identité.</value>
-    <comment>Android, the Team page: the identity provider page: the team refuses every other way of signing in.</comment>
-  </data>
-  <data name="team_idp_sync_ends" xml:space="preserve">
-    <value>La synchronisation de l’annuaire s’arrête avec lui.</value>
-    <comment>Android, the Team page: what the removal of an identity provider does: the directory changes nothing in the team any more.</comment>
-  </data>
-  <data name="team_idp_unknown" xml:space="preserve">
-    <value>Aucune réponse n’est arrivée : le fournisseur d’identité est peut-être déjà retiré. Vérifiez la liste et, dans le journal de l’équipe, qui garde un accès ouvert.</value>
-    <comment>Android, the Team page: below the provider's address, after a removal that no answer came to.</comment>
-  </data>
-  <data name="team_idp_unread" xml:space="preserve">
-    <value>Impossible de lire les fournisseurs d’identité pour le moment.</value>
-    <comment>Android, the Team page: the identity provider page: the providers could not be read. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_invite_by" xml:space="preserve">
     <value>Invitation de {}</value>
     <comment>Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.</comment>
@@ -31679,14 +31383,6 @@ comme il devrait être.</value>
     <value>Vous êtes dans l’équipe. Cet appareil aura accès dès qu’une personne de l’équipe l’approuvera.</value>
     <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
   </data>
-  <data name="team_join_failed" xml:space="preserve">
-    <value>Impossible de rejoindre l’équipe.</value>
-    <comment>Android, the Team page: the server refused the invite or did not answer. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_join_here" xml:space="preserve">
-    <value>Cet appareil est déjà dans cette équipe.</value>
-    <comment>Android, the Team page: the invite is to the Team this device is in already.</comment>
-  </data>
   <data name="team_join_invalid" xml:space="preserve">
     <value>Ce n’est pas une invitation à une équipe.</value>
     <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
@@ -31695,25 +31391,9 @@ comme il devrait être.</value>
     <value>Invitation</value>
     <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
   </data>
-  <data name="team_join_invite" xml:space="preserve">
-    <value>Invitation</value>
-    <comment>Android, the Team page: the label of the field a person pastes the invite into.</comment>
-  </data>
-  <data name="team_join_malformed" xml:space="preserve">
-    <value>Ce n’est pas une invitation entière. Copiez-la en entier, de ur-invite- jusqu’à la fin.</value>
-    <comment>Android, the Team page: the pasted text is not a whole invite. ur-invite- is how each invite begins and is not translated.</comment>
-  </data>
   <data name="team_join_no_address" xml:space="preserve">
     <value>Une invitation est destinée à une adresse e-mail, et cette connexion n’en a pas. Ajoutez-en d’abord une à votre compte.</value>
     <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
-  </data>
-  <data name="team_join_not_kept" xml:space="preserve">
-    <value>Cet appareil n’a pas pu garder l’invitation, dont il a besoin pour entrer dans l’équipe. Rejoignez-la de nouveau avec la même invitation.</value>
-    <comment>Android, the Team page: the Team took the person in, but this device could not store the invite, which it needs once more to sign in to the Team. The same invite works again.</comment>
-  </data>
-  <data name="team_join_note" xml:space="preserve">
-    <value>Collez l’invitation entière que l’équipe vous a envoyée.</value>
-    <comment>Android, the Team page: the line over the invite's field on the Join a Team page.</comment>
   </data>
   <data name="team_join_open" xml:space="preserve">
     <value>Ouvrir l’équipe</value>
@@ -31722,10 +31402,6 @@ comme il devrait être.</value>
   <data name="team_join_role" xml:space="preserve">
     <value>Votre rôle</value>
     <comment>Join a team (TM2 in DESIGN-UI.md), once the person joined: the label before the role that the invitation gave them, such as Member or Admin.</comment>
-  </data>
-  <data name="team_join_seat" xml:space="preserve">
-    <value>L’équipe n’a pas de place libre. Vous pourrez l’ouvrir dès qu’un administrateur en ajoutera une.</value>
-    <comment>Android, the Team page: every seat the Team paid for is taken, so the Team opens for this person only once one is free.</comment>
   </data>
   <data name="team_join_sign_in" xml:space="preserve">
     <value>Connectez-vous avec l’adresse e-mail à laquelle votre invitation a été envoyée.</value>
@@ -31871,18 +31547,6 @@ comme il devrait être.</value>
     <value>Profil MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
   </data>
-  <data name="team_network_here" xml:space="preserve">
-    <value>Ouvert sur cet appareil</value>
-    <comment>Android, the Team page: under the name of the network this device is signed in to, in the list of the person's networks.</comment>
-  </data>
-  <data name="team_network_more" xml:space="preserve">
-    <value>Vous avez d’autres réseaux qui ne sont pas affichés ici.</value>
-    <comment>Android, the Team page: under the list of the person's networks, which shows only the first ones.</comment>
-  </data>
-  <data name="team_network_open" xml:space="preserve">
-    <value>Ouvrir {}</value>
-    <comment>Android, the Team page: the button that opens the named network on this device.</comment>
-  </data>
   <data name="team_network_switch" xml:space="preserve">
     <value>Changer de réseau</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
@@ -31906,18 +31570,6 @@ comme il devrait être.</value>
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>Cette équipe n’a qu’un seul propriétaire. S’il perd ses appareils et n’a pas de clé de récupération, personne ne pourra en nommer un nouveau. Nommez aussi une deuxième personne propriétaire.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
-  </data>
-  <data name="team_open_failed" xml:space="preserve">
-    <value>Impossible d’ouvrir le réseau. Rien n’a changé sur cet appareil.</value>
-    <comment>Android, the Team page: the other network did not open, and this device is signed in where it was. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_open_note" xml:space="preserve">
-    <value>Ouvrir un autre réseau déconnecte cet appareil de celui où il se trouve.</value>
-    <comment>Android, the Team page: over the buttons that open another of the person's networks on this device.</comment>
-  </data>
-  <data name="team_open_phrase" xml:space="preserve">
-    <value>Enregistrez d’abord votre phrase de récupération dans les Paramètres. Sans elle, vous ne pourrez pas revenir sur ce compte.</value>
-    <comment>Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
     <value>Clés de fournisseur personnelles des membres</value>
@@ -32303,69 +31955,29 @@ comme il devrait être.</value>
     <value>Agents qui restent dans l’équipe</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>Agents de cette personne qui restent : %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
-  <data name="team_remove_anyway" xml:space="preserve">
-    <value>J’ai lu ceci. Retirer quand même.</value>
-    <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
-  </data>
   <data name="team_remove_devices" xml:space="preserve">
     <value>Appareils qui perdent l’accès</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>Appareils qui perdent l’accès : %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Cette personne perd l’accès à cette équipe sur tous ses appareils. Elle garde son propre compte.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
-  <data name="team_remove_failed" xml:space="preserve">
-    <value>Cette personne n’a pas été retirée.</value>
-    <comment>Android Account › Team › People, below the person's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_remove_invites" xml:space="preserve">
     <value>Les invitations en attente qu’elle a envoyées ou reçues prennent fin aussi.</value>
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
-  </data>
-  <data name="team_remove_keeps" xml:space="preserve">
-    <value>Ses appareils ne reçoivent plus rien de nouveau de ce réseau. Ils gardent ce qu’ils ont déjà téléchargé.</value>
-    <comment>The same dialog: what the removal can't take back.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Une copie d’une clé d’authentification peut encore ajouter un appareil jusqu’à son expiration.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
   </data>
-  <data name="team_remove_owed" xml:space="preserve">
-    <value>Cette personne ne peut plus se connecter, mais le retrait n’est pas encore signé.</value>
-    <comment>Android Account › Team › People, below the person's address, above a Try again button: the server already refuses the person, but this admin's signature did not get through, so members still encrypt to the person's devices.</comment>
-  </data>
   <data name="team_remove_pending" xml:space="preserve">
     <value>Signé sur cet appareil. Prendra effet dès que vous serez en ligne.</value>
     <comment>Team. The removal was signed while this device was offline.</comment>
   </data>
-  <data name="team_remove_person" xml:space="preserve">
-    <value>Retirer %1$s</value>
-    <comment>Android Account › Team › People, title of the dialog that removes a person from the team, and what a screen reader says of the row's Remove button. %1$s is the person's email address or member ID.</comment>
-  </data>
   <data name="team_remove_projects" xml:space="preserve">
     <value>Projets qui reçoivent une nouvelle clé</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
-  </data>
-  <data name="team_remove_services" xml:space="preserve">
-    <value>La copie que le réseau garde de ses connexions aux services associés est supprimée. Google et Microsoft ne sont pas prévenus.</value>
-    <comment>The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.</comment>
-  </data>
-  <data name="team_remove_signatures" xml:space="preserve">
-    <value>Administrateurs qui doivent signer : %1$s. Le retrait prend effet une fois qu’ils ont signé.</value>
-    <comment>The same dialog, in a team whose admins sign such changes together. %1$s is how many admins must sign, this one among them.</comment>
-  </data>
-  <data name="team_remove_waits" xml:space="preserve">
-    <value>Signé ici. Le retrait prend effet une fois que les autres administrateurs ont signé aussi.</value>
-    <comment>Android Account › Team › People, below the person's address, after a removal other admins must sign too.</comment>
   </data>
   <data name="team_remove_waits_log" xml:space="preserve">
     <value>Personne n’a été retiré. Le journal de l’équipe n’a pas pu être lu à l’instant. Veuillez réessayer.</value>
@@ -32559,33 +32171,17 @@ comme il devrait être.</value>
     <value>Tenu par le fournisseur d’identité</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.</comment>
   </data>
-  <data name="team_role_edit" xml:space="preserve">
-    <value>Modifier le rôle</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form that changes a role.</comment>
-  </data>
   <data name="team_role_empty" xml:space="preserve">
     <value>Personne n’a ce rôle.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>La règle SSH vers {} ne laisse encore entrer personne dans une enclave.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>La politique ne contient plus cet élément.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.</comment>
   </data>
-  <data name="team_role_group" xml:space="preserve">
-    <value>Groupe du fournisseur d’identité</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of an identity provider's group whose people a new role takes.</comment>
-  </data>
   <data name="team_role_group_empty" xml:space="preserve">
     <value>Personne n’est dans ce groupe.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.</comment>
-  </data>
-  <data name="team_role_group_hint" xml:space="preserve">
-    <value>Facultatif, par exemple {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of an identity provider's group.</comment>
   </data>
   <data name="team_role_group_people" xml:space="preserve">
     <value>Qui est dans ce groupe</value>
@@ -32595,57 +32191,9 @@ comme il devrait être.</value>
     <value>Peut gérer</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.</comment>
   </data>
-  <data name="team_role_moves_more" xml:space="preserve">
-    <value>Et d’autres</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.</comment>
-  </data>
-  <data name="team_role_moves_next" xml:space="preserve">
-    <value>Les appareils gardent leur adresse jusqu’à la prochaine modification d’un rôle. Ensuite, les adresses suivent les rôles.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the next change of any role turns address moves on.</comment>
-  </data>
-  <data name="team_role_moves_on" xml:space="preserve">
-    <value>Rejoint la plage dès qu’il est allumé</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that moves into it by itself.</comment>
-  </data>
-  <data name="team_role_moves_room" xml:space="preserve">
-    <value>Se déplace dès que la plage a de la place</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range, which is full.</comment>
-  </data>
-  <data name="team_role_moves_save" xml:space="preserve">
-    <value>À partir de cet enregistrement, l’adresse d’un appareil suit son premier rôle. Ce choix est définitif.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.</comment>
-  </data>
-  <data name="team_role_moves_unknown" xml:space="preserve">
-    <value>Les appareils gardent leur adresse. On ne sait pas encore ici si tous peuvent en changer.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.</comment>
-  </data>
-  <data name="team_role_moves_update" xml:space="preserve">
-    <value>Les appareils gardent leur adresse jusqu’à la mise à jour de ceux-ci :</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.</comment>
-  </data>
-  <data name="team_role_name" xml:space="preserve">
-    <value>Nom du rôle</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a new role's name.</comment>
-  </data>
-  <data name="team_role_new" xml:space="preserve">
-    <value>Nouveau rôle</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form of a new role.</comment>
-  </data>
-  <data name="team_role_no_address" xml:space="preserve">
-    <value>Pas encore d’adresse</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device that has no bridge address yet.</comment>
-  </data>
-  <data name="team_role_no_member" xml:space="preserve">
-    <value>Ne fait pas partie de l’équipe</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside an email of the role that no member of the team has.</comment>
-  </data>
   <data name="team_role_no_rules" xml:space="preserve">
     <value>Aucune règle ne donne accès à quoi que ce soit ici.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.</comment>
-  </data>
-  <data name="team_role_none" xml:space="preserve">
-    <value>Cette équipe n’a pas encore de rôles à elle.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the list holds no role yet.</comment>
   </data>
   <data name="team_role_not_in_force" xml:space="preserve">
     <value>Compte dès que la politique est de nouveau enregistrée</value>
@@ -32659,73 +32207,9 @@ comme il devrait être.</value>
     <value>Personne n’a encore admis cette personne dans l’équipe : son rôle ne peut donc pas être changé.</value>
     <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
-  <data name="team_role_outside" xml:space="preserve">
-    <value>Hors de la plage</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that does not move.</comment>
-  </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Qui a ce rôle</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.</comment>
-  </data>
-  <data name="team_role_people_add" xml:space="preserve">
-    <value>Ajouter des personnes par e-mail</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of the emails of people to add.</comment>
-  </data>
-  <data name="team_role_preview" xml:space="preserve">
-    <value>Cet appareil peut afficher cette modification, mais pas l’enregistrer.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot sign the team's rules.</comment>
-  </data>
-  <data name="team_role_range" xml:space="preserve">
-    <value>Plage d’adresses</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_range_hint" xml:space="preserve">
-    <value>Facultatif : une taille de /24 à /20, ou une plage du réseau</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_reach" xml:space="preserve">
-    <value>Ce qu’il peut joindre</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads what the role's people and devices can reach.</comment>
-  </data>
-  <data name="team_role_reach_add" xml:space="preserve">
-    <value>Ajouter un accès</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of what the role is to reach as well.</comment>
-  </data>
-  <data name="team_role_reach_hint" xml:space="preserve">
-    <value>Un par ligne, par exemple {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of what the role is to reach.</comment>
-  </data>
-  <data name="team_role_reach_more" xml:space="preserve">
-    <value>Les règles d’accès de l’équipe lui donnent davantage.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the rules' own text gives the role access that this page does not list.</comment>
-  </data>
-  <data name="team_role_readers" xml:space="preserve">
-    <value>Lecteurs de {0} : {1} ajoutés, {2} retirés</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many devices may read a repo from the change on, and how many no longer may.</comment>
-  </data>
-  <data name="team_role_remove" xml:space="preserve">
-    <value>Retirer le rôle</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): shows what taking the role away does, and on that page signs it.</comment>
-  </data>
-  <data name="team_role_remove_effect" xml:space="preserve">
-    <value>Ses personnes et ses serveurs perdent aussitôt ce qu’il permet de joindre. Ses appareils gardent leur adresse.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does.</comment>
-  </data>
-  <data name="team_role_remove_moves" xml:space="preserve">
-    <value>Un appareil qui a un autre rôle passe dans la plage de ce rôle.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does to a device with a second role.</comment>
-  </data>
-  <data name="team_role_rights" xml:space="preserve">
-    <value>Droits de gestion</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads the built-in role whose management rights the role's people are given.</comment>
-  </data>
-  <data name="team_role_rights_due" xml:space="preserve">
-    <value>Droits de gestion pas encore accordés</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a person the role gives management rights, whose own role has not been changed for them yet.</comment>
-  </data>
-  <data name="team_role_rights_kept" xml:space="preserve">
-    <value>{0} garde le rôle {1} jusqu’à en recevoir un autre.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): a change of the role leaves a person's built-in role as it is.</comment>
   </data>
   <data name="team_role_rule_number" xml:space="preserve">
     <value>Règle {}</value>
@@ -32735,29 +32219,9 @@ comme il devrait être.</value>
     <value>Seulement après l’approbation d’une demande</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.</comment>
   </data>
-  <data name="team_role_rules" xml:space="preserve">
-    <value>Règles d’accès : {0} ajoutées, {1} retirées</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many access rules the change adds and takes away.</comment>
-  </data>
   <data name="team_role_rules_shown" xml:space="preserve">
     <value>Les {0} premières règles sur {1}</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.</comment>
-  </data>
-  <data name="team_role_save" xml:space="preserve">
-    <value>Signer et enregistrer</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): signs and saves the change that the page shows.</comment>
-  </data>
-  <data name="team_role_stands" xml:space="preserve">
-    <value>{0} désigne {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the member an email or the id a name of the rules is signed as.</comment>
-  </data>
-  <data name="team_role_stood" xml:space="preserve">
-    <value>Avant : {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the id the same name was signed as before.</comment>
-  </data>
-  <data name="team_role_stranger" xml:space="preserve">
-    <value>{0} désigne {1}, qui n’est pas membre de ce réseau.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an email of the rules that names nobody in the network.</comment>
   </data>
   <data name="team_role_tag" xml:space="preserve">
     <value>Étiquette</value>
@@ -32778,18 +32242,6 @@ comme il devrait être.</value>
   <data name="team_role_temporary_device" xml:space="preserve">
     <value>Appareil temporaire</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md): a fact about one device in the list of those that carry a tag. The device is removed by itself when it goes offline. The key team_key_ephemeral has the same words for many.</comment>
-  </data>
-  <data name="team_role_tests_fail" xml:space="preserve">
-    <value>Enregistrement impossible : {} des tests de l’équipe sur ses règles d’accès échoueraient.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the team's own tests of its rules stop the save.</comment>
-  </data>
-  <data name="team_role_unseated" xml:space="preserve">
-    <value>Appareils en attente d’une clé pour {0} : {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): devices the change lets read a repo that cannot be given its key yet.</comment>
-  </data>
-  <data name="team_role_usage" xml:space="preserve">
-    <value>{0} adresses utilisées sur {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how much of a role's address range is in use.</comment>
   </data>
   <data name="team_roles" xml:space="preserve">
     <value>Rôles</value>
@@ -33866,10 +33318,6 @@ comme il devrait être.</value>
   <data name="team_wait_gone" xml:space="preserve">
     <value>Cet appareil n’est plus en attente.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_joins_as" xml:space="preserve">
-    <value>C’est le premier appareil d’une personne que vous avez invitée. L’approuver la connecte aussi à l’équipe avec le rôle : {}.</value>
-    <comment>Account › Team, a device that waits for approval: it belongs to a person this device invited, and approving it gives them {role}, a role's name such as Member, Billing admin or Auditor.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
     <value>Vous ne pouvez pas encore refuser un appareil. Si vous ne connaissez pas celui-ci, laissez-le. Il n’a aucun accès sans approbation.</value>

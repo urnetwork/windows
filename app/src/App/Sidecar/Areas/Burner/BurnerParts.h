@@ -62,7 +62,9 @@ hstring StartsAtText(int64_t millis);
 // A moment to come, as when a message is tried again: the time today, else its date too.
 hstring MomentText(int64_t millis);
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size);
-hstring SpamText(const std::string& reason, int64_t percent);
+// Why a message is in Spam, with whether it was reported. `model`: what found it, "" where that
+// isn't known.
+hstring SpamText(const std::string& reason, int64_t percent, const std::string& model, bool reported);
 
 // "Live from sam-laptop", or that it is offline and since when.
 hstring ReceiverText(const urnet::SidecarMailReceiver& receiver);
@@ -207,33 +209,53 @@ class CodeChip {
 };
 
 // What became of the last change to a message, with its undo. It goes by itself after
-// a while, but not while the person reads it or is about to press Undo.
+// a while, but not while the person reads it or is about to press Undo, and not while a
+// report of spam goes out. It offers that report, or tells what became of it. Until the
+// person has read once what a report sends, a question over the page says all of it first.
+// To close it answers nothing, and the next such message asks again.
 class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
  public:
   struct Acts {
     std::function<void(int64_t number)> undo;
     std::function<void(int64_t number)> dismiss;
+    std::function<void(int64_t number, bool report)> answer;
   };
-  static std::shared_ptr<NoticeBar> Make(Acts acts);
+  // `over`: the screen it stands in.
+  static std::shared_ptr<NoticeBar> Make(const kit::FrameworkElement& over, const ScreenContext& context, Acts acts);
   ~NoticeBar();
   kit::FrameworkElement root() const { return card_; }
   // Whether there is something to say.
   bool Show(const std::optional<urnet::SidecarMailNotice>& notice);
 
  private:
-  explicit NoticeBar(Acts acts) : acts_(std::move(acts)) {}
+  NoticeBar(const kit::FrameworkElement& over, const ScreenContext& context, Acts acts)
+      : over_(over), context_(context), acts_(std::move(acts)) {}
   void Build();
+  // The question about the report of `notice`, with all that a report sends; null for none.
+  void Ask(const urnet::SidecarMailNotice* notice);
   void Hold(bool held);
   void Wait();
 
+  const kit::FrameworkElement over_;
+  const ScreenContext context_;
   const Acts acts_;
   winrt::Microsoft::UI::Xaml::Controls::Border card_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock words_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock more_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock report_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button review_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button undo_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer timer_{nullptr};
   int64_t number_ = 0;
   bool held_ = false;
+  // a report goes out
+  bool sends_ = false;
+  // the notice asks, in this bar or in the one of the list or the message beside it
+  bool asks_ = false;
+  // the notice whose question the person closed, in either
+  inline static int64_t closed_ = 0;
+  SheetSlot sheet_;
 };
 
 // ---- a link --------------------------------------------------------------------

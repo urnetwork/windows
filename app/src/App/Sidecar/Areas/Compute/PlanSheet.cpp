@@ -20,7 +20,6 @@
 #include "Sidecar/Areas/Compute/PayCode.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
-#include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::compute {
 
@@ -36,8 +35,6 @@ using PlanRow = urnet::SidecarComputePlanRow;
 
 namespace {
 
-// where the monthly cap of pay as you go is set
-constexpr char kWebPage[] = "https://ur.io/app/account/compute";
 constexpr std::chrono::seconds kTryAgainAfter{1};
 
 const PlanRow* PlanOf(const Snapshot& now, const std::string& plan) {
@@ -105,6 +102,7 @@ bool IsSettled(const Snapshot& now) {
 }
 
 hstring TitleOf(const Snapshot& now) {
+  if (now.payment_only) return Loc(0 < PurchaseOf(now).credits ? "compute_add_credit" : "compute_plans_title");
   if (now.sheet == urnet::SidecarComputeSheetCredits) return Loc("compute_add_credit");
   if (now.sheet == urnet::SidecarComputeSheetRequest) return Loc("compute_tier_ask");
   if (now.sheet == urnet::SidecarComputeSheetStorage) return Loc("account_storage");
@@ -312,6 +310,14 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
   const Purchase& purchase = PurchaseOf(now);
   const bool isDone = purchase.state == urnet::SidecarComputePurchaseDone;
   if (!now.invoice || now.invoice->expired) clock_.Stop();
+  if (now.payment_only) {
+    AddPayment(items, now);
+    if (isDone) AddOtherRenewals(items, context_.plans);
+    AddManageFailed(items, now);
+    return;
+  }
+  // it can still be paid, and that counts
+  if (now.page_left) AddSaid(items, "page-left", Loc("compute_pay_left_page"), kit::Tone::Neutral);
   if (0 < now.storage_byte_count) {
     items.push_back({.key = "storage",
                      .part = kit::Facts{{{Loc("account_storage"), SizeText(now.storage_byte_count)},
@@ -331,7 +337,7 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
                     },
                 .why = context_.plans->enclaveWhy()});
   } else if (IsUnsettled(now)) {
-    AddUnsettled(items, now);
+    AddPayment(items, now);
   } else if (isDone && purchase.has_balance) {
     // the balance as it is now, in the place of the amount to buy
     items.push_back(BalanceItem(purchase.balance_nano_usd));
@@ -371,9 +377,14 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
   if (now.raise_cap && now.may_buy) {
     items.push_back({.key = "raise",
                      .part = kit::Group{{{.key = "raise",
-                                          .title = Loc("compute_tier_raise"),
+                                          .title = Loc("compute_paygo_raise"),
                                           .end = kit::End::Go(),
-                                          .press = [] { OpenLink(kWebPage); }}}}});
+                                          .press = [this] {
+                                            Leave([plans = context_.plans, open = context_.open] {
+                                              plans->OpenPaygo();
+                                              open({"T7", ""});
+                                            });
+                                          }}}}});
   }
 }
 
@@ -501,6 +512,11 @@ void PlanSheet::AddInForce(Items& items, const Snapshot& now) {
   if (0 < now.paid_end_millis) {
     plan.rows[0].supporting = Say("compute_tier_renews", InSentence(DayText(now.paid_end_millis)));
   }
+  if (!now.paid_device_name.empty()) {
+    plan.rows.push_back({.key = "device",
+                         .title = Say("compute_monthly_device", InSentence(NameText(now.paid_device_name))),
+                         .whole = true});
+  }
   if (const hstring words = MarketWords(now.paid_market); !words.empty()) {
     kit::Row market{.key = "market", .title = words, .whole = true, .end = kit::End::Go()};
     market.press = [this, id = now.paid_market] { context_.plans->ManageRenewal(id); };
@@ -509,17 +525,22 @@ void PlanSheet::AddInForce(Items& items, const Snapshot& now) {
   items.push_back({.key = "own", .part = std::move(plan)});
 }
 
-// What a payment that no one can settle here was for, who can help, and paying a second
-// time, which only the person asks for.
-void PlanSheet::AddUnsettled(Items& items, const Snapshot& now) {
+// A payment that waits, was made or may have been, with nothing to choose or buy beside it:
+// what it is for, who can help, another choice in the place of one that waits, and paying a
+// second time. Both of those only the person asks for.
+void PlanSheet::AddPayment(Items& items, const Snapshot& now) {
   const Purchase& purchase = PurchaseOf(now);
+  if (now.invoice) AddInvoice(items, *now.invoice);
   kit::Group group;
   if (const PlanRow* plan = PlanOf(now, purchase.plan)) {
     group.rows.push_back({.key = "bought",
                           .title = PlanName(*plan),
                           .whole = true,
-                          .supporting = Say("compute_tier_monthly", plan->compute_credits)});
-  } else if (0 < purchase.credits) {
+                          .supporting = FactsLine({plan->current ? Loc("compute_plan_yours") : hstring{},
+                                                   plan->compute ? Say("compute_tier_monthly", plan->compute_credits)
+                                                                 : hstring{}})});
+  } else if (0 < purchase.credits && purchase.state != urnet::SidecarComputePurchaseDone) {
+    // once it came it is the balance as it is now: another member may have bought it
     group.rows.push_back({.key = "bought",
                           .title = Loc("compute_add_credit"),
                           .end = kit::End::Value(ExactText(NanoOfCredits(purchase.credits)))});
@@ -529,10 +550,23 @@ void PlanSheet::AddUnsettled(Items& items, const Snapshot& now) {
                           .title = Loc("balance"),
                           .end = kit::End::Value(kit::MoneyText(purchase.balance_nano_usd, kit::MoneyForm::Balance))});
   }
-  if (purchase.money_moved == urnet::SidecarComputeMoneyYes) {
+  if (purchase.state == urnet::SidecarComputePurchaseFailed && purchase.money_moved == urnet::SidecarComputeMoneyYes) {
     group.rows.push_back({.key = "support", .title = Loc("support"), .end = kit::End::Go(), .press = [this] {
                             Leave([follow = context_.follow] { follow(Section::Support, {}); });
                           }});
+  }
+  // it looks first whether the payment is in
+  if (!purchase.choose_another.empty()) {
+    const bool looks = purchase.choose_another == urnet::SidecarComputeButtonBusy;
+    const hstring title = Loc(0 < purchase.credits ? "compute_pay_other_credit" : "compute_pay_other_plan");
+    kit::Row other{.key = "another", .title = title, .whole = true};
+    other.end = looks ? kit::End::Busy(title) : kit::End::Go();
+    if (!looks) {
+      other.press = [this, id = purchase.purchase_id] {
+        Act([id](const Plans::Controller& c) { c.chooseAnother(id); });
+      };
+    }
+    group.rows.push_back(std::move(other));
   }
   if (purchase.can_pay_again) {
     kit::Row again{.key = "again", .title = Loc("compute_pay_again"), .whole = true};
@@ -543,7 +577,7 @@ void PlanSheet::AddUnsettled(Items& items, const Snapshot& now) {
     };
     group.rows.push_back(std::move(again));
   }
-  if (!group.rows.empty()) items.push_back({.key = "unsettled", .part = std::move(group)});
+  if (!group.rows.empty()) items.push_back({.key = "payment", .part = std::move(group)});
 }
 
 // ---- credits -----------------------------------------------------------------------
@@ -683,12 +717,16 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   if (button.account_sign_in_first) note("account", Loc("compute_buy_sign_in"));
 
   sheet.canLeave = now.can_dismiss;
-  if (button.act == urnet::SidecarComputeActCheck) {
+  const bool looksAgain = button.act == urnet::SidecarComputeActCheck;
+  if (looksAgain && purchase.money_moved == urnet::SidecarComputeMoneyYes) {
+    note("charged", Loc("compute_pay_no_second_charge"));
+  }
+  if ((looksAgain || !purchase.choose_another.empty()) && !purchase.check_error_id.empty()) {
+    AddSaid(foot, "check-failed", ErrorWords(purchase.check_error_id, Loc("compute_pay_check_failed")),
+            kit::Tone::Neutral);
+  }
+  if (looksAgain) {
     // Nothing is left to do here, so Done leads, and looking again only reads.
-    if (purchase.money_moved == urnet::SidecarComputeMoneyYes) note("charged", Loc("compute_pay_no_second_charge"));
-    if (!purchase.check_error_id.empty()) {
-      note("check-failed", ErrorWords(purchase.check_error_id, Loc("compute_pay_check_failed")));
-    }
     foot.push_back({.key = "check",
                     .part = kit::Actions{{{.label = Loc("compute_pay_check"),
                                            .run = next,

@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/RunActs.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
@@ -66,7 +67,15 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
                 // the plan, the files and what was left open are where the session is
                 {.device = session_.harnessName,
                  .link = OpenLink,
-                 .output = [this](const std::string& key) { ReadOutput(key, 0); }}),
+                 .output = [this](const std::string& key) { ReadOutput(key, 0); },
+                 .jobStop =
+                     [this](const std::string& jobId) {
+                       if (shown_ && IsStoppingJob(shown_->acts, jobId)) return ThreadLinks::JobStop::Asked;
+                       return Can().stop_job ? ThreadLinks::JobStop::Offered : ThreadLinks::JobStop::No;
+                     },
+                 .stopJob = [this](const std::string& jobId) {
+                   Act([jobId](const Controller& c) { c.stopJob(jobId); });
+                 }}),
         composer_(L"session-message", {.edited = [this](std::string) { DrawComposer(); }, .send = [this] { Send(); }}),
         talk_(page().root(), thread_.root(), composer_.root(), {}),
         output_([this](const std::string&) {
@@ -100,6 +109,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
       // of another person, or of none
       if (std::exchange(shown_, std::nullopt)) {
         composer_.SetText({});
+        returnedCount_ = 0;
         dialogTexts_.clear();
         fields_ = {};
       }
@@ -111,8 +121,12 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
       DrawComposer();
       return;
     }
-    thread_.Show(snapshot->list, snapshot->rows, snapshot->texts);
+    const bool couldStop = Can().stop_job;
+    const std::vector<std::string> stopping = shown_ ? StoppingJobs(shown_->acts) : std::vector<std::string>();
     shown_ = *snapshot;
+    // after it, since its rows ask what stops their jobs
+    thread_.Show(snapshot->list, snapshot->rows, snapshot->texts);
+    if (couldStop != Can().stop_job || stopping != StoppingJobs(shown_->acts)) thread_.Redraw();
     // the list holds these
     shown_->rows.reset();
     shown_->texts.reset();
@@ -120,6 +134,12 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     // what was typed since stays
     if (sentCount_ < sent && composer_.Text() == sentText_) composer_.SetText({});
     sentCount_ = sent;
+    // a message that came back goes over what was written since
+    const int64_t returned = shown_->acts ? shown_->acts->returned_count : 0;
+    if (std::exchange(returnedCount_, returned) < returned) {
+      composer_.SetText(urnet::sidecarReturnedDraft(shown_->acts->returned_text, composer_.Text()));
+      composer_.Focus();
+    }
     SetWords(plan_, shown_->follow != urnet::SidecarThreadLive ? hstring{}
                     : session_.harnessName.empty()
                         ? Loc("bot_work_on_other_device")
@@ -225,11 +245,20 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
       }
     }
     int number = 0;
+    // a device that can't give one back has them in these lists alone
+    const bool oneByOne = !ValuesOf(shown_->queued).empty();
     for (const auto* waits : {&shown_->steering, &shown_->follow_up}) {
+      if (oneByOne) break;
       for (const std::string& text : ValuesOf(*waits)) {
         items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
       }
     }
+    AddQueued(items, shown_->queued, shown_->acts,
+              Can().take_back ? std::function<void(const std::string&)>([this](const std::string& messageId) {
+                Act([messageId](const Controller& c) { c.takeBack(messageId); });
+              })
+                              : nullptr);
+    AddRunActFailed(items, shown_->acts);
     const urnet::SidecarThreadTold told = Told();
     if (told.failed == urnet::SidecarThreadToldSay) {
       AddSaid(items, "say-failed", IsUnsure(told) ? Loc("bot_agents_send_unsure") : Loc("bot_run_send_failed"),
@@ -295,6 +324,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
   const RemoteSession session_;
   std::optional<Snapshot> shown_;  // without its rows and their texts
   int64_t sentCount_ = 0;
+  int64_t returnedCount_ = 0;
   // the text that went last, as it was typed
   std::string sentText_;
   // what is typed in each question, by its id
@@ -358,6 +388,10 @@ void AddRemoteSession(Areas& areas) {
   Snapshot asks = SampleThread(true);
   asks.can = urnet::SidecarThreadCan{true, true, true, true};
   add("bot.session", asks);
+  // its jobs can be stopped from here, and a message taken back
+  Snapshot jobs = SampleJobs();
+  jobs.can = urnet::SidecarThreadCan{true, true, true, true, true, true};
+  add("bot.session-jobs", jobs);
   // another device's own session takes a prompt alone
   Snapshot unsure = SampleThread(false);
   unsure.can = urnet::SidecarThreadCan{.prompt = true};

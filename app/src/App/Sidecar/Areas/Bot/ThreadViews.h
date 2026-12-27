@@ -20,6 +20,10 @@
 #include "Sidecar/Kit/WindowedList.h"
 #include "urnetwork_sdk.hpp"
 
+namespace urnw::sidecar {
+class SidecarHost;
+}
+
 namespace urnw::sidecar::bot {
 
 using ThreadRow = urnet::SidecarThreadRow;
@@ -37,6 +41,8 @@ struct ThreadLinks {
   std::function<void()> plan;
   // the calendars that are linked, in Settings
   std::function<void()> calendars;
+  // whose sidecar tells the events that a call proposed; null, and their titles stand alone
+  SidecarHost* host = nullptr;
   // the models, for another try with a stronger one
   std::function<void()> model;
   // The files a whole answer names; null while they are looked for, and the row is drawn
@@ -49,6 +55,10 @@ struct ThreadLinks {
   std::function<winrt::hstring(const std::string& id)> disclosure;
   // the menu of a text that the person selected; null for the system's own
   winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase menu{nullptr};
+  // What a press can do to one job of the run (T25). Null where nothing stops one.
+  enum class JobStop { No, Offered, Asked };
+  std::function<JobStop(const std::string& jobId)> jobStop;
+  std::function<void(const std::string& jobId)> stopJob;
   // unfolds the row, or folds it again
   std::function<void(const std::string& rowKey)> fold;
   // whether the card of a call is among the rows, and the way to it

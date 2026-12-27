@@ -26,9 +26,13 @@ ReadWords GoAppReadWords(const std::optional<urnet::SidecarReadState>& read, con
 // The same of a Go app's log on `deviceName`, looked through for `search`.
 ReadWords GoAppLogWords(const std::optional<urnet::SidecarReadState>& read, const std::string& deviceName,
                         const std::string& search);
+// Over a log that the device told before it went off, "" for one that goes on.
+hstring GoAppLogAgeWords(int64_t asOfMillis, const std::string& deviceName);
 
 // ---- what it does ----
 
+// The way to run it on another device, beside one that runs here or alone.
+hstring GoAppRunOnWords(bool runsHere);
 hstring GoAppStateWords(const std::string& stateId);
 // The mark beside those words. `away`: the state is an old one, of a device that is off.
 kit::Dot GoAppDot(const std::string& stateId, bool away);

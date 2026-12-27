@@ -3,11 +3,12 @@
 
 #include "Sidecar/Shell/MigrationBar.h"
 
-#include <algorithm>
-#include <chrono>
 #include <optional>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Storage/StorageLines.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/RelativeDay.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
@@ -26,18 +27,30 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
   if (bar.kind_id == "moving") {
     return Say("migration_bar_moving", destination, SizeInSentence(bar.moved_byte_count), size);
   }
-  if (bar.kind_id == "skipped" && bar.skipped_repo_names && !bar.skipped_repo_names->empty()) {
-    return Say("migration_bar_skipped", InSentence(bar.skipped_repo_names->front()), holder);
+  if (bar.kind_id == "outside") return Say("migration_bar_outside", size);
+  if (bar.kind_id == "skipped") {
+    std::wstring names;
+    for (const std::string& name : bar.skipped_repo_names.value_or(urnet::StringList{})) {
+      if (!names.empty()) names += L", ";
+      names += InSentence(name);
+    }
+    return Say("migration_bar_skipped", names, holder);
   }
   if (bar.kind_id == "countdown") {
-    // part of a day is a day, as the sdk counts it for the balance's own notice
-    constexpr int64_t kDayMillis = 24 * 60 * 60 * 1000;
-    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
-                            std::chrono::system_clock::now().time_since_epoch())
-                            .count();
-    const int64_t days = std::max<int64_t>(1, (bar.ends_at_millis - now + kDayMillis - 1) / kDayMillis);
-    return SayCount("compute_storage_delete_days", days, days);
+    return Say("migration_bar_countdown", holder, std::wstring(RelativeDayText(bar.days_left)));
   }
+  if (bar.kind_id == "plan_end") {
+    // that it ended, and what happens to the files
+    std::wstring line;
+    for (const urnet::SidecarStorageLine& each : ValuesOf(bar.lines)) {
+      const kit::hstring words = storage::LineText(each);
+      if (words.empty()) continue;
+      if (!line.empty()) line += L"\n";
+      line += words;
+    }
+    return kit::hstring{line};
+  }
+  if (bar.kind_id == "ends") return Say("migration_bar_ends", std::wstring(RelativeDayText(bar.days_left)));
   return {};
 }
 
@@ -50,15 +63,21 @@ const char* ActionKeyOf(std::string_view actionId) {
 
 }  // namespace
 
-MigrationBar::MigrationBar(std::function<void(const std::string& screenId)> act) : act_(std::move(act)) {}
+MigrationBar::MigrationBar(Act act) : act_(std::move(act)) {}
 
 void MigrationBar::Show(const urnet::SidecarShellBar& bar) {
   line_.Say(LineOf(bar), bar.kind_id);
-  if (actionId_ == bar.action_id) return;
-  actionId_ = bar.action_id;
+  // the same word opens another page for another kind
+  const std::string action = bar.kind_id + "/" + bar.action_id;
+  if (action_ == action) return;
+  action_ = action;
   const char* label = ActionKeyOf(bar.action_id);
+  const bool ofMove = bar.kind_id != "plan_end";
   line_.SetAction(label ? std::optional(kit::Action{.label = pages::Loc(label),
-                                                    .run = [act = act_, screenId = bar.screen_id] { act(screenId); }})
+                                                    .run =
+                                                        [act = act_, screenId = bar.screen_id, ofMove] {
+                                                          act(screenId, ofMove);
+                                                        }})
                         : std::nullopt);
 }
 

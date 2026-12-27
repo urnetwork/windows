@@ -30,13 +30,17 @@ bool HasSecretsToDecide(const settings::PrivacySnapshot& snapshot);
 void AddSecrets(std::vector<kit::Item>& items, const settings::PrivacySnapshot& snapshot, const std::string& runName,
                 std::function<void()> open);
 
-// The question for each. `busy`: an answer is on its way.
+// The question for each. `busy`: an answer is on its way. `redacts` runs before one that
+// redacts is asked for.
 SheetParts SecretsSheet(const settings::PrivacySnapshot& snapshot, bool busy, const AsksPrivacy& ask,
-                        std::function<void()> openPrivacy);
+                        std::function<void()> redacts, std::function<void()> openPrivacy);
 
 // How much of the history has the selected text, where it went, and what redacting it
 // does not reach. The snapshot has a preview.
 SheetParts RedactSheet(const settings::PrivacySnapshot& snapshot, bool busy, const AsksPrivacy& ask);
+// What was redacted, and where nothing reaches it: once after each. `openFiles` leads to the
+// harnesses' own files, where there is something to say of them.
+SheetParts ReachSheet(const settings::PrivacySnapshot& snapshot, std::function<void()> openFiles);
 
 // The system's menu of a selected text, with Redact in it. One serves all of a run's
 // texts, and none of it reads the clipboard.

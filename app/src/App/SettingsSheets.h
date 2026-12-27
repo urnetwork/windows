@@ -40,6 +40,10 @@
 #include "StillWorkingLine.h"  // "Still working" beside a keyed call's busy control
 #include "WalletDisconnectFlow.h"
 
+namespace urnw::sidecar::account {
+class AccountSignInsPart;
+}
+
 namespace urnw {
 
 class SubscriptionBalanceStore;
@@ -732,7 +736,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // `canTakeOut`: the page that takes everything out can be opened now.
   static std::shared_ptr<DeleteAccountSheet> Create(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk, bool canTakeOut);
-  // closes the subscriptions' controller
+  // closes the subscriptions' controller, and that of the sign-ins at other companies
   ~DeleteAccountSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
@@ -752,7 +756,11 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void LoadNetworkName();
   void ApplyName(rows::FieldState state, std::string const& name);
   void UpdateGate();
-  void Submit();
+  // `anyway`: without the sign-ins at other companies that still stand
+  void Submit(bool anyway = false);
+  // the deletion itself, once those have their answer
+  void Delete();
+  void OpenSignIns();
   // the subscriptions' warning: the sdk's controller, opened with the sheet
   void OpenSubscriptions();
   void CloseSubscriptions();
@@ -760,10 +768,6 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot);
   void ApplyTeams(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
-  // deleted: what this computer kept of the account is being erased, and then the app
-  // signs out (AppController::SignOutOfDeletedNetwork)
-  void ShowErasing();
-  void Close();
   // `failureKey`: the line for a page that was not made (OpenCancelPage)
   winrt::fire_and_forget LaunchCancelPage(std::string url, std::string failureKey);
 
@@ -776,8 +780,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   winrt::Microsoft::UI::Xaml::Controls::TextBox confirmBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   bool deleting_ = false;
-  bool erasing_ = false;
-  // the network the sheet opened over, whose one-tap key goes with the account
+  // the network the sheet opened over
   std::string networkId_;
   bool backUpFirstChosen_ = false;
   std::string teamChosen_;
@@ -793,6 +796,9 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   winrt::Microsoft::UI::Xaml::Controls::StackPanel storagePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel teamsPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
+  // the sign-ins at other companies, which the deletion ends first
+  winrt::Microsoft::UI::Xaml::Controls::Border signInsPlace_{nullptr};
+  std::shared_ptr<sidecar::account::AccountSignInsPart> signIns_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
 };
 

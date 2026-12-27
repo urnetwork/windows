@@ -188,7 +188,8 @@ bool Screen::FocusRow(const Route& closed) {
 }
 
 void Screen::FocusItem(const std::string& key) {
-  const kit::FrameworkElement item = column_->At(key);
+  kit::FrameworkElement item = column_->At(key);
+  if (!item && innerColumnBody_) item = innerColumnBody_->At(key);
   if (!item) return;
   const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(item).try_as<controls::Control>();
   if (first) first.Focus(xaml::FocusState::Programmatic);
@@ -266,6 +267,12 @@ bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool sec
   return true;
 }
 
+bool CopyAndSay(const std::function<bool()>& copy, const std::function<void(const kit::hstring&)>& say) {
+  if (!copy()) return false;
+  say(Loc("copied"));
+  return true;
+}
+
 bool Screen::Copy(const kit::hstring& text, bool secret) {
   return CopyAndSay(context_, text, secret);
 }
@@ -319,7 +326,7 @@ namespace {
 
 // The way on for a computer whose sidecar is there and that isn't in the network yet, or
 // none where it goes on by itself or was removed.
-std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
+std::optional<kit::Action> NetworkAction(const DaemonView& daemon,
                                          const std::function<void(const std::string&)>& open) {
   if (daemon.networkState == "set_up") {
     if (!daemon.networkReason.empty()) return std::nullopt;
@@ -334,7 +341,7 @@ std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
 
 }  // namespace
 
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts, UnlockAsk* unlock) {
+std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs acts, UnlockAsk* unlock) {
   if (!daemon.networkState.empty()) {
     kit::Read place;
     place.view.body = ReadBody::Message;

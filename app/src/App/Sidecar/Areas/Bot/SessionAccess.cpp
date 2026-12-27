@@ -93,11 +93,7 @@ void AddShown(std::vector<kit::Item>& items, const Page& page, const ActOnAccess
     items.push_back({.key = "access-title", .part = kit::SectionTitle{Loc("approval_field_access")}});
   };
   if (!page.can_show) {
-    if (page.show_reason_id == urnet::SidecarAgentShowHarness) {
-      title();
-      items.push_back(account::WordsItem("access-cant-show",
-                                         Say("agent_access_for_team_harness", InSentence(page.harness_name))));
-    } else if (page.show_reason_id == urnet::SidecarAgentShowClosed) {
+    if (page.show_reason_id == urnet::SidecarAgentShowClosed) {
       title();
       items.push_back(account::WordsItem("access-cant-show", Loc("agent_access_rules_closed")));
     }
@@ -113,6 +109,18 @@ void AddShown(std::vector<kit::Item>& items, const Page& page, const ActOnAccess
   });
   title();
   items.push_back({.key = "access-shown", .part = kit::Group{{std::move(row)}}});
+  if (!page.is_copied) return;
+  // Another maker's harness: the Team works on a copy, which showing it makes. That stands whole
+  // under the switch before it is turned on.
+  items.push_back(account::NoteItem(
+      "access-copy",
+      RowLines({Say("agent_access_copy_yours", account::HarnessIn(page.harness_name)),
+                page.folder.empty() ? Loc("agent_access_copy_no_folder")
+                                    : Say("agent_access_copy_folder", InSentence(page.folder))})));
+  if (!page.shown) return;
+  std::vector<hstring> copied{Say("agent_access_copy_files", page.copied_file_count)};
+  if (0 < page.left_out_file_count) copied.push_back(Say("agent_access_copy_left_out", page.left_out_file_count));
+  items.push_back(account::NoteItem("access-copied", RowLines(copied)));
 }
 
 }  // namespace

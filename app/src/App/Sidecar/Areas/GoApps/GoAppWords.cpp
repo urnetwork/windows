@@ -13,10 +13,11 @@ namespace urnw::sidecar::bot {
 
 ReadWords GoAppReadWords(const std::optional<urnet::SidecarReadState>& read, const hstring& empty,
                          const hstring& failed, const hstring& unavailable) {
-  const bool notYet = read && read->error_id == urnet::SidecarViewNotBuilt;
+  // this device can't build or run one
+  const bool notHere = read && read->error_id == urnet::SidecarViewNotBuilt;
   return {.empty = std::wstring(empty),
           .failed = std::wstring(failed),
-          .unavailable = std::wstring(notYet ? Loc("not_available_yet") : unavailable),
+          .unavailable = std::wstring(notHere ? Loc("go_app_not_here") : unavailable),
           .notAllowed = std::wstring(failed)};
 }
 
@@ -28,7 +29,14 @@ ReadWords GoAppLogWords(const std::optional<urnet::SidecarReadState>& read, cons
                         failed, deviceName.empty() ? failed : Say("go_app_log_elsewhere", InSentence(deviceName)));
 }
 
+hstring GoAppLogAgeWords(int64_t asOfMillis, const std::string& deviceName) {
+  return asOfMillis == 0 ? hstring{}
+                         : Say("go_app_log_as_of", InSentence(deviceName), InSentence(AgoText(asOfMillis)));
+}
+
 // ---- what it does ----
+
+hstring GoAppRunOnWords(bool runsHere) { return Loc(runsHere ? "go_app_run_on" : "go_app_run_on_other"); }
 
 hstring GoAppStateWords(const std::string& stateId) {
   if (stateId == urnet::SidecarGoAppStateNotRun) return Loc("go_app_state_not_run");
@@ -166,7 +174,7 @@ hstring GoAppProblemWords(const urnet::SidecarGoAppSnapshot& page) {
   if (page.error_id == urnet::SidecarGoAppErrorNewerApp) return Loc("go_app_error_newer");
   if (page.error_id == urnet::SidecarStaleOffline) return Loc("connected_apps_unconfirmed");
   // this device can't build or run one
-  if (page.error_id == urnet::SidecarViewNotBuilt) return Loc("not_available_yet");
+  if (page.error_id == urnet::SidecarViewNotBuilt) return Loc("go_app_not_here");
   return FactsLine({Loc("go_app_error_failed"), NameText(page.error_text)});
 }
 
@@ -175,7 +183,7 @@ hstring GoAppMakeProblemWords(const urnet::SidecarGoAppMake& make) {
   if (make.error_id == urnet::SidecarGoAppErrorFull) return Loc("go_app_new_full");
   if (make.error_id == urnet::SidecarGoAppErrorTeamNotReady) return Loc("go_app_new_team");
   if (make.error_id == urnet::SidecarStaleOffline) return Loc("go_app_new_offline");
-  if (make.error_id == urnet::SidecarViewNotBuilt) return Loc("not_available_yet");
+  if (make.error_id == urnet::SidecarViewNotBuilt) return Loc("go_app_not_here");
   return FactsLine({Loc("go_app_error_failed"), NameText(make.error_text)});
 }
 

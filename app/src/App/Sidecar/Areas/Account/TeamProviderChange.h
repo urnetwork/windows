@@ -30,6 +30,9 @@ void AddProvider(std::vector<kit::Row>& rows, const urnet::SidecarTeamProviderRo
 // The person's role, and the day their access ended.
 kit::hstring LateFacts(const urnet::SidecarTeamLatePerson& person, const kit::hstring& reason = {});
 
+// Why a change of the sign-in wasn't done, "" for nothing in the way.
+kit::hstring ProviderRefusedText(const urnet::SidecarTeamSignInChange& change);
+
 // The sheet of the change that a controller holds open: a new client secret, a provider's
 // removal, whether its sign-in is required, people let back in. Each is asked once, then
 // what came of it. The new secret is kept nowhere but in its entry.
@@ -45,6 +48,8 @@ class ProviderChangeSheet {
   ProviderChangeSheet(const ScreenContext& context, Acts acts) : context_(context), acts_(std::move(acts)) {}
   // Null for none.
   void Show(const kit::FrameworkElement& over, const Change* change);
+  // What the sheet has, for one that stands in another's place.
+  SheetParts PartsOf(const Change& change);
 
  private:
   void AddAsked(SheetParts& parts, const Change& change, bool enabled);

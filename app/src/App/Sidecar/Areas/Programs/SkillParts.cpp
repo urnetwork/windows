@@ -78,6 +78,7 @@ hstring SkillFieldWords(const std::string& key) {
   if (key == urnet::SidecarSkillFieldEnv) return Loc("skills_variables");
   if (key == urnet::SidecarSkillFieldRepository) return Loc("programs_repository");
   if (key == urnet::SidecarSkillFieldIdleStop) return Loc("skills_idle");
+  if (key == urnet::SidecarSkillFieldSetupMinutes) return Loc("skills_setup_minutes");
   if (key == urnet::SidecarSkillFieldBudget) return Loc("skills_limit");
   if (key == urnet::SidecarSkillChangePrice) return Loc("skills_hour");
   if (key == urnet::SidecarSkillChangeCommit) return Loc("skills_commit");
@@ -168,6 +169,12 @@ kit::Group ValuesOfPreview(const urnet::SidecarSkillPreview& preview) {
   }
   group.rows.push_back(
       {.key = "idle", .title = Loc("skills_idle"), .end = kit::End::Value(MinutesText(values.idle_stop_minutes))});
+  if (0 < values.setup_minutes) {
+    group.rows.push_back({.key = "setup-minutes",
+                          .title = Loc("skills_setup_minutes"),
+                          .whole = true,
+                          .end = kit::End::Value(CountText(values.setup_minutes))});
+  }
   return group;
 }
 

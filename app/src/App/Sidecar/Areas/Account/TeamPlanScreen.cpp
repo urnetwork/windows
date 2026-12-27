@@ -207,7 +207,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   explicit TeamPlanScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("team_billing")),
         body_(settings::AskedPage::Make([this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); })),
-        guest_(context.plans->account().guest) {
+        guest_(context.plans->guest()) {
     SetBody(body_->root());
     listening_ = context.plans->Listen([this] { TellGuest(); });
     OpenWithoutSidecar(OpensPlan(context));
@@ -219,8 +219,6 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     if (snapshot) {
       RunHandoffs(*snapshot);
       TellPaid(PurchaseOf(*snapshot));
-      // once for each time that it is found on: this computer's set-up may have waited for it
-      if (!std::exchange(planOn_, snapshot->plan_on) && snapshot->plan_on) host().SetUpUnpaidTeam();
     }
     DrawNow();
     AskChange(snapshot ? ChangeOf(*snapshot) : SeatChange{});
@@ -610,7 +608,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   }
 
   void TellGuest() {
-    const std::string& guest = context().plans->account().guest;
+    const std::string& guest = context().plans->guest();
     if (std::exchange(guest_, guest) == guest) return;
     Act([guest](const PlanController& c) { c.setGuest(guest); });
   }
@@ -631,8 +629,6 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   std::string guest_;
   Plans::Listening listening_;
   bool shown_ = false;
-  // the Team has its plan, by the last snapshot
-  bool planOn_ = false;
   // the move's page was opened from here
   bool moves_ = false;
   // last, so it closes while what it draws still stands
@@ -765,7 +761,7 @@ Snapshot SampleChange(const char* step, int64_t seats, int64_t amount, const cha
 }  // namespace
 
 std::function<PlanController(const urnet::Api&)> OpensPlan(const ScreenContext& context) {
-  return [guest = context.plans->account().guest](const urnet::Api& api) -> PlanController {
+  return [guest = context.plans->guest()](const urnet::Api& api) -> PlanController {
     PlanController controller = api.openSidecarTeamPlanViewController();
     if (!controller) return {};
     controller.setBuild(urnet::ClientDistributionWindows, false);

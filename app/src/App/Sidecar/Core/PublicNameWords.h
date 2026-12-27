@@ -16,7 +16,7 @@ namespace urnw::sidecar {
 inline const char* PublicNamesUnavailableKey(std::string_view id) {
   if (id.empty()) return nullptr;
   if (id == "old_device") return "publish_name_old_device";
-  if (id == "enclave") return "publish_name_no_enclave";
+  if (id == "enclave") return "publish_name_enclave_stopped";
   return "publish_name_none";
 }
 
@@ -32,7 +32,20 @@ inline const char* PublicNameEndedKey(std::string_view id) {
   if (id == "rules") return "publish_name_ended_rules";
   if (id == "taken") return "publish_name_ended_taken";
   if (id == "certificate") return "publish_name_ended_certificate";
+  if (id == "no_internet") return "publish_name_ended_no_internet";
   return "publish_name_ended_failed";
+}
+
+// What a name waits for that was open before ur or the app started again on the computer. It
+// opens by itself, which may take days. An id that this app doesn't know is `failed`.
+inline const char* PublicNameWaitingKey(std::string_view id) {
+  if (id == "network") return "publish_name_waiting_network";
+  if (id == "port_closed") return "publish_name_waiting_port_closed";
+  if (id == "changed") return "publish_name_waiting_changed";
+  if (id == "plan") return "publish_name_waiting_plan";
+  if (id == "rules") return "publish_name_waiting_rules";
+  if (id == "taken") return "publish_name_waiting_taken";
+  return "publish_name_waiting_failed";
 }
 
 // What is wrong with a name or the request, null for nothing.
@@ -56,6 +69,7 @@ inline const char* PublicNameErrorKey(std::string_view id) {
   if (id == "restricted") return "publish_name_error_restricted";
   if (id == "mapped") return "publish_name_error_mapped";
   if (id == "address_refused") return "publish_name_error_address_refused";
+  if (id == "no_internet") return "publish_name_error_no_internet";
   return "publish_name_error_failed";
 }
 // And with a port, whose `invalid` is about its number.

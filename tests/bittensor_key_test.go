@@ -577,8 +577,10 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 	requireBittensorKey(t, "DeleteAccountSheet::Build", bittensorKeyBody(t, "SettingsSheets.cpp", deleteSheet, "void DeleteAccountSheet::Build("),
 		"if (BittensorKeyNeedsBackup(networkId_)) {", `keyWarning.Text(Loc("bittensor_key_delete_account_message_2"));`,
 		`dialog_.SecondaryButtonText(Loc("bittensor_key_back_up_first"));`, "self->backUpFirstChosen_ = true;")
-	requireBittensorKeyOrder(t, "DeleteAccountSheet::Submit", bittensorKeyBody(t, "SettingsSheets.cpp", deleteSheet, "void DeleteAccountSheet::Submit("),
-		"if (deleted) {", "ForgetBittensorKey(networkId);", "App().SignOutOfDeletedNetwork(deletedId,")
+	// the key goes once the shared host says that the network is gone, whichever page deleted it
+	requireBittensorKey(t, "AppController::SidecarCallbacks", bittensorKeyBody(t, "AppController.cpp", StripComments(ReadAppSource(t, "AppController.cpp")),
+		"sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks("),
+		".networkDeleted = [](const std::string& networkId) { ForgetBittensorKey(networkId); },")
 	sessions := StripComments(ReadAppSource(t, "SessionsPage.cpp"))
 	requireBittensorKeyOrder(t, "SessionsPage::ConfirmSignOut", bittensorKeyBody(t, "SessionsPage.cpp", sessions, "winrt::fire_and_forget SessionsPage::ConfirmSignOut("),
 		"current = row->current;", "if (current) {", "if (BittensorKeyNeedsBackup(networkId)) {", `Loc("bittensor_key_sign_out_message")`)

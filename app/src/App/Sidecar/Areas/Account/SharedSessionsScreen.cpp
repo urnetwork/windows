@@ -232,6 +232,7 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
               kit::Tone::Caution);
     }
     if (ask->level_id == urnet::SidecarAgentLevelPrompt) parts.foot.push_back(CantItem(session));
+    AddCopied(parts.foot, session);
     if (ask->state_id == urnet::SidecarTeamStepFailed) {
       AddSaid(parts.foot, "failed", SharedSessionError(ask->error_id, {}), kit::Tone::Danger);
     }
@@ -246,6 +247,13 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
   // What the session never does for this person: part of the promise, so always whole.
   static kit::Item CantItem(const Session& session) {
     return NoteItem("cant", Say("agent_access_cant", TeammateIn(session.person_name, session.device_name)));
+  }
+
+  // Another maker's harness: this person's tasks are worked on in a copy.
+  static void AddCopied(std::vector<kit::Item>& items, const Session& session) {
+    if (!session.is_copied) return;
+    items.push_back(NoteItem("in-a-copy", Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name),
+                                           HarnessIn(session.harness_name))));
   }
 
   void AddLevels(std::vector<kit::Item>& items, const Asking& ask, bool sending) {
@@ -309,6 +317,7 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
     const hstring whose =
         FactsLine({SessionPlaceText(session.harness_name, session.device_name), NameText(session.person_name)});
     if (!whose.empty()) items.push_back(NoteItem("whose", whose));
+    AddCopied(items, session);
     // which one it is stands, and the rest when its device answered
     if (use.state_id == urnet::SidecarAgentUseLoading) {
       items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 1}});

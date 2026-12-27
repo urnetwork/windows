@@ -14,6 +14,8 @@
 namespace urnw::sidecar::account {
 
 // The Team's pages. Those with a DESIGN-UI.md id go by it.
+// the applications that may use the account, under Connected apps
+inline constexpr const char* kApplications = "applications";
 inline constexpr const char* kTeam = "TM1";
 // the person's networks; its argument is the one to ask about by itself, or none
 inline constexpr const char* kTeamNetworks = "team_networks";
@@ -25,6 +27,8 @@ inline constexpr const char* kSharedSessions = "team_sessions";
 // what the plan costs, and its seats once a Team has it
 inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
+// whom the Team waits for
+inline constexpr const char* kTeamInvites = "team_invites";
 inline constexpr const char* kTeamJoin = "team_join";
 // this device asks to be let in to the Team that the person joined
 inline constexpr const char* kTeamAsk = "team_ask";
@@ -35,13 +39,15 @@ inline constexpr const char* kTeamRoles = "TM5";
 inline constexpr const char* kTeamGroup = "team_group";
 // a role of the Team's own: what it is and gives access to, and what its people may manage.
 // Their argument is the role's key; without one the first begins a new role
-inline constexpr const char* kTeamOwnRole = "team_own_role";
-inline constexpr const char* kTeamRights = "team_rights";
+inline constexpr const char* kTeamOwnRole = "team_role_edit";
+inline constexpr const char* kTeamRights = "team_role_rights";
 // the access rules; one of them, a change that waits, and the check open over them
 inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
+// the roles that follow the groups of that provider
+inline constexpr const char* kTeamGroupRoles = "team_group_roles";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
@@ -74,7 +80,7 @@ inline constexpr const char* kBridgeSignIn = "BR5";
 // Who gets in at a public name, "" for one that is not known.
 kit::hstring BridgeAudience(const std::string& id);
 
-// In the place of a page that changes the account (Core/AccountSignIn.h), while the app
+// In the place of a page that changes the account (urnet::sidecarPageAsksAccountSignIn), while the app
 // holds no sign-in to it.
 std::shared_ptr<Screen> MakeAccountSignIn(const ScreenContext& context, std::function<void()> signIn);
 
@@ -85,6 +91,7 @@ std::shared_ptr<Screen> MakeTeamRepair(const ScreenContext& context,
 
 void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
+void AddApplications(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 // What earlier sign-ins left, asked on the sign-in page (LeftDataPane.h): its samples.
 void AddLeftData(Areas& areas);
@@ -103,6 +110,7 @@ void AddTeamRepositories(Areas& areas);
 void AddSharedSessions(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
+void AddTeamInvites(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);
@@ -111,6 +119,7 @@ void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
+void AddTeamGroupRoles(Areas& areas);
 // The page of its repair is in no list: only its previews.
 void AddTeamRepairSamples(Areas& areas);
 void AddTeamDomains(Areas& areas);

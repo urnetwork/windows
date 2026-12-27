@@ -16,7 +16,6 @@
 #include <winrt/Microsoft.Windows.AppLifecycle.h>
 
 #include "AppLifetime.h"
-#include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
@@ -25,7 +24,10 @@
 #include "ReengageReminders.h"
 #include "SdkHost.h"
 #include "Sidecar/Areas/Bot/LeftOpenNotice.h"
+#include "Sidecar/Areas/Burner/BrowserWatch.h"
 #include "Sidecar/Areas/Bot/ProviderNotices.h"
+#include "Sidecar/Areas/Burner/PasskeyPlugin.h"
+#include "Sidecar/Areas/Burner/QuickLogin.h"
 #include "Sidecar/Areas/Programs/ProgramNotices.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "SlowInternet.h"
@@ -61,6 +63,8 @@ class AppController {
   // The app's sidecar and the gate over its screens, closed as the app ships
   // (Sidecar/Host/SidecarHost.h).
   sidecar::SidecarHost& sidecarHost() { return sidecar_; }
+  // The web browsers that ask to use Burner (Sidecar/Areas/Burner/BrowserWatch.h).
+  const std::shared_ptr<sidecar::burner::BrowserWatch>& browserWatch() const { return browserWatch_; }
   // The sign-in through a Team's own identity provider, of the sign-in screen.
   TeamSignIn& teamSignIn() { return teamSignIn_; }
   // The subscription balance / plan store (fetch + polling; Phase 1 keystone).
@@ -158,44 +162,6 @@ class AppController {
   // Earnings with the Top 200 screen: its notification's click.
   void OpenTop200Screen();
 
-  // What the sign-in page says about the sign-out the server made, once
-  // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
-  // so a window opened after the sign-out still says it. UI thread.
-  authlogout::Notice TakeSignedOutNotice() { return signedOutNotice_.Take(); }
-  // The Team that Notice::LeftTeam speaks of.
-  const std::string& leftTeam() const { return signedOutNotice_.team(); }
-  // The person's account or team was deleted from here, and the server said so: the
-  // sidecar erases what this computer kept of it, while the sign-in is still there to
-  // ask with, and then the app signs out. `done` runs right before that, at once where there
-  // is no sidecar. A page that waits for it may be gone by then. UI thread.
-  void SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done);
-  // That deletion's request goes out now: the server's report that it ended the sign-in
-  // waits for the answer. UI thread.
-  void DeletionSent() { deletion_.Sent(); }
-  // The person confirmed here that the Team they are signed in to is deleted. What comes
-  // back hears, on any thread and whether or not the page still stands, that the server
-  // did it: this computer erases what it has of the Team and signs out, unless somebody
-  // else signed in meanwhile. The server's report that it ended the sign-in counts as that
-  // answer too. UI thread.
-  std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId);
-  // The server refused it. UI thread.
-  void TeamNotDeleted() { deletingTeam_.clear(); }
-  // The person confirmed on the Team page that they leave the Team `networkId`, called
-  // `name`. The answer is for the sdk, on any thread, once they are out: this sign-in ends,
-  // and what this computer keeps of the Team stays as at any other sign-out.
-  std::function<void(std::string networkId)> LeavingTeam(const std::string& networkId, const std::string& name);
-  // It was refused, or nobody answered. True where the report that waited says the account
-  // is gone all the same; any other report signs out now, as it would have. UI thread.
-  bool DeletionFailed();
-  // The Sessions page is signing this app's own session out (a confirmed
-  // sign-out of the current session): the app's sign-out follows however the
-  // sdk reports the rejection (OnAccountSignInRequired), with no notice. UI
-  // thread; a sign-in or a sign-out forgets it.
-  void NoteOwnSessionSignOut() { ownSessionSignOut_ = true; }
-  // The main window's account sign-in notice was closed (its close button):
-  // it does not come back on the next show, only for the next refusal. UI
-  // thread.
-  void DismissAccountSignInNotice();
   // The main window's low-data warning was closed (its close button): it does
   // not come back on the next show, only with the sdk's next warning. UI
   // thread.
@@ -212,21 +178,6 @@ class AppController {
   // (minimize and restore both raise it) and before the reconcile on show.
   void SyncWindowMinimized();
   void OnAuthState(AuthState state, const std::string& error);
-  // The server rejected the stored sign-in (SdkHost's auth-invalid handler,
-  // marshalled here with the cause its listener read): the app signs out,
-  // once for the Api's and the device's reports of one rejection, and none
-  // for a report behind a sign-out already done (AuthLogoutNotice.h).
-  void OnAuthInvalid(const std::string& cause);
-  // The server refused the account's own sign-in while this device's client
-  // stays signed in (SdkHost's account sign-in handler, marshalled here with
-  // the cause its listener read): the main window's notice, in that cause's
-  // words, and nothing signs out or disconnects; but the app signs out, with
-  // no notice, for its own session signed out from Sessions
-  // (AuthLogoutNotice.h AccountSignInStepFor, AccountSignInNoticeFor).
-  void OnAccountSignInRequired(const std::string& cause);
-  // The account sign-in notice's one writer: kept here and pushed to the
-  // window while it presents, resynced on show (ReconcileWindowPresentation).
-  void SetAccountSignInNotice(authlogout::AccountSignInNotice notice);
   void OnTunnelState(const proto::TunnelStatus& status);
   void OnStats(const LiveStats& stats);
   // The device's transport delay as SdkHost pushed it (nullopt: unavailable):
@@ -444,6 +395,11 @@ class AppController {
   std::unique_ptr<sidecar::bot::ProviderNotices> providerNotices_;
   std::string noticedProvider_;
   std::unique_ptr<sidecar::bot::LeftOpenNotice> leftOpenNotice_;
+  std::shared_ptr<sidecar::burner::BrowserWatch> browserWatch_;
+  // the search window for a login, over any program
+  std::unique_ptr<sidecar::burner::QuickLogin> quickLogin_;
+  // what Windows asks for a passkey, in an app with a package identity
+  std::unique_ptr<sidecar::burner::PasskeyPlugin> passkeyPlugin_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;
@@ -487,24 +443,6 @@ class AppController {
   // then (a sign-in failure inside the password step's bar), and force-scroll
   // the page to it.
   bool authErrorUndelivered_ = false;
-  // the one sign-out a rejection takes, and the sign-in page's notice for it
-  authlogout::SignedOutNotice signedOutNotice_;
-  // Before that sign-out, while the sign-in still names it: for the page that offers to
-  // erase what this computer has of it (Sidecar/Host/DeletedNetworkKept.h).
-  void KeepDeletedNetwork();
-  // from a deletion confirmed here until its sign-out, and its erase alone
-  authlogout::DeletionHere deletion_;
-  bool signingOutDeleted_ = false;
-  void DeletedTeam(const std::string& networkId);
-  // the Team whose deletion was confirmed here, "" for none
-  std::string deletingTeam_;
-  // what runs before that sign-out: the sheets that wait for it
-  std::vector<std::function<void()>> deletedDone_;
-  // NoteOwnSessionSignOut, until a sign-in or a sign-out
-  bool ownSessionSignOut_ = false;
-  // what the main window's account sign-in notice says, None for nothing:
-  // until its close, or the next sign-in or sign-out
-  authlogout::AccountSignInNotice accountSignInNotice_ = authlogout::AccountSignInNotice::None;
   // what the main window's low-data warning says, "" for nothing: until its
   // close, the next warning, or the next sign-in or sign-out
   std::wstring lowDataWarningMessage_;

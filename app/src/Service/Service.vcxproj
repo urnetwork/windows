@@ -54,6 +54,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ControlServer.cpp" />
     <ClCompile Include="TunnelController.cpp" />
+    <ClCompile Include="TunnelNetworkRoutes.cpp" />
     <ClCompile Include="TunnelWatchdog.cpp" />
     <ClCompile Include="Wintun.cpp" />
     <ClCompile Include="PacketPump.cpp" />
@@ -86,6 +87,8 @@
     <ClInclude Include="PacketPump.h" />
     <ClInclude Include="NetworkConfig.h" />
     <ClInclude Include="NetPolicy.h" />
+    <ClInclude Include="NetworkRoutes.h" />
+    <ClInclude Include="NetworkRoutesFeed.h" />
     <ClInclude Include="TunnelDnsFallback.h" />
     <ClInclude Include="EgressMonitor.h" />
     <ClInclude Include="SplitTunnelClient.h" />

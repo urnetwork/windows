@@ -84,61 +84,22 @@ bool IsReading(const std::optional<Version>& version) {
   return version && version->text_state_id == urnet::SidecarStorageConflictTextReading;
 }
 
-struct Choice {
-  std::string take;
-  hstring label;
-  bool danger = false;
-};
-
-// What the change offers, in the page's order.
-std::vector<Choice> ChoicesOf(const Conflict& conflict) {
-  const bool mineRemoved = Removed(conflict.mine);
-  std::vector<Choice> choices;
-  if (conflict.can_take_again) choices.push_back({urnet::SidecarStorageConflictTakeAgain, Loc("unsent_again")});
-  if (conflict.can_take_mine) {
-    const char* keep = mineRemoved                  ? "unsent_keep_deleted"
-                       : Removed(conflict.theirs) ? "unsent_keep_back"
-                                                    : "bot_file_keep";
-    choices.push_back({urnet::SidecarStorageConflictTakeMine, Loc(keep), mineRemoved});
-  }
-  if (conflict.can_take_theirs) {
-    choices.push_back({urnet::SidecarStorageConflictTakeTheirs, Loc(mineRemoved ? "unsent_take_kept" : "bot_file_take"),
-                       !mineRemoved});
-  }
-  if (conflict.can_take_both) choices.push_back({urnet::SidecarStorageConflictTakeBoth, Loc("bot_file_copy")});
-  if (conflict.can_delete) {
-    choices.push_back(
-        {urnet::SidecarStorageConflictTakeDelete, Loc(mineRemoved ? "unsent_forget" : "delete"), !mineRemoved});
-  }
-  return choices;
-}
+using Choice = urnet::SidecarStorageConflictChoice;
 
 // The question before a choice, none where nothing is lost by it.
 std::optional<kit::Question> QuestionOf(const Conflict& conflict, const Choice& choice) {
-  hstring title;
-  hstring line;
-  hstring more;
-  switch (KeptChangeAskOf(choice.take, Removed(conflict.mine), Removed(conflict.theirs))) {
-    case KeptChangeAsk::Nothing:
-      return std::nullopt;
-    case KeptChangeAsk::Keep:
-    case KeptChangeAsk::KeepDeletes:
-      title = Loc(Removed(conflict.mine) ? "unsent_keep_deleted_title" : "unsent_keep_title");
-      line = Loc(conflict.keeps_no_old_versions ? "unsent_keep_line_none" : "unsent_keep_line");
-      break;
-    case KeptChangeAsk::Take:
-      title = Loc("unsent_take_title");
-      line = Loc("unsent_take_line");
-      if (!conflict.theirs) more = Loc("unsent_take_unseen");
-      break;
-    case KeptChangeAsk::Delete:
-      title = Loc("unsent_delete_title");
-      line = Loc("unsent_delete_line");
-      break;
-  }
-  return kit::Question{.title = title,
-                       .text = bot::Paragraphs({NameOf(conflict), line, more}),
-                       .action = {.label = choice.label, .danger = choice.danger}};
+  const KeptChangeQuestion asks = KeptChangeQuestionOf(choice.asks_id, choice.keeps_no_old_versions);
+  if (!asks.title) return std::nullopt;
+  return kit::Question{
+      .title = Loc(asks.title),
+      .text = bot::Paragraphs(
+          {NameOf(conflict), Loc(asks.line), choice.theirs_unseen ? Loc("unsent_take_unseen") : hstring{}}),
+      .action = {.label = Loc(KeptChangeLabelKey(choice.label_id)), .danger = choice.danger}};
+}
+
+// This app has the words for it: one whose question it can't say is not offered.
+bool Offers(const Conflict& conflict, const Choice& choice) {
+  return KeptChangeLabelKey(choice.label_id) && (choice.asks_id.empty() || QuestionOf(conflict, choice));
 }
 
 class StorageConflictsScreen final : public ControllerScreen<Controller, Snapshot> {
@@ -241,18 +202,18 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
                          .enabled = free,
                          .busy = conflict.saving};
     }
-    for (const Choice& choice : ChoicesOf(conflict)) {
+    for (const Choice& choice : ValuesOf(conflict.choices)) {
+      if (!Offers(conflict, choice)) continue;
       // it stands before what deletes the only version
-      if (choice.take == urnet::SidecarStorageConflictTakeDelete && save) actions.push_back(*std::exchange(save, {}));
-      if (choice.take == urnet::SidecarStorageConflictTakeAgain &&
-          conflict.reason_id == urnet::SidecarStorageConflictReasonUncertain) {
-        items.push_back({.key = at + "twice", .part = kit::Note{Loc("unsent_again_twice")}});
+      if (choice.take_id == urnet::SidecarStorageConflictTakeDelete && save) {
+        actions.push_back(*std::exchange(save, {}));
       }
-      actions.push_back({.label = choice.label,
+      if (choice.may_be_twice) items.push_back({.key = at + "twice", .part = kit::Note{Loc("unsent_again_twice")}});
+      actions.push_back({.label = Loc(KeptChangeLabelKey(choice.label_id)),
                          .run = [this, conflict, choice] { Take(conflict, choice); },
                          .danger = choice.danger,
                          .enabled = free,
-                         .busy = conflict.taking_id == choice.take});
+                         .busy = conflict.taking_id == choice.take_id});
     }
     if (save) actions.push_back(*std::move(save));
     for (size_t i = 0; i < actions.size(); i += 2) {
@@ -264,7 +225,7 @@ class StorageConflictsScreen final : public ControllerScreen<Controller, Snapsho
 
   // For the versions that stood there as it was pressed: the sdk takes none for others.
   void Take(const Conflict& conflict, const Choice& choice) {
-    const auto settle = [this, key = conflict.key, versionKey = conflict.version_key, take = choice.take] {
+    const auto settle = [this, key = conflict.key, versionKey = conflict.version_key, take = choice.take_id] {
       Press([key, versionKey, take](const Controller& c) { c.settleConflict(key, versionKey, take); });
     };
     std::optional<kit::Question> question = QuestionOf(conflict, choice);
@@ -334,6 +295,19 @@ Version SampleVersion(bool here) {
   return version;
 }
 
+void AddSampleChoice(Conflict& conflict, const char* take, const char* label, const char* asks, bool danger) {
+  if (!conflict.choices) conflict.choices.emplace();
+  Choice choice;
+  choice.take_id = take;
+  choice.label_id = label;
+  choice.asks_id = asks;
+  choice.danger = danger;
+  choice.may_be_twice = choice.take_id == urnet::SidecarStorageConflictTakeAgain &&
+                        conflict.reason_id == urnet::SidecarStorageConflictReasonUncertain;
+  choice.theirs_unseen = choice.take_id == urnet::SidecarStorageConflictTakeTheirs && conflict.theirs_offline;
+  conflict.choices->push_back(std::move(choice));
+}
+
 Conflict SampleConflict(const char* key, const char* kind, const char* name, const char* reason) {
   Conflict conflict;
   conflict.key = key;
@@ -351,13 +325,16 @@ Conflict SampleChanged(const char* key, const char* name) {
                                     urnet::SidecarStorageConflictReasonChanged);
   changed.folder_path = "projects/a-website";
   changed.theirs = SampleVersion(false);
-  changed.can_take_mine = changed.can_take_theirs = changed.can_take_both = true;
+  AddSampleChoice(changed, urnet::SidecarStorageConflictTakeMine, "mine", urnet::SidecarStorageConflictAsksKeep, false);
+  AddSampleChoice(changed, urnet::SidecarStorageConflictTakeTheirs, "theirs", urnet::SidecarStorageConflictAsksTake, true);
+  AddSampleChoice(changed, urnet::SidecarStorageConflictTakeBoth, "both", "", false);
   return changed;
 }
 
 Conflict SampleRefused(const char* key, const char* kind, const char* name, const char* reason) {
   Conflict refused = SampleConflict(key, kind, name, reason);
-  refused.can_take_again = refused.can_delete = true;
+  AddSampleChoice(refused, urnet::SidecarStorageConflictTakeAgain, "again", "", false);
+  AddSampleChoice(refused, urnet::SidecarStorageConflictTakeDelete, "delete", urnet::SidecarStorageConflictAsksDelete, true);
   return refused;
 }
 
@@ -396,13 +373,21 @@ void AddStorageConflicts(Areas& areas) {
   add("unsent-compared", {compared, other, reading});
   Conflict deletedHere = SampleChanged("1", "old.txt");
   deletedHere.mine->removed = deletedHere.mine->by_agent = true;
+  deletedHere.choices.reset();
+  AddSampleChoice(deletedHere, urnet::SidecarStorageConflictTakeMine, urnet::SidecarStorageConflictLabelKeepDeleted,
+                  urnet::SidecarStorageConflictAsksKeepDeleted, true);
+  AddSampleChoice(deletedHere, urnet::SidecarStorageConflictTakeTheirs, urnet::SidecarStorageConflictLabelKeepFile, "",
+                  false);
   Conflict deletedThere = SampleChanged("2", "kept.txt");
   deletedThere.theirs->removed = true;
   deletedThere.theirs->device_name.clear();
+  deletedThere.choices->front().label_id = urnet::SidecarStorageConflictLabelBringBack;
+  deletedThere.choices->front().asks_id.clear();
   Conflict offline = SampleChanged("3", "plan.txt");
   offline.theirs.reset();
   offline.theirs_offline = true;
-  offline.can_take_mine = offline.can_take_both = false;
+  offline.choices.reset();
+  AddSampleChoice(offline, urnet::SidecarStorageConflictTakeTheirs, "theirs", urnet::SidecarStorageConflictAsksTake, true);
   add("unsent-deleted", {deletedHere, deletedThere, offline});
   Conflict taking = changed;
   taking.taking_id = urnet::SidecarStorageConflictTakeBoth;

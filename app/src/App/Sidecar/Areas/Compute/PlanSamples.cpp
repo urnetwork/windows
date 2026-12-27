@@ -132,8 +132,10 @@ Snapshot SampleInvoice() {
   Snapshot now = SampleCredits();
   now.credits_method = "btc";
   now.button.reset();
+  now.payment_only = true;
   now.purchase->state = urnet::SidecarComputePurchaseInvoice;
   now.purchase->credits = 20;
+  now.purchase->choose_another = urnet::SidecarComputeButtonReady;
   urnet::SidecarComputeInvoice invoice;
   invoice.credits = 20;
   invoice.asset = "btc";
@@ -156,6 +158,28 @@ Snapshot SampleBrowser() {
   now.purchase->state = urnet::SidecarComputePurchaseBrowser;
   now.purchase->credits = 20;
   now.purchase->url = "https://example.com/pay";
+  now.payment_only = true;
+  now.purchase->choose_another = urnet::SidecarComputeButtonReady;
+  return now;
+}
+
+// The page of a plan was asked to be left, and whether it was paid couldn't be read.
+Snapshot SampleBrowserUnread() {
+  Snapshot now = SampleChoice();
+  now.payment_only = true;
+  now.button = SampleButton(urnet::SidecarComputeActPage);
+  now.purchase->state = urnet::SidecarComputePurchaseBrowser;
+  now.purchase->plan = "mini";
+  now.purchase->url = "https://example.com/pay";
+  now.purchase->choose_another = urnet::SidecarComputeButtonReady;
+  now.purchase->check_error_id = urnet::SidecarComputeErrorOffline;
+  return now;
+}
+
+// It was left for another plan, and can still be paid.
+Snapshot SamplePageLeft() {
+  Snapshot now = SampleChoice();
+  now.page_left = true;
   return now;
 }
 
@@ -167,6 +191,7 @@ Snapshot SampleUnknown() {
   purchase.purchase_id = 1;
   purchase.state = urnet::SidecarComputePurchaseFailed;
   purchase.money_moved = urnet::SidecarComputeMoneyUnknown;
+  now.payment_only = true;
   purchase.credits = 20;
   purchase.can_pay_again = purchase.has_balance = true;
   purchase.balance_nano_usd = 1'250'000'000;
@@ -181,6 +206,7 @@ Snapshot SampleTaken() {
   now.purchase->error_id = urnet::SidecarComputeErrorPaidNotAccepted;
   now.purchase->check_error_id = urnet::SidecarComputeErrorOffline;
   now.purchase->plan = "mini";
+  now.payment_only = true;
   return now;
 }
 
@@ -192,10 +218,22 @@ Snapshot SampleDone() {
   now.purchase->state = urnet::SidecarComputePurchaseDone;
   now.purchase->plan = "pro";
   now.purchase->page_open = true;
+  now.payment_only = true;
   urnet::SidecarComputeProRenewal renewal;
   renewal.market = "app_store";
   renewal.renew_millis = 1'768'400'000'000;
   now.pro_renewals = {renewal};
+  return now;
+}
+
+// In force, and paid from another device.
+Snapshot SampleInForce() {
+  Snapshot now = SampleSheet(urnet::SidecarComputeSheetRenewal);
+  Own(now, "pro", "pro");
+  now.button.reset();
+  now.paid_market = "app_store";
+  now.paid_end_millis = 1'768'400'000'000;
+  now.paid_device_name = "The laptop in the back office with a long name";
   return now;
 }
 
@@ -330,9 +368,12 @@ void AddPlanSamples(Areas& areas) {
   add("account.plans-account-sign-in", SampleAccountSignIn());
   add("account.plans-invoice", SampleInvoice());
   add("account.plans-browser", SampleBrowser());
+  add("account.plans-browser-unread", SampleBrowserUnread());
+  add("account.plans-page-left", SamplePageLeft());
   add("account.plans-unknown", SampleUnknown());
   add("account.plans-taken", SampleTaken());
   add("account.plans-done", SampleDone());
+  add("account.plans-in-force", SampleInForce());
   add("account.plans-ask", SampleAsk());
   add("account.plans-storage", SampleStorage());
   add("account.enclave", SampleEnclave());

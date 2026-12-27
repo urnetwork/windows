@@ -6,12 +6,16 @@
 #include "pch.h"
 
 #include <algorithm>
+#include <chrono>
 #include <initializer_list>
+#include <set>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamRuleWords.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -46,6 +50,21 @@ hstring ScopeTitle(const std::string& id) {
   return Loc("team_scope_all");
 }
 
+// Why a role or letting devices in can't be chosen for a key. "" for nothing in the way.
+hstring KeyReason(const std::string& id) {
+  if (id == urnet::SidecarTeamKeyNeedsRole) return Loc("team_key_lets_in_needs_role");
+  if (id == urnet::SidecarTeamKeyNoStorage) return Loc("team_key_lets_in_no_storage");
+  const hstring policy = PolicyWords(id);
+  return policy.empty() ? TeamReason(id) : policy;
+}
+
+// What whoever has the key can do with it, and until when.
+hstring LetsInNote(const Form& form) {
+  const auto end = std::chrono::system_clock::now() + std::chrono::seconds(form.expire_seconds);
+  const int64_t endMillis = std::chrono::duration_cast<std::chrono::milliseconds>(end.time_since_epoch()).count();
+  return SayCount("team_key_lets_in_note", form.uses, form.uses, InSentence(DateTimeText(endMillis)));
+}
+
 // It failed and nobody knows whether it was made: sending it again could make two.
 bool IsUnknown(const Form& form) {
   return form.state_id == urnet::SidecarTeamStepFailed && form.error_id == urnet::SidecarTeamErrorUnknown;
@@ -73,6 +92,8 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
   // Its own read of the snapshot, and its rows where that has content.
   virtual const std::optional<urnet::SidecarReadState>& ReadOf(const Snapshot& snapshot) const = 0;
   virtual std::vector<kit::Row> RowsOf(const Snapshot& snapshot) = 0;
+  // What stands under its rows.
+  virtual void AddMore(std::vector<kit::Item>&, const Snapshot&) {}
   // The way that its primary makes one of, "" for none.
   virtual std::string NewWay() const { return {}; }
 
@@ -86,6 +107,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
         items.push_back({.key = "rows", .part = kit::Group{std::move(rows)}});
       }
     }
+    if (snapshot) AddMore(items, *snapshot);
     column_.Show(std::move(items));
     ShowNew(snapshot);
     if (snapshot && snapshot->form) {
@@ -95,6 +117,12 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
       held_.reset();
     }
     ShowForm();
+    letsIn_.clear();
+    if (snapshot) {
+      for (const auto& key : ValuesOf(snapshot->auth_keys)) {
+        if (key.pre_approved) letsIn_.insert(key.id);
+      }
+    }
     ShowEnd(snapshot && snapshot->end ? &*snapshot->end : nullptr);
   }
 
@@ -161,6 +189,12 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
         AddScopes(parts.items, form);
       } else {
         AddKey(parts.items, form);
+        if (form.pre_approved) {
+          // devices come in by it with nobody asked: the yes waits until that was read
+          parts.action.agrees = true;
+          parts.asked = std::to_string(form.uses) + "\n" + std::to_string(form.expire_seconds) + "\n" +
+                        (form.key_role ? form.key_role->key : std::string());
+        }
       }
       AddSaid(parts.foot, "why", TeamReason(form.send_reason_id), kit::Tone::Neutral);
       AddSaid(parts.foot, "refused", RefusalText(form.error_id, form.error_message), kit::Tone::Danger);
@@ -203,7 +237,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                        }});
     }
     if (!roles.empty()) items.push_back({.key = "roles", .part = kit::Group{std::move(roles)}});
-    AddDays(items, {1, 7, 30}, form.max_expire_days, form.expire_days, [this, id](int64_t days) {
+    AddEnd(items, form.expire_days_choices, 1, form.expire_days, [this, id](int64_t days) {
       Set(id, [days](const Controller& c, int64_t id) { c.setExpireDays(id, days); });
     });
     items.push_back(NoteItem("send", Loc("team_invite_send")));
@@ -214,7 +248,22 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     const int64_t id = form.id;
     const bool sending = form.state_id == urnet::SidecarTeamStepSending;
     // a code is for the one device that reads it
-    if (form.way_id != urnet::SidecarTeamWayQrCode) {
+    const bool isKey = form.way_id != urnet::SidecarTeamWayQrCode;
+    if (isKey && form.key_name_reason_id.empty()) {
+      items.push_back({.key = "name",
+                       .part = kit::Field{.label = Loc("team_key_name"),
+                                          .text = winrt::to_hstring(form.key_name),
+                                          .fill = id,
+                                          .enabled = !sending,
+                                          .line = form.key_name_error_id.empty() ? hstring{} : Loc("team_key_name_bad"),
+                                          .tone = form.key_name_error_id.empty() ? kit::Tone::Neutral : kit::Tone::Danger,
+                                          .edited = [this, id](std::string text) {
+                                            Set(id, [text = std::move(text)](const Controller& c, int64_t id) {
+                                              c.setKeyName(id, text);
+                                            });
+                                          }}});
+    }
+    if (isKey) {
       items.push_back({.key = "uses",
                        .part = kit::Field{.label = Loc("settings_approval_uses"),
                                           .text = kit::OwnDigits(std::to_string(form.uses)),
@@ -227,8 +276,8 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                                             });
                                           }}});
     }
-    AddDays(items, {1, 30, 90}, 90, form.expire_seconds / kDaySeconds, [this, id](int64_t days) {
-      Set(id, [days](const Controller& c, int64_t id) { c.setExpireSeconds(id, days * kDaySeconds); });
+    AddEnd(items, form.expire_seconds_choices, kDaySeconds, form.expire_seconds, [this, id](int64_t seconds) {
+      Set(id, [seconds](const Controller& c, int64_t id) { c.setExpireSeconds(id, seconds); });
     });
     items.push_back({.key = "ephemeral",
                      .part = kit::Group{{{.key = "ephemeral",
@@ -241,7 +290,48 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                                                                     });
                                                                   }),
                                           .enabled = !sending}}}});
-    items.push_back(NoteItem("waits", Loc("team_key_still_waits")));
+    if (isKey) AddKeyRoles(items, form, sending);
+    if (isKey) AddLetsIn(items, form, sending);
+    items.push_back(form.pre_approved ? WordsItem("lets-in-note", LetsInNote(form))
+                                      : NoteItem("waits", Loc("team_key_still_waits")));
+  }
+
+  // The role that a key's devices take, or none: they are the person's own then.
+  void AddKeyRoles(std::vector<kit::Item>& items, const Form& form, bool sending) {
+    items.push_back({.key = "key-role-title", .part = kit::SectionTitle{Loc("team_key_role")}});
+    const std::string chosen = form.key_role ? form.key_role->key : std::string();
+    kit::Group roles;
+    const auto add = [&](const std::string& key, const hstring& title) {
+      roles.rows.push_back({.key = "key-role-" + key,
+                            .title = title,
+                            .end = kit::End::Choice(key == chosen),
+                            .enabled = !sending,
+                            .press = [this, id = form.id, key] {
+                              Set(id, [key](const Controller& c, int64_t id) { c.setKeyRole(id, key); });
+                            }});
+    };
+    add({}, Loc("team_key_role_own"));
+    for (const auto& role : ValuesOf(form.key_roles)) add(role.key, AccessChoiceName(role));
+    items.push_back({.key = "key-roles", .part = std::move(roles)});
+    if (const hstring why = KeyReason(form.key_role_reason_id); !why.empty()) {
+      items.push_back(NoteItem("key-role-why", why));
+    }
+  }
+
+  void AddLetsIn(std::vector<kit::Item>& items, const Form& form, bool sending) {
+    const hstring why = KeyReason(form.pre_approved_reason_id);
+    items.push_back({.key = "lets-in",
+                     .part = kit::Group{{{.key = "lets-in",
+                                          .title = Loc("team_key_lets_in"),
+                                          .whole = true,
+                                          .supporting = why,
+                                          .end = kit::End::Switch(form.pre_approved,
+                                                                  [this, id = form.id](bool on) {
+                                                                    Set(id, [on](const Controller& c, int64_t id) {
+                                                                      c.setPreApproved(id, on);
+                                                                    });
+                                                                  }),
+                                          .enabled = !sending && why.empty()}}}});
   }
 
   void AddScopes(std::vector<kit::Item>& items, const Form& form) {
@@ -262,11 +352,12 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     if (!rows.empty()) items.push_back({.key = "scopes", .part = kit::Group{std::move(rows)}});
   }
 
-  static void AddDays(std::vector<kit::Item>& items, std::initializer_list<int64_t> days, int64_t most, int64_t now,
-                      std::function<void(int64_t days)> set) {
+  // When it ends, from the sdk's choices, each a number of days of `day` units.
+  static void AddEnd(std::vector<kit::Item>& items, const std::optional<urnet::Int64List>& choices, int64_t day,
+                     int64_t now, std::function<void(int64_t chosen)> set) {
     kit::Choice choice{.name = Loc("expires"), .chosenKey = std::to_string(now)};
-    for (const int64_t each : days) {
-      if (each <= most) choice.options.push_back({std::to_string(each), DaysText(each)});
+    for (const int64_t each : ValuesOf(choices)) {
+      choice.options.push_back({std::to_string(each), DaysText(each / day)});
     }
     choice.chosen = [set = std::move(set)](const std::string& key) { set(WholeNumber(key)); };
     items.push_back({.key = "expires-title", .part = kit::SectionTitle{Loc("expires")}});
@@ -279,6 +370,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     const hstring name = WayTitle(form.way_id);
     const bool code = form.way_id == urnet::SidecarTeamWayQrCode;
     if (code && !hidesCode_) items.push_back(CodeItem("code", form.secret));
+    if (form.pre_approved) items.push_back(WordsItem("lets-in", Loc("team_key_lets_in_done")));
     items.push_back(WordsItem("once", Loc("team_secret_once")));
     std::vector<kit::Row> rows;
     if (code && hidesCode_) {
@@ -295,6 +387,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                            form.way_id == urnet::SidecarTeamWayOauthClient ? Loc("team_auth_client_secret") : name, {},
                            [this, text = form.secret] { Copy(winrt::to_hstring(text), true); }));
     items.push_back({.key = "made", .part = kit::Group{std::move(rows)}});
+    if (form.name_unsaved) items.push_back(NoteItem("name-unsaved", Loc("team_key_name_unsaved")));
   }
 
   // ---- the end of one ----
@@ -321,9 +414,10 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
               refused.empty() ? kit::Tone::Neutral : kit::Tone::Danger);
       if (end->key_still_admits) parts.items.push_back(WordsItem("admits", Loc("team_remove_key_admits")));
     } else {
-      parts.items.push_back(WordsItem("effect", end->way_id == urnet::SidecarTeamWayAuthKey
-                                                    ? Loc("team_auth_key_end_effect")
-                                                    : Loc("team_oauth_client_end_effect")));
+      const bool isKey = end->way_id == urnet::SidecarTeamWayAuthKey;
+      parts.items.push_back(WordsItem("effect", !isKey                             ? Loc("team_oauth_client_end_effect")
+                                                : letsIn_.contains(end->target_id) ? Loc("team_key_end_lets_in")
+                                                                                   : Loc("team_auth_key_end_effect")));
     }
     end_.Show(root(), context(), std::move(parts),
               [this, id] { Act([id](const Controller& c) { c.cancelEnd(id); }); });
@@ -333,6 +427,8 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
   // the form that is open, with what was made of it
   std::optional<Form> held_;
   bool hidesCode_ = false;
+  // the keys that let devices in, by their ids
+  std::set<std::string> letsIn_;
   // last, so they close while what they draw still stands
   SheetSlot form_;
   SheetSlot end_;
@@ -373,6 +469,17 @@ class TeamAddScreen final : public AccessScreen {
     }
     return rows;
   }
+  // whoever may invite sees whom the Team waits for
+  void AddMore(std::vector<kit::Item>& items, const Snapshot& snapshot) override {
+    for (const Way& way : ValuesOf(snapshot.ways)) {
+      if (way.id != urnet::SidecarTeamWayInvite) continue;
+      items.push_back({.key = "invites",
+                       .part = kit::Group{{{.key = kTeamInvites,
+                                            .title = Loc("team_invites_open"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kTeamInvites, ""}); }}}}});
+    }
+  }
 };
 
 class TeamAuthKeysScreen final : public AccessScreen {
@@ -387,13 +494,22 @@ class TeamAuthKeysScreen final : public AccessScreen {
   std::vector<kit::Row> RowsOf(const Snapshot& snapshot) override {
     std::vector<kit::Row> rows;
     for (const auto& key : ValuesOf(snapshot.auth_keys)) {
+      const hstring letsIn =
+          key.admits_until_millis != 0
+              ? SayCount("team_key_lets_in_left", key.let_in_left, key.let_in_left,
+                         InSentence(DateTimeText(key.admits_until_millis)))
+              : key.pre_approved ? Loc("team_key_lets_in_short") : hstring{};
       rows.push_back(
           {.key = key.id,
-           .title = NameText(key.id),
-           .supporting = FactsLine(
-               {key.mine ? Loc("team_people_you") : hstring{}, Say("team_key_used", key.uses, key.max_uses),
-                0 < key.expire_millis ? Loc("expires") + L" " + InSentence(DayText(key.expire_millis)) : hstring{},
-                key.ephemeral ? Loc("team_key_ephemeral") : hstring{}}),
+           .title = key.name.empty() ? Loc("team_key_unnamed") : NameText(key.name),
+           .supporting = bot::RowLines(
+               {FactsLine(
+                    {key.mine ? Loc("team_people_you") : hstring{}, key.role ? AccessChoiceName(*key.role) : hstring{},
+                     Say("team_key_used", key.uses, key.max_uses),
+                     0 < key.expire_millis ? Loc("expires") + L" " + InSentence(DayText(key.expire_millis)) : hstring{},
+                     key.ephemeral ? Loc("team_key_ephemeral") : hstring{}}),
+                letsIn, key.only_admits ? Loc("team_key_only_admits") : hstring{}}),
+           .supportingTone = key.only_admits ? kit::Tone::Caution : kit::Tone::Neutral,
            .end = EndOf(key.revoke_reason_id, urnet::SidecarTeamWayAuthKey, key.id)});
     }
     return rows;
@@ -443,13 +559,24 @@ Snapshot Sample() {
   urnet::SidecarTeamAuthKeyRow key;
   key.id = "tskey-7f3a91c2";
   key.mine = true;
+  key.name = "Build machines";
+  key.role = urnet::SidecarTeamAccessChoice{};
+  key.role->key = "tag:build";
+  key.role->name = "Build";
+  key.pre_approved = true;
+  key.admits_until_millis = 1'768'000'000'000;
+  key.let_in_left = 7;
   key.uses = 3;
   key.max_uses = 10;
   key.expire_millis = 1'768'000'000'000;
   urnet::SidecarTeamAuthKeyRow other = key;
   other.id = "tskey-0b44e8d1";
   other.mine = false;
-  other.ephemeral = true;
+  other.name.clear();
+  other.role.reset();
+  other.pre_approved = false;
+  other.admits_until_millis = 0;
+  other.ephemeral = other.only_admits = true;
   other.uses = 0;
   other.max_uses = 1;
   other.revoke_reason_id = urnet::SidecarTeamNotRole;
@@ -474,9 +601,10 @@ Snapshot SampleForm(const char* way, const char* step = urnet::SidecarTeamStepCo
   }
   form.role_id = urnet::SidecarTeamRoleMember;
   form.expire_days = 7;
-  form.max_expire_days = 30;
+  form.expire_days_choices = urnet::Int64List{1, 7, 30};
   form.uses = 1;
   form.expire_seconds = 30 * kDaySeconds;
+  form.expire_seconds_choices = urnet::Int64List{kDaySeconds, 30 * kDaySeconds, 90 * kDaySeconds};
   if (form.way_id == urnet::SidecarTeamWayOauthClient) {
     form.scopes =
         urnet::StringList{urnet::SidecarTeamScopeDevices, urnet::SidecarTeamScopeAuthKeys,
@@ -516,6 +644,19 @@ void AddTeamAccess(Areas& areas) {
   add("team-invite-wrong", std::move(wrong));
   add("team-invite-made", SampleForm(urnet::SidecarTeamWayInvite, urnet::SidecarTeamStepDone));
   add("team-key", SampleForm(urnet::SidecarTeamWayAuthKey));
+  Snapshot letsIn = SampleForm(urnet::SidecarTeamWayAuthKey);
+  letsIn.form->key_name = "Build machines";
+  urnet::SidecarTeamAccessChoice build;
+  build.key = "tag:build";
+  build.name = "Build";
+  letsIn.form->key_roles = urnet::SidecarTeamAccessChoiceList{build};
+  letsIn.form->key_role = build;
+  letsIn.form->pre_approved = true;
+  letsIn.form->uses = 20;
+  add("team-key-lets-in", std::move(letsIn));
+  Snapshot needsRole = SampleForm(urnet::SidecarTeamWayMdmProfile);
+  needsRole.form->pre_approved_reason_id = urnet::SidecarTeamKeyNeedsRole;
+  add("team-key-needs-role", std::move(needsRole));
   add("team-code", SampleForm(urnet::SidecarTeamWayQrCode, urnet::SidecarTeamStepDone));
   add("team-client", SampleForm(urnet::SidecarTeamWayOauthClient));
   add("team-client-made", SampleForm(urnet::SidecarTeamWayOauthClient, urnet::SidecarTeamStepDone));

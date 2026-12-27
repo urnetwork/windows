@@ -115,7 +115,54 @@ SheetParts BundleSheet(const urnet::SidecarSupportBundle& bundle, const Asks& as
   return sheet;
 }
 
+// This computer's logs: switched on, the whole text is shown first, and only its Add adds them.
+void AddDeviceLogsRow(std::vector<kit::Item>& items, const urnet::SidecarSupportDeviceLogs& logs, const Asks& ask) {
+  const hstring title = Loc("support_attach_device_logs_computer");
+  const auto read = [ask] { ask([](const Controller& c) { c.readDeviceLogs(); }); };
+  const bool added = logs.state_id == urnet::SidecarSupportDeviceLogsAdded;
+  const bool failed = logs.state_id == urnet::SidecarSupportDeviceLogsFailed;
+  kit::Row row{.key = "device-logs", .title = title, .supporting = Loc("support_device_logs_hint")};
+  if (added) row.supporting = SizeText(logs.byte_count);
+  if (failed) row.supporting = Loc("support_device_logs_failed");
+  if (logs.state_id == urnet::SidecarSupportDeviceLogsReading) {
+    row.end = kit::End::Busy(title);
+  } else {
+    row.end = kit::End::Switch(added, [ask, read](bool on) {
+      if (on) {
+        read();
+      } else {
+        ask([](const Controller& c) { c.removeDeviceLogs(); });
+      }
+    });
+  }
+  kit::Group group{{std::move(row)}};
+  if (added) {
+    group.rows.push_back(
+        {.key = "device-logs-preview", .title = Loc("support_preview"), .end = kit::End::Go(), .press = read});
+  } else if (failed) {
+    group.rows.push_back({.key = "device-logs-retry", .title = Loc("retry"), .end = kit::End::Go(), .press = read});
+  }
+  items.push_back({.key = "logs", .part = std::move(group)});
+}
+
 }  // namespace
+
+SheetParts DeviceLogsSheet(const urnet::SidecarSupportDeviceLogs& logs, int number, LogPartReader read,
+                           const Asks& ask) {
+  SheetParts sheet{.title = Loc("support_device_logs_title")};
+  AddWords(sheet.items, "logs-warning", Loc("support_device_logs_warning"));
+  sheet.items.push_back({.key = "logs-text-" + std::to_string(number),
+                         .part = kit::Custom{.make = [count = logs.part_count,
+                                                      read = std::move(read)] { return MakeLogText(count, read); },
+                                             .update = [](const kit::FrameworkElement&) {}}});
+  if (!logs.can_add) {
+    sheet.foot.push_back({.key = "logs-full", .part = kit::Words{Loc("support_device_logs_files_full")}});
+  }
+  sheet.action = {.label = Loc("support_device_logs_add"),
+                  .run = [ask] { ask([](const Controller& c) { c.addDeviceLogs(); }); },
+                  .enabled = logs.can_add};
+  return sheet;
+}
 
 SheetParts NoticeSheet(const Snapshot& snapshot, const Asks& ask) {
   const urnet::SidecarDisclosureText& notice = *snapshot.notice;
@@ -148,7 +195,10 @@ SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const A
   if (snapshot.bundle) return BundleSheet(*snapshot.bundle, ask);
   static const urnet::SidecarSupportAttachments nothing;
   const auto& selection = snapshot.selection ? *snapshot.selection : nothing;
-  const std::vector<File>& files = ValuesOf(selection.files);
+  // this computer's logs count as one of the files, and have a row of their own
+  std::vector<File> files = ValuesOf(selection.files);
+  const auto fileCount = static_cast<int64_t>(files.size());
+  std::erase_if(files, [](const File& file) { return file.device_logs; });
   for (const File& file : files) {
     if (file.key == view.picture) return PictureSheet(file, view);
   }
@@ -171,7 +221,7 @@ SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const A
   sheet.items.push_back({.key = "screenshots", .part = kit::Group{{std::move(screenshot)}}});
   if (!files.empty()) {
     sheet.items.push_back(PicturesItem(files, view, ask));
-    if (count < snapshot.file_max_count && !busy) {
+    if (fileCount < snapshot.file_max_count && !busy) {
       sheet.items.push_back(
           {.key = "more", .part = kit::Actions{{{.label = Loc("choose_photo"), .run = view.pick}}}});
     }
@@ -195,6 +245,7 @@ SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const A
                    .end = kit::End::Go(),
                    .press = [ask] { ask([](const Controller& c) { c.readBundle(); }); }};
   sheet.items.push_back({.key = "bundles", .part = kit::Group{{std::move(bundle), std::move(preview)}}});
+  if (snapshot.device_logs) AddDeviceLogsRow(sheet.items, *snapshot.device_logs, ask);
   sheet.items.push_back({.key = "note", .part = kit::Note{Loc("support_attach_note")}});
 
   const int64_t checked = selection.checked_count;
@@ -204,7 +255,9 @@ SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const A
   return sheet;
 }
 
-SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask) {
+SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask,
+                       const std::optional<urnet::SidecarSupportAutomaticSnapshot>& automatic,
+                       std::function<void(bool on)> setAutomatic) {
   SheetParts sheet{.title = Loc("support_agents")};
   const urnet::SidecarSupportAgents agents = *snapshot.agents;
   AddSaid(sheet.items, "error",
@@ -229,6 +282,22 @@ SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask) {
                   .enabled = !agents.busy && !agents.network_write_off && !agents.network_attach_off &&
                              agents.may_write};
   sheet.items.push_back({.key = "agents", .part = kit::Group{{std::move(write), std::move(attach)}}});
+  if (automatic && automatic->shown) {
+    sheet.items.push_back(
+        {.key = "automatic",
+         .part = kit::Group{{{.key = "automatic",
+                              .title = Loc("support_automatic"),
+                              .whole = true,
+                              .supporting = automatic->on ? Say("support_automatic_until",
+                                                                InSentence(DayText(automatic->until_millis)))
+                                                          : policy(automatic->network_off),
+                              .end = kit::End::Switch(automatic->on, std::move(setAutomatic)),
+                              .enabled = automatic->can_set}}}});
+    // what a report holds, before it is turned on
+    sheet.items.push_back(
+        {.key = "automatic-holds", .part = kit::Note{Say("support_automatic_detail", automatic->day_count)}});
+    AddSaid(sheet.items, "automatic-error", automatic->failed ? Loc("support_not_saved") : hstring{}, kit::Tone::Danger);
+  }
   return sheet;
 }
 
@@ -248,6 +317,10 @@ SheetParts ErasureSheet(const urnet::SidecarSupportErasure& erasure, const Asks&
     words = Say("support_erase_failed", entry);
   }
   AddSaid(sheet.items, "words", words, kit::Tone::Neutral);
+  // it stopped for now, and this device goes on by itself
+  if (erasure.waits) AddSaid(sheet.items, "waits", Loc("support_record_waiting"), kit::Tone::Neutral);
+  // also once it is done: what this device couldn't read is still there
+  if (erasure.unread_count != 0) AddSaid(sheet.items, "unread", Loc("support_record_unread"), kit::Tone::Caution);
   if (erasure.team_keeps_row) sheet.items.push_back({.key = "team", .part = kit::Note{Loc("support_erase_team")}});
   if (offered || failed) {
     sheet.action = {.label = failed ? Loc("retry") : Loc("support_erase"),

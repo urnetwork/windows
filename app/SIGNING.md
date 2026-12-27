@@ -1,6 +1,7 @@
 # Code signing pipelines (R10)
 
-Two separate signing tracks. Both are release infrastructure that needs certs +
+Two separate signing tracks, and one package that the first of them signs too
+(section 3). Both are release infrastructure that needs certs +
 Partner Center accounts (can't run from the build host); the scripts below are
 the shape of the pipeline to stand up on the signing box.
 
@@ -131,6 +132,49 @@ looked set up and did nothing. So the default now follows the build:
 
 `tests/split_tunnel_driver_install_test.go` pins the default for each build, and
 `tests/app_split_test.go` the state and the sheet.
+
+## 3. The identity package — the app's certificate again
+
+Windows 11 asks an app for passkeys only if it has a package identity. The app is
+installed by an MSI and has none, so a small package without any of its files gives it
+one: `installer/identity`, Microsoft's
+[packaging with external location](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/grant-identity-to-nonpackaged-apps).
+Without it the app is what it was, and Burner settings has no "Passkeys in Windows".
+
+```powershell
+# the certificate's Subject, to the letter
+(Get-ChildItem Cert:\CurrentUser\My\<thumbprint>).Subject
+# names the package in URnetwork.exe, packs URnetwork.Identity.msix beside it and signs it
+.\build.ps1 ... -SignThumbprint <thumbprint> -IdentityPublisher "<that subject>"
+```
+
+**The MSI installs `URnetwork.Identity.msix` as a file and doesn't register it.** That is
+left out until it was tried on a Windows 11 PC (24H2 or later with the updates since late
+2025), for Microsoft's pages don't say whether the passkey functions take a package with
+external location. On that PC, with the MSI installed and the app closed, as the person who
+uses it:
+
+```powershell
+Add-AppxPackage -Path "C:\Program Files\URnetwork\URnetwork.Identity.msix" -ExternalLocation "C:\Program Files\URnetwork"
+# and back
+Get-AppxPackage URnetwork.Desktop | Remove-AppxPackage
+```
+
+Then start the app and look at: Burner settings > Passkeys in Windows; a passkey made and
+used in a browser and in another app, also with the app closed; the app's words, pictures,
+notifications and tray icon, which all find the app in another way once it has an identity;
+an update by the MSI; the uninstall. And that an app with the package beside it but not
+registered starts as before.
+
+Once that works, the MSI registers it for the whole computer as it installs, and takes it
+out again as it is uninstalled (both from the page above):
+
+```powershell
+Add-AppxPackage -Stage <package> -ExternalLocation <folder>; Add-AppxProvisionedPackage -Online -PackagePath <package>
+```
+
+Keep the package's name and the certificate's Subject: the two are its identity, and by it
+Windows knows what the person turned on.
 
 ## Verification
 

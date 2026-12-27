@@ -53,6 +53,16 @@ inline constexpr wchar_t kStartupRunValue[] = L"URnetwork";
 // sign-in. Nothing writes it any more: the app's start and the uninstall delete it.
 inline constexpr wchar_t kSidecarRunValue[] = L"URnetwork sidecar";
 
+// Passkeys in Windows (App/Sidecar/Areas/Burner/PasskeyPlugin.h): the COM class that
+// Windows asks for a passkey, the relying party id of the plugin itself, and the page of
+// Windows' settings where the person turns it on. The identity package's manifest names the
+// class too (installer/identity), and Windows keeps the person's choice by it.
+// {BD3F1FA5-9F83-4858-93C8-A23D6C0DEAE4}
+inline constexpr GUID kPasskeyPluginClsid = {
+    0xbd3f1fa5, 0x9f83, 0x4858, {0x93, 0xc8, 0xa2, 0x3d, 0x6c, 0x0d, 0xea, 0xe4}};
+inline constexpr wchar_t kPasskeyPluginRpId[] = L"ur.io";
+inline constexpr wchar_t kPasskeySettingsUri[] = L"ms-settings:passkeys-advancedoptions";
+
 // Deep-link / OAuth callback scheme (matches macOS `urnetwork://`).
 inline constexpr wchar_t kUriScheme[] = L"urnetwork";
 

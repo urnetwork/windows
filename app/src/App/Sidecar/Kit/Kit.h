@@ -188,6 +188,8 @@ struct Row {
   hstring spoken;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
+  // a screen reader says that line as the row's description, not as part of its name
+  bool describes = false;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
   // Danger where that line says what is wrong
@@ -296,6 +298,9 @@ struct Search {
   std::function<void(std::string query)> changed;
 };
 
+// The keys that a touch keyboard starts with, for a field that takes one kind of text.
+enum class Keys { Any, Address, Digits };
+
 // A line, or lines, to type in.
 struct Field {
   hstring label;
@@ -323,6 +328,7 @@ struct Field {
   // what is typed counts letter by letter, as a name typed to confirm: Windows neither
   // changes nor suggests any of it
   bool exact = false;
+  Keys keys = Keys::Any;
   // at the end of that line: what helps, as Retry
   std::optional<Action> help;
   std::function<void(std::string text)> edited;

@@ -7,6 +7,7 @@
 #include <optional>
 #include <utility>
 
+#include "Sidecar/Areas/Bot/AgentAddress.h"
 #include "Sidecar/Areas/Bot/AgentParts.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
@@ -66,6 +67,10 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     DrawPage();
   }
+  void ShowAddress(const AddressSnapshot* now) {
+    address_ = now ? std::optional(*now) : std::nullopt;
+    DrawPage();
+  }
   bool FocusRow(const Route& closed) override { return opener_.Return() || ControllerScreen::FocusRow(closed); }
 
   void ShowPart(const std::string& part) {
@@ -76,6 +81,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    HoldAddress();
     DrawPage();
     message_.Show(shown_ && shown_->can_message
                       ? kit::Action{.label = Say("bot_agent_message", InSentence(name_)),
@@ -88,6 +94,26 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
  private:
   void ActOnAccess(std::function<void(const AccessController&)> act) {
     if (accessHolder_) accessHolder_->Act(std::move(act));
+  }
+
+  // Its email address is asked for once the page knows whose it is. A preview has no
+  // controllers.
+  void HoldAddress() {
+    if (addressHolder_ || !accessHolder_ || !shown_ || !shown_->facts) return;
+    addressHolder_ = &Hold<AddressController, AddressSnapshot>(
+        [name = shown_->facts->name](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openAgentMailAddressViewController(api, name);
+        },
+        [this](const AddressSnapshot* now) { ShowAddress(now); });
+  }
+
+  AgentAddressActs AddressActs() {
+    return {.act =
+                [this](std::function<void(const AddressController&)> run) {
+                  if (addressHolder_) addressHolder_->Act(std::move(run));
+                },
+            .ask = [this](kit::Question question) { Ask(std::move(question)); },
+            .copy = [this](const hstring& address) { Copy(address); }};
   }
 
   void DrawPage() {
@@ -104,6 +130,8 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_ && shown_->facts) {
       items.push_back({.key = "facts", .part = FactsOf(*shown_->facts)});
       items.push_back({.key = "parts", .part = PartsOf(*shown_)});
+      const bool ended = shown_->facts->retired || shown_->end_outcome == urnet::SidecarAgentEndDone;
+      if (address_) AddAgentAddress(items, *address_, ended, AddressActs());
     }
     // also while the rest can't be read: what was given can always end
     AddSessionAccess(items, access, name_, act);
@@ -347,6 +375,8 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<Snapshot> shown_;
   std::optional<AccessSnapshot> access_;
   ControllerHolder<AccessController, AccessSnapshot>* accessHolder_ = nullptr;
+  std::optional<AddressSnapshot> address_;
+  ControllerHolder<AddressController, AddressSnapshot>* addressHolder_ = nullptr;
   std::string part_;
   PageAct message_;
   RunOpener opener_;
@@ -443,14 +473,17 @@ urnet::SidecarFeedRow SampleThread() {
   return row;
 }
 
-Areas::Factory MakesAgent(Snapshot sample, std::string part = {}, std::optional<AccessSnapshot> access = std::nullopt) {
-  return [sample = std::move(sample), part, access = std::move(access)](const ScreenContext& context) {
+Areas::Factory MakesAgent(Snapshot sample, std::string part = {}, std::optional<AccessSnapshot> access = std::nullopt,
+                          std::optional<AddressSnapshot> address = std::nullopt) {
+  return [sample = std::move(sample), part, access = std::move(access),
+          address = std::move(address)](const ScreenContext& context) {
     ScreenContext named = context;
     named.route = {"T8", "build1"};
     auto screen = std::make_shared<AgentScreen>(named, std::make_shared<RunLink>(), std::make_shared<FeedLink>());
     screen->ShowSample(sample);
     if (!part.empty()) screen->ShowPart(part);
     if (access) screen->ShowAccess(&*access);
+    if (address) screen->ShowAddress(&*address);
     return screen;
   };
 }
@@ -475,6 +508,22 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   thread.thread_read = SampleRead(urnet::SidecarReadContent);
   thread.thread = SampleThread();
   add("bot.agent-thread", MakesAgent(thread));
+  // its email address
+  const auto addAddress = [&add](const char* name, Snapshot sample, AddressSnapshot address) {
+    add(name, MakesAgent(std::move(sample), {}, std::nullopt, std::move(address)));
+  };
+  addAddress("bot.agent-address", Sample(), SampleAgentAddress(urnet::SidecarAgentMailAddressNone));
+  AddressSnapshot asked = SampleAgentAddress(urnet::SidecarAgentMailAddressNone);
+  asked.task_kind = urnet::SidecarAgentMailAddressTaskCreate;
+  asked.task = urnet::SidecarMailTask{.state = urnet::SidecarMailTaskWaiting, .approval_id = "a1"};
+  addAddress("bot.agent-address-waiting", Sample(), asked);
+  addAddress("bot.agent-address-own", Sample(), SampleAgentAddress(urnet::SidecarAgentMailAddressOwn));
+  addAddress("bot.agent-address-taken", Sample(), SampleAgentAddress(urnet::SidecarAgentMailAddressTaken));
+  addAddress("bot.agent-address-refused", Sample(), SampleAgentAddress(urnet::SidecarAgentMailAddressRefused));
+  Snapshot retired = Sample();
+  retired.facts->retired = true;
+  retired.can_message = retired.can_end = false;
+  addAddress("bot.agent-address-ended", retired, SampleAgentAddress(urnet::SidecarAgentMailAddressOwn));
   // who may use it
   const auto addAccess = [&add](const char* name, AccessSnapshot access) {
     add(name, MakesAgent(Sample(), {}, std::move(access)));
@@ -487,10 +536,16 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   access.page->access.reset();
   access.page->shown = false;
   addAccess("bot.agent-access-off", access);
-  access.page->can_show = false;
-  access.page->show_reason_id = urnet::SidecarAgentShowHarness;
+  access.page->is_copied = true;
   access.page->harness_name = "Claude Code";
-  addAccess("bot.agent-access-harness", access);
+  addAccess("bot.agent-access-copy-off", access);
+  access.page->is_changing = true;
+  addAccess("bot.agent-access-copying", access);
+  access.page->is_changing = false;
+  access.page->shown = true;
+  access.page->copied_file_count = 1'204;
+  access.page->left_out_file_count = 3;
+  addAccess("bot.agent-access-copied", access);
   access.page->can_manage = false;
   access.page->answered_on_name = "office-desktop";
   addAccess("bot.agent-access-elsewhere", access);

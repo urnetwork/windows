@@ -25,6 +25,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace urnw::net {
 
@@ -49,9 +50,11 @@ struct V4Prefix {
 //
 // Every local destination stays off the tunnel, in every mode (owner decision,
 // 2026-12-05): the private networks, the shared address space, link-local,
-// multicast and the limited broadcast address. Before that, link-local, the
-// shared address space and all of 224.0.0.0/3 were captured on purpose. What
-// that protected is kept another way:
+// multicast and the limited broadcast address. Only the addresses of a network's
+// own devices go into the tunnel over it: the sdk lists them while the tunnel
+// runs (NetworkRoutes.h), and they are no part of this table. Before the
+// decision, link-local, the shared address space and all of 224.0.0.0/3 were
+// captured on purpose. What that protected is kept another way:
 //
 //   100.64.0.0/10 — the shared address space (RFC 6598): a carrier's NAT and
 //     the other overlay VPNs on this machine, never a public destination. The
@@ -358,5 +361,17 @@ constexpr bool IsLocalBypassV6(const uint8_t (&addr)[16]) {
   const V6Prefix p = V6Prefix::FromBytes(addr, 128);
   return IsLocalBypassV6(p.hi, p.lo);
 }
+
+// Prefixes that are known only at run time and lie in the ranges above: the
+// network's own routes (NetworkRoutes.h). They are added to the tun beside the
+// capture set and never change either table; empty without Sidecar.
+struct NetworkRouteSet {
+  std::vector<V4Prefix> v4;
+  std::vector<V6Prefix> v6;
+
+  bool operator==(const NetworkRouteSet&) const = default;
+  bool empty() const { return v4.empty() && v6.empty(); }
+  std::size_t size() const { return v4.size() + v6.size(); }
+};
 
 }  // namespace urnw::net

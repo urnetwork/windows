@@ -48,7 +48,7 @@ void UnlockAsk::Unlock() {
   if (CanUnlock()) unlock_(passNeeded_ ? pass_.Take() : nullptr);
 }
 
-void UnlockAsk::Add(std::vector<kit::Item>& items, const DesktopDaemon::View& daemon) {
+void UnlockAsk::Add(std::vector<kit::Item>& items, const DaemonView& daemon) {
   passNeeded_ = daemon.passNeeded;
   busy_ = !daemon.busyId.empty();
   WaitUntil(daemon.retryAtMillis);
@@ -77,7 +77,7 @@ UnlockBar::UnlockBar(std::function<void(settings::SecretPtr pass)> unlock)
   root_.Visibility(xaml::Visibility::Collapsed);
 }
 
-void UnlockBar::Show(const DesktopDaemon::View& daemon, bool inSight) {
+void UnlockBar::Show(const DaemonView& daemon, bool inSight) {
   // without a sidecar the page itself says it
   const bool locked = daemon.sidecar && daemon.actionId == kUnlock;
   root_.Visibility(locked && inSight ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);

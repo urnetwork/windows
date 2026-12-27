@@ -228,8 +228,16 @@ void AccountPage::OnEditNetworkName(IInspectable const&, RoutedEventArgs const&)
   // The row is only actionable with an account behind it; ApplyAccountState
   // disables it otherwise, and this is the second guard for the keyboard path.
   if (!Sdk().IsLoggedIn()) return;
+  // the name has a page, whose Edit leads back here; a guest names its network first
+  if (!needsNameClaim_ && w_.OpenNamePage()) return;
   SetEditingName(true);
 }
+
+void AccountPage::EditNetworkName() {
+  if (Sdk().IsLoggedIn()) SetEditingName(true);
+}
+
+void AccountPage::FocusNetworkName() { w_.NetworkNameRow().Focus(FocusState::Programmatic); }
 
 void AccountPage::OnCancelNetworkName(IInspectable const&, RoutedEventArgs const&) {
   SetEditingName(false);

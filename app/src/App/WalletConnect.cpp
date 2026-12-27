@@ -411,6 +411,11 @@ bool WalletConnect::HandleDeepLink(const std::string& url) {
     if (on_microsoft_return) on_microsoft_return(url);
     return true;
   }
+  // a claim on a network's name comes from X too, and is no sign-in: asked first
+  if (urnet::isSidecarNameReturnUrl(url)) {
+    if (on_name_return) on_name_return(url);
+    return true;
+  }
   if (urnet::isXSignInReturnUrl(url)) {
     if (on_x_return) on_x_return(url);
     return true;

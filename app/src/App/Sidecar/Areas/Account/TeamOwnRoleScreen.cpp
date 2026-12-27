@@ -15,6 +15,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
@@ -413,13 +414,13 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
             .title = PersonName(holder.email),
             .whole = true,
             .supporting = FactsLine({MeWords(holder.me), PersonId(holder.email, holder.member_id), state,
-                                     RightReason(holder.reason_id), AddressWords(holder.address_id)}),
+                                     RightReason(holder.reason_id)}),
             .end = kit::End::Switch(holder.chosen,
                                     [this, id = holder.member_id](bool on) {
                                       Act([id, on](const Controller& c) { c.setRightHolder(id, on); });
                                     }),
             // what somebody has can still be taken from them
-            .enabled = holder.reason_id.empty() && (holder.address_id.empty() || holder.on || holder.chosen)};
+            .enabled = holder.reason_id.empty() || holder.on || holder.chosen};
   }
 
   // Who gets and who loses what: that is what the admin signs.
@@ -459,6 +460,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
       if (!role.rows.empty()) parts.items.push_back({.key = "role", .part = std::move(role)});
       if (!people.rows.empty()) parts.items.push_back({.key = "people", .part = std::move(people)});
       if (!says) parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
+      if (shown_->role) AddFollowsGroup(parts.items, NameText(shown_->role->name), change.follows_group);
       AddSignatures(parts.items, change.signatures_needed, change.replaces_waiting);
       if (change.needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
       parts.asked = AskedBy(change, {"state_id", "error_id", "error_message", "presence_id"});
@@ -519,6 +521,7 @@ Snapshot SampleRightsChange(const char* step) {
   change.state_id = step;
   change.signatures_needed = 2;
   change.replaces_waiting = true;
+  change.follows_group = "Design";
   change.signature_id = urnet::SidecarTeamSignatureProposed;
   change.ends_millis = 1'798'000'000'000;
   change.error_id = "presence";

@@ -437,9 +437,52 @@ urnet::SidecarProgramSnapshot SampleRunForm() {
       input("since", "Changes since", urnet::SidecarProgramInputDate, "last week", false)};
   form.untrusted = true;
   form.due_at_millis = Ago(-240);
-  form.due_fits = true;
+  form.due_fits = form.can_run_by = true;
   snapshot.form = form;
   snapshot.failed = urnet::SidecarProgramActRun;
+  urnet::SidecarProgramRunRefusal refusal;
+  refusal.reason_id = urnet::SidecarProgramRunRefusedInput;
+  refusal.way_id = urnet::SidecarProgramRunWayInputs;
+  refusal.input = "since";
+  snapshot.refusal = refusal;
+  return snapshot;
+}
+
+urnet::SidecarProgramSnapshot SampleRunInEnclave() {
+  urnet::SidecarProgramSnapshot snapshot = SampleRunForm();
+  const auto place = [](const char* id, const char* name) {
+    urnet::SidecarProgramRunPlace made;
+    made.key = id;
+    made.name = name;
+    made.this_ = made.key.empty();
+    return made;
+  };
+  snapshot.form->places = urnet::SidecarProgramRunPlaceList{place("", ""), place("one", "Nightly builds"), place("two", "Papers")};
+  snapshot.form->place_key = "one";
+  // the program's own deadline holds there
+  snapshot.form->can_run_by = false;
+  snapshot.refusal->reason_id = urnet::SidecarProgramRunRefusedPlace;
+  snapshot.refusal->way_id = urnet::SidecarProgramRunWayPlace;
+  snapshot.refusal->input.clear();
+  snapshot.refusal->place = "Nightly builds";
+  return snapshot;
+}
+
+urnet::SidecarProgramSnapshot SampleRunNeedsTiers() {
+  urnet::SidecarProgramSnapshot snapshot = SampleRunForm();
+  urnet::SidecarProgramRunRefusal refusal;
+  refusal.reason_id = urnet::SidecarProgramRunRefusedDisclosure;
+  refusal.way_id = urnet::SidecarProgramRunWayDisclosure;
+  refusal.needs_tiers = true;
+  snapshot.refusal = refusal;
+  return snapshot;
+}
+
+urnet::SidecarProgramSnapshot SampleImportedProgram() {
+  urnet::SidecarProgramSnapshot snapshot = SampleIdleProgram();
+  urnet::SidecarProgramPage& page = *snapshot.page;
+  page.import_name = "browser-agent";
+  page.can_run = page.can_stop = page.can_trust = page.can_schedule = page.can_run_by = false;
   return snapshot;
 }
 

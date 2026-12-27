@@ -141,13 +141,12 @@ func TestComputeBarHasOneController(t *testing.T) {
 	}
 	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	signIn := DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {")
-	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "compute_.Close();", "gate_.SetSignIn(signIn);")
-	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "gate_.SetSignIn(signIn);", "compute_.Open(ApiOpener());")
+	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "compute_.Close();", "signIn_ = signIn;")
+	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "signIn_ = signIn;", "compute_.Open(ApiOpener());")
 	ProvideRequireOrder(t, "SidecarHost::BeginEnd", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"), "compute_.Close();", "gate_.SetSignIn(std::nullopt);")
-	// on the gate's strand: what it is asked first is done first
-	ProvideRequire(t, "SidecarHost::SidecarHost", host, "compute_(loops_) {}", "compute_.Attach(attached ?")
-	ProvideRequireOrder(t, "SidecarHost.h", ReadAppSource(t, "Sidecar/Host/SidecarHost.h"), " gate_;", "ComputeBalance compute_;")
+		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"), "compute_.Close();", "holder_.Close();")
+	// on the host's strand: what it is asked first is done first
+	ProvideRequire(t, "SidecarHost::SidecarHost", host, "compute_(loops_),", "compute_.Attach(attached() ?")
 	// it reads only while the window is in front, as the transfer balance does
 	ProvideRequire(t, "ReconcileWindowPresentation", DefinitionBody(t, "AppController.cpp",
 		StripComments(ReadAppSource(t, "AppController.cpp")), "void AppController::ReconcileWindowPresentation() {"),
@@ -156,13 +155,13 @@ func TestComputeBarHasOneController(t *testing.T) {
 
 // The compute balance shows only while the gate is open, which is while Burner and Bot are:
 // one place says so to the controller, at each change, and without it nothing is read, no
-// bar is drawn and nothing leads to the page. When it is said is the gate's spec
-// (sidecar-core-tests.cpp GateCases).
+// bar is drawn and nothing leads to the page. When it is open is the shared host's.
 func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
 	calls := map[string]int{}
 	for path, source := range appSourceFiles(t, ".cpp", ".h") {
 		source = StripComments(source)
-		if n := strings.Count(source, ".setOn("); 0 < n {
+		// a switch of the same name that isn't the bar's, such as the Bridge's, holds none of its controllers
+		if n := strings.Count(source, ".setOn("); 0 < n && strings.Contains(source, "SidecarComputeBar") {
 			calls[filepath.Base(path)+" setOn"] = n
 		}
 		if n := len(regexp.MustCompile(`\bcompute(?:_|\(\))\.SetOn\(`).FindAllString(source, -1)); 0 < n {
@@ -173,8 +172,8 @@ func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
 		t.Errorf("the bar's switch is told from %v, expected the host's one place", calls)
 	}
 	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
-	ProvideRequireOrder(t, "SidecarHost::OnChanged", DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::OnChanged() {"),
-		"compute_.SetOn(isOpen());", "callbacks_.onChanged();")
+	ProvideRequireOrder(t, "SidecarHost::OnView", DefinitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::OnView(const HostHolder::SnapshotPtr& view) {"), "compute_.SetOn(isOpen());", "callbacks_.onChanged();")
 	store := StripComments(ReadAppSource(t, "Sidecar/Host/ComputeBalance.cpp"))
 	// off while it is drawn: the bars hear of it at once, and find nothing
 	ProvideRequireOrder(t, "ComputeBalance::SetOn", DefinitionBody(t, "ComputeBalance.cpp", store, "void ComputeBalance::SetOn(bool on) {"),
@@ -345,6 +344,20 @@ func TestComputeCredits(t *testing.T) {
 		"compute_credits_none", "compute_credits_unread", "compute_credits_not_allowed", "shown_->credit_read")
 }
 
+// A payment under way, its draft and its suggestion are the sdk's to keep, on the disk before a page opens: the
+// shell writes nothing of them, and a device that couldn't save one says so.
+func TestComputePlansKeepNothingThemselves(t *testing.T) {
+	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
+	for _, gone := range []string{"StorageRoot(", "CreateFileW(", "ofstream", "savedState(", "restoreState("} {
+		if strings.Contains(plans, gone) {
+			t.Errorf("Plans.cpp has %s: a payment is kept by the sdk alone", gone)
+		}
+	}
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanWords.cpp"))
+	ProvideRequire(t, "ErrorWords", DefinitionBody(t, "PlanWords.cpp", words, "hstring ErrorWords(const std::string& errorId, const hstring& other) {"),
+		`if (errorId == urnet::SidecarComputeErrorNotKept) return Loc("compute_pay_not_kept");`)
+}
+
 // The Compute plans can wait for enclaves while credit is on sale (decision 1533): the button
 // and a payment that was refused for it say so, and never that credit isn't on sale.
 func TestComputePlansClosed(t *testing.T) {
@@ -513,11 +526,12 @@ func TestComputePaygo(t *testing.T) {
 		"context().plans->OpenPaygo();", "void DrawPaygo() {",
 		`OpenInner("paygo", Loc("compute_tier_paygo"), [this] { context().plans->ClosePaygo(); });`)
 
-	// what the person did on the card company's page is asked for as they come back, and a
-	// sidecar that comes meanwhile takes nothing of the page away
+	// what the person did on the card company's page is asked for as they come back: the shared
+	// controller knows whether a page of its own was open. A sidecar that comes meanwhile takes
+	// nothing of the page away
 	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
 	inOrder("Plans::OnReturn", DefinitionBody(t, "Plans.cpp", plans, "void Plans::OnReturn() {"),
-		"if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;", "controller.refresh();")
+		"controller.returned();")
 	ProvideRequire(t, "Plans::isPaying", DefinitionBody(t, "Plans.cpp", plans, "bool Plans::isPaying() const {"),
 		"isPaygoOpen()")
 	for signature, does := range map[string]string{"void Plans::OpenPaygo() {": "controller.openPaygo(); }, Needs::SignIn);",
@@ -577,7 +591,7 @@ func TestComputeBuildIsTheBuildsOwn(t *testing.T) {
 	}
 }
 
-// What costs money may ask for the account's own sign-in first (Core/AccountSignIn.h). The app
+// What costs money may ask for the account's own sign-in first (Shell/Plans.cpp). The app
 // opens it for the sdk's handoff alone, which only a person's press makes: never as a sheet
 // opens, nor by the field that says why.
 func TestComputeAccountSignIn(t *testing.T) {

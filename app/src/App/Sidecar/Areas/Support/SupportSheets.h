@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "Sidecar/Areas/Support/SupportLogText.h"
 #include "Sidecar/Areas/Support/SupportWords.h"
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Parts.h"
@@ -40,12 +41,20 @@ struct AttachView {
   std::function<void()> pick;
   std::function<void(const std::string& key)> showPicture;
 };
-// Pictures the person picks and the support bundle. Each can be seen first, and
+// This computer's logs, exactly as they would go: read before they are added. Each opening
+// has a `number` of its own, since the text of an earlier one is over.
+SheetParts DeviceLogsSheet(const urnet::SidecarSupportDeviceLogs& logs, int number, LogPartReader read,
+                           const Asks& ask);
+
+// Pictures the person picks, the support bundle and this computer's logs. Each can be seen first, and
 // nothing goes unless it is switched on.
 SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const Asks& ask);
 
-// What the person's agents may do here (DESIGN-COMPUTE.md 28.6).
-SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask);
+// What the person's agents may do here, and whether failures are reported by themselves
+// (DESIGN-COMPUTE.md 28.6). `automatic` is null until that is known.
+SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask,
+                       const std::optional<urnet::SidecarSupportAutomaticSnapshot>& automatic,
+                       std::function<void(bool on)> setAutomatic);
 
 SheetParts ErasureSheet(const urnet::SidecarSupportErasure& erasure, const Asks& ask);
 

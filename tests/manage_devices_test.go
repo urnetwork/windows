@@ -148,6 +148,10 @@ func TestManageDevicesWindowWiring(t *testing.T) {
 		"managedevices::TitleOf(device, text)",
 		"managedevices::DetailOf(device, text)",
 		"if (managedevices::Removable(device)) {",
+		"self->sdk_.SearchManagedDevices(",
+		"self->sdk_.FilterManagedDevices(filter);",
+		"self->sdk_.LoadManagedDevices(after);",
+		"{.key = device.clientId}",
 		"Format(managedevices::kRemoveBodyKey, Widen(title))")
 	confirm := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::ConfirmRemove() {")
 	ProvideRequireOrder(t, "ConfirmRemove", confirm, "CancelRemove();", "sdk_.RemoveManagedDevice(clientId);")

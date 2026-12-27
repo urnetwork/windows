@@ -77,6 +77,7 @@ class GoAppPage : public ControllerScreen<urnet::SidecarGoAppViewController, urn
   const urnet::SidecarGoAppQuestion* PublishNow() const;
 
   SheetParts ReviewSheet(const urnet::SidecarGoAppReview& review);
+  void AddReview(std::vector<kit::Item>& items, const urnet::SidecarGoAppReview& review);
   void AddChanges(std::vector<kit::Item>& items, const std::vector<urnet::SidecarGoAppChange>& changes);
   SheetParts PublishSheet(const urnet::SidecarGoAppQuestion& question);
   SheetParts PlacesSheet(const urnet::SidecarGoAppPlaces& places);

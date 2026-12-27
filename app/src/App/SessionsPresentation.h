@@ -317,6 +317,7 @@ constexpr const char* KindLabelKey(std::string_view kind) {
   if (kind == "auth_code") return "sessions_kind_auth_code";
   if (kind == "device_adopt") return "sessions_kind_device_adopt";
   if (kind == "api_key_client") return "sessions_kind_api_key_client";
+  if (kind == "terminal") return "sessions_kind_terminal";
   return "";
 }
 

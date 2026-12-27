@@ -20,6 +20,7 @@
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/SecretField.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/EventWords.h"
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -37,37 +38,6 @@ using kit::hstring;
 
 hstring WordsOr(const char* key) { return key ? Loc(key) : hstring{}; }
 
-// Noon of a day like "2026-12-26" on this computer's clock, 0 for no day.
-int64_t NoonOf(const std::string& day) {
-  if (day.size() != 10) return 0;
-  std::tm at{};
-  at.tm_year = std::atoi(day.substr(0, 4).c_str()) - 1900;
-  at.tm_mon = std::atoi(day.substr(5, 2).c_str()) - 1;
-  at.tm_mday = std::atoi(day.substr(8, 2).c_str());
-  at.tm_hour = 12;
-  at.tm_isdst = -1;
-  const std::time_t noon = std::mktime(&at);
-  return noon < 0 ? 0 : static_cast<int64_t>(noon) * 1000;
-}
-
-// The day here that a time is of, as "20261226".
-int64_t DayNumberOf(int64_t atMillis) {
-  const std::time_t at = static_cast<std::time_t>(atMillis / 1000);
-  std::tm here{};
-  if (::localtime_s(&here, &at) != 0) return 0;
-  return (here.tm_year + 1900) * 10000 + (here.tm_mon + 1) * 100 + here.tm_mday;
-}
-
-// The time alone where it is of that day.
-std::wstring TimeOn(int64_t atMillis, int64_t dayMillis) {
-  if (DayNumberOf(atMillis) == DayNumberOf(dayMillis)) return InSentence(bot::ClockText(atMillis));
-  return InSentence(DateTimeText(atMillis));
-}
-
-hstring Between(const std::wstring& start, const std::wstring& end) {
-  return hstring{end.empty() || start == end ? start : start + L" \u2013 " + end};
-}
-
 // Under its day, in the list.
 hstring TimeOf(const Event& event) {
   const int64_t day = NoonOf(event.day);
@@ -82,12 +52,7 @@ hstring TimeOf(const Event& event) {
 
 // On its own page.
 hstring WhenOf(const Event& event) {
-  if (event.all_day) {
-    return FactsLine({Between(InSentence(DayText(NoonOf(event.day))), InSentence(DayText(NoonOf(event.last_day)))),
-                      Loc("settings_calendar_all_day")});
-  }
-  return Between(InSentence(DateTimeText(event.start_millis)),
-                 event.end_millis <= event.start_millis ? std::wstring{} : TimeOn(event.end_millis, event.start_millis));
+  return EventWhen(event.all_day, event.day, event.last_day, event.start_millis, event.end_millis);
 }
 
 hstring TitleOf(const Event& event) {

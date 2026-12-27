@@ -18,8 +18,8 @@
 #include <winrt/Windows.Storage.Streams.h>
 
 #include "AddSignIn.h"
-#include "AppController.h"  // SignOutOfDeletedNetwork: what this computer kept of a deleted account
 #include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
+#include "AppController.h"
 #include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
 #include "CallFailureWords.h"
@@ -37,6 +37,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // FormatLocalDate: a subscription's renewal day
 #include "SubscriptionBalance.h"
+#include "Sidecar/Areas/Account/AccountSignIns.h"
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
@@ -3120,6 +3121,7 @@ std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& r
   auto sheet = std::shared_ptr<DeleteAccountSheet>(new DeleteAccountSheet(sdk));
   sheet->canTakeOut_ = canTakeOut;
   sheet->Build(root);
+  sheet->OpenSignIns();
   sheet->LoadNetworkName();  // the gate arms only on a fresh read
   sheet->OpenSubscriptions();  // the subscriptions' warning comes before the confirmation
   return sheet;
@@ -3179,6 +3181,21 @@ void DeleteAccountSheet::CloseSubscriptions() {
   deletionVc_.reset();
 }
 
+// The sign-ins at other companies are on this person's devices alone, so nothing can end
+// one once the account is gone: the deletion ends them first, or the person says to go on
+// without.
+void DeleteAccountSheet::OpenSignIns() {
+  signIns_ = sidecar::account::AccountSignInsPart::Make(
+      App().sidecarHost(),
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->UpdateGate();
+      },
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Submit(true);
+      });
+  signInsPlace_.Child(signIns_->root());
+}
+
 // What the deletion takes for good, and that an exported copy doesn't outlive the
 // account. Nothing for a network with no sidecar, and while it is read.
 void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot) {
@@ -3213,7 +3230,7 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
     auto self = weak.lock();
     if (!self || self->deleting_) return;
     self->takeOutChosen_ = true;
-    self->Close();
+    self->dialog_.Hide();
   });
   storagePanel_.Children().Append(takeOut);
 }
@@ -3244,7 +3261,7 @@ void DeleteAccountSheet::ApplyTeams(urnet::AccountDeletionSnapshot const& snapsh
         auto self = weak.lock();
         if (!self || self->deleting_) return;
         self->teamChosen_ = id;
-        self->Close();
+        self->dialog_.Hide();
       });
       teamsPanel_.Children().Append(open);
     }
@@ -3395,8 +3412,9 @@ void DeleteAccountSheet::ApplyName(rows::FieldState state, std::string const& na
 void DeleteAccountSheet::UpdateGate() {
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   // the subscriptions' warning comes before the confirmation
-  dialog_.IsPrimaryButtonEnabled(!deleting_ && !checking_ && !networkName_.empty() &&
-                                 typed == networkName_);
+  const bool armed = !deleting_ && !checking_ && !networkName_.empty() && typed == networkName_;
+  dialog_.IsPrimaryButtonEnabled(armed && signIns_ && signIns_->CanDelete());
+  if (signIns_) signIns_->SetArmed(armed);
 }
 
 void DeleteAccountSheet::Build(XamlRoot const& root) {
@@ -3430,6 +3448,10 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   teamsPanel_.Spacing(6);
   teamsPanel_.Visibility(Visibility::Collapsed);
   content.Children().Append(teamsPanel_);
+
+  // then what is signed in at other companies with this account (OpenSignIns)
+  signInsPlace_ = Border();
+  content.Children().Append(signInsPlace_);
 
   // the store subscriptions that will bill the network again, the sdk's
   // (ApplySubscriptions), and a cancel page that did not open
@@ -3493,25 +3515,36 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
         args.Cancel(true);
         if (auto self = weak.lock()) self->Submit();
       });
-  // Escape leaves it up while it erases: the app is about to sign out
-  dialog_.Closing([weak = weak_from_this()](auto const&, ContentDialogClosingEventArgs const& args) {
-    if (auto self = weak.lock(); self && self->erasing_) args.Cancel(true);
-  });
 }
 
-void DeleteAccountSheet::Submit() {
-  if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;
+void DeleteAccountSheet::Submit(bool anyway) {
+  if (deleting_ || checking_ || !signIns_ || !sdk_.IsLoggedIn()) return;
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   if (networkName_.empty() || typed != networkName_) return;  // belt and braces
   deleting_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
+  UpdateGate();
   errorText_.Visibility(Visibility::Collapsed);
+  signIns_->End(anyway, [weak = weak_from_this()](bool mayDelete) {
+    auto self = weak.lock();
+    if (!self) return;
+    if (mayDelete) return self->Delete();
+    // the list says what stands, and waits for the person
+    self->deleting_ = false;
+    self->UpdateGate();
+  });
+}
 
+void DeleteAccountSheet::Delete() {
+  // The deletion takes whoever is signed in. Another network's name was never typed here, so
+  // the question closes where that changed while the sign-ins ended.
+  const auto jwt = sdk_.ParsedJwt();
+  if (!sdk_.IsLoggedIn() || (jwt && jwt->NetworkId ? *jwt->NetworkId : std::string()) != networkId_) {
+    dialog_.Hide();
+    return;
+  }
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
-  // the server's report that the account's sign-in is over may come before this answer
-  App().DeletionSent();
-  sdk_.api().networkDelete([queue, weak, networkId = networkId_](
+  sdk_.api().networkDelete([queue, weak](
                                std::optional<urnet::NetworkDeleteResult> result,
                                std::optional<std::string> err) {
     // A refused deletion is a result with an error (HTTP 200): the account
@@ -3527,53 +3560,24 @@ void DeleteAccountSheet::Submit() {
         serverError ? result->error->message : std::string());
     const bool ok = outcome.deleted;
     const std::string detail = outcome.detail;
-    // the network the server deleted, as it names it
-    const std::string deletedId =
-        ok && result->deleted_network_id ? *result->deleted_network_id : networkId;
-    queue.TryEnqueue([weak, ok, detail, networkId, deletedId] {
+    queue.TryEnqueue([weak, ok, detail] {
       auto self = weak.lock();
-      const bool deleted = ok || App().DeletionFailed();
-      if (deleted) {
-        // The network is gone, and its one-tap Bittensor key and notes go
-        // with it, before the sign-out (the sdk's ForgetNetwork).
-        ForgetBittensorKey(networkId);
-        // The network is gone; the session is meaningless. Signing out is what
-        // iOS does too, and it is the only coherent next state. What this
-        // computer kept of it goes first, whether or not the sheet still stands.
-        if (self) self->ShowErasing();
-        App().SignOutOfDeletedNetwork(deletedId, [weak] {
-          if (auto self = weak.lock()) self->Close();
-        });
+      if (ok) {
+        // What this computer kept of the account goes now, and then the app signs out: the
+        // shared host heard the same answer (Sidecar/Host/SidecarHost.h), whether or not
+        // this sheet still stands.
+        if (self) self->dialog_.Hide();
         return;
       }
       if (!self) return;
       self->deleting_ = false;
       // Still signed in: the sheet stays open with the primary enabled for a retry.
-      self->dialog_.IsPrimaryButtonEnabled(true);
+      self->UpdateGate();
       self->errorText_.Text(H(account::DeleteAccountErrorText(
           winrt::to_string(Loc("error_deleting_account")), detail)));
       self->errorText_.Visibility(Visibility::Visible);
     });
   });
-}
-
-// It is deleted, and nothing here is left to press: one line, until the sign-out.
-void DeleteAccountSheet::ShowErasing() {
-  erasing_ = true;
-  dialog_.PrimaryButtonText(L"");
-  dialog_.SecondaryButtonText(L"");
-  dialog_.CloseButtonText(L"");
-  TextBlock line;
-  line.Text(Loc("deleted_network_erasing"));
-  line.TextWrapping(TextWrapping::Wrap);
-  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
-      line, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
-  dialog_.Content(line);
-}
-
-void DeleteAccountSheet::Close() {
-  erasing_ = false;
-  dialog_.Hide();
 }
 
 // ---- ReleaseNotesSheet -----------------------------------------------------

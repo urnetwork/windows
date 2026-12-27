@@ -12,11 +12,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <cstdint>
 #include <functional>
-#include <memory>
-#include <optional>
-#include <set>
 #include <string>
 
 #include "Sdk.h"
@@ -27,24 +23,12 @@
 
 namespace urnw::sidecar::account {
 
-using LeftData = urnet::SidecarLeftData;
-
-enum class LeftDataStep { Closed, Asks, Erasing, Failed, Erased };
-
-struct LeftDataQuestion {
-  // what was left when it opened
-  LeftData left;
-  // the ids of the rows to erase, all of them at first
-  std::set<std::string> chosen;
-};
-LeftDataQuestion AskAbout(const LeftData& left);
-
 struct LeftDataActs {
   std::function<void(const std::string& id, bool on)> choose;
   std::function<void()> erase;
 };
-// The question, its erase and what came of it.
-SheetParts LeftDataSheet(LeftDataStep step, const LeftDataQuestion& asked, const LeftDataActs& acts);
+// The question, its erase and what came of it, for a snapshot that has one of them.
+SheetParts LeftDataSheet(const urnet::SidecarLeftDataSnapshot& now, const LeftDataActs& acts);
 
 class LeftDataPane {
  public:
@@ -61,39 +45,28 @@ class LeftDataPane {
   LeftDataPane(const LeftDataPane&) = delete;
   LeftDataPane& operator=(const LeftDataPane&) = delete;
 
-  // Nobody is signed in, and the sign-in page is what the person sees. Each time it comes
-  // to be seen it looks again.
+  // Nobody is signed in, and the sign-in page is what the person sees. The sdk looks again
+  // each time it comes to be seen.
   void Set(bool signedOut, bool seen);
   // The button's press.
   void Ask();
 
  private:
-  void Look();
-  void Choose(const std::string& id, bool on);
-  void Erase();
-  void Erased(const std::optional<urnet::SidecarResult>& result, bool failed);
-  void Offer(const LeftData& left);
-  void SetStep(LeftDataStep step);
+  using Snapshot = urnet::SidecarLeftDataSnapshot;
+  using Controller = urnet::SidecarLeftDataViewController;
+
+  // Null while there is nothing to say.
+  void Draw(const Snapshot* now);
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
-  // `ask` on a daemon of its own, which is nobody's sign-in's, on the worker. Where none
-  // opens `without` runs on the UI thread.
-  void WithDaemon(std::function<void(const std::shared_ptr<urnet::SidecarDaemon>& daemon)> ask,
-                  std::function<void()> without);
 
   SidecarHost& host_;
   const kit::FrameworkElement over_;
   const Callbacks callbacks_;
-  const Loops loops_;
   bool signedOut_ = false;
-  bool seen_ = false;
-  LeftData left_;
-  LeftDataQuestion asked_;
-  LeftDataStep step_ = LeftDataStep::Closed;
-  // which look is the last: an answer to one before it says nothing any more
-  int64_t looks_ = 0;
+  bool open_ = false;
   SheetSlot sheet_;
-  // for an answer that comes after the window went
-  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  // last, so it closes while what it draws still stands
+  ControllerHolder<Controller, Snapshot> holder_;
 };
 
 }  // namespace urnw::sidecar::account

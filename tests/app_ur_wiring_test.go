@@ -26,16 +26,17 @@ var appUrProgram = regexp.MustCompile(`(?i)\bur(-engine)?\.exe\b`)
 
 // The installer harvests the build folder whole, so an earlier build's ur leaves that folder before it is packaged, and a
 // finished package that holds a program it isn't known for is refused. The one that comes with the app's own is the engine of a
-// local model, on x64 alone and only from -UrEngine (sidecar DESIGN-COMPUTE.md 6.5).
+// local model, the platform's own from -UrEngine or -UrEngineArm64 (sidecar DESIGN-COMPUTE.md 6.5).
 func TestAppShipsNoUr(t *testing.T) {
 	build := appUrFile(t, "app/build.ps1")
 	const (
 		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe")) {
     $left = Join-Path $bin $name
     if (Test-Path $left) { Remove-Item $left -Force }`
-		engine = `$hasEngine = [bool]$UrEngine -and $platform -ne "ARM64"
+		engine = `$engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
+  $hasEngine = [bool]$engine
   if ($hasEngine) {
-    Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force`
+    Copy-Item $engine (Join-Path $bin "ur-engine.exe") -Force`
 		sign  = `Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse`
 		wix   = `$wixArgs = @("build", "installer\Installer.wixproj"`
 		check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)`

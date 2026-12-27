@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Burner/AllowedDomains.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/PasskeyPlugin.h"
 #include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::burner {
@@ -85,6 +86,12 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     allowedMail_ = &Hold<AllowedMail, AllowedSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailAllowedViewController(api); },
         [this](const AllowedSnapshot* snapshot) { ShowAllowed(snapshot); });
+    Hold<urnet::SidecarBrowsersViewController, urnet::SidecarBrowsersSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openBrowsersViewController(api); },
+        [this](const urnet::SidecarBrowsersSnapshot* snapshot) {
+          fillsBrowsers_ = snapshot && snapshot->blocked != urnet::SidecarBrowsersBlockedApp;
+          if (drawn_) Redraw();
+        });
   }
 
   void ShowAllowed(const AllowedSnapshot* snapshot) {
@@ -193,6 +200,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .end = kit::End::Go(),
                     .press = [this] { context().open({place::kMailTools}); }});
     items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
+    AddLoginRows(items);
     const bool turningOff = IsBusy() && now.act == urnet::SidecarMailRecordsActTurnOff;
     if (now.can_turn_off || turningOff) {
       items.push_back({.key = "turn-off-network",
@@ -201,6 +209,31 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                               .danger = true,
                                               .busy = turningOff}}}});
     }
+  }
+
+  // Where the logins are used outside of the app: in any program, in Windows' own passkey
+  // window, and in web browsers.
+  void AddLoginRows(std::vector<kit::Item>& items) {
+    std::vector<kit::Row> rows{{.key = place::kQuickLogin,
+                                .title = Loc("quick_login_title"),
+                                .supporting = Loc("quick_login_line"),
+                                .end = kit::End::Go(),
+                                .press = [this] { context().open({place::kQuickLogin}); }}};
+    if (PasskeyPlugin::Current()) {
+      rows.push_back({.key = place::kPasskeysInWindows,
+                      .title = Loc("passkey_system_title"),
+                      .supporting = Loc("passkey_system_line"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kPasskeysInWindows}); }});
+    }
+    if (fillsBrowsers_) {
+      rows.push_back({.key = place::kBrowsers,
+                      .title = Loc("browsers_title"),
+                      .supporting = Loc("browsers_line"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kBrowsers}); }});
+    }
+    items.push_back({.key = "logins", .part = kit::Group{std::move(rows)}});
   }
 
   // What the question says of the network's own domains, whose MX records the person keeps.
@@ -737,6 +770,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   RecordsSnapshot held_;
   // whether held_ is what the page shows
   bool drawn_ = false;
+  // a browser on this computer can ask Burner to fill in
+  bool fillsBrowsers_ = false;
   // what this device sends to all the same; the mail settings alone have it
   ControllerHolder<AllowedMail, AllowedSnapshot>* allowedMail_ = nullptr;
   std::optional<AllowedSnapshot> allowed_;

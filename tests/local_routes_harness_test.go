@@ -96,6 +96,7 @@ inline uint32_t ntohl(uint32_t v) { return __builtin_bswap32(v); }
 // host's resolvers while connecting, the tun and its resolvers while connected.
 const localRoutesDumpProgram = `#include "WfpPolicy.h"
 #include "NetPolicy.h"
+#include "NetworkRoutes.h"
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -257,6 +258,42 @@ int main(int argc, char** argv) {
                BuildPersistentFilterSet(WfpState::Armed, exclude));
   PrintFilters("persistent-armed-include", WfpState::Armed,
                BuildPersistentFilterSet(WfpState::Armed, include));
+  // The network's own routes (network_routes_test.go), as BaseWfpConfig adds
+  // them to every state: two of the ranges the LAN permits cover, a public one
+  // and an IPv6 one. In the split rules' configs a host and a network of the
+  // user's lie across them, and the host's resolver is one of their addresses.
+  const net::NetworkRoutePlan plan = net::PlanNetworkRoutes(
+      {"10.77.0.0/16", "100.96.1.2/32", "198.51.100.0/24", "fd12:3456:789a::/48"}, {argv[2], argv[3]});
+  if (!plan.refused.empty()) return 3;
+  const auto withRoutes = [&](WfpConfig cfg) {
+    cfg.network_routes = plan.routes;
+    return cfg;
+  };
+  PrintPolicy("off-network", WfpState::Off, withRoutes(base));
+  PrintPolicy("armed-network", WfpState::Armed, withRoutes(base));
+  PrintPolicy("connecting-network", WfpState::Connecting, withRoutes(connecting));
+  PrintPolicy("connected-network", WfpState::Connected, withRoutes(connected));
+  PrintPolicy("connected-v4only-network", WfpState::Connected, withRoutes(v4Only));
+  WfpConfig resolverInside = withRoutes(base);
+  resolverInside.host_resolvers_v4 = {"10.77.0.53"};
+  PrintPolicy("connecting-network-resolver-inside", WfpState::Connecting, resolverInside);
+  PrintPolicy("armed-network-resolver-inside", WfpState::Armed, resolverInside);
+  const auto acrossRoutes = [&](WfpConfig cfg) {
+    cfg.bypass_routes = {"10.77.9.0/24", "198.51.0.0/16", "fd12:3456:789a:9::/64", "example.com"};
+    return withRoutes(cfg);
+  };
+  PrintPolicy("armed-network-exclude", WfpState::Armed, acrossRoutes(exclude));
+  PrintPolicy("connected-network-exclude", WfpState::Connected, connectedOf(acrossRoutes(exclude), true));
+  PrintPolicy("armed-network-include", WfpState::Armed, acrossRoutes(include));
+  PrintPolicy("connected-network-include", WfpState::Connected, connectedOf(acrossRoutes(include), true));
+  PrintFilters("persistent-armed-network", WfpState::Armed,
+               BuildPersistentFilterSet(WfpState::Armed, withRoutes(base)));
+  PrintFilters("persistent-connected-network", WfpState::Connected,
+               BuildPersistentFilterSet(WfpState::Connected, withRoutes(connected)));
+  // more addresses than one filter takes
+  WfpConfig many = connected;
+  for (uint32_t i = 0; i < 600; ++i) many.network_routes.v4.push_back({0x0A4D0000u + i, 32});
+  PrintPolicy("connected-network-many", WfpState::Connected, many);
   for (const auto& p : net::kLocalBypassV4) PrintV4("bypass4", p.network, p.prefix);
   for (const auto& p : net::kLocalBypassV6) PrintV6("bypass6", p.Bytes(), p.prefix);
   for (const auto& p : net::kTunCaptureV4) PrintV4("capture4", p.network, p.prefix);
@@ -347,7 +384,7 @@ func buildLocalRoutesPolicyWith(root string, mutate func(string) string) (*local
 	if start < 0 || end < start {
 		return nil, "WfpPolicy.cpp no longer has the markers its pure half is cut out by; update this contract"
 	}
-	pure := localRoutesWindowsShim + "#include \"WfpPolicy.h\"\n#include \"NetPolicy.h\"\n#include <array>\n#include <format>\n" +
+	pure := localRoutesWindowsShim + "#include \"WfpPolicy.h\"\n#include \"NetPolicy.h\"\n#include \"NetworkRoutes.h\"\n#include <array>\n#include <format>\n" +
 		text[start:end] + "\n}  // namespace urnw\n"
 
 	dir, err := os.MkdirTemp("", "urnetwork-local-routes-")
@@ -468,7 +505,10 @@ func buildLocalRoutesPolicyWith(root string, mutate func(string) string) (*local
 	for _, scenario := range []string{"off", "armed", "connecting", "connecting-stand-down", "connected",
 		"connected-v4only", "connected-names-open", "armed-exclude", "connecting-exclude", "connected-exclude",
 		"connected-v4only-exclude", "connected-exclude-dns-client", "armed-include", "connecting-include",
-		"connected-include", "connected-include-empty", "persistent-armed-exclude", "persistent-armed-include"} {
+		"connected-include", "connected-include-empty", "persistent-armed-exclude", "persistent-armed-include", "off-network", "armed-network",
+		"connecting-network", "connected-network", "connected-v4only-network", "connecting-network-resolver-inside",
+		"armed-network-resolver-inside", "armed-network-exclude", "connected-network-exclude", "armed-network-include",
+		"connected-network-include", "persistent-armed-network", "persistent-connected-network", "connected-network-many"} {
 		if _, ok := policy.states[scenario]; !ok {
 			return nil, "the dump has no " + scenario + " policy"
 		}

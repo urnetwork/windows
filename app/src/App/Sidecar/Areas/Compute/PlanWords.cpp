@@ -74,11 +74,14 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorTierOff) return Loc("model_tiers_enclave_off");
   if (errorId == urnet::SidecarComputeErrorOtherStore) return Loc("compute_plan_change_there");
   if (errorId == urnet::SidecarComputeErrorCurrentPlan) return Loc("compute_plan_yours_already");
+  if (errorId == urnet::SidecarComputeErrorPlanPayer) return Loc("compute_change_payer");
+  if (errorId == urnet::SidecarComputeErrorPlanPaid) return Loc("compute_pay_plan_paid");
   if (errorId == urnet::SidecarComputeErrorBalanceCap) return Loc("compute_redeem_balance_cap");
   if (errorId == urnet::SidecarComputeErrorDailyLimit) return Loc("compute_pay_daily_limit");
   if (errorId == urnet::SidecarComputeErrorGuest) return Loc("compute_pay_guest");
   if (errorId == urnet::SidecarComputeErrorGuestUnknown) return Loc("compute_pay_guest_unknown");
   if (errorId == urnet::SidecarComputeErrorNoBrowser) return Loc("compute_pay_no_browser");
+  if (errorId == urnet::SidecarComputeErrorNotKept) return Loc("compute_pay_not_kept");
   if (errorId == urnet::SidecarComputeErrorStore) return Loc("compute_pay_store_failed");
   if (errorId == urnet::SidecarComputeErrorStoreMissing) return Loc("compute_pay_store_missing");
   if (errorId == urnet::SidecarComputeErrorStorePending) return Loc("compute_pay_store_busy");

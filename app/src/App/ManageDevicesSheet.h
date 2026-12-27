@@ -36,6 +36,7 @@
 #include "ManageDevicesPresentation.h"
 #include "ProFeaturesNotice.h"
 #include "SdkHost.h"
+#include "Sidecar/Kit/WindowedList.h"
 
 namespace urnw {
 
@@ -71,6 +72,10 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   void Open();
   void Apply(SdkHost::ManageDevicesUpdate const& update);
   void Render();
+  // The search, the filters, how many match, and the words in the rows' place.
+  void RenderSearch(managedevices::Status const& status);
+  winrt::Microsoft::UI::Xaml::Controls::RadioButton MakeFilter(const char* filter);
+  sidecar::kit::Row RowAt(size_t index);
   // The confirmation, in the list's place, and its two answers.
   void AskRemove(managedevices::Device const& device);
   void ConfirmRemove();
@@ -83,7 +88,7 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock messageText_{nullptr};
   // the list: the Pro features notice with its Get Pro, the help, the state
-  // line with its Retry, the ring, the rows
+  // line with its Retry, the ring, the search of a long list, the rows
   winrt::Microsoft::UI::Xaml::Controls::InfoBar proFeaturesNotice_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button proFeaturesUpgrade_{nullptr};
   // the Embed plan's line, with a notice about hosted proxies as a whole
@@ -94,7 +99,15 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton retryLink_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing loadingRing_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::StackPanel rowsPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel searchPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::AutoSuggestBox search_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::RadioButton filterAll_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::RadioButton filterConnected_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock matchText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock emptyText_{nullptr};
+  std::shared_ptr<sidecar::kit::WindowedList> rows_;
+  // the filters are drawn, not chosen by the person
+  bool drawing_ = false;
   // the confirmation
   winrt::Microsoft::UI::Xaml::Controls::StackPanel confirmPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock confirmBody_{nullptr};

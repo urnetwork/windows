@@ -10,12 +10,12 @@
 #include "pch.h"
 
 #include <algorithm>
-#include <set>
 #include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamRuleEditor.h"
@@ -45,7 +45,6 @@ using pages::Loc;
 
 // How many rows stand without a search over them.
 constexpr size_t kSmallListRowCount = 100;
-constexpr int64_t kMostPort = 65'535;
 // A rule in the list takes this many lines; its page has all of it.
 constexpr int kRuleLineCount = 4;
 
@@ -60,12 +59,6 @@ constexpr const wchar_t* kGlyphAdd = L"\xE710";
 // ---- words ----
 
 bool IsDevice(const Choice& choice) { return choice.kind_id == urnet::SidecarTeamAccessDevice; }
-
-hstring ChoiceName(const Choice& choice) {
-  if (choice.kind_id == urnet::SidecarTeamAccessBuiltIn) return TeamRole(choice.role_id);
-  if (IsDevice(choice) && choice.name.empty()) return Loc("approval_field_device");
-  return NameText(choice.name);
-}
 
 // What it is, which tells two of one name apart.
 hstring ChoiceFacts(const Choice& choice) {
@@ -119,7 +112,7 @@ hstring AsOf(int64_t atMillis) {
 // 0 for what is no port.
 int64_t PortOf(const std::string& typed) {
   const int64_t port = WholeNumber(typed);
-  return kMostPort < port ? 0 : port;
+  return urnet::SidecarPortMax < port ? 0 : port;
 }
 
 class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
@@ -170,9 +163,6 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
-    if (shown_ && shown_->sign && shown_->sign->error_id == urnet::SidecarTeamErrorUnknown) {
-      unsure_.insert(shown_->sign->key);
-    }
     if (shown_) list_.Show(shown_->list, shown_->rows);
     list_.ShowHead(Head());
     DrawDraft();
@@ -224,7 +214,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                      .part = kit::Group{std::vector<kit::Row>{
                          {.key = "of",
                           .title = Loc("team_rules_of"),
-                          .end = kit::End::Go(snapshot->role ? ChoiceName(*snapshot->role) : Loc("team_rules_of_all")),
+                          .end = kit::End::Go(snapshot->role ? AccessChoiceName(*snapshot->role) : Loc("team_rules_of_all")),
                           .press = [this] { Choose(Choosing::Role); }}}}});
     if (!snapshot->query.empty() || kSmallListRowCount < list_.count()) {
       items.push_back({.key = "search",
@@ -563,15 +553,14 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- this person's signature on another admin's change ----
 
-  // Whether this app can say all of the change: nobody signs what the page leaves out.
+  // Whether this app has the words for all of the change: nobody signs what the page leaves
+  // out. That it can be signed at all is the sdk's to say.
   static bool Shows(const Waiting& change) {
     return SaysChange(change) && (change.change_id != "role_rights" || SaysRightsChange(change));
   }
 
-  hstring CantSign(const Waiting& change) const {
-    if (change.reason_id.empty() && !Shows(change)) return Loc("team_change_not_shown");
-    if (change.reason_id.empty() && unsure_.contains(change.key)) return Loc("connections_check");
-    return ChangeReason(change);
+  static hstring CantSign(const Waiting& change) {
+    return change.reason_id.empty() && !Shows(change) ? Loc("team_change_not_shown") : ChangeReason(change);
   }
 
   std::vector<kit::Action> SignFoot(const Waiting& change) {
@@ -579,7 +568,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (change.reason_id == "on_approvals") {
       return {{.label = Loc("other_device_review"), .run = [this] { context().open({kApprovals, ""}); }}};
     }
-    if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};
+    if (!change.reason_id.empty() || !Shows(change)) return {};
     return {{.label = Loc("team_sign"),
              .run = [this, key = change.key] { Act([key](const Controller& c) { c.openSign(key); }); }}};
   }
@@ -597,8 +586,10 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     const Waiting* change = WaitingAt(sign.key);
     const bool done = step == urnet::SidecarTeamStepDone;
     const bool failed = step == urnet::SidecarTeamStepFailed;
+    // the provider's groups are being read: until then nobody knows what is signed
+    const bool reads = step == urnet::SidecarTeamStepChecking;
     kit::Action act;
-    if (!done && !failed) {
+    if (!done && !failed && !reads) {
       act = {.label = Loc("team_sign"),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmSign(id); }); },
              .enabled = step == urnet::SidecarTeamStepConfirm && change && Shows(*change),
@@ -613,14 +604,17 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
       AddSaid(parts.items, "failed", SigningRefusal(sign.error_id, sign.presence_id), kit::Tone::Danger);
     } else {
       AddChange(parts.items, change);
-      if (change) {
-        const int64_t missing = change->needed_count - change->signed_count - 1;
+      if (reads) parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 2}});
+      if (change && !reads) {
+        AddGroupLosses(parts.items, sign.losing, sign.by_sign_in);
         if (sign.completes) {
           parts.items.push_back(WordsItem("completes", Loc("team_sign_completes")));
-        } else if (0 < missing) {
-          parts.items.push_back(WordsItem("missing", Say("team_sign_missing", missing)));
+        } else if (0 < sign.missing_after) {
+          parts.items.push_back(WordsItem("missing", Say("team_sign_missing", sign.missing_after)));
         }
         parts.asked = AskedBy(*change);
+        // who loses the role is asked too
+        for (const auto& person : ValuesOf(sign.losing)) parts.asked += person.key + "\n";
       }
     }
     sign_.Show(root(), context(), std::move(parts),
@@ -669,7 +663,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     const auto row = [this](const char* key, const hstring& title, const std::optional<Choice>& chosen, Choosing what) {
       return kit::Row{.key = key,
                       .title = title,
-                      .end = kit::End::Go(chosen ? ChoiceName(*chosen) : Loc("cloud_choose")),
+                      .end = kit::End::Go(chosen ? AccessChoiceName(*chosen) : Loc("cloud_choose")),
                       .press = [this, what] { Choose(what); }};
     };
     items.push_back({.key = "between",
@@ -739,7 +733,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                                                                .says = answer}}}});
     const std::optional<Choice>& device = check.of_host ? check.host : check.asker;
     if (const hstring state = DeviceReason(check.reason_id); device && !state.empty()) {
-      items.push_back({.key = "device", .part = kit::Facts{{kit::Fact{ChoiceName(*device), state}}}});
+      items.push_back({.key = "device", .part = kit::Facts{{kit::Fact{AccessChoiceName(*device), state}}}});
     }
     if (check.rule) {
       items.push_back({.key = "rule-title", .part = kit::SectionTitle{RuleTitle(*check.rule)}});
@@ -834,7 +828,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const Choice& choice : choices) {
       // rules are listed for a role, a group or a tag
       if (ofRole && IsDevice(choice)) continue;
-      group.rows.push_back(row(choice.key, ChoiceName(choice), ChoiceFacts(choice)));
+      group.rows.push_back(row(choice.key, AccessChoiceName(choice), ChoiceFacts(choice)));
     }
     if (group.rows.empty()) {
       parts.items.push_back(NoteItem("no-match", Loc("bot_agents_no_match")));
@@ -871,9 +865,6 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
   int64_t portFill_ = 0;
   bool portLeft_ = false;
   Choosing choosing_ = Choosing::None;
-  // The changes whose signature got no answer. It may count already, so another isn't asked
-  // for until the page is opened again.
-  std::set<std::string> unsure_;
   // last, so they close while what they draw still stands
   SheetSlot choice_;
   SheetSlot new_;
@@ -1102,6 +1093,8 @@ Snapshot SampleEdit(bool request) {
         urnet::SidecarTeamRulePartList{SamplePart("autogroup:admin", urnet::SidecarTeamRulePartEveryone, "admin")};
     editor.approver_count = 1;
     editor.max_duration_millis = 8 * 3'600'000;
+    editor.max_duration_choices =
+        urnet::Int64List{4 * 3'600'000, 8 * 3'600'000, 24 * 3'600'000, urnet::SidecarTeamRuleNoEnd};
     // nothing says whom it is for
     editor.from.reset();
     editor.problem = urnet::SidecarTeamRuleProblem{};
@@ -1173,6 +1166,14 @@ Snapshot SampleReview(const char* step) {
   item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["443"]})";
   item.after = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
   change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
+  urnet::SidecarTeamRulesRepo repo;
+  repo.repo_id = "northwind-sessions";
+  repo.added_count = 3;
+  repo.removed_count = repo.unseated_count = 1;
+  change.repos = urnet::SidecarTeamRulesRepoList{std::move(repo)};
+  urnet::SidecarTeamRulePart closed;
+  closed.text = "tag:build";
+  change.closed_enclaves = urnet::SidecarTeamRulePartList{std::move(closed)};
   snapshot.change = std::move(change);
   return snapshot;
 }

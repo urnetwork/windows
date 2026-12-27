@@ -8,14 +8,20 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/SharedSessionWords.h"
+#include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
+#include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/ApprovalFiles.h"
+#include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Core/RemovalWords.h"
+#include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -91,6 +97,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       ShowDetail(*snapshot, *snapshot->detail);
     } else {
       CloseInner();
+      files_.Leave();
       item_ = nullptr;
       itemKey_.clear();
     }
@@ -109,6 +116,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
             .supporting = FactsLine({StartOf(item.subject), NameText(item.device_name), AgoText(item.at_millis),
+                                     item.answer_unsent ? Loc("bot_run_approval_unsent") : hstring{},
                                      item.refused ? Loc("approval_refused_here") : hstring{},
                                      item.retired ? Loc("approval_retired") : hstring{}}),
             .end = kit::End::Go(),
@@ -123,6 +131,23 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
         MessageItem("outcome", outcome,
                     kit::Action{.label = Loc("dismiss"),
                                 .run = [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }}));
+    AddUnlockWays(items, ValuesOf(snapshot.outcome_unlock_ways));
+  }
+
+  // Under it, where this computer couldn't ask for its unlock: what the person can do, in
+  // the core's order. The request still waits.
+  void AddUnlockWays(std::vector<kit::Item>& items, const std::vector<std::string>& ways) {
+    kit::Group group;
+    for (const std::string& way : ways) {
+      const char* key = UnlockWayKey(way);
+      if (!key) continue;
+      kit::Row row{.key = way, .title = Loc(key), .whole = true};
+      if (way == urnet::SidecarUnlockWayKey) row.press = [this] { context().open({"privacy"}); };
+      if (way == urnet::SidecarUnlockWayBrowser) row.press = [] { OpenLink("https://ur.io"); };
+      if (row.press) row.end = kit::End::Go();
+      group.rows.push_back(std::move(row));
+    }
+    if (!group.rows.empty()) items.push_back({.key = "unlock-ways", .part = std::move(group)});
   }
 
   void ShowDetail(const Snapshot& snapshot, const Detail& detail) {
@@ -168,6 +193,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     if (!ApprovalIsWorded(detail) && !detail.text.empty()) {
       items.push_back({.key = "text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
     }
+    files_.Add(items, detail);
     AddEvents(items, detail, idle);
     AddHours(items, detail, idle);
     AddWorkers(items, detail);
@@ -190,6 +216,10 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       asked.request = ApprovalAsked(detail);
       if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
         asked.said.push_back({.key = "prompt", .part = kit::Note{prompt}});
+      }
+      // the last over the buttons: the yes is for the person too
+      if (const hstring letsIn = account::LetsPersonIn(detail); !letsIn.empty()) {
+        asked.said.push_back(account::WordsItem("lets-in", letsIn));
       }
     }
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
@@ -272,6 +302,21 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     items.push_back({.key = "workers", .part = kit::Group{std::move(rows)}});
   }
 
+  // Read is shown, to the sdk: it is asked for as the person opens it, and never before.
+  void ReadFile(const std::string& approval, int64_t index, std::function<void(const ApprovalFiles::File&)> then) {
+    Query<ApprovalFiles::File>(
+        [attached = host().attached(), approval, index](const Controller&) -> ApprovalFiles::File {
+          try {
+            auto file = attached ? attached->sidecar.getApprovals().readFile(approval, index) : std::nullopt;
+            return file ? std::make_shared<const urnet::SidecarApprovalFile>(std::move(*file)) : nullptr;
+          } catch (const std::exception&) {
+            // said on its row
+            return nullptr;
+          }
+        },
+        std::move(then));
+  }
+
   void Decide(int64_t version, const char* decision) {
     // the version goes with it, so a decision is of what the person read
     Act([version, decision](const Controller& c) { c.decide(version, decision); });
@@ -287,11 +332,11 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                            .plain = true};
     const kit::Action approve{.label = Loc("bot_run_approve"),
                               .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
-                              .enabled = detail.can_approve && idle,
+                              .enabled = detail.can_approve && idle && !files_.holds(),
                               .busy = deciding == urnet::SidecarDecisionApprove,
                               .agrees = true};
     const kit::Action revoke{.label = Loc("agent_prefs_revoke"),
-                             .run = [this, version] { AskRevoke(version); },
+                             .run = [this, version, hint = detail.sign_out_hint_id] { AskRevoke(version, hint); },
                              .danger = true,
                              .enabled = idle,
                              .busy = deciding == urnet::SidecarDecisionRevoke};
@@ -310,9 +355,10 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     return buttons;
   }
 
-  void AskRevoke(int64_t version) {
+  void AskRevoke(int64_t version, const std::string& signOutHint) {
+    const char* hint = SignOutHintKey(signOutHint);
     Ask({.title = Loc("approval_revoke_title"),
-         .text = Loc("other_device_lost_effect"),
+         .text = bot::RowLines({Loc("other_device_lost_effect"), hint ? Loc(hint) : hstring{}}),
          .action = {.label = Loc("agent_prefs_revoke"),
                     .run = [this, version] { Decide(version, urnet::SidecarDecisionRevoke); },
                     .danger = true}});
@@ -352,6 +398,18 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
 
   std::optional<Snapshot> shown_;
   bool lossOpened_ = false;
+  // opened before a message that has them is approved
+  SheetSlot fileSheet_;
+  ApprovalFiles files_{{
+      .read = [this](const std::string& approval, int64_t index,
+                     std::function<void(const ApprovalFiles::File&)> then) { ReadFile(approval, index, std::move(then)); },
+      .show = [this](SheetParts sheet) { fileSheet_.Show(root(), context(), std::move(sheet), [] {}); },
+      .close = [this] { fileSheet_.Close(); },
+      .changed =
+          [this] {
+            if (shown_ && shown_->detail) ShowDetail(*shown_, *shown_->detail);
+          },
+  }};
   std::string itemKey_;
   std::shared_ptr<AskedPage> item_;
   Plans::Listening listening_;
@@ -589,6 +647,20 @@ void AddSamples(Areas& areas) {
   SetWorded(*use.detail);
   add("approval-repository", use);
 
+  // an assistant from outside, whose code the person compares
+  Snapshot assistant = Sample(5);
+  assistant.detail = SampleDetail(0, "request", "assistant_use");
+  assistant.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote("does_assistant_read")};
+  assistant.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine("assistant", {SampleValue("content", "", "Claude")}, 0, true),
+      SampleLine("assistant_site", {SampleValue("content", "", "https://assistant.example/back")}, 0, true),
+      SampleLine("assistant_code", {SampleValue("content", "", "K7QF-2M9D")}),
+      SampleLine("assistant_reads",
+                 {SampleValue("word", "assistant_files", ""), SampleValue("word", "assistant_sessions", "")}),
+      SampleLine("assistant_changes", {SampleValue("word", "assistant_reads_only", "")})};
+  SetWorded(*assistant.detail);
+  add("approval-assistant", assistant);
+
   // a teammate asks for access to one of the person's repositories
   Snapshot access = Sample(5);
   access.detail = SampleDetail(0, "access_request", "");
@@ -655,6 +727,19 @@ void AddSamples(Areas& areas) {
   unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
   unlock.outcome_unlock_id = urnet::SidecarUnlockNotSetUp;
   add("approval-not-unlocked", unlock);
+  // a message to support with files, one of which this computer can't show
+  Snapshot message = mail;
+  urnet::SidecarApprovalFiles sent;
+  sent.files = urnet::SidecarApprovalFileCardList{
+      {.index = 0, .name = "report.txt", .type = "text/plain", .byte_count = 1'800, .in_text = true},
+      {.index = 1, .name = "the-whole-window-as-it-was-when-it-stopped.png", .type = "image/png", .byte_count = 412'000}};
+  message.detail->files = std::move(sent);
+  message.outcome_id = urnet::SidecarApprovalsOutcomeFiles;
+  add("approval-message-files", message);
+  Snapshot ways = unlock;
+  ways.outcome_unlock_ways = urnet::StringList{urnet::SidecarUnlockWayDevice, urnet::SidecarUnlockWayKey,
+                                               urnet::SidecarUnlockWayBrowser};
+  add("approval-unlock-ways", ways);
   // what lasts, which the approval key approves after the unlock
   Snapshot key = Sample(5);
   key.detail = SampleDetail(0, "request", "share");
@@ -730,9 +815,30 @@ void AddSamples(Areas& areas) {
   admission.detail->asks_compare = true;
   admission.detail->claimed_device_name = "sam-laptop";
   admission.detail->claimed_member_email = "sam@example.com";
+  admission.detail->invited = true;
+  admission.detail->invited_email = "sam@example.com";
+  admission.detail->gives_role_id = urnet::SidecarTeamRoleMember;
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
+
+  Snapshot browser = Sample(5);
+  browser.detail = SampleDetail(2, "admission", "");
+  const std::vector<urnet::SidecarApprovalNoteValue> out{
+      SampleValue(urnet::SidecarApprovalValueDevice, "device", "Firefox on Linux"),
+      SampleValue(urnet::SidecarApprovalValueDay, "day", "4 September 2025", 1'757'000'000'000)};
+  browser.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesAdmitBrowser),
+                                     SampleNote(urnet::SidecarApprovalNoteSignsOutBrowser, "", out)};
+  add("approval-signs-out", browser);
+  browser.detail->meanings = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteDoesAdmitBrowser),
+      SampleNote(urnet::SidecarApprovalNoteSignsOutBrowsers, "",
+                 {SampleValue(urnet::SidecarApprovalValueCount, "count", "", 2),
+                  SampleValue(urnet::SidecarApprovalValueCount, "days", "", 90)})};
+  browser.detail->fields = urnet::SidecarApprovalFieldList{SampleLine(urnet::SidecarApprovalFieldSignsOut, out),
+                                                           SampleLine(urnet::SidecarApprovalFieldSignsOut, out)};
+  add("approval-signs-out-several", browser);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail(4, "recovery_unseen", "");

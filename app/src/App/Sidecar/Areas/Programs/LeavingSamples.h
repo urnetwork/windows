@@ -25,6 +25,8 @@ urnet::SidecarProgramArchiveSnapshot SampleGoal();
 urnet::SidecarProgramArchiveSnapshot SampleEditor();
 urnet::SidecarProgramArchiveSnapshot SampleProposal();
 urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience);
+// Of an import, whose link says what the sharer writes: here more than fits.
+urnet::SidecarProgramArchiveSnapshot SampleDescribedShare();
 // a smaller one, at the step before its link is made
 urnet::SidecarProgramArchiveSnapshot SampleSmallerShare();
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage);

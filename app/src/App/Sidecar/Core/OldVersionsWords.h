@@ -25,6 +25,7 @@ inline const char* OldVersionsErrorKey(std::string_view error) {
   if (error == "unfollowed") return "old_versions_error_unfollowed";
   if (error == "unlock") return "old_versions_error_unlock";
   if (error == "unsure") return "old_versions_error_unsure";
+  if (error == "update_required") return "ur_older_than_app";
   return "old_versions_error_failed";
 }
 

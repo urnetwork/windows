@@ -351,6 +351,14 @@ urnet::SidecarProgramArchiveSnapshot SampleSmallerShare() {
   return snapshot;
 }
 
+urnet::SidecarProgramArchiveSnapshot SampleDescribedShare() {
+  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
+  snapshot.takes_description = true;
+  snapshot.description = "Keeps the photos of every phone in the house in one place, and names what it could not read.";
+  snapshot.description_over_count = 12;
+  return snapshot;
+}
+
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage) {
   urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
   snapshot.review->stage = stage;

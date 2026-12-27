@@ -86,8 +86,13 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
          .atNewest = [this](bool atNewest) { Act([atNewest](const Mail& mail) { mail.setAtNewest(atNewest); }); }},
         FirstTitle(context.route), Loc("burner_more_failed"));
     notice_ = NoticeBar::Make(
+        root(), this->context(),
         {.undo = [this](int64_t number) { Act([number](const Mail& mail) { mail.undo(number); }); },
-         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); }});
+         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); },
+         .answer =
+             [this](int64_t number, bool report) {
+               Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+             }});
     further_ = kit::MakeButton({.label = Loc("burner_look_further"),
                                 .run = [this] { Act([](const Mail& mail) { mail.lookFurther(); }); }},
                                kit::Weight::Secondary);

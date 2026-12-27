@@ -133,3 +133,22 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A session of another maker's harness is shown as a copy (team-c): whoever shows it reads that under the switch
+// before turning it on, whoever answers for it reads it in the request, and the teammate reads it before asking
+// and on the session's page.
+func TestACopiedSessionSaysSo(t *testing.T) {
+	for _, place := range []struct{ file, function, words string }{
+		{"Sidecar/Areas/Bot/SessionAccess.cpp", "void AddShown(", `Say("agent_access_copy_yours", account::HarnessIn(page.harness_name))`},
+		{"Sidecar/Areas/Settings/ApprovalParts.cpp", "void AddApprovalSessionTerms(", `Say("agent_access_copy_asked", account::HarnessIn(session.harness_name))`},
+		{"Sidecar/Areas/Account/SharedSessionsScreen.cpp", "static void AddCopied(", `Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name)`},
+	} {
+		body := DefinitionBody(t, place.file, StripComments(ReadAppSource(t, place.file)), place.function)
+		ProvideRequireOrder(t, place.file, body, "is_copied", place.words)
+	}
+	shown := DefinitionBody(t, "SessionAccess.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/SessionAccess.cpp")), "void AddShown(")
+	ProvideRequireOrder(t, "AddShown", shown, `Say("agent_access_copy_yours"`, "if (!page.shown) return;", `Say("agent_access_copy_files"`)
+	if copied := strings.Count(StripComments(ReadAppSource(t, "Sidecar/Areas/Account/SharedSessionsScreen.cpp")), "AddCopied("); copied != 3 {
+		t.Errorf("a teammate's copied session is said in %d places, want the sheet and the page", copied-1)
+	}
+}

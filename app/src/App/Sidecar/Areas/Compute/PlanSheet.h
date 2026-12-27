@@ -60,7 +60,7 @@ class PlanSheet {
   void AddCredits(Items& items, const Snapshot& now);
   void AddInvoice(Items& items, const urnet::SidecarComputeInvoice& invoice);
   void AddInForce(Items& items, const Snapshot& now);
-  void AddUnsettled(Items& items, const Snapshot& now);
+  void AddPayment(Items& items, const Snapshot& now);
   void AddFoot(SheetParts& sheet, const Snapshot& now);
   void AddWayOn(Items& foot, const Snapshot& now);
   void StepCredits(int direction);

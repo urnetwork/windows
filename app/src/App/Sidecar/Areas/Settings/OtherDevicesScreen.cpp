@@ -8,12 +8,15 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/InboxKeys.h"
+#include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/ConnectionReplaces.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/RemovedDeletions.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Shell/TimeItem.h"
 
 namespace urnw::sidecar::settings {
@@ -54,6 +57,7 @@ hstring EffectWords(const std::string& effect) {
   if (effect == urnet::SidecarRevokeEffectPark) return Loc("other_device_park");
   if (effect == urnet::SidecarRevokeEffectReseal) return Loc("other_device_reseal");
   if (effect == urnet::SidecarRevokeEffectKey) return Loc("other_device_keys_removed");
+  if (effect == urnet::SidecarRevokeEffectLose) return Loc("other_device_lose");
   return Loc("other_device_stands");
 }
 
@@ -62,6 +66,7 @@ int64_t CountOf(const Revocation& revocation, const std::string& effect) {
   if (effect == urnet::SidecarRevokeEffectPark) return revocation.park_count;
   if (effect == urnet::SidecarRevokeEffectReseal) return revocation.reseal_count;
   if (effect == urnet::SidecarRevokeEffectKey) return revocation.key_count;
+  if (effect == urnet::SidecarRevokeEffectLose) return revocation.lose_count;
   return revocation.stands_count;
 }
 
@@ -174,7 +179,9 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
  protected:
   void Draw(const Snapshot* snapshot) override {
     read_ = snapshot ? snapshot->read : std::nullopt;
+    thisLetIn_ = snapshot ? snapshot->this_let_in : std::nullopt;
     outcome_ = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
+    stillSignedIn_ = snapshot && snapshot->outcome_still_signed_in;
     kept_ = snapshot ? KeptWords(snapshot->outcome_kept_id) : hstring{};
     setAgain_ = snapshot ? ValuesOf(snapshot->outcome_set_again) : std::vector<std::string>{};
     replacesRead_ = snapshot ? snapshot->replaces_read : std::nullopt;
@@ -206,6 +213,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                                                          Act([](const Controller& c) { c.dismissOutcome(); });
                                                        }}));
     }
+    // its app goes on, which this device can't end
+    if (stillSignedIn_) head.push_back({.key = "signed-in", .part = kit::Note{Loc("other_device_still_signed_in")}});
     if (!kept_.empty()) head.push_back({.key = "kept", .part = kit::Note{kept_}});
     if (!setAgain_.empty()) {
       // each is set on its own page
@@ -221,6 +230,12 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                              if (deletionsHolder_) deletionsHolder_->Act([](const RemovedDeletions& c) { c.refresh(); });
                            });
     AddWaiting(head);
+    if (const hstring thisOne = account::LetInWords(thisLetIn_); !thisOne.empty()) {
+      head.push_back({.key = "this-device",
+                      .part = kit::Group{{{.key = "this-device",
+                                           .title = Loc("manage_devices_this_device"),
+                                           .supporting = thisOne}}}});
+    }
     head.push_back(PartReadItem("read", read_,
                                 {.empty = std::wstring(Loc("other_devices_none")),
                                  .failed = std::wstring(Loc("manage_devices_load_failed"))}));
@@ -270,6 +285,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     } else if (device.not_kept) {
       row.supporting = FactsLine({row.supporting, Say("other_device_keep_not", InSentence(DeviceName(device.name)))});
     }
+    row.supporting = bot::RowLines({row.supporting, account::LetInWords(device.let_in)});
     if (device.can_revoke) {
       row.end = kit::End::Go(device.state_id == urnet::SidecarDeviceLive ? hstring{} : StateWords(device.state_id));
       row.press = [this, key = device.key] { Act([key](const Controller& c) { c.choose(key); }); };
@@ -388,6 +404,11 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     head.push_back({.key = "facts", .part = std::move(facts)});
     if (cosigned) head.push_back({.key = "cosign", .part = kit::Note{Loc("other_device_admin_approval")}});
     if (!used) head.push_back({.key = "lost", .part = kit::Note{Loc("other_device_lost_effect")}});
+    if (const char* hint = SignOutHintKey(revocation.sign_out_hint_id)) {
+      head.push_back({.key = "signs-out", .part = kit::Note{Loc(hint)}});
+    }
+    // a plan's sign-in was on that device alone: only its company can end it
+    if (used) head.push_back({.key = "plans", .part = kit::Note{Loc("plans_lost_device")}});
     if (revocation.asks_keep) AddKeep(head, revocation);
     if (!revocation.loss_id.empty()) AddLoss(head, revocation);
 
@@ -466,6 +487,13 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   }
 
   kit::Row LineOf(const Line& line) {
+    if (line.effect_id == urnet::SidecarRevokeEffectLose) {
+      return {.key = line.key,
+              .title = account::InboxKeysName(line.inbox_id, line.name),
+              .whole = true,
+              .supporting = account::InboxKeysText(line.inbox_id, line.keys_id),
+              .enabled = !Revoking()};
+    }
     const hstring kind = KindWords(line.kind_id);
     kit::Row row{.key = line.key,
                  .title = line.name.empty() ? kind : NameText(line.name),
@@ -505,7 +533,10 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
   // the last snapshot's, for a head that is drawn again without it
   std::optional<urnet::SidecarReadState> read_;
+  // what let this device in, "" for none
+  std::optional<urnet::SidecarDeviceLetIn> thisLetIn_;
   hstring outcome_;
+  bool stillSignedIn_ = false;
   hstring kept_;
   std::vector<std::string> setAgain_;
   // what a removed device may still open, which Connected services sees to
@@ -525,6 +556,18 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
 // ---- previews ------------------------------------------------------------------
 
+urnet::SidecarDeviceLetIn SampleLetIn(const char* way) {
+  urnet::SidecarDeviceLetIn letIn;
+  letIn.way_id = way;
+  letIn.person = "sam@example.com";
+  if (letIn.way_id == urnet::SidecarLetInKey) {
+    letIn.key_name = "Servers in the office";
+    letIn.role = "Builds";
+    letIn.key_stands = true;
+  }
+  return letIn;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -543,6 +586,9 @@ Snapshot Sample() {
   add("3", "travel-laptop-with-a-long-name-from-the-office", urnet::SidecarDeviceParked, true);
   add("4", "", urnet::SidecarDevicePending, false);
   add("5", "old-phone", urnet::SidecarDeviceRevoked, true);
+  rows[0].let_in = SampleLetIn(urnet::SidecarLetInKey);
+  rows[1].let_in = SampleLetIn(urnet::SidecarLetInPerson);
+  snapshot.this_let_in = SampleLetIn(urnet::SidecarLetInFirst);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
   return snapshot;
 }
@@ -650,6 +696,11 @@ void AddSamples(Areas& areas) {
   line(urnet::SidecarRevokeEffectVoid, "device", "added-by-it", false);
   line(urnet::SidecarRevokeEffectVoid, "delegation", "", false);
   line(urnet::SidecarRevokeEffectKey, "key", "Laptop key", true);
+  line(urnet::SidecarRevokeEffectLose, "", "", false);
+  lines.back().inbox_id = urnet::SidecarInboxKindGroup;
+  lines.back().keys_id = urnet::SidecarInboxKeysNobody;
+  plan.revocation->lose_count = 1;
+  plan.revocation->sign_out_hint_id = urnet::SidecarSignOutHintUnless;
   SampleRows(plan.revocation->list, plan.revocation->rows, std::move(lines));
   add("device-plan", plan);
   Snapshot loses = plan;
@@ -673,6 +724,7 @@ void AddSamples(Areas& areas) {
   kept.outcome_id = urnet::SidecarRevokeOutcomeDone;
   kept.outcome_name = "old-laptop";
   kept.outcome_kept_id = urnet::SidecarRevokeKeptAll;
+  kept.outcome_still_signed_in = true;
   kept.outcome_set_again = urnet::StringList{urnet::SidecarSettingModelsAnySeller, urnet::SidecarSettingApprovals};
   add("device-kept", kept);
   Snapshot refused = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);

@@ -43,6 +43,52 @@ inline PlanRoute PlanRouteOf(const std::vector<std::string>& ids) {
   return {.programId = ids[1], .agentId = {}, .runId = ids.size() < 3 ? std::string() : ids[2]};
 }
 
+// ---- a run that didn't start --------------------------------------------------
+
+// Its sentence in the catalogue, and which of the refusal's names stand in it.
+struct RunRefusedLine {
+  enum class Names { None, Agent, AgentModel, Input, Place };
+  const char* key = nullptr;
+  Names names = Names::None;
+};
+// By the sdk's reason; one that this app doesn't know is a run that didn't start.
+inline RunRefusedLine RunRefusedLineOf(std::string_view reasonId) {
+  using Names = RunRefusedLine::Names;
+  struct Line {
+    std::string_view reason;
+    RunRefusedLine words;
+  };
+  static constexpr Line kLines[]{
+      {"input", {"programs_run_refused_input", Names::Input}},
+      {"nothing", {"programs_run_refused_nothing"}},
+      {"profile", {"programs_run_refused_profile", Names::Agent}},
+      {"profile_here", {"programs_run_refused_profile_here", Names::Agent}},
+      {"model", {"programs_run_refused_model", Names::AgentModel}},
+      {"disclosure", {"programs_run_refused_disclosure"}},
+      {"tools", {"programs_run_refused_tools", Names::AgentModel}},
+      {"import", {"programs_run_refused_import"}},
+      {"due", {"programs_run_refused_due"}},
+      {"place", {"programs_run_refused_place", Names::Place}},
+      {"place_of_skill", {"programs_run_refused_place_of_skill", Names::Place}},
+      {"tier", {"programs_run_refused_tier", Names::Place}},
+      {"changed", {"programs_run_refused_changed"}},
+      {"unsure", {"programs_run_refused_unsure"}},
+  };
+  for (const Line& line : kLines) {
+    if (line.reason == reasonId) return line.words;
+  }
+  return {"programs_run_refused_failed"};
+}
+// The button of its way out, null where that is a field of the form or there is none.
+inline const char* RunWayKey(std::string_view wayId) {
+  if (wayId == "model") return "programs_run_way_model";
+  if (wayId == "models") return "programs_run_way_models";
+  if (wayId == "disclosure") return "programs_run_way_disclosure";
+  if (wayId == "enclave") return "programs_run_way_enclave";
+  if (wayId == "import") return "programs_run_way_import";
+  return nullptr;
+}
+
 // ---- the drawing of a program's agents ---------------------------------------
 
 // The least width of an agent's box with the gap beside it, at the usual text size.

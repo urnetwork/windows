@@ -23,11 +23,12 @@ param(
   # after the Authenticode step, and only then does the MSI install the driver by
   # default (-p:DriverMicrosoftSigned=true, Package.wxs INSTALLDRIVER).
   [string]$SignedDriverDir = "",
-  # The x64 ur-engine.exe that sidecar/cli's Makefile builds. It runs a local model
-  # apart from the app, with no network and no key (sidecar DESIGN-COMPUTE.md 6.5),
-  # only while a model that the person downloaded is in use. Without it, and on
-  # ARM64, which it isn't built for, the MSI has none and runs no local model.
+  # The ur-engine.exe that sidecar/cli's Makefile builds, for x64 and for ARM64. It
+  # runs a local model apart from the app, with no network and no key (sidecar
+  # DESIGN-COMPUTE.md 6.5), only while a model that the person downloaded is in use.
+  # Without the platform's own the MSI has none and runs no local model.
   [string]$UrEngine = "",
+  [string]$UrEngineArm64 = "",
   # The folder with the compiler and the standard library of Go apps: manifest.json,
   # go-tool.wasm, LICENSE and lib. The app itself runs the compiler, on both
   # architectures (sidecar DESIGN-COMPUTE.md 58). Without it the MSI has none, and
@@ -35,6 +36,11 @@ param(
   [string]$GoApps = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
+  # The Subject of that certificate, to the letter: builds the identity package
+  # beside the app and names it in URnetwork.exe (SIGNING.md section 3). Without
+  # it the app has no package identity, as before, and nothing of Passkeys in
+  # Windows.
+  [string]$IdentityPublisher = $env:URN_IDENTITY_PUBLISHER,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
   # default binding (it is only populated once the script body runs), so a default
   # of "$PSScriptRoot\build\out" here silently becomes "\build\out" (= C:\build\out)
@@ -161,6 +167,16 @@ if ($Version -eq "0.0.0-0") {
 }
 $env:URN_VERSION = $Version
 
+# What names the identity package in URnetwork.exe, and the package's own manifest.
+$identityDir = Join-Path $PSScriptRoot "build\identity"
+if ($IdentityPublisher) {
+  $identityVersion = if ($Version -eq "0.0.0-0") { "0.0.1.0" } else {
+    "$($urVersion.UrVersionMajor).$($urVersion.UrVersionMinor).$($urVersion.UrVersionPatch).$($urVersion.UrVersionBuild)"
+  }
+  & (Join-Path $PSScriptRoot "tools\identity-package.ps1") -Publisher $IdentityPublisher -Version $identityVersion -OutDir $identityDir
+  $urMsbuildArgs += "/p:UrnIdentityManifest=$(Join-Path $identityDir "identity.manifest")"
+}
+
 # Protocol v3 is only safe to roll out if an MSI upgrade replaces the service
 # process, not merely the files underneath the old process. Keep the WiX
 # stop/start contract on the release build path so a packaging edit cannot
@@ -224,11 +240,12 @@ foreach ($platform in $Platforms) {
     if (Test-Path $left) { Remove-Item $left -Force }
   }
   # beside URnetwork.exe, where the sdk looks for it, and before the signing step
-  $hasEngine = [bool]$UrEngine -and $platform -ne "ARM64"
+  $engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
+  $hasEngine = [bool]$engine
   if ($hasEngine) {
-    Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force
-  } elseif ($platform -ne "ARM64") {
-    Write-Warning "-UrEngine is not set: this MSI has no ur-engine.exe and runs no local model"
+    Copy-Item $engine (Join-Path $bin "ur-engine.exe") -Force
+  } else {
+    Write-Warning "no ur-engine.exe was given for ${platform}: this MSI has none and runs no local model"
   }
   # as data: a native compiler or ur.io's own build program in $GoApps stays out
   $goAppsInBin = Join-Path $bin "go-apps"
@@ -289,6 +306,20 @@ foreach ($platform in $Platforms) {
     # The driver additionally needs Microsoft's signature - see SIGNING.md and
     # step 4b; that submission is a separate offline step, and the signed .sys
     # replaces the one signed here before packaging.
+  }
+
+  # 4a. The identity package, beside the app: the MSI installs it as a file and
+  #     registers nothing (SIGNING.md section 3).
+  $identityPackage = Join-Path $bin "URnetwork.Identity.msix"
+  if (Test-Path $identityPackage) { Remove-Item $identityPackage -Force }
+  if ($IdentityPublisher) {
+    & (Join-Path $PSScriptRoot "tools\identity-package.ps1") -Publisher $IdentityPublisher -Version $identityVersion `
+      -OutDir $identityDir -Pack $identityPackage
+    if ($SignThumbprint) {
+      signtool sign /sha1 $SignThumbprint /fd SHA256 `
+        /tr http://timestamp.digicert.com /td SHA256 $identityPackage
+      if ($LASTEXITCODE -ne 0) { throw "the identity package isn't signed: is '$IdentityPublisher' the certificate's Subject?" }
+    }
   }
 
   # 4b. The Microsoft-signed driver, when the signing pipeline staged one

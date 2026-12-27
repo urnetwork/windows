@@ -3,7 +3,6 @@
 package tests
 
 import (
-	"io/fs"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -33,28 +32,26 @@ func TestDeleteAccountOutcome(t *testing.T) {
 	}
 }
 
-// A deletion confirmed here (AppController::SignOutOfDeletedNetwork): the sidecar erases
-// what this computer kept of the account with the sign-in still there to ask with, and the
-// app signs out after its answer, whether or not the sheet still stands. The server's own
-// report of the deletion doesn't sign out under it.
-func TestDeletedAccountIsErasedBeforeTheSignOut(t *testing.T) {
+// A deletion confirmed here: the sheet sends it and closes, and does nothing else. The shared host hears the same answer,
+// has this computer cleared with the sign-in still there to ask with, and asks for the sign-out
+// (sidecar_ended_sign_in_test.go), whether or not the sheet still stands.
+func TestDeletedAccountIsTheSharedHostsToEnd(t *testing.T) {
 	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
-	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "if (self) self->ShowErasing();", "App().SignOutOfDeletedNetwork(deletedId,")
-	if strings.Contains(submit, "Logout()") {
-		t.Error("the sheet signs out itself, before the erase has answered")
+	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Delete() {")
+	ProvideRequireOrder(t, "DeleteAccountSheet::Delete", submit, "networkDelete(", "if (self) self->dialog_.Hide();")
+	for _, own := range []string{"Logout()", "App()", "ForgetBittensorKey("} {
+		if strings.Contains(submit, own) {
+			t.Errorf("the sheet ends the account itself: %s", own)
+		}
 	}
-	app := StripComments(ReadAppSource(t, "AppController.cpp"))
-	signOut := DefinitionBody(t, "AppController.cpp", app, "void AppController::SignOutOfDeletedNetwork(")
-	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "signedOutNotice_.Deleted(notice);", "sdk_.Logout();")
-	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "if (!CurrentSidecar()) {", "eraseDeletedNetwork(")
-	ProvideRequireOrder(t, "SignOutOfDeletedNetwork", signOut, "eraseDeletedNetwork(", "finish(authlogout::NoticeForErase(erased, errorId));")
-	// it may say so before the deletion's own answer comes
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "App().DeletionSent();", "networkDelete(")
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "ok || App().DeletionFailed()", "App().SignOutOfDeletedNetwork(deletedId,")
-	for _, signature := range []string{"void AppController::OnAuthInvalid(const std::string& cause) {",
-		"void AppController::OnAccountSignInRequired(const std::string& cause) {"} {
-		ProvideRequireOrder(t, signature, DefinitionBody(t, "AppController.cpp", app, signature), "if (deletion_.Holds(cause,", "sdk_.Logout();")
+	// a Team's pages and the page that leaves one the same
+	for _, name := range []string{"TeamScreen.cpp", "TeamLeaveSheet.cpp"} {
+		source := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+		for _, own := range []string{"Logout()", "App()"} {
+			if strings.Contains(source, own) {
+				t.Errorf("%s ends the sign-in itself: %s", name, own)
+			}
+		}
 	}
 }
 
@@ -63,49 +60,25 @@ func TestDeletedAccountIsErasedBeforeTheSignOut(t *testing.T) {
 // neither a size nor a day of it is logged.
 func TestLeftDataGoesByItsQuestionAlone(t *testing.T) {
 	const pane = "Sidecar/Areas/Account/LeftDataPane.cpp"
-	calls := 0
-	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
-	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() || (filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h") {
-			return err
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		if name != "Sidecar/Host/SidecarHost.cpp" && strings.Contains(StripComments(source), "openLeftDataViewController(") {
+			t.Errorf("%s opens the controller of what is left beside its page", name)
 		}
-		name, err := filepath.Rel(root, path)
-		if err != nil {
-			return err
-		}
-		found := strings.Count(StripComments(ReadAppSource(t, filepath.ToSlash(name))), "eraseLeftData(")
-		if found != 0 && filepath.ToSlash(name) != pane {
-			t.Errorf("%s erases what earlier sign-ins left", name)
-		}
-		calls += found
-		return nil
-	}); err != nil {
-		t.Fatal(err)
 	}
-	if calls != 1 {
-		t.Errorf("the erase is called in %d places, want 1", calls)
-	}
-
 	source := StripComments(ReadAppSource(t, pane))
-	erase := DefinitionBody(t, pane, source, "void LeftDataPane::Erase()")
-	ProvideRequireOrder(t, "LeftDataPane::Erase", erase, "if (step_ != LeftDataStep::Asks && step_ != LeftDataStep::Failed) return;", "eraseLeftData(")
-	// the rows that the person left chosen, and an erase of none is none
-	ProvideRequireOrder(t, "LeftDataPane::Erase", erase, "if (asked_.chosen.empty()) return;", "urnet::StringList(asked_.chosen.begin(), asked_.chosen.end())")
-	if got := strings.Count(source, "Erase();"); got != 1 || !strings.Contains(source, ".erase = [this] { Erase(); }") {
+	if got := strings.Count(source, "controller.erase()"); got != 1 || !strings.Contains(source, ".erase = [this] {") {
 		t.Errorf("the erase starts in %d places, want the question's button alone", got)
 	}
-	ask := DefinitionBody(t, pane, source, "void LeftDataPane::Ask()")
-	ProvideRequireOrder(t, "LeftDataPane::Ask", ask, "if (!signedOut_ || !left_.some || step_ != LeftDataStep::Closed) return;", "SetStep(LeftDataStep::Asks);")
 	sheet := DefinitionBody(t, pane, source, "SheetParts LeftDataSheet(")
-	for _, want := range []string{"NameOf(network)", "if (1 < networks.size()) {", ".enabled = !asked.chosen.empty(),", `Say("left_data_ur_too",`} {
+	for _, want := range []string{"NameOf(network)", "if (now.can_choose) {", ".enabled = now.can_erase,", ".danger = true,", ".agrees = true", "parts.asked += network.id",
+		`Say("left_data_ur_too",`, "parts.canLeave = !erasing;"} {
 		if !strings.Contains(sheet, want) {
 			t.Errorf("the question about what is left lacks %s", want)
 		}
 	}
-	// what the app keeps beside the sdk goes as after the erase of a deleted network
-	erased := DefinitionBody(t, pane, source, "void LeftDataPane::Erased(")
-	ProvideRequireOrder(t, "LeftDataPane::Erased", erased, "if (!failed && result && result->ok) {", "if (!stays) ForgetDeletedNetwork();")
-	ProvideRequireOrder(t, "LeftDataPane::Erased", erased, "SetStep(LeftDataStep::Erased);", "SidecarLeftDataInUse")
+	if strings.Contains(source, "ForgetBittensorKey(") {
+		t.Error("the app's own key goes with an erase whose question doesn't name it")
+	}
 	if strings.Count(source, "LogWarn(") != 1 || strings.Contains(source, "LogInfo(") {
 		t.Error("the page logs more than that its question did not show")
 	}

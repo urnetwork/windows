@@ -2609,22 +2609,6 @@
     <value>Νέα σε αυτή την έγκριση</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
   </data>
-  <data name="approval_file_again" xml:space="preserve">
-    <value>Άνοιγμα ξανά</value>
-    <comment>The same button as approval_file_open once the person has seen that file whole: it shows the file again.</comment>
-  </data>
-  <data name="approval_file_failed" xml:space="preserve">
-    <value>Αυτό το αρχείο δεν μπορεί να εμφανιστεί, οπότε δεν μπορείτε να εγκρίνετε το μήνυμα εδώ.</value>
-    <comment>Android Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this phone cannot approve the message.</comment>
-  </data>
-  <data name="approval_file_open" xml:space="preserve">
-    <value>Άνοιγμα</value>
-    <comment>Android Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.</comment>
-  </data>
-  <data name="approval_files_first" xml:space="preserve">
-    <value>Ανοίξτε κάθε αρχείο πριν εγκρίνετε.</value>
-    <comment>Android Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.</comment>
-  </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>Για την υποστήριξη</value>
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
@@ -5442,10 +5426,6 @@
     <value>Δεν στάλθηκε σε {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
-  <data name="bot_agents_requests_unread" xml:space="preserve">
-    <value>Τα αιτήματα των πρακτόρων σας διαβάζονται ακόμη. Κάποια μπορεί να λείπουν εδώ.</value>
-    <comment>The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.</comment>
-  </data>
   <data name="bot_agents_search" xml:space="preserve">
     <value>Αναζήτηση πρακτόρων και μηνυμάτων</value>
     <comment>The agents’ feed (T5, T6).</comment>
@@ -5690,10 +5670,6 @@
     <value>Οι αλλαγές συγχωνεύτηκαν</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
-  <data name="bot_file_open_in" xml:space="preserve">
-    <value>Ανοιχτό στο {0} στο {1}</value>
-    <comment>Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.</comment>
-  </data>
   <data name="bot_file_redo" xml:space="preserve">
     <value>Επανάληψη</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
@@ -5921,10 +5897,6 @@
   <data name="bot_run_approval_title" xml:space="preserve">
     <value>Απαιτείται έγκριση</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
-  </data>
-  <data name="bot_run_approval_unsent" xml:space="preserve">
-    <value>Απαντήσατε, αλλά η απάντησή σας δεν έχει σταλεί ακόμη</value>
-    <comment>Android Bot tab, on the card of an agent's request for approval: the person approved or denied it on this phone, and the phone has not been able to send the answer yet. It goes out by itself and takes no second answer.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
     <value>Έγκριση</value>
@@ -7972,14 +7944,6 @@
     <value>Αποκλείστηκαν {} αποστολείς</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_cleanup_contacts" xml:space="preserve">
-    <value>Παράλειψη ατόμων από τις επαφές μου</value>
-    <comment>Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.</comment>
-  </data>
-  <data name="burner_cleanup_contacts_line" xml:space="preserve">
-    <value>Οι διευθύνσεις email των επαφών σας διαβάζονται μόνο σε αυτό το τηλέφωνο και δεν φεύγουν από αυτό.</value>
-    <comment>Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.</comment>
-  </data>
   <data name="burner_cleanup_count" xml:space="preserve">
     <value>Οδηγός αποκλεισμού · {} αποστολείς για έλεγχο</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -8827,18 +8791,6 @@
   <data name="burner_left_out_text" xml:space="preserve">
     <value>Αυτό είναι μόνο το κείμενο του μηνύματος. Η συσκευή δεν μπορεί να το εμφανίσει όπως στάλθηκε.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email whose layout could not be read, so its plain text shows instead.</comment>
-  </data>
-  <data name="burner_limit_bytes" xml:space="preserve">
-    <value>Το δίκτυό σου έφτασε το ημερήσιο όριο όγκου αλληλογραφίας του προγράμματός του: {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a size, such as 50 MB: how much mail a day the network may send.</comment>
-  </data>
-  <data name="burner_limit_recipients" xml:space="preserve">
-    <value>Το δίκτυό σου έφτασε το ημερήσιο όριο παραληπτών του προγράμματός του: {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many people a day the network may write to.</comment>
-  </data>
-  <data name="burner_limit_sends" xml:space="preserve">
-    <value>Το δίκτυό σου έφτασε το ημερήσιο όριο αποστολών του προγράμματός του: {}.</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many times a day the network may send.</comment>
   </data>
   <data name="burner_link_line" xml:space="preserve">
     <value>Ανοίγει στο πρόγραμμα περιήγησης. Ελέγξτε ότι γνωρίζετε σε ποιον ανήκει.</value>
@@ -13440,34 +13392,6 @@
     <value>Διαγραφή του λογαριασμού μου</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
-  <data name="delete_account_connections" xml:space="preserve">
-    <value>Η διαγραφή του λογαριασμού σας τερματίζει και αυτές τις συνδέσεις:</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.</comment>
-  </data>
-  <data name="delete_account_connections_anyway" xml:space="preserve">
-    <value>Διαγραφή ούτως ή άλλως</value>
-    <comment>Android, the delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.</comment>
-  </data>
-  <data name="delete_account_connections_check_failed" xml:space="preserve">
-    <value>Δεν ήταν δυνατή η ανάγνωση των συνδεδεμένων υπηρεσιών σας. Δοκιμάστε ξανά, γιατί μετά τη διαγραφή του λογαριασμού τίποτα δεν μπορεί να τερματίσει τις συνδέσεις τους.</value>
-    <comment>Android, the delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.</comment>
-  </data>
-  <data name="delete_account_connections_checking" xml:space="preserve">
-    <value>Έλεγχος των συνδεδεμένων υπηρεσιών σας…</value>
-    <comment>Android, the delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.</comment>
-  </data>
-  <data name="delete_account_connections_not_ended" xml:space="preserve">
-    <value>Ο λογαριασμός σας δεν έχει διαγραφεί ακόμη, επειδή αυτές οι συνδέσεις δεν τερματίστηκαν. Δοκιμάστε ξανά ή διαγράψτε τον ούτως ή άλλως και θα λήξουν αφού μείνουν αχρησιμοποίητες:</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.</comment>
-  </data>
-  <data name="delete_account_connections_page" xml:space="preserve">
-    <value>Καταργήστε την πρόσβαση του URnetwork στη σελίδα του {}</value>
-    <comment>Android, the delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.</comment>
-  </data>
-  <data name="delete_account_connections_row" xml:space="preserve">
-    <value>{0} ({1})</value>
-    <comment>Android, the delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.</comment>
-  </data>
   <data name="delete_account_effect" xml:space="preserve">
     <value>Θα χάσετε τη σύνδεσή σας, τη συμμετοχή σας σε όλες τις ομάδες και το προσωπικό σας δίκτυο, αν έχετε. Οι ομάδες θα παραμείνουν.</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
@@ -14943,10 +14867,6 @@
   <data name="device_clock_fix_dual_boot" xml:space="preserve">
     <value>Αν αυτός ο υπολογιστής εκτελεί και άλλο λειτουργικό σύστημα ή αν πρόκειται για εικονική μηχανή, μπορεί να διαφωνούν για τη ζώνη ώρας του ρολογιού υλικού: ρυθμίστε και τα δύο ώστε να το διατηρούν σε UTC.</value>
     <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
-  </data>
-  <data name="device_clock_settings" xml:space="preserve">
-    <value>Ημερομηνία και ώρα</value>
-    <comment>The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.</comment>
   </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>Αυτή η συσκευή είναι ανιχνεύσιμη</value>
@@ -20013,8 +19933,8 @@
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
   </data>
   <data name="models_search_engine_tier_off" xml:space="preserve">
-    <value>Η {} δεν παίρνει αναζητήσεις όσο το επίπεδο απορρήτου της είναι ανενεργό.</value>
-    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.</comment>
+    <value>Ανενεργό όσο το «{}» είναι ανενεργό. Η ρύθμιση βρίσκεται στη σελίδα «Ποιος μπορεί να διαβάσει την εργασία σας».</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.one" xml:space="preserve">
     <value>Από {0} είσοδος / {1} έξοδος ανά εκατομμύριο tokens σε {2} επαληθευμένο πωλητή</value>
@@ -21400,10 +21320,6 @@
     <value>Ενεργή</value>
     <comment>Android Settings L18 other-device revocation review. Active</comment>
   </data>
-  <data name="other_device_lose" xml:space="preserve">
-    <value>Μπορεί να χαθεί μαζί με αυτή τη συσκευή</value>
-    <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
   <data name="other_device_lost" xml:space="preserve">
     <value>Χάθηκε</value>
     <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
@@ -21970,8 +21886,8 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_harness_note" xml:space="preserve">
-    <value>Περισσότερη δομή για μικρότερα μοντέλα, λιγότερη για ισχυρά.</value>
-    <comment>The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.</comment>
+    <value>Τα μικρότερα μοντέλα λαμβάνουν περισσότερη καθοδήγηση και τα ισχυρότερα λιγότερη.</value>
+    <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
   <data name="picker_hidden.one" xml:space="preserve">
     <value>{} ακόμη μοντέλο</value>
@@ -22046,16 +21962,16 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
   </data>
   <data name="picker_strong" xml:space="preserve">
-    <value>Ισχυρό harness</value>
-    <comment>The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.</comment>
+    <value>Λειτουργία ισχυρού μοντέλου</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
   </data>
   <data name="picker_use_for" xml:space="preserve">
     <value>Χρήση για {}</value>
     <comment>The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.</comment>
   </data>
   <data name="picker_weak" xml:space="preserve">
-    <value>Αδύναμο harness</value>
-    <comment>The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.</comment>
+    <value>Λειτουργία ασθενούς μοντέλου</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
   </data>
   <data name="picker_why_best" xml:space="preserve">
     <value>Η περισσότερη δουλειά για τα χρήματα και τον χρόνο σας</value>
@@ -22541,10 +22457,6 @@
     <value>Αντιστοιχίες {0} · Εκτελέσεις {1} · Εξαγωγές {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
-  <data name="private_counts_more" xml:space="preserve">
-    <value>{0} σημειώσεις μνήμης · {1} νήματα · {2} άλλες εγγραφές</value>
-    <comment>Android confirmation of a redaction: where else the value stands, under the matches, runs and exports.</comment>
-  </data>
   <data name="private_decision" xml:space="preserve">
     <value>Απόφαση</value>
     <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
@@ -22748,14 +22660,6 @@
   <data name="private_title" xml:space="preserve">
     <value>Απόρρητο</value>
     <comment>Android privacy settings and secure prompts. The title text.</comment>
-  </data>
-  <data name="private_unreached" xml:space="preserve">
-    <value>Προηγούμενες έξοδοι και αρχεία καταγραφής τερματικού, πρόχειρα, ειδοποιήσεις, στιγμιότυπα οθόνης και επικολλημένα αντίγραφα ενδέχεται να περιέχουν ακόμα το κείμενο.</value>
-    <comment>Android, after a redaction: the places no program can take the text back from.</comment>
-  </data>
-  <data name="private_unverified" xml:space="preserve">
-    <value>Δεν επιβεβαιώθηκε. Δεν στάλθηκε τίποτα. Δοκιμάστε ξανά.</value>
-    <comment>Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.</comment>
   </data>
   <data name="private_use_run" xml:space="preserve">
     <value>Χρήση για αυτή την εκτέλεση</value>
@@ -23705,10 +23609,6 @@
     <value>Κανείς δεν μπορεί να τον ανοίξει τώρα: το δίκτυό σας έχει απενεργοποιήσει την κοινοποίηση ή αυτή η συσκευή δεν έχει διαβάσει ακόμη τη ρύθμισή του</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
-  <data name="programs_share_description" xml:space="preserve">
-    <value>Περιγραφή (προαιρετικά)</value>
-    <comment>The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.</comment>
-  </data>
   <data name="programs_share_held" xml:space="preserve">
     <value>Η ρύθμιση του δικτύου σας επιτρέπει τώρα μόνο στα μέλη του να τον ανοίξουν</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
@@ -24643,7 +24543,7 @@
   </data>
   <data name="publish_name_ended_restarted" xml:space="preserve">
     <value>Έληξε επειδή το ur ή η εφαρμογή επανεκκινήθηκε στον υπολογιστή. Κανείς δεν έχει πρόσβαση τώρα.</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
   </data>
   <data name="publish_name_ended_rules" xml:space="preserve">
     <value>Οι κανόνες του δικτύου δεν επιτρέπουν αυτό το όνομα, οπότε δεν άνοιξε τίποτα.</value>
@@ -24774,7 +24674,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
   </data>
   <data name="publish_name_next" xml:space="preserve">
-    <value>Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις». Πριν από αυτό δεν ανοίγει τίποτα. Το όνομα λειτουργεί όσο ο υπολογιστής είναι ενεργός και λήγει όταν επανεκκινηθεί εκεί το ur ή η εφαρμογή.</value>
+    <value>Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις». Πριν από αυτό δεν ανοίγει τίποτα. Το όνομα λειτουργεί όσο ο υπολογιστής είναι ενεργός και επιστρέφει αυτόματα κάθε φορά που εκτελείται ξανά εκεί το ur ή η εφαρμογή.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_no_enclave" xml:space="preserve">
@@ -24810,7 +24710,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις» και ορίζετε τις εγγραφές DNS. Πριν από αυτό δεν ανοίγει τίποτα. Η σελίδα λειτουργεί όσο ο υπολογιστής είναι ενεργός και λήγει όταν επανεκκινηθεί εκεί το ur ή η εφαρμογή.</value>
+    <value>Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις» και ορίζετε τις εγγραφές DNS. Πριν από αυτό δεν ανοίγει τίποτα. Η σελίδα λειτουργεί όσο ο υπολογιστής είναι ενεργός και επιστρέφει αυτόματα κάθε φορά που εκτελείται ξανά εκεί το ur ή η εφαρμογή.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
@@ -24892,6 +24792,34 @@
   <data name="publish_name_until_ended" xml:space="preserve">
     <value>Μέχρι να το τερματίσω</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
+  </data>
+  <data name="publish_name_waiting_changed" xml:space="preserve">
+    <value>Δεν είναι ανοιχτό: στη θύρα υπάρχει άλλο πρόγραμμα ή ένα που ο υπολογιστής δεν αναγνωρίζει. Για να του δώσετε το όνομα, διακόψτε αυτό και δημοσιεύστε ξανά.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.</comment>
+  </data>
+  <data name="publish_name_waiting_failed" xml:space="preserve">
+    <value>Δεν είναι ακόμη ανοιχτό: δεν ήταν δυνατό να ανοίξει. Ο υπολογιστής θα προσπαθήσει ξανά αυτόματα.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.</comment>
+  </data>
+  <data name="publish_name_waiting_network" xml:space="preserve">
+    <value>Δεν είναι ακόμη ανοιχτό: ο υπολογιστής συνδέεται ακόμη στο δίκτυό σας. Θα ανοίξει αυτόματα.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.</comment>
+  </data>
+  <data name="publish_name_waiting_plan" xml:space="preserve">
+    <value>Δεν είναι ανοιχτό: το πρόγραμμά σας δεν επιτρέπει αυτή τη διεύθυνση τώρα. Θα ανοίξει αυτόματα μόλις την επιτρέψει.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.</comment>
+  </data>
+  <data name="publish_name_waiting_port_closed" xml:space="preserve">
+    <value>Δεν είναι ανοιχτό: δεν υπάρχει πρόγραμμα στη θύρα. Θα ανοίξει αυτόματα μόλις εκτελεστεί ξανά το πρόγραμμα.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.</comment>
+  </data>
+  <data name="publish_name_waiting_rules" xml:space="preserve">
+    <value>Δεν είναι ανοιχτό: οι κανόνες του δικτύου δεν το επιτρέπουν τώρα. Θα ανοίξει αυτόματα μόλις το επιτρέψουν.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.</comment>
+  </data>
+  <data name="publish_name_waiting_taken" xml:space="preserve">
+    <value>Δεν είναι ανοιχτό: άλλη συσκευή έχει αυτό το όνομα. Θα ανοίξει αυτόματα μόλις ελευθερωθεί το όνομα.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>Εγγραφές DNS</value>
@@ -28007,10 +27935,6 @@
     <value>Ιστότοποι λήψης κατά την εγκατάσταση</value>
     <comment>Android personal skill review, setup.</comment>
   </data>
-  <data name="skills_setup_minutes" xml:space="preserve">
-    <value>Όριο χρόνου εγκατάστασης σε λεπτά</value>
-    <comment>Android personal skill review: the value beside it is the most minutes the skill's setup may take.</comment>
-  </data>
   <data name="skills_size" xml:space="preserve">
     <value>Μέγεθος μηχανήματος</value>
     <comment>Android personal skill review, size.</comment>
@@ -28631,18 +28555,6 @@
     <value>Κρυφή μνήμη αυτής της συσκευής: {}, χωρίς όριο</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
-  <data name="storage_cache_change" xml:space="preserve">
-    <value>Ρυθμίσεις προσωρινής μνήμης</value>
-    <comment>Account › Storage (ST4): the button that opens the editor of this phone's cache of a store another device holds.</comment>
-  </data>
-  <data name="storage_cache_default" xml:space="preserve">
-    <value>Προεπιλογή αυτού του τηλεφώνου</value>
-    <comment>Account › Storage (ST4): a choice of the cache editor: the size the app sets on phones by itself, 2 GiB.</comment>
-  </data>
-  <data name="storage_cache_line" xml:space="preserve">
-    <value>Φεύγουν πρώτα τα συγχρονισμένα στοιχεία που έχετε να χρησιμοποιήσετε περισσότερο καιρό. Όσα κρατάτε εκτός σύνδεσης και οι αλλαγές που περιμένουν συγχρονισμό μένουν.</value>
-    <comment>Account › Storage (ST4): what a cache at its limit drops, and what it never drops.</comment>
-  </data>
   <data name="storage_cap" xml:space="preserve">
     <value>Όριο χώρου</value>
     <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
@@ -28659,21 +28571,9 @@
     <value>Είναι λιγότερο από όσο χρησιμοποιείται τώρα, οπότε τα αντίγραφα που δεν χρησιμοποιήθηκαν για περισσότερο καιρό φεύγουν από αυτή τη συσκευή. Ό,τι περιμένει συγχρονισμό ή κρατιέται εκτός σύνδεσης μένει.</value>
     <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
   </data>
-  <data name="storage_cap_limit" xml:space="preserve">
-    <value>Περιορισμός αποθήκευσης</value>
-    <comment>Account › Storage (ST4): a choice of the cap editor: a size the person types.</comment>
-  </data>
-  <data name="storage_cap_line" xml:space="preserve">
-    <value>Στο όριο σταματούν οι προσθήκες. Μπορείτε ακόμη να διαβάζετε, να διαγράφετε και να αλλάζετε ρυθμίσεις.</value>
-    <comment>Account › Storage (ST4): what a store at its cap does: files, mail and history are no longer added, while reading, deleting and changing settings still work.</comment>
-  </data>
   <data name="storage_cap_none" xml:space="preserve">
     <value>Χωρίς όριο</value>
     <comment>Account &gt; Storage: this device's storage has no cap</comment>
-  </data>
-  <data name="storage_cap_none_line" xml:space="preserve">
-    <value>Χρήση του διαθέσιμου χώρου στον δίσκο</value>
-    <comment>Account › Storage (ST4): the line under "No cap": the store or the cache may use what the disk has.</comment>
   </data>
   <data name="storage_cap_of" xml:space="preserve">
     <value>Όριο {}</value>
@@ -28682,10 +28582,6 @@
   <data name="storage_cap_refuses" xml:space="preserve">
     <value>Είναι λιγότερο από όσο χρησιμοποιείται τώρα. Νέα αρχεία, μηνύματα και ιστορικό δεν αποθηκεύονται μέχρι να υπάρξει χώρος. Δεν διαγράφεται τίποτα.</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
-  </data>
-  <data name="storage_cap_size" xml:space="preserve">
-    <value>Μέγεθος σε GB</value>
-    <comment>Account › Storage (ST4): the label of the field where the person types a cap, in gigabytes, the unit the screen shows its sizes in.</comment>
   </data>
   <data name="storage_cap_store_note" xml:space="preserve">
     <value>Στο όριο, νέα αρχεία, μηνύματα και ιστορικό δεν αποθηκεύονται μέχρι να υπάρξει χώρος. Η ανάγνωση και η διαγραφή λειτουργούν.</value>
@@ -28795,46 +28691,6 @@
     <value>Ανοίξτε το URnetwork στη συσκευή που ρυθμίσατε πρώτη. Θα ολοκληρώσει τη ρύθμιση του ιδιωτικού χώρου αποθήκευσής σας.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
-  <data name="storage_format_drop" xml:space="preserve">
-    <value>Διαγραφή ιστορικού που αφαιρέθηκε</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: history the person removed is deleted.</comment>
-  </data>
-  <data name="storage_format_drop_line" xml:space="preserve">
-    <value>Το ιστορικό που αφαιρείται διαγράφεται οριστικά μόλις λήξει η αναμονή του.</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_line" xml:space="preserve">
-    <value>Όταν είναι ενεργή, μια διαδρομή μπορεί να μην κρατά εκδόσεις, το ευρετήριο αναζήτησης και οι συνδέσεις σε προγράμματα διατηρούνται και το ιστορικό μπορεί να αφαιρεθεί. Η ενεργοποίηση δεν διαγράφει τίποτα.</value>
-    <comment>Account › Storage (ST4): what storage format 2 allows. "Plan sign-ins" are the person's logins to AI companies' plans.</comment>
-  </data>
-  <data name="storage_format_off" xml:space="preserve">
-    <value>Απενεργοποίηση μορφής αποθήκευσης 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_off_line" xml:space="preserve">
-    <value>Ό,τι έχει γραφτεί παραμένει αναγνώσιμο. Ό,τι χρειάζεται τη μορφή 2 απορρίπτεται από εδώ και πέρα και τίποτα άλλο δεν διαγράφεται με βάση αυτήν.</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_on" xml:space="preserve">
-    <value>Ενεργοποίηση μορφής αποθήκευσης 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned on.</comment>
-  </data>
-  <data name="storage_format_on_line" xml:space="preserve">
-    <value>Ένα αποθετήριο αλλάζει σε αυτήν στην πρώτη εγγραφή που τη χρειάζεται και δεν επιστρέφει ποτέ. Μια συσκευή με παλαιότερη έκδοση της εφαρμογής δεν μπορεί να το διαβάσει μέχρι να ενημερωθεί, και μπορεί να μεταφερθεί στον φιλοξενούμενο χώρο της URnetwork μόνο όταν αυτός δεχτεί τη μορφή 2 για το δίκτυό σας.</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned on. A repo is one of the person's storage repositories.</comment>
-  </data>
-  <data name="storage_format_purge" xml:space="preserve">
-    <value>Διαγραφή περιεχομένου που αντικαταστάθηκε</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: earlier content of a file without versions is deleted.</comment>
-  </data>
-  <data name="storage_format_purge_line" xml:space="preserve">
-    <value>Το περιεχόμενο που αντικαθίσταται σε διαδρομή χωρίς εκδόσεις διαγράφεται οριστικά περίπου ένα λεπτό αργότερα.</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_switch" xml:space="preserve">
-    <value>Μορφή αποθήκευσης 2</value>
-    <comment>Account › Storage (ST4): the switch for the second storage format of the store this device holds. 2 is the format's version number.</comment>
-  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Νέα αρχεία, μηνύματα και ιστορικό δεν αποθηκεύονται εκεί μέχρι να υπάρξει χώρος. Η ανάγνωση και η διαγραφή λειτουργούν και τα εισερχόμενα περιμένουν στους αποστολείς τους.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -28862,34 +28718,6 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>Ευρετηριαστής αποθήκευσης</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
-  </data>
-  <data name="storage_join_approve" xml:space="preserve">
-    <value>Σε μια συσκευή που ήδη χρησιμοποιεί αυτόν τον χώρο, εγκρίνετε αυτή τη συσκευή και ελέγξτε ότι κάθε ψηφίο είναι ίδιο. Σε υπολογιστή, εκτελέστε: %1$s</value>
-    <comment>The same card, above the safety number: what the person does on another device that already uses the network's storage. %1$s is the command to type there, such as: ur approve device 0193f1a2-….</comment>
-  </data>
-  <data name="storage_join_declined" xml:space="preserve">
-    <value>Οι αριθμοί δεν ταίριαζαν, οπότε αυτή η συσκευή κρατά τον δικό της χώρο αποθήκευσης.</value>
-    <comment>The same card once the person said the numbers don't match: nothing was joined.</comment>
-  </data>
-  <data name="storage_join_hosted" xml:space="preserve">
-    <value>Το δίκτυό σας έχει φιλοξενούμενο χώρο αποθήκευσης.</value>
-    <comment>The same card, for a network on Pro or Team: another of its devices already uses the storage URnetwork hosts for it.</comment>
-  </data>
-  <data name="storage_join_line" xml:space="preserve">
-    <value>Αυτή η συσκευή τον χρησιμοποιεί μόλις συνδεθεί. Όσα κρατά τώρα μένουν εδώ μέχρι να τα μετακινήσετε.</value>
-    <comment>The same card, before the person compares the number: what joining changes on this phone.</comment>
-  </data>
-  <data name="storage_join_on" xml:space="preserve">
-    <value>Το δίκτυό σας κρατά τον χώρο αποθήκευσής του στο %1$s.</value>
-    <comment>The same card: which device holds the network's storage. %1$s is that device's name.</comment>
-  </data>
-  <data name="storage_join_title" xml:space="preserve">
-    <value>Σύνδεση στον χώρο αποθήκευσης του δικτύου σας</value>
-    <comment>Android Account › Storage, title of the card for a phone that keeps its own storage while its network has shared storage it found.</comment>
-  </data>
-  <data name="storage_join_waiting" xml:space="preserve">
-    <value>Αναμονή μέχρι ο χώρος αποθήκευσης να δεχτεί αυτή τη συσκευή</value>
-    <comment>The same card once the person said the numbers match: another device has yet to admit this phone.</comment>
   </data>
   <data name="storage_keep_offline" xml:space="preserve">
     <value>Διατήρηση εκτός σύνδεσης</value>
@@ -30119,18 +29947,6 @@
     <value>Προσθήκη στο μήνυμά σας</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The sheet's title, and what a screen reader says for the paperclip button that opens it.</comment>
   </data>
-  <data name="support_automatic" xml:space="preserve">
-    <value>Αυτόματη αποστολή αναφορών σφαλμάτων</value>
-    <comment>The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.</comment>
-  </data>
-  <data name="support_automatic_detail" xml:space="preserve">
-    <value>Όταν αποτυγχάνει η εφαρμογή ή ένας πράκτορας, η υποστήριξη λαμβάνει τον κωδικό της αποτυχίας, πόσες φορές συνέβη και την έκδοση της εφαρμογής, χωρίς κείμενο, ονόματα ή αρχεία. Σταματά μετά από {} ημέρες.</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.</comment>
-  </data>
-  <data name="support_automatic_until" xml:space="preserve">
-    <value>Ενεργό έως {}</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.</comment>
-  </data>
   <data name="support_bundle_events.one" xml:space="preserve">
     <value>{} συμβάν</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The support bundle's preview: how many events it holds. {count} is the number.</comment>
@@ -30282,54 +30098,6 @@
   <data name="support_read_more" xml:space="preserve">
     <value>Διαβάστε περισσότερα</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
-  </data>
-  <data name="support_record_confirm" xml:space="preserve">
-    <value>Διαγραφή εγγραφής</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's button that erases the person's own record.</comment>
-  </data>
-  <data name="support_record_count" xml:space="preserve">
-    <value>{0} από {1}</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.</comment>
-  </data>
-  <data name="support_record_done" xml:space="preserve">
-    <value>Η εγγραφή σας για το #{} διαγράφηκε.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Once the record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_erase" xml:space="preserve">
-    <value>Διαγραφή και της δικής μου εγγραφής</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The button on the card. It asks once more before anything is erased.</comment>
-  </data>
-  <data name="support_record_erasing" xml:space="preserve">
-    <value>Διαγράφεται η εγγραφή σας για το #{}</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. While the record is being erased, over a progress bar. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_failed" xml:space="preserve">
-    <value>Η εγγραφή σας για το #{} δεν διαγράφηκε ολόκληρη. Δοκιμάστε ξανά για να διαγραφεί και το υπόλοιπο.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The erasure stopped with a part of the record still there; the button under it erases the rest. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_offer" xml:space="preserve">
-    <value>Η υποστήριξη διέγραψε το αντίγραφό της για το #{}. Η δική σας εγγραφή παραμένει στο θησαυροφυλάκιό σας.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. What the card says. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_team" xml:space="preserve">
-    <value>Μια ομάδα κρατά τη δική της γραμμή: ώρα, μέγεθος και αποστολέα. Μόνο ένας διαχειριστής μπορεί να τη διαγράψει.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.</comment>
-  </data>
-  <data name="support_record_text" xml:space="preserve">
-    <value>Διαγράφεται ό,τι κρατά το θησαυροφυλάκιό σας για αυτή τη συνομιλία, σε όλες τις συσκευές σας. Η ενέργεια δεν αναιρείται.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's text: what is erased.</comment>
-  </data>
-  <data name="support_record_title" xml:space="preserve">
-    <value>Διαγραφή της εγγραφής σας για το #{};</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The title of the dialog that asks before the person's own record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_unread" xml:space="preserve">
-    <value>Ορισμένες καταχωρίσεις δεν μπόρεσε να τις διαβάσει αυτή η συσκευή και παραμένουν στο θησαυροφυλάκιό σας.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.</comment>
-  </data>
-  <data name="support_record_waiting" xml:space="preserve">
-    <value>Σε αναμονή. Η συσκευή σας θα ξαναδοκιμάσει μόνη της.</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
     <value>Το μήνυμά σας δεν στάλθηκε</value>
@@ -30939,10 +30707,6 @@
     <value>Πρόσβαση</value>
     <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
   </data>
-  <data name="team_access_rules" xml:space="preserve">
-    <value>Κανόνες πρόσβασης</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the row of the team's access rules, whose screen is coming.</comment>
-  </data>
   <data name="team_add" xml:space="preserve">
     <value>Προσθήκη στην ομάδα</value>
     <comment>Android Team TM2 title and primary Team action</comment>
@@ -31507,10 +31271,6 @@
     <value>Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία της ομάδας στο URnetwork διαγράφονται οριστικά. Κανείς δεν μπορεί να τα επαναφέρει.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
-  <data name="team_device_waiting" xml:space="preserve">
-    <value>Η συσκευή περιμένει έγκριση για να μπει στην ομάδα. Διαβάστε αυτόν τον αριθμό σε όποιον την εγκρίνει· βλέπει τον ίδιο.</value>
-    <comment>Android, the Team page: on the Team page of a device its Team has not let in yet, over the 60 digits of its safety number.</comment>
-  </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Προσθήκη τομέα</value>
     <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
@@ -31571,62 +31331,6 @@
     <value>Πάροχος ταυτότητας</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_bounded" xml:space="preserve">
-    <value>Άτομα που πρέπει να συνδεθούν μέσω του επόμενου παρόχου ταυτότητας πριν από την προθεσμία τους: {}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people who can sign in through the team's next provider.</comment>
-  </data>
-  <data name="team_idp_failed" xml:space="preserve">
-    <value>Ο πάροχος ταυτότητας δεν καταργήθηκε.</value>
-    <comment>Android, the Team page: below the provider's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
-  <data name="team_idp_more" xml:space="preserve">
-    <value>Η ομάδα έχει περισσότερους παρόχους ταυτότητας από όσους αναφέρονται εδώ.</value>
-    <comment>Android, the Team page: the identity provider page, below a list that is not complete.</comment>
-  </data>
-  <data name="team_idp_none" xml:space="preserve">
-    <value>Δεν έχει συνδεθεί πάροχος ταυτότητας.</value>
-    <comment>Android, the Team page: the identity provider page, for a team with no provider.</comment>
-  </data>
-  <data name="team_idp_open" xml:space="preserve">
-    <value>Άτομα των οποίων η πρόσβαση μένει ανοιχτή χωρίς αυτόν: {}. Καταργήστε όποιον είχε ήδη αποκλείσει.</value>
-    <comment>Android, the Team page: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.</comment>
-  </data>
-  <data name="team_idp_open_more" xml:space="preserve">
-    <value>Περισσότερα άτομα διατηρούν την πρόσβασή τους από όσα αναφέρονται εδώ. Το αρχείο καταγραφής της ομάδας τα αναφέρει όλα.</value>
-    <comment>Android, the Team page: below the people named by team_idp_open, where there are more of them.</comment>
-  </data>
-  <data name="team_idp_over" xml:space="preserve">
-    <value>Άτομα των οποίων η προθεσμία έληξε και μένουν εκτός: {}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people whose access had ended already.</comment>
-  </data>
-  <data name="team_idp_owner_only" xml:space="preserve">
-    <value>Μόνο ένας Ιδιοκτήτης μπορεί να καταργήσει πάροχο ταυτότητας.</value>
-    <comment>Android, the Team page: the identity provider page, for an Admin, and after a removal by somebody who is no longer an Owner.</comment>
-  </data>
-  <data name="team_idp_remove" xml:space="preserve">
-    <value>Κατάργηση του παρόχου ταυτότητας {}</value>
-    <comment>Android, the Team page: title of the dialog that removes an identity provider, and what a screen reader says of its Remove button. The placeholder is the provider's address.</comment>
-  </data>
-  <data name="team_idp_removed" xml:space="preserve">
-    <value>Ο πάροχος ταυτότητας καταργήθηκε.</value>
-    <comment>Android, the Team page: below the provider's address, after its removal.</comment>
-  </data>
-  <data name="team_idp_required" xml:space="preserve">
-    <value>Όλοι πρέπει να συνδέονται μέσω του παρόχου ταυτότητας.</value>
-    <comment>Android, the Team page: the identity provider page: the team refuses every other way of signing in.</comment>
-  </data>
-  <data name="team_idp_sync_ends" xml:space="preserve">
-    <value>Μαζί του σταματά και ο συγχρονισμός καταλόγου.</value>
-    <comment>Android, the Team page: what the removal of an identity provider does: the directory changes nothing in the team any more.</comment>
-  </data>
-  <data name="team_idp_unknown" xml:space="preserve">
-    <value>Δεν ήρθε απάντηση, επομένως ο πάροχος ταυτότητας μπορεί να έχει ήδη καταργηθεί. Ελέγξτε τη λίστα και, στο αρχείο καταγραφής της ομάδας, ποιων η πρόσβαση μένει ανοιχτή.</value>
-    <comment>Android, the Team page: below the provider's address, after a removal that no answer came to.</comment>
-  </data>
-  <data name="team_idp_unread" xml:space="preserve">
-    <value>Δεν είναι δυνατή η ανάγνωση των παρόχων ταυτότητας αυτήν τη στιγμή.</value>
-    <comment>Android, the Team page: the identity provider page: the providers could not be read. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_invite_by" xml:space="preserve">
     <value>Πρόσκληση από {}</value>
     <comment>Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.</comment>
@@ -31679,14 +31383,6 @@
     <value>Είστε στην ομάδα. Αυτή η συσκευή αποκτά πρόσβαση μόλις την εγκρίνει κάποιος εκεί.</value>
     <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
   </data>
-  <data name="team_join_failed" xml:space="preserve">
-    <value>Δεν ήταν δυνατή η συμμετοχή στην ομάδα.</value>
-    <comment>Android, the Team page: the server refused the invite or did not answer. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_join_here" xml:space="preserve">
-    <value>Αυτή η συσκευή είναι ήδη σε αυτή την ομάδα.</value>
-    <comment>Android, the Team page: the invite is to the Team this device is in already.</comment>
-  </data>
   <data name="team_join_invalid" xml:space="preserve">
     <value>Αυτό δεν είναι πρόσκληση σε ομάδα.</value>
     <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
@@ -31695,25 +31391,9 @@
     <value>Πρόσκληση</value>
     <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
   </data>
-  <data name="team_join_invite" xml:space="preserve">
-    <value>Πρόσκληση</value>
-    <comment>Android, the Team page: the label of the field a person pastes the invite into.</comment>
-  </data>
-  <data name="team_join_malformed" xml:space="preserve">
-    <value>Αυτή δεν είναι ολόκληρη πρόσκληση. Αντιγράψτε την όλη, από το ur-invite- έως το τέλος.</value>
-    <comment>Android, the Team page: the pasted text is not a whole invite. ur-invite- is how each invite begins and is not translated.</comment>
-  </data>
   <data name="team_join_no_address" xml:space="preserve">
     <value>Η πρόσκληση αφορά μια διεύθυνση email και αυτή η σύνδεση δεν έχει. Προσθέστε πρώτα μία στον λογαριασμό σας.</value>
     <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
-  </data>
-  <data name="team_join_not_kept" xml:space="preserve">
-    <value>Η συσκευή δεν μπόρεσε να αποθηκεύσει την πρόσκληση, που τη χρειάζεται για να μπει στην ομάδα. Συμμετάσχετε ξανά με την ίδια πρόσκληση.</value>
-    <comment>Android, the Team page: the Team took the person in, but this device could not store the invite, which it needs once more to sign in to the Team. The same invite works again.</comment>
-  </data>
-  <data name="team_join_note" xml:space="preserve">
-    <value>Επικολλήστε ολόκληρη την πρόσκληση που σας έστειλε η ομάδα.</value>
-    <comment>Android, the Team page: the line over the invite's field on the Join a Team page.</comment>
   </data>
   <data name="team_join_open" xml:space="preserve">
     <value>Άνοιγμα ομάδας</value>
@@ -31722,10 +31402,6 @@
   <data name="team_join_role" xml:space="preserve">
     <value>Ο ρόλος σας</value>
     <comment>Join a team (TM2 in DESIGN-UI.md), once the person joined: the label before the role that the invitation gave them, such as Member or Admin.</comment>
-  </data>
-  <data name="team_join_seat" xml:space="preserve">
-    <value>Η ομάδα δεν έχει ελεύθερη θέση. Θα μπορείτε να την ανοίξετε μόλις ένας διαχειριστής προσθέσει μία.</value>
-    <comment>Android, the Team page: every seat the Team paid for is taken, so the Team opens for this person only once one is free.</comment>
   </data>
   <data name="team_join_sign_in" xml:space="preserve">
     <value>Συνδεθείτε με τη διεύθυνση email στην οποία στάλθηκε η πρόσκλησή σας.</value>
@@ -31871,18 +31547,6 @@
     <value>Προφίλ MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
   </data>
-  <data name="team_network_here" xml:space="preserve">
-    <value>Ανοιχτό σε αυτή τη συσκευή</value>
-    <comment>Android, the Team page: under the name of the network this device is signed in to, in the list of the person's networks.</comment>
-  </data>
-  <data name="team_network_more" xml:space="preserve">
-    <value>Έχετε και άλλα δίκτυα που δεν εμφανίζονται εδώ.</value>
-    <comment>Android, the Team page: under the list of the person's networks, which shows only the first ones.</comment>
-  </data>
-  <data name="team_network_open" xml:space="preserve">
-    <value>Άνοιγμα {}</value>
-    <comment>Android, the Team page: the button that opens the named network on this device.</comment>
-  </data>
   <data name="team_network_switch" xml:space="preserve">
     <value>Αλλαγή δικτύου</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
@@ -31906,18 +31570,6 @@
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>Η ομάδα έχει μόνο έναν ιδιοκτήτη. Αν χάσει τις συσκευές του και δεν έχει κλειδί ανάκτησης, κανείς δεν μπορεί να ορίσει νέο ιδιοκτήτη. Ορίστε και δεύτερο άτομο ως ιδιοκτήτη.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
-  </data>
-  <data name="team_open_failed" xml:space="preserve">
-    <value>Το δίκτυο δεν άνοιξε. Δεν άλλαξε τίποτα σε αυτή τη συσκευή.</value>
-    <comment>Android, the Team page: the other network did not open, and this device is signed in where it was. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_open_note" xml:space="preserve">
-    <value>Το άνοιγμα άλλου δικτύου αποσυνδέει αυτή τη συσκευή από το τωρινό.</value>
-    <comment>Android, the Team page: over the buttons that open another of the person's networks on this device.</comment>
-  </data>
-  <data name="team_open_phrase" xml:space="preserve">
-    <value>Αποθηκεύστε πρώτα τη φράση ανάκτησης από τις Ρυθμίσεις. Χωρίς αυτήν δεν μπορείτε να επιστρέψετε σε αυτόν τον λογαριασμό.</value>
-    <comment>Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
     <value>Κλειδιά παρόχων των ίδιων των μελών</value>
@@ -32303,69 +31955,29 @@
     <value>Πράκτορες που μένουν στην ομάδα</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>Πράκτορες του ατόμου που παραμένουν: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
-  <data name="team_remove_anyway" xml:space="preserve">
-    <value>Το διάβασα. Αφαίρεση παρ’ όλα αυτά.</value>
-    <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
-  </data>
   <data name="team_remove_devices" xml:space="preserve">
     <value>Συσκευές που χάνουν την πρόσβαση</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>Συσκευές που χάνουν την πρόσβαση: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Χάνει την πρόσβαση στην ομάδα σε όλες τις συσκευές. Κρατά τον δικό του λογαριασμό.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
-  <data name="team_remove_failed" xml:space="preserve">
-    <value>Το άτομο δεν αφαιρέθηκε.</value>
-    <comment>Android Account › Team › People, below the person's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_remove_invites" xml:space="preserve">
     <value>Λήγουν και οι ανοιχτές προσκλήσεις που έστειλε ή έλαβε.</value>
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
-  </data>
-  <data name="team_remove_keeps" xml:space="preserve">
-    <value>Οι συσκευές του ατόμου δεν λαμβάνουν τίποτα νέο από αυτό το δίκτυο. Κρατούν όσα έχουν ήδη κατεβάσει.</value>
-    <comment>The same dialog: what the removal can't take back.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Ένα αντίγραφο κλειδιού ελέγχου ταυτότητας μπορεί ακόμη να προσθέσει συσκευή μέχρι να λήξει το κλειδί.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
   </data>
-  <data name="team_remove_owed" xml:space="preserve">
-    <value>Δεν μπορεί πια να συνδεθεί, αλλά η αφαίρεση δεν έχει υπογραφεί ακόμα.</value>
-    <comment>Android Account › Team › People, below the person's address, above a Try again button: the server already refuses the person, but this admin's signature did not get through, so members still encrypt to the person's devices.</comment>
-  </data>
   <data name="team_remove_pending" xml:space="preserve">
     <value>Υπογράφηκε σε αυτή τη συσκευή. Ισχύει μόλις συνδεθείτε στο διαδίκτυο.</value>
     <comment>Team. The removal was signed while this device was offline.</comment>
   </data>
-  <data name="team_remove_person" xml:space="preserve">
-    <value>Αφαίρεση: %1$s</value>
-    <comment>Android Account › Team › People, title of the dialog that removes a person from the team, and what a screen reader says of the row's Remove button. %1$s is the person's email address or member ID.</comment>
-  </data>
   <data name="team_remove_projects" xml:space="preserve">
     <value>Έργα που παίρνουν νέο κλειδί</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
-  </data>
-  <data name="team_remove_services" xml:space="preserve">
-    <value>Το αντίγραφο των συνδέσεων του ατόμου σε συνδεδεμένες υπηρεσίες διαγράφεται από το δίκτυο. Η Google και η Microsoft δεν ενημερώνονται.</value>
-    <comment>The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.</comment>
-  </data>
-  <data name="team_remove_signatures" xml:space="preserve">
-    <value>Διαχειριστές που πρέπει να υπογράψουν: %1$s. Η αφαίρεση ισχύει μόλις υπογράψουν.</value>
-    <comment>The same dialog, in a team whose admins sign such changes together. %1$s is how many admins must sign, this one among them.</comment>
-  </data>
-  <data name="team_remove_waits" xml:space="preserve">
-    <value>Υπογράφηκε εδώ. Η αφαίρεση ισχύει μόλις υπογράψουν και οι άλλοι διαχειριστές.</value>
-    <comment>Android Account › Team › People, below the person's address, after a removal other admins must sign too.</comment>
   </data>
   <data name="team_remove_waits_log" xml:space="preserve">
     <value>Κανείς δεν αφαιρέθηκε. Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής της ομάδας αυτή τη στιγμή. Δοκιμάστε ξανά.</value>
@@ -32559,33 +32171,17 @@
     <value>Τη διαχειρίζεται ο πάροχος ταυτότητας</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.</comment>
   </data>
-  <data name="team_role_edit" xml:space="preserve">
-    <value>Αλλαγή ρόλου</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form that changes a role.</comment>
-  </data>
   <data name="team_role_empty" xml:space="preserve">
     <value>Κανείς δεν έχει αυτόν τον ρόλο.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>Ο κανόνας SSH προς {} δεν αφήνει ακόμη κανέναν να μπει σε enclave.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>Η πολιτική δεν το περιέχει πια.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.</comment>
   </data>
-  <data name="team_role_group" xml:space="preserve">
-    <value>Ομάδα παρόχου ταυτότητας</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of an identity provider's group whose people a new role takes.</comment>
-  </data>
   <data name="team_role_group_empty" xml:space="preserve">
     <value>Κανείς δεν είναι σε αυτή την ομάδα χρηστών.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.</comment>
-  </data>
-  <data name="team_role_group_hint" xml:space="preserve">
-    <value>Προαιρετικό, για παράδειγμα {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of an identity provider's group.</comment>
   </data>
   <data name="team_role_group_people" xml:space="preserve">
     <value>Ποιος είναι σε αυτή την ομάδα χρηστών</value>
@@ -32595,57 +32191,9 @@
     <value>Μπορεί να διαχειριστεί</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.</comment>
   </data>
-  <data name="team_role_moves_more" xml:space="preserve">
-    <value>Και άλλες</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.</comment>
-  </data>
-  <data name="team_role_moves_next" xml:space="preserve">
-    <value>Οι συσκευές κρατούν τις διευθύνσεις τους μέχρι την επόμενη αλλαγή ρόλου. Μετά, οι διευθύνσεις ακολουθούν τους ρόλους.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the next change of any role turns address moves on.</comment>
-  </data>
-  <data name="team_role_moves_on" xml:space="preserve">
-    <value>Μεταφέρεται στο εύρος μόλις ενεργοποιηθεί</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that moves into it by itself.</comment>
-  </data>
-  <data name="team_role_moves_room" xml:space="preserve">
-    <value>Μεταφέρεται μόλις υπάρξει χώρος στο εύρος</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range, which is full.</comment>
-  </data>
-  <data name="team_role_moves_save" xml:space="preserve">
-    <value>Από αυτή την αποθήκευση και μετά, η διεύθυνση μιας συσκευής ακολουθεί τον πρώτο της ρόλο. Αυτό δεν απενεργοποιείται ξανά.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.</comment>
-  </data>
-  <data name="team_role_moves_unknown" xml:space="preserve">
-    <value>Οι συσκευές κρατούν τις διευθύνσεις τους. Δεν είναι ακόμη γνωστό εδώ αν μπορούν να μεταφερθούν όλες.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.</comment>
-  </data>
-  <data name="team_role_moves_update" xml:space="preserve">
-    <value>Οι συσκευές κρατούν τις διευθύνσεις τους μέχρι να ενημερωθούν αυτές:</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.</comment>
-  </data>
-  <data name="team_role_name" xml:space="preserve">
-    <value>Όνομα ρόλου</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a new role's name.</comment>
-  </data>
-  <data name="team_role_new" xml:space="preserve">
-    <value>Νέος ρόλος</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form of a new role.</comment>
-  </data>
-  <data name="team_role_no_address" xml:space="preserve">
-    <value>Χωρίς διεύθυνση ακόμη</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device that has no bridge address yet.</comment>
-  </data>
-  <data name="team_role_no_member" xml:space="preserve">
-    <value>Δεν είναι μέλος της ομάδας</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside an email of the role that no member of the team has.</comment>
-  </data>
   <data name="team_role_no_rules" xml:space="preserve">
     <value>Κανένας κανόνας δεν δίνει εδώ πρόσβαση σε κάτι.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.</comment>
-  </data>
-  <data name="team_role_none" xml:space="preserve">
-    <value>Αυτή η ομάδα δεν έχει ακόμη δικούς της ρόλους.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the list holds no role yet.</comment>
   </data>
   <data name="team_role_not_in_force" xml:space="preserve">
     <value>Ισχύει μόλις αποθηκευτεί ξανά η πολιτική</value>
@@ -32659,73 +32207,9 @@
     <value>Κανείς δεν έχει δεχτεί ακόμη αυτό το άτομο στην ομάδα, γι’ αυτό ο ρόλος του δεν μπορεί να αλλάξει.</value>
     <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
-  <data name="team_role_outside" xml:space="preserve">
-    <value>Εκτός εύρους</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that does not move.</comment>
-  </data>
   <data name="team_role_people" xml:space="preserve">
     <value>Ποιος έχει αυτόν τον ρόλο</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.</comment>
-  </data>
-  <data name="team_role_people_add" xml:space="preserve">
-    <value>Προσθήκη ατόμων με email</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of the emails of people to add.</comment>
-  </data>
-  <data name="team_role_preview" xml:space="preserve">
-    <value>Αυτή η συσκευή μπορεί να δείξει την αλλαγή, αλλά όχι να την αποθηκεύσει.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot sign the team's rules.</comment>
-  </data>
-  <data name="team_role_range" xml:space="preserve">
-    <value>Εύρος διευθύνσεων</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_range_hint" xml:space="preserve">
-    <value>Προαιρετικό: μέγεθος από /24 έως /20 ή εύρος του δικτύου</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_reach" xml:space="preserve">
-    <value>Πού έχει πρόσβαση</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads what the role's people and devices can reach.</comment>
-  </data>
-  <data name="team_role_reach_add" xml:space="preserve">
-    <value>Προσθήκη πρόσβασης</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of what the role is to reach as well.</comment>
-  </data>
-  <data name="team_role_reach_hint" xml:space="preserve">
-    <value>Μία ανά γραμμή, για παράδειγμα {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of what the role is to reach.</comment>
-  </data>
-  <data name="team_role_reach_more" xml:space="preserve">
-    <value>Οι κανόνες πρόσβασης της ομάδας τού δίνουν περισσότερα.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the rules' own text gives the role access that this page does not list.</comment>
-  </data>
-  <data name="team_role_readers" xml:space="preserve">
-    <value>Αναγνώστες του {0}: προστέθηκαν {1}, αφαιρέθηκαν {2}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many devices may read a repo from the change on, and how many no longer may.</comment>
-  </data>
-  <data name="team_role_remove" xml:space="preserve">
-    <value>Αφαίρεση ρόλου</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): shows what taking the role away does, and on that page signs it.</comment>
-  </data>
-  <data name="team_role_remove_effect" xml:space="preserve">
-    <value>Τα άτομα και οι διακομιστές του χάνουν αμέσως την πρόσβαση που δίνει. Οι συσκευές του κρατούν τις διευθύνσεις τους.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does.</comment>
-  </data>
-  <data name="team_role_remove_moves" xml:space="preserve">
-    <value>Μια συσκευή με άλλον ρόλο μεταφέρεται στο εύρος εκείνου του ρόλου.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does to a device with a second role.</comment>
-  </data>
-  <data name="team_role_rights" xml:space="preserve">
-    <value>Δικαιώματα διαχείρισης</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads the built-in role whose management rights the role's people are given.</comment>
-  </data>
-  <data name="team_role_rights_due" xml:space="preserve">
-    <value>Τα δικαιώματα διαχείρισης δεν έχουν δοθεί ακόμη</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a person the role gives management rights, whose own role has not been changed for them yet.</comment>
-  </data>
-  <data name="team_role_rights_kept" xml:space="preserve">
-    <value>Το {0} διατηρεί τον ρόλο {1} μέχρι να πάρει άλλον.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): a change of the role leaves a person's built-in role as it is.</comment>
   </data>
   <data name="team_role_rule_number" xml:space="preserve">
     <value>Κανόνας {}</value>
@@ -32735,29 +32219,9 @@
     <value>Μόνο αφού κάποιος εγκρίνει ένα αίτημα</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.</comment>
   </data>
-  <data name="team_role_rules" xml:space="preserve">
-    <value>Κανόνες πρόσβασης: προστέθηκαν {0}, αφαιρέθηκαν {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many access rules the change adds and takes away.</comment>
-  </data>
   <data name="team_role_rules_shown" xml:space="preserve">
     <value>Οι πρώτοι {0} από {1} κανόνες</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.</comment>
-  </data>
-  <data name="team_role_save" xml:space="preserve">
-    <value>Υπογραφή και αποθήκευση</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): signs and saves the change that the page shows.</comment>
-  </data>
-  <data name="team_role_stands" xml:space="preserve">
-    <value>Το {0} αντιστοιχεί στο {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the member an email or the id a name of the rules is signed as.</comment>
-  </data>
-  <data name="team_role_stood" xml:space="preserve">
-    <value>Πριν: {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the id the same name was signed as before.</comment>
-  </data>
-  <data name="team_role_stranger" xml:space="preserve">
-    <value>Το {0} αντιστοιχεί στο {1}, που δεν είναι μέλος αυτού του δικτύου.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an email of the rules that names nobody in the network.</comment>
   </data>
   <data name="team_role_tag" xml:space="preserve">
     <value>Ετικέτα</value>
@@ -32778,18 +32242,6 @@
   <data name="team_role_temporary_device" xml:space="preserve">
     <value>Προσωρινή συσκευή</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md): a fact about one device in the list of those that carry a tag. The device is removed by itself when it goes offline. The key team_key_ephemeral has the same words for many.</comment>
-  </data>
-  <data name="team_role_tests_fail" xml:space="preserve">
-    <value>Δεν γίνεται αποθήκευση. Δοκιμές των κανόνων πρόσβασης της ομάδας που θα αποτύγχαναν: {}.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the team's own tests of its rules stop the save.</comment>
-  </data>
-  <data name="team_role_unseated" xml:space="preserve">
-    <value>Συσκευές που περιμένουν χωρίς κλειδί για το {0}: {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): devices the change lets read a repo that cannot be given its key yet.</comment>
-  </data>
-  <data name="team_role_usage" xml:space="preserve">
-    <value>{0} από {1} διευθύνσεις σε χρήση</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how much of a role's address range is in use.</comment>
   </data>
   <data name="team_roles" xml:space="preserve">
     <value>Ρόλοι</value>
@@ -33866,10 +33318,6 @@
   <data name="team_wait_gone" xml:space="preserve">
     <value>Αυτή η συσκευή δεν περιμένει πια.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_joins_as" xml:space="preserve">
-    <value>Αυτή είναι η πρώτη συσκευή ενός ατόμου που προσκαλέσατε. Η έγκρισή της συνδέει το άτομο και στην ομάδα με τον ρόλο: {}.</value>
-    <comment>Account › Team, a device that waits for approval: it belongs to a person this device invited, and approving it gives them {role}, a role's name such as Member, Billing admin or Auditor.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
     <value>Δεν μπορείτε ακόμη να απορρίψετε μια συσκευή. Αν δεν γνωρίζετε αυτήν, αφήστε την. Δεν έχει πρόσβαση μέχρι να την εγκρίνει κάποιος.</value>

@@ -93,6 +93,14 @@ class ConnectedAppsScreen final : public ListScreen<Controller, Snapshot, Site> 
  private:
   void ShowSites(const Snapshot* snapshot) {
     std::vector<kit::Item> head;
+    // what uses the account without a sign-in at a site
+    head.push_back({.key = "applications",
+                    .part = kit::Group{{{.key = "applications",
+                                         .title = Loc("applications_title"),
+                                         .whole = true,
+                                         .supporting = Loc("applications_line"),
+                                         .end = kit::End::Go(),
+                                         .press = [this] { context().open({kApplications}); }}}}});
     if (snapshot && snapshot->size_id != urnet::SidecarSizeSmall) {
       head.push_back({.key = "search",
                       .part = kit::Search{.name = Loc("connected_apps_search"),

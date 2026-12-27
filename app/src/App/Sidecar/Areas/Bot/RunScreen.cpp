@@ -17,12 +17,15 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/LeftOpenNotice.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/RunActs.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/ConnectionsScreen.h"
+#include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -47,6 +50,7 @@ class RunScreen final : public Screen {
         head_({.sessions = [this] { Go("T9"); },
                .harnesses = [this] { Go("T2"); },
                .models = [this] { GoToModels(); },
+               .plans = [this] { Go("A6"); },
                .agents = [this] { Go("T5"); },
                .balance = [this] { Go("T7"); },
                .leftOpen = [this] { Go(view_.leftOpen && OnlyKeptWork(*view_.leftOpen) ? "T85" : "T35"); }}),
@@ -67,12 +71,22 @@ class RunScreen final : public Screen {
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
                  .calendars = [this] { this->context().follow(Section::Account, {{"settings"}, {"calendars"}}); },
+                 .host = &context.host,
                  .model = [this] { GoToModels(); },
                  .files = [this](const std::string& key,
                                  const std::string& text) { return FilesIn(key, text); },
                  .file = [this](const std::string& path) { Go("T44", ArgumentOf({agentId_, path})); },
                  .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
-                 .menu = redact_.flyout()}),
+                 .menu = redact_.flyout(),
+                 .jobStop =
+                     [this](const std::string& jobId) {
+                       if (!view_.run) return ThreadLinks::JobStop::No;
+                       return IsStoppingJob(view_.run->acts, jobId) ? ThreadLinks::JobStop::Asked
+                                                                    : ThreadLinks::JobStop::Offered;
+                     },
+                 .stopJob = [this](const std::string& jobId) {
+                   OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
+                 }}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
@@ -132,6 +146,7 @@ class RunScreen final : public Screen {
           known_ = true;
           Follow();
           Draw();
+          TakeActs();
           FollowCommands();
         });
     approvals_ = &Hold<urnet::SidecarAgentApprovalsViewController, urnet::SidecarAgentApprovalsSnapshot>(
@@ -238,6 +253,8 @@ class RunScreen final : public Screen {
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
     if (sample.sheet == "secrets") deciding_ = true;
+    if (sample.sheet == "reach") redactedOn_ = -1;
+    if (sample.sheet == "files") inFiles_ = true;
     if (sample.sheet == "task") writes_ = true;
     if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
@@ -321,7 +338,9 @@ class RunScreen final : public Screen {
     runId_ = run;
     link_->SetAgent(agent);
     if (session) compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBot);
-    details_ = deciding_ = isStopping_ = false;
+    details_ = deciding_ = isStopping_ = inFiles_ = false;
+    redactedOn_.reset();
+    filesAsked_.reset();
     disclosing_.clear();
     request_.clear();
     changing_.reset();
@@ -448,6 +467,10 @@ class RunScreen final : public Screen {
                   request_ = text;
                   DrawSheet();
                 },
+            .connect =
+                [this](const urnet::SidecarRunRequestService& service) {
+                  Go("connected_services", settings::ConnectionsArgument(service.service_id, service.feature_ids, service.connection));
+                },
             .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); },
             .credit = [this] { Go("T7"); }};
   }
@@ -523,8 +546,10 @@ class RunScreen final : public Screen {
     bool running = false;
     bool older_unavailable = false;
     bool incomplete = false;
-    // what the person said that the run has not taken yet
+    // what the person said that the run has not taken yet, from a core that can't give one back
     std::vector<std::string> waits;
+    // the same one by one, from one that can
+    std::vector<std::string> queued;
     // the rows that wait on the person, each with its version
     std::vector<std::pair<std::string, int64_t>> waiting;
     // where "Stop asking in this session" stands
@@ -534,8 +559,11 @@ class RunScreen final : public Screen {
     bool operator==(const Around&) const = default;
   };
   static Around AroundOf(const urnet::SidecarThreadSnapshot& thread) {
-    std::vector<std::string> waits = ValuesOf(thread.steering);
-    waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
+    std::vector<std::string> waits;
+    if (ValuesOf(thread.queued).empty()) {
+      waits = ValuesOf(thread.steering);
+      waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
+    }
     std::vector<std::pair<std::string, int64_t>> waiting;
     for (const ThreadRow& row : ValuesOf(thread.waiting)) waiting.emplace_back(row.key, row.version);
     std::string output;
@@ -549,6 +577,7 @@ class RunScreen final : public Screen {
             .older_unavailable = thread.older_unavailable,
             .incomplete = thread.incomplete,
             .waits = std::move(waits),
+            .queued = QueuedEdition(thread.queued),
             .waiting = std::move(waiting),
             .stopAsking = thread.stop_asking_id,
             .output = std::move(output)};
@@ -770,6 +799,11 @@ class RunScreen final : public Screen {
       for (const std::string& text : around_.waits) {
         items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
       }
+      const RunActs acts = view_.run ? view_.run->acts : RunActs{};
+      AddQueued(items, view_.thread->queued, acts, [this](const std::string& messageId) {
+        OnRun([messageId](const RunController& c) { c.takeBack(messageId); });
+      });
+      AddRunActFailed(items, acts);
     }
     if (view_.run) {
       kit::Group commands;
@@ -868,6 +902,18 @@ class RunScreen final : public Screen {
     composer_.Show(std::move(state));
   }
 
+  // The rows of the jobs say which of them were told to stop. A message that came back is in
+  // the field already, and so is the cursor then: the button it was pressed on is gone.
+  void TakeActs() {
+    const RunActs acts = view_.run ? view_.run->acts : RunActs{};
+    if (std::vector<std::string> stopping = StoppingJobs(acts); stopping_ != stopping) {
+      stopping_ = std::move(stopping);
+      thread_.Redraw();
+    }
+    const int64_t returned = acts ? acts->returned_count : 0;
+    if (std::exchange(returnedCount_, returned) < returned) composer_.Focus();
+  }
+
   void OnDraft(const std::string& text) {
     draft_->Set(text);
     OnRun([text](const RunController& c) { c.setDraft(text); });
@@ -912,6 +958,13 @@ class RunScreen final : public Screen {
     if (Disclosing()) return "disclosure";
     if (!request_.empty()) return "request";
     if (view_.secrets && view_.secrets->now.Preview) return "redact";
+    if (view_.secrets) {
+      if (!settings::StillAsks(*view_.secrets, secretsBusy_, filesAsked_)) filesAsked_.reset();
+      if (filesAsked_) return "files-ask";
+      if (inFiles_) return "files";
+      // what a redaction doesn't reach, once its answer came
+      if (redactedOn_ && *redactedOn_ != view_.secrets->version && !view_.secrets->now.Unreached.empty()) return "reach";
+    }
     const auto* deadline = Of(view_.deadline);
     // the time is another run's no longer than that one's card shows
     if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
@@ -960,13 +1013,55 @@ class RunScreen final : public Screen {
     sheet_.Show(root(), context(), wanted);
   }
 
+  // The harnesses' own files that may hold what was redacted in this run.
+  SheetParts FilesSheet() {
+    SheetParts sheet{.title = Loc("private_files_title"), .leave = Loc("close")};
+    sheet.items = settings::HarnessFilesItems(
+        *view_.secrets, secretsBusy_,
+        {.search =
+             [this] {
+               AskPrivacy()([version = view_.secrets->version](const settings::PrivacyController& c) {
+                 c.searchStores(version, -1);
+               });
+             },
+         .ask =
+             [this](const settings::HarnessFilesAsked& asked) {
+               filesAsked_ = asked;
+               DrawSheet();
+             }});
+    return sheet;
+  }
+
   SheetParts PartsOf(const std::string& sheet) {
     const AsksRun ask = [this](std::function<void(const RunController&)> act) { OnRun(std::move(act)); };
     if (sheet == "compact") return CompactSheet(*view_.run->compact, focus_, ask);
     if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
     if (sheet == "request") return RequestSheet(request_);
-    if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
+    if (sheet == "redact") {
+      return RedactSheet(*view_.secrets, secretsBusy_, [this](std::function<void(const settings::PrivacyController&)> act) {
+        redactedOn_ = view_.secrets->version;
+        AskPrivacy()(std::move(act));
+      });
+    }
+    if (sheet == "reach") {
+      return ReachSheet(*view_.secrets, [this] {
+        redactedOn_.reset();
+        inFiles_ = true;
+        DrawSheet();
+      });
+    }
+    if (sheet == "files") return FilesSheet();
+    if (sheet == "files-ask") {
+      auto question = settings::HarnessFilesQuestion(*view_.secrets, *filesAsked_, [this, asked = *filesAsked_] {
+        // once, and of the reading that was asked about
+        if (!view_.secrets || !settings::StillAsks(*view_.secrets, secretsBusy_, filesAsked_)) return;
+        filesAsked_.reset();
+        AskPrivacy()([asked](const settings::PrivacyController& c) { c.redactStore(asked.version, asked.index, asked.all); });
+        DrawSheet();
+      });
+      return question ? *std::move(question) : FilesSheet();
+    }
     if (sheet == "task") {
       return AttachedSendSheet(Sending(),
                                {.text = task_,
@@ -985,7 +1080,7 @@ class RunScreen final : public Screen {
                                AskAttached());
     }
     if (sheet == "secrets") {
-      return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] {
+      return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] { redactedOn_ = view_.secrets->version; }, [this] {
         deciding_ = false;
         DrawSheet();
         Go("privacy");
@@ -1050,6 +1145,13 @@ class RunScreen final : public Screen {
         left->now.Preview.reset();
         view_.secrets = left;
       }
+    } else if (sheet == "reach") {
+      redactedOn_.reset();
+    } else if (sheet == "files") {
+      inFiles_ = false;
+    } else if (sheet == "files-ask") {
+      // back to the files
+      filesAsked_.reset();
     } else if (sheet == "output") {
       OnThread([](const ThreadController& c) { c.closeOutput(); });
     } else {
@@ -1090,6 +1192,8 @@ class RunScreen final : public Screen {
       OnRun([](const RunController& c) { c.screenOpened(); });
       if (id == urnet::SidecarBotCommandModel) GoToModels();
       if (id == urnet::SidecarBotCommandOpen) Go("T9", words);
+      // the words of a file to look for, which open nothing by themselves
+      if (id == urnet::SidecarBotOpenFile) Go("T44", ArgumentOf({agentId_, words, "", "", "find"}));
       if (id == urnet::SidecarBotCommandSkills) Go("T54", words);
       if (id == urnet::SidecarBotCommandTemplates) Go("T50", words);
     }
@@ -1159,6 +1263,9 @@ class RunScreen final : public Screen {
   const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;
+  // what the last snapshot said of the acts on one job or message (TakeActs)
+  std::vector<std::string> stopping_;
+  int64_t returnedCount_ = 0;
 
   bool details_ = false;
   // the turn was asked to stop, at this version of the run
@@ -1166,6 +1273,11 @@ class RunScreen final : public Screen {
   int64_t stopVersion_ = 0;
   // the secrets found in the run are decided about
   bool deciding_ = false;
+  // the reading that something was redacted on, until what it doesn't reach was read
+  std::optional<int64_t> redactedOn_;
+  // the harnesses' own files, and the question about some of them
+  bool inFiles_ = false;
+  std::optional<settings::HarnessFilesAsked> filesAsked_;
   bool secretsBusy_ = false;
   // a task for the session that `offer_` names is written, or on its way there
   std::string offer_;

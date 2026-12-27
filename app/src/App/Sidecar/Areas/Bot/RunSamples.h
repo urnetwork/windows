@@ -12,5 +12,7 @@ void AddRunSamples(Areas& areas);
 // The same thread for other pages that show one: at work with a question that waits on the
 // person, or as it ended.
 urnet::SidecarThreadSnapshot SampleThread(bool asks);
+// One with jobs beside the agent and messages that wait, where one could not be taken back.
+urnet::SidecarThreadSnapshot SampleJobs();
 
 }  // namespace urnw::sidecar::bot

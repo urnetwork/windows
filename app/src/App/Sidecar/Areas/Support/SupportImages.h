@@ -42,7 +42,7 @@ class SupportImages : public std::enable_shared_from_this<SupportImages> {
   void Sweep(std::set<std::string> named);
 
  private:
-  explicit SupportImages(std::string directory) : directory_(std::move(directory)) {}
+  explicit SupportImages(std::string directory);
 
   const std::string directory_;
   const ImageSettings settings_;

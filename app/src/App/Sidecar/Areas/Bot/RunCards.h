@@ -41,6 +41,8 @@ struct RunCardActs {
   std::function<void(const std::string& key)> disclosure;
   // the whole request of a delivery, which its card may show in part
   std::function<void(const std::string& text)> request;
+  // the connected services, with what an agent asked for chosen
+  std::function<void(const urnet::SidecarRunRequestService& service)> connect;
   // the page of the person's provider key `key`
   std::function<void(const std::string& key)> providerKey;
   // the compute balance's page, where credit is added

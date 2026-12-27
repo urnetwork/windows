@@ -303,6 +303,28 @@ void TestNothingToSay() {
   CHECK(!EventsModeKey("new_state"));
 }
 
+// The page Spam. What isn't known here is said at its widest, and asked about first.
+void TestSpamPage() {
+  constexpr const char* kNew = "new_state";
+  CHECK(Is(SpamChoiceKey("filter"), "burner_spam_model_filter"));
+  CHECK(Is(SpamChoiceKey("device"), "burner_spam_model_device"));
+  CHECK(!SpamChoiceKey("sealed"));
+  CHECK(!SpamChoiceLine("filter").key);
+  CHECK(Is(SpamChoiceLine("device").key, "burner_spam_model_device_line"));
+  CHECK(Is(SpamChoiceLine("sealed").key, "burner_spam_model_sealed_line"));
+  CHECK(Is(SpamChoiceLine("key").key, "burner_spam_model_key_line"));
+  CHECK(SpamChoiceLine("key").names && SpamChoiceLine("provider").names && !SpamChoiceLine("sealed").names);
+  CHECK(Is(SpamChoiceLine(kNew).key, "burner_spam_model_provider_line"));
+  CHECK(!SpamChoiceAsks("filter"));
+  CHECK(!SpamChoiceAsks("device"));
+  for (const char* away : {"sealed", "provider", "key", "new_state"}) CHECK(SpamChoiceAsks(away));
+  CHECK(!SpamWhyKey(""));
+  CHECK(Is(SpamWhyKey("model_unread"), "burner_rule_model_unread"));
+  CHECK(Is(SpamWhyKey("disclosure"), "burner_spam_why_disclosure"));
+  CHECK(Is(SpamWhyKey("day_limit"), "burner_spam_why_day_limit"));
+  CHECK(Is(SpamWhyKey(kNew), "burner_spam_failed"));
+}
+
 void TestWords() {
   CHECK(Is(EventsModeKey("ask"), "settings_auto_approval_ask"));
   CHECK(Is(EventsModeKey("auto"), "auto"));
@@ -312,9 +334,20 @@ void TestWords() {
   CHECK(Is(NoticeKey("failed", "archive", true), "burner_undo_failed"));
   CHECK(Is(NoticeKey("failed", "archive", false), "burner_change_failed"));
   CHECK(Is(NoticeKey("done", "not_spam", false), "burner_done_not_spam"));
+  // a report says what became of itself, never that something was done to the message
+  CHECK(!NoticeKey("done", "report", false));
+  CHECK(!ReportKey(""));
+  CHECK(Is(ReportKey("waiting"), "burner_spam_report_waiting"));
+  CHECK(Is(ReportKey("sent"), "burner_spam_reported"));
+  CHECK(Is(ReportAskKey("network"), "burner_spam_report_ask"));
+  CHECK(Is(ReportAskKey("provider"), "burner_spam_report_ask_provider"));
+  CHECK(Is(ActKey("report"), "burner_spam_report_yes"));
   // the filter's word takes its number only where there is one
   CHECK(Is(SpamKey("filter", 97), "burner_spam_filter"));
   CHECK(Is(SpamKey("filter", -1), "burner_spam_filter_plain"));
+  // a model answers yes or no: it goes by its name, and never by a number
+  CHECK(Is(SpamKey("model", 97, true), "burner_spam_by_model"));
+  CHECK(Is(SpamKey("model", 97), "burner_spam_by_model_plain"));
   CHECK(Is(ChoiceKey("keep"), "burner_cleanup_keep"));
   CHECK(Is(ChoiceKey("unsubscribe_block"), "burner_cleanup_both"));
   CHECK(Is(UnsubscribeWhyKey(""), "burner_cleanup_signed"));
@@ -466,6 +499,7 @@ int main() {
   TestWhen();
   TestNothingToSay();
   TestWords();
+  TestSpamPage();
   TestMessageText();
   TestSentMessage();
   TestFiles();

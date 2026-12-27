@@ -6,6 +6,7 @@
 #include "pch.h"
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/Areas.h"
 
@@ -15,6 +16,7 @@ namespace urnw::sidecar {
 void AddAccount(Areas& areas) {
   account::AddAccountSignIn(areas);
   account::AddConnectedApps(areas);
+  account::AddApplications(areas);
   account::AddDeletedNetwork(areas);
   account::AddLeftData(areas);
   account::AddLostKeys(areas);
@@ -28,6 +30,7 @@ void AddAccount(Areas& areas) {
   account::AddSharedSessions(areas);
   account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
+  account::AddTeamInvites(areas);
   account::AddTeamJoin(areas);
   account::AddTeamAsk(areas);
   account::AddTeamRoles(areas);
@@ -36,6 +39,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamRules(areas);
   account::AddTeamWaiting(areas);
   account::AddTeamSignIn(areas);
+  account::AddTeamGroupRoles(areas);
   account::AddTeamRepairSamples(areas);
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
@@ -44,6 +48,10 @@ void AddAccount(Areas& areas) {
   account::AddFileLinks(areas);
   account::AddNetworkShares(areas);
   account::AddPublicNames(areas);
+  account::AddName(areas);
+  account::AddNameAddresses(areas);
+  account::AddNameCase(areas);
+  account::AddNameForms(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);

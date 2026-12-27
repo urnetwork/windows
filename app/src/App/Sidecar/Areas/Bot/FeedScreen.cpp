@@ -349,6 +349,9 @@ class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
       }
     }
     waiting_.Show(cards);
+    if (approvals_ && approvals_->requests_unread) {
+      items.push_back({.key = "requests-unread", .part = kit::Note{Loc("bot_agents_requests_unread")}});
+    }
     if (!cards.empty()) {
       items.push_back({.key = "waiting",
                        .part = kit::Custom{.make = [this] { return waiting_.root(); },

@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Words.h"
@@ -41,6 +42,8 @@ std::optional<hstring> ValueText(const Value& value) {
   const std::string& kind = value.kind_id;
   if (kind == urnet::SidecarApprovalValueCount) return kit::CountText(value.number);
   if (kind == urnet::SidecarApprovalValueTime) return DateTimeText(value.number);
+  // without its time of day, which nobody has to know
+  if (kind == urnet::SidecarApprovalValueDay) return DayText(value.number);
   if (kind == urnet::SidecarApprovalValueAmount) {
     if (value.text != "USD") return std::nullopt;
     return kit::MoneyText(value.number, kit::MoneyForm::Exact);
@@ -57,12 +60,31 @@ std::optional<hstring> ValueText(const Value& value) {
   return std::nullopt;
 }
 
+// Which browsers letting this one in also signs out, "" for any other note.
+hstring SignsOutText(const Note& note) {
+  SignedOut out;
+  for (const Value& value : ValuesOf(note.values)) {
+    if (value.id == "count") {
+      out.count = value.number;
+    } else if (value.id == "days") {
+      out.days = value.number;
+    } else if (value.id == "device") {
+      // without a name the core's own sentence is the better one
+      if (!value.text.empty()) out.device = NameText(value.text);
+    } else if (value.id == "day") {
+      out.day = ValueText(value).value_or(hstring{});
+    }
+  }
+  return SignsOutWords(note.id, out);
+}
+
 // The note in this build's words, empty where they don't say all of it: then the core's own
 // sentence stands, which has its values in it. The words name the line that the note is
 // about, or the device that may have done the act already and when it began, or a time.
 hstring NoteWords(const Note& note) {
   const std::string_view key = ApprovalKey("approval_note_", note.id);
   if (key.empty()) return {};
+  if (SignsOutFormOf(note.id).known) return SignsOutText(note);
   const auto& values = ValuesOf(note.values);
   const std::wstring words = Localized(key);
   const bool names = words.find(L'{') != std::wstring::npos;
@@ -190,6 +212,16 @@ void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, con
   };
   for (const Field& field : ValuesOf(fields)) {
     kit::Fact fact = ApprovalFact(field);
+    // the person compares it with the one that the assistant shows: large, whole, and in every
+    // language from the left
+    if (field.label_id == "assistant_code") {
+      endCard();
+      const std::string at = key + "-code-" + std::to_string(cards++);
+      items.push_back({.key = at + "-title", .part = kit::SectionTitle{fact.label}});
+      items.push_back({.key = at, .part = kit::Words{hstring{LeftToRightText(std::wstring_view(fact.value))},
+                                                     kit::WordsUse::Figure}});
+      continue;
+    }
     if (!IsText(field)) {
       facts.facts.push_back(std::move(fact));
       continue;
@@ -366,6 +398,10 @@ void AddApprovalSessionTerms(std::vector<kit::Item>& items, const Session& sessi
     AddSaid(items, "session-replaces",
             Say("agent_access_replaces_theirs", InSentence(DateTimeText(session.replaces_until_millis))),
             kit::Tone::Caution);
+  }
+  if (session.is_copied) {
+    items.push_back({.key = "session-copied",
+                     .part = kit::Note{Say("agent_access_copy_asked", account::HarnessIn(session.harness_name))}});
   }
   if (session.level_id == urnet::SidecarAgentLevelPrompt) {
     items.push_back({.key = "session-cant", .part = kit::Note{Loc("agent_access_cant_yours")}});

@@ -340,7 +340,11 @@ hstring LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineRetrying) {
     return Say("bot_run_retrying", CountIn(line.first), CountIn(line.second));
   }
-  if (what == urnet::SidecarThreadLineSpawned) return Say("bot_run_spawned", InSentence(line.text));
+  if (what == urnet::SidecarThreadLineSpawned) {
+    // on another device, or on a cloud computer
+    if (!line.detail.empty()) return Say("bot_run_spawned_on", InSentence(line.text), InSentence(line.detail));
+    return Say("bot_run_spawned", InSentence(line.text));
+  }
   if (what == urnet::SidecarThreadLineExited) return Say("bot_run_exited", InSentence(line.text));
   if (what == urnet::SidecarThreadLinePlanLimit) return Say("plan_limit_title", InSentence(line.text));
   if (what == urnet::SidecarThreadLineNotesNotStored) {
@@ -364,6 +368,7 @@ hstring ApprovalOutcomeWords(const urnet::SidecarThreadApprovalView& approval) {
   if (approval.automatic) return Loc("bot_run_approved_auto");
   if (approval.state == "approved") return Loc("bot_run_approved");
   if (approval.state == "denied") return Loc("bot_run_denied");
+  if (approval.answer_unsent) return Loc("bot_run_approval_unsent");
   if (approval.state.empty()) return Loc("bot_run_approval_title");
   return Loc("bot_run_approval_closed");
 }

@@ -344,6 +344,13 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
       AddLine(items, "manages", Loc("team_role_manages"), ManagedBy(page));
     }
     AddLine(items, "owners", Loc("team_role_tag_owners"), Selectors(page.owners));
+    if (page.can_follow) {
+      items.push_back({.key = "follows",
+                       .part = kit::Group{{{.key = kTeamGroupRoles,
+                                            .title = Loc("team_groups_follow"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kTeamGroupRoles, ""}); }}}}});
+    }
     items.push_back({.key = "holders-title",
                      .part = kit::SectionTitle{IsTag(role)     ? Loc("team_role_tag_devices")
                                                : IsGroup(role) ? Loc("team_role_group_people")

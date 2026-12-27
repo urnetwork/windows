@@ -5,9 +5,14 @@
 #include "pch.h"
 
 #include <algorithm>
+#include <memory>
 #include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "Sidecar/Areas/Settings/ConnectionReplaces.h"
+#include "Sidecar/Areas/Settings/ConnectionsScreen.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -99,9 +104,17 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
   explicit ConnectionsScreen(const ScreenContext& context)
       : ListScreen(context, Loc("settings_connected_services"), Loc("connections_failed"),
                    {.row = [this](const Connection& connection) { return RowOf(connection); }}) {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      return sidecar.openConnectionsViewController(api);
-    });
+    const std::vector<std::string> asked =
+        context.route.screen == "connected_services" ? bot::IdsOf(context.route.argument) : std::vector<std::string>();
+    if (asked.size() == 2 && asked[0] == "connection") askedLabel_ = asked[1];
+    Open(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openConnectionsViewController(api);
+        },
+        // once: another opening is none that somebody asked for
+        [asked, done = std::make_shared<bool>(false)](const Controller& c) {
+          if (asked.size() == 3 && asked[0] == "service" && !std::exchange(*done, true)) c.chooseAsked(asked[1], asked[2]);
+        });
   }
 
   // For a preview.
@@ -121,6 +134,7 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
     if (snapshot) list().Show(snapshot->list, snapshot->rows);
     if (marks) list().Redraw();
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (shown_) OpenAsked(ValuesOf(shown_->rows));
     // the rows are the list's
     if (shown_) shown_->rows.reset();
     // what waits on its disclosure says so on its own page
@@ -137,6 +151,14 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
 
  private:
   bool Idle() const { return shown_->act_id.empty(); }
+
+  // The connection that an agent wants more of, once it is read.
+  void OpenAsked(const std::vector<Connection>& rows) {
+    if (askedLabel_.empty() || rows.empty()) return;
+    const std::string label = std::exchange(askedLabel_, {});
+    const auto found = std::find_if(rows.begin(), rows.end(), [&label](const Connection& row) { return row.label == label; });
+    if (found != rows.end() && open_.empty()) open_ = found->key;
+  }
 
   kit::Row RowOf(const Connection& connection) {
     const hstring service = ServiceName(connection);
@@ -477,6 +499,8 @@ class ConnectionsScreen final : public ListScreen<Controller, Snapshot, Connecti
   // the connection that is acted on, and the one that is open
   std::string acting_;
   std::string open_;
+  // the name of the connection that somebody came for, until it is read
+  std::string askedLabel_;
   // what a removed device may still open, where its page is open
   std::string openReplace_;
   SheetSlot ending_;

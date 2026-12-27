@@ -2601,22 +2601,6 @@
     <value>此次批准的新內容</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
   </data>
-  <data name="approval_file_again" xml:space="preserve">
-    <value>再次打開</value>
-    <comment>The same button as approval_file_open once the person has seen that file whole: it shows the file again.</comment>
-  </data>
-  <data name="approval_file_failed" xml:space="preserve">
-    <value>無法顯示此檔案，因此您無法在此批准該訊息。</value>
-    <comment>Android Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this phone cannot approve the message.</comment>
-  </data>
-  <data name="approval_file_open" xml:space="preserve">
-    <value>打開</value>
-    <comment>Android Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.</comment>
-  </data>
-  <data name="approval_files_first" xml:space="preserve">
-    <value>批准前請打開每個檔案。</value>
-    <comment>Android Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.</comment>
-  </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>供支援人員使用</value>
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
@@ -5406,10 +5390,6 @@
     <value>未傳送給 {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
-  <data name="bot_agents_requests_unread" xml:space="preserve">
-    <value>仍在讀取你的智能體的請求，這裡可能缺少一部分。</value>
-    <comment>The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.</comment>
-  </data>
   <data name="bot_agents_search" xml:space="preserve">
     <value>搜尋智能體和訊息</value>
     <comment>The agents’ feed (T5, T6).</comment>
@@ -5650,10 +5630,6 @@
     <value>已合併更改</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
-  <data name="bot_file_open_in" xml:space="preserve">
-    <value>已在 {1} 上以 {0} 開啟</value>
-    <comment>Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.</comment>
-  </data>
   <data name="bot_file_redo" xml:space="preserve">
     <value>重做</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
@@ -5873,10 +5849,6 @@
   <data name="bot_run_approval_title" xml:space="preserve">
     <value>需要批准</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
-  </data>
-  <data name="bot_run_approval_unsent" xml:space="preserve">
-    <value>你已作出回覆，但尚未傳送</value>
-    <comment>Android Bot tab, on the card of an agent's request for approval: the person approved or denied it on this phone, and the phone has not been able to send the answer yet. It goes out by itself and takes no second answer.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
     <value>批准</value>
@@ -7860,14 +7832,6 @@
     <value>已清理 {} 個寄件者</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_cleanup_contacts" xml:space="preserve">
-    <value>略過我通訊錄中的人</value>
-    <comment>Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.</comment>
-  </data>
-  <data name="burner_cleanup_contacts_line" xml:space="preserve">
-    <value>通訊錄中的電郵地址只會在此手機上讀取，絕不會離開手機。</value>
-    <comment>Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.</comment>
-  </data>
   <data name="burner_cleanup_count" xml:space="preserve">
     <value>封鎖精靈 · 待檢視 {} 個寄件者</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -8707,18 +8671,6 @@
   <data name="burner_left_out_text" xml:space="preserve">
     <value>這只是郵件的文字。此裝置無法按寄出時的樣子顯示。</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email whose layout could not be read, so its plain text shows instead.</comment>
-  </data>
-  <data name="burner_limit_bytes" xml:space="preserve">
-    <value>你的網絡已達到計劃的每日郵件總量上限：{}。</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a size, such as 50 MB: how much mail a day the network may send.</comment>
-  </data>
-  <data name="burner_limit_recipients" xml:space="preserve">
-    <value>你的網絡已達到計劃的每日收件人數上限：{}。</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many people a day the network may write to.</comment>
-  </data>
-  <data name="burner_limit_sends" xml:space="preserve">
-    <value>你的網絡已達到計劃的每日傳送次數上限：{}。</value>
-    <comment>What stands before when the app sends an email again that the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person's network has used up what its plan allows in a day, so the mail waits for the next. {limit} is a number: how many times a day the network may send.</comment>
   </data>
   <data name="burner_link_line" xml:space="preserve">
     <value>將在瀏覽器中開啟。請確認你知道它屬於誰。</value>
@@ -13256,34 +13208,6 @@
     <value>刪除我的帳戶</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
-  <data name="delete_account_connections" xml:space="preserve">
-    <value>刪除帳戶亦會結束以下登入：</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.</comment>
-  </data>
-  <data name="delete_account_connections_anyway" xml:space="preserve">
-    <value>仍然刪除</value>
-    <comment>Android, the delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.</comment>
-  </data>
-  <data name="delete_account_connections_check_failed" xml:space="preserve">
-    <value>無法讀取已連接的服務。請再試一次，因為帳戶刪除後，將無法再結束這些服務的登入。</value>
-    <comment>Android, the delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.</comment>
-  </data>
-  <data name="delete_account_connections_checking" xml:space="preserve">
-    <value>正在檢查已連接的服務…</value>
-    <comment>Android, the delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.</comment>
-  </data>
-  <data name="delete_account_connections_not_ended" xml:space="preserve">
-    <value>你的帳戶尚未刪除，因為以下登入未能結束。請再試一次，或仍然刪除帳戶，它們會在一段時間不使用後失效：</value>
-    <comment>Android, the delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.</comment>
-  </data>
-  <data name="delete_account_connections_page" xml:space="preserve">
-    <value>在 {} 的頁面移除 URnetwork 的存取權</value>
-    <comment>Android, the delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.</comment>
-  </data>
-  <data name="delete_account_connections_row" xml:space="preserve">
-    <value>{0}（{1}）</value>
-    <comment>Android, the delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.</comment>
-  </data>
   <data name="delete_account_effect" xml:space="preserve">
     <value>你將無法登入，並失去所有團隊成員資格及個人網絡（如有）。各團隊將保留。</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
@@ -14743,10 +14667,6 @@
   <data name="device_clock_fix_dual_boot" xml:space="preserve">
     <value>如果這部電腦亦執行另一個作業系統，或這是一部虛擬機器，它們可能對硬件時鐘的時區理解不一致：請將兩者都設定為讓硬件時鐘保持 UTC。</value>
     <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
-  </data>
-  <data name="device_clock_settings" xml:space="preserve">
-    <value>日期和時間</value>
-    <comment>The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.</comment>
   </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>此裝置可被發現</value>
@@ -19745,8 +19665,8 @@
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
   </data>
   <data name="models_search_engine_tier_off" xml:space="preserve">
-    <value>{} 的私隱級別關閉期間，不會收到任何搜尋。</value>
-    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.</comment>
+    <value>「{}」關閉期間，此項也關閉。可在「誰能讀到你的工作內容」中找到該設定。</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>{2} 家已驗證的賣家，每百萬 token 輸入 {0} / 輸出 {1} 起</value>
@@ -21093,10 +21013,6 @@
     <value>活躍</value>
     <comment>Android Settings L18 other-device revocation review. Active</comment>
   </data>
-  <data name="other_device_lose" xml:space="preserve">
-    <value>可能會隨此裝置一併遺失</value>
-    <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
   <data name="other_device_lost" xml:space="preserve">
     <value>裝置已遺失</value>
     <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
@@ -21663,8 +21579,8 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_harness_note" xml:space="preserve">
-    <value>為較小的模型提供更多結構，為強大的模型提供較少結構。</value>
-    <comment>The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.</comment>
+    <value>小型模型獲得的指引較詳細，能力較強的模型所需的指引較少。</value>
+    <comment>The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.</comment>
   </data>
   <data name="picker_hidden.other" xml:space="preserve">
     <value>另有 {} 個模型</value>
@@ -21735,16 +21651,16 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.</comment>
   </data>
   <data name="picker_strong" xml:space="preserve">
-    <value>強 harness</value>
-    <comment>The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.</comment>
+    <value>強模型模式</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.</comment>
   </data>
   <data name="picker_use_for" xml:space="preserve">
     <value>用於{}</value>
     <comment>The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.</comment>
   </data>
   <data name="picker_weak" xml:space="preserve">
-    <value>弱 harness</value>
-    <comment>The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.</comment>
+    <value>弱模型模式</value>
+    <comment>The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.</comment>
   </data>
   <data name="picker_why_best" xml:space="preserve">
     <value>以你的金錢和時間完成最多的工作</value>
@@ -22222,10 +22138,6 @@
     <value>符合 {0} 處 · 執行 {1} 次 · 匯出 {2} 次</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
-  <data name="private_counts_more" xml:space="preserve">
-    <value>記憶筆記 {0} 則 · 討論串 {1} 個 · 其他記錄 {2} 則</value>
-    <comment>Android confirmation of a redaction: where else the value stands, under the matches, runs and exports.</comment>
-  </data>
   <data name="private_decision" xml:space="preserve">
     <value>決定</value>
     <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
@@ -22425,14 +22337,6 @@
   <data name="private_title" xml:space="preserve">
     <value>私隱</value>
     <comment>Android privacy settings and secure prompts. The title text.</comment>
-  </data>
-  <data name="private_unreached" xml:space="preserve">
-    <value>之前的終端機輸出和記錄、貼上緩衝區、通知、螢幕截圖以及已貼上的副本可能仍包含此文字。</value>
-    <comment>Android, after a redaction: the places no program can take the text back from.</comment>
-  </data>
-  <data name="private_unverified" xml:space="preserve">
-    <value>未確認。沒有傳送任何內容。請重試。</value>
-    <comment>Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.</comment>
   </data>
   <data name="private_use_run" xml:space="preserve">
     <value>用於這次執行</value>
@@ -23354,10 +23258,6 @@
     <value>目前誰都無法開啟：你的網絡已關閉分享，或此裝置尚未讀取其設定</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
-  <data name="programs_share_description" xml:space="preserve">
-    <value>說明（選填）</value>
-    <comment>The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.</comment>
-  </data>
   <data name="programs_share_held" xml:space="preserve">
     <value>你的網絡設定目前只允許其成員開啟</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
@@ -24272,7 +24172,7 @@
   </data>
   <data name="publish_name_ended_restarted" xml:space="preserve">
     <value>因 ur 或應用程式在電腦上重新啟動而終止。現在沒有人可以存取它。</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
   </data>
   <data name="publish_name_ended_rules" xml:space="preserve">
     <value>網絡規則不允許使用此名稱，因此未有開放任何內容。</value>
@@ -24403,7 +24303,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
   </data>
   <data name="publish_name_next" xml:space="preserve">
-    <value>接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，並在 ur 或應用程式在那裏重新啟動時終止。</value>
+    <value>接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_no_enclave" xml:space="preserve">
@@ -24439,7 +24339,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，並在 ur 或應用程式在那裏重新啟動時終止。</value>
+    <value>接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
@@ -24521,6 +24421,34 @@
   <data name="publish_name_until_ended" xml:space="preserve">
     <value>直到我結束為止</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
+  </data>
+  <data name="publish_name_waiting_changed" xml:space="preserve">
+    <value>未開放：該連接埠上是另一個程式，或電腦無法識別的程式。要將名稱給它，請停止此項並重新發佈。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.</comment>
+  </data>
+  <data name="publish_name_waiting_failed" xml:space="preserve">
+    <value>尚未開放：無法開放。電腦會自動重試。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.</comment>
+  </data>
+  <data name="publish_name_waiting_network" xml:space="preserve">
+    <value>尚未開放：電腦仍在連接你的網絡。之後會自動開放。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.</comment>
+  </data>
+  <data name="publish_name_waiting_plan" xml:space="preserve">
+    <value>未開放：你的方案目前不允許此地址。允許後會自動開放。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.</comment>
+  </data>
+  <data name="publish_name_waiting_port_closed" xml:space="preserve">
+    <value>未開放：該連接埠上沒有程式。程式重新執行後會自動開放。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.</comment>
+  </data>
+  <data name="publish_name_waiting_rules" xml:space="preserve">
+    <value>未開放：網絡的規則目前不允許。允許後會自動開放。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.</comment>
+  </data>
+  <data name="publish_name_waiting_taken" xml:space="preserve">
+    <value>未開放：另一部裝置正在使用此名稱。名稱空出後會自動開放。</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>DNS 記錄</value>
@@ -27583,10 +27511,6 @@
     <value>安裝時的下載網站</value>
     <comment>Android personal skill review, setup.</comment>
   </data>
-  <data name="skills_setup_minutes" xml:space="preserve">
-    <value>安裝時限(分鐘)</value>
-    <comment>Android personal skill review: the value beside it is the most minutes the skill's setup may take.</comment>
-  </data>
   <data name="skills_size" xml:space="preserve">
     <value>機器規格</value>
     <comment>Android personal skill review, size.</comment>
@@ -28191,18 +28115,6 @@
     <value>此裝置的快取：{}，無上限</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
-  <data name="storage_cache_change" xml:space="preserve">
-    <value>快取設定</value>
-    <comment>Account › Storage (ST4): the button that opens the editor of this phone's cache of a store another device holds.</comment>
-  </data>
-  <data name="storage_cache_default" xml:space="preserve">
-    <value>此手機的預設值</value>
-    <comment>Account › Storage (ST4): a choice of the cache editor: the size the app sets on phones by itself, 2 GiB.</comment>
-  </data>
-  <data name="storage_cache_line" xml:space="preserve">
-    <value>最久沒有使用的已同步項目會最先移除。你保留作離線使用的內容和等待同步的更改會保留。</value>
-    <comment>Account › Storage (ST4): what a cache at its limit drops, and what it never drops.</comment>
-  </data>
   <data name="storage_cap" xml:space="preserve">
     <value>儲存空間上限</value>
     <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
@@ -28219,21 +28131,9 @@
     <value>這低於目前用量，因此最久未使用的副本會從此裝置移除。等待同步或保留離線的內容會留下。</value>
     <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
   </data>
-  <data name="storage_cap_limit" xml:space="preserve">
-    <value>限制儲存空間</value>
-    <comment>Account › Storage (ST4): a choice of the cap editor: a size the person types.</comment>
-  </data>
-  <data name="storage_cap_line" xml:space="preserve">
-    <value>達到上限後將無法再加入內容。你仍可讀取、刪除和更改設定。</value>
-    <comment>Account › Storage (ST4): what a store at its cap does: files, mail and history are no longer added, while reading, deleting and changing settings still work.</comment>
-  </data>
   <data name="storage_cap_none" xml:space="preserve">
     <value>無上限</value>
     <comment>Account &gt; Storage: this device's storage has no cap</comment>
-  </data>
-  <data name="storage_cap_none_line" xml:space="preserve">
-    <value>使用磁碟可用空間</value>
-    <comment>Account › Storage (ST4): the line under "No cap": the store or the cache may use what the disk has.</comment>
   </data>
   <data name="storage_cap_of" xml:space="preserve">
     <value>上限 {}</value>
@@ -28242,10 +28142,6 @@
   <data name="storage_cap_refuses" xml:space="preserve">
     <value>這低於目前用量。有空間之前，新的檔案、郵件和歷史記錄不會儲存。不會刪除任何內容。</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
-  </data>
-  <data name="storage_cap_size" xml:space="preserve">
-    <value>大小(GB)</value>
-    <comment>Account › Storage (ST4): the label of the field where the person types a cap, in gigabytes, the unit the screen shows its sizes in.</comment>
   </data>
   <data name="storage_cap_store_note" xml:space="preserve">
     <value>達到上限後，有空間之前不會儲存新的檔案、郵件和歷史記錄。仍可閱讀和刪除。</value>
@@ -28355,46 +28251,6 @@
     <value>請在你最先設定的裝置上打開 URnetwork。它會完成你的私人儲存空間設定。</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
-  <data name="storage_format_drop" xml:space="preserve">
-    <value>刪除已移除的歷史記錄</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: history the person removed is deleted.</comment>
-  </data>
-  <data name="storage_format_drop_line" xml:space="preserve">
-    <value>已移除的歷史記錄會在等待期結束後被永久刪除。</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_line" xml:space="preserve">
-    <value>開啟後，某個路徑可以不保留版本，搜尋索引和計劃登入資料會被儲存，歷史記錄可以移除。開啟本身不會刪除任何內容。</value>
-    <comment>Account › Storage (ST4): what storage format 2 allows. "Plan sign-ins" are the person's logins to AI companies' plans.</comment>
-  </data>
-  <data name="storage_format_off" xml:space="preserve">
-    <value>關閉儲存格式 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_off_line" xml:space="preserve">
-    <value>已寫入的內容仍可讀取。由現在起，需要格式 2 的操作會被拒絕，也不會再按此格式刪除任何內容。</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned off.</comment>
-  </data>
-  <data name="storage_format_on" xml:space="preserve">
-    <value>開啟儲存格式 2</value>
-    <comment>Account › Storage (ST4): the title and the button of the question before storage format 2 is turned on.</comment>
-  </data>
-  <data name="storage_format_on_line" xml:space="preserve">
-    <value>儲存庫會在第一次需要此格式的寫入時轉用它，而且不會再轉回去。使用舊版應用程式的裝置在更新之前無法讀取該儲存庫；只有當 URnetwork 的託管儲存空間為你的網絡接受格式 2 後，才能把該儲存庫移到那裡。</value>
-    <comment>Account › Storage (ST4): the question's text before storage format 2 is turned on. A repo is one of the person's storage repositories.</comment>
-  </data>
-  <data name="storage_format_purge" xml:space="preserve">
-    <value>刪除被取代的內容</value>
-    <comment>Account › Storage (ST4): a switch under storage format 2, and the title and button of its question: earlier content of a file without versions is deleted.</comment>
-  </data>
-  <data name="storage_format_purge_line" xml:space="preserve">
-    <value>在關閉了版本保留的路徑上，被取代的內容大約一分鐘後會被永久刪除。</value>
-    <comment>Account › Storage (ST4): the question's text before that switch is turned on. The deletion cannot be undone.</comment>
-  </data>
-  <data name="storage_format_switch" xml:space="preserve">
-    <value>儲存格式 2</value>
-    <comment>Account › Storage (ST4): the switch for the second storage format of the store this device holds. 2 is the format's version number.</comment>
-  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>有空間之前，新的檔案、郵件和歷史記錄不會儲存在那裡。仍可閱讀和刪除，收到的郵件會在寄件方等待。</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -28422,34 +28278,6 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>儲存索引器</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
-  </data>
-  <data name="storage_join_approve" xml:space="preserve">
-    <value>在已使用該儲存空間的裝置上批准此裝置，並核對每一位數字是否相同。在電腦上執行：%1$s</value>
-    <comment>The same card, above the safety number: what the person does on another device that already uses the network's storage. %1$s is the command to type there, such as: ur approve device 0193f1a2-….</comment>
-  </data>
-  <data name="storage_join_declined" xml:space="preserve">
-    <value>數字不一致，因此此裝置保留自己的儲存空間。</value>
-    <comment>The same card once the person said the numbers don't match: nothing was joined.</comment>
-  </data>
-  <data name="storage_join_hosted" xml:space="preserve">
-    <value>您的網絡有託管儲存空間。</value>
-    <comment>The same card, for a network on Pro or Team: another of its devices already uses the storage URnetwork hosts for it.</comment>
-  </data>
-  <data name="storage_join_line" xml:space="preserve">
-    <value>加入後，此裝置將使用該儲存空間。它現在保存的內容會留在這裡，直到您移動它們。</value>
-    <comment>The same card, before the person compares the number: what joining changes on this phone.</comment>
-  </data>
-  <data name="storage_join_on" xml:space="preserve">
-    <value>您的網絡將儲存空間保存在 %1$s 上。</value>
-    <comment>The same card: which device holds the network's storage. %1$s is that device's name.</comment>
-  </data>
-  <data name="storage_join_title" xml:space="preserve">
-    <value>加入您網絡的儲存空間</value>
-    <comment>Android Account › Storage, title of the card for a phone that keeps its own storage while its network has shared storage it found.</comment>
-  </data>
-  <data name="storage_join_waiting" xml:space="preserve">
-    <value>正在等待該儲存空間接納此裝置</value>
-    <comment>The same card once the person said the numbers match: another device has yet to admit this phone.</comment>
   </data>
   <data name="storage_keep_offline" xml:space="preserve">
     <value>離線保留</value>
@@ -29663,18 +29491,6 @@
     <value>加入到訊息</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The sheet's title, and what a screen reader says for the paperclip button that opens it.</comment>
   </data>
-  <data name="support_automatic" xml:space="preserve">
-    <value>自動傳送故障報告</value>
-    <comment>The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.</comment>
-  </data>
-  <data name="support_automatic_detail" xml:space="preserve">
-    <value>當應用程式或代理發生故障時，支援團隊會收到故障代碼、發生次數和應用程式版本，不含文字、名稱或檔案。{} 天後停止。</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.</comment>
-  </data>
-  <data name="support_automatic_until" xml:space="preserve">
-    <value>開啟至 {}</value>
-    <comment>The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.</comment>
-  </data>
   <data name="support_bundle_events.other" xml:space="preserve">
     <value>{} 個事件</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The support bundle's preview: how many events it holds. {count} is the number.</comment>
@@ -29814,54 +29630,6 @@
   <data name="support_read_more" xml:space="preserve">
     <value>閱讀全文</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The button beside the notice's one line above the message field: opens the notice's whole text.</comment>
-  </data>
-  <data name="support_record_confirm" xml:space="preserve">
-    <value>清除記錄</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's button that erases the person's own record.</comment>
-  </data>
-  <data name="support_record_count" xml:space="preserve">
-    <value>{0}/{1}</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.</comment>
-  </data>
-  <data name="support_record_done" xml:space="preserve">
-    <value>你的 #{} 記錄已清除。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Once the record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_erase" xml:space="preserve">
-    <value>同時清除我的記錄</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The button on the card. It asks once more before anything is erased.</comment>
-  </data>
-  <data name="support_record_erasing" xml:space="preserve">
-    <value>正在清除你的 #{} 記錄</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. While the record is being erased, over a progress bar. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_failed" xml:space="preserve">
-    <value>你的 #{} 記錄未全部清除。請再試一次以清除其餘部分。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The erasure stopped with a part of the record still there; the button under it erases the rest. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_offer" xml:space="preserve">
-    <value>支援團隊已刪除其保存的 #{} 副本。你自己的記錄仍在你的保險庫中。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. What the card says. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_team" xml:space="preserve">
-    <value>團隊會保留自己的一行記錄：時間、大小及傳送者。只有管理員可以清除該行。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.</comment>
-  </data>
-  <data name="support_record_text" xml:space="preserve">
-    <value>你的保險庫中有關此對話的內容將從你的所有裝置上清除。此操作無法復原。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The dialog's text: what is erased.</comment>
-  </data>
-  <data name="support_record_title" xml:space="preserve">
-    <value>清除你的 #{} 記錄？</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. The title of the dialog that asks before the person's own record is erased. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_record_unread" xml:space="preserve">
-    <value>此裝置無法讀取部分項目，因此它們仍在你的保險庫中。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.</comment>
-  </data>
-  <data name="support_record_waiting" xml:space="preserve">
-    <value>正在等待。你的裝置會自動再試。</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.</comment>
   </data>
   <data name="support_refused" xml:space="preserve">
     <value>你的訊息未能傳送</value>
@@ -30422,10 +30190,6 @@
   <data name="team_access" xml:space="preserve">
     <value>存取</value>
     <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
-  </data>
-  <data name="team_access_rules" xml:space="preserve">
-    <value>存取規則</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the row of the team's access rules, whose screen is coming.</comment>
   </data>
   <data name="team_add" xml:space="preserve">
     <value>加入團隊</value>
@@ -30991,10 +30755,6 @@
     <value>團隊在 URnetwork 上的郵件、已儲存的登入資料、Bot 工作階段和檔案將被永久刪除。任何人都無法恢復。</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
-  <data name="team_device_waiting" xml:space="preserve">
-    <value>此裝置正在等待團隊批准加入。請將此號碼讀給批准的人，對方會看到相同的號碼。</value>
-    <comment>Android, the Team page: on the Team page of a device its Team has not let in yet, over the 60 digits of its safety number.</comment>
-  </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>新增網域</value>
     <comment>Team, domains (TM9). The button, and the title of its sheet.</comment>
@@ -31055,62 +30815,6 @@
     <value>身分提供者</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_bounded" xml:space="preserve">
-    <value>必須在各自期限前透過下一個身分提供者登入的人員：{}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people who can sign in through the team's next provider.</comment>
-  </data>
-  <data name="team_idp_failed" xml:space="preserve">
-    <value>身分提供者未移除。</value>
-    <comment>Android, the Team page: below the provider's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
-  <data name="team_idp_more" xml:space="preserve">
-    <value>團隊的身分提供者比此處列出的更多。</value>
-    <comment>Android, the Team page: the identity provider page, below a list that is not complete.</comment>
-  </data>
-  <data name="team_idp_none" xml:space="preserve">
-    <value>未連接任何身分提供者。</value>
-    <comment>Android, the Team page: the identity provider page, for a team with no provider.</comment>
-  </data>
-  <data name="team_idp_open" xml:space="preserve">
-    <value>移除後存取權限仍然開放的人員：{}。請移除該提供者先前已禁止存取的人員。</value>
-    <comment>Android, the Team page: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.</comment>
-  </data>
-  <data name="team_idp_open_more" xml:space="preserve">
-    <value>保留存取權限的人員比此處列出的更多。團隊記錄中列有所有人。</value>
-    <comment>Android, the Team page: below the people named by team_idp_open, where there are more of them.</comment>
-  </data>
-  <data name="team_idp_over" xml:space="preserve">
-    <value>期限已過、仍無法存取的人員：{}</value>
-    <comment>Android, the Team page: what the removal of an identity provider does to people whose access had ended already.</comment>
-  </data>
-  <data name="team_idp_owner_only" xml:space="preserve">
-    <value>只有擁有人可以移除身分提供者。</value>
-    <comment>Android, the Team page: the identity provider page, for an Admin, and after a removal by somebody who is no longer an Owner.</comment>
-  </data>
-  <data name="team_idp_remove" xml:space="preserve">
-    <value>移除身分提供者 {}</value>
-    <comment>Android, the Team page: title of the dialog that removes an identity provider, and what a screen reader says of its Remove button. The placeholder is the provider's address.</comment>
-  </data>
-  <data name="team_idp_removed" xml:space="preserve">
-    <value>身分提供者已移除。</value>
-    <comment>Android, the Team page: below the provider's address, after its removal.</comment>
-  </data>
-  <data name="team_idp_required" xml:space="preserve">
-    <value>所有人都必須透過身分提供者登入。</value>
-    <comment>Android, the Team page: the identity provider page: the team refuses every other way of signing in.</comment>
-  </data>
-  <data name="team_idp_sync_ends" xml:space="preserve">
-    <value>目錄同步亦會隨之結束。</value>
-    <comment>Android, the Team page: what the removal of an identity provider does: the directory changes nothing in the team any more.</comment>
-  </data>
-  <data name="team_idp_unknown" xml:space="preserve">
-    <value>沒有收到回覆，因此身分提供者可能已被移除。請查看列表，並在團隊記錄中查看誰的存取權限仍然開放。</value>
-    <comment>Android, the Team page: below the provider's address, after a removal that no answer came to.</comment>
-  </data>
-  <data name="team_idp_unread" xml:space="preserve">
-    <value>目前無法讀取身分提供者。</value>
-    <comment>Android, the Team page: the identity provider page: the providers could not be read. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_invite_by" xml:space="preserve">
     <value>邀請人：{}</value>
     <comment>Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.</comment>
@@ -31163,14 +30867,6 @@
     <value>你已加入團隊。團隊中有人批准後，此裝置即可存取。</value>
     <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
   </data>
-  <data name="team_join_failed" xml:space="preserve">
-    <value>無法加入團隊。</value>
-    <comment>Android, the Team page: the server refused the invite or did not answer. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_join_here" xml:space="preserve">
-    <value>此裝置已在該團隊中。</value>
-    <comment>Android, the Team page: the invite is to the Team this device is in already.</comment>
-  </data>
   <data name="team_join_invalid" xml:space="preserve">
     <value>這不是團隊邀請。</value>
     <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
@@ -31179,25 +30875,9 @@
     <value>邀請</value>
     <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
   </data>
-  <data name="team_join_invite" xml:space="preserve">
-    <value>邀請</value>
-    <comment>Android, the Team page: the label of the field a person pastes the invite into.</comment>
-  </data>
-  <data name="team_join_malformed" xml:space="preserve">
-    <value>這不是完整的邀請。請由 ur-invite- 開始複製至結尾。</value>
-    <comment>Android, the Team page: the pasted text is not a whole invite. ur-invite- is how each invite begins and is not translated.</comment>
-  </data>
   <data name="team_join_no_address" xml:space="preserve">
     <value>邀請是發給電郵地址的，而此登入方式沒有電郵。請先在帳戶中加入一個。</value>
     <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
-  </data>
-  <data name="team_join_not_kept" xml:space="preserve">
-    <value>此裝置未能儲存邀請，而進入團隊需要它。請以同一邀請再次加入。</value>
-    <comment>Android, the Team page: the Team took the person in, but this device could not store the invite, which it needs once more to sign in to the Team. The same invite works again.</comment>
-  </data>
-  <data name="team_join_note" xml:space="preserve">
-    <value>貼上團隊傳送給你的完整邀請。</value>
-    <comment>Android, the Team page: the line over the invite's field on the Join a Team page.</comment>
   </data>
   <data name="team_join_open" xml:space="preserve">
     <value>開啟團隊</value>
@@ -31206,10 +30886,6 @@
   <data name="team_join_role" xml:space="preserve">
     <value>你的角色</value>
     <comment>Join a team (TM2 in DESIGN-UI.md), once the person joined: the label before the role that the invitation gave them, such as Member or Admin.</comment>
-  </data>
-  <data name="team_join_seat" xml:space="preserve">
-    <value>團隊沒有空餘名額。管理員新增名額後，你就可以開啟它。</value>
-    <comment>Android, the Team page: every seat the Team paid for is taken, so the Team opens for this person only once one is free.</comment>
   </data>
   <data name="team_join_sign_in" xml:space="preserve">
     <value>請使用收到邀請的電郵地址登入。</value>
@@ -31343,18 +31019,6 @@
     <value>MDM 描述檔</value>
     <comment>Android Team TM2 managed device enrollment</comment>
   </data>
-  <data name="team_network_here" xml:space="preserve">
-    <value>已在此裝置上開啟</value>
-    <comment>Android, the Team page: under the name of the network this device is signed in to, in the list of the person's networks.</comment>
-  </data>
-  <data name="team_network_more" xml:space="preserve">
-    <value>你還有其他網絡未在此顯示。</value>
-    <comment>Android, the Team page: under the list of the person's networks, which shows only the first ones.</comment>
-  </data>
-  <data name="team_network_open" xml:space="preserve">
-    <value>開啟 {}</value>
-    <comment>Android, the Team page: the button that opens the named network on this device.</comment>
-  </data>
   <data name="team_network_switch" xml:space="preserve">
     <value>切換網絡</value>
     <comment>Android Account and Team: Switch network section; status appears on the next line.</comment>
@@ -31378,18 +31042,6 @@
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>此團隊只有一位擁有人。如果該擁有人遺失了裝置，又沒有復原金鑰，就沒有人能指定新的擁有人。請將另一個人也設為擁有人。</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
-  </data>
-  <data name="team_open_failed" xml:space="preserve">
-    <value>無法開啟該網絡。此裝置上沒有任何變更。</value>
-    <comment>Android, the Team page: the other network did not open, and this device is signed in where it was. The server's own sentence can follow on the next line.</comment>
-  </data>
-  <data name="team_open_note" xml:space="preserve">
-    <value>開啟其他網絡會令此裝置登出目前的網絡。</value>
-    <comment>Android, the Team page: over the buttons that open another of the person's networks on this device.</comment>
-  </data>
-  <data name="team_open_phrase" xml:space="preserve">
-    <value>請先在設定中儲存恢復短語。沒有它，你將無法返回此帳戶。</value>
-    <comment>Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
     <value>成員自己的供應商金鑰</value>
@@ -31771,69 +31423,29 @@
     <value>留在團隊中的智能體</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>此人保留下來的代理：%1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
-  <data name="team_remove_anyway" xml:space="preserve">
-    <value>我已閱讀。仍然移除。</value>
-    <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
-  </data>
   <data name="team_remove_devices" xml:space="preserve">
     <value>將失去存取權的裝置</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>失去存取權限的裝置：%1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>對方將在所有裝置上失去對此團隊的存取權，但會保留自己的帳戶。</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
-  <data name="team_remove_failed" xml:space="preserve">
-    <value>此人未被移除。</value>
-    <comment>Android Account › Team › People, below the person's address: nothing was changed. The reason, where there is one, follows on its own line.</comment>
-  </data>
   <data name="team_remove_invites" xml:space="preserve">
     <value>對方發出或收到的未接受邀請亦會失效。</value>
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
-  </data>
-  <data name="team_remove_keeps" xml:space="preserve">
-    <value>此人的裝置不會再從此網絡收到新內容，但會保留已下載的內容。</value>
-    <comment>The same dialog: what the removal can't take back.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>在金鑰到期之前，驗證金鑰的副本仍可加入裝置。</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
   </data>
-  <data name="team_remove_owed" xml:space="preserve">
-    <value>此人已無法登入，但移除尚未簽署。</value>
-    <comment>Android Account › Team › People, below the person's address, above a Try again button: the server already refuses the person, but this admin's signature did not get through, so members still encrypt to the person's devices.</comment>
-  </data>
   <data name="team_remove_pending" xml:space="preserve">
     <value>已在此裝置上簽署。連線後生效。</value>
     <comment>Team. The removal was signed while this device was offline.</comment>
   </data>
-  <data name="team_remove_person" xml:space="preserve">
-    <value>移除 %1$s</value>
-    <comment>Android Account › Team › People, title of the dialog that removes a person from the team, and what a screen reader says of the row's Remove button. %1$s is the person's email address or member ID.</comment>
-  </data>
   <data name="team_remove_projects" xml:space="preserve">
     <value>將獲得新金鑰的項目</value>
     <comment>Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.</comment>
-  </data>
-  <data name="team_remove_services" xml:space="preserve">
-    <value>網絡中保存的此人已連接服務的登入副本會被刪除。不會通知 Google 和 Microsoft。</value>
-    <comment>The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.</comment>
-  </data>
-  <data name="team_remove_signatures" xml:space="preserve">
-    <value>必須簽署的管理員：%1$s。全部簽署後移除才會生效。</value>
-    <comment>The same dialog, in a team whose admins sign such changes together. %1$s is how many admins must sign, this one among them.</comment>
-  </data>
-  <data name="team_remove_waits" xml:space="preserve">
-    <value>已在此簽署。其他管理員也簽署後移除才會生效。</value>
-    <comment>Android Account › Team › People, below the person's address, after a removal other admins must sign too.</comment>
   </data>
   <data name="team_remove_waits_log" xml:space="preserve">
     <value>沒有移除任何人。目前無法讀取團隊的記錄。請再試一次。</value>
@@ -32027,33 +31639,17 @@
     <value>由身分提供者維護</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.</comment>
   </data>
-  <data name="team_role_edit" xml:space="preserve">
-    <value>更改角色</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form that changes a role.</comment>
-  </data>
   <data name="team_role_empty" xml:space="preserve">
     <value>沒有人擁有此角色。</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>到 {} 的 SSH 規則仍未允許任何人進入隔離區。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>政策中已沒有此項。</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.</comment>
   </data>
-  <data name="team_role_group" xml:space="preserve">
-    <value>身分提供者的群組</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of an identity provider's group whose people a new role takes.</comment>
-  </data>
   <data name="team_role_group_empty" xml:space="preserve">
     <value>此群組中沒有人。</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.</comment>
-  </data>
-  <data name="team_role_group_hint" xml:space="preserve">
-    <value>選填，例如 {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of an identity provider's group.</comment>
   </data>
   <data name="team_role_group_people" xml:space="preserve">
     <value>誰在此群組中</value>
@@ -32063,57 +31659,9 @@
     <value>可以管理</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.</comment>
   </data>
-  <data name="team_role_moves_more" xml:space="preserve">
-    <value>還有更多</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.</comment>
-  </data>
-  <data name="team_role_moves_next" xml:space="preserve">
-    <value>在下次更改角色之前，裝置保留現有位址。之後位址會隨角色變動。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the next change of any role turns address moves on.</comment>
-  </data>
-  <data name="team_role_moves_on" xml:space="preserve">
-    <value>開機後會移入該範圍</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that moves into it by itself.</comment>
-  </data>
-  <data name="team_role_moves_room" xml:space="preserve">
-    <value>範圍有空位後會移入</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range, which is full.</comment>
-  </data>
-  <data name="team_role_moves_save" xml:space="preserve">
-    <value>由這次儲存開始，裝置的位址會隨其第一個角色變動。此項無法再關閉。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.</comment>
-  </data>
-  <data name="team_role_moves_unknown" xml:space="preserve">
-    <value>裝置保留現有位址。這裡尚不清楚是否每部裝置都能移動。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.</comment>
-  </data>
-  <data name="team_role_moves_update" xml:space="preserve">
-    <value>在以下裝置更新之前，裝置保留現有位址：</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.</comment>
-  </data>
-  <data name="team_role_name" xml:space="preserve">
-    <value>角色名稱</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a new role's name.</comment>
-  </data>
-  <data name="team_role_new" xml:space="preserve">
-    <value>新角色</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): opens the form of a new role.</comment>
-  </data>
-  <data name="team_role_no_address" xml:space="preserve">
-    <value>尚無位址</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device that has no bridge address yet.</comment>
-  </data>
-  <data name="team_role_no_member" xml:space="preserve">
-    <value>不是團隊成員</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside an email of the role that no member of the team has.</comment>
-  </data>
   <data name="team_role_no_rules" xml:space="preserve">
     <value>這裡沒有任何規則給予存取權限。</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.</comment>
-  </data>
-  <data name="team_role_none" xml:space="preserve">
-    <value>此團隊尚未有自己的角色。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the list holds no role yet.</comment>
   </data>
   <data name="team_role_not_in_force" xml:space="preserve">
     <value>政策再次儲存後生效</value>
@@ -32127,73 +31675,9 @@
     <value>還沒有人批准對方加入團隊，因此無法更改其角色。</value>
     <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
-  <data name="team_role_outside" xml:space="preserve">
-    <value>在範圍之外</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a device outside the role's address range that does not move.</comment>
-  </data>
   <data name="team_role_people" xml:space="preserve">
     <value>誰擁有此角色</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.</comment>
-  </data>
-  <data name="team_role_people_add" xml:space="preserve">
-    <value>以電郵加入成員</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of the emails of people to add.</comment>
-  </data>
-  <data name="team_role_preview" xml:space="preserve">
-    <value>此裝置可以顯示這項更改，但無法儲存。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): this device cannot sign the team's rules.</comment>
-  </data>
-  <data name="team_role_range" xml:space="preserve">
-    <value>位址範圍</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_range_hint" xml:space="preserve">
-    <value>選填：/24 至 /20 的大小，或網絡中的一個範圍</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of a role's address range.</comment>
-  </data>
-  <data name="team_role_reach" xml:space="preserve">
-    <value>可存取的內容</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads what the role's people and devices can reach.</comment>
-  </data>
-  <data name="team_role_reach_add" xml:space="preserve">
-    <value>加入存取權限</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the field of what the role is to reach as well.</comment>
-  </data>
-  <data name="team_role_reach_hint" xml:space="preserve">
-    <value>每行一個，例如 {}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): under the field of what the role is to reach.</comment>
-  </data>
-  <data name="team_role_reach_more" xml:space="preserve">
-    <value>團隊的存取規則還給了它更多權限。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the rules' own text gives the role access that this page does not list.</comment>
-  </data>
-  <data name="team_role_readers" xml:space="preserve">
-    <value>{0} 的讀取者：新增 {1} 個，移除 {2} 個</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many devices may read a repo from the change on, and how many no longer may.</comment>
-  </data>
-  <data name="team_role_remove" xml:space="preserve">
-    <value>移除角色</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): shows what taking the role away does, and on that page signs it.</comment>
-  </data>
-  <data name="team_role_remove_effect" xml:space="preserve">
-    <value>該角色的成員和伺服器會立即失去它可存取的內容。其裝置保留現有位址。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does.</comment>
-  </data>
-  <data name="team_role_remove_moves" xml:space="preserve">
-    <value>擁有其他角色的裝置會移入該角色的範圍。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): what taking the role away does to a device with a second role.</comment>
-  </data>
-  <data name="team_role_rights" xml:space="preserve">
-    <value>管理權限</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): heads the built-in role whose management rights the role's people are given.</comment>
-  </data>
-  <data name="team_role_rights_due" xml:space="preserve">
-    <value>尚未授予管理權限</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): beside a person the role gives management rights, whose own role has not been changed for them yet.</comment>
-  </data>
-  <data name="team_role_rights_kept" xml:space="preserve">
-    <value>{0} 在獲得其他角色之前仍為{1}。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): a change of the role leaves a person's built-in role as it is.</comment>
   </data>
   <data name="team_role_rule_number" xml:space="preserve">
     <value>規則 {}</value>
@@ -32203,29 +31687,9 @@
     <value>僅在有人批准要求之後</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.</comment>
   </data>
-  <data name="team_role_rules" xml:space="preserve">
-    <value>存取規則：新增 {0} 條，移除 {1} 條</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how many access rules the change adds and takes away.</comment>
-  </data>
   <data name="team_role_rules_shown" xml:space="preserve">
     <value>{1} 條規則中的前 {0} 條</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.</comment>
-  </data>
-  <data name="team_role_save" xml:space="preserve">
-    <value>簽署並儲存</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): signs and saves the change that the page shows.</comment>
-  </data>
-  <data name="team_role_stands" xml:space="preserve">
-    <value>{0} 代表 {1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the member an email or the id a name of the rules is signed as.</comment>
-  </data>
-  <data name="team_role_stood" xml:space="preserve">
-    <value>之前：{}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the id the same name was signed as before.</comment>
-  </data>
-  <data name="team_role_stranger" xml:space="preserve">
-    <value>{0} 代表 {1}，而後者不是此網絡的成員。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an email of the rules that names nobody in the network.</comment>
   </data>
   <data name="team_role_tag" xml:space="preserve">
     <value>標籤</value>
@@ -32246,18 +31710,6 @@
   <data name="team_role_temporary_device" xml:space="preserve">
     <value>臨時裝置</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md): a fact about one device in the list of those that carry a tag. The device is removed by itself when it goes offline. The key team_key_ephemeral has the same words for many.</comment>
-  </data>
-  <data name="team_role_tests_fail" xml:space="preserve">
-    <value>無法儲存：團隊的存取規則測試中有 {} 項會失敗。</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): the team's own tests of its rules stop the save.</comment>
-  </data>
-  <data name="team_role_unseated" xml:space="preserve">
-    <value>沒有 {0} 密鑰而等待的裝置：{1}</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): devices the change lets read a repo that cannot be given its key yet.</comment>
-  </data>
-  <data name="team_role_usage" xml:space="preserve">
-    <value>已使用 {0} 個位址，共 {1} 個</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): how much of a role's address range is in use.</comment>
   </data>
   <data name="team_roles" xml:space="preserve">
     <value>角色</value>
@@ -33326,10 +32778,6 @@
   <data name="team_wait_gone" xml:space="preserve">
     <value>此裝置已不在等候中。</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_joins_as" xml:space="preserve">
-    <value>這是你邀請的人的第一部裝置。批准後，此人亦會以以下角色登入團隊：{}。</value>
-    <comment>Account › Team, a device that waits for approval: it belongs to a person this device invited, and approving it gives them {role}, a role's name such as Member, Billing admin or Auditor.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
     <value>目前仍未能拒絕裝置。如果不認識這部裝置，留著即可。獲批准前，它沒有存取權。</value>

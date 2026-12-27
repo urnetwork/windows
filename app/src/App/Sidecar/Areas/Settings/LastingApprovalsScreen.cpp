@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/LastingWords.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -26,6 +27,7 @@ using kit::hstring;
 // What the person allowed. A kind of a newer sdk is access of some sort.
 hstring KindWords(const Approval& approval) {
   const std::string& kind = approval.kind_id;
+  if (kind == urnet::SidecarStandingKindAssistant) return Loc("approval_act_assistant_use");
   if (kind == urnet::SidecarStandingKindProgramShare) return Loc("approval_act_program_share");
   if (kind == urnet::SidecarStandingKindProgramSchedule) return Loc("approval_act_program_schedule");
   if (kind == urnet::SidecarStandingKindRepository) return Loc("approval_act_git_repository_use");
@@ -44,6 +46,7 @@ hstring KindWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindEgress) return Loc("approval_act_egress_change");
   if (kind == urnet::SidecarStandingKindGroupAddress) return Loc("approval_act_alias_create");
   if (kind == urnet::SidecarStandingKindSpendingLimit) return Loc("approval_act_compute_budget_raise");
+  if (kind == urnet::SidecarStandingKindMailServer) return Loc("approval_act_mail_tls_unauthenticated");
   return Loc("approval_act_access_request");
 }
 
@@ -62,6 +65,7 @@ hstring SettingWords(const Approval& approval) {
 }
 
 hstring GroupWords(const std::string& id) {
+  if (id == urnet::SidecarStandingGroupAssistants) return Loc("assistants_title");
   if (id == urnet::SidecarStandingGroupPrograms) return Loc("bot_programs_title");
   if (id == urnet::SidecarStandingGroupRepositories) return Loc("git_repositories");
   if (id == urnet::SidecarStandingGroupRepeated) return Loc("approvals_lasting_several");
@@ -100,39 +104,6 @@ hstring NameLines(const Approval& approval) {
   return name.empty() ? host : name + L"\n" + host;
 }
 
-// Why it can't be taken back here, "" where it can.
-hstring BlockedWords(const Approval& approval) {
-  const std::string& why = approval.blocked_id;
-  if (why.empty()) return {};
-  if (why == urnet::SidecarStandingBlockedAdmin) return Loc("approvals_lasting_admin");
-  // another person of the Team gave it
-  if (why == "approver") return Loc("approvals_lasting_approver");
-  if (why == urnet::SidecarStandingBlockedElsewhere && !approval.ends_on_device_name.empty()) {
-    return Say("approvals_lasting_elsewhere", InSentence(approval.ends_on_device_name));
-  }
-  return Loc("approvals_lasting_device");
-}
-
-// What came of the last Take back. One that isn't known never reads as done.
-hstring OutcomeWords(const std::string& id, const Approval* approval) {
-  if (id.empty()) return {};
-  if (id == urnet::SidecarStandingOutcomeDone) return Loc("approvals_lasting_done");
-  if (id == urnet::SidecarStandingOutcomeDoneUntold) return Loc("approvals_lasting_done_untold");
-  // it stands until the person says yes to one more request
-  if (id == urnet::SidecarStandingOutcomeAsks) return Loc("approvals_lasting_asks");
-  if (id == urnet::SidecarStandingOutcomeGone) return Loc("approvals_lasting_gone");
-  if (id == urnet::SidecarStandingOutcomeUnread) return Loc("approvals_lasting_unread");
-  if (id == urnet::SidecarStandingOutcomeOffline) return Loc("bot_thr_offline");
-  if (id == urnet::SidecarStandingOutcomeNotConfirmed) return Loc("approvals_lasting_not_confirmed");
-  if (id == urnet::SidecarStandingOutcomeNoKey) return Loc("other_device_no_key_here");
-  if (id == urnet::SidecarStandingOutcomeUnsure) return Loc("approvals_lasting_unsure");
-  if (id == urnet::SidecarStandingOutcomeElsewhere || id == urnet::SidecarStandingOutcomeDevice) {
-    const hstring blocked = approval ? BlockedWords(*approval) : hstring{};
-    if (!blocked.empty()) return blocked;
-  }
-  return Loc("approvals_lasting_still");
-}
-
 // What ends with it, for the question.
 std::vector<hstring> EffectWords(const Approval& approval) {
   const std::string& kind = approval.kind_id;
@@ -142,6 +113,7 @@ std::vector<hstring> EffectWords(const Approval& approval) {
     if (host.empty()) return {};
     return {Say("programs_revoke_body", InSentence(host))};
   }
+  if (kind == urnet::SidecarStandingKindAssistant) return {Loc("assistants_remove_body")};
   if (kind == urnet::SidecarStandingKindProgramSchedule) return {Loc("programs_unschedule_body")};
   if (kind == urnet::SidecarStandingKindRepository) {
     return {Loc("git_repository_remove_note"), Loc("git_repository_remove_copies")};
@@ -154,6 +126,7 @@ std::vector<hstring> EffectWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindEgress) return {Loc("approvals_lasting_ask_egress")};
   if (kind == urnet::SidecarStandingKindGroupAddress) return {Loc("approvals_lasting_ask_address")};
   if (kind == urnet::SidecarStandingKindSpendingLimit) return {Loc("approvals_lasting_ask_limit")};
+  if (kind == urnet::SidecarStandingKindMailServer) return {Loc("approvals_lasting_ask_mail_server")};
   // the device that loses it
   const std::string& device =
       approval.device_name.empty() ? approval.target_device_name : approval.device_name;
@@ -210,7 +183,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     const Approval* about = snapshot.notice->approval ? &*snapshot.notice->approval : nullptr;
     // its own page says it
     if (about && snapshot.selected && !snapshot.selected_gone && snapshot.selected->key == about->key) return;
-    const hstring words = OutcomeWords(snapshot.notice->outcome_id, about);
+    const hstring words = LastingOutcome(snapshot.notice->outcome_id, about);
     if (words.empty()) return;
     items.push_back(MessageItem("notice", words, kit::Action{.label = Loc("got_it"), .run = [this] {
                                                                Act([](const Controller& c) { c.dismissNotice(); });
@@ -329,7 +302,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
                             .whole = true,
                             .supporting = NameText(approval.device_name)});
     }
-    add("approved", ApprovedWords(approval), DateTimeText(approval.approved_at_millis));
+    add("approved", LastingApproved(approval), DateTimeText(approval.approved_at_millis));
     add("uses", UsesWords(approval));
     add("end", EndWords(approval));
     if (approval.cloud_computers) add("cloud", Loc("approvals_lasting_cloud"));
@@ -344,7 +317,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     if (approval.tainted) {
       items.push_back({.key = "tainted", .part = kit::Note{Loc("approval_note_request_read_outside")}});
     }
-    const hstring outcome = OutcomeWords(approval.outcome_id, &approval);
+    const hstring outcome = LastingOutcome(approval.outcome_id, &approval);
     if (!outcome.empty()) items.push_back(MessageItem("outcome", outcome));
     if (approval.can_take_back || approval.is_taking_back) {
       std::vector<kit::Action> actions{
@@ -353,19 +326,10 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
            .danger = true,
            .busy = approval.is_taking_back}};
       items.push_back({.key = "take-back", .part = kit::Actions{.actions = std::move(actions)}});
-    } else if (const hstring blocked = BlockedWords(approval); !blocked.empty() && blocked != outcome) {
+    } else if (const hstring blocked = LastingBlocked(approval); !blocked.empty() && blocked != outcome) {
       items.push_back({.key = "blocked", .part = kit::Note{blocked}});
     }
     ShowInner(std::move(items));
-  }
-
-  static hstring ApprovedWords(const Approval& approval) {
-    // nothing was asked for it: the person set it up themselves
-    if (approval.approved_at_millis == 0) return Loc("approvals_lasting_no_record");
-    if (approval.approved_on_device_name.empty()) return {};
-    const std::wstring device = InSentence(approval.approved_on_device_name);
-    return approval.approved_with_own_key ? Say("approvals_lasting_own_key", device)
-                                          : Say("approvals_lasting_on", device);
   }
 
   // Names what it takes back, from the question's own approval: the row may have changed.
@@ -375,7 +339,9 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
       return;
     }
     const Approval& approval = *review->approval;
-    SheetParts parts{.title = Loc("approvals_lasting_ask")};
+    SheetParts parts{.title = approval.kind_id == urnet::SidecarStandingKindAssistant
+                                  ? Say("assistants_remove_ask", InSentence(approval.name))
+                                  : Loc("approvals_lasting_ask")};
     parts.action = {.label = Loc("approvals_lasting_take_back"),
                     .run = [this, revision = review->revision] {
                       Act([revision](const Controller& c) { c.confirm(revision); });
@@ -455,6 +421,9 @@ std::vector<Approval> SampleKinds() {
   all.push_back(SampleOf(16, urnet::SidecarStandingKindSpendingLimit, urnet::SidecarStandingGroupDevices, "$10.00"));
   all.back().period_id = urnet::SidecarStandingPeriodDay;
   all.back().for_agent_name = "Mira";
+  all.push_back(SampleOf(17, urnet::SidecarStandingKindMailServer, urnet::SidecarStandingGroupDevices, "old-mail.example"));
+  all.push_back(SampleOf(18, urnet::SidecarStandingKindAssistant, urnet::SidecarStandingGroupAssistants, "Claude"));
+  all.back().expires_at_millis = 1'798'000'000'000;
   return all;
 }
 

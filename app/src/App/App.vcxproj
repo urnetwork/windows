@@ -177,12 +177,14 @@
            version.lib: ServiceSetup.cpp reads ProductVersion resources
            (GetFileVersionInfoW / VerQueryValueW) for the mismatch banner.
            wtsapi32.lib: TrayIcon.cpp hears the session's lock.
-           comctl32.lib: QuitQuestion.cpp's TaskDialogIndirect, of the version app.manifest names. -->
+           comctl32.lib: QuitQuestion.cpp's and PasskeyPlugin.cpp's TaskDialogIndirect, of the version app.manifest names. -->
       <!-- ZXing.lib: the QR decoder behind the extender import sheet (K8). -->
       <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;wtsapi32.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
-      <AdditionalManifestFiles>app.manifest</AdditionalManifestFiles>
+      <!-- UrnIdentityManifest: what names the identity package, from build.ps1 -IdentityPublisher
+           (tools\identity-package.ps1). Unset, the program has no package identity. -->
+      <AdditionalManifestFiles>app.manifest;$(UrnIdentityManifest)</AdditionalManifestFiles>
     </Manifest>
     <PostBuildEvent>
       <Command>copy /y "$(UrnSdkDir)URnetworkSdk.dll" "$(OutDir)"</Command>
@@ -256,6 +258,7 @@
   <ItemGroup>
     <ClCompile Include="pch.cpp"><PrecompiledHeader>Create</PrecompiledHeader></ClCompile>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="NativeHost.cpp" />
     <ClCompile Include="App.xaml.cpp"><DependentUpon>App.xaml</DependentUpon></ClCompile>
     <ClCompile Include="MainWindow.xaml.cpp"><DependentUpon>MainWindow.xaml</DependentUpon></ClCompile>
     <!-- per-destination units split out of MainWindow.xaml.cpp -->
@@ -445,10 +448,8 @@
     <ClInclude Include="SessionsPresentation.h" />
     <ClInclude Include="SessionGlyphs.h" />
     <ClInclude Include="RelativeTimeSpan.h" />
-    <!-- header-only and WinRT-free: tools/sessions-tests.cpp runs them,
-         AuthLogoutCause.h over a fake of the c abi it calls -->
+    <!-- header-only and WinRT-free: tools/sessions-tests.cpp runs it -->
     <ClInclude Include="AuthLogoutNotice.h" />
-    <ClInclude Include="AuthLogoutCause.h" />
     <ClInclude Include="ApiKeysPage.h" />
     <!-- header-only and WinRT-free: tools/api-keys-tests.cpp runs it -->
     <ClInclude Include="ApiKeysPresentation.h" />
@@ -700,6 +701,7 @@
     <ClInclude Include="BridgeTrampoline.h" />
     <ClInclude Include="WindowShell.h" />
     <ClInclude Include="MobileBroadband.h" />
+    <ClInclude Include="NativeHost.h" />
     <!-- header-only and WinRT-free: tools/network-country-tests.cpp runs it -->
     <ClInclude Include="NetworkCountryWatch.h" />
     <!-- header-only and WinRT-free: tools/log-upload-tests.cpp runs it -->
@@ -824,38 +826,50 @@
   <ItemGroup Label="Sidecar Core">
     <!-- header-only and WinRT-free: tools/sidecar-core-tests.cpp runs them -->
     <ClInclude Include="Sidecar\Core\ComputeBarLook.h" />
-    <ClInclude Include="Sidecar\Core\Connection.h" />
     <ClInclude Include="Sidecar\Core\ControllerHolder.h" />
-    <ClInclude Include="Sidecar\Core\Gate.h" />
     <ClInclude Include="Sidecar\Core\InSight.h" />
     <ClInclude Include="Sidecar\Core\KeyedViews.h" />
     <ClInclude Include="Sidecar\Core\ListWindow.h" />
     <ClInclude Include="Sidecar\Core\MarkedText.h" />
-    <ClInclude Include="Sidecar\Core\AccountSignIn.h" />
+    <ClInclude Include="Sidecar\Core\AutoApprovalWords.h" />
     <ClInclude Include="Sidecar\Core\Navigator.h" />
     <ClInclude Include="Sidecar\Core\PageOpening.h" />
     <ClInclude Include="Sidecar\Core\Posting.h" />
     <ClInclude Include="Sidecar\Core\PublicNameWords.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\PaygoLook.h" />
+    <ClInclude Include="Sidecar\Core\PlanChangeWords.h" />
     <ClInclude Include="Sidecar\Core\RefundLook.h" />
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentPlaces.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
+    <ClInclude Include="Sidecar\Core\NameWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
+    <ClInclude Include="Sidecar\Core\CloudPartWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />
     <ClInclude Include="Sidecar\Core\EndSeen.h" />
+    <ClInclude Include="Sidecar\Core\EnclaveInternetWords.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
     <ClInclude Include="Sidecar\Core\OldVersionsWords.h" />
+    <ClInclude Include="Sidecar\Core\InvitationWords.h" />
+    <ClInclude Include="Sidecar\Core\HarnessFilesWords.h" />
+    <ClInclude Include="Sidecar\Core\RemovalWords.h" />
     <ClInclude Include="Sidecar\Core\KeptChangesWords.h" />
+    <ClInclude Include="Sidecar\Core\RunActWords.h" />
     <ClInclude Include="Sidecar\Core\SearchEngineWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
+    <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
+    <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
+    <ClInclude Include="Sidecar\Core\FoldersWords.h" />
+    <ClInclude Include="Sidecar\Core\StorageLineWords.h" />
     <ClInclude Include="Sidecar\Core\TakeoutWords.h" />
     <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />
@@ -894,6 +908,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\TopLine.cpp" />
     <ClCompile Include="Sidecar\Shell\Unlock.cpp" />
+    <ClCompile Include="Sidecar\Shell\CloudLink.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\LonePage.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
@@ -901,11 +916,13 @@
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\LimitWords.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
+    <ClCompile Include="Sidecar\Shell\PictureOf.cpp" />
     <ClCompile Include="Sidecar\Shell\Plans.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
     <ClCompile Include="Sidecar\Shell\TimeItem.cpp" />
+    <ClCompile Include="Sidecar\Shell\RelativeDay.cpp" />
     <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
@@ -916,6 +933,7 @@
     <ClInclude Include="Sidecar\Shell\TopLine.h" />
     <ClInclude Include="Sidecar\Shell\Unlock.h" />
     <ClInclude Include="Sidecar\Shell\KeepsAwake.h" />
+    <ClInclude Include="Sidecar\Shell\CloudLink.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\LonePage.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
@@ -923,11 +941,13 @@
     <ClInclude Include="Sidecar\Shell\NetworkWatch.h" />
     <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
+    <ClInclude Include="Sidecar\Shell\PictureOf.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
     <ClInclude Include="Sidecar\Shell\TextCard.h" />
     <ClInclude Include="Sidecar\Shell\TimeItem.h" />
+    <ClInclude Include="Sidecar\Shell\RelativeDay.h" />
     <ClInclude Include="Sidecar\Shell\Words.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
@@ -937,10 +957,15 @@
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerPreviews.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\BrowserAsk.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\BrowsersScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\BrowserWatch.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\CategoryScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\PasskeyUseScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\CleanupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\ForwardingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\GroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
@@ -956,11 +981,19 @@
     <ClCompile Include="Sidecar\Areas\Burner\NewCategoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\PasskeyPlugin.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\PasskeyPluginScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLogin.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginPlatform.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\SpamScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SentBody.cpp" />
+    <ClInclude Include="Sidecar\Areas\Burner\BrowserAsk.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\BrowserWatch.h" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerParts.h" />
     <!-- header-only and WinRT-free: tools/sidecar-burner-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Burner\BurnerRules.h" />
@@ -969,11 +1002,21 @@
     <ClInclude Include="Sidecar\Areas\Burner\InboxEdit.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\OutgoingRules.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPlugin.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPluginAbi.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-passkey-plugin-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPluginRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLogin.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginPlatform.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-quick-login-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentAddress.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\SessionAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentSettingsScreen.cpp" />
@@ -983,12 +1026,25 @@
     <ClCompile Include="Sidecar\Areas\Bot\BotArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\BotParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\BotWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\CalendarOffer.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\Composer.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\Conversation.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentView.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileElsewhere.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileGrid.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePage.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageRow.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageSelection.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePdf.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePdfDraw.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePicture.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
@@ -1005,6 +1061,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\PickerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RemoteScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ReviewParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunActs.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunSamples.cpp" />
@@ -1019,6 +1076,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\TiersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentAddress.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\SessionAccess.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentSettingsScreen.h" />
@@ -1027,12 +1085,24 @@
     <ClInclude Include="Sidecar\Areas\Bot\AttachedScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\BotParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\BotWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\CalendarOffer.h" />
     <ClInclude Include="Sidecar\Areas\Bot\Composer.h" />
     <ClInclude Include="Sidecar\Areas\Bot\Conversation.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentView.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileElsewhere.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileGrid.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePage.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageRow.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePdf.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePdfDraw.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePicture.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
@@ -1051,6 +1121,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\PickerScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RemoteScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ReviewParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunActs.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
@@ -1072,6 +1143,7 @@
     <ClCompile Include="Sidecar\Areas\Compute\BalanceScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudMachinesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudSetupScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\ComputeBar.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\EnclaveBody.cpp" />
@@ -1079,6 +1151,7 @@
     <ClCompile Include="Sidecar\Areas\Compute\PaygoPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PlanChangePage.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\SpendChart.cpp" />
@@ -1109,6 +1182,7 @@
     <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplatesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Compute\CloudParts.h" />
     <ClInclude Include="Sidecar\Areas\Compute\CloudWords.h" />
     <ClInclude Include="Sidecar\Areas\Compute\Compute.h" />
     <ClInclude Include="Sidecar\Areas\Compute\ComputeBar.h" />
@@ -1116,6 +1190,7 @@
     <ClInclude Include="Sidecar\Areas\Compute\PayCode.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PaygoPage.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanCards.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PlanChangePage.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanSheet.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanWords.h" />
     <ClInclude Include="Sidecar\Areas\Compute\SpendChart.h" />
@@ -1173,6 +1248,7 @@
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportForm.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportImages.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportLogText.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportSheets.cpp" />
@@ -1180,6 +1256,7 @@
     <ClInclude Include="Sidecar\Areas\Support\SupportComposer.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportForm.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportImages.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportLogText.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportParts.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportDraft.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportRules.h" />
@@ -1192,16 +1269,27 @@
     <ClInclude Include="Sidecar\Areas\Account\BridgeEnclave.h" />
     <ClCompile Include="Sidecar\Areas\Account\BridgeEnclave.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\BridgeScreen.cpp" />
+    <ClInclude Include="Sidecar\Areas\Account\DirectLinks.h" />
+    <ClCompile Include="Sidecar\Areas\Account\DirectLinks.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\BridgeSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\AccountSignInScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\ApplicationsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\ConnectedAppsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAccessScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAuditScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamDomainsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamInvitesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamJoinScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\FileLinks.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\NetworkSharesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameAddressesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameCaseScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameFormScreens.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\NameScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\PublicNamesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\AccountSignIns.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
@@ -1216,10 +1304,14 @@
     <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamSignInKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWaitingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\Account.h" />
+    <ClInclude Include="Sidecar\Areas\Account\Names.h" />
+    <ClInclude Include="Sidecar\Areas\Account\AccountSignIns.h" />
+    <ClInclude Include="Sidecar\Areas\Account\InboxKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
@@ -1233,10 +1325,16 @@
     <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\Repositories.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageBringBackScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageBrought.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageCopiesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageJoinScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\TakeoutScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\OldVersionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageConflictsScreen.cpp" />
@@ -1246,15 +1344,19 @@
     <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Repositories.h" />
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
   <ItemGroup Label="Sidecar Missing">
-    <ClCompile Include="Sidecar\Host\DeletedNetworkKept.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamGroupRolesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamGroupWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamOwnRoleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamReview.cpp" />
@@ -1277,13 +1379,15 @@
     <ClCompile Include="Sidecar\Areas\Bot\TuningScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\TuningWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\EventWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\LastingApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\AssistantsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\LastingWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\RemovedDeletions.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirm.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirmScreen.cpp" />
-    <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
     <ClInclude Include="Sidecar\Areas\Account\LeftDataPane.h" />
@@ -1291,8 +1395,10 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamReview.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleEditor.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamGroupWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamSignInKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamSigning.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
@@ -1302,16 +1408,21 @@
     <ClInclude Include="Sidecar\Areas\Bot\TuningScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\TuningWords.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramNotices.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\EventWords.h" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInput.h" />
     <!-- header-only and WinRT-free: tools/sidecar-settings-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInputRules.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SecretField.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\LastingWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalKeyPart.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalFiles.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\HarnessFiles.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\RedactionReach.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AskedPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\CalendarsScreen.cpp" />
@@ -1325,6 +1436,10 @@
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\ApprovalFiles.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\ConnectionsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\HarnessFiles.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\RedactionReach.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeyPart.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeys.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalParts.h" />

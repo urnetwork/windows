@@ -33,6 +33,7 @@ constexpr char kWhole[] = "whole";
 constexpr char kSmaller[] = "smaller";
 // an agent's instructions start that many lines high where they are edited
 constexpr int kInstructionLines = 8;
+constexpr int kDescriptionLines = 4;
 
 class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
@@ -158,6 +159,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
     // the choice stays while a pick is reviewed again
     const bool picks = PicksAudience(sharing_, StateNow().sent, ValuesOf(shown_->audiences).size());
     if (picks) AddAudienceChoice(items);
+    if (shown_->takes_description && !StateNow().sent) AddDescription(items);
     if (!shown_->contents) {
       if (IsReviewing(shown_->review)) items.push_back(ReviewOutline());
       return;
@@ -171,6 +173,21 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (!picks) AddAudience(items, *shown_->contents);
     AddContents(items, *shown_->contents, history, binary);
+  }
+  // What the sharer says of an import, which the link's page shows. Typing gives up the
+  // review, so what leaves is read again.
+  void AddDescription(std::vector<kit::Item>& items) {
+    const bool acts = shown_->review && shown_->review->acting;
+    items.push_back({.key = "description",
+                     .part = kit::Field{.label = Loc("programs_share_description"),
+                                        .text = winrt::to_hstring(shown_->description),
+                                        .lines = kDescriptionLines,
+                                        .enabled = !acts,
+                                        .line = 0 < shown_->description_over_count ? Loc("bot_agents_too_long") : hstring{},
+                                        .tone = kit::Tone::Danger,
+                                        .edited = [this](std::string text) {
+                                          Act([text = std::move(text)](const Controller& c) { c.setDescription(text); });
+                                        }}});
   }
   // Whom the link is for. What the page says of the link is what was reviewed, never the
   // pick.
@@ -298,6 +315,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
     if (act.label.empty()) return {};
     // no link before the page has said whom it is for
     if (sharing_ && !Asks() && IsReviewed(shown_->review) && Audience() == LinkFor::Unsaid) act.enabled = false;
+    if (0 < shown_->description_over_count) act.enabled = false;
     return {std::move(act)};
   }
   ReviewActs EditorActs() {
@@ -467,6 +485,7 @@ void AddArchives(Areas& areas) {
   add("programs.share-team", SampleShare(urnet::SidecarShareTeam));
   // a word that this version doesn't know
   add("programs.share-unknown", SampleShare("friends"));
+  add("programs.share-described", SampleDescribedShare());
   add("programs.share-smaller", SampleSmallerShare());
   add("programs.share-pending", SampleSentShare(urnet::SidecarReviewStagePending));
   add("programs.share-link", SampleSentShare(urnet::SidecarReviewStageDone));

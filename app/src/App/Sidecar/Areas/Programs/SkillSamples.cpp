@@ -80,6 +80,7 @@ urnet::SidecarSkillPreview Preview() {
   values.runtime_hosts = urnet::StringList{"github.com", "api.github.com"};
   values.env = urnet::SidecarSkillFactList{Fact("NOTES_STYLE", "short")};
   values.idle_stop_minutes = 15;
+  values.setup_minutes = 30;
   values.budget_month_nano_usd = 20 * kDollar;
   urnet::SidecarSkillOffer offer;
   offer.provider = "UR enclaves";
@@ -239,6 +240,7 @@ urnet::SidecarSkillGetSnapshot SampleSkillFound() {
                                                  Field(urnet::SidecarSkillFieldModel, "Kimi K3"),
                                                  Field(urnet::SidecarSkillFieldRuntimeHosts, "github.com\napi.github.com"),
                                                  Field(urnet::SidecarSkillFieldIdleStop, "soon", false),
+                                                 Field(urnet::SidecarSkillFieldSetupMinutes, "30"),
                                                  Field(urnet::SidecarSkillFieldBudget, "20")};
   return snapshot;
 }

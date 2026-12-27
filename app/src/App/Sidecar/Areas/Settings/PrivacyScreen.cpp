@@ -8,8 +8,13 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Settings/ApprovalKeyPart.h"
+#include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
+#include "Sidecar/Areas/Settings/RedactionReach.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
 namespace urnw::sidecar::settings {
@@ -22,6 +27,10 @@ using Controller = PrivacyController;
 using KeyController = urnet::SidecarPresenceKeyViewController;
 using KeySnapshot = urnet::SidecarPresenceKeySnapshot;
 using kit::hstring;
+
+// Rows of the page that open one of its own pages, and are no secret.
+constexpr const char* kFiles = "harness-files";
+constexpr const char* kFlag = "flag-";
 
 bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 
@@ -43,15 +52,27 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
         [this](const KeySnapshot* snapshot) { DrawKey(snapshot); });
   }
 
+  // Back from the page of the recovery code: the key is offered without the question once
+  // there is one.
+  bool FocusRow(const Route& closed) override {
+    if (closed.screen == account::kRecoveryCode) ActOnKey([](const KeyController& c) { c.refresh(); });
+    return ControllerScreen::FocusRow(closed);
+  }
+
   // For a preview.
   void OpenSample(const std::string& key) { OpenRow(key); }
   void ShowKeySample(const KeySnapshot& sample) { DrawKey(&sample); }
+  void AskSample(const HarnessFilesAsked& asked) {
+    asked_ = asked;
+    ShowQuestion();
+  }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     ShowList();
     ShowPage();
+    ShowQuestion();
     // the controller drops what is looked for when it stops, and the field still says it
     if (Narrows()) Narrow();
   }
@@ -74,8 +95,15 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       AddSearch(items);
       AddFound(items);
       AddSaved(items);
+      if (HasHarnessFiles(shown_->now)) {
+        items.push_back({.key = "harness-files", .part = kit::Group{{HarnessFilesRow(shown_->now, [this] {
+                           filesFrom_.clear();
+                           OpenRow(kFiles);
+                         })}}});
+      }
     }
     AddApprovalKey(items, key_ ? &*key_ : nullptr, KeyActs());
+    if (shown_ && !shown_->now.Busy) AddFlags(items);
     Show(std::move(items));
   }
 
@@ -83,6 +111,11 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     return {.refresh = [this] { ActOnKey([](const KeyController& c) { c.refresh(); }); },
             .dismissOutcome = [this] { ActOnKey([](const KeyController& c) { c.dismissOutcome(); }); },
             .add = [this] { Ask(AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.add(); }); })); },
+            .addWithoutCode =
+                [this] {
+                  Ask(AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.addWithoutRecoveryCode(); }); }));
+                },
+            .makeCode = [this] { context().open({account::kRecoveryCode}); },
             .remove =
                 [this](const std::string& key, const hstring& device) {
                   Ask(AskToRemoveApprovalKey(
@@ -101,9 +134,21 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     };
     add(LeavesCommits(now.NoteId), "commits", Loc("private_commits"));
     add(now.DeviceOnly, "local", Loc("private_local"));
+    size_t at = 0;
+    for (const hstring& line : ReachLines(now)) {
+      add(true, "reach", line);
+      items.back().key += "-" + std::to_string(at++);
+    }
     add(now.RewritePending, "copies-pending", Loc("private_copies"));
     add(now.RescanPending, "rescan", Loc("private_rescan"));
     add(now.TeamDeliveryPending, "team", Loc("private_team_pending"));
+    // the Team is said to have been told only once every notice went out
+    if (!now.TeamDeliveryPending && 0 < now.TeamNoticeCount) {
+      add(true, "team-told", SayCount("private_team_told", now.TeamNoticeCount, bot::CountIn(now.TeamNoticeCount)));
+    }
+    if (0 < now.TeamFlagCount) {
+      add(true, "team-flagged", SayCount("private_team_flagged", now.TeamFlagCount, bot::CountIn(now.TeamFlagCount)));
+    }
   }
 
   bool Narrows() const { return !query_.empty() || !section_.empty(); }
@@ -197,12 +242,39 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "saved", .part = kit::Group{std::move(rows)}});
   }
 
+  // The entries of the Team's record that hold a value which somebody redacted, and that this
+  // person wrote or can erase.
+  void AddFlags(std::vector<kit::Item>& items) {
+    const auto& flags = ValuesOf(shown_->now.TeamFlags);
+    if (flags.empty()) return;
+    kit::Group rows;
+    for (const auto& flag : flags) {
+      rows.rows.push_back({.key = kFlag + flag.EntryId,
+                           .title = Say("private_flag_entry", InSentence(flag.EntryId)),
+                           .whole = true,
+                           .supporting = FieldsOf(flag),
+                           .end = kit::End::Go(),
+                           .press = [this, key = kFlag + flag.EntryId] { OpenRow(key); }});
+    }
+    items.push_back({.key = "flags-title", .part = kit::SectionTitle{Loc("private_flags_title")}});
+    items.push_back({.key = "flags", .part = std::move(rows)});
+    if (const int64_t more = shown_->now.TeamFlagMoreCount; 0 < more) {
+      items.push_back({.key = "flags-more", .part = kit::Note{SayCount("private_flags_more", more, bot::CountIn(more))}});
+    }
+  }
+  static hstring FieldsOf(const urnet::SidecarPrivacyTeamFlag& flag) {
+    std::vector<hstring> fields;
+    for (const std::string& field : ValuesOf(flag.Fields)) fields.push_back(NameText(field));
+    return fields.empty() ? hstring{} : Say("private_flag_fields", InSentence(bot::ListedText(fields)));
+  }
+
   void OpenRow(const std::string& key) {
     open_ = key;
     ShowPage();
   }
 
   void ShowPage() {
+    if (shown_ && open_ == kFiles && ShowFiles()) return;
     if (shown_ && !shown_->now.Busy && !open_.empty()) {
       const auto at = [this](const std::vector<Found>& rows) {
         return std::find_if(rows.begin(), rows.end(), [this](const Found& row) { return row.Key == open_; });
@@ -211,6 +283,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       if (const auto one = at(found); one != found.end()) return ShowOne(*one);
       const auto& saved = ValuesOf(shown_->now.Saved);
       if (const auto one = at(saved); one != saved.end()) return ShowSecret(*one);
+      for (const auto& flag : ValuesOf(shown_->now.TeamFlags)) {
+        if (kFlag + flag.EntryId == open_) return ShowFlag(flag);
+      }
     }
     // while a decision is made the page reads again, and comes back to the same row
     if (!shown_ || !shown_->now.Busy) open_.clear();
@@ -222,6 +297,77 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       open_.clear();
       ShowPage();
     });
+  }
+
+  // The files that harnesses keep. False once there is nothing to say of them, which takes
+  // the page with it. While they are looked through the page stays.
+  bool ShowFiles() {
+    const bool busy = shown_->now.Busy || shown_->version == searched_;
+    if (!busy && !HasHarnessFiles(shown_->now)) {
+      open_ = std::exchange(filesFrom_, {});
+      return false;
+    }
+    OpenInner(open_, Loc("private_files_title"), [this] {
+      open_ = std::exchange(filesFrom_, {});
+      ShowPage();
+    });
+    ShowInner(HarnessFilesItems(*shown_, busy,
+                                {.search = [this] { Search(-1); },
+                                 .ask =
+                                     [this](const HarnessFilesAsked& asked) {
+                                       asked_ = asked;
+                                       ShowQuestion();
+                                     }}));
+    inner().SetFoot({});
+    inner().SetMenu({});
+    return true;
+  }
+
+  // `index`: the redacted value's own, or below 0 to go on.
+  void Search(int64_t index) {
+    searched_ = shown_->version;
+    Act([version = shown_->version, index](const Controller& c) { c.searchStores(version, index); });
+    ShowPage();
+  }
+
+  void ShowQuestion() {
+    if (!shown_ || !StillAsks(*shown_, shown_->version == searched_, asked_)) asked_.reset();
+    std::optional<SheetParts> sheet;
+    if (asked_) {
+      sheet = HarnessFilesQuestion(*shown_, *asked_, [this, asked = *asked_] {
+        // once, and of the reading that was asked about
+        if (!shown_ || !StillAsks(*shown_, false, asked_)) return;
+        asked_.reset();
+        question_.Close();
+        Act([asked](const Controller& c) { c.redactStore(asked.version, asked.index, asked.all); });
+      });
+    }
+    if (!sheet) {
+      asked_.reset();
+      question_.Close();
+      return;
+    }
+    question_.Show(root(), context(), *std::move(sheet), [this] { asked_.reset(); });
+  }
+
+  // No app erases an entry of the record: ur does, and the page has the command.
+  void ShowFlag(const urnet::SidecarPrivacyTeamFlag& flag) {
+    OpenOver(Loc("private_flags_title"));
+    std::vector<kit::Item> items;
+    items.push_back({.key = "entry", .part = kit::Words{NameText(flag.EntryId), kit::WordsUse::Code}});
+    if (const hstring fields = FieldsOf(flag); !fields.empty()) items.push_back({.key = "fields", .part = kit::Note{fields}});
+    if (flag.CanErase) {
+      const hstring command = winrt::to_hstring(flag.EraseCommand);
+      items.push_back({.key = "erase", .part = kit::Words{Loc("private_flag_erase")}});
+      items.push_back({.key = "command", .part = kit::Words{command, kit::WordsUse::Code}});
+      items.push_back(
+          {.key = "copy", .part = kit::Actions{{{.label = Loc("copy"), .run = [this, command] { Copy(command); }}}}});
+    } else {
+      items.push_back({.key = "others", .part = kit::Words{Loc("private_flag_others")}});
+    }
+    ShowInner(std::move(items));
+    inner().SetFoot({});
+    inner().SetMenu({});
   }
 
   // One that was found: where, who may have a copy, and the decision.
@@ -263,6 +409,14 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     if (std::any_of(copies.begin(), copies.end(),
                     [](const urnet::SidecarPrivacyCaveat& copy) { return copy.Rotate || copy.Possible; })) {
       items.push_back({.key = "rotate", .part = kit::Note{Loc("private_sent")}});
+    }
+    if (found.CanSearchStores) {
+      items.push_back({.key = "look", .part = kit::Actions{{{.label = Loc("private_files_look"),
+                                                             .run = [this, key = found.Key, index = found.Index] {
+                                                               filesFrom_ = key;
+                                                               open_ = kFiles;
+                                                               Search(index);
+                                                             }}}}});
     }
     ShowInner(std::move(items));
 
@@ -319,6 +473,12 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   ControllerHolder<KeyController, KeySnapshot>* keyHolder_ = nullptr;
   // the open one's key
   std::string open_;
+  // the row that the harnesses' files were opened from, "" for the list
+  std::string filesFrom_;
+  // the reading that they were looked for on: the answer has another version
+  int64_t searched_ = -1;
+  std::optional<HarnessFilesAsked> asked_;
+  SheetSlot question_;
   // what is looked for, and a urnet::SidecarPrivacySection* for the found ones alone
   std::string query_;
   std::string section_;
@@ -403,6 +563,43 @@ void AddPrivacy(Areas& areas) {
   many.now.Entries.reset();
   many.now.Saved.reset();
   add("privacy-no-matches", many, "");
+  // what a redaction left in the harnesses' own files, and in the Team's record
+  Snapshot files = Sample();
+  SampleHarnessFiles(files.now);
+  files.now.Entries->at(3).StoresShown = files.now.Entries->at(3).CanSearchStores = true;
+  files.now.Unreached = "unreached";
+  files.now.ExportCount = 2;
+  files.now.NeverLeft = true;
+  files.now.TeamNoticeCount = 3;
+  files.now.TeamFlagCount = 4;
+  urnet::SidecarPrivacyTeamFlag mine;
+  mine.EntryId = "0193f0a2-7c41-7d0e-9a51-2f6b8c1d3e4f";
+  mine.Fields = urnet::StringList{"title", "body"};
+  mine.CanErase = true;
+  mine.EraseCommand = "ur record erase --log=0193f0a2-0000-7000-8000-000000000001 --entry=" + mine.EntryId;
+  urnet::SidecarPrivacyTeamFlag theirs = mine;
+  theirs.EntryId = "0193f0a2-7c41-7d0e-9a51-2f6b8c1d3e50";
+  theirs.CanErase = false;
+  theirs.EraseCommand.clear();
+  files.now.TeamFlags = urnet::SidecarPrivacyTeamFlagList{mine, theirs};
+  files.now.TeamFlagMoreCount = 2;
+  add("privacy-harness-files", files, kFiles);
+  add("privacy-redacted", files, "f3");
+  add("privacy-flag", files, kFlag + mine.EntryId);
+  add("privacy-flag-others", files, kFlag + theirs.EntryId);
+  Snapshot looking = Sample();
+  looking.now.Busy = true;
+  add("privacy-harness-files-looking", looking, kFiles);
+  for (const bool all : {false, true}) {
+    areas.AddPreview(all ? "privacy-harness-files-ask-all" : "privacy-harness-files-ask",
+                     {.section = Section::Account, .detail = [files, all](const ScreenContext& context) {
+                        auto screen = std::make_shared<PrivacyScreen>(context);
+                        screen->ShowSample(files);
+                        screen->OpenSample(kFiles);
+                        screen->AskSample({files.version, 0, all});
+                        return screen;
+                      }});
+  }
   const auto addKey = [&areas, none](const char* name, const KeySnapshot& key) {
     areas.AddPreview(name, {.section = Section::Account, .detail = [none, key](const ScreenContext& context) {
                               auto screen = std::make_shared<PrivacyScreen>(context);
@@ -416,6 +613,9 @@ void AddPrivacy(Areas& areas) {
   key.state_id = urnet::SidecarPresenceKeyNone;
   key.can_add = true;
   addKey("privacy-key-none", key);
+  key.asks_recovery_code = true;
+  addKey("privacy-key-code-first", key);
+  key.asks_recovery_code = false;
   key.can_add = false;
   key.changing_id = urnet::SidecarPresenceActAddKey;
   addKey("privacy-key-adding", key);

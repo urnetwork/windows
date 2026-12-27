@@ -15,6 +15,7 @@
 #include "Sidecar/Core/SectionDrawing.h"
 #include "Sidecar/Kit/SectionIcon.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/Words.h"
 
 namespace urnw::sidecar::bot {
 
@@ -162,6 +163,7 @@ RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
   }));
   harness_ = AddPill(L"sidecar.harnesses", ways_.harnesses);
   model_ = AddPill(L"sidecar.models", ways_.models);
+  plan_ = AddPill(L"sidecar.plan", ways_.plans);
   agents_ = AddPill(L"sidecar.agents", ways_.agents);
   balance_ = AddPill(L"sidecar.balance", ways_.balance);
   leftOpen_ = AddPill(L"sidecar.left-open", ways_.leftOpen);
@@ -194,6 +196,7 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::Sidecar
                model ? FactsLine({NameText(model->name), tier.text.empty() ? ModelSeenWords(model->seen) : tier.text})
                      : hstring{});
   model_->ShowTier(tier);
+  plan_->Show(model && !model->plan_name.empty() ? Say("plans_using", InSentence(model->plan_name)) : hstring{});
   SetWidest();
   agentCount_ = run && run->has_agent_count ? run->agent_count : -1;
   agentsWait_ = run && run->agents_wait;
@@ -257,7 +260,7 @@ void RunHead::SetRoom(double width, bool low) {
   if (std::exchange(wide_, wide) != wide) {
     row_.Spacing(wide ? kTight : kTight / 2);
     const double side = (wide ? 12 : kTight) - 1;
-    for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) {
+    for (const auto& pill : {harness_, model_, plan_, agents_, balance_, leftOpen_}) {
       pill->button.Padding(xaml::ThicknessHelper::FromLengths(side, 4, side, 4));
     }
     ShowAgents();
@@ -288,7 +291,7 @@ void RunHead::SetRoom(double width, bool low) {
 void RunHead::SetWidest() {
   const double widest = scroller_.ActualWidth() / 2;
   if (widest <= 0) return;
-  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) {
+  for (const auto& pill : {harness_, model_, plan_, agents_, balance_, leftOpen_}) {
     pill->button.MaxWidth(widest + pill->TierWidth());
   }
 }

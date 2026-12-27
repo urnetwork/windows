@@ -414,7 +414,8 @@
 
          There is no ur.exe in it: the app runs its sidecar in its own process
          (sidecar DESIGN.md 18.4). ur-engine.exe, which runs a local model, is
-         in the x64 package when build.ps1 got one (-UrEngine).
+         in it when build.ps1 got the platform's own (-UrEngine,
+         -UrEngineArm64).
          tools\verify-msi-payload.ps1 refuses a package with any other program.
          An update from a build that had a ur.exe removes it with the old
          product's files.
@@ -446,6 +447,17 @@
       <Component Id="UriScheme" Guid="*">
         <RegistryKey Root="HKLM" Key="Software\Classes\urnetwork">
           <RegistryValue Type="string" Value="URL:URnetwork Protocol" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]URnetwork.exe&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+      <!-- ur://cloud/aws: the way back from the AWS console, where a person makes the
+           stack of a machine in their own cloud -->
+      <Component Id="CloudUriScheme" Guid="*">
+        <RegistryKey Root="HKLM" Key="Software\Classes\ur">
+          <RegistryValue Type="string" Value="URL:URnetwork Sidecar Protocol" />
           <RegistryValue Name="URL Protocol" Type="string" Value="" />
           <RegistryKey Key="shell\open\command">
             <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]URnetwork.exe&quot; &quot;%1&quot;" />
@@ -531,6 +543,7 @@
       <ComponentRef Id="ThirdPartyNotices" />
       <ComponentRef Id="WintunLicense" />
       <ComponentRef Id="UriScheme" />
+      <ComponentRef Id="CloudUriScheme" />
       <ComponentGroupRef Id="RuntimeFiles" />
     </Feature>
     <?ifdef IncludeDriver ?>

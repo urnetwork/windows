@@ -18,6 +18,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
+#include "Sidecar/Areas/Compute/CloudParts.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
@@ -44,7 +45,9 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   explicit CloudMachinesScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("cloud_machines_title")),
         sheet_([this](const std::string& what) { return SheetOf(what); },
-               [this](const std::string&) { ShowSheet(""); }) {
+               [this](const std::string&) { ShowSheet(""); }),
+        console_([this](const std::string& link) { Act([link](const Controller& c) { c.setConsoleLink(link); }); },
+                 [this] { DrawPages(); }, [this](const std::string& key) { FocusItem(key); }) {
     openKey_->Set(route().argument);
   }
 
@@ -66,11 +69,22 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     askedKey_ = key;
     DrawSheet();
   }
+  // The field for the link of AWS's console.
+  void HandIn() { console_.Open(); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     if (shown_) openKey_->Set(shown_->machine_key);
+    if (!shown_ || !shown_->can_paste_link) console_.End();
+    DrawPages();
+    DrawSheet();
+  }
+
+ private:
+  using Items = std::vector<kit::Item>;
+
+  void DrawPages() {
     DrawList();
     if (!shown_ || shown_->machine_key.empty() || Unfinished(shown_->machine_key)) {
       if (askedKey_.empty()) asked_.clear();
@@ -78,15 +92,17 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     } else {
       DrawMachine();
     }
-    DrawSheet();
   }
 
- private:
-  using Items = std::vector<kit::Item>;
-
+  // What came of an act, and under it what a delete left in the person's cloud. That stays
+  // until they do something else: a part of it may go on costing money.
   void AddNotice(Items& items, const std::string& cloud) {
+    const Snapshot& now = *shown_;
+    if (!now.notice_id.empty()) items.push_back(NoticeOf(now.left_cloud_id.empty() ? cloud : now.left_cloud_id));
+    AddLeft(items, ValuesOf(now.left), now.left_indexer, now.left_cloud_id);
+  }
+  kit::Item NoticeOf(const std::string& cloud) {
     const std::string& id = shown_->notice_id;
-    if (id.empty()) return;
     hstring words;
     kit::Tone tone = kit::Tone::Neutral;
     if (id == urnet::SidecarCloudMachineNoticeSignedIn) {
@@ -103,8 +119,25 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                   ? Loc("storage_act_check")
                   : CloudErrorWords(shown_->notice_error_id, shown_->notice_text, cloud);
     }
-    items.push_back(bot::NoticeItem("notice", words, tone,
-                                    [this] { Act([](const Controller& c) { c.dismissNotice(); }); }));
+    return bot::NoticeItem("notice", words, tone,
+                           [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
+  }
+
+  bool IsPaged() const { return shown_->sign_in_page_id != urnet::SidecarSignInPageNone; }
+  // The sign-in is in the person's browser: AWS's comes back by a link, any other by itself.
+  void AddSignInPage(Items& items) {
+    const std::function<void()> again = [this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); };
+    if (shown_->can_paste_link) {
+      console_.AddTo(items, true, shown_->link_error_id,
+                     IsPaged() ? std::optional(OpenSignInPageAgain(again)) : std::nullopt);
+    } else if (IsPaged()) {
+      items.push_back(SignInPageItem(again));
+    }
+  }
+  kit::Action CancelSignIn() {
+    return {.label = Loc("cancel"),
+            .run = [this] { Act([](const Controller& c) { c.cancelSignIn(); }); },
+            .plain = true};
   }
 
   // ---- an enclave that was never finished ----
@@ -123,18 +156,14 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     const Snapshot& now = *shown_;
     const bool isOpen = now.machine_key == machine.key;
     const bool isIdle = now.act_id.empty();
-    // the read after a refused delete may succeed, and then only the notice still has it
-    const bool refusedForSignIn = CloudAsksSignIn(now.notice_error_id);
-    const bool asksSignIn =
-        isOpen && now.act_id != urnet::SidecarCloudMachineActDelete && (now.needs_sign_in || refusedForSignIn);
-    // the card says the rest of them itself
-    if (isOpen && (!refusedForSignIn || CloudSaysWhySignIn(now.notice_error_id))) AddNotice(items, machine.cloud_id);
+    const bool asksSignIn = isOpen && now.needs_sign_in && now.act_id != urnet::SidecarCloudMachineActDelete;
+    if (isOpen && !(asksSignIn && CloudCardSaysSignIn(now.notice_error_id))) AddNotice(items, machine.cloud_id);
     const std::wstring cloud = InSentence(CloudName(machine.cloud_id));
     std::wstring text{asksSignIn ? Say("cloud_unfinished_signin", cloud) : Say("cloud_unfinished_line", cloud)};
     text += L"\n" + FactsLine({CloudKindWords(machine.kind_id), NameText(machine.region_id),
                                NameText(machine.account_name)});
     kit::Attention card{.title = Loc("cloud_unfinished_title"), .text = hstring{text}};
-    const bool isPaged = isOpen && now.sign_in_page_id != urnet::SidecarSignInPageNone;
+    const bool isPaged = isOpen && IsPaged() && !now.can_paste_link;
     if (isPaged) card.text = card.text + L"\n" + Loc("sign_in_finish_in_browser");
     if (asksSignIn) {
       card.actions.push_back(
@@ -159,7 +188,9 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                               .enabled = isIdle,
                               .plain = true});
     }
+    if (isOpen && (IsPaged() || now.can_paste_link)) card.actions.push_back(CancelSignIn());
     items.push_back({.key = "unfinished-" + machine.key, .part = std::move(card)});
+    if (isOpen && now.can_paste_link) AddSignInPage(items);
   }
 
   // ---- the list ----
@@ -241,7 +272,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     ShowInner(MachineItems(machine));
     inner().SetFoot(FootOf(machine));
     std::vector<kit::Action> menu;
-    if (machine && !now.needs_sign_in) {
+    // of an emptied one the rest goes by the one button of the page
+    if (machine && !now.needs_sign_in && !IsEmptied(*machine)) {
       menu.push_back({.label = Loc("delete"),
                       .run = [this] { ShowSheet(kDelete); },
                       .danger = true,
@@ -282,12 +314,31 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                     .danger = true}});
   }
 
+  // The machine and its disk are deleted and cost nothing any more, and the free rest waits.
+  static bool IsEmptied(const Machine& machine) { return machine.state_id == urnet::SidecarCloudMachineEmptied; }
+
+  Items EmptiedItems(const Machine& machine) {
+    Items items;
+    AddNotice(items, machine.cloud_id);
+    AddSignInPage(items);
+    items.push_back({.key = "emptied",
+                     .part = kit::Words{Say("cloud_emptied_line", InSentence(CloudName(machine.cloud_id)))}});
+    items.push_back({.key = "facts", .part = CloudFacts(machine, false)});
+    AddParts(items, ValuesOf(machine.parts), machine.cloud_id);
+    AddRemoved(items);
+    if (shown_->finish_signs_in) {
+      items.push_back({.key = "finish-signs-in", .part = kit::Note{Loc("cloud_emptied_google_line")}});
+    }
+    return items;
+  }
+
   Items MachineItems(const Machine* machine) {
+    if (machine && IsEmptied(*machine)) return EmptiedItems(*machine);
     const Snapshot& now = *shown_;
     Items items;
     AddNotice(items, machine ? machine->cloud_id : std::string());
-    if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
-      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
+    if (IsPaged() || now.can_paste_link) {
+      AddSignInPage(items);
     } else if (now.needs_sign_in) {
       items.push_back({.key = "sign-in", .part = kit::Words{Loc("cloud_error_sign_in")}});
     }
@@ -320,15 +371,19 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     if (!label.empty()) items.push_back({.key = "label", .part = kit::Note{label}});
     items.push_back({.key = "bills", .part = kit::Note{CloudBills(machine->cloud_id)}});
     if (!now.needs_sign_in && !ValuesOf(now.size_ids).empty()) AddSize(items, *machine);
-    // the cloud lets this device in no more, so no Delete here can go through
-    if (now.can_delete_removed) {
-      items.push_back({.key = "removed",
-                       .part = kit::Actions{{{.label = Loc("cloud_deleted_in_console"),
-                                              .run = [this] { ShowSheet(kRemoved); },
-                                              .enabled = now.act_id.empty(),
-                                              .plain = true}}}});
-    }
+    AddParts(items, ValuesOf(machine->parts), machine->cloud_id);
+    AddRemoved(items);
     return items;
+  }
+
+  // The cloud lets this device in no more, so no Delete here can go through.
+  void AddRemoved(Items& items) {
+    if (!shown_->can_delete_removed) return;
+    items.push_back({.key = "removed",
+                     .part = kit::Actions{{{.label = Loc("cloud_deleted_in_console"),
+                                            .run = [this] { ShowSheet(kRemoved); },
+                                            .enabled = shown_->act_id.empty(),
+                                            .plain = true}}}});
   }
 
   // The size and the disk to change to, with the price of that, and the change itself once
@@ -366,6 +421,15 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   std::vector<kit::Action> FootOf(const Machine* machine) {
     const Snapshot& now = *shown_;
     const auto may = [&now](const char* act) { return now.act_id.empty() || now.act_id == act; };
+    // it waits for the person, who may have closed its page
+    if (IsPaged() || now.can_paste_link) return {CancelSignIn()};
+    // nothing that costs money or holds data is left, so nothing is asked first
+    if (machine && IsEmptied(*machine)) {
+      return {{.label = Loc("cloud_finish_delete"),
+               .run = [this, key = machine->key] { Act([key](const Controller& c) { c.finishDelete(key); }); },
+               .enabled = now.can_finish_delete,
+               .busy = now.act_id == urnet::SidecarCloudMachineActDelete}};
+    }
     if (now.needs_sign_in) {
       return {{.label = Loc("cloud_sign_in_here"),
                .run = [this, key = now.machine_key] { Act([key](const Controller& c) { c.signInHere(key); }); },
@@ -457,6 +521,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     sheet.items.push_back(
         {.key = "means",
          .part = kit::Words{machine.holds_store ? Loc("cloud_error_holds_store") : Loc("cloud_delete_means")}});
+    AddEndsIndexer(sheet.items, machine);
     if (machine.holds_store) {
       kit::Row move{.key = "move", .title = Loc("storage_move_title"), .whole = true, .end = kit::End::Go()};
       move.press = [this] {
@@ -486,6 +551,12 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     return sheet;
   }
 
+  static void AddEndsIndexer(Items& items, const Machine& machine) {
+    if (machine.ends_indexer) {
+      items.push_back({.key = "indexer", .part = kit::Words{Loc("cloud_delete_ends_indexer")}});
+    }
+  }
+
   kit::Row StoreToo() {
     kit::Row too{.key = "store", .title = Loc("cloud_delete_store_too"), .whole = true};
     too.end = kit::End::Switch(withStore_, [this](bool on) {
@@ -500,6 +571,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   SheetParts RemovedSheet(const Machine& machine) {
     SheetParts sheet{.title = Loc("cloud_deleted_in_console")};
     sheet.items.push_back({.key = "facts", .part = CloudFacts(machine, false)});
+    AddEndsIndexer(sheet.items, machine);
     if (machine.holds_store) sheet.items.push_back({.key = "store", .part = kit::Group{{StoreToo()}}});
     sheet.action = {.label = Loc("remove"),
                     .run =
@@ -520,6 +592,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   bool withStore_ = false;
   bot::OneSheet sheet_;
   bot::TiersOverAct tiers_;
+  ConsoleWait console_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -561,6 +634,44 @@ Snapshot SampleOpen(size_t at) {
   now.size_ids = {"cpu-2", "cpu-4", "cpu-8"};
   now.size_id = now.machine->size_id;
   now.disk_gib = 50;
+  now.machine->parts = SampleParts(now.machine->cloud_id);
+  return now;
+}
+
+// The machine and its disk are gone, and the free rest waits. `act`: it is on its way.
+Snapshot SampleEmptied(size_t at, const char* act = "") {
+  Snapshot now = SampleOpen(at);
+  Machine& machine = *now.machine;
+  machine.state_id = now.machines->at(at).state_id = urnet::SidecarCloudMachineEmptied;
+  for (auto& part : *machine.parts) {
+    if (part.costs) part.state_id = urnet::SidecarCloudPartGone;
+  }
+  now.size_ids.reset();
+  now.act_id = act;
+  now.can_finish_delete = now.act_id.empty();
+  now.finish_signs_in = now.can_finish_delete && machine.cloud_id == urnet::SidecarCloudGoogle;
+  if (!now.can_finish_delete) now.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  return now;
+}
+
+// It is deleted, and the cloud kept some of it, which may cost money.
+Snapshot SampleAfterDelete() {
+  Snapshot now = SampleList();
+  now.machines->erase(now.machines->begin());
+  now.notice_id = urnet::SidecarCloudMachineNoticeDeleted;
+  now.left = SampleLeft();
+  now.left_indexer = true;
+  now.left_cloud_id = urnet::SidecarCloudGoogle;
+  return now;
+}
+
+Snapshot SampleConsole(const char* linkError) {
+  Snapshot now = SampleOpen(1);
+  now.size_ids.reset();
+  now.needs_sign_in = now.can_paste_link = true;
+  now.act_id = urnet::SidecarCloudMachineActSignIn;
+  now.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  now.link_error_id = linkError;
   return now;
 }
 
@@ -576,7 +687,7 @@ Snapshot SampleResize() {
 
 Snapshot SampleStore() {
   Snapshot now = SampleOpen(0);
-  now.machine->holds_store = true;
+  now.machine->holds_store = now.machine->ends_indexer = true;
   return now;
 }
 
@@ -657,6 +768,23 @@ void AddCloudMachines(Areas& areas) {
   unchecked.machine = unchecked.machines->at(1);
   unchecked.machine_key = unchecked.machine->key;
   add("account.cloud-unchecked-one", unchecked);
+  add("account.cloud-emptied", SampleEmptied(0));
+  add("account.cloud-emptied-amazon", SampleEmptied(1));
+  add("account.cloud-emptied-finishing", SampleEmptied(0, urnet::SidecarCloudMachineActDelete));
+  Snapshot kept = SampleEmptied(1);
+  kept.notice_id = urnet::SidecarCloudMachineNoticeRefused;
+  kept.notice_error_id = urnet::SidecarCloudErrorLeft;
+  kept.left_cloud_id = urnet::SidecarCloudAmazon;
+  add("account.cloud-emptied-kept", kept);
+  add("account.cloud-machine-left", SampleAfterDelete());
+  add("account.cloud-machine-console", SampleConsole(""));
+  areas.AddPreview("account.cloud-machine-console-link",
+                   {.section = Section::Account, .detail = [](const ScreenContext& context) {
+                      auto screen = std::make_shared<CloudMachinesScreen>(context);
+                      screen->ShowSample(SampleConsole(urnet::SidecarCloudErrorConsoleLink));
+                      screen->HandIn();
+                      return screen;
+                    }});
 }
 
 }  // namespace urnw::sidecar::compute

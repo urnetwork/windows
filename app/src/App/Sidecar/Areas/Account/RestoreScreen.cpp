@@ -241,8 +241,13 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
   // What the export says of itself, and what follows from restoring it. False where it
   // can't be restored here.
   bool AddChosen(std::vector<kit::Item>& items, settings::Asked& asked, const Export& chosen) {
-    items.push_back(WordsItem("made", Say("storage_restore_made", InSentence(DayText(chosen.time_millis)))));
-    items.push_back(WordsItem("erased", Loc("storage_restore_erased")));
+    if (0 < chosen.time_millis) {
+      items.push_back(WordsItem("made", Say("storage_restore_made", InSentence(DayText(chosen.time_millis)))));
+      items.push_back(WordsItem("erased", Loc("storage_restore_erased")));
+    } else {
+      // when it was made isn't known
+      items.push_back(WordsItem("erased", Loc("storage_import_erased")));
+    }
     // what the disk has free isn't always known
     items.push_back({.key = "size",
                      .part = kit::Group{std::vector<kit::Row>{
@@ -264,10 +269,15 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     items.push_back(WordsItem("meanwhile", Loc("storage_restore_meanwhile")));
     items.push_back(WordsItem("mail", Loc("storage_restore_mail")));
+    // the same yes ends the sign-ins of the apps on those devices
+    const hstring signsOut = chosen.sign_out_hint_id == urnet::SidecarSignOutHintEnds
+                                 ? Loc("storage_restore_none_left_signs_out")
+                                 : hstring{};
     items.push_back({.key = "none-left-card",
                      .part = kit::Group{std::vector<kit::Row>{{.key = "none-left",
                                                                .title = Loc("storage_restore_none_left"),
                                                                .whole = true,
+                                                               .supporting = signsOut,
                                                                .end = kit::End::Switch(noneLeft_,
                                                                                        [this](bool on) {
                                                                                          noneLeft_ = on;

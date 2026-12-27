@@ -15,9 +15,8 @@
 // truncated, its row label, its rows only while open, its Show more), the
 // hosted proxy's confirmation, "Sign out all other sessions" offered by the
 // controller's count and its body when hosted proxies stay, and the empty
-// state. And the app-wide half of §5 (App/AuthLogoutNotice.h): the logout
-// cause the sdk reports mapped to the sign-in page's notice, shown once, for
-// one sign-out per rejection, never for the app's own sign-out; and a
+// state. And the words for a sign-in that ended or that the account asks for
+// again (App/AuthLogoutNotice.h), by the shared host's ids; and a
 // sign-in the account's session cap refused (App/SessionLimitNotice.h): the
 // token SdkHost hands the sign-in screens for it and the words they show.
 // The WinUI half (App/SessionsPage.cpp, the sign-in page) cannot be built off
@@ -30,11 +29,8 @@
 // header's own classes (urnet::ClientSessionSnapshot and its family, the
 // groups among them), over a fake of the C ABI functions they call: the real
 // wrapper's handles, strings and lists are what SnapshotFrom reads, and every
-// handle it takes is released once. So do the logout listeners' reads of the
-// cause (App/AuthLogoutCause.h) and the wrapper's own getters, against the
-// header's constant, and the account sign-in listener's read of its own
-// report's cause; the group kinds and the session cap's error code are the
-// header's, and the session cap's refusal reads the same through the
+// handle it takes is released once. The ended sign-in's ids, the group kinds
+// and the session cap's error code are the header's, and the session cap's refusal reads the same through the
 // header's own result structs. The header needs nlohmann/json; both are
 // system includes because the generated code does not build with -Wextra
 // -Werror:
@@ -60,7 +56,6 @@
 
 #if defined(URNW_SESSIONS_TESTS_SDK)
 #include "urnetwork_sdk.hpp"
-#include "AuthLogoutCause.h"
 #endif
 
 namespace al = urnw::authlogout;
@@ -124,6 +119,7 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
     {"sessions_kind_auth_code", "Auth code"},
     {"sessions_kind_device_adopt", "Device pairing"},
     {"sessions_kind_api_key_client", "API key"},
+    {"sessions_kind_terminal", "For one command of ur"},
     {"sessions_last_used", "Last used {}"},
     {"sessions_last_use_unavailable", "Last use unavailable"},
     {"sessions_signed_in", "Signed in {}"},
@@ -439,20 +435,11 @@ enum class Kind {
   Error,
   GroupList,
   Group,
-  Api,
-  Device,
 };
 
 struct Object {
   Kind kind;
   const void* value;
-};
-
-// An Api or a Device as its causes read: what GetAuthLogoutCause returns, and
-// on an Api what GetAccountSignInRequiredCause returns, or nil.
-struct FakeLogout {
-  std::optional<std::string> cause;
-  std::optional<std::string> accountSignInCause;
 };
 
 std::map<uint64_t, Object> gLive;
@@ -496,21 +483,6 @@ extern "C" {
 void urnet_free_string(char* s) {
   if (s != nullptr) ++abi::gStringsFreed;
   std::free(s);
-}
-
-// an AuthLogout's cause, on the Api and on a Device
-char* urnet_api_get_auth_logout_cause(uint64_t self) {
-  const auto* l = abi::Get<abi::FakeLogout>(self, abi::Kind::Api);
-  return l && l->cause ? abi::Copy(*l->cause) : nullptr;
-}
-char* urnet_device_get_auth_logout_cause(uint64_t self) {
-  const auto* l = abi::Get<abi::FakeLogout>(self, abi::Kind::Device);
-  return l && l->cause ? abi::Copy(*l->cause) : nullptr;
-}
-// an AccountSignInRequired's cause, on the Api
-char* urnet_api_get_account_sign_in_required_cause(uint64_t self) {
-  const auto* l = abi::Get<abi::FakeLogout>(self, abi::Kind::Api);
-  return l && l->accountSignInCause ? abi::Copy(*l->accountSignInCause) : nullptr;
 }
 
 bool urnet_release(uint64_t handle) {
@@ -917,6 +889,7 @@ void TestLabels() {
       {"auth_code", "Auth code"},
       {"device_adopt", "Device pairing"},
       {"api_key_client", "API key"},
+      {"terminal", "For one command of ur"},
       {"legacy", ""},
       {"legacy_proxy", ""},
       {"", ""},
@@ -1481,261 +1454,35 @@ void TestFence() {
   Check(!fence.Admits(second) && fence.Admits(third), "reopening without a close fences too");
 }
 
-// The app-wide sign-out a rejection takes, and the sign-in page's notice for
-// it (AuthLogoutNotice.h), as AppController drives them: each report of a
-// rejection arrives on the UI thread with the cause its listener read, and a
-// report that signs the app out runs SdkHost::Logout there at once, which
-// signs the app out before anything else runs.
-struct FakeApp {
-  al::SignedOutNotice notice;
-  bool signedIn = true;
-  int signOuts = 0;
-
-  // AppController::OnAuthInvalid
-  void Report(std::string_view cause) {
-    if (!notice.Rejected(signedIn, cause)) return;
-    ++signOuts;
-    signedIn = false;
-  }
-  // the user's own Sign out (Settings, the account menu): SdkHost::Logout,
-  // with no rejection behind it
-  void SignOut() {
-    ++signOuts;
-    signedIn = false;
-  }
-  // AppController::OnAuthState(LoggedIn)
-  void SignIn() {
-    signedIn = true;
-    notice.Clear();
-  }
-};
-
-void TestSignedOutNotice() {
-  // the cause the sdk reports with an AuthLogout: only the trusted
-  // session-revoked cause, spelled exactly, is explained
-  Check(al::NoticeFor("session_revoked") == al::Notice::SignedOutRemotely,
-        "session_revoked: signed out from another device");
-  for (const char* cause : {"", "Session_Revoked", "SESSION_REVOKED", "session_revoked ",
-                            " session_revoked", "session_revoked\n", "session-revoked", "revoked",
-                            "client_removed", "sign_in_required"}) {
-    Check(al::NoticeFor(cause) == al::Notice::None,
-          std::string("the cause \"") + cause + "\" shows nothing new");
-  }
-  CheckText("This session was signed out from another device.",
-            English(al::NoticeKey(al::Notice::SignedOutRemotely)), "the sign-in page's notice");
-  Check(al::NoticeFor("network_deleted") == al::Notice::NetworkDeleted, "network_deleted: the account or team is gone");
-  CheckText("deleted_network_either", al::NoticeKey(al::Notice::NetworkDeleted), "and the sign-in page says so");
-  Check(al::NoticeFor("network_deleted ") == al::Notice::None, "that cause too is spelled exactly");
-  // a deletion confirmed here, and what the erase of this computer's copy came to
-  Check(al::NoticeForErase(true, "") == al::Notice::None, "all of it is erased: nothing is left to say");
-  Check(al::NoticeForErase(false, "other_member") == al::Notice::None,
-        "a colleague's sidecar here keeps its own");
-  Check(al::NoticeForErase(false, "deletion_unheard") == al::Notice::NotErased &&
-            al::NoticeForErase(false, "") == al::Notice::NotErased,
-        "anything else left something here");
-  CheckText("deleted_network_failed", al::NoticeKey(al::Notice::NotErased), "and the sign-in page says that");
-  CheckText("", al::NoticeKey(al::Notice::None), "nothing new has no words");
-  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true),
-            al::NoticeKey(al::Notice::SignedOutRemotely),
+// What is said of a sign-in that ended or that the account asks for again
+// (AuthLogoutNotice.h), by the shared host's ids. Which of them holds is the sdk's.
+void TestEndedSignInWords() {
+  CheckText("This session was signed out from another device.", English(al::SignOutNoticeKey("signed_out_remotely")),
+            "the sign-in page's notice");
+  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true), al::SignOutNoticeKey("signed_out_remotely"),
             "the sign-in page says what a sessions screen still up says");
-  {
-    // the person left their Team here: the sign-in page says which, once
-    al::SignedOutNotice left;
-    left.Left("northwind");
-    Check(left.team() == "northwind", "the Team that was left has its name");
-    Check(left.Take() == al::Notice::LeftTeam, "the sign-in page says that they left it");
-    Check(left.Take() == al::Notice::None, "and not again");
-    CheckText("team_left", al::NoticeKey(al::Notice::LeftTeam), "in the words of that");
-    // it isn't what a deletion says: the Team is still there
-    Check(al::NoticeFor("network_deleted") != al::Notice::LeftTeam, "a deleted Team is not one that was left");
+  CheckText("deleted_network_either", al::SignOutNoticeKey("network_deleted"), "the account or the Team is gone");
+  CheckText("deleted_network_failed", al::SignOutNoticeKey("erase_failed"), "something of it is still here");
+  CheckText("deleted_network_waits", al::SignOutNoticeKey("erase_waits"), "an erase that goes on hasn't failed");
+  CheckText("team_left", al::SignOutNoticeKey("left_team"), "the Team that was left, which is still there");
+  for (const char* id : {"", "session_revoked", "Signed_Out_Remotely", "a_newer_notice"}) {
+    CheckText("", al::SignOutNoticeKey(id), std::string("nothing is made up for \"") + id + "\"");
   }
 
-  // Another device signed this session out while a session was up: the Api's
-  // listener reports the rejection, then the device's, built on that Api,
-  // reports it again (a 401 that came back over the rpc as well).
-  {
-    FakeApp app;
-    app.Report("session_revoked");
-    app.Report("session_revoked");
-    CheckEq(1, app.signOuts, "the Api's and the device's reports of one rejection sign out once");
-    Check(app.notice.Take() == al::Notice::SignedOutRemotely,
-          "the sign-in page says this session was signed out from another device");
-    Check(app.notice.Take() == al::Notice::None,
-          "once: the sign-in page shown again says nothing new");
-  }
-  // the device's report first, should the order ever change
-  {
-    FakeApp app;
-    app.Report("session_revoked");
-    app.Report("");
-    CheckEq(1, app.signOuts, "the second report signs nothing out, whichever comes first");
-    Check(app.notice.Take() == al::Notice::SignedOutRemotely,
-          "and a later report does not take the notice away");
-  }
-  // signed in with no session up: the Api's listener alone
-  {
-    FakeApp app;
-    app.Report("session_revoked");
-    CheckEq(1, app.signOuts, "the Api's report alone signs out");
-    Check(app.notice.Take() == al::Notice::SignedOutRemotely, "and says why");
-  }
-  // any other rejection: the generic sign-out, as before
-  {
-    FakeApp app;
-    app.Report("");
-    app.Report("");
-    CheckEq(1, app.signOuts, "a generic rejection signs out once");
-    Check(app.notice.Take() == al::Notice::None, "a generic rejection says nothing new");
-  }
-  // this session signed out from the Sessions screen: the sdk reports ""
-  {
-    FakeApp app;
-    app.Report("");
-    CheckEq(1, app.signOuts, "signing this session out from the list signs the app out");
-    Check(app.notice.Take() == al::Notice::None,
-          "signing this session out here is not another device's sign-out");
-  }
-  // the account deleted here: its sign-out has the erase's notice, once
-  {
-    FakeApp app;
-    app.notice.Deleted(al::Notice::NotErased);
-    app.SignOut();
-    app.Report("network_deleted");
-    CheckEq(1, app.signOuts, "the server's report behind it signs nothing out again");
-    Check(app.notice.Take() == al::Notice::NotErased, "and leaves the erase's notice as it is");
-    Check(app.notice.Take() == al::Notice::None, "said once");
-  }
-  // the server ends the sign-in with the account, and says so before the deletion's answer
-  {
-    al::DeletionHere deletion;
-    Check(!deletion.Holds("network_deleted", false), "no deletion here: a report signs out at once");
-    Check(!deletion.Failed(), "and nothing waited");
-    deletion.Sent();
-    Check(deletion.Holds("network_deleted", false), "from the request on the report waits");
-    Check(deletion.Holds("", true), "so does the second report of the same rejection");
-    const auto held = deletion.Failed();
-    Check(held && held->cause == "network_deleted" && !held->accountOnly, "the first one is what waited");
-    Check(al::SaysDeleted(held), "an answer that was lost doesn't undo what the server said");
-    Check(!deletion.Holds("session_revoked", false), "after it nothing waits any more");
-    deletion.Sent();
-    Check(deletion.Holds("session_revoked", false), "another device's sign-out waits too");
-    const auto other = deletion.Failed();
-    Check(other && !al::SaysDeleted(other), "it says nothing of the account, and signs out after a refusal");
-    deletion.Sent();
-    Check(!al::SaysDeleted(deletion.Failed()), "a refused deletion with no report leaves the sign-in");
-    deletion.Sent();
-    (void)deletion.Holds("network_deleted", false);
-    deletion.Over();
-    Check(!deletion.Failed(), "what waited is over with the sign-out");
-  }
-  // its sheet was closed and opened again while the request was out: there are two
-  {
-    al::DeletionHere deletion;
-    deletion.Sent();
-    (void)deletion.Holds("network_deleted", false);
-    deletion.Sent();
-    Check(al::SaysDeleted(deletion.Failed()), "a second request forgets no report");
-    Check(deletion.Holds("network_deleted", false), "and the other's answer is still waited for");
-    deletion.Over();
-    Check(!deletion.Holds("network_deleted", false), "until the sign-out, which ends both");
-    deletion.Sent();
-    deletion.Sent();
-    (void)deletion.Holds("session_revoked", false);
-    Check(!deletion.Failed(), "one refusal signs out nobody while the other may have deleted it");
-    Check(deletion.Holds("network_deleted", false), "the account's end takes the place of another cause");
-    Check(al::SaysDeleted(deletion.Failed()), "and is what the last answer finds");
-  }
-  // the app's own Sign out, and a revocation that raced it
-  {
-    FakeApp app;
-    app.SignOut();
-    Check(app.notice.Take() == al::Notice::None, "the user's own sign-out says nothing");
-    app.Report("session_revoked");
-    CheckEq(1, app.signOuts, "a report behind the user's sign-out signs nothing out again");
-    Check(app.notice.Take() == al::Notice::None,
-          "and leaves no notice for the user's own sign-out");
-  }
-  // a notice the page never showed, then a sign-in while the window was
-  // hidden (a deep link's auth code): the next sign-out does not explain the
-  // old one
-  {
-    FakeApp app;
-    app.Report("session_revoked");
-    app.SignIn();
-    Check(app.notice.Take() == al::Notice::None, "a sign-in forgets an unshown notice");
-    app.SignOut();
-    Check(app.notice.Take() == al::Notice::None,
-          "the user's sign-out after it does not show the old notice");
-  }
-  // every remote sign-out of a later sign-in is explained again, once
-  {
-    FakeApp app;
-    app.Report("session_revoked");
-    Check(app.notice.Take() == al::Notice::SignedOutRemotely, "the first sign-out's notice");
-    app.SignIn();
-    app.Report("session_revoked");
-    CheckEq(2, app.signOuts, "the second sign-in's rejection signs out");
-    Check(app.notice.Take() == al::Notice::SignedOutRemotely, "and is explained too");
-    Check(app.notice.Take() == al::Notice::None, "once");
-  }
-  // nothing signed in: a report changes nothing
-  {
-    FakeApp app;
-    app.signedIn = false;
-    app.Report("session_revoked");
-    CheckEq(0, app.signOuts, "a signed-out app is not signed out again");
-    Check(app.notice.Take() == al::Notice::None, "and says nothing");
-  }
-
-  // The account's own sign-in refused while this device's client stays
-  // signed in (the sdk's AccountSignInRequired, when the client is not of
-  // that sign-in's session): only this app's own session, signed out from
-  // Sessions, signs the app out, and says nothing; otherwise the device stays
-  // signed in and the main window says the account needs a sign-in again.
-  Check(al::AccountSignInStepFor(true, true) == al::AccountSignInStep::SignOut,
-        "this app signed its own session out from Sessions: its sign-out follows, as the "
-        "confirmation said, with no notice");
-  Check(al::AccountSignInStepFor(true, false) == al::AccountSignInStep::Notice,
-        "the account was signed out from elsewhere: this device stays signed in, and the "
-        "window says so");
-  Check(al::AccountSignInStepFor(false, true) == al::AccountSignInStep::None &&
-            al::AccountSignInStepFor(false, false) == al::AccountSignInStep::None,
-        "a report behind a sign-out changes nothing");
-
-  // the notice's words: the remote sign-out's line only for the trusted cause,
-  // spelled exactly, and the sign-in line for every cause
-  Check(al::AccountSignInNoticeFor("session_revoked") == al::AccountSignInNotice::SignedOutRemotely,
-        "session_revoked: signed out from another device, then sign in again");
-  for (const char* cause : {"", "Session_Revoked", "SESSION_REVOKED", "session_revoked ",
-                            " session_revoked", "session_revoked\n", "session-revoked", "revoked",
-                            "client_removed", "sign_in_required"}) {
-    Check(al::AccountSignInNoticeFor(cause) == al::AccountSignInNotice::SignInRequired,
-          std::string("the cause \"") + cause + "\" says only to sign in again");
-  }
-  const auto words = [](al::AccountSignInNotice notice) {
-    // as MainWindow::ApplyAccountSignInNotice: the lead, a space, the line
-    const char* lead = al::AccountSignInLeadKey(notice);
-    const char* line = al::AccountSignInLineKey(notice);
+  // as MainWindow::ApplyAccountSignInNotice: the lead, a space, the line
+  const auto words = [](const char* id) {
+    const char* lead = al::AccountSignInLeadKey(id);
+    const char* line = al::AccountSignInLineKey(id);
     if (!*line) return std::string();
     return *lead ? English(lead) + " " + English(line) : English(line);
   };
   CheckText("This session was signed out from another device. Sign in again to manage sessions.",
-            words(al::AccountSignInNotice::SignedOutRemotely),
-            "the window's words for a session signed out from another device");
-  CheckText("Sign in again to manage sessions.", words(al::AccountSignInNotice::SignInRequired),
-            "the window's words for any other cause");
-  CheckText("", al::AccountSignInLineKey(al::AccountSignInNotice::None), "no notice has no words");
-  CheckText("", al::AccountSignInLeadKey(al::AccountSignInNotice::None), "and no lead");
-  CheckText("", al::AccountSignInLeadKey(al::AccountSignInNotice::SignInRequired),
-            "any other cause has no lead");
-  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true),
-            al::AccountSignInLeadKey(al::AccountSignInNotice::SignedOutRemotely),
-            "the window says what the Sessions page says of a remote sign-out");
-  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/false),
-            al::AccountSignInLineKey(al::AccountSignInNotice::SignedOutRemotely),
-            "and of the sign-in it needs");
-  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/false),
-            al::AccountSignInLineKey(al::AccountSignInNotice::SignInRequired), "for every cause");
+            words("signed_out_remotely"), "the window's words for a session signed out from another device");
+  CheckText("Sign in again to manage sessions.", words("sign_in_required"), "the window's words for any other cause");
+  CheckText("Sign in again to manage sessions.", words("a_newer_notice"), "a cause it doesn't know asks for the sign-in too");
+  CheckText("", words(""), "no notice has no words");
+  CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/false), al::AccountSignInLineKey("sign_in_required"),
+            "the window says what the Sessions page says of the sign-in it needs");
 }
 
 void TestReader() {
@@ -1824,103 +1571,17 @@ void TestSdkReader() {
   CheckEq(abi::gStringsIssued, abi::gStringsFreed, "every string the snapshot reader took is freed");
 }
 
-// The logout listeners' read of the cause (AuthLogoutCause.h), by the handle
-// each listener was added on, through the c abi the generated header
-// declares; the wrapper's own getters read the same; and the header's
-// constant is the cause the notice is shown for.
-void TestSdkLogoutCause() {
-  CheckText(std::string(al::kCauseSessionRevoked), URNET_AUTH_LOGOUT_CAUSE_SESSION_REVOKED,
-            "the c abi's session-revoked cause");
-  CheckText(std::string(al::kCauseSessionRevoked), urnet::AuthLogoutCauseSessionRevoked,
-            "the wrapper's session-revoked cause");
-
-  abi::FakeLogout revoked{std::string(URNET_AUTH_LOGOUT_CAUSE_SESSION_REVOKED), std::nullopt};
-  abi::FakeLogout generic{std::string(), std::nullopt};
-  abi::FakeLogout nil{std::nullopt, std::nullopt};
-  const uint64_t api = abi::Issue(abi::Kind::Api, &revoked);
-  const uint64_t device = abi::Issue(abi::Kind::Device, &revoked);
-  const int64_t stringsBefore = abi::gStringsIssued;
-  const int64_t freedBefore = abi::gStringsFreed;
-
-  // what each listener reads before it marshals, and the notice it leads to
-  CheckText("session_revoked", al::ApiCause(api), "the Api's listener reads the Api's cause");
-  CheckText("session_revoked", al::DeviceCause(device),
-            "the device's listener reads the device's cause");
-  Check(al::NoticeFor(al::ApiCause(api)) == al::Notice::SignedOutRemotely &&
-            al::NoticeFor(al::DeviceCause(device)) == al::Notice::SignedOutRemotely,
-        "either listener's read of a revoked session leads to the notice");
-  CheckEq(4, abi::gStringsIssued - stringsBefore, "each read takes the sdk's string");
-  CheckEq(abi::gStringsIssued - stringsBefore, abi::gStringsFreed - freedBefore,
-          "and frees every one of them");
-  CheckText("", al::ApiCause(0), "a nil Api reads no cause");
-  Check(al::DeviceCause(api).empty() && al::ApiCause(device).empty(),
-        "a handle of another kind reads no cause");
-  // a listener still in flight while its session is torn down
-  const uint64_t released = abi::Issue(abi::Kind::Device, &revoked);
-  urnet_release(released);
-  CheckText("", al::DeviceCause(released), "a device handle released since reads no cause");
-
-  const uint64_t genericApi = abi::Issue(abi::Kind::Api, &generic);
-  const uint64_t nilDevice = abi::Issue(abi::Kind::Device, &nil);
-  CheckText("", al::ApiCause(genericApi), "a generic rejection's cause is empty");
-  Check(al::NoticeFor(al::ApiCause(genericApi)) == al::Notice::None,
-        "and leads to no notice");
-  CheckText("", al::DeviceCause(nilDevice), "a nil string reads as no cause");
-
-  // the generated wrapper's own getters make the same calls
-  {
-    const urnet::Api wrapped(abi::Issue(abi::Kind::Api, &revoked));
-    CheckText("session_revoked", wrapped.getAuthLogoutCause(), "Api::getAuthLogoutCause");
-    const urnet::Device wrappedDevice(abi::Issue(abi::Kind::Device, &generic));
-    CheckText("", wrappedDevice.getAuthLogoutCause(), "Device::getAuthLogoutCause");
+// The ids are the header's own.
+void TestSdkEndedSignInIds() {
+  for (const char* id : {urnet::SidecarSignOutNoticeRemote, urnet::SidecarSignOutNoticeDeleted,
+                         urnet::SidecarSignOutNoticeEraseFailed, urnet::SidecarSignOutNoticeEraseWaits,
+                         urnet::SidecarSignOutNoticeLeftTeam}) {
+    Check(*al::SignOutNoticeKey(id) != '\0', std::string("the sign-in page has words for ") + id);
   }
-  CheckEq(abi::gStringsIssued, abi::gStringsFreed, "every cause string is freed");
-  for (const uint64_t handle : {api, device, genericApi, nilDevice}) urnet_release(handle);
-  CheckEq(0, static_cast<int64_t>(abi::gLive.size()), "every handle is released");
-}
-
-// The account sign-in listener's read of its own report's cause
-// (AuthLogoutCause.h AccountSignInCause), by the Api's handle through the c
-// abi, which is the call the wrapper's Api::getAccountSignInRequiredCause
-// makes; the window's notice it leads to; and never the Api's logout cause,
-// which each Api here holds with the other value.
-void TestSdkAccountSignInCause() {
-  abi::FakeLogout revoked{std::string(), std::string(urnet::AuthLogoutCauseSessionRevoked)};
-  abi::FakeLogout generic{std::string(URNET_AUTH_LOGOUT_CAUSE_SESSION_REVOKED), std::string()};
-  abi::FakeLogout nil{std::nullopt, std::nullopt};
-  const uint64_t api = abi::Issue(abi::Kind::Api, &revoked);
-  const uint64_t genericApi = abi::Issue(abi::Kind::Api, &generic);
-  const uint64_t nilApi = abi::Issue(abi::Kind::Api, &nil);
-  const uint64_t device = abi::Issue(abi::Kind::Device, &revoked);
-  const int64_t stringsBefore = abi::gStringsIssued;
-  const int64_t freedBefore = abi::gStringsFreed;
-
-  CheckText("session_revoked", al::AccountSignInCause(api),
-            "the account sign-in listener reads its own report's cause");
-  Check(al::AccountSignInNoticeFor(al::AccountSignInCause(api)) ==
-            al::AccountSignInNotice::SignedOutRemotely,
-        "a session signed out from another device: the window says so, then to sign in again");
-  CheckText("", al::AccountSignInCause(genericApi), "not the Api's logout cause");
-  Check(al::AccountSignInNoticeFor(al::AccountSignInCause(genericApi)) ==
-            al::AccountSignInNotice::SignInRequired,
-        "any other refusal: the window says only to sign in again");
-  CheckEq(4, abi::gStringsIssued - stringsBefore, "each read takes the sdk's string");
-  CheckEq(abi::gStringsIssued - stringsBefore, abi::gStringsFreed - freedBefore,
-          "and frees every one of them");
-  CheckText("", al::AccountSignInCause(nilApi), "a nil string reads as no cause");
-  CheckText("", al::AccountSignInCause(0), "a nil Api reads no cause");
-  CheckText("", al::AccountSignInCause(device), "a device's handle is not an Api's");
-
-  // the generated wrapper's own getter makes the same call
-  {
-    const urnet::Api wrapped(abi::Issue(abi::Kind::Api, &revoked));
-    CheckText("session_revoked", wrapped.getAccountSignInRequiredCause(),
-              "Api::getAccountSignInRequiredCause");
-    CheckText("", wrapped.getAuthLogoutCause(), "beside the Api's own logout cause");
-  }
-  CheckEq(abi::gStringsIssued, abi::gStringsFreed, "every cause string is freed");
-  for (const uint64_t handle : {api, genericApi, nilApi, device}) urnet_release(handle);
-  CheckEq(0, static_cast<int64_t>(abi::gLive.size()), "every handle is released");
+  CheckText("sessions_signed_out_remotely", al::SignOutNoticeKey(urnet::SidecarSignOutNoticeRemote), "the remote sign-out's");
+  CheckText("sessions_signed_out_remotely", al::AccountSignInLeadKey(urnet::SidecarAccountNoticeRemote), "the window's lead");
+  CheckText("", al::AccountSignInLeadKey(urnet::SidecarAccountNoticeSignIn), "none for another cause");
+  CheckText("", al::AccountSignInLineKey(urnet::SidecarAccountNoticeNone), "and nothing for none");
 }
 
 // The group kinds and the session cap's code the app spells itself are the
@@ -1973,12 +1634,11 @@ int main() {
   TestGroups();
   TestSessionLimitSignIn();
   TestFence();
-  TestSignedOutNotice();
+  TestEndedSignInWords();
   TestReader();
 #if defined(URNW_SESSIONS_TESTS_SDK)
   TestSdkReader();
-  TestSdkLogoutCause();
-  TestSdkAccountSignInCause();
+  TestSdkEndedSignInIds();
   TestSdkGroupsAndSessionLimit();
 #endif
   if (gFailures != 0) {

@@ -42,6 +42,7 @@ hstring GitRefusalWords(const std::string& id, const std::string& hostName,
   if (id == urnet::SidecarGitRefusedUnreachable) return Loc("git_refused_unreachable");
   if (id == urnet::SidecarGitRefusedWhichKey) return Loc("git_key_choose");
   if (id == urnet::SidecarGitRefusedWrongPassphrase) return Loc("git_refused_wrong_passphrase");
+  if (id == urnet::SidecarViewUpdateRequired) return Loc("ur_older_than_app");
   return Loc("something_went_wrong");
 }
 

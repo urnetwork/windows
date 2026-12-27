@@ -14,9 +14,11 @@
 #include <winrt/Microsoft.UI.Xaml.Documents.h>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/MailFileSheet.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 #include "Sidecar/Areas/Burner/SentBody.h"
 
 namespace urnw::sidecar::burner {
@@ -103,8 +105,13 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     MakeFrom();
     text_.Spacing(kGap);
     notice_ = NoticeBar::Make(
+        root(), this->context(),
         {.undo = [this](int64_t number) { Act([number](const Mail& mail) { mail.undo(number); }); },
-         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); }});
+         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); },
+         .answer =
+             [this](int64_t number, bool report) {
+               Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+             }});
     SetBody(body_.root());
   }
   ~MessageScreen() override {
@@ -225,7 +232,9 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       if (!leftOut.empty()) items.push_back({.key = "left-out", .part = kit::Note{leftOut}});
     }
     AddFiles(items);
-    if (!message.reply_from.empty()) {
+    if (const char* blocked = ReplyCategoryKey(message.reply_blocked)) {
+      items.push_back({.key = "replies", .part = kit::Note{WordsOf(blocked)}});
+    } else if (!message.reply_from.empty()) {
       items.push_back({.key = "replies",
                        .part = kit::Note{Say("burner_replies_from", InSentence(message.reply_from))}});
     } else if (message.reply_blocked == urnet::SidecarMailReplyNoAddress) {
@@ -299,7 +308,8 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     if (message.in_spam) {
       rows.push_back({.key = "spam",
                       .title = Loc("burner_in_spam"),
-                      .supporting = SpamText(message.spam_reason, message.spam_percent)});
+                      .supporting = SpamText(message.spam_reason, message.spam_percent, message.spam_model_name,
+                                             message.spam_reported)});
     }
     if (message.in_trash) rows.push_back({.key = "trash", .title = Loc("burner_in_trash")});
     if (!rows.empty()) items.push_back({.key = "standing", .part = kit::Group{std::move(rows)}});
@@ -481,6 +491,10 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       menu.push_back({.label = Loc("burner_show_as_text"),
                       .run = [this, on = !held_.as_text] { Act([on](const Mail& mail) { mail.showAsText(on); }); },
                       .checked = held_.as_text});
+    }
+    // a message from another network
+    if (const std::string network = urnet::sidecarNameOfMailAddress(held_.message->sender_address); !network.empty()) {
+      menu.push_back(account::ReportNameAction(context(), network, urnet::SidecarNameReportPlaceMail));
     }
     page().SetMenu(std::move(menu));
   }

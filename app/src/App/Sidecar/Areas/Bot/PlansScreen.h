@@ -1,9 +1,8 @@
-// The person's own AI plans (DESIGN-UI.md A6): ChatGPT, Grok and Google AI, and for the
-// last the machines its Antigravity runs on (T61) beside it or over it. Under them the
-// person's own provider keys (ProviderKeys.h).
+// The person's own AI plans (DESIGN-UI.md A6): ChatGPT and Grok, each signed in to on this
+// device alone. Under them the person's own provider keys (ProviderKeys.h).
 //
-// The route "A6": "" for the plans, "google" for the machines, or ArgumentOf({"key", key})
-// for the page of a provider key, with "" where one is to be added.
+// The route "A6": "" for the plans, or ArgumentOf({"key", key}) for the page of a provider
+// key, with "" where one is to be added.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once

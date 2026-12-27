@@ -43,6 +43,8 @@ namespace {
 using Message = urnet::SidecarSupportRow;
 using FormController = urnet::SidecarSupportFormViewController;
 using FormSnapshot = urnet::SidecarSupportFormSnapshot;
+using Automatic = urnet::SidecarSupportAutomaticViewController;
+using AutomaticSnapshot = urnet::SidecarSupportAutomaticSnapshot;
 
 constexpr double kEdge = 16;
 // how long after a key the message is put by, for the next controller
@@ -78,15 +80,25 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     keepTick_ = keeping_.Tick(winrt::auto_revoke, [this](const auto&, const auto&) { Keep(); });
     // the message being written outlives its controller, for the same person alone: the
     // sdk's own `restore` refuses it for another
-    Open([images = images_, kept = kept_, opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+    Open([images = images_, kept = kept_, opened = opened_, giveDevice = host().LogDeviceGiver()](
+             const urnet::Sidecar& sidecar, const urnet::Api& api) {
       Controller controller = sidecar.openSupportViewController(api);
       if (controller) {
         controller.setFileRoot(images->directory());
+        // this app's own logs are on the disk already, and the service gives its by itself
+        controller.setDeviceLogsHost([] { return std::string(); });
+        giveDevice(controller);
         Restore(controller, *kept);
       }
       ++*opened;
       return controller;
     });
+    automaticHolder_ = &Hold<Automatic, AutomaticSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSupportAutomaticViewController(api); },
+        [this](const AutomaticSnapshot* automatic) {
+          automatic_ = automatic ? std::optional(*automatic) : std::nullopt;
+          if (open_ == "agents") ShowSheet();
+        });
     SetHostFoot(form_.root());
     formSized_ = root().SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
       form_.Fit(args.NewSize().Height);
@@ -517,6 +529,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     // one that asked closes by itself once the person has said they understand
     if (noticeAsked_ && now.notice && now.notice->acknowledged) wantsNotice_ = noticeAsked_ = false;
     if (now.asks_secret) return "secret";
+    if (now.device_logs && now.device_logs->state_id == urnet::SidecarSupportDeviceLogsShown) return "logs";
     if (now.attach_open || now.bundle) return "attach";
     if (now.notice && (wantsNotice_ || now.notice_waits)) return "notice";
     if (wantsAgents_ && now.agents && now.agents->known) return "agents";
@@ -524,11 +537,23 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     return {};
   }
 
+  LogPartReader LogPart() {
+    return [this, weak = weak_from_this()](int64_t index, std::function<void(const std::string&)> then) {
+      if (!weak.lock()) return;
+      Query<std::string>([index](const Controller& c) { return c.deviceLogsPart(index); }, std::move(then));
+    };
+  }
+
   SheetParts PartsOf(const std::string& sheet) {
     const Snapshot& now = *shown_;
     if (sheet == "secret") return SecretSheet(now, ask_);
+    if (sheet == "logs") return DeviceLogsSheet(*now.device_logs, logsShown_, LogPart(), ask_);
     if (sheet == "notice") return NoticeSheet(now, ask_);
-    if (sheet == "agents") return AgentsSheet(now, ask_);
+    if (sheet == "agents") {
+      return AgentsSheet(now, ask_, automatic_, [this](bool on) {
+        automaticHolder_->Act([on](const Automatic& c) { c.set(on); });
+      });
+    }
     if (sheet == "erasure") return ErasureSheet(*now.erasure, ask_);
     attach_.pick = [this] { Pick(); };
     attach_.showPicture = [this](const std::string& key) {
@@ -554,6 +579,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       attach_.picture.clear();
       attach_.pickFailed = false;
       noticeAsked_ = wanted == "notice" && !shown_->notice->acknowledged;
+      if (wanted == "logs") ++logsShown_;
     }
     if (wanted == "notice") TellNoticeOpened(*shown_->notice);
     sheet_.Show(root(), context(), PartsOf(wanted), [this, wanted] { OnSheetLeft(wanted); });
@@ -565,6 +591,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     left_ = sheet;
     if (sheet == "secret") {
       Act([](const Controller& c) { c.keepEditing(); });
+    } else if (sheet == "logs") {
+      // back to what is attached, which stays as it was
+      Act([](const Controller& c) { c.closeDeviceLogs(); });
     } else if (sheet == "attach") {
       Act([](const Controller& c) {
         c.closeBundle();
@@ -634,6 +663,8 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> shown_;  // without its rows
+  // how often this computer's logs were opened to be read
+  int logsShown_ = 0;
   // the last of the sdk's asks to go to a row that was followed
   int64_t scrolled_ = 0;
   // the first and the last row in view, and those the controller was told of
@@ -681,6 +712,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   bool noticeAsked_ = false;
   std::string noticeOpened_;
   bool wantsAgents_ = false;
+  // whether failures are reported by themselves, in the same sheet
+  ControllerHolder<Automatic, AutomaticSnapshot>* automaticHolder_ = nullptr;
+  std::optional<AutomaticSnapshot> automatic_;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
 };
@@ -770,7 +804,7 @@ class FormPreview final : public Screen {
         why_(kit::Column::Make()),
         form_({.draft = [](std::string) {}, .send = [] {}}) {
     ShowsWithoutSidecar();
-    DesktopDaemon::View daemon;
+    DaemonView daemon;
     daemon.state = "unavailable";
     daemon.reasonId = "start_failed";
     daemon.actionId = "retry";
@@ -867,12 +901,27 @@ void AddSamples(Areas& areas) {
     bundle.bundle->text += "2026-12-22T08:02:11Z session refresh failed: clock skew 241s\n";
   }
   add("support-bundle", bundle);
+  Snapshot logs = attach;
+  logs.device_logs = urnet::SidecarSupportDeviceLogs{};
+  logs.device_logs->state_id = urnet::SidecarSupportDeviceLogsAdded;
+  logs.device_logs->byte_count = 186'400;
+  logs.device_logs->can_add = true;
+  add("support-logs-added", logs);
+  logs.device_logs->state_id = urnet::SidecarSupportDeviceLogsFailed;
+  add("support-logs-failed", logs);
   Snapshot erase = Sample(3);
   erase.erasure = urnet::SidecarSupportErasure{};
   erase.erasure->state_id = urnet::SidecarSupportErasureOffered;
   erase.erasure->entry = "100170";
   erase.erasure->team_keeps_row = true;
   add("support-erase", erase);
+  erase.erasure->state_id = urnet::SidecarSupportErasureRuns;
+  erase.erasure->waits = true;
+  add("support-erase-waits", erase);
+  erase.erasure->state_id = urnet::SidecarSupportErasureDone;
+  erase.erasure->waits = false;
+  erase.erasure->unread_count = 2;
+  add("support-erase-unread", erase);
   Snapshot secret = Sample(3);
   secret.asks_secret = true;
   secret.secret_file_name = "settings.txt";

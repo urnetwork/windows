@@ -20,25 +20,21 @@ import (
 func TestSidecarHostWiring(t *testing.T) {
 	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	// the daemon this process runs takes no more work first, and ends after the last call to it
-	ProvideRequireOrder(t, "SidecarHost::BeginEnd", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
-		"urnet::drainSidecarInApp();", "gate_.SetSignIn(std::nullopt);")
-	ProvideRequireOrder(t, "SidecarHost::BeginEnd", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
-		"gate_.SetSignIn(std::nullopt);", "loops_.worker([millis = static_cast<int64_t>(budget.count())] {")
-	ProvideRequireOrder(t, "SidecarHost::BeginEnd", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
-		"loops_.worker(", "urnet::closeSidecarInApp(millis)")
-	// Windows' own password prompt opens over the window, and over nothing while it is away
-	ProvideRequire(t, "SidecarHost::SetForeground", DefinitionBody(t, "SidecarHost.cpp", host,
+	end := DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {")
+	ProvideRequireOrder(t, "SidecarHost::BeginEnd", end, "urnet::drainSidecarInApp();", "holder_.Close();")
+	ProvideRequireOrder(t, "SidecarHost::BeginEnd", end, "holder_.Close();", "loops_.worker(")
+	ProvideRequireOrder(t, "SidecarHost::BeginEnd", end, "host->close(", "urnet::closeSidecarInApp(")
+	// Windows' own password prompt opens over the window
+	ProvideRequireOrder(t, "SidecarHost::SetForeground", DefinitionBody(t, "SidecarHost.cpp", host,
 		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
-		"urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);")
-	// a service, a cloud or a plan is signed in to in the browser: each sidecar has the app's launcher before
-	// anything asks whether that can begin, it opens https alone, and what went wrong names no address
-	ProvideRequireOrder(t, "DesktopDaemon::getSnapshot", DefinitionBody(t, "SidecarHost.cpp", host,
-		"DesktopDaemon::View DesktopDaemon::getSnapshot() const {"),
-		"sidecar.setPageOpener(pageOpener_);", "std::make_shared<const Attached>")
-	ProvideRequire(t, "SidecarHost::SidecarHost", host, "daemon.SetPageOpener(PageOpener(ui));")
+		"host.host().setWindow(handle);", "host.host().setForeground(foreground);")
+	// one host for the app's life: it runs the services in this process, and a service, a cloud or a plan is signed in
+	// to in the browser, so it has the app's launcher before it opens anything. It opens https alone, and what went
+	// wrong names no address
+	start := DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Start(const std::string& languageTag) {")
+	ProvideRequireOrder(t, "SidecarHost::Start", start, "if (host_) return;", "urnet::defaultSidecarDesktopHostSettings()")
+	ProvideRequireOrder(t, "SidecarHost::Start", start, "host_->setPageOpener(PageOpener(callbacks_.ui));", "holder_.Open(")
+	ProvideRequireOrder(t, "SidecarHost::Start", start, "host_->setLocale(languageTag);", "OnSession();")
 	links := StripComments(ReadAppSource(t, "Sidecar/Shell/Links.cpp"))
 	ProvideRequire(t, "PageOpener", DefinitionBody(t, "Links.cpp", links, "urnet::SidecarPageOpener PageOpener(Post ui) {"),
 		"return OpenPageOn(ui, address, kPageWait, LaunchPage);")
@@ -50,17 +46,6 @@ func TestSidecarHostWiring(t *testing.T) {
 			t.Errorf("LaunchPage: a log can hold the address of a sign-in: %s", told)
 		}
 	}
-	// a Team that nobody had paid for is tried again as the window comes to the front, and once its plan is on;
-	// no other refusal is
-	ProvideRequire(t, "SidecarHost::SetForeground", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
-		"if (!foreground || now - triedUnpaidTeam_ < settings_.unpaidTeamRest) return;",
-		"if (SetUpUnpaidTeam()) triedUnpaidTeam_ = now;")
-	ProvideRequire(t, "SidecarHost::SetUpUnpaidTeam", DefinitionBody(t, "SidecarHost.cpp", host,
-		"bool SidecarHost::SetUpUnpaidTeam() {"),
-		"if (daemon().actionErrorId != kTeamUnpaid || !daemon().busyId.empty()) return false;", `Do("pair");`)
-	ProvideRequire(t, "TeamPlanScreen.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamPlanScreen.cpp")),
-		"if (!std::exchange(planOn_, snapshot->plan_on) && snapshot->plan_on) host().SetUpUnpaidTeam();")
 	// what has not closed yet is not dropped: it goes on until the process ends
 	ProvideRequire(t, "SidecarHost::AwaitEnd", DefinitionBody(t, "SidecarHost.cpp", host,
 		"bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {"), "workers_.Settle(")
@@ -78,36 +63,33 @@ func TestSidecarHostWiring(t *testing.T) {
 	}
 
 	sdkHost := SdkHostSource(t)
-	for signature, open := range map[string]string{
-		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {":            "openSidecarShellViewController()",
-		"std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {": "openSidecarDaemon(",
-		"urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {":                                      "networkSpace_->getApi()",
-	} {
-		body := DefinitionBody(t, "SdkHost.cpp", sdkHost, signature)
-		ProvideRequireOrder(t, signature, body, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
-		ProvideRequireOrder(t, signature, body, "!AuthEventIsCurrent(epoch)", open)
-	}
-	// this process runs the services: the sdk is never left to look for a ur to start
-	ProvideRequireOrder(t, "OpenSidecarDaemon", DefinitionBody(t, "SdkHost.cpp", sdkHost,
-		"std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {"),
-		"settings.in_app = true;", "api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, settings)")
-	for name, source := range appSourceFiles(t, ".cpp") {
-		if name != "SdkHost.cpp" && strings.Contains(StripComments(source), "openSidecarDaemon(") {
-			t.Errorf("%s opens the daemon beside SdkHost::OpenSidecarDaemon", name)
+	api := DefinitionBody(t, "SdkHost.cpp", sdkHost, "urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {")
+	ProvideRequireOrder(t, "SdkHost::OpenMemberApi", api, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
+	ProvideRequireOrder(t, "SdkHost::OpenMemberApi", api, "!AuthEventIsCurrent(epoch)", "networkSpace_->getApi()")
+	// the space and the device of one moment, also where there is none
+	tell := DefinitionBody(t, "SdkHost.cpp", sdkHost, "urnet::Api SdkHost::TellSidecarHost(const urnet::SidecarDesktopHost& host) {")
+	ProvideRequireOrder(t, "SdkHost::TellSidecarHost", tell, "std::scoped_lock lock(mutex_);", "host.setNetworkSpace(*networkSpace_);")
+	ProvideRequire(t, "SdkHost::TellSidecarHost", tell, "host.setDevice(*device_);", "host.setDevice(urnet::Device{});")
+	// nothing opens the shell or a daemon beside the shared host, which alone knows whose they are
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		source = StripComments(source)
+		for _, call := range []string{"openSidecarDaemon(", "openSidecarShellViewController(", "bindSidecarForwardingDevice(", "setSidecarInAppPromptWindow("} {
+			if strings.Contains(source, call) {
+				t.Errorf("%s calls %s) beside the shared host", name, call)
+			}
 		}
 	}
 	// a shipping build has no switch of its own: only the network's answer opens the gate
-	shell := DefinitionBody(t, "SdkHost.cpp", sdkHost,
-		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {")
-	debug, shipping, _ := strings.Cut(shell, "#else")
-	ProvideRequire(t, "OpenSidecarShell in a debug build", debug, "#if defined(_DEBUG)", "shell.setDeveloperShell(")
-	ProvideRequire(t, "OpenSidecarShell as shipped", shipping, "shell.setBuild(")
-	if strings.Contains(shipping, "setDeveloperShell") || strings.Contains(shipping, "true") {
-		t.Error("OpenSidecarShell lets a shipping build open the gate by itself")
+	debug, shipping, _ := strings.Cut(start, "#else")
+	ProvideRequire(t, "SidecarHost::Start in a debug build", debug, "#if defined(_DEBUG)", "settings.developer_switch_allowed = true;")
+	shipping, _, _ = strings.Cut(shipping, "#endif")
+	if strings.TrimSpace(shipping) != "settings.developer_switch_allowed = false;" {
+		t.Error("SidecarHost::Start lets a shipping build open the gate by itself")
 	}
 
 	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	ProvideRequireOrder(t, "the auth handler", controller, "sidecar_.SetSignIn(epoch);", "OnAuthState(s, e);")
+	ProvideRequireOrder(t, "AppController::Start", controller, "sdk_.SetSidecarSessionHandler([this] {", "sidecar_.Start(PrimaryLanguage());")
 	shutdown := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
 	ProvideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "sidecar_.BeginEnd(")
 }
@@ -383,6 +365,16 @@ func TestSidecarPublicNameWithoutAnEnd(t *testing.T) {
 	ProvideRequireOrder(t, "AddChoices", choices, `Loc("publish_name_until_ended")`, "bot::DurationText(millis / 1000)")
 }
 
+// A name that waits after a restart says what for, or which limit of the plan is used up. It
+// has no time, since it may wait for days.
+func TestSidecarPublicNameThatWaits(t *testing.T) {
+	const name = "PublicNamesScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	words := DefinitionBody(t, name, page, "hstring StateWords(const Name& name) {")
+	ProvideRequireOrder(t, "StateWords", words, "if (IsIn(name, urnet::SidecarPublishNameStateWaiting)) {",
+		"return name.limit ? LimitText(name.limit) : Loc(PublicNameWaitingKey(name.waits_id));")
+}
+
 // A name on a domain of the network's own (BR6): the person agrees to the terms and to what
 // the simpler record lets URnetwork do with the words in view, sets the records from this
 // page, and adds the address by a press of their own.
@@ -409,8 +401,10 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 	domains := MemberBody(t, name, page, "void AddDomains(std::vector<kit::Item>& items, const Form& form, bool working) {")
 	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsNone", "context().open({kTeamDomains, \"\"});")
 	ProvideRequireOrder(t, "AddDomains", domains, "c.closeForm();", "context().open({kTeamDomains, \"\"});")
-	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, "Refresh();")
+	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, `.label = Loc("retry"), .run = [this] { Refresh(); }`)
 	ProvideRequire(t, "AddDomains", domains, `Loc("publish_name_domain_role")`, "c.setDomain(domain);")
+	// where this app holds no sign-in to the account, Retry would never help
+	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsSignIn", "if (weak.lock()) Refresh();")
 
 	ways := MemberBody(t, name, page, "void AddRecordWays(std::vector<kit::Item>& items, const Form& form, bool working) {")
 	ProvideRequire(t, "AddRecordWays", ways, "c.setRecordWay(id);",
@@ -433,7 +427,8 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 		"[this, text] { Copy(text); }", "PublicNameRecordKey(record.use_id)")
 
 	// each act has one place, a press
-	for _, act := range []string{"c.allowHost(key);", "c.checkRecords(key);", "c.publish(digest);", "SignInToAccount("} {
+	for _, act := range []string{"c.allowHost(key);", "c.checkRecords(key);", "c.publish(digest);", "SignInToAccount({})",
+		"SignInToAccount([this, weak = weak_from_this()] {"} {
 		if got := strings.Count(page, act); got != 1 {
 			t.Errorf("%s has %q %d times, want 1", name, act, got)
 		}
@@ -449,7 +444,7 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 func TestSidecarSuspendingAPersonAsksFirst(t *testing.T) {
 	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	people := readFileOrFail(t, filepath.Join(app, "Sidecar", "Areas", "Account", "TeamPeopleScreen.cpp"))
-	_, asks, found := strings.Cut(people, "void AskSuspension(const Removal& removal) {")
+	_, asks, found := strings.Cut(people, "void AskSuspension(const std::string& email, const std::string& member, std::function<void()> left) {")
 	asks, _, _ = strings.Cut(asks, "\n  }\n")
 	if !found || !strings.Contains(asks, "c.suspendPerson(member);") || !strings.Contains(asks, "AddSuspensionEffect(parts.items);") {
 		t.Error("the question before a person's access ends doesn't say what that does")
@@ -643,7 +638,7 @@ func TestSidecarNoSignWithoutWords(t *testing.T) {
 		t.Error("a change that this app has no words for can be signed")
 	}
 	for _, want := range []string{
-		"if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};",
+		"if (!change.reason_id.empty() || !Shows(change)) return {};",
 		".enabled = step == urnet::SidecarTeamStepConfirm && change && Shows(*change),",
 	} {
 		if !strings.Contains(page, want) {

@@ -26,6 +26,7 @@ class RunHead : private Lives {
     std::function<void()> sessions;
     std::function<void()> harnesses;
     std::function<void()> models;
+    std::function<void()> plans;
     std::function<void()> agents;
     std::function<void()> balance;
     std::function<void()> leftOpen;
@@ -68,6 +69,8 @@ class RunHead : private Lives {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel row_;
   std::shared_ptr<Pill> harness_;
   std::shared_ptr<Pill> model_;
+  // the person's own plan, while the model answers on it
+  std::shared_ptr<Pill> plan_;
   std::shared_ptr<Pill> agents_;
   std::shared_ptr<Pill> balance_;
   std::shared_ptr<Pill> leftOpen_;

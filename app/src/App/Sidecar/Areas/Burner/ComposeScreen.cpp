@@ -20,6 +20,7 @@
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/ComposeWords.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Kit/FlowPanel.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -248,6 +249,9 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       items.push_back({.key = "needs-computer", .part = kit::Note{Loc("burner_compose_needs_computer")}});
     }
     items.push_back({.key = "from", .part = kit::Group{{FromRow()}}});
+    if (held_.from_category) {
+      items.push_back({.key = "from-category", .part = kit::Note{Say("burner_reply_as_category", InSentence(held_.from))}});
+    }
     AddRecipients(items, fields_[0]);
     const bool copies = copiesAsked_ || Holds(fields_[1]) || Holds(fields_[2]);
     if (copies) {
@@ -288,7 +292,6 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                           Act([text, number](const Compose& compose) { compose.setText(text, number); });
                                         }}});
     AddFiles(items);
-    if (held_.leaves_files) items.push_back({.key = "files", .part = kit::Note{Loc("burner_files_stay")}});
     items.push_back({.key = "keeps", .part = kit::Note{Loc(KeepsKey(held_.kept))}});
     page_->Show(std::move(items));
   }
@@ -312,16 +315,16 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       rows.push_back(std::move(row));
     }
     if (!rows.empty()) items.push_back({.key = "attached", .part = kit::Group{std::move(rows)}});
+    if (held_.can_copy_files_again) {
+      items.push_back(MessageItem("not-copied", Loc("burner_files_not_copied"),
+                                  kit::Action{.label = Loc("try_again"), .run = [this] {
+                                                Act([](const Compose& compose) { compose.copyFilesAgain(); });
+                                              }}));
+    }
     if (held_.can_attach) {
       items.push_back({.key = "attach",
                        .part = kit::Actions{{{.label = Say("burner_attach_files", SizeInSentence(held_.files_max_byte_count)),
                                               .run = [this] { Attach(); }}}}});
-    } else if (held_.files_on_receiver) {
-      // only the device that has the mail sends files, and it is another
-      const std::wstring receiver = InSentence(held_.receiver);
-      items.push_back({.key = "attach-elsewhere",
-                       .part = kit::Note{Say("burner_attach_other_device",
-                                             receiver.empty() ? std::wstring{Loc("burner_provider_other_device")} : receiver)}});
     }
   }
 
@@ -372,12 +375,13 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                          }}});
   }
 
-  // The address it goes out from. With more than one, a press chooses.
+  // The address it goes out from. With more than one, a press chooses. An answer to a
+  // category's mail goes out from that category alone.
   kit::Row FromRow() {
     const std::vector<std::string>& froms = ValuesOf(held_.froms);
     kit::Row row{.key = "from", .title = Loc("burner_from")};
     const hstring address = held_.from.empty() ? Loc("burner_choose_from") : AddressText(held_.from);
-    const bool chooses = 1 < froms.size() || (held_.from.empty() && !froms.empty());
+    const bool chooses = !held_.from_category && (1 < froms.size() || (held_.from.empty() && !froms.empty()));
     if (held_.locked || !chooses) {
       row.end = kit::End::Value(address);
       return row;
@@ -553,9 +557,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       page_->Show({MessageItem("gone", Loc("burner_no_from"))});
       return;
     }
-    if (held_.state == urnet::SidecarMailComposeStateFromCategory) {
-      // from any other address an answer would say who the person is
-      page_->Show({MessageItem("gone", Loc("burner_reply_from_category"))});
+    if (const char* blocked = ReplyCategoryKey(held_.state)) {
+      page_->Show({MessageItem("gone", WordsOf(blocked))});
       return;
     }
     ReadWords words;

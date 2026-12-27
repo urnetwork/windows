@@ -297,6 +297,9 @@ void LocationChooserSheet::Render() {
       box.Children().Append(MakePeerRow(peer, IsPeerSelected(selected, peer)));
     }
     sections_.Children().Append(box);
+  } else if (sdk_.PeersListOff()) {
+    sections_.Children().Append(SectionHeader(Loc("network_peers")));
+    sections_.Children().Append(MakeText(Loc("network_peers_list_off"), 12, MutedBrush(), /*wrap=*/true));
   }
 
   // 1a. favorites (sdk exit_location_preferences.go), while not searching. A
@@ -1247,7 +1250,11 @@ void NetworkPage::RenderDetail() {
   auto count = [&](std::string_view key, int64_t n) {
     host.Children().Append(kit::MakePaneKeyValueRow(Loc(key), hstring{std::to_wstring(n)}).root);
   };
-  count("network_peers", peers_ ? static_cast<int64_t>(peers_->size()) : 0);
+  if (Sdk().PeersListOff()) {
+    AddDetailNote(host, Loc("network_peers_list_off"));
+  } else {
+    count("network_peers", peers_ ? static_cast<int64_t>(peers_->size()) : 0);
+  }
   count("countries", locations_ ? CountOf(locations_->Countries) : 0);
   count("regions", locations_ ? CountOf(locations_->Regions) : 0);
   count("cities", locations_ ? CountOf(locations_->Cities) : 0);

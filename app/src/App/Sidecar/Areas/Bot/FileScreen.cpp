@@ -23,7 +23,10 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileCards.h"
+#include "Sidecar/Areas/Bot/FileDocumentSamples.h"
+#include "Sidecar/Areas/Bot/FileDocumentView.h"
 #include "Sidecar/Areas/Bot/FileField.h"
+#include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerRules.h"
 #include "Sidecar/Areas/GoApps/GoAppRules.h"
 #include "Sidecar/Areas/Programs/DiffParts.h"
@@ -52,6 +55,8 @@ struct FileShown {
   int64_t version = 0;
   View view;
   std::shared_ptr<const urnet::FileEditorText> text;
+  // a preview's rows and cells
+  std::shared_ptr<const FileSample> sample;
 };
 
 // The sdk's editor as a screen holds one (ControllerHolder.h). The text crosses to the
@@ -65,6 +70,7 @@ class FileEditor {
 
   explicit operator bool() const { return static_cast<bool>(editor_); }
   const urnet::FileEditorViewController* operator->() const { return &editor_; }
+  const urnet::FileEditorViewController& operator*() const { return editor_; }
 
   urnet::Sub addListener(urnet::FileEditorListener changed) const { return editor_.addListener(std::move(changed)); }
   void start() const {
@@ -80,7 +86,8 @@ class FileEditor {
   std::optional<FileShown> getSnapshot() const {
     std::optional<View> view = editor_.getView();
     if (!view) return std::nullopt;
-    if (!view->file) {
+    // the text of what shows as a page, a table or a picture stays where it is
+    if (!view->file || (view->document && view->document->shows_id != urnet::FileDocumentShowsText)) {
       held_->text.reset();
     } else if (!held_->text || held_->text->revision != view->text_revision) {
       const auto text = editor_.getText();
@@ -153,14 +160,15 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
   void OpenController() {
     const std::vector<std::string> ids = IdsOf(route().argument);
     const auto id = [&ids](size_t at) { return at < ids.size() ? ids[at] : std::string(); };
-    Open([agent = id(0), path = id(1), draft = id(2), line = LineOf(id(3))](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+    Open([agent = id(0), path = id(1), draft = id(2), line = LineOf(id(3)), exact = id(4) != "find"](
+             const urnet::Sidecar& sidecar, const urnet::Api& api) {
       auto editor = sidecar.openFileEditorViewController(api);
       if (!editor) return FileEditor();
-      return FileEditor(std::move(editor), [agent, path, draft, line](const urnet::FileEditorViewController& c) {
+      return FileEditor(std::move(editor), [agent, path, draft, line, exact](const urnet::FileEditorViewController& c) {
         if (0 < line) {
           c.showLine(path, agent, line);
         } else if (draft.empty()) {
-          c.show(path, agent, true);
+          c.show(path, agent, exact);
         } else {
           c.showDraft(path, agent, draft);
         }
@@ -176,6 +184,7 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     shown_ = shown ? std::optional(shown->view) : std::nullopt;
     if (!shown_ || shown_->closed) {
       field_->Clear();
+      if (document_) document_->Clear();
       CloseInner();
       if (shown_) {
         Show({{.key = "looking", .part = kit::Read{.skeletonRowCount = 3}}});
@@ -190,14 +199,17 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     wasOpen_ = true;
     if (!shown_->file) {
       field_->Clear();
+      if (document_) document_->Clear();
       CloseInner();
       Show(ListItems());
     } else if (shown_->conflict) {
       OpenInner("conflict", Loc("bot_file_conflict"), [this] { Leave(false); });
       ShowInner(ConflictItems());
-      inner().SetFoot({SaveAction(Loc("bot_file_resolve"), "resolve")});
-    } else if (shown->text) {
-      ShowEditor(*shown->text);
+      // both texts side by side are only a text's
+      inner().SetFoot(shown_->conflict->can_resolve ? std::vector{SaveAction(Loc("bot_file_resolve"), "resolve")}
+                                                    : std::vector<kit::Action>{});
+    } else if (shown->text || shown_->document) {
+      ShowEditor(*shown);
     }
   }
 
@@ -351,9 +363,9 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
                               .history = [this](bool forward) { Undo(forward); }});
     editor_.Margin(xaml::ThicknessHelper::FromLengths(16, 0, 16, 12));
     editor_.RowSpacing(kGap);
-    for (int row = 0; row < 3; ++row) {
+    for (int row = 0; row < 4; ++row) {
       controls::RowDefinition height;
-      if (row < 2) height.Height(xaml::GridLengthHelper::Auto());
+      if (row < 3) height.Height(xaml::GridLengthHelper::Auto());
       editor_.RowDefinitions().Append(height);
     }
     controls::Grid bar;
@@ -380,14 +392,14 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     bar.Children().Append(buttons);
     editor_.Children().Append(bar);
 
-    controls::Grid::SetRow(find_->root(), 1);
+    controls::Grid::SetRow(find_->root(), 2);
     editor_.Children().Append(find_->root());
     find_->root().KeyDown(Living([this](const auto&, const xaml::Input::KeyRoutedEventArgs& args) {
       if (args.Key() != VirtualKey::Enter) return;
       args.Handled(true);
       Next();
     }));
-    controls::Grid::SetRow(field_->root(), 2);
+    controls::Grid::SetRow(field_->root(), 3);
     editor_.Children().Append(field_->root());
 
     AddKey(VirtualKey::S, VirtualKeyModifiers::Control, Living([this] {
@@ -413,20 +425,57 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     editor_.KeyboardAccelerators().Append(accelerator);
   }
 
-  void ShowEditor(const urnet::FileEditorText& text) {
+  // What shows a file that is more than its text, under the bar and in the field's place.
+  void MakeDocument(std::shared_ptr<const FileSample> sample) {
+    const auto history = Living([this](bool forward) { Undo(forward); });
+    const auto post = Living([this](const std::function<FileQueue::Then(const FileCaller&)>& ask) {
+      Query<FileQueue::Then>([ask](const FileEditor& c) { return ask(*c); }, [](const FileQueue::Then& then) { then(); });
+    });
+    document_ = FileDocumentView::Make({.context = context(),
+                                        .file = std::make_shared<FileQueue>(post),
+                                        .root = [this] { return root(); },
+                                        .history = history,
+                                        .ask = Living([this](const kit::Question& question) { Ask(question); }),
+                                        .copy = Living([this](const hstring& text) { Copy(text); }),
+                                        .follow = Living([this](const std::string& address) {
+                                          burner::AskLink(context(), root().XamlRoot(), address, {},
+                                                          [this](const hstring& text) { Copy(text); });
+                                        }),
+                                        .sample = std::move(sample)});
+    controls::Grid::SetRow(document_->head(), 1);
+    editor_.Children().Append(document_->head());
+    controls::Grid::SetRow(document_->body(), 3);
+    editor_.Children().Append(document_->body());
+  }
+
+  // What was typed in the field or the document goes to the file, before any act on all of it.
+  void Flush() {
+    field_->Flush();
+    if (document_) document_->Flush();
+  }
+
+  void ShowEditor(const FileShown& shown) {
     const View& now = *shown_;
     const hstring name = NameText(NameOf(now.file->path));
-    OpenInner("file", name, [this] { Leave(false); }, editor_);
-    field_->SetName(name);
-    field_->Take(text.revision, text.text, text.cursor);
-    field_->SetEditable(now.editable);
+    OpenInner("file", name, [this] { Back(); }, editor_);
+    if (now.document && !document_) MakeDocument(shown.sample);
+    asDocument_ = document_ && document_->Show(now);
+    if (document_) SetShown(document_->body(), asDocument_);
+    SetShown(field_->root(), !asDocument_);
+    if (!asDocument_ && shown.text) {
+      field_->SetName(name);
+      field_->Take(shown.text->revision, shown.text->text, shown.text->cursor);
+      field_->SetEditable(now.editable);
+    }
     const hstring problem = FileProblem(now);
     SetWords(stands_, problem.empty() ? FileStands(now) : problem);
     stands_.Style(kit::StyleOf(problem.empty() ? L"KitDetailTextStyle" : L"KitFieldWrongTextStyle"));
     undo_.IsEnabled(now.can_undo);
     redo_.IsEnabled(now.can_redo);
     if (now.file->read_only.empty()) {
-      kit::Action save = SaveAction(Loc(now.waiter.empty() ? "save" : "bot_file_save_now"), "");
+      const hstring saveAs = document_ ? document_->saveAs() : hstring{};
+      kit::Action save =
+          SaveAction(!saveAs.empty() ? saveAs : Loc(now.waiter.empty() ? "save" : "bot_file_save_now"), "");
       save.enabled = now.can_save;
       inner().SetAction(std::move(save));
     } else {
@@ -438,6 +487,10 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
       menu.push_back({.label = Loc("go_app_build"),
                       .run = [this, path = now.file->path] { context().open({"T73", path}); },
                       .enabled = !now.dirty});
+    }
+    // a file of which only its facts show has the button there
+    if (document_ && now.document && now.document->shows_id != urnet::FileDocumentShowsFacts) {
+      if (kit::Action open = document_->elsewhere(); !open.label.empty()) menu.push_back(std::move(open));
     }
     if (now.can_export) {
       menu.push_back({.label = Loc("bot_file_export"), .run = [this] {
@@ -460,7 +513,8 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     }
     inner().SetMenu(std::move(menu));
     ShowFind();
-    // a match the sdk went to
+    // a match the sdk went to; a document goes to its own
+    if (asDocument_) return;
     const auto found = std::tuple(now.find, now.cursor, now.match_count);
     if (std::exchange(found_, found) != found && !now.find.empty() && 0 < now.match_count) {
       field_->Select(static_cast<size_t>(now.cursor), winrt::to_hstring(now.find).size());
@@ -493,6 +547,8 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     }
     if (finding) {
       find_->Focus("find-words");
+    } else if (asDocument_) {
+      document_->Focus();
     } else {
       field_->Focus();
     }
@@ -506,17 +562,17 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
   }
 
   void Undo(bool forward) {
-    field_->Flush();
+    Flush();
     Act([forward](const FileEditor& c) { c->history(forward); });
   }
   void Save(const std::string& choice) {
-    field_->Flush();
+    Flush();
     Act([choice](const FileEditor& c) { c->save(choice); });
   }
   // A copy where the person says; the system asks before it takes another file's place.
   void Export() {
     if (!shown_ || !shown_->file) return;
-    field_->Flush();
+    Flush();
     const std::wstring name(NameText(NameOf(shown_->file->path)));
     const size_t dot = name.rfind(L'.');
     const bool hasKind = dot != std::wstring::npos && dot != 0 && dot + 1 < name.size();
@@ -526,8 +582,12 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
                   Act([path = winrt::to_string(path)](const FileEditor& c) { c->exportTo(path); });
                 }));
   }
+  // Back ends what is begun on the file first, as a drawing that isn't on its page.
+  void Back() {
+    if (!document_ || !document_->Drop()) Leave(false);
+  }
   void Leave(bool discards) {
-    if (!discards) field_->Flush();
+    if (!discards) Flush();
     Act([discards](const FileEditor& c) { c->back(discards); });
   }
   kit::Action SaveAction(const hstring& label, const std::string& choice) {
@@ -589,6 +649,9 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
   bool deletedShown_ = false;
   std::string foundFor_;
   std::shared_ptr<FileField> field_;
+  // null until a file that is more than its text was open, and whether it shows for the text
+  std::shared_ptr<FileDocumentView> document_;
+  bool asDocument_ = false;
   controls::Grid editor_;
   controls::TextBlock stands_{nullptr};
   controls::Button undo_{nullptr};
@@ -622,6 +685,8 @@ FileShown SampleList() {
   now.view.words = "pricing page";
   Card draft = SampleCard("c1", "pricing.md", "This device", "the name matches");
   draft.draft_ids = {"d1", "d2"};
+  draft.open_in = "Visual Studio Code";
+  draft.open_on = "dana-laptop";
   Card binary = SampleCard("c2", "pricing-table.png", "dana-laptop", "the name matches");
   binary.read_only = "PNG image";
   binary.preview.clear();
@@ -679,6 +744,7 @@ FileShown SampleConflict() {
   FileShown now = SampleFile();
   now.view.conflict.emplace();
   now.view.conflict->writer = "build-helper";
+  now.view.conflict->can_resolve = true;
   now.view.conflict->changed_at_millis = 1'766'000'000'000;
   std::vector<urnet::SidecarDiffLine> lines;
   const auto add = [&lines](const char* kind, const char* text, int64_t count = 0) {
@@ -723,6 +789,12 @@ void AddFiles(Areas& areas) {
   read.view.editable = read.view.dirty = read.view.can_save = read.view.can_undo = read.view.can_discard = false;
   add("bot.file-read-only", std::move(read));
   add("bot.file-conflict", SampleConflict());
+  for (FileDocumentSample& sample : FileDocumentSamples()) {
+    FileShown shown = SampleFile();
+    sample.Fill(shown.view);
+    shown.sample = std::move(sample.rows);
+    add(sample.name, std::move(shown));
+  }
 }
 
 }  // namespace urnw::sidecar::bot

@@ -7,6 +7,8 @@
 #include <memory>
 #include <utility>
 
+#include "Sidecar/Areas/Settings/HarnessFiles.h"
+#include "Sidecar/Areas/Settings/RedactionReach.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -14,6 +16,7 @@ namespace urnw::sidecar::bot {
 namespace controls = winrt::Microsoft::UI::Xaml::Controls;
 
 using settings::PrivacyController;
+using settings::AddCopies;
 using settings::PrivacySnapshot;
 
 namespace {
@@ -22,18 +25,6 @@ using Found = urnet::SidecarPrivacyRow;
 
 // a kept one can be redacted too, and that is not a question
 bool Asks(const Found& found) { return found.CanKeep; }
-
-// Each place it went as it was, with the advice to replace it: a redaction does not
-// reach there.
-template <class Copies>
-void AddCopies(std::vector<hstring>& lines, const Copies& copies) {
-  for (const auto& copy : copies) {
-    const hstring place =
-        FactsLine({NameText(copy.Provider), NameText(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)});
-    if (!place.empty()) lines.push_back(Say("private_already_sent", std::wstring{place}));
-    if (copy.Rotate || copy.Possible) lines.push_back(Loc("private_sent"));
-  }
-}
 
 hstring LinesOf(const std::vector<hstring>& lines) {
   std::wstring text;
@@ -69,7 +60,7 @@ void AddSecrets(std::vector<kit::Item>& items, const PrivacySnapshot& snapshot, 
 }
 
 SheetParts SecretsSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPrivacy& ask,
-                        std::function<void()> openPrivacy) {
+                        std::function<void()> redacts, std::function<void()> openPrivacy) {
   SheetParts sheet{.title = Loc("private_redacted")};
   const auto& found = ValuesOf(snapshot.now.Entries);
   int64_t count = 0;
@@ -81,7 +72,8 @@ SheetParts SecretsSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPr
     const auto decide = [&](const char* label, bool keep, bool all) {
       return kit::Action{.label = Loc(label),
                          .run =
-                             [ask, version = snapshot.version, index = static_cast<int64_t>(at), keep, all] {
+                             [ask, redacts, version = snapshot.version, index = static_cast<int64_t>(at), keep, all] {
+                               if (!keep) redacts();
                                ask([version, index, keep, all](const PrivacyController& c) {
                                  c.decide(version, index, keep, all);
                                });
@@ -119,6 +111,10 @@ SheetParts RedactSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPri
     if (!text.empty()) sheet.items.push_back({.key = std::move(key), .part = kit::Words{text}});
   };
   add("counts", Say("private_counts", CountIn(preview.PlaceCount), CountIn(preview.RunCount), CountIn(preview.ExportCount)));
+  if (0 < preview.MemoryCount + preview.ThreadCount + preview.OtherCount) {
+    add("counts-more", Say("private_counts_more", CountIn(preview.MemoryCount), CountIn(preview.ThreadCount),
+                           CountIn(preview.OtherCount)));
+  }
   // a count that is not whole is never said as one that is
   if (!preview.Complete) add("incomplete", Loc("private_incomplete"));
   int number = 0;
@@ -138,6 +134,18 @@ SheetParts RedactSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPri
                       },
                   .danger = true,
                   .busy = busy};
+  return sheet;
+}
+
+SheetParts ReachSheet(const PrivacySnapshot& snapshot, std::function<void()> openFiles) {
+  SheetParts sheet{.title = Loc("private_redacted"), .leave = Loc("close")};
+  for (const hstring& line : settings::ReachLines(snapshot.now)) {
+    sheet.items.push_back({.key = "reach-" + std::to_string(sheet.items.size()), .part = kit::Words{line}});
+  }
+  if (settings::HasHarnessFiles(snapshot.now)) {
+    sheet.items.push_back(
+        {.key = "files", .part = kit::Group{{settings::HarnessFilesRow(snapshot.now, std::move(openFiles))}}});
+  }
   return sheet;
 }
 

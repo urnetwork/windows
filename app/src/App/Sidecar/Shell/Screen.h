@@ -57,14 +57,20 @@ Zone LocalZone();
 // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
 // refused it, and then nothing says that it was copied.
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
+// The same for a window that is no screen and has a clipboard of its own: copy says whether it
+// took the text, and say gets the words.
+bool CopyAndSay(const std::function<bool()>& copy, const std::function<void(const kit::hstring&)>& say);
 
 // What one of the sdk's reads shows in the content's place, or beside it: in the page's
-// words, in the common ones where it has none, and where the person's storage is the
-// reason, in that one's.
+// words, in the common ones where it has none, and where the person's storage or an older
+// `ur` is the reason, in that one's.
 template <class Read>
 ReadView ViewOfRead(const std::optional<Read>& read, ReadWords words) {
   if constexpr (requires(const Read& it) { it.error_device_name; }) {
     if (read) words.storage = StorageWords(read->error_id, read->error_device_name);
+  }
+  if constexpr (requires(const Read& it) { it.error_id; }) {
+    if (read && read->error_id == urnet::SidecarViewUpdateRequired) words.unavailable = Localized("ur_older_than_app");
   }
   return ReadViewOf(read ? *read : Read{}, words, Localized("sidecar_state_unavailable"),
                     Localized("sidecar_state_locked"));
@@ -122,7 +128,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetTitle(const kit::hstring& title) { page_.SetTitle(title); }
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
-  // The keyboard into the column's item `key`, which comes into sight.
+  // The keyboard into the item `key` of the column, or of the inner page's, which comes
+  // into sight.
   void FocusItem(const std::string& key);
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
@@ -409,7 +416,7 @@ struct HostStateActs {
   std::function<void(const std::string& screen)> open;
 };
 // `unlock` draws the way to open this computer's keys, where they are locked.
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts,
+std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs acts,
                                       UnlockAsk* unlock = nullptr);
 // `body`, which scrolls itself, over `foot`.
 kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);

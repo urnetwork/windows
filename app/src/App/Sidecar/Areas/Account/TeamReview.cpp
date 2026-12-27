@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Words.h"
 
@@ -62,7 +63,7 @@ hstring RefusalOf(const std::string& id) {
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
   if (id == urnet::SidecarTeamRulesErrorTests) return Loc("team_rules_tests_fail");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
-  if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
+  if (id == urnet::SidecarViewUpdateRequired) return Loc("ur_older_than_app");
   return Loc("storage_act_refused");
 }
 
@@ -150,38 +151,13 @@ void AddBlocked(std::vector<kit::Item>& items, const Change& change, const Revie
 
 // ---- what it does ----
 
-// Whether this app has words for it.
-bool Says(const urnet::SidecarTeamRulesWarning& warning) { return !WarningWords(warning).empty(); }
-
 // Whether this app can say all that the person agrees to.
 bool SaysAll(const Change& change) {
+  if (!SaysAddresses(change.addresses)) return false;
   if (!IsOwnEdit(change.change_id) && EffectOf(change.change_id).empty()) return false;
-  const auto& warnings = ValuesOf(change.warnings);
   const auto& gains = ValuesOf(change.gains);
   const auto& loses = ValuesOf(change.loses);
-  return std::all_of(warnings.begin(), warnings.end(), Says) &&
-         std::all_of(gains.begin(), gains.end(), SaysEffect) && std::all_of(loses.begin(), loses.end(), SaysEffect);
-}
-
-void AddWarnings(std::vector<kit::Item>& items, const Change& change, const ReviewActs& acts, bool saving) {
-  int number = 0;
-  for (const auto& warning : ValuesOf(change.warnings)) {
-    // one that this app has no words for is said to be there, and Save stays off (Says)
-    const hstring words = Says(warning) ? WarningWords(warning) : Loc("team_change_not_shown");
-    AddSaid(items, "warning-" + std::to_string(++number), words,
-            warning.hard ? kit::Tone::Danger : kit::Tone::Caution);
-  }
-  if (!change.needs_understood) return;
-  items.push_back({.key = "understood-card",
-                   .part = kit::Group{std::vector<kit::Row>{
-                       {.key = "understood",
-                        .title = Loc("bot_run_understand"),
-                        .whole = true,
-                        .end = kit::End::Switch(change.understood,
-                                                [understood = acts.understood, id = change.id](bool on) {
-                                                  understood(id, on);
-                                                }),
-                        .enabled = !saving}}}});
+  return SaysWarnings(change.warnings) && std::all_of(gains.begin(), gains.end(), SaysEffect) && std::all_of(loses.begin(), loses.end(), SaysEffect);
 }
 
 void AddEffects(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
@@ -196,6 +172,15 @@ void AddEffects(std::vector<kit::Item>& items, const std::string& key, const hst
   AddCard(items, key, title, std::move(group));
 }
 
+hstring MoveWords(const urnet::SidecarTeamAddressMove& move) {
+  const std::wstring from = InSentence(move.address);
+  const std::wstring range = InSentence(move.range);
+  if (move.waits) return Say("team_address_waits", from, range);
+  if (move.role_id.empty() && move.role.empty()) return Say("team_address_moves_out", from, range);
+  return Say("team_address_moves_to", from,
+             move.role_id.empty() ? InSentence(move.role) : InSentence(TeamRole(move.role_id)), range);
+}
+
 void AddPeople(std::vector<kit::Item>& items, const Change& change) {
   kit::Group group;
   for (const auto& person : ValuesOf(change.people)) {
@@ -207,6 +192,37 @@ void AddPeople(std::vector<kit::Item>& items, const Change& change) {
                                   SayCount("team_roles_devices", person.device_count, person.device_count)})});
   }
   AddCard(items, "people", Loc("team_rules_people"), std::move(group));
+}
+
+// The repositories whose readers the save moves: how many devices may read each from then on, how
+// many no longer, and how many may and get no key.
+void AddRepos(std::vector<kit::Item>& items, const Change& change) {
+  if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
+  const auto count = [](const char* key, int64_t of) { return of == 0 ? hstring{} : Say(key, of); };
+  kit::Group moved;
+  for (const auto& repo : ValuesOf(change.repos)) {
+    moved.rows.push_back({.key = "repo-" + repo.repo_id,
+                          .title = NameText(repo.repo_id),
+                          .whole = true,
+                          .supporting = bot::RowLines({count("team_rules_repo_gains", repo.added_count),
+                                                       count("team_rules_repo_loses", repo.removed_count),
+                                                       count("team_rules_repo_unseated", repo.unseated_count)})});
+  }
+  AddCard(items, "repos-moved", Loc("team_rules_repos_moved"), std::move(moved));
+}
+
+// The cloud computers that an SSH rule of the save lets nobody into.
+void AddClosedEnclaves(std::vector<kit::Item>& items, const Change& change) {
+  kit::Group closed;
+  for (const auto& enclave : ValuesOf(change.closed_enclaves)) {
+    closed.rows.push_back({.key = "closed-" + std::to_string(closed.rows.size()),
+                           .title = PartName(enclave),
+                           .whole = true,
+                           .supporting = PartFacts(enclave)});
+  }
+  if (closed.rows.empty()) return;
+  AddCard(items, "closed-enclaves", Loc("team_rules_closed_enclaves"), std::move(closed));
+  items.push_back(NoteItem("closed-enclaves-why", Loc("team_rules_closed_enclaves_why")));
 }
 
 // The rules and the people themselves: a rule as the policy has it before and after.
@@ -249,14 +265,21 @@ void AddAsked(std::vector<kit::Item>& items, const Change& change, const ReviewA
   const hstring effect = EffectOf(change.change_id);
   if (!effect.empty()) items.push_back(WordsItem("effect", effect));
   if (!SaysAll(change)) items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
-  AddWarnings(items, change, acts, saving);
+  AddWarnings(items, change.warnings, {.needed = change.needs_understood,
+                                       .is = change.understood,
+                                       .enabled = !saving,
+                                       .set = [understood = acts.understood, id = change.id](bool on) {
+                                         understood(id, on);
+                                       }});
   AddEffects(items, "gains", Loc("team_rules_gains"), change.gains);
   AddEffects(items, "loses", Loc("team_rules_loses"), change.loses);
   if (0 < change.more_effect_count) {
     items.push_back(NoteItem("more", Say("team_rules_effects_more", change.more_effect_count)));
   }
+  AddAddresses(items, change.addresses);
   AddPeople(items, change);
-  if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
+  AddRepos(items, change);
+  AddClosedEnclaves(items, change);
   AddItems(items, change);
   AddTexts(items, "added", Loc("team_rules_added"), change.added);
   AddTexts(items, "removed", Loc("team_rules_removed"), change.removed);
@@ -276,6 +299,47 @@ hstring OutcomeOf(const Change& change) {
 }
 
 }  // namespace
+
+bool SaysAddresses(const std::optional<urnet::SidecarTeamAddressMoves>& addresses) {
+  if (!addresses) return true;
+  const std::string& state = addresses->state_id;
+  return state == urnet::SidecarTeamAddressesStay || state == urnet::SidecarTeamAddressesTurnOn ||
+         state == urnet::SidecarTeamAddressesMove;
+}
+
+void AddAddresses(std::vector<kit::Item>& items, const std::optional<urnet::SidecarTeamAddressMoves>& moved) {
+  if (!moved || !SaysAddresses(moved)) return;
+  const urnet::SidecarTeamAddressMoves& addresses = *moved;
+  items.push_back({.key = "addresses-title", .part = kit::SectionTitle{Loc("team_addresses_title")}});
+  if (addresses.state_id == urnet::SidecarTeamAddressesStay) {
+    items.push_back(WordsItem("addresses-update", Loc("team_role_moves_update")));
+    kit::Group updates;
+    for (const auto& device : ValuesOf(addresses.updates)) {
+      updates.rows.push_back(
+          {.key = "update-" + std::to_string(updates.rows.size()), .title = SubjectName(device), .whole = true});
+    }
+    if (!updates.rows.empty()) items.push_back({.key = "addresses-updates", .part = std::move(updates)});
+    if (addresses.more_updates) items.push_back(NoteItem("addresses-more", Loc("team_role_moves_more")));
+    return;
+  }
+  // from this save on, for good
+  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn) {
+    AddSaid(items, "addresses-save", Loc("team_role_moves_save"), kit::Tone::Caution);
+  }
+  kit::Group moves;
+  bool connectsAgain = false;
+  for (const auto& move : ValuesOf(addresses.moves)) {
+    moves.rows.push_back({.key = "move-" + std::to_string(moves.rows.size()),
+                          .title = move.device ? SubjectName(*move.device) : hstring{},
+                          .whole = true,
+                          .supporting = MoveWords(move)});
+    connectsAgain = connectsAgain || !move.waits;
+  }
+  const int64_t more = addresses.move_count - static_cast<int64_t>(moves.rows.size());
+  if (!moves.rows.empty()) items.push_back({.key = "addresses-moves", .part = std::move(moves)});
+  if (0 < more) items.push_back(NoteItem("addresses-more", Say("team_rules_effects_more", more)));
+  if (connectsAgain) items.push_back(NoteItem("addresses-again", Loc("team_addresses_reconnect")));
+}
 
 hstring PolicyEditReason(const std::string& id) {
   if (id.empty() || id == urnet::SidecarTeamRulesNoPolicy || id == urnet::SidecarViewNotBuilt) return {};
@@ -311,6 +375,30 @@ kit::Question DiscardQuestion(std::function<void()> discard) {
   return {.title = Loc("team_rules_discard_title"),
           .text = Loc("team_rules_discard_body"),
           .action = {.label = Loc("programs_discard"), .run = std::move(discard), .danger = true}};
+}
+
+bool SaysWarnings(const Warnings& warnings) {
+  const auto& all = ValuesOf(warnings);
+  return std::all_of(all.begin(), all.end(), [](const auto& warning) { return !WarningWords(warning).empty(); });
+}
+
+void AddWarnings(std::vector<kit::Item>& items, const Warnings& warnings, Understood understood) {
+  int number = 0;
+  for (const auto& warning : ValuesOf(warnings)) {
+    // one that this app has no words for is said to be there, and nobody agrees to it
+    // (SaysWarnings)
+    const hstring words = WarningWords(warning);
+    AddSaid(items, "warning-" + std::to_string(++number), words.empty() ? Loc("team_change_not_shown") : words,
+            warning.hard ? kit::Tone::Danger : kit::Tone::Caution);
+  }
+  if (!understood.needed) return;
+  items.push_back({.key = "understood-card",
+                   .part = kit::Group{std::vector<kit::Row>{
+                       {.key = "understood",
+                        .title = Loc("bot_run_understand"),
+                        .whole = true,
+                        .end = kit::End::Switch(understood.is, std::move(understood.set)),
+                        .enabled = understood.enabled}}}});
 }
 
 SheetParts ReviewSheet(const Change& change, const ReviewActs& acts) {

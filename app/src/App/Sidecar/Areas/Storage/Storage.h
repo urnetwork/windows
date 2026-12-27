@@ -19,6 +19,8 @@ using pages::Loc;
 
 // ST3 with ST2, ST4 and ST5.
 void AddStorageHome(Areas& areas);
+// ST3's argument that opens its page for a new repository.
+inline constexpr const char* kNewRepository = "new_repository";
 // ST7 to ST16.
 void AddStorageMove(Areas& areas);
 // ST7's argument from the page where a Team is bought: its storage has to be with
@@ -26,6 +28,12 @@ void AddStorageMove(Areas& areas);
 inline constexpr const char* kMoveForTeam = "team";
 // ST7's argument from Storage, where a person on Pro moves theirs without buying anything.
 inline constexpr const char* kMoveForPro = "pro";
+// ST7's arguments for the storage's way to a device of the person's: to this one, and to one
+// that they choose.
+inline constexpr const char* kMoveHome = "home";
+inline constexpr const char* kMoveToDevice = "device";
+// ST3's argument to begin at the export.
+inline constexpr const char* kStorageExport = "export";
 // ST18.
 void AddPairedDevices(Areas& areas);
 // ST19: which files have old versions, and deleting those.
@@ -37,7 +45,16 @@ void AddStorageConflicts(Areas& areas);
 // ST21: a copy of everything that opens without us, in a folder of the person's.
 inline constexpr const char* kTakeout = "ST21";
 void AddTakeout(Areas& areas);
-// What Storage's row says of that copy: how it stands, or what it is.
+// Bring this device's own storage into the network's.
+inline constexpr const char* kStorageJoin = "storage_join";
+void AddStorageJoin(Areas& areas);
+// An export or a takeout comes back into the storage in use.
+inline constexpr const char* kStorageBringBack = "storage_bring_back";
+void AddStorageBringBack(Areas& areas);
+// The devices that keep everything the storage has.
+inline constexpr const char* kStorageCopies = "storage_copies";
+void AddStorageCopies(Areas& areas);
+// What Storage's row says of the readable copy (ST21): how it stands, or what it is.
 kit::hstring TakeoutLine(const std::optional<urnet::SidecarTakeoutSnapshot>& now);
 
 // What an act that did not simply succeed says, with Dismiss; nothing for none.

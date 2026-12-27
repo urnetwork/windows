@@ -1144,15 +1144,19 @@
                                 <Button x:Name="PeersLine" MinHeight="36"
                                         Style="{StaticResource UrPaneRowButtonStyle}"
                                         Click="OnPeersLineClick">
-                                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                                VerticalAlignment="Center">
+                                    <Grid ColumnSpacing="8" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
                                         <Ellipse x:Name="PeerDot" Width="8" Height="8"
                                                  VerticalAlignment="Center" />
-                                        <TextBlock x:Name="PeerCountText" FontSize="12"
+                                        <TextBlock x:Name="PeerCountText" Grid.Column="1" FontSize="12"
+                                                   TextWrapping="Wrap"
                                                    AutomationProperties.AccessibilityView="Raw"
                                                    VerticalAlignment="Center"
                                                    Foreground="{StaticResource UrTextMutedBrush}" />
-                                    </StackPanel>
+                                    </Grid>
                                 </Button>
                                 <!-- out of balance: the action opens the upgrade flow. The
                                      acceptance.* automation ids here and on the connect

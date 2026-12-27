@@ -148,6 +148,8 @@ void PrivateInput::Left() {
 SheetParts PrivateInput::Request() {
   const std::vector<Field>& fields = ValuesOf(now_.fields);
   SheetParts sheet{.title = TitleOf(now_), .leave = Loc("cancel")};
+  // the same one again: the check on this computer wasn't passed
+  if (now_.unverified) AddSaid(sheet.items, "again", Loc("private_unverified"), kit::Tone::Danger);
   // what a run read from outside comes before all that it says
   if (now_.tainted) AddSaid(sheet.items, "outside", Loc("private_outside"), kit::Tone::Caution);
   if (!now_.task.empty()) {
@@ -167,7 +169,11 @@ SheetParts PrivateInput::Request() {
   if (!now_.destination.empty()) {
     sheet.items.push_back({.key = "destination", .part = kit::Words{bot::PathText(now_.destination)}});
   }
-  AddSaid(sheet.items, "address", AddressWords(now_.destination_flag), kit::Tone::Caution);
+  AddSaid(sheet.items, "address",
+          now_.resembles.empty() ? AddressWords(now_.destination_flag)
+                                 : Say("private_address_resembles", InSentence(now_.resembles)),
+          kit::Tone::Caution);
+  if (now_.in_enclave) AddSaid(sheet.items, "stays", Loc("private_in_enclave"), kit::Tone::Caution);
   const hstring place = FactsLine({NameText(now_.provider), now_.label.empty() ? hstring{} : EvidenceWords(now_.label, true),
                                    InternetWords(now_.egress)});
   if (!place.empty()) sheet.items.push_back({.key = "place", .part = kit::Note{place}});
@@ -201,6 +207,13 @@ void PrivateInput::AddAnswer(std::vector<kit::Item>& items, size_t at) {
   }
   if (!answer.field) answer.field = std::make_unique<SecretField>(SecretField::Settings{.changed = [this] { Draw(); }});
   items.push_back(answer.field->Of(key, label));
+  // a saved one is never used at another address
+  if (!field.saved_for.empty()) {
+    items.push_back({.key = key + "-saved-for",
+                     .part = kit::Note{Say(field.saved_for == now_.destination ? "private_saved_other_connection"
+                                                                               : "private_saved_elsewhere",
+                                           InSentence(label), InSentence(field.saved_for))}});
+  }
   std::vector<kit::Row> rows;
   const auto add = [&](const char* id, const hstring& title, Use use) {
     rows.push_back({.key = key + id,
@@ -347,6 +360,14 @@ void AddPrivateInput(Areas& areas) {
   flagged.fields = std::vector<Field>{{.label = "Registry password", .kind = "password", .saved = true},
                                       {.label = "One-time code", .kind = "code"}};
   add("private-input-flagged", flagged);
+
+  Asked again = Sample();
+  again.unverified = again.in_enclave = true;
+  again.destination = "https://docker.example";
+  again.destination_flag = urnet::SidecarHumanInputAddressLookalike;
+  again.resembles = "docker.com";
+  again.fields->front().saved_for = "https://registry.example";
+  add("private-input-again", again);
 
   Asked elsewhere = Sample();
   elsewhere.answer = urnet::SidecarHumanInputAnswerUnavailable;

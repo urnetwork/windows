@@ -45,6 +45,10 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 	take := memberBody(t, page, "void Take(const Conflict& conflict, const Choice& choice) {")
 	ProvideRequireOrder(t, name, take, "QuestionOf(conflict, choice)", "if (!question) {")
+	// a choice whose words or whose question this app doesn't know has no button
+	ProvideRequireOrder(t, name, memberBody(t, page, "void AddActs(Items& items, const Conflict& conflict, const std::string& at, bool compared) {"),
+		"if (!Offers(conflict, choice)) continue;", "actions.push_back({.label = Loc(KeptChangeLabelKey(choice.label_id)),")
+	ProvideRequire(t, name, page, "(choice.asks_id.empty() || QuestionOf(conflict, choice))")
 	ProvideRequireOrder(t, name, take, "question->action.run = settle;", "question_ = Ask(")
 	drop := memberBody(t, page, "void DropQuestion(const std::vector<Conflict>& rows) {")
 	if !strings.Contains(drop, "row.version_key == askedVersion_") || !strings.Contains(drop, "question.Hide();") {
@@ -88,6 +92,72 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 }
 
+// Files come into the storage in use only by the person's yes (owner decision 1593): the number is read
+// to its end before it matches, what was deleted for good comes back only by a tick of theirs, the 12
+// words are cleared, and using a copy in the old device's place says first what is lost.
+func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
+	const areas = "Sidecar/Areas/Storage/"
+	join := StripComments(ReadAppSource(t, areas+"StorageJoinScreen.cpp"))
+	foot := memberBody(t, join, "void AddFoot(std::vector<kit::Action>& foot, const Snapshot& now) {")
+	requireInOrder(t, "StorageJoinScreen.cpp", foot, "version = now.number_version", "c.answer(version, yes)", ".run = answer(true)",
+		".agrees = true", ".run = answer(false)")
+	if got := strings.Count(join, "c.answer("); got != 1 {
+		t.Errorf("the join is answered in %d places, want 1", got)
+	}
+	back, _, _ := strings.Cut(StripComments(ReadAppSource(t, areas+"StorageBringBackScreen.cpp")), "Snapshot Sample(const char* state)")
+	rows := memberBody(t, back, "void AddRows(Items& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageBringBackScreen.cpp", rows, "row.can_choose ? kit::End::Switch(row.chosen,", "c.choose(key, on)",
+		".enabled = row.can_choose && free")
+	// what the full copy of this device has comes back with no picker, and only while the sdk offers it
+	requireInOrder(t, "StorageBringBackScreen.cpp", back, "if (now.can_pick_copy) {", `Loc("storage_back_copy")`, "c.checkCopy();")
+	if strings.Contains(back, "SidecarStorageBringBackErased") {
+		t.Error("the page decides about what was deleted for good itself")
+	}
+	send := memberBody(t, back, "void Send() {")
+	requireInOrder(t, "StorageBringBackScreen.cpp", send, "secret = words_.Read()", "c.open(words)", "apikeys::Wipe(words);", "if (are) words_.Clear();")
+	if !strings.Contains(back, "ShowsSecret(words_.isShown());") {
+		t.Error("the words are in screenshots")
+	}
+	copies := StripComments(ReadAppSource(t, areas+"StorageCopiesScreen.cpp"))
+	// what the copy lacks is named in the question, and the yes is the sdk's to allow and names that question
+	take := memberBody(t, copies, "void DrawQuestion(const Snapshot* now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", take, `Say("storage_copy_take_over_body"`, `Loc("storage_copy_take_over_unfinished")`,
+		`Say("storage_copy_take_over_time"`, "if (!question->missing_known) {", `Loc("storage_copy_take_over_checking")`,
+		"AddMissing(items, *question);", "c.confirmTakeOver(version)", ".danger = true", ".enabled = question->can_confirm", ".agrees = true",
+		"sheet.asked = std::to_string(version);", "c.cancelTakeOver()")
+	missing := memberBody(t, copies, "static void AddMissing(std::vector<kit::Item>& items, const Question& question) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", missing, `SayCount("storage_copy_take_over_missing", question.missing_count`,
+		"ValuesOf(question.missing_names)", "NameText(name)", "if (0 < question.more_count) {",
+		`SayCount("storage_copy_take_over_missing_more", question.more_count`)
+	remove := memberBody(t, copies, "void AskRemove(const CopyRow& copy) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", remove, `Loc("storage_copy_remove_body")`, "c.remove(key)", ".danger = true")
+	// "Everything is in your network's storage" stands only where nothing stays on this device: the sdk says so
+	line := DefinitionBody(t, "StorageBrought.cpp", StripComments(ReadAppSource(t, areas+"StorageBrought.cpp")), "hstring JoinLine(const JoinStands& now) {")
+	requireInOrder(t, "StorageBrought.cpp", line, `SidecarStorageJoinDone) return Loc("storage_join_done");`,
+		`SidecarStorageJoinDoneSome) return Loc("storage_join_done_some");`)
+	home := StripComments(ReadAppSource(t, areas+"StorageScreen.cpp"))
+	if !strings.Contains(home, "storage.join_holder_name})") || strings.Contains(home, `Loc("storage_join_done`) {
+		t.Error("the row says that everything came in without the sdk's word for it")
+	}
+	// the page opens by itself while the shell's snapshot says so, over what shows, and never over a sheet
+	shell := DefinitionBody(t, "SidecarShell.cpp", StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp")),
+		"void SidecarShell::OpenStorageJoin() {")
+	requireInOrder(t, "SidecarShell.cpp", shell, "if (!Snapshot().opens_storage_join) {", "callbacks_.sheetOpen()) return;",
+		"navigator_.OpenOver({storage::kStorageJoin")
+	// the lost device goes by the button that names it, and only once the storage is with the copy
+	head := memberBody(t, copies, "void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, "if (now.holder_kind_id != urnet::SidecarStorageHolderHosted) {", `Say("storage_copy_about", holder)`)
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, "take_over_id == urnet::SidecarStorageTakeOverWaits", "AddLost(items, now);",
+		"take_over_id == urnet::SidecarStorageTakeOverRunning")
+	lost := memberBody(t, copies, "void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", lost, `Say("storage_copy_lost_stays", old)`, `Say("storage_copy_lost_remove", old)`, "c.removeLost();")
+	for _, act := range []string{"c.askTakeOver(", "c.confirmTakeOver(", "c.remove(", "c.removeLost("} {
+		if got := strings.Count(copies, act); got != 1 {
+			t.Errorf("%s stands %d times, want once and after its question", act, got)
+		}
+	}
+}
+
 // Only the person starts the readable copy, which isn't sealed (decisions 1497, 1500 to 1502): the
 // page says so before the button, chooses nothing ahead, saved logins least of all, and nothing else
 // in the app begins one. Both deletions lead to it, and wait for none.
@@ -115,12 +185,11 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 		"if (snapshot.other_network) {", "if (deletionVc_) add(Loc(\"takeout_before_delete_personal\"));\n    return;\n  }", `Loc("takeout_before_delete")`)
 	ProvideRequire(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions("),
 		"failed.other_network = true;")
-	// a folder that was picked is the place of the copy, and of no other
-	start := memberBody(t, page, "void BeginWithPicked() {")
-	requireInOrder(t, name, start, ".isPlace = now_.place == picked_->path", "picked_.reset();", "start == TakeoutStart::Begin", "c.begin(word)")
-	if sight := memberBody(t, page, "void OnSight(const Sight& sight) override {"); !strings.Contains(sight, "if (!sight.shown) picked_.reset();") {
-		t.Error("a folder that was picked begins a copy after the person left")
-	}
+	// a folder that was picked is the place of the copy, which the sdk begins by itself: also with the logins that the
+	// person asked for, and not after they left
+	foot := memberBody(t, page, "void DrawFoot() {")
+	requireInOrder(t, name, foot, "if (HasPlace()) {", "c.begin(word);", "ChooseFolder(", "c.choosePlaceAndBegin(path, \"\", logins, word);")
+	ProvideRequire(t, name, page, "return now_.will_begin || !now_.act_id.empty();")
 	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	begins, places := 0, 0
 	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -139,15 +208,15 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// where the folder was picked, and where the word was typed
-	if begins != 2 {
-		t.Errorf("a copy is begun in %d places, want 2", begins)
+	// where the word was typed, for the folder that stands there
+	if begins != 1 {
+		t.Errorf("a copy is begun in %d places, want 1", begins)
 	}
-	// the choice of the folder, and of another one while the word is typed, which begins nothing
-	if places != 2 {
-		t.Errorf("a folder is chosen in %d places, want 2", places)
+	// the choice of another folder while the word is typed, which begins nothing
+	if places != 1 {
+		t.Errorf("a folder is chosen without a copy in %d places, want 1", places)
 	}
-	if got := strings.Count(page, "picked_ = Picked{"); got != 1 {
+	if got := strings.Count(page, "c.choosePlaceAndBegin("); got != 1 {
 		t.Errorf("%d choices of a folder begin a copy, want 1", got)
 	}
 	// each Owner sees the way to a copy, also one whose key is backed up

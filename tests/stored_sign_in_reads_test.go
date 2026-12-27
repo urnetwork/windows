@@ -920,11 +920,9 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 	for _, report := range []struct {
 		where, text, opener, told string
 	}{
-		{"SdkHost::BindApiLocked", bind, "api_->addAuthLogoutListener(", "onAuthInvalid_(authlogout::ApiCause(api));"},
-		{"SdkHost::BindApiLocked", bind, "api_->addAccountSignInRequiredListener(",
-			"onAccountSignInRequired_(authlogout::AccountSignInCause(api));"},
-		{"SdkHost::BootstrapSession", bootstrap, "device_->addAuthLogoutListener(",
-			"onAuthInvalid_(authlogout::DeviceCause(device));"},
+		{"SdkHost::BindApiLocked", bind, "api_->addAuthLogoutListener(", "ReadStoredSignIn();"},
+		{"SdkHost::BindApiLocked", bind, "api_->addAccountSignInRequiredListener(", "ReadStoredSignIn();"},
+		{"SdkHost::BootstrapSession", bootstrap, "device_->addAuthLogoutListener(", "ReadStoredSignIn();"},
 		{"SdkHost::BootstrapSession", bootstrap, "device_->addJwtRefreshListener(", "onJwtRefreshed_();"},
 	} {
 		quitRequireSequence(t, report.where+"'s "+report.opener+" listener",
