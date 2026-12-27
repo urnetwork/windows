@@ -3135,7 +3135,7 @@ void DeleteAccountSheet::OpenSubscriptions() {
   failed.check_failed = true;
   // where the network keeps its mail and files isn't known then either
   failed.storage = urnet::AccountDeletionStorageEither;
-  // nor whether this sign-in is the person's own: as the sdk says it then
+  // nor whether this sign-in is the person's own: no copy is offered
   failed.other_network = true;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
     ApplySubscriptions(failed);
@@ -3198,9 +3198,10 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
       : snapshot.storage == urnet::AccountDeletionStorageOwnDevices ? Loc("delete_account_storage_own_devices")
                                                                     : Loc("delete_account_storage_either"));
   add(Loc("delete_account_take_out_first"));
-  // the deletion takes the person's own network, and a copy made here would be of the Team
+  // the deletion takes the person's own network, and a copy made here would be of the Team.
+  // Without the controller nobody read whose sign-in this is: no copy, and no word of a Team
   if (snapshot.other_network) {
-    add(Loc("takeout_before_delete_personal"));
+    if (deletionVc_) add(Loc("takeout_before_delete_personal"));
     return;
   }
   if (!canTakeOut_) return;

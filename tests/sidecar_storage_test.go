@@ -112,7 +112,7 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 	// from a Team the account's deletion takes another network than a copy made here would have
 	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	requireInOrder(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplyStorage("),
-		"if (snapshot.other_network) {", "add(Loc(\"takeout_before_delete_personal\"));\n    return;\n  }", `Loc("takeout_before_delete")`)
+		"if (snapshot.other_network) {", "if (deletionVc_) add(Loc(\"takeout_before_delete_personal\"));\n    return;\n  }", `Loc("takeout_before_delete")`)
 	ProvideRequire(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions("),
 		"failed.other_network = true;")
 	// a folder that was picked is the place of the copy, and of no other
