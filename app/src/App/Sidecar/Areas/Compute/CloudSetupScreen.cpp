@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
+#include "Sidecar/Areas/Compute/CloudParts.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Core/CloudRules.h"
@@ -82,7 +83,9 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, Loc("cloud_setup_title")),
         making_(std::move(making)),
         pick_([this](const std::string& sheet) { return PickOf(sheet); },
-              [this](const std::string&) { picks_.clear(); }) {
+              [this](const std::string&) { picks_.clear(); }),
+        console_([this](const std::string& link) { Act([link](const Controller& c) { c.setConsoleLink(link); }); },
+                 [this] { DrawStep(); }, [this](const std::string& key) { FocusItem(key); }) {
     const std::vector<std::string> ids = bot::IdsOf(route().argument);
     if (!ids.empty()) purpose_ = ids[0];
     page().SetMenu({{.label = Loc("cloud_machines_title"), .run = [this] { this->context().open({"CL10", ""}); }}});
@@ -100,12 +103,15 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     picks_ = what;
     DrawSheets();
   }
+  // The field for the link of AWS's console.
+  void HandIn() { console_.Open(); }
 
  protected:
   bool InnerBeside() const override { return false; }
 
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    if (!shown_ || !shown_->can_paste_link) console_.End();
     const std::string step = shown_ ? shown_->step_id : std::string();
     if (shown_) {
       const bool isMaking = step == urnet::SidecarCloudSetupMaking && shown_->machine;
@@ -116,14 +122,18 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     const bool isFirst = step.empty() || step == urnet::SidecarCloudSetupCloud;
     std::vector<kit::Item> first;
     if (isFirst && shown_) AddNotice(first);
-    first.push_back(ReadItem(snapshot, Words()));
-    if (shown_ && HasContent(*shown_)) AddClouds(first);
+    if (shown_ && shown_->missing_id == urnet::SidecarCloudMissingTestVersion) {
+      first.push_back(MessageItem("test-version", Loc("cloud_setup_test_version")));
+    } else {
+      first.push_back(ReadItem(snapshot, Words()));
+      if (shown_ && HasContent(*shown_)) AddClouds(first);
+    }
     Show(std::move(first));
     if (isFirst) {
       CloseInner();
     } else {
       OpenInner(step, StepTitle(step), [this] { StepBack(); });
-      ShowInner(StepItems(step));
+      DrawStep();
       inner().SetFoot(FootOf(step));
     }
     if (step != urnet::SidecarCloudSetupPlace || !shown_->act_id.empty()) picks_.clear();
@@ -135,7 +145,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
 
   static ReadWords Words() {
     const std::wstring failed{Loc("cloud_setup_unavailable")};
-    return {.empty = std::wstring(Loc("cloud_setup_empty")),
+    return {.empty = failed,
             .failed = failed,
             .unavailable = failed,
             .notAllowed = std::wstring(Loc("cloud_setup_not_here"))};
@@ -176,17 +186,27 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
+  // Drawn again by what the person does in it, too.
+  void DrawStep() {
+    if (shown_) ShowInner(StepItems(shown_->step_id));
+  }
+
+  // What came of an act, and under it what a delete left in the person's cloud.
   void AddNotice(Items& items) {
     const Snapshot& now = *shown_;
-    if (now.notice_id.empty()) return;
+    if (!now.notice_id.empty()) items.push_back(NoticeOf(now));
+    AddLeft(items, ValuesOf(now.left), false, now.left_cloud_id);
+  }
+  kit::Item NoticeOf(const Snapshot& now) {
     const bool isDeleted = now.notice_id == urnet::SidecarCloudSetupNoticeDeleted;
+    const std::string& cloud = now.left_cloud_id.empty() ? Choice().cloud_id : now.left_cloud_id;
     const hstring words = isDeleted                                                ? Loc("cloud_notice_deleted")
                           : now.notice_id == urnet::SidecarCloudSetupNoticeCheck ? Loc("storage_act_check")
                                                                                  : CloudErrorWords(now.notice_error_id,
                                                                                                    now.notice_text,
-                                                                                                   Choice().cloud_id);
-    items.push_back(bot::NoticeItem("notice", words, isDeleted ? kit::Tone::Neutral : kit::Tone::Danger,
-                                    [this] { Act([](const Controller& c) { c.dismissNotice(); }); }));
+                                                                                                   cloud);
+    return bot::NoticeItem("notice", words, isDeleted ? kit::Tone::Neutral : kit::Tone::Danger,
+                           [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
   }
 
   Items StepItems(const std::string& step) {
@@ -384,7 +404,11 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     const bool isAmazon = choice.cloud_id == urnet::SidecarCloudAmazon;
     AddNotes(items, {CloudLabel(choice.kind_id, choice.cloud_id, now.price ? now.price->confidential_id : ""),
                      CloudBills(choice.cloud_id), isAmazon ? CloudSignIn(choice.cloud_id) : hstring{}});
+    if (now.price) AddPriceParts(items, *now.price);
     items.push_back({.key = "price", .part = kit::Words{PriceWords()}});
+    if (const hstring day = now.price ? PriceDay(*now.price, choice.cloud_id) : hstring{}; !day.empty()) {
+      items.push_back({.key = "price-day", .part = kit::Note{day}});
+    }
     kit::Action act{.label = Loc("create"), .enabled = now.price.has_value(), .busy = !isIdle};
     if (now.price) {
       act.run = [this, version = now.price->version] { Act([version](const Controller& c) { c.create(version); }); };
@@ -458,13 +482,12 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Machine& machine = *now.machine;
-    if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
-      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
-    }
     if (now.waits_for_console) {
-      items.push_back({.key = "console",
-                       .part = kit::Attention{.title = Loc("cloud_waits_console"),
-                                              .text = Loc("cloud_waits_console_line")}});
+      console_.AddTo(items, now.can_paste_link, now.link_error_id,
+                     kit::Action{.label = Loc("cloud_console_open_again"),
+                                 .run = [this] { Act([](const Controller& c) { c.openConsoleAgain(); }); }});
+    } else if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
+      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
     }
     if (now.waits_for_approval) {
       kit::Attention approval{.title = Loc("cloud_waits_approval")};
@@ -510,6 +533,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
   std::string picks_;
   bot::OneSheet pick_;
   bot::TiersOverAct tiers_;
+  ConsoleWait console_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -563,7 +587,30 @@ Snapshot SamplePlace() {
   now.price.emplace();
   now.price->version = 1;
   now.price->monthly_micros = 61'200'000;
+  now.price->machine_micros = 49'800'000;
+  now.price->disk_micros = 5'100'000;
+  now.price->boot_disk_micros = 1'000'000;
+  now.price->address_micros = 5'300'000;
+  now.price->prices_date = "2026-12-24";
   now.price->confidential_id = "tdx";
+  return now;
+}
+
+// A build that isn't a release.
+Snapshot SampleTestVersion() {
+  Snapshot now = SampleStep(urnet::SidecarCloudSetupCloud);
+  now.read = SampleRead(urnet::SidecarReadEmpty);
+  now.offers.reset();
+  now.missing_id = urnet::SidecarCloudMissingTestVersion;
+  return now;
+}
+
+// What was made is deleted, and the cloud kept some of it.
+Snapshot SampleAfterDelete() {
+  Snapshot now = SampleStep(urnet::SidecarCloudSetupCloud);
+  now.notice_id = urnet::SidecarCloudSetupNoticeDeleted;
+  now.left = SampleLeft();
+  now.left_cloud_id = urnet::SidecarCloudGoogle;
   return now;
 }
 
@@ -609,6 +656,18 @@ Snapshot SampleMaking(bool isFailed) {
     now.act_id = urnet::SidecarCloudSetupActCreate;
     now.waits_for_approval = true;
   }
+  return now;
+}
+
+// AWS's console waits for the person, who may have handed in another link.
+Snapshot SampleConsole(const char* linkError) {
+  Snapshot now = SampleMaking(false);
+  now.choice->cloud_id = now.machine->cloud_id = urnet::SidecarCloudAmazon;
+  now.machine->account_name = "123456789012";
+  now.machine->region_id = "us-east-2";
+  now.waits_for_approval = false;
+  now.waits_for_console = now.can_paste_link = true;
+  now.link_error_id = linkError;
   return now;
 }
 
@@ -659,6 +718,16 @@ void AddCloudSetup(Areas& areas) {
   ended.sign_in_page_id = urnet::SidecarSignInPageOpened;
   add("account.cloud-failed-browser", ended);
   add("account.cloud-done", SampleDone());
+  add("account.cloud-test-version", SampleTestVersion());
+  add("account.cloud-deleted-left", SampleAfterDelete());
+  add("account.cloud-console", SampleConsole(""));
+  areas.AddPreview("account.cloud-console-link",
+                   {.section = Section::Account, .detail = [](const ScreenContext& context) {
+                      auto screen = std::make_shared<CloudSetupScreen>(context, std::make_shared<Making>());
+                      screen->ShowSample(SampleConsole(urnet::SidecarCloudErrorConsoleLink));
+                      screen->HandIn();
+                      return screen;
+                    }});
 }
 
 }  // namespace urnw::sidecar::compute

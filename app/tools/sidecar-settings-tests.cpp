@@ -24,6 +24,7 @@
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
 #include "Sidecar/Core/CalendarWords.h"
+#include "Sidecar/Core/CloudPartWords.h"
 #include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
@@ -482,6 +483,34 @@ void TestCloudSignIn() {
   CHECK(foot(false, false, true, true).empty());
 }
 
+// What a machine has in the person's cloud, what its delete left there, and why one was
+// refused. A part that may go on costing money always says so.
+void TestCloudParts() {
+  using namespace urnw::sidecar;
+  CHECK(Is(CloudPartWord("vm"), "cloud_part_vm") && Is(CloudPartWord("disk"), "cloud_part_disk"));
+  CHECK(Is(CloudPartWord("boot_disk"), "cloud_part_boot_disk") && Is(CloudPartWord("address"), "cloud_part_address"));
+  CHECK(Is(CloudPartWord("network"), "cloud_part_network") && Is(CloudPartWord("access"), "cloud_part_access"));
+  CHECK(Is(CloudPartWord("stack"), "cloud_part_stack"));
+  CHECK(!CloudPartWord("") && !CloudPartWord("bucket"));
+
+  CHECK(CloudPartBills(true, "there") && CloudPartBills(true, "maybe") && CloudPartBills(true, "new"));
+  CHECK(!CloudPartBills(true, "gone") && !CloudPartBills(false, "there"));
+
+  CHECK(Is(CloudLeftWord(true, "there"), "cloud_left_costs") && Is(CloudLeftWord(true, "maybe"), "cloud_left_costs"));
+  CHECK(Is(CloudLeftWord(false, "maybe"), "cloud_left_maybe"));
+  CHECK(Is(CloudLeftWord(false, "there"), "cloud_left_free"));
+
+  const auto refused = [](const char* id) {
+    const CloudRefusal* const refusal = CloudRefusalOf(id);
+    return refusal ? std::string(refusal->word) + (refusal->namesCloud ? " cloud" : "") : std::string();
+  };
+  CHECK(refused("CLOUD_LEFT") == "cloud_error_left cloud");
+  CHECK(refused("not_confirmed") == "cloud_error_not_confirmed");
+  CHECK(refused("CLOUD_NOT_RELEASED") == "cloud_setup_test_version");
+  CHECK(refused("console_link") == "cloud_error_console_link");
+  CHECK(refused("").empty() && refused("CLOUD_DENIED").empty());
+}
+
 void TestTeamRepositoryWords() {
   using namespace urnw::sidecar;
   const char* const kNew = "a_newer_one";
@@ -604,6 +633,7 @@ int main() {
   TestTeamRepositoryWords();
   TestSharedSessionWords();
   TestCloudSignIn();
+  TestCloudParts();
   TestFileLinkWords();
   TestAutoApprovalWords();
   TestNetworkShareWords();

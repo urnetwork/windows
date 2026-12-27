@@ -26,6 +26,7 @@
 #include "ProtocolHandler.h"
 #include "Sidecar/Host/DeletedNetworkKept.h"
 #include "Sidecar/Host/QuitQuestion.h"
+#include "Sidecar/Shell/CloudLink.h"
 #include "Sidecar/Shell/Links.h"
 #include "SingleInstance.h"
 #include "SleepClock.h"  // the slow internet dwell's sleep
@@ -2689,6 +2690,8 @@ void AppController::HandleDeepLink(const std::string& url) {
   // the callback comes back through the browser, so the app is in the background
   // (and may be hidden to the tray) — bring the window forward for the result
   ShowWindow(nullptr);
+  // AWS's console, for the sign-in of the person's cloud that waits for it
+  if (sidecar::TakeCloudLink(sidecar_, url)) return;
   // a Team's own provider, before every other reader of a link: the sdk says which
   // are its returns, and whether one is this attempt's
   if (urnet::isTeamSignInReturnUrl(url)) {

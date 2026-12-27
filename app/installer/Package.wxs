@@ -453,6 +453,17 @@
           </RegistryKey>
         </RegistryKey>
       </Component>
+      <!-- ur://cloud/aws: the way back from the AWS console, where a person makes the
+           stack of a machine in their own cloud -->
+      <Component Id="CloudUriScheme" Guid="*">
+        <RegistryKey Root="HKLM" Key="Software\Classes\ur">
+          <RegistryValue Type="string" Value="URL:URnetwork Sidecar Protocol" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]URnetwork.exe&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
     </StandardDirectory>
 
     <!-- "Launch URnetwork on system startup" (src/Common/StartupRegistration.h)
@@ -532,6 +543,7 @@
       <ComponentRef Id="ThirdPartyNotices" />
       <ComponentRef Id="WintunLicense" />
       <ComponentRef Id="UriScheme" />
+      <ComponentRef Id="CloudUriScheme" />
       <ComponentGroupRef Id="RuntimeFiles" />
     </Feature>
     <?ifdef IncludeDriver ?>

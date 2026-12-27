@@ -845,6 +845,7 @@
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
+    <ClInclude Include="Sidecar\Core\CloudPartWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\SharedSessionWords.h" />
@@ -898,6 +899,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\TopLine.cpp" />
     <ClCompile Include="Sidecar\Shell\Unlock.cpp" />
+    <ClCompile Include="Sidecar\Shell\CloudLink.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\LonePage.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
@@ -920,6 +922,7 @@
     <ClInclude Include="Sidecar\Shell\TopLine.h" />
     <ClInclude Include="Sidecar\Shell\Unlock.h" />
     <ClInclude Include="Sidecar\Shell\KeepsAwake.h" />
+    <ClInclude Include="Sidecar\Shell\CloudLink.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\LonePage.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
@@ -1076,6 +1079,7 @@
     <ClCompile Include="Sidecar\Areas\Compute\BalanceScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudMachinesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudSetupScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\ComputeBar.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\EnclaveBody.cpp" />
@@ -1113,6 +1117,7 @@
     <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplatesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Compute\CloudParts.h" />
     <ClInclude Include="Sidecar\Areas\Compute\CloudWords.h" />
     <ClInclude Include="Sidecar\Areas\Compute\Compute.h" />
     <ClInclude Include="Sidecar\Areas\Compute\ComputeBar.h" />

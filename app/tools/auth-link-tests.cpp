@@ -85,6 +85,36 @@ void TestALinkInACommandLineIsFoundWhateverItsCase() {
   }
 }
 
+// The link that AWS's console opens the app with: found where it is an argument of its own,
+// and a length alone in every log.
+void TestTheConsolesLinkIsFoundAndNeverLogged() {
+  const std::wstring exe = LR"("C:\Program Files\URnetwork\URnetwork.exe")";
+  const std::wstring link = L"ur://cloud/aws#stack=ur-1&key=SECRETKEY";
+  for (const std::wstring& found : {link, std::wstring(L"UR://Cloud/aws#key=SECRETKEY"), std::wstring(L"ur://cloud")}) {
+    for (const std::wstring& line : {exe + L" \"" + found + L"\"", exe + L" " + found + L" --autostart", found}) {
+      Check(authlink::LinkInCommandLine(line) == found, "console link: an argument of its own is found");
+      Check(authlink::RedactCommandLine(line).find(L"SECRET") == std::wstring::npos, "console link: not in a command line's log");
+    }
+  }
+  for (const wchar_t* other : {L"ur://cloudy/aws#a", L"ur://other/#a", L"ur:/cloud", L"your://cloud/aws#a",
+                               L"https://example.com/?u=ur://cloud/aws#a"}) {
+    Check(authlink::LinkInCommandLine(exe + L" " + other).empty(), "console link: nothing else is one");
+  }
+  Check(authlink::LinkInCommandLine(L"urnetwork://auth?a=ur://cloud ur://cloud/aws#b") == L"urnetwork://auth?a=ur://cloud",
+        "console link: the first of two links");
+  Check(authlink::IsCloudLink("ur://cloud/aws#key") && authlink::IsCloudLink("UR://cloud"), "console link: said to be one");
+  Check(!authlink::IsCloudLink("ur://cloudy") && !authlink::IsCloudLink("urnetwork://cloud") && !authlink::IsCloudLink("") &&
+            !authlink::IsCloudLink(" ur://cloud"),
+        "console link: no other is");
+  Check(authlink::RedactUrl("ur://cloud/aws#key=SECRETKEY") == "ur://cloud [redacted 28 chars]",
+        "console link: the host and a length");
+  const std::string log = "a ur://cloud/aws#key=SECRETKEY b\nUR://CLOUD/aws#key=SECRETKEY\r\nhour: 3\n";
+  const std::string kept = authlink::RedactLogText(log);
+  Check(kept == "a ur://cloud [redacted 28 chars] b\nUR://CLOUD [redacted 28 chars]\r\nhour: 3\n",
+        "console link: not in a log that is handed out");
+  Check(authlink::RedactLogText(kept) == kept, "console link: what was redacted stays as it is");
+}
+
 void TestRedaction() {
   // a url
   Check(authlink::RedactUrl("urnetwork://auth?a=b") == "urnetwork://auth [redacted 20 chars]",
@@ -377,6 +407,7 @@ void TestTheEdgesOfWhatTheLogMayEchoAndKeep() {
 
 int main() {
   TestALinkInACommandLineIsFoundWhateverItsCase();
+  TestTheConsolesLinkIsFoundAndNeverLogged();
   TestRedaction();
   TestLoggedTextIsRedactedLineByLine();
   TestARedactionIsNotRedactedAgain();

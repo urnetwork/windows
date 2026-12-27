@@ -7,8 +7,11 @@
 // signature, and the campaign emails' links a token. Anything on the machine can
 // fire a link of this scheme at the app, and every value in one is a secret until
 // the flow it answers has checked it, so a link never reaches the log as it is.
+// AWS's console comes back with a link of the ur: scheme (ur://cloud/aws...), which holds
+// a secret of a few minutes.
 //   * LinkInCommandLine cuts the link out of a command line for the router
 //     (AppController::HandleDeepLink), whatever the case of its scheme.
+//   * IsCloudLink says whether it is the console's.
 //   * RedactUrl, RedactCommandLine and RedactLogText are what the log gets
 //     instead of a link: the scheme, the host and a length.
 // Nothing here reads a value out of a link, and nothing here logs.
@@ -81,19 +84,49 @@ template <class Char>
 std::basic_string<Char> RedactLinks(std::basic_string_view<Char> text, std::basic_string_view<Char> lowerScheme,
                                     std::basic_string_view<Char> enders);
 
+// Whether `text` begins with ur://cloud and nothing makes another host of it.
+template <class Char>
+bool BeginsCloudLink(std::basic_string_view<Char> text) {
+  constexpr std::string_view kStart = "ur://cloud";
+  if (text.size() < kStart.size()) return false;
+  for (std::size_t i = 0; i < kStart.size(); ++i) {
+    if (Lower(text[i]) != static_cast<Char>(kStart[i])) return false;
+  }
+  if (text.size() == kStart.size()) return true;
+  const Char next = text[kStart.size()];
+  return next == '/' || next == '?' || next == '#' || next == ' ' || next == '\t' || next == '"';
+}
+
+// The first console link that is an argument of its own: the line may hold the letters
+// inside another, such as a web address that names one.
+inline std::size_t FindCloudLink(std::wstring_view line) {
+  for (std::size_t i = 0; i < line.size(); ++i) {
+    const bool begins = i == 0 || line[i - 1] == L' ' || line[i - 1] == L'\t' || line[i - 1] == L'"';
+    if (begins && BeginsCloudLink<wchar_t>(line.substr(i))) return i;
+  }
+  return std::wstring_view::npos;
+}
+
 }  // namespace detail
 
 // ---- finding and redacting a link in a command line, and in a log ------------
 
-// The urnetwork:// link in a command line (the shell appends it as an argument,
-// possibly quoted), from the scheme to the first space, tab or quote, or empty
-// when there is none. The scheme is matched without regard to case. What this
-// returns can carry a credential, so it never reaches a log or the UI.
+// The urnetwork:// or ur://cloud link in a command line (the shell appends it as an
+// argument, possibly quoted), the first where there are more, from the scheme to the first
+// space, tab or quote, or empty when there is none. The scheme is matched without regard to
+// case. What this returns can carry a credential, so it never reaches a log or the UI.
 inline std::wstring_view LinkInCommandLine(std::wstring_view line) {
   const std::size_t begin = detail::FindSchemeIgnoringCase<wchar_t>(line, L"urnetwork://", 0);
+  const std::size_t cloud = detail::FindCloudLink(line);
+  // none is the largest number there is
+  if (cloud < begin) return line.substr(cloud, detail::LinkEnd<wchar_t>(line, cloud, L" \t\"") - cloud);
   if (begin == std::wstring_view::npos) return {};
   return line.substr(begin, detail::LinkEnd<wchar_t>(line, begin, L" \t\"") - begin);
 }
+
+// Whether a link is the one that AWS's console comes back with. Which sign-in it is of, and
+// whether one waits for it, is the sdk's to say.
+inline bool IsCloudLink(std::string_view url) { return detail::BeginsCloudLink<char>(url); }
 
 // "urnetwork://oauth/google?state=..." -> "urnetwork://oauth [redacted 412 chars]":
 // the scheme, the host and a length, nothing else (the path and the query carry
@@ -185,14 +218,17 @@ std::basic_string<Char> RedactLinks(std::basic_string_view<Char> text, std::basi
 
 }  // namespace detail
 
-// A whole command line with every urnetwork: link reduced by RedactUrl. The
+// A whole command line with every link of ours reduced by RedactUrl. The urnetwork:
 // scheme token is matched without regard to case and WITHOUT its slashes, so
 // urnetwork:oauth?... and urnetwork:/oauth?... are redacted as well as the
 // urnetwork://oauth?... the shell passes: the app acts on only the last, but a
 // line that is logged must not carry the others. A link ends where
 // LinkInCommandLine ends it (at a space, a tab or a quote), so what the app acts
-// on is never in the log; the rest of the line is kept.
+// on is never in the log; the rest of the line is kept. Every ur:// link goes the same way,
+// with its slashes: "ur:" alone ends many a word of a log.
 inline std::wstring RedactCommandLine(std::wstring_view line) {
+  const std::wstring others = detail::RedactLinks<wchar_t>(line, L"ur://", L" \t\"");
+  line = others;
   return detail::RedactLinks<wchar_t>(line, L"urnetwork:", L" \t\"");
 }
 
@@ -201,6 +237,8 @@ inline std::wstring RedactCommandLine(std::wstring_view line) {
 // out as it is when a person exports it. A link ends at a space, a tab, a quote or the
 // end of its line, so the line break after it is kept.
 inline std::string RedactLogText(std::string_view text) {
+  const std::string others = detail::RedactLinks<char>(text, "ur://", " \t\"\r\n");
+  text = others;
   return detail::RedactLinks<char>(text, "urnetwork:", " \t\"\r\n");
 }
 
