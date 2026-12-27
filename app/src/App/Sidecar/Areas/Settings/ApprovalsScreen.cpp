@@ -595,6 +595,20 @@ void AddSamples(Areas& areas) {
   SetWorded(*use.detail);
   add("approval-repository", use);
 
+  // an assistant from outside, whose code the person compares
+  Snapshot assistant = Sample(5);
+  assistant.detail = SampleDetail(0, "request", "assistant_use");
+  assistant.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote("does_assistant_read")};
+  assistant.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine("assistant", {SampleValue("content", "", "Claude")}, 0, true),
+      SampleLine("assistant_site", {SampleValue("content", "", "https://assistant.example/back")}, 0, true),
+      SampleLine("assistant_code", {SampleValue("content", "", "K7QF-2M9D")}),
+      SampleLine("assistant_reads",
+                 {SampleValue("word", "assistant_files", ""), SampleValue("word", "assistant_sessions", "")}),
+      SampleLine("assistant_changes", {SampleValue("word", "assistant_reads_only", "")})};
+  SetWorded(*assistant.detail);
+  add("approval-assistant", assistant);
+
   // a teammate asks for access to one of the person's repositories
   Snapshot access = Sample(5);
   access.detail = SampleDetail(0, "access_request", "");

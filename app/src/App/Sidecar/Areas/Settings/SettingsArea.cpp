@@ -18,6 +18,7 @@ void AddSettings(Areas& areas) {
   settings::AddConnections(areas);
   settings::AddCalendars(areas);
   settings::AddMemory(areas);
+  settings::AddAssistants(areas);
   settings::AddPrivacy(areas);
   settings::AddPrivateInput(areas);
 }

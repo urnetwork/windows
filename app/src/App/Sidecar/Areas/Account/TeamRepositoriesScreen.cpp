@@ -1,6 +1,7 @@
 // The Team's repositories: what its people show, where the person stands with each, and the
 // sheet that asks a teammate for access to one. It is answered among that person's
-// approvals, and what this person shows is set on the repository's own page in Storage.
+// approvals, and what this person shows is set on the repository's own page in Storage. One
+// that this person can read has a page here, which leads to its rules for folders.
 // Nothing here opens by a link, and only a press asks or takes a request back.
 //
 // Names, descriptions and reasons are other people's words: text, and nothing else.
@@ -17,6 +18,7 @@
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -53,9 +55,16 @@ class TeamRepositoriesScreen final : public ControllerScreen<Controller, Snapsho
     });
   }
 
+  // The page of one of a preview's.
+  void OpenOne(const std::string& key) {
+    open_ = key;
+    ShowOne();
+  }
+
  protected:
   void Draw(const Snapshot* snapshot) override {
     if (snapshot && Leaves(*snapshot)) return;
+    shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     std::vector<kit::Item> items;
     if (snapshot) {
       AddTeamRepositoryNotice(items, snapshot->notice, [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
@@ -88,6 +97,7 @@ class TeamRepositoriesScreen final : public ControllerScreen<Controller, Snapsho
       }
     }
     Show(std::move(items));
+    ShowOne();
     ShowAsk(snapshot && snapshot->ask ? &*snapshot->ask : nullptr);
   }
 
@@ -105,6 +115,33 @@ class TeamRepositoriesScreen final : public ControllerScreen<Controller, Snapsho
     return true;
   }
 
+  const Project* OneNow() const {
+    if (!shown_ || open_.empty()) return nullptr;
+    for (const Project& project : ValuesOf(shown_->projects)) {
+      if (project.key == open_ && project.can_open_folders) return &project;
+    }
+    return nullptr;
+  }
+
+  // The page of the one that is open, which goes with it: from the list, by a search, or with
+  // the right to read it.
+  void ShowOne() {
+    const Project* one = OneNow();
+    if (!one) {
+      open_.clear();
+      CloseInner();
+      return;
+    }
+    OpenInner("repository-" + one->key, NameText(one->name), [this] { OpenOne({}); });
+    std::vector<kit::Item> items;
+    if (!one->description.empty()) items.push_back(WordsItem("description", NameText(one->description)));
+    const hstring about = bot::RowLines(
+        {one->person_name.empty() ? hstring{} : PersonName(one->person_name), StateWords(*one)});
+    if (!about.empty()) items.push_back(NoteItem("about", about));
+    items.push_back(storage::RepositoryFoldersItem(context(), one->key, one->name));
+    ShowInner(std::move(items));
+  }
+
   kit::Row RowOf(const Project& project) {
     kit::Row row{.key = "repository-" + project.key,
                  .title = StartOf(project.name),
@@ -120,6 +157,10 @@ class TeamRepositoriesScreen final : public ControllerScreen<Controller, Snapsho
       row.end = kit::End::Act({.label = Loc("repo_access_ask"), .run = [this, key = project.key] {
                                  Act([key](const Controller& c) { c.startAsk(key); });
                                }});
+    }
+    if (project.can_open_folders) {
+      row.press = [this, key = project.key] { OpenOne(key); };
+      if (row.end.kind == kit::End::Kind::None) row.end = kit::End::Go();
     }
     return row;
   }
@@ -209,6 +250,9 @@ class TeamRepositoriesScreen final : public ControllerScreen<Controller, Snapsho
     if (!group.rows.empty()) items.push_back({.key = "access", .part = std::move(group)});
   }
 
+  std::optional<Snapshot> shown_;
+  // the repository whose page is open
+  std::string open_;
   bool left_ = false;
   // last, so it closes while what it draws still stands
   SheetSlot ask_;
@@ -245,6 +289,8 @@ Snapshot SampleProjects(size_t count) {
   all[1].can_take_back = true;
   all[1].answer_until_millis = all[3].until_millis = kSampleUntil;
   all[3].access_id = urnet::SidecarAccessReader;
+  // those that this person can read
+  all[3].can_open_folders = all[7].can_open_folders = true;
   Project closed = SampleProject("a-repository-with-a-very-long-name-of-its-own-that-goes-on-for-more-than-a-line",
                                  urnet::SidecarTeamProjectNone);
   closed.closed = true;
@@ -290,6 +336,15 @@ void AddTeamRepositories(Areas& areas) {
   add("team-repositories-one", SampleProjects(1));
   const Snapshot all = SampleProjects(9);
   add("team-repositories", all);
+  areas.AddPreview("team-repository", {.section = Section::Account,
+                                       .detail =
+                                           [all](const ScreenContext& context) {
+                                             auto screen = std::make_shared<TeamRepositoriesScreen>(context);
+                                             screen->ShowSample(all);
+                                             screen->OpenOne(all.projects->at(3).key);
+                                             return screen;
+                                           },
+                                       .at = {{kTeam, ""}, {kTeamRepositories, ""}}});
   Snapshot many = SampleProjects(100);
   add("team-repositories-many", many);
   many.query = "zzz";

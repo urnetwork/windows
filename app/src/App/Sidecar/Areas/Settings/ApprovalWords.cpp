@@ -51,6 +51,7 @@ hstring ApprovalActWords(std::string_view action) {
   if (action == "threads_finish") return Loc("approval_act_threads_finish");
   if (action == "git_push") return Loc("approval_act_git_push");
   if (action == "git_repository_use") return Loc("approval_act_git_repository_use");
+  if (action == "assistant_use") return Loc("approval_act_assistant_use");
   return {};
 }
 

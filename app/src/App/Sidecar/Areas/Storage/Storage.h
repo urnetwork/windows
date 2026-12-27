@@ -19,6 +19,8 @@ using pages::Loc;
 
 // ST3 with ST2, ST4 and ST5.
 void AddStorageHome(Areas& areas);
+// ST3's argument that opens its page for a new repository.
+inline constexpr const char* kNewRepository = "new_repository";
 // ST7 to ST16.
 void AddStorageMove(Areas& areas);
 // ST7's argument from the page where a Team is bought: its storage has to be with
