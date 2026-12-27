@@ -404,14 +404,17 @@ class QuickLogin::Window {
       BeginTyping();
       return;
     }
-    const bool copied = acts_.copy(text, use.secret, use.clear_seconds);
+    const auto copy = [&] { return acts_.copy(text, use.secret, use.clear_seconds); };
+    // one that is cleared again says when, and any other what every copy says
+    const bool clears = 0 < use.clear_seconds;
+    const bool copied = clears ? copy() : CopyAndSay(copy, [this](const kit::hstring& words) { Say(words); });
     quick::Wipe(text);
     if (!copied) {
       Say(Loc("something_went_wrong"), kit::Tone::Caution);
       Redraw();
       return;
     }
-    Say(0 < use.clear_seconds ? kit::hstring{sidecar::Say("quick_login_copied", use.clear_seconds)} : Loc("copied"));
+    if (clears) Say(kit::hstring{sidecar::Say("quick_login_copied", use.clear_seconds)});
     Redraw();
     closing_ = MakeTimer(kCopiedShown, false, [this] { Hide(); });
     closing_.Start();

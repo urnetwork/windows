@@ -57,6 +57,9 @@ Zone LocalZone();
 // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
 // refused it, and then nothing says that it was copied.
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
+// The same for a window that is no screen and has a clipboard of its own: copy says whether it
+// took the text, and say gets the words.
+bool CopyAndSay(const std::function<bool()>& copy, const std::function<void(const kit::hstring&)>& say);
 
 // What one of the sdk's reads shows in the content's place, or beside it: in the page's
 // words, in the common ones where it has none, and where the person's storage or an older

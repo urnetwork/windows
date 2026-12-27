@@ -267,6 +267,12 @@ bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool sec
   return true;
 }
 
+bool CopyAndSay(const std::function<bool()>& copy, const std::function<void(const kit::hstring&)>& say) {
+  if (!copy()) return false;
+  say(Loc("copied"));
+  return true;
+}
+
 bool Screen::Copy(const kit::hstring& text, bool secret) {
   return CopyAndSay(context_, text, secret);
 }
