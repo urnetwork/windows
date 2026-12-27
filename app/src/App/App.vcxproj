@@ -1245,6 +1245,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamRuleWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSigning.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\LeftDataPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TakeBackScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\RestoreScreen.cpp" />
@@ -1265,6 +1266,7 @@
     <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Account\LeftDataPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamReview.h" />

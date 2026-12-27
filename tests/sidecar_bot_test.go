@@ -261,6 +261,8 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		// leaving the network, and its storage with it
 		{"../Account/SignOutQuestion.cpp", `kit::Action signOut{.label = Loc("sign_out")`, ".agrees = true}"},
 		{"../Account/SignOutQuestion.cpp", `.label = Loc("sign_out_storage_delete")`, ".agrees = true}"},
+		// everything that earlier sign-ins left here
+		{"../Account/LeftDataPane.cpp", `.label = Loc("deleted_network_erase")`, ".agrees = true}"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {

@@ -378,6 +378,8 @@ void LoginPage::ApplyStrings() {
   w_.BrowserSignInLink().Content(
       winrt::box_value(Adv("adv_sign_in_browser", L"Sign in with browser")));
   w_.NetworkServerLink().Content(LocBox("change_network_api"));
+  // where an earlier sign-in left something on this computer (LeftDataPane.h)
+  w_.LeftDataLink().Content(LocBox("left_data_erase"));
   // optional: where the user connects from, which only picks how the app
   // reaches URnetwork (ConnectionRegion.h); the picker is the window's
   ShowConnectingFrom(connectingFrom_);

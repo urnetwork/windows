@@ -83,6 +83,8 @@ void DeletedNetworkPane::Draw(const urnet::SidecarDeletedNetworkSnapshot* now) {
   // nothing is left to ask about at the next start; after "Not now" there is
   if (shows && now->state_id == urnet::SidecarDeletedNetworkErased) ForgetDeletedNetwork();
   if (shows) screen_->Draw(*now);
+  // left by the person: its services stop, so that the sign-in page can look what is left
+  if (shows_ && !shows) holder_.Close();
   SetShows(shows);
 }
 

@@ -2982,7 +2982,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.</comment>
   </data>
   <data name="approval_note_key_lasting" xml:space="preserve">
-    <value>Bu bilgisayarda kilit açmak her seferinde tek bir işlemi onaylar. Bu istek bundan fazlasına izin veriyor. Bu isteği bu bilgisayardaki onay anahtarınız onaylar.</value>
+    <value>Bu istek kalıcıdır veya birden fazla işleme izin verir. Bu bilgisayarda kilit açmak bunu yalnızca burada kendiniz başlattıysanız onaylar. Bu isteği bu bilgisayardaki onay anahtarınız onaylar.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.</comment>
   </data>
   <data name="approval_note_key_policy" xml:space="preserve">
@@ -3054,7 +3054,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
-    <value>Bu bilgisayarda kilit açmak her seferinde tek bir işlemi onaylar. Bu istek bundan fazlasına izin veriyor.</value>
+    <value>Bu istek kalıcıdır veya birden fazla işleme izin verir. Bu bilgisayarda kilit açmak bunu yalnızca burada kendiniz başlattıysanız onaylar.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.</comment>
   </data>
   <data name="approval_note_unlock_policy" xml:space="preserve">
@@ -3581,13 +3581,33 @@
     <value>{} bu erişimi kaybeder. Yeniden almak için size sorması gerekir.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a device's access: a port, a published name, a private network, a shell. The device is the one that loses it.</comment>
   </data>
+  <data name="approvals_lasting_ask_address" xml:space="preserve">
+    <value>Adres silinir ve grup artık oradan e-posta almaz. Bunu onaylamanız istenir.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for the mail address of a group, whose members read what is sent to it. The end of it is a deletion that they approve once more.</comment>
+  </data>
   <data name="approvals_lasting_ask_body" xml:space="preserve">
     <value>Bundan sonra ajanınız size yeniden sorar. Şimdiye kadar yaptıkları olduğu gibi kalır.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.</comment>
   </data>
+  <data name="approvals_lasting_ask_egress" xml:space="preserve">
+    <value>İnternet erişimi yeniden otomatik olur. Bunu onaylamanız istenir.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for how a device reaches the internet: through the person's own devices alone, or not at all. The end of it is a change that they approve once more.</comment>
+  </data>
+  <data name="approvals_lasting_ask_expose" xml:space="preserve">
+    <value>Diğer cihazlarınız artık buna erişemez.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a port or a subnet of a device that the person's other devices reach.</comment>
+  </data>
+  <data name="approvals_lasting_ask_limit" xml:space="preserve">
+    <value>Önceki sınır yeniden geçerli olur. Harcanan tutar geri gelmez.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>Diğer ağ ve sizin ağınız artık bu yolla birbirine erişemez.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
+  </data>
+  <data name="approvals_lasting_asks" xml:space="preserve">
+    <value>Bunu geri almak da onayınızı gerektirir. İstek Onaylar bölümünde bekliyor.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, where ending it is an act that the person approves once more (owner decision 1472), such as setting a device's internet access back to automatic. It stands until they approve the request that waits now in the list of approvals.</comment>
   </data>
   <data name="approvals_lasting_cloud" xml:space="preserve">
     <value>Bulut bilgisayarlarınızdaki ajanlar da kullanabilir</value>
@@ -4857,6 +4877,38 @@
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>Adresler</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
+  </data>
+  <data name="bot_agent_end" xml:space="preserve">
+    <value>Ajanı sonlandır</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.</comment>
+  </data>
+  <data name="bot_agent_end_body" xml:space="preserve">
+    <value>Bu işlem geri alınamaz. Bu cihazdaki işi durur ve listelerinizden kaldırılır. Yazdıkları kalır. Claude Code gibi başka bir programdaki oturum onsuz devam eder.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The question before it ends: what happens. Claude Code is another company's program, whose sessions the app can't stop.</comment>
+  </data>
+  <data name="bot_agent_end_done" xml:space="preserve">
+    <value>{} sonlandırıldı.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. It has ended.</comment>
+  </data>
+  <data name="bot_agent_end_failed" xml:space="preserve">
+    <value>{} sonlandırılamadı. Yeniden deneyin.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Ending it failed; it goes on.</comment>
+  </data>
+  <data name="bot_agent_end_later" xml:space="preserve">
+    <value>Bu cihaz çevrimiçi olduğunda diğer cihazlarınızdaki listelerden de kaldırılır.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. It has ended here, but the network can't be reached now, so the person's other devices still list it.</comment>
+  </data>
+  <data name="bot_agent_end_not_here" xml:space="preserve">
+    <value>{} bu cihazda çalışmıyor. Çalıştığı cihazda sonlandırın.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Nothing happened: only the device that an agent works on can end it.</comment>
+  </data>
+  <data name="bot_agent_end_title" xml:space="preserve">
+    <value>{} sonlandırılsın mı?</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The title of the question before it ends.</comment>
+  </data>
+  <data name="bot_agent_end_unsure" xml:space="preserve">
+    <value>Yanıt gelmedi. {} sonlandırılmış olabilir.</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The answer was lost, so the app doesn't know whether it has ended. The page reads the agent again.</comment>
   </data>
   <data name="bot_agent_gone" xml:space="preserve">
     <value>Bu ajan artık kullanılamıyor</value>
@@ -17351,6 +17403,26 @@ inşa edin</value>
     <value>Protokol sayfasında daha fazla bilgi edinin</value>
     <comment>Call to action</comment>
   </data>
+  <data name="left_data_body" xml:space="preserve">
+    <value>Bu işlem, önceki oturumların burada bıraktığı e-postaları, kayıtlı giriş bilgilerini, oturumları, dosyaları ve bunların anahtarlarını siler. Yalnızca bu cihazda olanlar, onları kullanan diğer cihazlar için de kalıcı olarak kaybolur. Hesap, başka bir cihazda kaldırana kadar bu cihazı listelemeye devam eder.</value>
+    <comment>The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.</comment>
+  </data>
+  <data name="left_data_erase" xml:space="preserve">
+    <value>Bu cihazın verilerini sil</value>
+    <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
+  </data>
+  <data name="left_data_title" xml:space="preserve">
+    <value>Bu cihazın verileri silinsin mi?</value>
+    <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
+  </data>
+  <data name="left_data_unknown" xml:space="preserve">
+    <value>Okunamayan veriler</value>
+    <comment>A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.</comment>
+  </data>
+  <data name="left_data_ur_too" xml:space="preserve">
+    <value>Terminalde {} kullanıyorsanız, seçilen ağlarda onun oturumu da kapatılır.</value>
+    <comment>On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.</comment>
+  </data>
   <data name="licenses" xml:space="preserve">
     <value>Lisanslar</value>
     <comment>Settings row and screen title: the open source licenses and data attributions the app includes</comment>
@@ -22349,6 +22421,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="recovery_code_length" xml:space="preserve">
     <value>Kurtarma kodu 12 kelimeden oluşur.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
+  </data>
+  <data name="recovery_code_made" xml:space="preserve">
+    <value>Oluşturulma tarihi: {}</value>
+    <comment>Settings, under the row "Recovery code" (recovery_code), and on the page it opens: when the person made the recovery code that counts now, the 12 words they wrote down. {date} is that date, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it. Not shown while the date isn't known.</comment>
   </data>
   <data name="recovery_code_needs_admin" xml:space="preserve">
     <value>Bu kodu başka bir yönetici onaylamalıdır. O zamana kadar etkin değildir.</value>

@@ -41,6 +41,7 @@
 #include "SessionsPage.h"
 #include "SettingsPage.h"
 #include "Sidecar/Areas/Account/DeletedNetworkPane.h"
+#include "Sidecar/Areas/Account/LeftDataPane.h"
 #include "Sidecar/Areas/Compute/ComputeBar.h"
 #include "Sidecar/Shell/LonePage.h"
 #include "Sidecar/Shell/SidecarShell.h"
@@ -402,6 +403,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the login screen's optional "Connecting from" control: the region picker
   void OnConnectingFrom(winrt::Windows::Foundation::IInspectable const&,
                         winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the login screen's last control, where an earlier sign-in left something here: the
+  // question whose yes erases it
+  void OnEraseLeftData(winrt::Windows::Foundation::IInspectable const&,
+                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the bottom-left "Sign in with browser" text affordance: the bridge sheet
   void OnSignInWithBrowser(winrt::Windows::Foundation::IInspectable const&,
                            winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -996,6 +1001,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // account or a team that was deleted (Areas/Account/DeletedNetworkPane.h). The sign-in
   // page goes from sight while that has something to say.
   std::unique_ptr<urnw::sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  // What earlier sign-ins left on this computer, and its erase, on the sign-in page
+  // (Areas/Account/LeftDataPane.h).
+  std::unique_ptr<urnw::sidecar::account::LeftDataPane> leftData_;
+  bool signedOut_ = false;
+  void ApplyLeftData();
   void ApplyDeletedNetwork(bool signedOut);
   void ApplyLoginRoot();
   void CloseAccountSignIn(bool kept);

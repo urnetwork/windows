@@ -84,6 +84,8 @@ std::shared_ptr<Screen> MakeTeamRepair(const ScreenContext& context,
 void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
+// What earlier sign-ins left, asked on the sign-in page (LeftDataPane.h): its samples.
+void AddLeftData(Areas& areas);
 void AddFileLinks(Areas& areas);
 void AddLostKeys(Areas& areas);
 void AddNetworkShares(Areas& areas);

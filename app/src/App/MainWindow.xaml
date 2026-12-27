@@ -392,6 +392,16 @@
                                      FontFamily="{StaticResource UrBodyFontFamily}"
                                      Foreground="{StaticResource UrTextMutedBrush}"
                                      Click="OnConnectingFrom" />
+                    <!-- "Erase this device's data", below everything else and only
+                         where an earlier sign-in left something here
+                         (Areas/Account/LeftDataPane.h): what it opens asks first. -->
+                    <HyperlinkButton x:Name="LeftDataLink"
+                                     FontSize="12" Padding="0"
+                                     Background="Transparent" BorderThickness="0"
+                                     FontFamily="{StaticResource UrBodyFontFamily}"
+                                     Foreground="{StaticResource UrTextMutedBrush}"
+                                     Visibility="Collapsed"
+                                     Click="OnEraseLeftData" />
                 </StackPanel>
 
                 <!-- In the first step's place while the app goes from one of the

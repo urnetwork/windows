@@ -862,6 +862,7 @@ MainWindow::~MainWindow() {
   computePage_.reset();
   teamRepairPage_.reset();
   sidecarShell_.reset();
+  leftData_.reset();
   deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
   // relying on member declaration order
@@ -911,9 +912,11 @@ void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   if (computePage_) computePage_->SetSight(sight);
   if (teamRepairPage_) teamRepairPage_->SetSight(sight);
   if (deletedNetwork_) deletedNetwork_->SetSight(sight);
+  ApplyLeftData();
 }
 
 void MainWindow::ApplyDeletedNetwork(bool signedOut) {
+  signedOut_ = signedOut;
   if (signedOut && !deletedNetwork_) {
     deletedNetwork_ = std::make_unique<urnw::sidecar::account::DeletedNetworkPane>(
         urnw::App().sidecarHost(), [weak = get_weak()] {
@@ -932,6 +935,34 @@ void MainWindow::ApplyDeletedNetwork(bool signedOut) {
 void MainWindow::ApplyLoginRoot() {
   const bool covered = HomeNav().Visibility() == Visibility::Visible || (deletedNetwork_ && deletedNetwork_->shows());
   LoginRoot().Visibility(covered ? Visibility::Collapsed : Visibility::Visible);
+  ApplyLeftData();
+}
+
+void MainWindow::ApplyLeftData() {
+  if (signedOut_ && !leftData_) {
+    auto weak = get_weak();
+    leftData_ = std::make_unique<urnw::sidecar::account::LeftDataPane>(
+        urnw::App().sidecarHost(), LoginRoot(),
+        urnw::sidecar::account::LeftDataPane::Callbacks{
+            .offers =
+                [weak](bool offers) {
+                  if (auto self = weak.get()) {
+                    self->LeftDataLink().Visibility(offers ? Visibility::Visible : Visibility::Collapsed);
+                  }
+                },
+            .sheetOpen =
+                [weak] {
+                  auto self = weak.get();
+                  return !self || self->sheetOpen_;
+                },
+            .setSheetOpen =
+                [weak](bool open) {
+                  if (auto self = weak.get()) self->sheetOpen_ = open;
+                }});
+  }
+  // the page of a deleted network has an erase of its own, and stands in the sign-in's place
+  const bool covered = deletedNetwork_ && deletedNetwork_->shows();
+  if (leftData_) leftData_->Set(signedOut_, sidecarSight_.shown && !covered);
 }
 
 bool MainWindow::AsksAccountSignIn(std::function<void()> then) {
@@ -5223,6 +5254,10 @@ void MainWindow::OnSignInWithBrowser(IInspectable const& s, RoutedEventArgs cons
 }
 void MainWindow::OnConnectingFrom(IInspectable const&, RoutedEventArgs const&) {
   OpenConnectionRegion();
+}
+
+void MainWindow::OnEraseLeftData(IInspectable const&, RoutedEventArgs const&) {
+  if (leftData_) leftData_->Ask();
 }
 
 // ---- the connection region (ConnectionRegionSheet.h) ------------------------

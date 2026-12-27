@@ -2974,7 +2974,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.</comment>
   </data>
   <data name="approval_note_key_lasting" xml:space="preserve">
-    <value>การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติได้ทีละหนึ่งการกระทำ แต่คำขอนี้อนุญาตมากกว่านั้น คำขอนี้อนุมัติด้วยคีย์อนุมัติของคุณบนคอมพิวเตอร์เครื่องนี้</value>
+    <value>คำขอนี้มีผลต่อเนื่องหรืออนุญาตมากกว่าหนึ่งการกระทำ การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติคำขอนี้ได้เฉพาะเมื่อคุณเป็นผู้เริ่มที่นี่ด้วยตัวเอง คำขอนี้อนุมัติด้วยคีย์อนุมัติของคุณบนคอมพิวเตอร์เครื่องนี้</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.</comment>
   </data>
   <data name="approval_note_key_policy" xml:space="preserve">
@@ -3046,7 +3046,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
-    <value>การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติได้ทีละหนึ่งการกระทำ แต่คำขอนี้อนุญาตมากกว่านั้น</value>
+    <value>คำขอนี้มีผลต่อเนื่องหรืออนุญาตมากกว่าหนึ่งการกระทำ การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติคำขอนี้ได้เฉพาะเมื่อคุณเป็นผู้เริ่มที่นี่ด้วยตัวเอง</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.</comment>
   </data>
   <data name="approval_note_unlock_policy" xml:space="preserve">
@@ -3573,13 +3573,33 @@
     <value>{} จะเสียสิทธิ์เข้าถึงนี้ หากต้องการใช้อีก ต้องถามคุณใหม่</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a device's access: a port, a published name, a private network, a shell. The device is the one that loses it.</comment>
   </data>
+  <data name="approvals_lasting_ask_address" xml:space="preserve">
+    <value>ที่อยู่นี้จะถูกลบ และกลุ่มจะไม่ได้รับอีเมลที่นั่นอีก ระบบจะขอให้คุณอนุมัติ</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for the mail address of a group, whose members read what is sent to it. The end of it is a deletion that they approve once more.</comment>
+  </data>
   <data name="approvals_lasting_ask_body" xml:space="preserve">
     <value>นับจากนี้เอเจนต์ของคุณจะถามคุณอีกครั้ง สิ่งที่ทำไปแล้วจะคงอยู่ตามเดิม</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.</comment>
   </data>
+  <data name="approvals_lasting_ask_egress" xml:space="preserve">
+    <value>การเข้าถึงอินเทอร์เน็ตจะกลับเป็นอัตโนมัติ ระบบจะขอให้คุณอนุมัติ</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for how a device reaches the internet: through the person's own devices alone, or not at all. The end of it is a change that they approve once more.</comment>
+  </data>
+  <data name="approvals_lasting_ask_expose" xml:space="preserve">
+    <value>อุปกรณ์เครื่องอื่นของคุณจะเข้าถึงสิ่งนี้ไม่ได้อีก</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a port or a subnet of a device that the person's other devices reach.</comment>
+  </data>
+  <data name="approvals_lasting_ask_limit" xml:space="preserve">
+    <value>ขีดจำกัดเดิมจะมีผลอีกครั้ง ส่วนที่ใช้ไปแล้วจะไม่ได้คืน</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>เครือข่ายอื่นกับเครือข่ายของคุณจะเข้าถึงกันด้วยวิธีนี้ไม่ได้อีก</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
+  </data>
+  <data name="approvals_lasting_asks" xml:space="preserve">
+    <value>การยกเลิกสิ่งนี้ต้องได้รับการอนุมัติจากคุณด้วย คำขอกำลังรออยู่ในรายการอนุมัติ</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, where ending it is an act that the person approves once more (owner decision 1472), such as setting a device's internet access back to automatic. It stands until they approve the request that waits now in the list of approvals.</comment>
   </data>
   <data name="approvals_lasting_cloud" xml:space="preserve">
     <value>เอเจนต์บนคอมพิวเตอร์คลาวด์ของคุณก็ใช้ได้เช่นกัน</value>
@@ -4837,6 +4857,38 @@
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>ที่อยู่</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
+  </data>
+  <data name="bot_agent_end" xml:space="preserve">
+    <value>ยุติเอเจนต์</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.</comment>
+  </data>
+  <data name="bot_agent_end_body" xml:space="preserve">
+    <value>การดำเนินการนี้เลิกทำไม่ได้ งานของเอเจนต์บนอุปกรณ์นี้จะหยุด และเอเจนต์จะหายไปจากรายการของคุณ สิ่งที่เขียนไว้จะยังอยู่ เซสชันในโปรแกรมอื่น เช่น Claude Code จะดำเนินต่อโดยไม่มีเอเจนต์นี้</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The question before it ends: what happens. Claude Code is another company's program, whose sessions the app can't stop.</comment>
+  </data>
+  <data name="bot_agent_end_done" xml:space="preserve">
+    <value>ยุติ {} แล้ว</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. It has ended.</comment>
+  </data>
+  <data name="bot_agent_end_failed" xml:space="preserve">
+    <value>ยุติ {} ไม่ได้ ลองอีกครั้ง</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Ending it failed; it goes on.</comment>
+  </data>
+  <data name="bot_agent_end_later" xml:space="preserve">
+    <value>เอเจนต์จะหายไปจากรายการในอุปกรณ์อื่นของคุณเมื่ออุปกรณ์นี้ออนไลน์</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. It has ended here, but the network can't be reached now, so the person's other devices still list it.</comment>
+  </data>
+  <data name="bot_agent_end_not_here" xml:space="preserve">
+    <value>{} ไม่ได้ทำงานบนอุปกรณ์นี้ ให้ยุติบนอุปกรณ์ที่เอเจนต์ทำงานอยู่</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Nothing happened: only the device that an agent works on can end it.</comment>
+  </data>
+  <data name="bot_agent_end_title" xml:space="preserve">
+    <value>ยุติ {} ไหม</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The title of the question before it ends.</comment>
+  </data>
+  <data name="bot_agent_end_unsure" xml:space="preserve">
+    <value>ไม่มีคำตอบกลับมา {} อาจถูกยุติแล้ว</value>
+    <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The answer was lost, so the app doesn't know whether it has ended. The page reads the agent again.</comment>
   </data>
   <data name="bot_agent_gone" xml:space="preserve">
     <value>เอเจนต์นี้ไม่พร้อมใช้งานแล้ว</value>
@@ -17115,6 +17167,26 @@
     <value>เรียนรู้เพิ่มเติมที่หน้าข้อมูลโปรโตคอล</value>
     <comment>Call to action</comment>
   </data>
+  <data name="left_data_body" xml:space="preserve">
+    <value>การดำเนินการนี้จะลบอีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชัน และไฟล์ที่การเข้าสู่ระบบก่อนหน้านี้ทิ้งไว้ที่นี่ รวมทั้งกุญแจของข้อมูลเหล่านั้น สิ่งที่มีอยู่เฉพาะในอุปกรณ์นี้จะหายไปอย่างถาวร รวมถึงสำหรับอุปกรณ์อื่นที่ใช้อยู่ บัญชีจะยังแสดงอุปกรณ์นี้จนกว่าคุณจะนำออกจากอุปกรณ์อื่น</value>
+    <comment>The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.</comment>
+  </data>
+  <data name="left_data_erase" xml:space="preserve">
+    <value>ลบข้อมูลของอุปกรณ์นี้</value>
+    <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
+  </data>
+  <data name="left_data_title" xml:space="preserve">
+    <value>ลบข้อมูลของอุปกรณ์นี้ไหม</value>
+    <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
+  </data>
+  <data name="left_data_unknown" xml:space="preserve">
+    <value>ข้อมูลที่อ่านไม่ได้</value>
+    <comment>A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.</comment>
+  </data>
+  <data name="left_data_ur_too" xml:space="preserve">
+    <value>หากคุณใช้ {} ในเทอร์มินัล โปรแกรมนั้นจะออกจากระบบของเครือข่ายที่เลือกด้วย</value>
+    <comment>On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.</comment>
+  </data>
   <data name="licenses" xml:space="preserve">
     <value>สัญญาอนุญาต</value>
     <comment>Settings row and screen title: the open source licenses and data attributions the app includes</comment>
@@ -22009,6 +22081,10 @@
   <data name="recovery_code_length" xml:space="preserve">
     <value>รหัสกู้คืนมี 12 คำ</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
+  </data>
+  <data name="recovery_code_made" xml:space="preserve">
+    <value>สร้างเมื่อ {}</value>
+    <comment>Settings, under the row "Recovery code" (recovery_code), and on the page it opens: when the person made the recovery code that counts now, the 12 words they wrote down. {date} is that date, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it. Not shown while the date isn't known.</comment>
   </data>
   <data name="recovery_code_needs_admin" xml:space="preserve">
     <value>ผู้ดูแลระบบอีกคนต้องอนุมัติรหัสนี้ จนกว่าจะถึงตอนนั้นรหัสยังใช้งานไม่ได้</value>
