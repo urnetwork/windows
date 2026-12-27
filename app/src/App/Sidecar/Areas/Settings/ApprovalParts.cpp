@@ -11,6 +11,7 @@
 #include <nlohmann/json.hpp>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/SharedSessionWords.h"
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
@@ -25,6 +26,7 @@ using Access = urnet::SidecarApprovalAccess;
 using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using Note = urnet::SidecarApprovalNote;
+using Session = urnet::SidecarApprovalAgent;
 using Value = urnet::SidecarApprovalNoteValue;
 using kit::hstring;
 using pages::Loc;
@@ -235,9 +237,26 @@ hstring AsksText(const Access& access) {
   return NameText(access.person_name.empty() ? access.device_name : access.person_name);
 }
 
+// The lines of a request for a session without those that AddSession says: none of them where
+// this app has no words for what it gives.
+ApprovalFields UnnamedLinesOf(const Detail& detail, const Session& session) {
+  if (account::SessionLevelText(session.level_id).empty()) return detail.fields;
+  urnet::SidecarApprovalFieldList lines;
+  for (const Field& field : ValuesOf(detail.fields)) {
+    const std::string& label = field.label_id;
+    const bool said = (label == urnet::SidecarApprovalFieldTarget && !session.agent_name.empty()) ||
+                      (label == urnet::SidecarApprovalFieldFor && !session.person_name.empty()) ||
+                      label == urnet::SidecarApprovalFieldAccess || label == urnet::SidecarApprovalFieldUntil ||
+                      label == urnet::SidecarApprovalFieldReason;
+    if (!said) lines.push_back(field);
+  }
+  return lines;
+}
+
 // The request's lines without those that its names say. An access that this app has no words
 // for stays as the core wrote it.
 ApprovalFields UnnamedLines(const Detail& detail) {
+  if (detail.agent) return UnnamedLinesOf(detail, *detail.agent);
   if (!ApprovalIsNamed(detail)) return detail.fields;
   const bool access = !account::SharedAccessText(detail.access->access_id).empty();
   urnet::SidecarApprovalFieldList lines;
@@ -260,12 +279,25 @@ void AddAccess(kit::Facts& about, const Access& access) {
   if (!what.empty()) about.facts.push_back({Loc("approval_field_access"), what});
 }
 
+// Exactly what a yes gives: no other time, level or limit can be chosen here.
+void AddSession(kit::Facts& about, const Session& session) {
+  const hstring level = account::SessionLevelText(session.level_id);
+  if (level.empty()) return;
+  if (!session.agent_name.empty()) about.facts.push_back({Loc("agent_access_agent"), NameText(session.agent_name)});
+  about.facts.push_back({Loc("approval_field_access"), level});
+  if (session.level_id == urnet::SidecarAgentLevelPrompt) {
+    about.facts.push_back({Loc("agent_access_limit"),
+                           hstring{std::wstring{NameText(session.limit_text)} + L"\n" +
+                                   std::wstring{Loc("agent_access_limit_note_yours")}}});
+  }
+  about.facts.push_back({Loc("approval_field_until"), DateTimeText(session.until_millis)});
+}
+
 // What the teammate wrote: words in quotes, and never a link.
-void AddReason(std::vector<kit::Item>& items, const Access& access) {
-  if (access.reason.empty()) return;
+void AddReason(std::vector<kit::Item>& items, const std::string& reason) {
+  if (reason.empty()) return;
   items.push_back({.key = "access-reason-title", .part = kit::SectionTitle{Loc("approval_field_reason")}});
-  items.push_back({.key = "access-reason",
-                   .part = kit::Words{hstring{L"\x201C" + std::wstring{NameText(access.reason)} + L"\x201D"}}});
+  items.push_back({.key = "access-reason", .part = kit::Words{account::QuotedText(reason)}});
 }
 
 kit::Facts AboutOf(const Detail& detail) {
@@ -280,6 +312,7 @@ kit::Facts AboutOf(const Detail& detail) {
   }
   if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
   if (ApprovalIsNamed(detail)) AddAccess(about, *detail.access);
+  if (detail.agent) AddSession(about, *detail.agent);
   return about;
 }
 
@@ -312,8 +345,31 @@ void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
                      .part = kit::Words{Say("repo_access_wants", InSentence(AsksText(*detail.access)),
                                             InSentence(detail.access->project_name))}});
   }
+  if (detail.agent) {
+    const Session& session = *detail.agent;
+    if (session.agent_name.empty()) {
+      AddSaid(items, "session-unknown", Loc("agent_access_agent_unknown"), kit::Tone::Caution);
+    } else if (!account::SessionLevelText(session.level_id).empty()) {
+      items.push_back({.key = "session-wants",
+                       .part = kit::Words{Say("agent_access_wants",
+                                              account::TeammateIn(session.person_name, session.device_name),
+                                              InSentence(session.agent_name))}});
+    }
+  }
   AddApprovalAsked(items, {}, detail.meanings, detail.warnings, UnnamedLines(detail), false, AboutOf(detail));
-  if (ApprovalIsNamed(detail)) AddReason(items, *detail.access);
+  if (ApprovalIsNamed(detail)) AddReason(items, detail.access->reason);
+  if (detail.agent) AddReason(items, detail.agent->reason);
+}
+
+void AddApprovalSessionTerms(std::vector<kit::Item>& items, const Session& session) {
+  if (session.replaces) {
+    AddSaid(items, "session-replaces",
+            Say("agent_access_replaces_theirs", InSentence(DateTimeText(session.replaces_until_millis))),
+            kit::Tone::Caution);
+  }
+  if (session.level_id == urnet::SidecarAgentLevelPrompt) {
+    items.push_back({.key = "session-cant", .part = kit::Note{Loc("agent_access_cant_yours")}});
+  }
 }
 
 void AddApprovalReplaces(std::vector<kit::Item>& items, const Access& access) {
@@ -336,6 +392,7 @@ std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
       if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
     }
   };
+  if (detail.agent && detail.agent->agent_name.empty()) add({Loc("agent_access_agent_unknown")});
   if (WarnsOfOutside(detail.fields, detail.warnings)) add({Loc("private_outside")});
   add(ApprovalNoteTexts(detail.warnings));
   for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));

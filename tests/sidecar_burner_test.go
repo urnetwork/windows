@@ -234,6 +234,9 @@ func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
 	ProvideRequireOrder(t, "MachineMenu", menu, "if (held_.saved_mail.empty()) {", "indexer.reviewMailbox(false);")
 	review := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void DrawReview(")
 	ProvideRequireOrder(t, "IndexerScreen::DrawReview", review, "ReadersKey(held_.notice->readers)", "indexer.confirm(number);")
+	// Allow waits for the end of that text, and for the end of another one again
+	ProvideRequire(t, "IndexerScreen::DrawReview", review, "const bool allows = review.kind == urnet::SidecarMailIndexerMailbox && review.on;",
+		"says(line);", "says(Loc(readers));", "says(pill.text);", "parts.asked = std::move(asked);")
 	setup := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSetup(")
 	if strings.Contains(setup, `"burner_indexer_ask"`) {
 		t.Error("an Admin is asked for a computer that only an Owner can set up")

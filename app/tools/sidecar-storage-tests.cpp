@@ -1,0 +1,127 @@
+// Executable spec for what the pages over Storage work out for themselves: what the ids of the
+// changes that aren't in the storage say, and what a choice there asks first
+// (App/Sidecar/Core/KeptChangesWords.h).
+//
+//   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-storage-tests.cpp -o /tmp/t
+//   /tmp/t
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <iostream>
+#include <string>
+#include <string_view>
+
+// windows.h's own names, so that one used for a variable fails here too
+#define near
+#define far
+#include "Sidecar/Core/KeptChangesWords.h"
+#include "Sidecar/Core/TakeoutWords.h"
+
+namespace {
+
+using namespace urnw::sidecar;
+
+int gFailures = 0;
+int gChecks = 0;
+
+#define CHECK(condition) Check((condition), #condition, __LINE__)
+
+void Check(bool condition, const char* what, int line) {
+  ++gChecks;
+  if (condition) return;
+  ++gFailures;
+  std::cout << "  FAIL line " << line << ": " << what << "\n";
+}
+
+bool Is(const char* key, std::string_view expected) { return key && key == expected; }
+
+constexpr const char* kNew = "a_newer_one";
+
+void TestKeptChangesWords() {
+  for (const char* id : {"changed", "not_allowed", "repository_gone", "no_room", "not_storable", "failed", "uncertain",
+                         "content_lost", "refused"}) {
+    CHECK(Is(KeptChangeReasonKey(id), std::string("unsent_reason_") + id));
+  }
+  CHECK(Is(KeptChangeReasonKey(kNew), "unsent_reason_refused"));
+  for (const char* id : {"moved", "waits", "holder_offline", "folder", "unsure", "failed"}) {
+    CHECK(Is(KeptChangeErrorKey(id), std::string("unsent_error_") + id));
+  }
+  CHECK(!KeptChangeErrorKey(""));
+  CHECK(Is(KeptChangeErrorKey(kNew), "unsent_error_failed"));
+}
+
+// What can't be taken back asks first, and nothing else does.
+void TestKeptChangesAsk() {
+  CHECK(KeptChangeAskOf("mine", false, false) == KeptChangeAsk::Keep);
+  CHECK(KeptChangeAskOf("mine", true, false) == KeptChangeAsk::KeepDeletes);
+  CHECK(KeptChangeAskOf("mine", false, true) == KeptChangeAsk::Nothing);
+  CHECK(KeptChangeAskOf("theirs", false, false) == KeptChangeAsk::Take);
+  CHECK(KeptChangeAskOf("theirs", false, true) == KeptChangeAsk::Take);
+  CHECK(KeptChangeAskOf("theirs", true, false) == KeptChangeAsk::Nothing);
+  CHECK(KeptChangeAskOf("delete", false, false) == KeptChangeAsk::Delete);
+  CHECK(KeptChangeAskOf("delete", true, false) == KeptChangeAsk::Nothing);
+  for (const bool removed : {false, true}) {
+    CHECK(KeptChangeAskOf("both", removed, false) == KeptChangeAsk::Nothing);
+    CHECK(KeptChangeAskOf("again", removed, false) == KeptChangeAsk::Nothing);
+  }
+}
+
+void TestFolderOfPath() {
+  CHECK(FolderOfPath("C:\\Users\\sam\\Documents\\a.txt") == "C:\\Users\\sam\\Documents");
+  CHECK(FolderOfPath("D:\\a.txt") == "D:\\");
+  CHECK(FolderOfPath("\\\\nas\\share\\a.txt") == "\\\\nas\\share");
+  CHECK(FolderOfPath("a.txt").empty() && FolderOfPath("").empty());
+}
+
+void TestTakeoutWords() {
+  CHECK(TakeoutFaceOf("idle") == TakeoutFace::Ask && TakeoutFaceOf("counting") == TakeoutFace::Ask);
+  CHECK(TakeoutFaceOf("ready") == TakeoutFace::Ask);
+  CHECK(TakeoutFaceOf("running") == TakeoutFace::Running && TakeoutFaceOf("waiting") == TakeoutFace::Running);
+  CHECK(TakeoutFaceOf("stopped") == TakeoutFace::Stopped && TakeoutFaceOf("done") == TakeoutFace::Done);
+  CHECK(TakeoutFaceOf("") == TakeoutFace::Unknown && TakeoutFaceOf(kNew) == TakeoutFace::Unknown);
+  for (const char* id : {"files", "repositories", "mail", "logins", "sessions", "programs", "settings"}) {
+    CHECK(Is(TakeoutPartKey(id), std::string("takeout_part_") + id));
+  }
+  // what this app can't name is left out
+  CHECK(!TakeoutPartKey(kNew) && !TakeoutPartKey(""));
+  for (const char* id : {"old_versions", "elsewhere", "mail_elsewhere", "calendars", "passkeys", "logins",
+                         "logins_here", "team", "members", "drafts", "unread"}) {
+    CHECK(Is(TakeoutLeftKey(id).key, std::string("takeout_left_") + id));
+  }
+  CHECK(TakeoutLeftKey("team").counted && TakeoutLeftKey("unread").counted && !TakeoutLeftKey("passkeys").counted);
+  CHECK(!TakeoutLeftKey(kNew).key);
+  for (const char* id : {"folder", "folder_gone", "folder_other", "no_room", "network", "locked", "busy", "typed",
+                         "unlock", "person_only", "unavailable", "failed"}) {
+    CHECK(Is(TakeoutErrorKey(id), std::string("takeout_error_") + id));
+  }
+  CHECK(!TakeoutErrorKey(""));
+  CHECK(Is(TakeoutErrorKey(kNew), "takeout_error_failed"));
+  CHECK(Is(TakeoutUnlockKey("UNLOCK_TOO_MANY"), "unlock_too_many"));
+  // what speaks of a saved login isn't said here
+  CHECK(Is(TakeoutUnlockKey("UNLOCK_CHANGED"), "takeout_error_unlock"));
+  CHECK(TakeoutFolderMoved("folder_gone") && TakeoutFolderMoved("folder_other") && !TakeoutFolderMoved("folder"));
+}
+
+// The copy begins in the folder that was picked and in no other, once it was looked at.
+void TestTakeoutStart() {
+  CHECK(TakeoutStartOf({}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isReading = true, .canBegin = true}) == TakeoutStart::Wait);
+  // the snapshot is of the folder before
+  CHECK(TakeoutStartOf({.canBegin = true}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isPlace = true, .isReading = true, .canBegin = true}) == TakeoutStart::Wait);
+  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true}) == TakeoutStart::Begin);
+  CHECK(TakeoutStartOf({.isPlace = true}) == TakeoutStart::Stop);
+  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true, .hasError = true}) == TakeoutStart::Stop);
+}
+
+}  // namespace
+
+int main() {
+  TestKeptChangesWords();
+  TestKeptChangesAsk();
+  TestFolderOfPath();
+  TestTakeoutWords();
+  TestTakeoutStart();
+  std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
+  return gFailures == 0 ? 0 : 1;
+}

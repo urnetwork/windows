@@ -729,8 +729,9 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // CURRENT JWT, so satisfying that gate would have deleted B. A gate is only
   // as good as the freshness of what it compares against, so it now owns that
   // freshness rather than trusting a caller.
+  // `canTakeOut`: the page that takes everything out can be opened now.
   static std::shared_ptr<DeleteAccountSheet> Create(
-      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk);
+      winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk, bool canTakeOut);
   // closes the subscriptions' controller
   ~DeleteAccountSheet();
 
@@ -742,6 +743,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   // opens it.
   std::string const& TeamChosen() const { return teamChosen_; }
   bool TeamIsCurrent() const { return teamChosen_ == networkId_; }
+  // They chose to take everything out first: the page opens where that is done.
+  bool TakeOutChosen() const { return takeOutChosen_; }
 
  private:
   explicit DeleteAccountSheet(SdkHost& sdk) : sdk_(sdk) {}
@@ -778,6 +781,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   std::string networkId_;
   bool backUpFirstChosen_ = false;
   std::string teamChosen_;
+  bool takeOutChosen_ = false;
+  bool canTakeOut_ = false;
   // the sdk's AccountDeletionViewController and its listener while the sheet shows
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
   std::optional<urnet::Sub> deletionSub_;

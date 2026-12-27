@@ -2856,7 +2856,7 @@ winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet() {
   try {
     // No cached name is handed over: the sheet reads the CURRENT session's own
     // name and refuses to arm without it (SettingsSheets.h).
-    deleteSheet_ = urnw::DeleteAccountSheet::Create(self->Content().XamlRoot(), Sdk());
+    deleteSheet_ = urnw::DeleteAccountSheet::Create(self->Content().XamlRoot(), Sdk(), self->HasSidecarPages());
     co_await deleteSheet_->Dialog().ShowAsync();
   } catch (...) {
   }
@@ -2865,10 +2865,12 @@ winrt::fire_and_forget SettingsPage::ShowDeleteAccountSheet() {
   // or the Team that still needs them
   const std::string team = deleteSheet_ ? deleteSheet_->TeamChosen() : std::string();
   const bool current = deleteSheet_ && deleteSheet_->TeamIsCurrent();
+  const bool takeOut = deleteSheet_ && deleteSheet_->TakeOutChosen();
   deleteSheet_.reset();
   w_.SetSheetOpen(false);
   if (backUpFirst) self->OpenEarningsKeyScreen();
   if (!team.empty()) self->OpenSidecarTeam(team, current);
+  if (takeOut) self->OpenSidecarTakeout();
 }
 
 // ---- split tunnel ----------------------------------------------------------

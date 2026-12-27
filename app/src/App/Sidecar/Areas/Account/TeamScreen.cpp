@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Account/TeamPlan.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -38,6 +39,7 @@ hstring RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowPeople) return Loc("team_people");
   if (id == urnet::SidecarTeamRowDevices) return Loc("devices");
   if (id == urnet::SidecarTeamRowProjects) return Loc("git_repositories");
+  if (id == urnet::SidecarTeamRowAgents) return Loc("agent_access_title");
   if (id == urnet::SidecarTeamRowWaiting) return Loc("waiting_for_approval");
   if (id == urnet::SidecarTeamRowAuthKeys) return Loc("team_auth_keys");
   if (id == urnet::SidecarTeamRowOauthClients) return Loc("team_oauth_clients");
@@ -54,6 +56,7 @@ hstring RowTitle(const std::string& id) {
 std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowPeople) return kTeamPeople;
   if (id == urnet::SidecarTeamRowProjects) return kTeamRepositories;
+  if (id == urnet::SidecarTeamRowAgents) return kSharedSessions;
   if (id == urnet::SidecarTeamRowWaiting) return kTeamWaiting;
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
@@ -404,6 +407,14 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     const std::wstring name = InSentence(deletion->network_name);
     parts.items.push_back(WordsItem("effect", Say("team_delete_effect", name)));
     parts.items.push_back(WordsItem("storage", Loc("team_delete_storage")));
+    if (!sent) {
+      // the deletion waits for no copy: the page is there for the person who wants one
+      std::vector<kit::Action> actions{{.label = Loc("takeout_before_delete"), .run = [this, id] {
+                                          Act([id](const Controller& c) { c.cancelDeletion(id); });
+                                          delete_.Close([this] { context().open({storage::kTakeout, ""}); });
+                                        }}};
+      parts.items.push_back({.key = "take-out", .part = kit::Actions{.actions = std::move(actions)}});
+    }
     if (needsBackup_ && !sent) {
       parts.items.push_back(WordsItem("key", Loc("team_delete_key_warning")));
       std::vector<kit::Action> actions{{.label = Loc("bittensor_key_back_up_first"), .run = [this, id] {
@@ -663,7 +674,7 @@ Snapshot SampleTeam(const char* role) {
   };
   add(urnet::SidecarTeamSectionPeople,
       {SampleRow(urnet::SidecarTeamRowPeople, 23), SampleRow(urnet::SidecarTeamRowDevices, 100, true),
-       SampleRow(urnet::SidecarTeamRowProjects, 4)});
+       SampleRow(urnet::SidecarTeamRowProjects, 4), SampleRow(urnet::SidecarTeamRowAgents, 3)});
   if (owner) {
     snapshot.seats_known = true;
     snapshot.seats_paid = 25;

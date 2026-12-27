@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/SessionAccess.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -52,6 +53,18 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     Open([name = name_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openAgentViewController(api, name);
     });
+    // who may use it, and what waits to go to them
+    accessHolder_ = &Hold<AccessController, AccessSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamAgentsViewController(api); },
+        [this](const AccessSnapshot* now) { ShowAccess(now); });
+  }
+  void ShowAccess(const AccessSnapshot* now) {
+    access_ = now ? std::optional(*now) : std::nullopt;
+    // a new controller, as after the sidecar was attached anew, has no page open
+    if (access_ && (!access_->page || access_->page->name != name_)) {
+      ActOnAccess([name = name_](const AccessController& c) { c.openPage(name); });
+    }
+    DrawPage();
   }
   bool FocusRow(const Route& closed) override { return opener_.Return() || ControllerScreen::FocusRow(closed); }
 
@@ -63,17 +76,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
-    const ReadWords words{.empty = std::wstring(Loc("bot_agent_gone")),
-                          .failed = std::wstring(Loc("something_went_wrong")),
-                          .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
-                          .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
-    std::vector<kit::Item> items{ReadItem(snapshot, words)};
-    if (shown_ && shown_->facts) {
-      items.push_back({.key = "facts", .part = FactsOf(*shown_->facts)});
-      items.push_back({.key = "parts", .part = PartsOf(*shown_)});
-    }
-    if (shown_) AddEnd(items, *shown_);
-    Show(std::move(items));
+    DrawPage();
     message_.Show(shown_ && shown_->can_message
                       ? kit::Action{.label = Say("bot_agent_message", InSentence(name_)),
                                     .run = [this] { Message(); }}
@@ -83,6 +86,32 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  void ActOnAccess(std::function<void(const AccessController&)> act) {
+    if (accessHolder_) accessHolder_->Act(std::move(act));
+  }
+
+  void DrawPage() {
+    const Snapshot* snapshot = shown_ ? &*shown_ : nullptr;
+    const AccessSnapshot* access = access_ ? &*access_ : nullptr;
+    const bot::ActOnAccess act = [this](std::function<void(const AccessController&)> run) { ActOnAccess(std::move(run)); };
+    const ReadWords words{.empty = std::wstring(Loc("bot_agent_gone")),
+                          .failed = std::wstring(Loc("something_went_wrong")),
+                          .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
+                          .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
+    std::vector<kit::Item> items{ReadItem(snapshot, words)};
+    // first what waits for the person
+    AddSessionAnswers(items, access, name_, act);
+    if (shown_ && shown_->facts) {
+      items.push_back({.key = "facts", .part = FactsOf(*shown_->facts)});
+      items.push_back({.key = "parts", .part = PartsOf(*shown_)});
+    }
+    // also while the rest can't be read: what was given can always end
+    AddSessionAccess(items, access, name_, act);
+    if (shown_) AddEnd(items, *shown_);
+    Show(std::move(items));
+    ShowSessionAccessEnd(accessEnd_, root(), context(), access, name_, act);
+  }
+
   void Message() {
     // its own: opening the feed may close this page
     const auto feed = feed_;
@@ -316,11 +345,14 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
   const std::string name_;
   const std::shared_ptr<FeedLink> feed_;
   std::optional<Snapshot> shown_;
+  std::optional<AccessSnapshot> access_;
+  ControllerHolder<AccessController, AccessSnapshot>* accessHolder_ = nullptr;
   std::string part_;
   PageAct message_;
   RunOpener opener_;
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   OneSheet thread_;
+  SheetSlot accessEnd_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -411,13 +443,14 @@ urnet::SidecarFeedRow SampleThread() {
   return row;
 }
 
-Areas::Factory MakesAgent(Snapshot sample, std::string part = {}) {
-  return [sample = std::move(sample), part](const ScreenContext& context) {
+Areas::Factory MakesAgent(Snapshot sample, std::string part = {}, std::optional<AccessSnapshot> access = std::nullopt) {
+  return [sample = std::move(sample), part, access = std::move(access)](const ScreenContext& context) {
     ScreenContext named = context;
     named.route = {"T8", "build1"};
     auto screen = std::make_shared<AgentScreen>(named, std::make_shared<RunLink>(), std::make_shared<FeedLink>());
     screen->ShowSample(sample);
     if (!part.empty()) screen->ShowPart(part);
+    if (access) screen->ShowAccess(&*access);
     return screen;
   };
 }
@@ -442,6 +475,30 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   thread.thread_read = SampleRead(urnet::SidecarReadContent);
   thread.thread = SampleThread();
   add("bot.agent-thread", MakesAgent(thread));
+  // who may use it
+  const auto addAccess = [&add](const char* name, AccessSnapshot access) {
+    add(name, MakesAgent(Sample(), {}, std::move(access)));
+  };
+  AccessSnapshot access = SampleSessionAccess("build1");
+  addAccess("bot.agent-access", access);
+  AccessSnapshot question = access;
+  question.end = urnet::SidecarTeamAgentEnd{.id = 1, .person_name = "sam@northwind.example", .device_name = "render-server"};
+  addAccess("bot.agent-access-end", question);
+  access.page->access.reset();
+  access.page->shown = false;
+  addAccess("bot.agent-access-off", access);
+  access.page->can_show = false;
+  access.page->show_reason_id = urnet::SidecarAgentShowHarness;
+  access.page->harness_name = "Claude Code";
+  addAccess("bot.agent-access-harness", access);
+  access.page->can_manage = false;
+  access.page->answered_on_name = "office-desktop";
+  addAccess("bot.agent-access-elsewhere", access);
+  AccessSnapshot answer = SampleSessionAnswer("build1");
+  addAccess("bot.agent-answer", answer);
+  answer.page->answers->front().can_send = false;
+  answer.page->answers->front().blocked_id = urnet::SidecarAgentBlockedEnded;
+  addAccess("bot.agent-answer-ended", answer);
   Snapshot stopped = Sample();
   stopped.facts->state = urnet::SidecarAgentStateIdle;
   stopped.facts->stopped = true;

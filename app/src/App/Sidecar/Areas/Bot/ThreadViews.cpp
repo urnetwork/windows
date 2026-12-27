@@ -12,6 +12,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 
@@ -122,15 +123,22 @@ class ThreadRowView::TextPart final : public Part {
   void Set(const ThreadRow& row, const ListText& text, bool open) override {
     key_ = row.key;
     const bool asks = row.kind == urnet::SidecarThreadUser;
+    // a teammate's task: never the person's own, whatever else the row says
+    const bool guest = asks && row.is_guest;
+    const bool own = asks && row.person && !guest;
     const bool thinks = row.kind == urnet::SidecarThreadThinking;
     const bool writes = row.writing && !asks;
     // while it is written its last lines are the ones to see, and after that its first
     const std::optional<std::string_view> folded =
         thinks ? FoldedLines(text.text, kThinkingLineCount, writes) : std::nullopt;
 
-    SetShown(mark_, asks);
+    SetShown(mark_, asks && !guest);
     mark_.Text(row.continues ? L"" : L"\x203A");
-    SetShown(title_, thinks && !row.continues && !folded);
+    const hstring from = !guest                   ? hstring{}
+                         : row.guest_name.empty() ? Loc("agent_access_from_teammate")
+                                                  : Say("agent_access_from", InSentence(row.guest_name));
+    title_.Text(guest ? from : Loc("bot_run_thinking"));
+    SetShown(title_, !row.continues && (guest || (thinks && !folded)));
     SetShown(fold_, folded.has_value());
     if (folded) {
       foldText_.Text(!row.continues ? Loc("bot_run_thinking")
@@ -143,7 +151,7 @@ class ThreadRowView::TextPart final : public Part {
 
     const wchar_t* styleKey = thinks               ? L"KitDetailTextStyle"
                               : !asks              ? L"KitBodyTextStyle"
-                              : row.person         ? L"BotPromptTextStyle"
+                              : own                ? L"BotPromptTextStyle"
                                                    : L"KitBodyMutedTextStyle";
     const NamedFiles* files =
         links_.files && !asks && !thinks && !writes ? links_.files(row.key, text.text) : nullptr;
@@ -171,8 +179,8 @@ class ThreadRowView::TextPart final : public Part {
     SetWords(whole_, Text(folded && !open ? *folded : TrimmedEnd(text.text)));
     name_ = writes ? Loc("bot_run_thinking")
                    : FactsLine({thinks                      ? Loc("bot_run_thinking")
-                                : asks && row.person        ? Loc("bot_agents_you")
-                                                            : hstring{},
+                                : own                       ? Loc("bot_agents_you")
+                                                            : from,
                                 whole_.Text()});
   }
 
@@ -264,7 +272,9 @@ class ThreadRowView::CallPart final : public Part {
     card_.Child(card);
     terms_ = kit::MakeText(L"KitDetailTextStyle");
     root_.Children().Append(card_);
+    passed_ = kit::MakeText(L"KitDetailTextStyle");
     root_.Children().Append(found_.root());
+    root_.Children().Append(passed_);
     root_.Children().Append(seenBy_);
     root_.Children().Append(terms_);
   }
@@ -442,6 +452,14 @@ class ThreadRowView::CallPart final : public Part {
     }
     SetShown(found_.root(), !rows.empty());
     found_.Show(rows);
+    // another company may have read the search before: that shows always, whatever is folded
+    std::vector<hstring> passed;
+    if (named) {
+      for (const auto& each : ValuesOf(tool.search->passed_over)) {
+        passed.push_back(SearchPassedWords(each, tool.search->provider_name));
+      }
+    }
+    SetWords(passed_, RowLines(passed));
     SetShown(seenBy_, named);
     if (named) ShowPillLine(seenBy_, NameText(tool.search->provider_name), TierPill(tool.search->tier_id), cost);
     SetWords(terms_, terms.empty() ? terms : FactsLine({terms, cost}));
@@ -475,6 +493,8 @@ class ThreadRowView::CallPart final : public Part {
   controls::StackPanel diff_;
   controls::Button all_{nullptr};
   kit::GroupView found_;
+  // who was asked before the one that answered
+  TextBlock passed_{nullptr};
   const controls::Panel seenBy_ = MakePillLine();
   TextBlock terms_{nullptr};
 };

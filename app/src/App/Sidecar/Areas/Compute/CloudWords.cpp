@@ -18,6 +18,8 @@ using bot::CountIn;
 namespace {
 
 constexpr int64_t kGib = int64_t{1} << 30;
+// what the cloud writes for one of them: 100 GiB is sold and billed as "100 GB"
+constexpr int64_t kSoldGib = 1'000'000'000;
 constexpr int64_t kNanosOfMicro = 1'000;
 constexpr int64_t kDisks[] = {10, 20, 50, 100, 200, 500, 1024, 2048, 4096};
 
@@ -65,7 +67,7 @@ hstring CloudSize(const std::string& size) {
   return NameText(size);
 }
 
-hstring CloudDisk(int64_t gib) { return SizeText(gib * kGib); }
+hstring CloudDisk(int64_t gib) { return SizeText(gib * kSoldGib); }
 
 hstring CloudMoney(int64_t micros) { return kit::MoneyText(micros * kNanosOfMicro, kit::MoneyForm::Balance); }
 

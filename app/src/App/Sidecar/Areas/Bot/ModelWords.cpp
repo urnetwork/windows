@@ -6,10 +6,13 @@
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 
+#include <charconv>
+#include <cmath>
 #include <string_view>
 
 #include "ConnectionRegionSheet.h"
 #include "ReleaseNotes.h"
+#include "Sidecar/Core/SearchEngineWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -144,6 +147,13 @@ hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers) {
                   PriceIn(sellers.from_output_nano_usd_per_million), sellers.count);
 }
 
+std::optional<int64_t> NanoUsdOf(const std::string& usd) {
+  double value = 0;
+  const auto read = std::from_chars(usd.data(), usd.data() + usd.size(), value);
+  if (read.ec != std::errc{} || read.ptr != usd.data() + usd.size()) return std::nullopt;
+  return std::llround(value * 1e9);
+}
+
 hstring ModelMemberWords(const urnet::SidecarModelMember& member) {
   hstring strength;
   if (member.harness == "strong") strength = Loc("picker_strong");
@@ -259,6 +269,38 @@ hstring WayRefusalWords(const urnet::SidecarModelExitRow& way) {
   if (way.refused_by == "policy" || way.refusal.empty()) return Loc("models_exits_refused_policy");
   // the core's own words for it are for a log
   return {};
+}
+
+hstring SearchEngineName(const urnet::SidecarModelSearchEngineRow& engine) {
+  if (engine.id == urnet::SidecarModelSearchEngineAuto) return Loc("models_search_engine_auto");
+  return NameText(engine.name.empty() ? engine.id : engine.name);
+}
+
+hstring SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRow>& engines, size_t at) {
+  const urnet::SidecarModelSearchEngineRow& engine = engines[at];
+  const hstring name = SearchEngineName(engine);
+  if (const char* off = SearchEngineOffKey(engine.state_id)) return Say(off, InSentence(name));
+  if (engine.id != urnet::SidecarModelSearchEngineAuto) {
+    const std::optional<int64_t> nanoUsd = NanoUsdOf(engine.usd_per_search);
+    const hstring price = nanoUsd && 0 < *nanoUsd
+                              ? Say("models_search_engine_price",
+                                    InSentence(kit::MoneyText(*nanoUsd, kit::MoneyForm::Exact)))
+                              : hstring{};
+    return RowLines({price, Say("models_search_engine_one_note", InSentence(name))});
+  }
+  // the order of the choices is the order they are asked in
+  std::vector<hstring> asked;
+  for (const auto& each : engines) {
+    if (each.id != urnet::SidecarModelSearchEngineAuto && each.state_id.empty()) asked.push_back(SearchEngineName(each));
+  }
+  if (asked.empty()) return {};
+  if (asked.size() == 1) return Say("models_search_engine_one_note", InSentence(asked[0]));
+  return Say("models_search_engine_auto_note", InSentence(asked[0]), InSentence(asked[1]));
+}
+
+hstring SearchPassedWords(const urnet::SidecarThreadSearchPassed& passed, const std::string& next) {
+  return Say(SearchPassedKey(passed.reason_id), InSentence(NameText(passed.provider_name)),
+             InSentence(NameText(next)));
 }
 
 hstring ResidencyRuleWords(const std::string& rule) {

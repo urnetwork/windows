@@ -3,7 +3,10 @@
 
 #include "Sidecar/Shell/Pickers.h"
 
+#include <shellapi.h>
 #include <shobjidl_core.h>
+
+#include <filesystem>
 
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -37,6 +40,23 @@ winrt::fire_and_forget ChooseFolder(std::function<void(std::string)> then) {
   } catch (const winrt::hresult_error& error) {
     LogWarn("sidecar: choosing a folder failed: {:#x}", static_cast<uint32_t>(error.code()));
   }
+}
+
+winrt::fire_and_forget OpenFolder(std::filesystem::path folder, std::wstring file) {
+  // a folder on another computer can take its time to answer
+  co_await winrt::resume_background();
+  std::error_code error;
+  // Explorer runs what isn't a folder, and reads what follows a quotation mark as its own
+  if (!folder.is_absolute() || folder.native().find(L'"') != std::wstring::npos ||
+      !std::filesystem::is_directory(folder, error)) {
+    LogWarn("sidecar: the folder isn't there to open");
+    co_return;
+  }
+  const std::filesystem::path first = folder / file;
+  const std::wstring arguments = std::filesystem::is_regular_file(first, error)
+                                     ? L"/select,\"" + first.native() + L"\""
+                                     : L"\"" + folder.native() + L"\"";
+  ::ShellExecuteW(nullptr, nullptr, L"explorer.exe", arguments.c_str(), nullptr, SW_SHOWNORMAL);
 }
 
 winrt::fire_and_forget ChooseFile(std::function<void(PickedFile)> then) {
@@ -84,6 +104,10 @@ winrt::fire_and_forget ChooseNewFile(std::wstring name, std::wstring extension, 
 }  // namespace
 
 void PickFolder(std::function<void(std::string)> then) { ChooseFolder(std::move(then)); }
+
+void ShowFolder(const std::string& path, const std::wstring& file) {
+  OpenFolder(std::wstring(winrt::to_hstring(path)), file);
+}
 
 void PickFile(std::function<void(PickedFile)> then) { ChooseFile(std::move(then)); }
 

@@ -7,6 +7,7 @@
 
 #include <optional>
 
+#include "Sidecar/Areas/Account/SharedSessionWords.h"
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
@@ -184,6 +185,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     if (detail.retired) asked.said.push_back({.key = "retired", .part = kit::Note{Loc("approval_retired")}});
     if (detail.offers_approve) {
       if (detail.access) AddApprovalReplaces(asked.said, *detail.access);
+      if (detail.agent) AddApprovalSessionTerms(asked.said, *detail.agent);
       asked.warnings = ApprovalWarningsOf(detail);
       asked.request = ApprovalAsked(detail);
       if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
@@ -316,12 +318,30 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                     .danger = true}});
   }
 
+  // Answers of the person's sessions that wait before they go to a teammate. They are read
+  // and sent on the session's own page alone.
+  void AddAnswers(std::vector<kit::Item>& head, const std::vector<urnet::SidecarTeamAgentWaitingAnswer>& answers) {
+    kit::Group group;
+    for (const auto& answer : answers) {
+      group.rows.push_back({.key = "answer-" + answer.id,
+                            .title = Say("agent_access_answer_ready", InSentence(answer.agent_name),
+                                         account::TeammateIn(answer.person_name, {})),
+                            .whole = true,
+                            .end = kit::End::Go(),
+                            .press = [this, name = answer.agent_name] {
+                              context().follow(Section::Bot, {{"T8", name}});
+                            }});
+    }
+    if (!group.rows.empty()) head.push_back({.key = "answers", .part = std::move(group)});
+  }
+
   // the open item's
   std::vector<kit::Item> Head() {
     const Snapshot* now = shown_ ? &*shown_ : nullptr;
     std::vector<kit::Item> head;
     AddSettingsWaiting(head, context().settingsWaiting.get(), [this] { context().open({kSettingsToConfirm, ""}); });
     compute::AddPlanRequests(head, context());
+    if (now) AddAnswers(head, ValuesOf(now->answers));
     // on the open item, where there is one
     if (now && !now->detail) AddOutcome(head, *now);
     head.push_back(PartReadItem("read", ReadOf(now),
@@ -586,6 +606,39 @@ void AddSamples(Areas& areas) {
   asks.replaces = asks.replaces_more = asks.one_device = true;
   asks.replaces_access_id = urnet::SidecarAccessWriter;
   add("approval-access-replaces", access);
+
+  // a teammate asks to use one of the person's sessions
+  Snapshot session = Sample(5);
+  session.detail = SampleDetail(0, urnet::SidecarApprovalKindAgentRequest, "");
+  session.detail->agent = urnet::SidecarApprovalAgent{};
+  auto& wants = *session.detail->agent;
+  wants.person_name = "sam@northwind.example";
+  wants.device_name = session.detail->device_name = "render-server";
+  wants.agent_name = "release-notes";
+  wants.level_id = urnet::SidecarAgentLevelLook;
+  wants.until_millis = 1'798'300'000'000;
+  wants.reason = "I wait for the notes.\nSee https://example.com/ first.";
+  add("approval-session", session);
+  wants.level_id = urnet::SidecarAgentLevelPrompt;
+  wants.limit_text = "$10";
+  wants.replaces = true;
+  wants.replaces_until_millis = 1'798'200'000'000;
+  add("approval-session-tasks", session);
+  wants.agent_name.clear();
+  add("approval-session-unknown", session);
+
+  // an answer of one waits before it goes to who asked, with and without requests
+  urnet::SidecarTeamAgentWaitingAnswer answer;
+  answer.id = "a1";
+  answer.agent_name = "release-notes";
+  answer.person_name = "sam@northwind.example";
+  Snapshot answers = Sample(5);
+  answers.answers = urnet::SidecarTeamAgentWaitingAnswerList{answer};
+  add("approvals-answer", answers);
+  answers = Sample(0);
+  answers.read = SampleRead("empty");
+  answers.answers = urnet::SidecarTeamAgentWaitingAnswerList{answer};
+  add("approvals-answer-alone", answers);
 
   // this computer has no key to answer with
   Snapshot elsewhere = push;

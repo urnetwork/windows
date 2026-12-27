@@ -393,7 +393,9 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
                 {}, [this] { CloseAsked(); });
   }
 
-  // What is to be confirmed, as the device said it, and what became of it.
+  // What is to be confirmed, as the device said it, and what became of it. Allow lets a machine
+  // read the person's mail: it waits until the end of the text was in view, with who else can
+  // read it there.
   void DrawReview(const Review& review) {
     const bool stop = review.kind == urnet::SidecarMailIndexerStop;
     const bool remove = review.kind == urnet::SidecarMailIndexerDelete;
@@ -406,18 +408,27 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     const char* act = keeper                          ? "change"
                       : !stop && !remove && review.on ? "hotspot_proxy_allow"
                                                       : title;
+    const bool allows = review.kind == urnet::SidecarMailIndexerMailbox && review.on;
     std::vector<kit::Item> items;
+    // all that is agreed to, by its words: with another one it is read again
+    std::string asked;
+    const auto says = [&asked](const hstring& words) { asked += winrt::to_string(words) + "\n"; };
     for (const hstring& line : ReviewLines(review)) {
-      if (!line.empty()) items.push_back({.key = "line:" + std::to_string(items.size()), .part = kit::Note{line}});
+      if (line.empty()) continue;
+      items.push_back({.key = "line:" + std::to_string(items.size()), .part = kit::Note{line}});
+      says(line);
     }
-    if (review.kind == urnet::SidecarMailIndexerMailbox && review.on) {
+    if (allows) {
       // who could read the mail there
-      const char* readers = held_.notice ? ReadersKey(held_.notice->readers) : nullptr;
-      if (readers) items.push_back({.key = "readers", .part = kit::Attention{.title = Loc(readers)}});
+      if (const char* readers = held_.notice ? ReadersKey(held_.notice->readers) : nullptr) {
+        items.push_back({.key = "readers", .part = kit::Attention{.title = Loc(readers)}});
+        says(Loc(readers));
+      }
       for (const Machine& machine : ValuesOf(held_.machines)) {
         const kit::Pill pill = bot::TierPill(machine.tier_id);
         if (machine.provider != review.provider || pill.text.empty()) continue;
         items.push_back(bot::PillLineItem("tier", {}, pill));
+        says(pill.text);
         break;
       }
     }
@@ -426,15 +437,18 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     AddSaid(items, "said", FactsLine({why, became == why ? hstring{} : became}), kit::Tone::Caution);
     // the device is still asked what it would do, or does it
     const bool busy = IsRunning(review.task) || (review.number == 0 && review.error_id.empty());
-    sheet_.Show(root(), context(), Loc(title), std::move(items),
-                {.label = Loc(act),
-                 .run =
-                     [this, number = review.number] {
-                       Act([number](const Indexer& indexer) { indexer.confirm(number); });
-                     },
-                 .danger = stop || remove,
-                 .enabled = review.can_confirm || busy,
-                 .busy = busy},
+    SheetParts parts{.title = Loc(title), .items = std::move(items)};
+    parts.action = {.label = Loc(act),
+                    .run =
+                        [this, number = review.number] {
+                          Act([number](const Indexer& indexer) { indexer.confirm(number); });
+                        },
+                    .danger = stop || remove,
+                    .enabled = review.can_confirm || busy,
+                    .busy = busy,
+                    .agrees = allows};
+    parts.asked = std::move(asked);
+    sheet_.Show(root(), context(), std::move(parts),
                 [this] { Act([](const Indexer& indexer) { indexer.closeReview(); }); });
   }
 

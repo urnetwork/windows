@@ -31,6 +31,7 @@ hstring ApprovalActWords(std::string_view action) {
   if (action == "dns_delete") return Loc("approval_act_dns_delete");
   if (action == "mail_send") return Loc("approval_act_mail_send");
   if (action == "access_request") return Loc("approval_act_access_request");
+  if (action == "agent_request") return Loc("approval_act_agent_request");
   if (action == "payment") return Loc("approval_act_payment");
   if (action == "restore") return Loc("approval_act_restore");
   if (action == "mail_tls_unauthenticated") return Loc("approval_act_mail_tls_unauthenticated");
@@ -64,6 +65,7 @@ hstring ApprovalTitle(const std::string& kind, const std::string& action) {
   if (kind == "recovery_rebind") return Loc("approval_kind_recovery_rebind");
   if (kind == "recovery_unseen") return Loc("approval_kind_recovery_unseen");
   if (kind == "access_request") return Loc("approval_act_access_request");
+  if (kind == "agent_request") return Loc("approval_act_agent_request");
   if (kind == "revocation_proposal") return Loc("approval_kind_revocation_proposal");
   if (kind == "admissions_near_cap") return Loc("approval_kind_admissions_near_cap");
   return Loc("bot_run_approval_title");

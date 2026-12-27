@@ -246,6 +246,8 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"SwitchSheet.cpp", `.label = Loc("bot_sessions_switch_action")`, ".agrees = true}"},
 		{"ModelSettingsScreen.cpp", `.label = Loc("picker_reset")`, ".agrees = asks}"},
 		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_replace_button")`, ".agrees = true}"},
+		// a machine that may read the person's mail
+		{"../Burner/IndexerScreen.cpp", `.label = Loc(act)`, ".agrees = allows}"},
 		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_fix")`, ".agrees = true}"},
 		{"../Storage/StoragePairScreen.cpp", `.label = Loc("storage_pair_match")`, ".agrees = true}"},
 		{"../Settings/ApprovalsScreen.cpp", `.label = Loc("bot_run_approve")`, ".agrees = true}"},
@@ -305,6 +307,7 @@ func TestSidecarYesAsksByWhatIsShown(t *testing.T) {
 		{"Areas/Burner/RecordsScreen.cpp", "asked = AskedBy(*fix.key);"},
 		{"Areas/Burner/RecordsScreen.cpp", "asked = AskedBy(ValuesOf(fix.changes));"},
 		{"Areas/Burner/RecordsScreen.cpp", "mail.closeFix(); }); }, std::move(asked));"},
+		{"Areas/Burner/IndexerScreen.cpp", "parts.asked = std::move(asked);"},
 		{"Areas/Storage/StoragePairScreen.cpp", `{.request = AskedBy(number, {"version"})}`},
 		{"Shell/Screen.cpp", `open->read->Ask(winrt::to_string(question.title + L"\n" + question.text));`},
 		{"Shell/Screen.cpp", "shown.IsPrimaryButtonEnabled(act[0].enabled);"},

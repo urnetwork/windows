@@ -47,6 +47,8 @@ bool ApprovalIsNamed(const urnet::SidecarApprovalDetail& detail);
 // What a yes takes from the teammate, who has access already, and that they would have less.
 // It stands directly over the buttons.
 void AddApprovalReplaces(std::vector<kit::Item>& items, const urnet::SidecarApprovalAccess& access);
+// The same for one of the person's sessions, and what it can't and can do for the teammate.
+void AddApprovalSessionTerms(std::vector<kit::Item>& items, const urnet::SidecarApprovalAgent& session);
 // What stands over the buttons while some of the page is out of sight: why there is no
 // Approve, or all that the item and its events warn of.
 std::vector<kit::hstring> ApprovalWarningsOf(const urnet::SidecarApprovalDetail& detail);

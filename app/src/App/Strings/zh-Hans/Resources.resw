@@ -780,8 +780,8 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Add folder</comment>
   </data>
   <data name="agent_prefs_busy" xml:space="preserve">
-    <value>执行会话忙碌时</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy</comment>
+    <value>会话忙碌时</value>
+    <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a session of a harness is busy</comment>
   </data>
   <data name="agent_prefs_busy_help" xml:space="preserve">
     <value>自动模式仅为其他文件夹中的独立工作或只读工作开启新会话，其他工作排队。每台设备最多增加 2 个会话。</value>
@@ -982,7 +982,7 @@
     <comment>Bot amplifier controls and checked run results. Erase all.</comment>
   </data>
   <data name="amp_erase_all_body" xml:space="preserve">
-    <value>你的智能体启动时将不再有这些记忆。此操作无法撤销。</value>
+    <value>你的会话启动时将不再有这些记忆。此操作无法撤销。</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.</comment>
   </data>
   <data name="amp_erase_all_title" xml:space="preserve">
@@ -2302,8 +2302,8 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: where several devices answer under one name, one with twice the number gets twice the connections.</comment>
   </data>
   <data name="approval_field_when_busy" xml:space="preserve">
-    <value>智能体忙碌时</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+    <value>会话忙碌时</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the session is already working.</comment>
   </data>
   <data name="approval_field_why" xml:space="preserve">
     <value>询问原因</value>
@@ -2562,8 +2562,8 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.</comment>
   </data>
   <data name="approval_note_check_attached" xml:space="preserve">
-    <value>它会把工作交给你某台设备上的智能体应用。</value>
-    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.</comment>
+    <value>它会把工作交给你某台设备上的会话。</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.</comment>
   </data>
   <data name="approval_note_check_budget" xml:space="preserve">
     <value>它的预算超出了可自动批准的额度。</value>
@@ -2758,7 +2758,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
   </data>
   <data name="approval_note_does_manage_agents" xml:space="preserve">
-    <value>此设备可以给那里的智能体分配任务、引导并停止它们。它们花费其赞助者的预算。此设备不能启动新的智能体，也不能打开命令行。</value>
+    <value>此设备可以给那里的会话分配任务、引导并停止它们。它们花费其赞助者的预算。此设备不能启动新会话，也不能打开命令行。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
   </data>
   <data name="approval_note_does_move_tag" xml:space="preserve">
@@ -3243,7 +3243,7 @@
   </data>
   <data name="approval_word_it_decides" xml:space="preserve">
     <value>由另一台设备决定</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the software on that device chooses to wait or to start a new session.</comment>
   </data>
   <data name="approval_word_major" xml:space="preserve">
     <value>严重问题</value>
@@ -3283,7 +3283,7 @@
   </data>
   <data name="approval_word_new_session" xml:space="preserve">
     <value>新会话</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the task starts a new session.</comment>
   </data>
   <data name="approval_word_new_task" xml:space="preserve">
     <value>作为新任务</value>
@@ -3535,7 +3535,7 @@
   </data>
   <data name="approval_word_waits" xml:space="preserve">
     <value>任务等待</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy.</comment>
   </data>
   <data name="approval_word_web_site" xml:space="preserve">
     <value>网站</value>
@@ -4119,7 +4119,7 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
-    <value>你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用或 ur.io 上购买或续订 Pro。</value>
+    <value>你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用上购买或续订 Pro。</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
@@ -5167,7 +5167,7 @@
     <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_none_active" xml:space="preserve">
-    <value>没有活跃的智能体</value>
+    <value>没有活跃的会话</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
   </data>
   <data name="bot_agents_not_sent" xml:space="preserve">
@@ -5555,7 +5555,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_harnesses_search" xml:space="preserve">
-    <value>搜索 harness 和智能体</value>
+    <value>搜索 harness 和会话</value>
     <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_sessions.other" xml:space="preserve">
@@ -5907,7 +5907,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the same card when the app could not read that notice's text: the person can only decline for now.</comment>
   </data>
   <data name="bot_run_open_failed" xml:space="preserve">
-    <value>无法让此设备准备好运行智能体</value>
+    <value>无法让此设备准备好运行会话</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
   <data name="bot_run_output" xml:space="preserve">
@@ -6095,7 +6095,7 @@
     <comment>Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.</comment>
   </data>
   <data name="bot_session_stop_unsure" xml:space="preserve">
-    <value>智能体可能没有停止。如果它仍在工作，请再次停止。</value>
+    <value>会话可能没有停止。如果它仍在工作，请再次停止。</value>
     <comment>The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.</comment>
   </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
@@ -6143,7 +6143,7 @@
     <comment>Android Bot T9 and T2. Identify the active session owner. {holder} is a verified device identifier.</comment>
   </data>
   <data name="bot_sessions_join_scope" xml:space="preserve">
-    <value>查看消息并发送指令。智能体忙碌时，指令会排队等候。</value>
+    <value>查看消息并发送指令。会话忙碌时，指令会排队等候。</value>
     <comment>Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.</comment>
   </data>
   <data name="bot_sessions_last_active" xml:space="preserve">
@@ -6159,7 +6159,7 @@
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
-    <value>此设备准备好运行智能体后，会话会显示在这里。</value>
+    <value>此设备准备好运行会话后，会话会显示在这里。</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).</comment>
   </data>
   <data name="bot_sessions_no_matches" xml:space="preserve">
@@ -6223,7 +6223,7 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under the title: what Switch does.</comment>
   </data>
   <data name="bot_sessions_switch_live" xml:space="preserve">
-    <value>它的智能体仍在工作，因此在其停止前无法切换到它。</value>
+    <value>此会话仍在工作，因此在其停止前无法切换到它。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
   </data>
   <data name="bot_sessions_switch_live_on" xml:space="preserve">
@@ -6231,7 +6231,7 @@
     <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
-    <value>无法读取它的智能体是否仍在工作，因此现在无法切换到它。</value>
+    <value>无法读取此会话是否仍在工作，因此现在无法切换到它。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.</comment>
   </data>
   <data name="bot_sessions_switch_model_elsewhere" xml:space="preserve">
@@ -9500,10 +9500,6 @@
     <value>由 {} 验证</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
-  <data name="burner_secrets_in_app" xml:space="preserve">
-    <value>ur.io 暂时无法显示密码。请在应用中打开此登录信息。</value>
-    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
-  </data>
   <data name="burner_send" xml:space="preserve">
     <value>发送</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -10140,6 +10136,10 @@
     <value>你的 Google 登录信息只留在此设备上。URnetwork 永远看不到。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
+  <data name="cloud_key_does" xml:space="preserve">
+    <value>一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除你的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。</value>
+    <comment>Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.</comment>
+  </data>
   <data name="cloud_key_in_browser" xml:space="preserve">
     <value>密钥保存在此浏览器中。如果在此清除 ur.io 的数据，此浏览器将无法再管理这台机器。请在你的一台设备上重新登录 {0}，或在 {0} 的控制台中管理它。</value>
     <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
@@ -10235,6 +10235,10 @@
   <data name="cloud_price_billed_to" xml:space="preserve">
     <value>按 {1} 标价每月约 {0}，由 {1} 向 {2} 收费。流量另计。</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
+  </data>
+  <data name="cloud_price_look" xml:space="preserve">
+    <value>{} 未提供价格。请先在那里查询，再继续。</value>
+    <comment>ur.io, over the button that makes or resizes a machine in the person's own cloud: the cloud's price is not known. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
     <value>选择区域以查看价格。</value>
@@ -10339,10 +10343,6 @@
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>在你的 Google Cloud 或 AWS 账号中运行的索引器或飞地，费用由其直接收取。</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_in_app" xml:space="preserve">
-    <value>请在手机或电脑上的 URnetwork 应用中设置你自己的云。</value>
-    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>目前无法在此设备上设置你自己的云。</value>
@@ -10584,6 +10584,10 @@
     <value>此网络的计算已暂停。你的云端计算机已停止，已同步的内容仍然保留。请联系支持。</value>
     <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.</comment>
   </data>
+  <data name="compute_hold_refused" xml:space="preserve">
+    <value>此网络的计算已暂停。请联系支持。</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.</comment>
+  </data>
   <data name="compute_holder_cathedral" xml:space="preserve">
     <value>Cathedral：URnetwork 和 Cathedral 可以在内部运行命令</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
@@ -10629,8 +10633,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地，但可以使用你自己云中的飞地。</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
+    <value>此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>目前没有卖家提供这种机器。</value>
@@ -11304,10 +11308,6 @@
     <value>之后，你的智能体可以不经询问就把工作内容发送给 {}。</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person accepted what an AI provider sees of the work that their agents send to its models. {provider} is that provider's name, such as Anthropic. It can stand after another sentence about what is saved.</comment>
   </data>
-  <data name="confirm_save_disclosure_text" xml:space="preserve">
-    <value>这表示你接受所读的文本，并适用于之后的每次运行。</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
-  </data>
   <data name="confirm_save_go_app_budget" xml:space="preserve">
     <value>该应用每天最多可以从你的余额中花费这个金额。</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
@@ -11351,14 +11351,6 @@
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>这会更改在你的智能体的结果发出之前由谁来检查。</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
-  </data>
-  <data name="confirm_save_settings" xml:space="preserve">
-    <value>这会把上面显示的设置保留为你的设置。你的所有智能体都会遵循它们。</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.</comment>
-  </data>
-  <data name="confirm_save_team_change" xml:space="preserve">
-    <value>这会为上方显示的团队更改签名。</value>
-    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
     <value>这会为所有成员删除该团队。</value>
@@ -11718,7 +11710,7 @@
   </data>
   <data name="connections_expired" xml:space="preserve">
     <value>登录已过期。请重试。</value>
-    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+    <comment>Settings &gt; Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it</comment>
   </data>
   <data name="connections_failed" xml:space="preserve">
     <value>无法加载已连接的服务。</value>
@@ -15204,6 +15196,10 @@
     <value>您也可以在列表中选择其他位置或“最佳可用提供商”。</value>
     <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
+  <data name="extension_waiting_sign_in" xml:space="preserve">
+    <value>你的数据可能已用完。请重新登录以确认。</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork 无法在此浏览器中限制 WebRTC，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -17383,6 +17379,10 @@
     <value>清除此设备的数据</value>
     <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
   </data>
+  <data name="left_data_in_use" xml:space="preserve">
+    <value>有人在另一个标签页中登录了 ur.io。请先在那里退出登录。</value>
+    <comment>ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.</comment>
+  </data>
   <data name="left_data_title" xml:space="preserve">
     <value>清除此设备的数据？</value>
     <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
@@ -18662,7 +18662,7 @@
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>已配对的设备可访问彼此的服务和智能体，并从接收邮件的设备读取邮件。每台设备仍保留自己的存储空间。</value>
+    <value>已配对的设备可访问彼此的服务和会话，并从接收邮件的设备读取邮件。每台设备仍保留自己的存储空间。</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
@@ -19920,7 +19920,7 @@
   </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>继续前往 {}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
     <value>在任意浏览器中打开 {}，然后输入此代码：</value>
@@ -21902,10 +21902,6 @@
     <value>无法读取你的提供商密钥。</value>
     <comment>In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.</comment>
   </data>
-  <data name="provider_keys_in_app" xml:space="preserve">
-    <value>请在手机或电脑上的应用中添加或替换密钥。</value>
-    <comment>Bot &gt; Plans &gt; Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key</comment>
-  </data>
   <data name="provider_keys_removed" xml:space="preserve">
     <value>已从你的设备中移除。在 {} 删除之前，它仍然有效。</value>
     <comment>After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.</comment>
@@ -23414,7 +23410,7 @@
     <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
-    <value>此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。</value>
+    <value>此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续。如果以后要在这里创建恢复码，请为你在此电脑上的账户设置密码；如果是 Linux，请安装 URnetwork 的软件包。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
   </data>
   <data name="set_up_error_presence" xml:space="preserve">
@@ -24031,10 +24027,6 @@
     <value>只有此浏览器使用此网络的存储。移除此浏览器会永久删除该存储：文件、邮件、已保存的登录信息和会话。URnetwork 没有副本。</value>
     <comment>ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there</comment>
   </data>
-  <data name="sign_out_browser_storage_shared" xml:space="preserve">
-    <value>其他设备或用户正在使用此浏览器中此网络的存储：{}。浏览器还不能迁移存储，所以在它们使用期间你无法移除此浏览器。如果某个设备已不再使用，请将其移除。你仍可以退出登录，并把一切留在这里。</value>
-    <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it</comment>
-  </data>
   <data name="sign_out_browser_storage_unknown" xml:space="preserve">
     <value>目前无法读取此浏览器中的存储，所以你无法移除此浏览器。你仍可以退出登录，并把一切留在这里。</value>
     <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage can't be read. The button Try again is under it</comment>
@@ -24073,7 +24065,7 @@
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
     <value>此电脑上的 Burner 和 Bot 由你安装的 ur 运行，所以此电脑仍是你的设备之一。它的密钥和存储的内容都留在这里，ur 也会继续运行。要让此电脑离开你的网络，请运行 {}。</value>
-    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.</comment>
   </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>同时移除此浏览器</value>
@@ -25152,8 +25144,8 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>你和你的智能体无需账户、也不使用你的地址即可搜索网页。Parallel 以及托管其网关的 Vercel 会读取每次搜索，但两者都不知道是谁在搜索，也没有任何 URnetwork 服务器能看到。Parallel 可能会保留搜索内容并用其训练，因此切勿搜索密码或个人信息。每次搜索的费用从你的算力余额中支付。</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
+    <value>你和你的智能体搜索网页时，无需账户，也不会暴露你的地址。Brave 会读取每次搜索。如果 Brave 无法处理，搜索会转到 Parallel，托管其网关的 Vercel 也会读取。它们都不知道是谁在搜索，URnetwork 的服务器也看不到。Brave 最多可将搜索保留 90 天，Parallel 可能保留搜索并用于训练，因此切勿搜索密码或个人信息。每次搜索都从你的计算余额中支付。</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
     <value>无需账户的网页搜索</value>
@@ -25232,12 +25224,12 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>经由 URnetwork 的网络发送给 Parallel，后者可能会保留并用其训练，但永远不知道是谁在搜索。你的历史记录保留你搜索的内容，不保留结果。</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
+    <value>经由 URnetwork 的网络发送到 Brave（最多可保留 90 天）或 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
-    <value>Parallel，以及托管其网关的 Vercel</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
+    <value>Brave，或 Parallel 以及托管其网关的 Vercel</value>
+    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.</comment>
   </data>
   <data name="site_bot_page_words_tee" xml:space="preserve">
     <value>在 TEE 中</value>
@@ -25429,19 +25421,19 @@
   </data>
   <data name="site_compute_paygo_bill" xml:space="preserve">
     <value>计费阈值（美元）</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the card is charged once this much credit was added, and at the end of the month.</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>计费阈值和每月上限须为 {block} 的整数倍。</value>
-    <comment>Account, compute billing</comment>
+    <value>计费阈值和每月上限须为 {} 的整数倍。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>每月上限（美元）</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the most credit that is added in a month.</comment>
   </data>
   <data name="site_compute_paygo_closed" xml:space="preserve">
     <value>目前无法新增自动充值。</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where it can’t be turned on now.</comment>
   </data>
   <data name="site_compute_paygo_error" xml:space="preserve">
     <value>无法确认计费设置，请刷新页面以查看当前状态。</value>
@@ -25449,11 +25441,11 @@
   </data>
   <data name="site_compute_paygo_failed" xml:space="preserve">
     <value>账单尚未支付，自动充值已暂停。</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It is stopped until an invoice is paid.</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>在首张账单支付前，计费阈值不得超过 {max}。</value>
-    <comment>Account, compute billing</comment>
+    <value>在首张账单支付前，计费阈值不得超过 {}。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>请检查限额，每月上限须涵盖本月已充值的额度。</value>
@@ -25469,11 +25461,19 @@
   </data>
   <data name="site_compute_paygo_owed" xml:space="preserve">
     <value>关闭后将停止新充值，已充值的额度仍须付款。</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. In the question whether to turn it off.</comment>
   </data>
   <data name="site_compute_paygo_refresh" xml:space="preserve">
     <value>刷新状态</value>
     <comment>Account, compute billing</comment>
+  </data>
+  <data name="site_compute_paygo_refused_card" xml:space="preserve">
+    <value>您上次在 Stripe 中的设置未生效，因为无法从该卡扣款。请换一张卡重新设置。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page with a card that can’t be billed, so the setup isn’t used.</comment>
+  </data>
+  <data name="site_compute_paygo_refused_changed" xml:space="preserve">
+    <value>您上次在 Stripe 中的设置未生效，因为打开页面后，相关设置或您的方案发生了变化。请重新设置。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page, and the settings or the plan changed after that page was opened, so the setup isn’t used.</comment>
   </data>
   <data name="site_compute_paygo_return" xml:space="preserve">
     <value>请在下方查看当前状态，更改可能需要一点时间。</value>
@@ -25481,23 +25481,23 @@
   </data>
   <data name="site_compute_paygo_role" xml:space="preserve">
     <value>只有所有者或账单管理员可以更改这些设置。</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where the person’s role in the Team can’t change it.</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>余额低于设定值时，我们将充值 {block} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。</value>
-    <comment>Account, compute billing</comment>
+    <value>余额低于设定值时，我们将充值 {} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>在 Stripe 中设置</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The button that opens the card company Stripe’s page, where the person agrees to it with the limits above.</comment>
   </data>
   <data name="site_compute_paygo_stop" xml:space="preserve">
     <value>关闭自动充值</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The row and the title of the question to turn it off.</comment>
   </data>
   <data name="site_compute_paygo_threshold" xml:space="preserve">
     <value>低于此余额时充值（美元）</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: when the balance falls below this amount, credit is added.</comment>
   </data>
   <data name="site_compute_paygo_title" xml:space="preserve">
     <value>按量支付算力费用</value>
@@ -28108,7 +28108,7 @@
     <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
   </data>
   <data name="storage_move_together" xml:space="preserve">
-    <value>正在合并你的会话、智能体和邮件</value>
+    <value>正在合并你的会话和邮件</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
@@ -28276,8 +28276,8 @@
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
   </data>
   <data name="storage_pair_intro" xml:space="preserve">
-    <value>配对设备可以互相访问服务和智能体，还可以从收件设备读取邮件。每台设备仍有自己的存储空间。请在两台设备上保持应用打开。</value>
-    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
+    <value>配对设备可以互相访问服务和会话，还可以从收件设备读取邮件。每台设备仍有自己的存储空间。请在两台设备上保持应用打开。</value>
+    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
     <value>接收你的邮件</value>
@@ -28324,7 +28324,7 @@
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>之后，两台设备都无法访问对方的服务、智能体或邮件。各自的存储保留。</value>
+    <value>之后，两台设备都无法访问对方的服务、会话或邮件。各自的存储保留。</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -29848,7 +29848,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
   </data>
   <data name="team_own_keys_about" xml:space="preserve">
-    <value>成员可以用自己在提供商处的账户密钥运行智能体。此时提供商向成员本人收费，而不是向团队收费。</value>
+    <value>成员可以用自己在提供商处的账户密钥运行会话。此时提供商向成员本人收费，而不是向团队收费。</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
   </data>
   <data name="team_own_keys_elsewhere" xml:space="preserve">
@@ -29856,7 +29856,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
   </data>
   <data name="team_own_keys_off_effect" xml:space="preserve">
-    <value>使用成员密钥运行的智能体会在向模型发出下一次请求之前停止。成员仍保留自己的密钥，重新开启后可以继续使用。</value>
+    <value>使用成员密钥运行的会话会在向模型发出下一次请求之前停止。成员仍保留自己的密钥，重新开启后可以继续使用。</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
   </data>
   <data name="team_own_keys_off_title" xml:space="preserve">
@@ -30054,10 +30054,6 @@
   <data name="team_plan_none" xml:space="preserve">
     <value>此团队没有套餐，适用 Community 的限额。</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
-  </data>
-  <data name="team_plan_on_web" xml:space="preserve">
-    <value>更多席位在 ur.io 上出售。</value>
-    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
   </data>
   <data name="team_plan_other_team" xml:space="preserve">
     <value>你已将另一个网络转为团队。每人只能这样做一次。</value>
@@ -31414,6 +31410,10 @@
   <data name="team_wait_reads_mail" xml:space="preserve">
     <value>之后，持有该设备的人就能读取你的邮件和密码。</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_refuse" xml:space="preserve">
+    <value>拒绝</value>
+    <comment>Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>添加 Webhook</value>

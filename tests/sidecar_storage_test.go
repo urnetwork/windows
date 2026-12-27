@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package tests
+
+import (
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// What the pages over Storage work out for themselves (KeptChangesWords.h and TakeoutWords.h in
+// App/Sidecar/Core) as a C++ spec.
+func TestSidecarStorageRules(t *testing.T) {
+	root := RepositoryRoot(t)
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("the sidecar storage spec requires a C++20 compiler: ", err)
+	}
+	program := filepath.Join(t.TempDir(), "sidecar-storage-tests")
+	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + filepath.Join(root, "app", "src", "App"),
+		filepath.Join(root, "app", "tools", "sidecar-storage-tests.cpp"), "-o", program}
+	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
+		t.Fatalf("build sidecar-storage-tests.cpp: %v\n%s", err, output)
+	}
+	output, err := exec.Command(program).CombinedOutput()
+	if err != nil {
+		t.Fatalf("sidecar storage: %v\n%s", err, output)
+	}
+	t.Logf("%s", output)
+}
+
+// What was written here and isn't in the storage goes only by the person's choice (decision
+// 1480): one press sends it, for the versions that stood there, what can't be taken back asks
+// first, and a question over versions that changed goes away.
+func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
+	const name = "Sidecar/Areas/Storage/StorageConflictsScreen.cpp"
+	page, _, _ := strings.Cut(StripComments(ReadAppSource(t, name)), "constexpr int64_t kSampleTime")
+	for _, want := range []string{"c.settleConflict(key, versionKey, take)", "c.saveVersions(", "c.compareConflict(", "c.clearConflictDone("} {
+		if got := strings.Count(page, want); got != 1 {
+			t.Errorf("%s calls %q in %d places, want 1", name, want, got)
+		}
+	}
+	take := memberBody(t, page, "void Take(const Conflict& conflict, const Choice& choice) {")
+	ProvideRequireOrder(t, name, take, "QuestionOf(conflict, choice)", "if (!question) {")
+	ProvideRequireOrder(t, name, take, "question->action.run = settle;", "question_ = Ask(")
+	drop := memberBody(t, page, "void DropQuestion(const std::vector<Conflict>& rows) {")
+	if !strings.Contains(drop, "row.version_key == askedVersion_") || !strings.Contains(drop, "question.Hide();") {
+		t.Error("a question over versions that changed stays open")
+	}
+	// all are in view and alike: none is the filled button, and none is chosen ahead
+	if !strings.Contains(page, "kit::Actions pair{.equal = true};") || strings.Contains(page, ".primary = true") {
+		t.Error("one of the choices is pushed on the person")
+	}
+	// what no folder had a path for is over with the next act, and a text that can't be shown is
+	// offered once
+	if strings.Count(page, "noPath_.clear();") != 1 || strings.Count(page, "Act([key") != 1 ||
+		strings.Count(page, "Press([key") != 2 {
+		t.Error("a folder without a path stands over what came of a later act")
+	}
+	if !strings.Contains(page, "(!compared && version->text_state_id == urnet::SidecarStorageConflictTextNone)") {
+		t.Error("a text that can't be read is offered again without a word")
+	}
+	// the text of a file is text
+	if !strings.Contains(page, ".title = winrt::to_hstring(version.text), .code = true") {
+		t.Error("a version's text isn't drawn as it is")
+	}
+	// signing out and erasing count them
+	for path, wants := range map[string][]string{
+		"Sidecar/Areas/Account/SignOutQuestion.cpp": {
+			`CountOf("sign_out_unsaved_changes", now.unsaved_change_count)`,
+			`now.changes_unread ? Loc("sign_out_unsaved_changes_unknown")`,
+		},
+		"Sidecar/Areas/Account/DeletedNetworkScreen.cpp": {
+			`"deleted_network_unsaved_changes", now.unsaved_change_count`,
+			`if (now.changes_unread) lines.push_back(Loc("deleted_network_unsaved_changes_unknown"));`,
+		},
+		"Sidecar/Areas/Storage/StorageScreen.cpp": {`if (0 < storage.conflict_count) {`, "urnet::SidecarStorageWaitsFull"},
+	} {
+		source := StripComments(ReadAppSource(t, path))
+		for _, want := range wants {
+			if !strings.Contains(source, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+	}
+}
+
+// Only the person starts the readable copy, which isn't sealed (decisions 1497, 1500 to 1502): the
+// page says so before the button, chooses nothing ahead, saved logins least of all, and nothing else
+// in the app begins one. Both deletions lead to it, and wait for none.
+func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
+	const name = "Sidecar/Areas/Storage/TakeoutScreen.cpp"
+	page, _, _ := strings.Cut(StripComments(ReadAppSource(t, name)), "Snapshot SampleReady()")
+	// the logins are off each time the page comes into sight, and what there is is counted then
+	requireInOrder(t, name, page, "sidecar.openTakeoutViewController(api)", "c.setLogins(false);", "c.measure();")
+	ask := memberBody(t, page, "void AddAsk(Items& items) {")
+	requireInOrder(t, name, ask, "AddLeft(items);", `Loc("takeout_logins_warning")`, `kit::Attention{.title = Loc("takeout_plain")}`)
+	// a folder that was picked is the place of the copy, and of no other
+	start := memberBody(t, page, "void BeginWithPicked() {")
+	requireInOrder(t, name, start, ".isPlace = now_.place == picked_->path", "picked_.reset();", "start == TakeoutStart::Begin", "c.begin(word)")
+	if sight := memberBody(t, page, "void OnSight(const Sight& sight) override {"); !strings.Contains(sight, "if (!sight.shown) picked_.reset();") {
+		t.Error("a folder that was picked begins a copy after the person left")
+	}
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	begins, places := 0, 0
+	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" {
+			return err
+		}
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if strings.Contains(string(source), "SidecarTakeoutViewController") {
+			begins += strings.Count(string(source), "c.begin(")
+			places += strings.Count(string(source), "c.choosePlace(")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// where the folder was picked, and where the word was typed
+	if begins != 2 {
+		t.Errorf("a copy is begun in %d places, want 2", begins)
+	}
+	// the choice of the folder, and of another one while the word is typed, which begins nothing
+	if places != 2 {
+		t.Errorf("a folder is chosen in %d places, want 2", places)
+	}
+	if got := strings.Count(page, "picked_ = Picked{"); got != 1 {
+		t.Errorf("%d choices of a folder begin a copy, want 1", got)
+	}
+	// each Owner sees the way to a copy, also one whose key is backed up
+	team := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamScreen.cpp"))
+	requireInOrder(t, "TeamScreen.cpp", team, `Loc("team_delete_storage")`, "if (!sent) {", `Loc("takeout_before_delete")`,
+		"if (needsBackup_ && !sent) {", `Loc("team_delete_key_warning")`, `Loc("bittensor_key_back_up_first")`)
+	for path, wants := range map[string][]string{
+		"Sidecar/Areas/Storage/StorageScreen.cpp": {"rows.push_back(TakeoutRow());", "context().open({kTakeout, \"\"});"},
+		"Sidecar/Areas/Account/TeamScreen.cpp":    {`Loc("takeout_before_delete")`, "context().open({storage::kTakeout, \"\"});"},
+		"SettingsSheets.cpp":                      {`Loc("takeout_before_delete")`, "self->takeOutChosen_ = true;"},
+		"SettingsPage.cpp":                        {"if (takeOut) self->OpenSidecarTakeout();"},
+	} {
+		source := StripComments(ReadAppSource(t, path))
+		for _, want := range wants {
+			if !strings.Contains(source, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+	}
+}
+
+// Each of needles stands in text, and before the next.
+func requireInOrder(t *testing.T, where, text string, needles ...string) {
+	t.Helper()
+	for i := 1; i < len(needles); i++ {
+		ProvideRequireOrder(t, where, text, needles[i-1], needles[i])
+	}
+}
