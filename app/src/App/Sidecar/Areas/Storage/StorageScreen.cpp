@@ -103,11 +103,13 @@ hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
   return Loc("storage_moving");
 }
 
-// Why this device has a storage of its own beside the network's. "" for a reason that this
-// app doesn't know.
-hstring ApartWords(const std::string& apart) {
-  if (apart == urnet::SidecarStorageApartKeeps) return Loc("storage_apart_keeps_own");
-  if (apart == urnet::SidecarStorageApartOutside) return Loc("storage_apart_outside");
+// Where bringing this device's own storage in stands, in short. "" where the page itself
+// says it with the holder's name.
+hstring JoinLine(const std::string& state) {
+  if (state == urnet::SidecarStorageJoinLooking) return Loc("storage_join_looking");
+  if (state == urnet::SidecarStorageJoinBringing) return Loc("storage_join_bringing");
+  if (state == urnet::SidecarStorageJoinDone) return Loc("storage_join_done");
+  if (state == urnet::SidecarStorageJoinDeclined) return Loc("storage_join_declined");
   return {};
 }
 
@@ -267,9 +269,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
       }
-      // nothing is lost by it, and there is nothing to do
-      if (const hstring apart = ApartWords(storage.apart_id); !apart.empty()) {
-        items.push_back({.key = "apart", .part = kit::Note{apart}});
+      // this device has files of its own beside it
+      if (!storage.join_state_id.empty()) {
+        items.push_back({.key = "join",
+                         .part = kit::Group{{{.key = kStorageJoin,
+                                              .title = Loc("storage_join_title"),
+                                              .whole = true,
+                                              .supporting = JoinLine(storage.join_state_id),
+                                              .end = kit::End::Go(),
+                                              .press = [this] { context().open({kStorageJoin, ""}); }}}}});
       }
       if (0 < storage.included_byte_count) {
         items.push_back({.key = "included",
@@ -547,6 +555,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
            .end = kit::End::Go(storage.paired_count == 0 ? hstring{} : CountText(storage.paired_count)),
            .press = [this] { context().open({"ST18", ""}); }});
     }
+    if (storage.can_keep_copies) {
+      rows.push_back({.key = kStorageCopies,
+                      .title = Loc("storage_copy_title"),
+                      .supporting = storage.copy_count == 0
+                                        ? Loc("storage_copy_none")
+                                        : SayCount("storage_copy_count", storage.copy_count, storage.copy_count),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({kStorageCopies, ""}); }});
+    }
     if (storage.can_choose_indexer) {
       const std::string holder = storage.where ? storage.where->holder_name : std::string();
       rows.push_back({.key = "indexer",
@@ -561,6 +578,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       .supporting = ExportLine(storage),
                       .end = kit::End::Go(),
                       .press = [this] { Go(Page::Export); }});
+    }
+    if (storage.can_bring_back) {
+      rows.push_back({.key = kStorageBringBack,
+                      .title = Loc("storage_back_title"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({kStorageBringBack, ""}); }});
     }
     rows.push_back(TakeoutRow());
     return rows;
@@ -825,7 +848,8 @@ void AddSamples(Areas& areas) {
   starting.where_not_known = true;
   add("storage-starting", MakesSample<StorageScreen>(starting));
   Snapshot apart = island;
-  apart.apart_id = urnet::SidecarStorageApartKeeps;
+  apart.join_state_id = urnet::SidecarStorageJoinDeclined;
+  apart.can_bring_back = apart.can_keep_copies = true;
   add("storage-apart", MakesSample<StorageScreen>(apart));
   Snapshot held = starting;
   held.not_open_id = urnet::SidecarStorageNotOpenHeld;

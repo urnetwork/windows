@@ -37,7 +37,16 @@ void AddStorageConflicts(Areas& areas);
 // ST21: a copy of everything that opens without us, in a folder of the person's.
 inline constexpr const char* kTakeout = "ST21";
 void AddTakeout(Areas& areas);
-// What Storage's row says of that copy: how it stands, or what it is.
+// Bring this device's own storage into the network's.
+inline constexpr const char* kStorageJoin = "storage_join";
+void AddStorageJoin(Areas& areas);
+// An export or a takeout comes back into the storage in use.
+inline constexpr const char* kStorageBringBack = "storage_bring_back";
+void AddStorageBringBack(Areas& areas);
+// The devices that keep everything the storage has.
+inline constexpr const char* kStorageCopies = "storage_copies";
+void AddStorageCopies(Areas& areas);
+// What Storage's row says of the readable copy (ST21): how it stands, or what it is.
 kit::hstring TakeoutLine(const std::optional<urnet::SidecarTakeoutSnapshot>& now);
 
 // What an act that did not simply succeed says, with Dismiss; nothing for none.

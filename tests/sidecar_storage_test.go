@@ -88,6 +88,43 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 }
 
+// Files come into the storage in use only by the person's yes (owner decision 1593): the number is read
+// to its end before it matches, what was deleted for good comes back only by a tick of theirs, the 12
+// words are cleared, and using a copy in the old device's place says first what is lost.
+func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
+	const areas = "Sidecar/Areas/Storage/"
+	join := StripComments(ReadAppSource(t, areas+"StorageJoinScreen.cpp"))
+	foot := memberBody(t, join, "void AddFoot(std::vector<kit::Action>& foot, const Snapshot& now) {")
+	requireInOrder(t, "StorageJoinScreen.cpp", foot, "version = now.number_version", "c.answer(version, yes)", ".run = answer(true)",
+		".agrees = true", ".run = answer(false)")
+	if got := strings.Count(join, "c.answer("); got != 1 {
+		t.Errorf("the join is answered in %d places, want 1", got)
+	}
+	back, _, _ := strings.Cut(StripComments(ReadAppSource(t, areas+"StorageBringBackScreen.cpp")), "Snapshot Sample(const char* state)")
+	rows := memberBody(t, back, "void AddRows(Items& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageBringBackScreen.cpp", rows, "row.can_choose ? kit::End::Switch(row.chosen,", "c.choose(key, on)",
+		".enabled = row.can_choose && free")
+	if strings.Contains(back, "SidecarStorageBringBackErased") {
+		t.Error("the page decides about what was deleted for good itself")
+	}
+	send := memberBody(t, back, "void Send() {")
+	requireInOrder(t, "StorageBringBackScreen.cpp", send, "secret = words_.Read()", "c.open(words)", "apikeys::Wipe(words);", "if (are) words_.Clear();")
+	if !strings.Contains(back, "ShowsSecret(words_.isShown());") {
+		t.Error("the words are in screenshots")
+	}
+	copies := StripComments(ReadAppSource(t, areas+"StorageCopiesScreen.cpp"))
+	take := memberBody(t, copies, "void AskTakeOver(const CopyRow& copy, const std::string& old) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", take, `Say("storage_copy_take_over_title"`, `Say("storage_copy_take_over_body"`,
+		"c.takeOver(key)", ".danger = true")
+	remove := memberBody(t, copies, "void AskRemove(const CopyRow& copy) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", remove, `Loc("storage_copy_remove_body")`, "c.remove(key)", ".danger = true")
+	for _, act := range []string{"c.takeOver(", "c.remove("} {
+		if got := strings.Count(copies, act); got != 1 {
+			t.Errorf("%s stands %d times, want once and after its question", act, got)
+		}
+	}
+}
+
 // Only the person starts the readable copy, which isn't sealed (decisions 1497, 1500 to 1502): the
 // page says so before the button, chooses nothing ahead, saved logins least of all, and nothing else
 // in the app begins one. Both deletions lead to it, and wait for none.

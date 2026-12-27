@@ -15,6 +15,7 @@
 #define near
 #define far
 #include "Sidecar/Core/KeptChangesWords.h"
+#include "Sidecar/Core/StorageBringWords.h"
 #include "Sidecar/Core/TakeoutWords.h"
 
 namespace {
@@ -71,6 +72,39 @@ void TestFolderOfPath() {
   CHECK(FolderOfPath("D:\\a.txt") == "D:\\");
   CHECK(FolderOfPath("\\\\nas\\share\\a.txt") == "\\\\nas\\share");
   CHECK(FolderOfPath("a.txt").empty() && FolderOfPath("").empty());
+}
+
+// What comes into the storage, what stays and what a copy says are the shared text's, an id each.
+void TestStorageBringWords() {
+  for (const char* id : {"repositories", "mail", "addresses", "vault", "agents", "programs", "settings"}) {
+    CHECK(Is(StorageBroughtKey(id).key, std::string("storage_brought_") + id));
+    CHECK(StorageBroughtKey(id).counted == (std::string_view(id) != "vault" && std::string_view(id) != "settings"));
+  }
+  CHECK(!StorageBroughtKey(kNew).key);
+  for (const char* id : {"holder", "room", "room_here", "app", "unmetered", "readers", "retry"}) {
+    CHECK(Is(StorageBringWaitsKey(id), std::string("storage_brought_waits_") + id));
+  }
+  CHECK(!StorageBringWaitsKey("") && !StorageBringWaitsKey(kNew));
+  for (const char* id : {"other_member", "not_admin", "readers", "rules", "differs", "left_out"}) {
+    CHECK(Is(StorageStaysKey(id), std::string("storage_stays_") + id));
+  }
+  CHECK(!StorageStaysKey(kNew));
+  for (const char* id : {"missing", "differs", "erased", "same", "closed"}) {
+    CHECK(Is(StorageBackRowKey(id).key, std::string("storage_back_") + id));
+    CHECK(StorageBackRowKey(id).counted == (std::string_view(id) == "differs"));
+  }
+  CHECK(!StorageBackRowKey(kNew).key);
+  for (const char* id : {"files", "folder", "network", "words", "room", "room_there", "rules", "retry"}) {
+    CHECK(Is(StorageBackErrorKey(id), std::string("storage_back_error_") + id));
+  }
+  CHECK(!StorageBackErrorKey("") && Is(StorageBackErrorKey(kNew), "storage_back_error_retry"));
+  for (const char* id : {"asked", "copying", "current", "behind", "full", "damaged", "leaving"}) {
+    CHECK(Is(StorageCopyKeyOf(id).key, std::string("storage_copy_") + id));
+  }
+  CHECK(StorageCopyKeyOf("current").takes == StorageCopyTakes::Until);
+  CHECK(StorageCopyKeyOf("behind").takes == StorageCopyTakes::Until);
+  CHECK(StorageCopyKeyOf("copying").takes == StorageCopyTakes::Sizes);
+  CHECK(!StorageCopyKeyOf("").key && !StorageCopyKeyOf(kNew).key);
 }
 
 void TestTakeoutWords() {
@@ -134,6 +168,7 @@ int main() {
   TestKeptChangesWords();
   TestKeptChangesAsk();
   TestFolderOfPath();
+  TestStorageBringWords();
   TestTakeoutWords();
   TestTakeoutMissing();
   TestTakeoutStart();

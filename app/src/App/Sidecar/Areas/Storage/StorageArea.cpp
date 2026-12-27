@@ -15,6 +15,9 @@ void AddStorage(Areas& areas) {
   storage::AddOldVersions(areas);
   storage::AddStorageConflicts(areas);
   storage::AddTakeout(areas);
+  storage::AddStorageJoin(areas);
+  storage::AddStorageBringBack(areas);
+  storage::AddStorageCopies(areas);
 }
 
 }  // namespace urnw::sidecar

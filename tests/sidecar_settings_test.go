@@ -243,7 +243,7 @@ func TestSidecarStorageSmallRows(t *testing.T) {
 	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp"))
 	home := DefinitionBody(t, "StorageScreen.cpp", screen, "void DrawHome()")
 	ProvideRequireOrder(t, "StorageScreen::DrawHome", home, "NotOpenWords(shown_->not_open_id)", "items.push_back(ReadItem(")
-	ProvideRequireOrder(t, "StorageScreen::DrawHome", home, `.key = "where-row"`, "ApartWords(storage.apart_id)")
+	ProvideRequireOrder(t, "StorageScreen::DrawHome", home, `.key = "where-row"`, "if (!storage.join_state_id.empty()) {", `context().open({kStorageJoin, ""})`)
 	about := DefinitionBody(t, "Repositories.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/Repositories.cpp")), "void AddRepositoryAbout(")
 	ProvideRequireOrder(t, "AddRepositoryAbout", about, "if (repository.can_keep_offline && acts.keepOffline) {", "kit::End::Switch(repository.keeps_offline,")
 	restore := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/RestoreScreen.cpp"))
