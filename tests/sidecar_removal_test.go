@@ -3,6 +3,9 @@
 package tests
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -200,4 +203,145 @@ func TestSidecarEndsWhatAnApplicationMayDo(t *testing.T) {
 	if !strings.Contains(apps, "context().open({kApplications});") {
 		t.Error("Connected apps doesn't lead to the applications")
 	}
+}
+
+// Another program's file is rewritten at the yes of a question alone, of the reading that was asked about, and never while
+// something is on its way. A path is no link, and no part of a button's name.
+func TestSidecarHarnessFilesAreRedactedByAYesAlone(t *testing.T) {
+	const privacy, run, part = "Sidecar/Areas/Settings/PrivacyScreen.cpp", "Sidecar/Areas/Bot/RunScreen.cpp", "Sidecar/Areas/Settings/HarnessFiles.cpp"
+	const redact = "c.redactStore(asked.version, asked.index, asked.all);"
+	for _, name := range []string{privacy, run} {
+		screen := StripComments(ReadAppSource(t, name))
+		if strings.Count(screen, "redactStore(") != 1 || strings.Count(screen, "HarnessFilesQuestion(") != 1 {
+			t.Errorf("%s redacts in a file from more than its question", name)
+		}
+		_, asks, _ := strings.Cut(screen, "HarnessFilesQuestion(")
+		ProvideRequireOrder(t, name, asks, "StillAsks(", ") return;", redact)
+	}
+	question := DefinitionBody(t, privacy, StripComments(ReadAppSource(t, privacy)), "void ShowQuestion() {")
+	ProvideRequireOrder(t, "ShowQuestion", question, "StillAsks(*shown_, shown_->version == searched_, asked_)) asked_.reset();", "HarnessFilesQuestion(", "question_.Close();")
+
+	files := StripComments(ReadAppSource(t, part))
+	for want, count := range map[string]int{
+		"asked->version == snapshot.version": 1, ".describes = true": 1, "bot::LeftToRight(": 1, `Loc("private_file_ask_line")`: 1,
+		".danger = true": 1, "OpenLink(": 0, "redactStore(": 0, ".enabled = !busy": 3,
+	} {
+		if found := strings.Count(files, want); found != count {
+			t.Errorf("%s has %q %d times, want %d", part, want, found, count)
+		}
+	}
+	flags := DefinitionBody(t, privacy, StripComments(ReadAppSource(t, privacy)), "void ShowFlag(const urnet::SidecarPrivacyTeamFlag& flag) {")
+	ProvideRequireOrder(t, "ShowFlag", flags, "if (flag.CanErase) {", "flag.EraseCommand", "} else {", `Loc("private_flag_others")`)
+}
+
+// While a payment waits, or once it went through, the sheet tells of it alone: rows that choose would do nothing.
+func TestSidecarAPaymentStandsAlone(t *testing.T) {
+	const page = "Sidecar/Areas/Compute/PlanSheet.cpp"
+	sheet := StripComments(ReadAppSource(t, page))
+	body := DefinitionBody(t, page, sheet, "void PlanSheet::AddBody(")
+	alone, _, _ := strings.Cut(body, "return;")
+	ProvideRequireOrder(t, "AddBody", body, "if (now.payment_only) {", "AddPayment(items, now);", "return;", "if (now.page_left)", "AddChoice(items, now);")
+	for _, choice := range []string{"AddChoice", "AddCredits", "AddUpgrade", "storage_byte_count", "raise_cap"} {
+		if strings.Contains(alone, choice) {
+			t.Errorf("a payment that stands alone has %s beside it", choice)
+		}
+	}
+	payment := DefinitionBody(t, page, sheet, "void PlanSheet::AddPayment(")
+	ProvideRequireOrder(t, "AddPayment", payment, "if (!purchase.choose_another.empty()) {", "SidecarComputeButtonBusy", "if (!looks) {", "c.chooseAnother(id);", "if (purchase.can_pay_again) {")
+	foot := DefinitionBody(t, page, sheet, "void PlanSheet::AddFoot(")
+	if !strings.Contains(foot, "(looksAgain || !purchase.choose_another.empty()) && !purchase.check_error_id.empty()") {
+		t.Error("the sheet doesn't say why the last look failed")
+	}
+}
+
+// An agent's request for a service leads to the page where the person signs in, and says no by Cancel alone. Nothing here
+// answers it: the sign-in does.
+func TestSidecarARequestForAServiceIsAnsweredByTheSignIn(t *testing.T) {
+	const cards, page = "Sidecar/Areas/Bot/RunCards.cpp", "Sidecar/Areas/Settings/ConnectionsScreen.cpp"
+	card := DefinitionBody(t, cards, StripComments(ReadAppSource(t, cards)), "WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardActs& acts, TypedFields& fields) {")
+	if !strings.Contains(card, `if (service->tainted) card.warning = Loc("private_outside");`) {
+		t.Error("the card doesn't say that the agent read text from outside")
+	}
+	at := strings.LastIndex(card, "} else if (service) {")
+	if at < 0 {
+		t.Fatal("no buttons for a service")
+	}
+	buttons, _, _ := strings.Cut(card[at+1:], "} else {")
+	ProvideRequireOrder(t, "the buttons", buttons, `later.label = Loc("bot_run_not_now");`, "open(asked);", "later};")
+	for _, answer := range []string{"c.confirm(", "c.choose(", "c.sendText("} {
+		if strings.Contains(buttons, answer) {
+			t.Errorf("a button answers by %s", answer)
+		}
+	}
+	screen := StripComments(ReadAppSource(t, page))
+	if strings.Count(screen, "c.chooseAsked(asked[1], asked[2]);") != 1 || !strings.Contains(screen, "!std::exchange(*done, true)") {
+		t.Error("the service isn't chosen once, as it was asked for")
+	}
+	// the person presses Connect themselves
+	_, opening, _ := strings.Cut(screen, "explicit ConnectionsScreen(")
+	opening, _, _ = strings.Cut(opening, "protected:")
+	if strings.Contains(opening, "c.connect(") {
+		t.Error("opening the page connects")
+	}
+}
+
+// Lines that the sdk writes for a phone or a browser alone.
+var storageLinesElsewhere = map[string]string{
+	"storage_home_offer_browser":   "a browser",
+	"storage_move_blocked_reload":  "a browser",
+	"storage_move_blocked_session": "a browser",
+	"storage_move_load":            "a browser",
+	"storage_move_load_failed":     "a browser",
+	"storage_move_use_mobile_data": "a phone",
+	"storage_move_wait_unmetered":  "a phone",
+}
+
+// The sdk writes the lines and the questions of a storage's move, each by the id of its words. A line without words here
+// would be left out of a question without a trace, so every id of them is in the app's table.
+func TestSidecarEveryLineOfAStoragesMoveHasWords(t *testing.T) {
+	sdkDir := os.Getenv("URNETWORK_SDK")
+	if sdkDir == "" {
+		sdkDir = filepath.Join(filepath.Dir(RepositoryRoot(t)), "sdk")
+	}
+	tagged, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "App", "Strings", "windows-keys.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := readCatalogTaggedKeys(string(tagged))
+	app := ReadAppSource(t, "Sidecar/Core/StorageLineWords.h")
+	idPattern := regexp.MustCompile(`"((?:storage|other_device)_[a-z0-9_]+)"`)
+	count := 0
+	for _, name := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go"} {
+		source, err := os.ReadFile(filepath.Join(sdkDir, name))
+		if err != nil {
+			t.Logf("no sdk checkout at %s (%v)", sdkDir, err)
+			return
+		}
+		for _, match := range idPattern.FindAllStringSubmatch(string(source), -1) {
+			id := match[1]
+			if !catalog[id] || storageLinesElsewhere[id] != "" {
+				continue
+			}
+			count++
+			if !strings.Contains(app, `"`+id+`"`) {
+				t.Errorf("%s writes %s, which StorageLineWords.h has no words for", name, id)
+			}
+		}
+	}
+	if count < 60 {
+		t.Errorf("only %d ids were found in the sdk's source", count)
+	}
+}
+
+// Whoever has a lost device removed reads first that its app is signed out too, where the sdk says so.
+func TestSidecarALostDeviceSaysThatItsAppIsSignedOut(t *testing.T) {
+	const copies, restore = "Sidecar/Areas/Storage/StorageCopiesScreen.cpp", "Sidecar/Areas/Account/RestoreScreen.cpp"
+	screen := StripComments(ReadAppSource(t, copies))
+	for _, signature := range []string{"void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {", "void DrawQuestion(const Snapshot* now) {"} {
+		if !strings.Contains(DefinitionBody(t, copies, screen, signature), "AddSignsOut(items, ") {
+			t.Errorf("%s doesn't say that the app is signed out", signature)
+		}
+	}
+	ProvideRequireOrder(t, restore, StripComments(ReadAppSource(t, restore)),
+		"chosen.sign_out_hint_id == urnet::SidecarSignOutHintEnds", `Loc("storage_restore_none_left_signs_out")`, `Loc("storage_restore_none_left"),`, ".supporting = signsOut,")
 }

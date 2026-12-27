@@ -48,6 +48,11 @@ class PrivacyController {
     controller_.decide(version, index, keep, all);
   }
   void erase(int64_t version, int64_t index) const { controller_.erase(version, index); }
+  // Looks for a redacted value in the files that harnesses keep. Below 0 it goes on with the
+  // last search.
+  void searchStores(int64_t version, int64_t index) const { controller_.searchStores(version, index); }
+  // Rewrites one of those files, or all of its harness's. Only a person's yes calls it.
+  void redactStore(int64_t version, int64_t index, bool all) const { controller_.redactStore(version, index, all); }
   void preview(int64_t version, const uint8_t* value, int32_t byteCount) const {
     controller_.preview(version, value, byteCount);
   }

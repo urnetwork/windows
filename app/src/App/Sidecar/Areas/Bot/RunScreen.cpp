@@ -24,6 +24,8 @@
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/ConnectionsScreen.h"
+#include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -251,6 +253,8 @@ class RunScreen final : public Screen {
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
     if (sample.sheet == "secrets") deciding_ = true;
+    if (sample.sheet == "reach") redactedOn_ = -1;
+    if (sample.sheet == "files") inFiles_ = true;
     if (sample.sheet == "task") writes_ = true;
     if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
@@ -334,7 +338,9 @@ class RunScreen final : public Screen {
     runId_ = run;
     link_->SetAgent(agent);
     if (session) compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBot);
-    details_ = deciding_ = isStopping_ = false;
+    details_ = deciding_ = isStopping_ = inFiles_ = false;
+    redactedOn_.reset();
+    filesAsked_.reset();
     disclosing_.clear();
     request_.clear();
     changing_.reset();
@@ -460,6 +466,10 @@ class RunScreen final : public Screen {
                 [this](const std::string& text) {
                   request_ = text;
                   DrawSheet();
+                },
+            .connect =
+                [this](const urnet::SidecarRunRequestService& service) {
+                  Go("connected_services", settings::ConnectionsArgument(service.service_id, service.feature_ids, service.connection));
                 },
             .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); },
             .credit = [this] { Go("T7"); }};
@@ -948,9 +958,13 @@ class RunScreen final : public Screen {
     if (Disclosing()) return "disclosure";
     if (!request_.empty()) return "request";
     if (view_.secrets && view_.secrets->now.Preview) return "redact";
-    // where nothing reaches what was redacted
-    if (!view_.secrets || view_.secrets->now.Unreached.empty()) reachTold_ = false;
-    else if (!reachTold_) return "reach";
+    if (view_.secrets) {
+      if (!settings::StillAsks(*view_.secrets, secretsBusy_, filesAsked_)) filesAsked_.reset();
+      if (filesAsked_) return "files-ask";
+      if (inFiles_) return "files";
+      // what a redaction doesn't reach, once its answer came
+      if (redactedOn_ && *redactedOn_ != view_.secrets->version && !view_.secrets->now.Unreached.empty()) return "reach";
+    }
     const auto* deadline = Of(view_.deadline);
     // the time is another run's no longer than that one's card shows
     if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
@@ -999,14 +1013,55 @@ class RunScreen final : public Screen {
     sheet_.Show(root(), context(), wanted);
   }
 
+  // The harnesses' own files that may hold what was redacted in this run.
+  SheetParts FilesSheet() {
+    SheetParts sheet{.title = Loc("private_files_title"), .leave = Loc("close")};
+    sheet.items = settings::HarnessFilesItems(
+        *view_.secrets, secretsBusy_,
+        {.search =
+             [this] {
+               AskPrivacy()([version = view_.secrets->version](const settings::PrivacyController& c) {
+                 c.searchStores(version, -1);
+               });
+             },
+         .ask =
+             [this](const settings::HarnessFilesAsked& asked) {
+               filesAsked_ = asked;
+               DrawSheet();
+             }});
+    return sheet;
+  }
+
   SheetParts PartsOf(const std::string& sheet) {
     const AsksRun ask = [this](std::function<void(const RunController&)> act) { OnRun(std::move(act)); };
     if (sheet == "compact") return CompactSheet(*view_.run->compact, focus_, ask);
     if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
     if (sheet == "request") return RequestSheet(request_);
-    if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
-    if (sheet == "reach") return ReachSheet(*view_.secrets);
+    if (sheet == "redact") {
+      return RedactSheet(*view_.secrets, secretsBusy_, [this](std::function<void(const settings::PrivacyController&)> act) {
+        redactedOn_ = view_.secrets->version;
+        AskPrivacy()(std::move(act));
+      });
+    }
+    if (sheet == "reach") {
+      return ReachSheet(*view_.secrets, [this] {
+        redactedOn_.reset();
+        inFiles_ = true;
+        DrawSheet();
+      });
+    }
+    if (sheet == "files") return FilesSheet();
+    if (sheet == "files-ask") {
+      auto question = settings::HarnessFilesQuestion(*view_.secrets, *filesAsked_, [this, asked = *filesAsked_] {
+        // once, and of the reading that was asked about
+        if (!view_.secrets || !settings::StillAsks(*view_.secrets, secretsBusy_, filesAsked_)) return;
+        filesAsked_.reset();
+        AskPrivacy()([asked](const settings::PrivacyController& c) { c.redactStore(asked.version, asked.index, asked.all); });
+        DrawSheet();
+      });
+      return question ? *std::move(question) : FilesSheet();
+    }
     if (sheet == "task") {
       return AttachedSendSheet(Sending(),
                                {.text = task_,
@@ -1025,7 +1080,7 @@ class RunScreen final : public Screen {
                                AskAttached());
     }
     if (sheet == "secrets") {
-      return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] {
+      return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] { redactedOn_ = view_.secrets->version; }, [this] {
         deciding_ = false;
         DrawSheet();
         Go("privacy");
@@ -1091,7 +1146,12 @@ class RunScreen final : public Screen {
         view_.secrets = left;
       }
     } else if (sheet == "reach") {
-      reachTold_ = true;
+      redactedOn_.reset();
+    } else if (sheet == "files") {
+      inFiles_ = false;
+    } else if (sheet == "files-ask") {
+      // back to the files
+      filesAsked_.reset();
     } else if (sheet == "output") {
       OnThread([](const ThreadController& c) { c.closeOutput(); });
     } else {
@@ -1211,8 +1271,11 @@ class RunScreen final : public Screen {
   int64_t stopVersion_ = 0;
   // the secrets found in the run are decided about
   bool deciding_ = false;
-  // where nothing reaches what was redacted was read
-  bool reachTold_ = false;
+  // the reading that something was redacted on, until what it doesn't reach was read
+  std::optional<int64_t> redactedOn_;
+  // the harnesses' own files, and the question about some of them
+  bool inFiles_ = false;
+  std::optional<settings::HarnessFilesAsked> filesAsked_;
   bool secretsBusy_ = false;
   // a task for the session that `offer_` names is written, or on its way there
   std::string offer_;

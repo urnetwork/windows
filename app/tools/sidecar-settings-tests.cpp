@@ -31,6 +31,7 @@
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/AutoApprovalWords.h"
 #include "Sidecar/Core/InvitationWords.h"
+#include "Sidecar/Core/HarnessFilesWords.h"
 #include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Core/NameWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
@@ -298,7 +299,8 @@ void TestAutoApprovalWords() {
   for (const char* id : {"memory", "device", "no_approvals", "off", "offline", "space", "changed", "absent", "engine"}) {
     CHECK(Is(SafetyCheckReasonKey(id), (std::string("auto_approvals_check_reason_") + id).c_str()));
   }
-  CHECK(Is(SafetyCheckReasonKey("browser"), "auto_approvals_browser_asks"));
+  // a browser's own page says that one
+  CHECK(!SafetyCheckReasonKey("browser"));
   CHECK(!SafetyCheckReasonKey("") && !SafetyCheckReasonKey("a_newer_one"));
   for (const char* kind : {"address", "enclave", "calendar", "service"}) {
     const DecidedKey did = AutoApprovalKey("approved", kind, true);
@@ -322,7 +324,7 @@ void TestNameWords() {
   // an error that this app doesn't know still says that nothing changed
   CHECK(!NameErrorKey(""));
   CHECK(Is(NameErrorKey(kNew), "name_error_failed"));
-  for (const char* id : {"changed", "expired", "limit", "name_taken", "not_started_here", "offline", "x_cancelled"}) {
+  for (const char* id : {"changed", "claim_open", "expired", "limit", "name_taken", "not_started_here", "offline", "x_cancelled"}) {
     CHECK(Is(NameErrorKey(id), (std::string("name_error_") + id).c_str()));
   }
   // anything else without words says nothing
@@ -713,6 +715,37 @@ void TestRemovalWords() {
   CHECK(!SignOutHintKey("") && !SignOutHintKey("of_a_later_core"));
 }
 
+// The files that harnesses keep themselves. Of a later core's status the file is still said to
+// hold the value, and a note without words is left out.
+void TestHarnessFilesWords() {
+  using namespace urnw::sidecar;
+  for (const char* kind :
+       {"transcript", "subagent", "spill", "snapshot", "paste", "history", "debug", "shell_snapshot", "database"}) {
+    CHECK(Is(HarnessFileKey(kind), (std::string("private_file_") + kind).c_str()));
+  }
+  CHECK(Is(HarnessFileKey("of_a_later_core"), "private_file_other"));
+  for (const char* status : {"found", "redacted", "next", "in_use", "gone", "ask_again", "version", "format", "linked",
+                             "size", "permission", "kept"}) {
+    CHECK(Is(HarnessFileStatusKey(status), (std::string("private_file_") + status).c_str()));
+  }
+  // the kind's own name is another word
+  CHECK(Is(HarnessFileStatusKey("database"), "private_file_in_database"));
+  CHECK(Is(HarnessFileStatusKey("of_a_later_core"), "private_file_kept"));
+  CHECK(HarnessFileCounts("found") && HarnessFileCounts("redacted") && !HarnessFileCounts("in_use"));
+  for (const char* note : {"left", "sealed", "snapshot"}) {
+    CHECK(Is(HarnessFileNoteKey(note, false), (std::string("private_file_note_") + note).c_str()));
+    CHECK(Is(HarnessFileNoteKey(note, true), (std::string("private_files_note_") + note).c_str()));
+  }
+  CHECK(!HarnessFileNoteKey("of_a_later_core", false));
+  CHECK(Is(HarnessFilesNoteKey("more"), "private_files_more"));
+  CHECK(Is(HarnessFilesNoteKey("unread"), "private_files_unread"));
+  CHECK(Is(HarnessFilesNoteKey("not_found"), "private_files_not_found"));
+  CHECK(!HarnessFilesNoteKey(""));
+  CHECK(Is(HarnessFilesSearchKey("go_on"), "private_files_go_on"));
+  CHECK(Is(HarnessFilesSearchKey("again"), "waiting_look_again"));
+  CHECK(!HarnessFilesSearchKey(""));
+}
+
 // The ways on where the computer couldn't ask for its unlock; one of a later core draws
 // nothing.
 void TestUnlockWays() {
@@ -730,6 +763,7 @@ void TestUnlockWays() {
 int main() {
   TestInvitationWords();
   TestRemovalWords();
+  TestHarnessFilesWords();
   TestUnlockWays();
   TestApprovalKeys();
   TestTeamStillNeedsWords();
