@@ -69,6 +69,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorBusy) return Loc("compute_redeem_rate_limited");
   if (errorId == urnet::SidecarComputeErrorMayNotBuy) return Loc("compute_may_not_buy");
   if (errorId == urnet::SidecarComputeErrorSalesClosed) return Loc("compute_sales_closed");
+  if (errorId == urnet::SidecarComputeErrorPlansClosed) return Loc("compute_plans_closed");
   if (errorId == urnet::SidecarComputeErrorOwnStorage) return Loc("plan_own_storage");
   if (errorId == urnet::SidecarComputeErrorTierOff) return Loc("model_tiers_enclave_off");
   if (errorId == urnet::SidecarComputeErrorOtherStore) return Loc("compute_plan_change_there");
@@ -95,6 +96,8 @@ hstring ReasonWords(const std::string& reason) {
   if (reason == urnet::SidecarComputeReasonSalesClosed || reason == urnet::SidecarComputeReasonNoCredits) {
     return Loc("compute_sales_closed");
   }
+  // no date, and nothing to press for it
+  if (reason == urnet::SidecarComputeReasonPlansClosed) return Loc("compute_plans_closed");
   if (reason == urnet::SidecarComputeReasonOwnStorage) return Loc("plan_own_storage");
   if (reason == urnet::SidecarComputeReasonCurrentPlan) return Loc("compute_plan_yours_already");
   if (reason == urnet::SidecarComputeReasonSmallerPlan) return Loc("compute_plan_larger_only");

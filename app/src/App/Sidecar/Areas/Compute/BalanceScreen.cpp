@@ -133,6 +133,12 @@ bool IsStoreRefund(const std::string& refundBy) {
 
 // `ask` opens its refund, for a credit that the card or a store gives back.
 kit::Row CreditRow(const Credit& credit, std::function<void()> ask) {
+  if (credit.kind == urnet::SidecarComputeCreditExtended) {
+    // it added none: what there was stays valid longer. No amount, no state, nothing to press
+    return {.key = credit.key,
+            .title = SayCount("compute_credit_extended", credit.extended_days, credit.extended_days),
+            .whole = true};
+  }
   kit::Row row{.key = credit.key, .title = CreditKindWords(credit.kind), .whole = true};
   // everything else lapses with the balance, whose day stands over it
   const bool lapses = credit.kind == urnet::SidecarComputeCreditPromotion && 0 < credit.left_nano_usd &&
@@ -961,9 +967,11 @@ Snapshot SampleCredits() {
                                        urnet::SidecarComputeCreditReversed, 15'000'000'000);
   const Credit adjusted = SampleCredit("k7", "2026-11-02", urnet::SidecarComputeCreditAdjustment,
                                        urnet::SidecarComputeCreditUsed, 250'000'000);
+  Credit extended = SampleCredit("k11", "2026-11-20", urnet::SidecarComputeCreditExtended, "", 0);
+  extended.extended_days = 3;
   SampleRows(now.credit_list, now.credit_rows,
-             urnet::SidecarComputeCreditRowList{bought, apple, google, plan, code, added, refunded, expired, reversed,
-                                                adjusted});
+             urnet::SidecarComputeCreditRowList{bought, apple, google, plan, code, added, refunded, extended, expired,
+                                                reversed, adjusted});
   return now;
 }
 

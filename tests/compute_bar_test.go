@@ -320,6 +320,14 @@ func TestComputeCredits(t *testing.T) {
 		"Promotion": "compute_credit_promotion", "Adjustment": "compute_credit_adjustment", "Paygo": "compute_tier_paygo"} {
 		ProvideRequire(t, "CreditKindWords", kinds, `if (kind == urnet::SidecarComputeCredit`+kind+`) return Loc("`+key+`");`)
 	}
+	// days that nobody could spend it add no credit: their line has no amount and no press
+	row := DefinitionBody(t, "BalanceScreen.cpp", screen, "kit::Row CreditRow(const Credit& credit, std::function<void()> ask) {")
+	extended, _, _ := strings.Cut(row, "kit::Row row{")
+	ProvideRequire(t, "CreditRow", extended, "if (credit.kind == urnet::SidecarComputeCreditExtended) {",
+		`SayCount("compute_credit_extended", credit.extended_days, credit.extended_days)`, "return {")
+	if strings.Contains(extended, "End::") || strings.Contains(extended, "press") || strings.Contains(extended, "nano_usd") {
+		t.Error("the line of an extension has an amount or something to press")
+	}
 	states := DefinitionBody(t, "BalanceScreen.cpp", screen, "hstring CreditStateWords(const Credit& credit) {")
 	for state, words := range map[string]string{"Open": "return left;", "Used": `Loc("compute_credit_used")`,
 		"Expired":  `Say("compute_credit_expired", BalanceIn(credit.expired_nano_usd))`,
@@ -335,6 +343,16 @@ func TestComputeCredits(t *testing.T) {
 		"controller.setActivityShown(list == OpenList::Activity);", "controller.setCreditsShown(list == OpenList::Credits);")
 	ProvideRequire(t, "DrawCredits", DefinitionBody(t, "BalanceScreen.cpp", screen, "void DrawCredits() {"),
 		"compute_credits_none", "compute_credits_unread", "compute_credits_not_allowed", "shown_->credit_read")
+}
+
+// The Compute plans can wait for enclaves while credit is on sale (decision 1533): the button
+// and a payment that was refused for it say so, and never that credit isn't on sale.
+func TestComputePlansClosed(t *testing.T) {
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanWords.cpp"))
+	ProvideRequire(t, "ErrorWords", DefinitionBody(t, "PlanWords.cpp", words, "hstring ErrorWords(const std::string& errorId, const hstring& other) {"),
+		`if (errorId == urnet::SidecarComputeErrorPlansClosed) return Loc("compute_plans_closed");`)
+	ProvideRequire(t, "ReasonWords", DefinitionBody(t, "PlanWords.cpp", words, "hstring ReasonWords(const std::string& reason) {"),
+		`if (reason == urnet::SidecarComputeReasonPlansClosed) return Loc("compute_plans_closed");`)
 }
 
 // The refund of a credit, over T7's Credits (DESIGN-COMPUTE 9.12, decision 1459). What
