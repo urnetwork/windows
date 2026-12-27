@@ -25,6 +25,7 @@
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Core/CloudRules.h"
+#include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
@@ -534,6 +535,37 @@ void TestSharedSessionWords() {
   CHECK(!SharedSessionDoneKey("task") && !SharedSessionDoneKey("stop") && !SharedSessionDoneKey(kNew));
 }
 
+// A rented computer's internet access (1577): every id has its words, one of a later core
+// doesn't pass for a way that can be chosen, and no sentence has a hole.
+void TestEnclaveInternetWords() {
+  using namespace urnw::sidecar;
+  CHECK(Is(InternetWayKey("auto"), "approval_word_internet_exits"));
+  CHECK(Is(InternetWayKey("exit"), "models_exits_exit"));
+  CHECK(Is(InternetWayKey("none"), "approval_word_internet_none"));
+  CHECK(Is(InternetWayKey("direct"), "approval_word_internet_straight"));
+  CHECK(!InternetWayKey("") && !InternetWayKey("of_a_later_core"));
+  CHECK(!InternetNoteKey("reading", "", "") && !InternetNoteKey("ready", "", "auto"));
+  CHECK(Is(InternetNoteKey("ready", "changing", "direct"), "bridge_internet_changing"));
+  CHECK(Is(InternetNoteKey("ready", "unread", ""), "bridge_internet_unread"));
+  CHECK(Is(InternetNoteKey("ready", "not_applied", "exit"), "bridge_internet_not_applied"));
+  CHECK(Is(InternetNoteKey("unasked", "", "none"), "bridge_internet_unasked"));
+  CHECK(Is(InternetNoteKey("unavailable", "", "auto"), "sidecar_state_unavailable"));
+  CHECK(Is(InternetNoteKey("unasked", "", ""), "sidecar_state_unavailable"));
+  CHECK(!InternetNoteKey("ready", "changing", ""));
+  CHECK(Is(InternetStepKey("working"), "bridge_internet_waits"));
+  CHECK(Is(InternetStepKey("failed"), "compute_launch_failed"));
+  CHECK(!InternetStepKey("") && !InternetStepKey("checking") && !InternetStepKey("confirm"));
+  CHECK(!InternetWhyNotKey(true, ""));
+  CHECK(Is(InternetWhyNotKey(false, "policy"), "models_exits_refused_policy"));
+  CHECK(Is(InternetWhyNotKey(false, "after_input"), "bridge_internet_after_input"));
+  CHECK(Is(InternetWhyNotKey(false, "unasked"), "bridge_internet_ask_later"));
+  CHECK(Is(InternetWhyNotKey(false, ""), "sidecar_state_unavailable"));
+  CHECK(Is(InternetWhyNotKey(false, "of_a_later_core"), "sidecar_state_unavailable"));
+  CHECK(Is(InternetWarningKey("took_input"), "approval_note_does_internet_after"));
+  CHECK(Is(InternetWarningKey("provider_sees"), "approval_note_does_straight"));
+  CHECK(!InternetWarningKey(""));
+}
+
 }  // namespace
 
 int main() {
@@ -546,6 +578,7 @@ int main() {
   TestCloudSignIn();
   TestFileLinkWords();
   TestNetworkShareWords();
+  TestEnclaveInternetWords();
   TestSettingToConfirmWords();
   TestOldVersionsWords();
   TestTeamChangeKeys();

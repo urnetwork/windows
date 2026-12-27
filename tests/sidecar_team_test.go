@@ -164,6 +164,33 @@ func TestSidecarRecoveryCodeThatWaits(t *testing.T) {
 		`if (waits && now.can_create_code) items.push_back(NoteItem("waits-replace", Loc("recovery_code_waits_replace")));`)
 }
 
+// How a rented computer reaches the internet (1577): the row's value is what the computer says
+// that it has, a choice goes with the version that was on the screen, and any way out of the
+// question but its yes is a no.
+func TestSidecarEnclaveInternetIsAskedFirst(t *testing.T) {
+	facts := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeEnclave.cpp"))
+	row := DefinitionBody(t, "BridgeEnclave.cpp", facts, "kit::Row InternetRow(")
+	ProvideRequire(t, "InternetRow", row, "const hstring way = InternetWay(internet.mode_id, internet.mode_name);",
+		"row.end = kit::End::Go(way);", "row.end = kit::End::Value(way);")
+	ProvideRequireOrder(t, "InternetRow", row, "row.end = kit::End::Busy(row.title);", "} else if (internet.can_change) {")
+	enclave := DefinitionBody(t, "BridgeEnclave.cpp", facts, "void AddEnclaveFacts(")
+	ProvideRequireOrder(t, "AddEnclaveFacts", enclave, `Loc("compute_launch_price")`, "if (enclave.internet) {")
+	ProvideRequireOrder(t, "AddEnclaveFacts", enclave, "if (enclave.internet) {", `Loc("bridge_enclave_delete")`)
+
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeScreen.cpp"))
+	_, asks, found := strings.Cut(page, "void ShowInternet(const urnet::SidecarBridgeEnclave* enclave) {")
+	asks, _, _ = strings.Cut(asks, "\n  }\n")
+	if !found {
+		t.Fatal("BridgeScreen.cpp has no question before an enclave's internet access is changed")
+	}
+	ProvideRequire(t, "ShowInternet", asks, "c.confirmEnclaveInternet(id);", "c.cancelEnclaveInternet(id);")
+	ProvideRequireOrder(t, "ShowInternet", asks, "internet->step_id == urnet::SidecarBridgeStepConfirm", "!internet->can_change")
+	ProvideRequireOrder(t, "ShowInternet", asks, "version = enclave->version", "c.chooseEnclaveInternet(id, version, key);")
+	if strings.Contains(asks, "pprove(") || strings.Contains(page, "gressPlan(") {
+		t.Error("the page answers the approval of an enclave's internet access itself")
+	}
+}
+
 // Deleting an enclave is asked first, says what is lost with it, and stands by itself under
 // Stop (PORTING-DELETE-COMPUTER). The approval is the core's to ask for: nothing here opens
 // or answers it, and one that was denied says nothing.

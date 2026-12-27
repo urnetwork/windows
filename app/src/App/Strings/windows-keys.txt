@@ -1623,6 +1623,14 @@ bridge_forward
 bridge_go_apps
 bridge_harness
 bridge_holds_more
+bridge_internet_after_input
+bridge_internet_ask_later
+bridge_internet_changing
+bridge_internet_not_applied
+bridge_internet_note
+bridge_internet_unasked
+bridge_internet_unread
+bridge_internet_waits
 bridge_label_scope
 bridge_list_truncated
 bridge_list_unavailable
