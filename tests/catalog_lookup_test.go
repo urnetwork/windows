@@ -84,6 +84,7 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"ErrorKey":      catalogLookupPlain,
 	"KeyLine":       catalogLookupPlain, // the wallet disconnect sheet's line (WalletDisconnectFlow.h)
 	"ShowLine":      catalogLookupPlain,
+	"AddMissing":    catalogLookupPlain, // what a takeout lacks, now or once it's done (Sidecar/Areas/Storage/TakeoutScreen.cpp)
 	"metric":        catalogLookupPlain,
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
@@ -144,6 +145,12 @@ var catalogNonLookupFunctionReasons = map[string]string{
 	"AddStep":        "a row's key; the words after it are found as literals (Sidecar/Areas/Burner/LoginEnd.cpp)",
 	"AddWords":       "a row's key, beside its words (Sidecar/Areas/Settings/ConnectionReplaces.cpp)",
 	"SampleCalendar": "a preview's made-up calendar (Sidecar/Areas/Settings/CalendarsScreen.cpp)",
+	"SampleChanged":  "a preview's made-up file (Sidecar/Areas/Storage/StorageConflictsScreen.cpp)",
+	"SampleConflict": "a preview's made-up file (Sidecar/Areas/Storage/StorageConflictsScreen.cpp)",
+	"SampleRefused":  "a preview's made-up file (Sidecar/Areas/Storage/StorageConflictsScreen.cpp)",
+	"invite":         "a preview's made-up invitation (Sidecar/Areas/Account/TeamInvitesScreen.cpp)",
+	"limit":          "a row's key, beside its title (Sidecar/Areas/Compute/PaygoPage.cpp)",
+	"say":            "a row's key, beside its words (Sidecar/Areas/Compute/BalanceScreen.cpp)",
 	"SampleChoice":   "a preview's made-up role, group or device (Sidecar/Areas/Account/TeamRulesScreen.cpp)",
 	"SampleDevice":   "a preview's made-up device (Sidecar/Areas/Storage/StorageMoveScreen.cpp)",
 	"SamplePerson":   "a preview's made-up person (Sidecar/Areas/Account/TeamGroupScreen.cpp)",
@@ -242,7 +249,58 @@ var catalogUnscannedTaggedKeyReasons = map[string]string{
 	// countdown, and the line in place of the expired copy
 	"crypto_invoice_bitcoin_confirmation_time":     cryptoPaySdkLineReason,
 	"crypto_invoice_bitcoin_awaiting_confirmation": cryptoPaySdkLineReason,
+
+	// what a limit says and what helps, by the sdk's keys (SidecarLimitText)
+	"limit_fact_access":             sidecarLimitReason,
+	"limit_fact_addresses":          sidecarLimitReason,
+	"limit_fact_changes":            sidecarLimitReason,
+	"limit_fact_credit":             sidecarLimitReason,
+	"limit_fact_data":               sidecarLimitReason,
+	"limit_fact_dns":                sidecarLimitReason,
+	"limit_fact_mail_addresses":     sidecarLimitReason,
+	"limit_fact_mail_addresses_day": sidecarLimitReason,
+	"limit_fact_mail_burst":         sidecarLimitReason,
+	"limit_fact_mail_day":           sidecarLimitReason,
+	"limit_fact_mail_outside":       sidecarLimitReason,
+	"limit_fact_mail_people":        sidecarLimitReason,
+	"limit_fact_mail_people_day":    sidecarLimitReason,
+	"limit_fact_mail_size":          sidecarLimitReason,
+	"limit_fact_mail_size_day":      sidecarLimitReason,
+	"limit_fact_other":              sidecarLimitReason,
+	"limit_fact_plan":               sidecarLimitReason,
+	"limit_fact_requests":           sidecarLimitReason,
+	"limit_fact_review":             sidecarLimitReason,
+	"limit_fact_rules":              sidecarLimitReason,
+	"limit_fact_storage":            sidecarLimitReason,
+	"limit_fact_store_cap":          sidecarLimitReason,
+	"limit_fact_store_disk":         sidecarLimitReason,
+	"limit_fact_uploads":            sidecarLimitReason,
+	"limit_fact_verify":             sidecarLimitReason,
+	"limit_help_credit":             sidecarLimitReason,
+	"limit_help_disconnect":         sidecarLimitReason,
+	"limit_help_later":              sidecarLimitReason,
+	"limit_help_new":                sidecarLimitReason,
+	"limit_help_new_mail":           sidecarLimitReason,
+	"limit_help_plan":               sidecarLimitReason,
+	"limit_help_remove":             sidecarLimitReason,
+	"limit_help_remove_plan":        sidecarLimitReason,
+	"limit_help_review":             sidecarLimitReason,
+	"limit_help_smaller":            sidecarLimitReason,
+	"limit_help_smaller_plan":       sidecarLimitReason,
+	"limit_help_space":              sidecarLimitReason,
+	"limit_help_space_plan":         sidecarLimitReason,
+	"limit_help_stop":               sidecarLimitReason,
+	"limit_help_stop_plan":          sidecarLimitReason,
+	"limit_help_verify":             sidecarLimitReason,
+	"limit_help_wait":               sidecarLimitReason,
+	"limit_help_wait_plan":          sidecarLimitReason,
+
+	"unsaved_queue_full": "nothing here writes a file through the storage's queue, and no view controller " +
+		"passes its refusal on (EVS_QUEUE_FULL)",
 }
+
+const sidecarLimitReason = "a limit's sentence or its help, which the sdk hands out by its key " +
+	"(urnet::SidecarLimitText's fact_key, help_key and offer_key), looked up by Sidecar/Shell/LimitWords.cpp LimitText"
 
 const cryptoPaySdkLabelReason = "a crypto payment label the sdk hands out by its key " +
 	"(urnet::cryptoPaymentTabs, urnet::cryptoAssetLabelKey), looked up by CryptoPayViews.cpp PaymentLabel"
@@ -258,6 +316,9 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 		"and a portable copy's download is described as checked against GitHub's SHA-256",
 	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
+	"delete_account_save_first": "it stands where the readable copy can't be taken out; this app always can, and says " +
+		"delete_account_take_out_first (SettingsSheets.cpp)",
+	"team_wait_leave": "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
 }
 
 // The words of sidecar screens that are not in the app yet, by the prefix of
