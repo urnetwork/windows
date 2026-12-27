@@ -15,6 +15,8 @@ UpdateChecker& Updates() { return urnw::App().updates(); }
 bool HostedProxiesPartOfPro() { return urnw::App().HostedProxies().partOfPro; }
 bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
+bool ConnectsOnLaunch() { return urnw::App().ConnectsOnLaunch(); }
+void SetConnectsOnLaunch(bool on) { urnw::App().SetConnectsOnLaunch(on); }
 bool TrialReminderOn() { return urnw::App().TrialReminderOn(); }
 void SetTrialReminderOn(bool on) { urnw::App().SetTrialReminderOn(on); }
 bool DataPlanAlertsOn() { return urnw::App().DataPlanAlertsOn(); }

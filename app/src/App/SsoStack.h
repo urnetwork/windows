@@ -1,12 +1,14 @@
 // The single sign-on stack of the sign-in screen and of Settings' Add sign-in
 // method sheet: Google, Apple, Microsoft and X, in that order, as buttons of
-// one look (SsoButton.h). The sdk decides which of them show
-// (sso_sign_in_methods.go): both screens render its SignInStack with no api
-// list (SdkHost::SignInStack), its DefaultSignInMethods that this build runs,
-// in the stack's order: Google, Apple, Microsoft and X once the sdk's default
-// lists all four. Neither screen asks the api which providers it completes
-// (owner, 2026-12-07: "assume microsoft and x will be there on the next app
-// release. we can't ping the api when the app opens").
+// one look (SsoButton.h). The sdk decides which of them show, and which the
+// server switched off for now (sign_in_methods_view_controller.go, followed by
+// SignInMethods.h): a service with a security problem can be switched off for
+// everyone at once. The sign-in screen draws what the sdk knows at once, and
+// asks the server when it shows: an app that is signed in asks nothing. A
+// service that is off keeps its place there, greyed, and a click on it says what
+// to do instead of starting a sign-in the server refuses. The Add sign-in method
+// sheet draws the sdk's default stack (SdkHost::SignInStack) and shows the
+// server's refusal.
 //
 // This build runs all four, each in the default browser: Google's and Apple's
 // own web flows with the api's callback, Microsoft's and X's through the api's
@@ -73,6 +75,21 @@ constexpr std::string_view ButtonKey(Provider provider) {
   return "";
 }
 
+// The service's name, in the line that says its sign-in is off.
+constexpr std::string_view ServiceNameKey(Provider provider) {
+  switch (provider) {
+    case Provider::Google:
+      return "google";
+    case Provider::Apple:
+      return "apple";
+    case Provider::Microsoft:
+      return "microsoft";
+    case Provider::X:
+      return "x";
+  }
+  return "";
+}
+
 // The app's own line for a refused sign-in with `provider` (an api name)
 // whose server sent no words a person can read (the sdk's SignInRefusalText
 // answered ""): Microsoft's and X's own, the sign-in screen's for Google,
@@ -84,7 +101,7 @@ constexpr std::string_view RefusalLineKey(std::string_view provider) {
   return "there_was_an_error_logging_in";
 }
 
-// The providers this build runs, SignInStack's build list: every one.
+// The providers this build runs, the sdk's build list: every one.
 inline std::vector<std::string> BuildMethods() {
   std::vector<std::string> methods;
   for (Provider provider : kProviders) methods.emplace_back(MethodName(provider));
@@ -103,6 +120,44 @@ inline std::vector<Provider> StackProviders(std::vector<std::string> const& stac
     providers.push_back(*provider);
   }
   return providers;
+}
+
+// One button of the sign-in screen: its service, and whether the server switched
+// it off for now.
+struct Row {
+  Provider provider = Provider::Google;
+  bool off = false;
+  friend bool operator==(Row const&, Row const&) = default;
+};
+
+// The sdk's rows (urnet::SignInMethodRow: Method, Off) as the buttons to show,
+// in its order; a name is skipped as StackProviders skips it.
+template <typename SdkRows>
+std::vector<Row> StackRows(SdkRows const& sdkRows) {
+  std::vector<Row> rows;
+  for (auto const& sdkRow : sdkRows) {
+    const std::optional<Provider> provider = ProviderFor(sdkRow.Method);
+    if (!provider) continue;
+    if (std::any_of(rows.begin(), rows.end(),
+                    [&](Row const& row) { return row.provider == *provider; })) {
+      continue;
+    }
+    rows.push_back({*provider, sdkRow.Off});
+  }
+  return rows;
+}
+
+inline std::vector<Provider> ProvidersOf(std::vector<Row> const& rows) {
+  std::vector<Provider> providers;
+  for (Row const& row : rows) providers.push_back(row.provider);
+  return providers;
+}
+
+// Whether the server switched the service off. One that is not among the rows
+// is not off: nothing is known of it, and the server answers for itself.
+inline bool IsOff(std::vector<Row> const& rows, Provider provider) {
+  return std::any_of(rows.begin(), rows.end(),
+                     [&](Row const& row) { return row.provider == provider && row.off; });
 }
 
 }  // namespace urnw::sso

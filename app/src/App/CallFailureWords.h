@@ -87,6 +87,24 @@ inline Words WordsFor(CallAnswer const& answer) {
   return Words{};
 }
 
+// The code of an email or phone added to the account: a failed verify's kinds
+// (urnet::VerifyRefusalKind*, urnet::verifyRefusalKindForError), which
+// SettingsSheets.cpp holds to the sdk's.
+inline constexpr std::string_view kVerifyCodeRefused = "code";
+inline constexpr std::string_view kVerifyTooManyTries = "too_many_tries";
+inline constexpr std::string_view kVerifyUnreachable = "unreachable";
+inline constexpr std::string_view kVerifyBusy = "busy";
+
+// Its line, the verify step's (LoginPage::RenderVerifyStep) for a refused code
+// and for one that was not checked: too many tries, no answer, a busy server.
+inline std::string_view VerifyKeyFor(std::string_view kind) {
+  if (kind == kVerifyCodeRefused) return "verify_input_invalid";
+  if (kind == kVerifyTooManyTries) return "account_too_many_tries";
+  if (kind == kVerifyUnreachable) return "site_payment_error_network";
+  if (kind == kVerifyBusy) return "api_error_busy";
+  return "something_went_wrong";
+}
+
 // The line a sheet shows when there is no text: the words' own, else the
 // sheet's.
 inline std::string_view KeyOr(Words const& words, std::string_view screenKey) {

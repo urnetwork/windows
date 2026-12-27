@@ -13,6 +13,7 @@
 #include <winrt/Windows.ApplicationModel.Activation.h>
 
 #include "AuthLink.h"
+#include "CrashHandler.h"
 #include "DataInfo.h"
 #include "Ids.h"
 #include "LaunchAtStartup.h"
@@ -116,6 +117,9 @@ std::wstring DeepLinkFromCommandLine(std::wstring_view commandLine) {
 
 // "Notify me when my internet is slow" in app_prefs.json (AppController::SlowInternetNotify).
 constexpr char kSlowInternetNotifyPrefKey[] = "notify_slow_internet";
+// "Connect automatically when the app starts" in app_prefs.json
+// (AppController::ConnectsOnLaunch), by the name the Linux app gives it.
+constexpr char kConnectOnLaunchPrefKey[] = "connect_on_launch";
 // "Trial reminder" in app_prefs.json (AppController::TrialReminderOn), and
 // the id of the trial reminder that showed (substate::KeptIdAcrossRuns): the
 // sdk's scheduledReminderId at the next start.
@@ -393,10 +397,15 @@ void AppController::Start() {
   });
   sdk_.SetStartWaitHandler([this](StartWaitChange change) {
     OnUi([this, change] {
+      // a pressed Connect that waits on its balance is not a recorded gesture yet
+      connectOnLaunch_.Cancel();
       if (!windowVisible_ || !window_) return;  // resynced on show
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
         self->OnStartWaitChanged(change);
     });
+  });
+  sdk_.SetSessionLookedForHandler([this](bool sessionRuns) {
+    OnUi([this, sessionRuns] { OnSessionLookedFor(sessionRuns); });
   });
 
   // SDK state -> tray + window (marshaled onto the UI thread).
@@ -453,6 +462,7 @@ void AppController::Start() {
     OnUi([this, notice = std::move(notice)] { OnProxyDeviceJoined(notice); });
   });
   slowNotify_ = LoadAppPrefs().value(kSlowInternetNotifyPrefKey, true);
+  connectsOnLaunch_ = LoadAppPrefs().value(kConnectOnLaunchPrefKey, false);
   failsafeNotice_ = FailsafeNotice(LoadAppPrefs().value(kFailsafeAnnouncedPrefKey, false));
   // The trial reminder's switch (on by default) and the id of the one that
   // showed (SubscriptionState.h). Its plan is applied with each session
@@ -640,6 +650,11 @@ void AppController::Start() {
         L"notification area — quit it from there.",
         L"SdkHost::Initialize returned false; the SDK's own error is in the log.");
   }
+  // This launch's one connect, when the user turned it on. Before the resume
+  // pass's answer can run, which is posted to this thread. The preview of the
+  // signed-in screens (Startup.h) connects nothing.
+  connectOnLaunch_.Launched(connectsOnLaunch_ && PreviewUiDestination().empty(),
+                            sdk_.IsLoggedIn(), CountingMillis());
   // The theme (Theme.h), from the appearance the sdk's local state keeps, before
   // any window exists; with no local state it reads Auto. A change the sdk
   // reports (its listener, a new network space) comes back to this thread.
@@ -669,6 +684,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // process to end and starts the app itself, instead of being queued for a
   // window this thread will never show (InstanceHandover.h).
   BeginExiting();
+  // the app was asked to end: a crash from here on is not one it closes by
+  DisarmCrashHandler();
   // First, and joined: the checker's worker is the one thread here that does
   // long blocking I/O (a zip download), and it polls its stop flag between
   // reads, so this is bounded — see UpdateChecker::Stop.
@@ -709,6 +726,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   balance_.Stop();
   // the controller closes; a saved invoice stays for the next launch
   cryptoInvoice_.Stop(/*signedOut=*/false);
+  // before the window: its close then answers no question, and the next start asks
+  if (crashReports_) crashReports_->Close();
   // the Pro features controller and its hourly read end with the app
   CloseProFeatures();
   // the claim too; its notification's moment is kept for the next launch
@@ -808,6 +827,8 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
   if (state == AuthState::Authenticating || state == AuthState::LoggedOut) {
     SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
   }
+  // a sign-in later in this run connects nothing by itself
+  if (state == AuthState::LoggedOut) connectOnLaunch_.Cancel();
   UpdateTray();
   // balance store lifecycle follows the session. A repeated LoggedIn push is a
   // device re-registration (guest upgrade): restart the store so the plan
@@ -909,6 +930,9 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
       (previous == AuthState::Authenticating || previous == AuthState::Error)) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
+  // the network space in use can be another one, and a report waits for a session
+  // to send it with
+  ObserveCrashQuestion();
   // a window already on screen when the sign-in lands
   ObserveWelcomeBack();
 }
@@ -1040,6 +1064,22 @@ void AppController::ObserveSlowInternet() {
   }
 }
 
+void AppController::SetConnectsOnLaunch(bool on) {
+  if (on == connectsOnLaunch_) return;
+  LogInfo("app: connecting when the app starts was switched {}", on ? "on" : "off");
+  connectsOnLaunch_ = on;
+  SaveAppPref(kConnectOnLaunchPrefKey, on);
+}
+
+void AppController::OnSessionLookedFor(bool sessionRuns) {
+  if (!connectOnLaunch_.Answered(sessionRuns, CountingMillis()) || !sdk_.IsLoggedIn()) return;
+  // The user's own switch stands for the press (SdkHost.cpp, D8): the Connect
+  // button's path from its gate on, so out of balance it shows the upgrade path,
+  // and with no network it shows connecting until there is one.
+  LogInfo("app: connecting, as the user has it for each start of the app");
+  sdk_.ConnectOnLaunch();
+}
+
 void AppController::SetSlowInternetNotify(bool on) {
   slowNotify_ = on;
   SaveAppPref(kSlowInternetNotifyPrefKey, on);
@@ -1058,6 +1098,25 @@ void AppController::SetConnectionRemindersEnabled(bool on) {
   reengage->SetRemindersEnabled(on);
   // the sdk's plan with the switch as it is now: none while it is off
   reminders_.Reschedule();
+}
+
+void AppController::SetCrashReports(std::shared_ptr<urnet::CrashReportStore> store) {
+  if (!store) return;
+  crashReports_ = std::make_unique<CrashReportPrompt>(std::move(store), [this] {
+    OnUi([this] { ObserveCrashQuestion(); });
+  });
+}
+
+void AppController::ObserveCrashQuestion() {
+  if (!crashReports_ || !windowVisible_ || !window_) return;
+  // after the presentation or the auth push that brought it here has rendered
+  OnUi([this] {
+    if (!crashReports_ || !windowVisible_ || !window_ || !sdk_.apiReady()) return;
+    crashReports_->Follow(sdk_.api());
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      self->OfferCrashQuestion();
+    }
+  });
 }
 
 void AppController::ObserveWelcomeBack() {
@@ -1855,6 +1914,8 @@ std::optional<health::State> AppController::HeldTrayHealth() const {
 }
 
 void AppController::OnTapRecorded(std::uint64_t gesture, taphold::Kind kind) {
+  // a connect or a disconnect settles the launch's own (ConnectOnLaunch.h)
+  connectOnLaunch_.Cancel();
   trayTap_ = taphold::AfterTap(trayTap_, taphold::Hold{.gesture = gesture, .kind = kind});
   UpdateTray();
   if (!windowVisible_ || !window_) return;  // forwarded on show
@@ -2312,6 +2373,8 @@ void AppController::ReconcileWindowPresentation() {
                                                         : StartWaitChange::Ended);
     if (authState_ == AuthState::LoggedIn) balance_.Refresh();
   }
+  // the first screen of this run, signed in or not
+  ObserveCrashQuestion();
   // the first signed-in window of this run, once the tunnel's state is known
   ObserveWelcomeBack();
   // ...and each return after it

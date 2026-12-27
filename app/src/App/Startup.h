@@ -32,6 +32,10 @@ namespace urnw {
 // initializer runs from a CRT initializer, ahead of every line we own.
 void StartupLogInit();
 
+// The Windows version, "10.0.26100", as Windows has it whatever the app's manifest
+// says; "unknown" when it does not answer.
+std::wstring WindowsVersion();
+
 // One line per environment fact the look-alike startup failures are told apart
 // by: App Runtime presence + path (the path carries the version), resources.pri,
 // the SDK dll, the log file, the service pipe. Logged at startup and printed by

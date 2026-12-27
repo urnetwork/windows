@@ -102,7 +102,7 @@ func TestConnectPillStackFollowsThePage(t *testing.T) {
 		regexp.QuoteMeta("state.Platform = urnet::SplitPlatformWindows;"),
 		regexp.QuoteMeta("state.Pro = w_.isPro();"),
 		regexp.QuoteMeta("state.WindowType = urnw::WindowTypeFor(SelectedMode());"),
-		regexp.QuoteMeta("state.PostQuantumEncryption = w_.PostQuantumToggle().IsOn();"),
+		regexp.QuoteMeta("state.PostQuantumEncryption = postQuantumEncryption_;"),
 		regexp.QuoteMeta("state.ConnectionStatus = RenderedConnectionStatus();"),
 		regexp.QuoteMeta("urnet::connectPillStackFor(state)"),
 		regexp.QuoteMeta("if (rows != pillRows_) {"),
@@ -110,7 +110,7 @@ func TestConnectPillStackFollowsThePage(t *testing.T) {
 		regexp.QuoteMeta("PlacePillStack();"))
 	quitRequireSequence(t, "ConnectPage::SeedConnectControls",
 		DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::SeedConnectControls() {"),
-		regexp.QuoteMeta("w_.PostQuantumToggle().IsOn(settings.postQuantum);"),
+		regexp.QuoteMeta("postQuantumEncryption_ = settings.postQuantum;"),
 		regexp.QuoteMeta("ApplyPillStack();"))
 	quitRequireSequence(t, "ConnectPage::PushPerformanceSettings",
 		DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::PushPerformanceSettings() {"),

@@ -118,6 +118,19 @@ void TestARefusalWithoutWordsIsStillAFailure() {
   Check(none.failed && none.text.empty() && none.key.empty(), "no answer at all: the sheet's line");
 }
 
+// The code of an email or phone added to the account: a refused code, a code
+// that was not checked and why, and any other failure each have their line.
+void TestTheVerifyLine() {
+  Check(callwords::VerifyKeyFor("code") == "verify_input_invalid", "a refused code");
+  Check(callwords::VerifyKeyFor("too_many_tries") == "account_too_many_tries", "too many tries");
+  Check(callwords::VerifyKeyFor("unreachable") == "site_payment_error_network", "no answer");
+  Check(callwords::VerifyKeyFor("busy") == "api_error_busy", "a busy server");
+  for (const char* kind : {"failed", "session_limit", "", "a_newer_kind"}) {
+    Check(callwords::VerifyKeyFor(kind) == "something_went_wrong",
+          std::string("any other failure: the sheet's line (") + kind + ")");
+  }
+}
+
 void TestTheAuthCodeLine() {
   Check(!authcode::StatusFor(Answered(), false, true).failed, "a code: nothing to say");
   const callwords::Words limit = authcode::StatusFor(Refused(""), true, false);
@@ -158,6 +171,7 @@ int main() {
   TestTheWords();
   TestACallFailureReadsByItsKind();
   TestARefusalWithoutWordsIsStillAFailure();
+  TestTheVerifyLine();
   TestTheAuthCodeLine();
   TestTheAuthCodeLineReadsTheKind();
   std::cout << (gCases - gFailures) << "/" << gCases << " call failure words checks passed\n";

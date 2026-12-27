@@ -159,7 +159,7 @@ handle:
   says what its traffic is doing instead. A paying account refused at a data
   limit gets the same alert in words for the limit.
 - **UI** — connect flow, account, wallet/payouts, leaderboard, settings, split
-  tunnel, and a developer/reliability screen behind an app-wide Advanced Mode
+  tunnel, and a developer screen (measurements and exits) behind an app-wide Advanced Mode
   toggle.
 - **Updater** — `UpdateChecker`, because the Store does not push EXE/MSI
   updates (see `app/STORE.md`). It installs the official MSI from

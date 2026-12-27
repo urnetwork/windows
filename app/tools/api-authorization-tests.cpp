@@ -85,11 +85,22 @@ int main(int argc, char** argv) {
       Squeezed(FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked()"));
   Expect(restore.find("byJwt = storedSignIn_.byJwt;") != std::string::npos,
          "the stored user jwt is what goes back");
-  Expect(restore.find("if (!byJwt.empty()) api_->setByJwt(byJwt);") != std::string::npos,
-         "an empty stored jwt is never installed");
+  const std::string named = " api_->setNetworkCredentialStore(*localState_);";
+  Expect(restore.find("if (byJwt.empty()) return; try { api_->setByJwt(byJwt);" + named) !=
+             std::string::npos,
+         "an empty stored jwt is never installed, and another with the store it is renewed in");
+
+  // a launch and a network switch name the store too: with no session no device
+  // does, and a jwt without its store is never renewed
+  for (const char* signature : {"bool SdkHost::Initialize(", "bool SdkHost::ApplyNetworkServer("}) {
+    Expect(Squeezed(FunctionBody(host, signature)).find("api_->setByJwt(stored.byJwt);" + named) !=
+               std::string::npos,
+           std::string(signature) + "...) names the store of the stored sign-in it installs");
+  }
 
   // each teardown that leaves the person signed in, by its arguments: a dead
-  // service's session, a Disconnect or a stale session, a refused device rpc
+  // service's session, a Disconnect or a stale session, a refused device rpc.
+  // The credential goes back behind the catch, so after a failed one too
   const std::string code = Squeezed(host);
   for (const char* log : {"teardown of the dead session failed",
                           "teardown of the stale session failed",
@@ -100,8 +111,8 @@ int main(int argc, char** argv) {
     const bool found = begin != std::string::npos;
     Expect(found, std::string("no teardown logs \"") + log + "\"");
     if (!found) continue;
-    const std::size_t end = code.find(';', begin);
-    Expect(code.compare(end, restored.size() + 2, "; " + restored) == 0,
+    const std::string caught = std::string(log) + ": {}\", e.what()); } " + restored;
+    Expect(code.compare(failed, caught.size(), caught) == 0,
            std::string("the api's credential goes back right after the teardown that logs \"") +
                log + "\"");
   }
