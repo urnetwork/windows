@@ -59,8 +59,8 @@ void AddPlaces(std::vector<kit::Item>& items, const urnet::SidecarProgramRunForm
                           .title = place.this_ ? Loc("programs_place_this_device") : NameText(place.name),
                           .whole = true,
                           .end = kit::End::Choice(place.key == form.place_key),
-                          .press = [pick = acts.place, key = place.key] { pick(key); },
-                          .enabled = !starts});
+                          .enabled = !starts,
+                          .press = [pick = acts.place, key = place.key] { pick(key); }});
   }
   items.push_back({.key = "where", .part = std::move(group)});
 }
