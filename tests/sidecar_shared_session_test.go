@@ -37,6 +37,8 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 	ways := memberBody(t, list, "void AddWays(std::vector<kit::Item>& items, const Use& use, const Session& session) {")
 	requireInOrder(t, listName, ways, "if (session.can_ask) {", "StartAsk(key);", "if (use.state_id != urnet::SidecarAgentUseEnded) {", "c.askGiveUp(key);")
 	requireInOrder(t, listName, memberBody(t, list, "kit::Row RowOf(const Session& session) {"), "if (session.can_open) {", "c.openUse(key);", "if (session.can_take_back")
+	requireInOrder(t, listName, DefinitionBody(t, "SharedSessionsScreen.cpp", list, "hstring StateWords("),
+		`Say("repo_access_waiting",`, "session.can_open", "SessionAccessText(session.level_id, session.until_millis, session.limit_text)")
 
 	// a task that wasn't taken stays in the field, and is never sent again by itself
 	if got := strings.Count(list, "task_.clear();"); got != 1 {

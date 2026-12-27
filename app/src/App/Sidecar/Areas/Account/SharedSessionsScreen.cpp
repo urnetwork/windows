@@ -41,7 +41,11 @@ using pages::Loc;
 // Where the person stands with it.
 hstring StateWords(const Session& session) {
   if (session.state_id == urnet::SidecarTeamAgentWaiting) {
-    return Say("repo_access_waiting", InSentence(DateTimeText(session.answer_until_millis)));
+    // while a request for more waits, what they have stands
+    return bot::RowLines({Say("repo_access_waiting", InSentence(DateTimeText(session.answer_until_millis))),
+                          session.can_open
+                              ? SessionAccessText(session.level_id, session.until_millis, session.limit_text)
+                              : hstring{}});
   }
   if (session.state_id == urnet::SidecarTeamAgentAllowed) {
     return SessionAccessText(session.level_id, session.until_millis, session.limit_text);
@@ -465,8 +469,15 @@ Snapshot SampleSessions(size_t count) {
   all[4].level_id = urnet::SidecarAgentLevelLook;
   all[4].work_id = urnet::SidecarAgentWorkAway;
   all[3].can_open = all[4].can_open = true;
+  // one who may look asked for more
+  Session more = SampleSession("site-more", urnet::SidecarTeamAgentWaiting, "render-server");
+  more.can_open = more.can_take_back = true;
+  more.level_id = urnet::SidecarAgentLevelLook;
+  more.work_id = urnet::SidecarAgentWorkWaits;
+  more.answer_until_millis = more.until_millis = kSampleUntil;
   // it takes no requests, and nobody has a name for whose it is
   all[8].closed = true;
+  all.push_back(std::move(more));
   Session own = SampleSession("release-notes", urnet::SidecarTeamAgentOwn, "this-laptop");
   own.person_name = "dana@northwind.example";
   all.push_back(std::move(own));
@@ -521,7 +532,7 @@ void AddSharedSessions(Areas& areas) {
   };
   add("shared-sessions-none", SampleSessions(0));
   add("shared-sessions-one", SampleSessions(1));
-  const Snapshot all = SampleSessions(10);
+  const Snapshot all = SampleSessions(11);
   add("shared-sessions", all);
   Snapshot offline = all;
   offline.read = SampleRead("content", "offline", true);
