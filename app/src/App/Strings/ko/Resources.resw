@@ -7104,6 +7104,42 @@
     <value>모든 받은편지함</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
+  <data name="burner_allow_domain" xml:space="preserve">
+    <value>{}(으)로 보내기 허용</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.</comment>
+  </data>
+  <data name="burner_allow_domain_body" xml:space="preserve">
+    <value>메일 서버를 인증할 수 없어, 활성 상태의 URnetwork 에지 서버가 보내는 내용을 읽을 수 있습니다. 기간이 끝날 때까지 이 기기에서 {}(으)로 보내는 모든 메일에 적용됩니다. 얼마 동안 허용할까요?</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.</comment>
+  </data>
+  <data name="burner_allow_domain_write" xml:space="preserve">
+    <value>{}(으)로 다시 쓰기</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.</comment>
+  </data>
+  <data name="burner_allowed_domains" xml:space="preserve">
+    <value>허용한 도메인</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.</comment>
+  </data>
+  <data name="burner_allowed_domains_note" xml:space="preserve">
+    <value>이 기기는 메일 서버를 인증할 수 없어도 이 도메인으로 메일을 보냅니다.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.</comment>
+  </data>
+  <data name="burner_allowed_end" xml:space="preserve">
+    <value>허용 끝내기</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.</comment>
+  </data>
+  <data name="burner_allowed_full" xml:space="preserve">
+    <value>이 기기에는 허용한 도메인을 더 추가할 수 없습니다. 먼저 하나의 허용을 끝내세요.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.</comment>
+  </data>
+  <data name="burner_allowed_no_end" xml:space="preserve">
+    <value>직접 끝낼 때까지 허용</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.</comment>
+  </data>
+  <data name="burner_allowed_until" xml:space="preserve">
+    <value>{}까지 허용</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.</comment>
+  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>승인하면 이 주소가 생성됩니다.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -8292,6 +8328,14 @@
     <value>앱이 잠겨 있는 동안 메일이 일시 중지됩니다.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_receive_here" xml:space="preserve">
+    <value>여기서 메일 받기</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.</comment>
+  </data>
+  <data name="burner_mail_receive_here_ask" xml:space="preserve">
+    <value>네트워크의 다른 기기가 메일을 받고 있으며, 그 기기에 연결할 수 없습니다. 그 기기를 다시 쓸 수 없다면 이제부터 이 기기가 메일을 받을 수 있습니다. 이전 기기에 있는 메일과 주소는 옮겨지지 않습니다.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.</comment>
+  </data>
   <data name="burner_mail_starts_at" xml:space="preserve">
     <value>메일은 {}부터 들어옵니다. 그때까지 보낸 사람은 다시 시도합니다.</value>
     <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
@@ -8359,6 +8403,18 @@
   <data name="burner_mail_turned_off_ask" xml:space="preserve">
     <value>소유자나 관리자가 다시 켤 수 있습니다.</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_waits" xml:space="preserve">
+    <value>메일함에 들어오기를 기다리는 중</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.</comment>
+  </data>
+  <data name="burner_mail_waits_more" xml:space="preserve">
+    <value>기다리는 메시지가 더 있습니다.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.</comment>
+  </data>
+  <data name="burner_mail_waits_note" xml:space="preserve">
+    <value>URnetwork의 저장공간이 지금은 새 항목을 받지 않아 이 메시지는 아직 열 수 없습니다. 저장공간이 포함된 요금제를 이용하거나 메일을 옮기고 나면 메일함에 들어옵니다.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>스팸으로 표시</value>
@@ -9308,10 +9364,6 @@
     <value>{}에서 확인함</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
-  <data name="burner_secrets_in_app" xml:space="preserve">
-    <value>아직 ur.io에서는 비밀번호를 볼 수 없습니다. 앱에서 이 로그인 정보를 여세요.</value>
-    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
-  </data>
   <data name="burner_send" xml:space="preserve">
     <value>보내기</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -9599,6 +9651,14 @@
   <data name="calendar_links_writable" xml:space="preserve">
     <value>일정 읽기 및 추가 가능</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
+  </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>URnetwork가 이것을 캘린더에 추가하지 않았습니다. 추가를 허용하는 연결된 캘린더가 없었습니다.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>에이전트의 제안</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>코드를 스캔하려면 카메라 접근 권한이 필요합니다.</value>
@@ -9940,6 +10000,10 @@
     <value>Google 로그인은 이 기기에만 남습니다. URnetwork는 이를 볼 수 없습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
+  <data name="cloud_key_does" xml:space="preserve">
+    <value>이 앱이 만드는 것을 시작, 중지, 크기 변경, 삭제하고, 머신의 시작 메시지를 읽고, 내 기기의 액세스를 추가하거나 제거할 수 있는 키입니다. 새 머신을 만드는 것을 포함해 그 밖의 일은 할 수 없습니다.</value>
+    <comment>Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.</comment>
+  </data>
   <data name="cloud_key_in_browser" xml:space="preserve">
     <value>키는 이 브라우저에 남습니다. 여기에서 ur.io 데이터를 지우면 이 브라우저로는 더 이상 머신을 관리할 수 없습니다. 내 기기 중 하나에서 {0}에 다시 로그인하거나 {0} 콘솔에서 관리하세요.</value>
     <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
@@ -10139,10 +10203,6 @@
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>Google Cloud 또는 AWS 계정의 인덱서나 엔클레이브로, 요금은 해당 계정에 청구됩니다.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_in_app" xml:space="preserve">
-    <value>내 클라우드는 휴대전화나 컴퓨터의 URnetwork 앱에서 설정하세요.</value>
-    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>지금은 이 기기에서 내 클라우드를 설정할 수 없습니다.</value>
@@ -10380,6 +10440,14 @@
     <value>진행 중인 작업용으로 보류됨</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
   </data>
+  <data name="compute_hold" xml:space="preserve">
+    <value>이 네트워크의 컴퓨팅이 일시 중지되었습니다. 클라우드 컴퓨터는 중지되었으며, 동기화된 내용은 그대로 있습니다. 고객 지원에 문의하세요.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.</comment>
+  </data>
+  <data name="compute_hold_refused" xml:space="preserve">
+    <value>이 네트워크의 컴퓨팅이 일시 중지되었습니다. 고객 지원에 문의하세요.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.</comment>
+  </data>
   <data name="compute_holder_cathedral" xml:space="preserve">
     <value>Cathedral: URnetwork와 Cathedral은 내부에서 명령을 실행할 수 있습니다</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
@@ -10425,8 +10493,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없지만, 내 클라우드의 엔클레이브는 사용할 수 있습니다.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
+    <value>이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없습니다.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>지금 이 기기를 제공하는 판매자가 없습니다.</value>
@@ -11100,10 +11168,6 @@
     <value>그러면 에이전트가 묻지 않고 {}에 작업 내용을 보낼 수 있습니다.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person accepted what an AI provider sees of the work that their agents send to its models. {provider} is that provider's name, such as Anthropic. It can stand after another sentence about what is saved.</comment>
   </data>
-  <data name="confirm_save_disclosure_text" xml:space="preserve">
-    <value>읽은 내용을 이후의 모든 실행에 대해 수락합니다.</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
-  </data>
   <data name="confirm_save_go_app_budget" xml:space="preserve">
     <value>앱은 내 잔액에서 매일 이 금액까지 쓸 수 있습니다.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
@@ -11147,10 +11211,6 @@
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>에이전트의 결과를 내보내기 전에 확인하는 주체가 바뀝니다.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
-  </data>
-  <data name="confirm_save_team_change" xml:space="preserve">
-    <value>위에 표시된 팀 변경 사항에 서명합니다.</value>
-    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
     <value>팀이 모든 구성원에게서 삭제됩니다.</value>
@@ -11510,7 +11570,7 @@
   </data>
   <data name="connections_expired" xml:space="preserve">
     <value>로그인이 만료되었습니다. 다시 시도하세요.</value>
-    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+    <comment>Settings &gt; Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it</comment>
   </data>
   <data name="connections_failed" xml:space="preserve">
     <value>연결된 서비스를 불러올 수 없습니다.</value>
@@ -17175,6 +17235,10 @@
     <value>이 기기의 데이터 지우기</value>
     <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
   </data>
+  <data name="left_data_in_use" xml:space="preserve">
+    <value>다른 탭에서 ur.io에 로그인되어 있습니다. 먼저 그 탭에서 로그아웃하세요.</value>
+    <comment>ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.</comment>
+  </data>
   <data name="left_data_title" xml:space="preserve">
     <value>이 기기의 데이터를 지울까요?</value>
     <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
@@ -19711,7 +19775,7 @@
   </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>{}(으)로 계속</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
     <value>아무 브라우저에서 {}을(를) 열고 이 코드를 입력하세요:</value>
@@ -22559,6 +22623,54 @@
     <value>제거한 기기에 아직 접근 권한이 있을 수 있습니다</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
   </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>목록이 바뀌어 아무것도 삭제하지 않았습니다. 다시 확인하세요.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>삭제하기</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>이 로그인과 메시지가 모든 기기에서 삭제됩니다. 되돌릴 수 없습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>영구 삭제할까요?</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>영구 삭제했습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>아직 모두 삭제하지 못했습니다. 남은 항목은 목록에 그대로 있습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>제거한 기기가 무엇을 삭제했는지 확인하지 못했습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>내 기기 중 하나의 앱에서 답하세요.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>제거한 기기에서 이 항목들을 삭제했습니다. 원하신 일인지 URnetwork가 알 수 없어 아직 아무것도 사라지지 않았습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>유지하기</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>유지했습니다. 이 기기에서 다시 묻지 않습니다.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>확인할 삭제 항목</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>링크 재전송</value>
     <comment>Reset link sent</comment>
@@ -23792,7 +23904,7 @@
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
     <value>이 컴퓨터에서는 직접 설치한 ur이 Burner와 Bot을 실행하므로 이 컴퓨터는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 ur은 계속 실행됩니다. 이 컴퓨터를 네트워크에서 빼려면 {} 명령을 실행하세요.</value>
-    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.</comment>
   </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>이 브라우저도 제거</value>
@@ -29045,6 +29157,10 @@
   <data name="team_wait_reads_mail" xml:space="preserve">
     <value>그 기기를 가진 사람은 내 메일과 비밀번호를 읽을 수 있게 됩니다.</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_refuse" xml:space="preserve">
+    <value>거부</value>
+    <comment>Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>웹훅 추가</value>

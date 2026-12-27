@@ -7500,6 +7500,42 @@
     <value>Все ящики</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
+  <data name="burner_allow_domain" xml:space="preserve">
+    <value>Разрешить отправку на {}</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.</comment>
+  </data>
+  <data name="burner_allow_domain_body" xml:space="preserve">
+    <value>Подлинность его почтового сервера нельзя проверить, и активный пограничный сервер URnetwork мог бы прочитать то, что вы туда отправляете. Это касается всего, что это устройство отправит на {}, пока не истечёт срок. На какой срок?</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.</comment>
+  </data>
+  <data name="burner_allow_domain_write" xml:space="preserve">
+    <value>Написать на {} ещё раз</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.</comment>
+  </data>
+  <data name="burner_allowed_domains" xml:space="preserve">
+    <value>Разрешённые домены</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.</comment>
+  </data>
+  <data name="burner_allowed_domains_note" xml:space="preserve">
+    <value>Это устройство отправляет почту на эти домены, хотя подлинность их почтовых серверов нельзя проверить.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.</comment>
+  </data>
+  <data name="burner_allowed_end" xml:space="preserve">
+    <value>Больше не разрешать</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.</comment>
+  </data>
+  <data name="burner_allowed_full" xml:space="preserve">
+    <value>На этом устройстве больше нет места для разрешённых доменов. Сначала отмените разрешение для одного из них.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.</comment>
+  </data>
+  <data name="burner_allowed_no_end" xml:space="preserve">
+    <value>Разрешено, пока вы не отмените</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.</comment>
+  </data>
+  <data name="burner_allowed_until" xml:space="preserve">
+    <value>Разрешено до {}</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.</comment>
+  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>После одобрения этот адрес будет создан.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -8736,6 +8772,14 @@
     <value>Почта приостанавливается, пока приложение заблокировано.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_receive_here" xml:space="preserve">
+    <value>Получать почту здесь</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.</comment>
+  </data>
+  <data name="burner_mail_receive_here_ask" xml:space="preserve">
+    <value>Вашу почту принимает другое устройство в вашей сети, и оно недоступно. Если оно утрачено навсегда, теперь её может принимать это устройство. Почта и адреса на старом устройстве сюда не перейдут.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.</comment>
+  </data>
   <data name="burner_mail_starts_at" xml:space="preserve">
     <value>Почта начнёт приходить с {}. До этого отправители повторяют попытки.</value>
     <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
@@ -8803,6 +8847,18 @@
   <data name="burner_mail_turned_off_ask" xml:space="preserve">
     <value>Владелец или администратор может включить её снова.</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_waits" xml:space="preserve">
+    <value>Ждут поступления в ящик</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.</comment>
+  </data>
+  <data name="burner_mail_waits_more" xml:space="preserve">
+    <value>Ждут и другие письма.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.</comment>
+  </data>
+  <data name="burner_mail_waits_note" xml:space="preserve">
+    <value>Ваше хранилище в URnetwork сейчас не принимает ничего нового, поэтому эти письма пока нельзя открыть. Они поступят, когда у вас будет тариф с хранилищем или когда ваша почта будет перенесена.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>Отметить как спам</value>
@@ -9812,10 +9868,6 @@
     <value>Проверено устройством {}</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
-  <data name="burner_secrets_in_app" xml:space="preserve">
-    <value>На ur.io пока нельзя показать пароли. Откройте эти данные для входа в приложении.</value>
-    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
-  </data>
   <data name="burner_send" xml:space="preserve">
     <value>Отправить</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -10139,6 +10191,14 @@
   <data name="calendar_links_writable" xml:space="preserve">
     <value>Чтение и добавление событий</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
+  </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>URnetwork не добавил это в ваш календарь. Ни один связанный календарь этого не позволял.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>Агент предложил</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Для сканирования кода нужен доступ к камере.</value>
@@ -10492,6 +10552,10 @@
     <value>Ваш вход в Google остаётся на этом устройстве. URnetwork его никогда не видит.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
+  <data name="cloud_key_does" xml:space="preserve">
+    <value>Ключ, который может запускать, останавливать, менять размер и удалять созданное этим приложением, читать сообщения запуска машины, добавлять и убирать доступ ваших устройств к ней, и больше ничего: даже создать новую машину он не может.</value>
+    <comment>Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.</comment>
+  </data>
   <data name="cloud_key_in_browser" xml:space="preserve">
     <value>Ключ остаётся в этом браузере. Если данные ur.io здесь удалить, этот браузер больше не сможет управлять машиной. Войдите в {0} снова на одном из своих устройств или управляйте ею в консоли {0}.</value>
     <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
@@ -10587,6 +10651,10 @@
   <data name="cloud_price_billed_to" xml:space="preserve">
     <value>Около {0} в месяц по прейскуранту {1}, {1} выставляет счёт на {2}. Трафик оплачивается отдельно.</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
+  </data>
+  <data name="cloud_price_look" xml:space="preserve">
+    <value>{} не сообщает цену. Посмотрите её там, прежде чем продолжить.</value>
+    <comment>ur.io, over the button that makes or resizes a machine in the person's own cloud: the cloud's price is not known. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
     <value>Выберите регион, чтобы увидеть цену.</value>
@@ -10691,10 +10759,6 @@
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>Индексатор или анклав в вашем аккаунте Google Cloud или AWS, с оплатой там.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_in_app" xml:space="preserve">
-    <value>Настройте своё облако в приложении URnetwork на телефоне или компьютере.</value>
-    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>Настройка собственного облака сейчас недоступна на этом устройстве.</value>
@@ -10944,6 +11008,14 @@
     <value>Зарезервировано для текущей работы</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
   </data>
+  <data name="compute_hold" xml:space="preserve">
+    <value>Вычисления для этой сети приостановлены. Ваши облачные компьютеры остановлены, а всё, что было синхронизировано, сохранилось. Свяжитесь с поддержкой.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.</comment>
+  </data>
+  <data name="compute_hold_refused" xml:space="preserve">
+    <value>Вычисления для этой сети приостановлены. Свяжитесь с поддержкой.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.</comment>
+  </data>
   <data name="compute_holder_cathedral" xml:space="preserve">
     <value>Cathedral: URnetwork и Cathedral могут выполнять команды внутри</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
@@ -11001,8 +11073,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя, но можно использовать анклав в вашем собственном облаке.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
+    <value>Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Сейчас ни один продавец не предлагает эту машину.</value>
@@ -11700,10 +11772,6 @@
     <value>После этого ваши агенты смогут отправлять работу в {} без вопросов.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person accepted what an AI provider sees of the work that their agents send to its models. {provider} is that provider's name, such as Anthropic. It can stand after another sentence about what is saved.</comment>
   </data>
-  <data name="confirm_save_disclosure_text" xml:space="preserve">
-    <value>Так вы принимаете прочитанный текст для всех следующих запусков.</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
-  </data>
   <data name="confirm_save_go_app_budget" xml:space="preserve">
     <value>Приложение может тратить до этой суммы каждый день с вашего баланса.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
@@ -11747,14 +11815,6 @@
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Это меняет, кто проверяет результаты ваших агентов перед отправкой.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
-  </data>
-  <data name="confirm_save_settings" xml:space="preserve">
-    <value>Показанные выше настройки останутся как ваши. Все ваши агенты будут следовать им.</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.</comment>
-  </data>
-  <data name="confirm_save_team_change" xml:space="preserve">
-    <value>Так вы подписываете показанное выше изменение в своей команде.</value>
-    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
     <value>Так команда будет удалена для всех участников.</value>
@@ -12126,7 +12186,7 @@
   </data>
   <data name="connections_expired" xml:space="preserve">
     <value>Время входа истекло. Попробуйте ещё раз.</value>
-    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+    <comment>Settings &gt; Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it</comment>
   </data>
   <data name="connections_failed" xml:space="preserve">
     <value>Не удалось загрузить подключённые сервисы.</value>
@@ -18007,6 +18067,10 @@
     <value>Стереть данные этого устройства</value>
     <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
   </data>
+  <data name="left_data_in_use" xml:space="preserve">
+    <value>Кто-то вошёл в ur.io в другой вкладке. Сначала выйдите там.</value>
+    <comment>ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.</comment>
+  </data>
   <data name="left_data_title" xml:space="preserve">
     <value>Стереть данные этого устройства?</value>
     <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
@@ -20688,7 +20752,7 @@
   </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>Перейти к {}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
     <value>Откройте {} в любом браузере и введите этот код:</value>
@@ -23748,6 +23812,54 @@
     <value>У удалённых устройств может оставаться доступ</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
   </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>Список изменился, ничего не удалено. Проверьте его ещё раз.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>Удалить</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>Эти логины и письма будут удалены на всех ваших устройствах. Отменить это нельзя.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>Удалить навсегда?</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>Удалено навсегда.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>Пока удалось удалить не всё. Остальное по-прежнему в списке.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>Не удалось проверить, что удалили убранные из сети устройства.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>Ответьте в приложении на одном из ваших устройств.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>Это удалили устройства, которые вы потом убрали из своей сети. URnetwork не может знать, хотели ли вы этого, поэтому пока ничего не пропало.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>Оставить</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>Оставлено. Это устройство больше не будет об этом спрашивать.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>Удаления на проверку</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Отправить ссылку повторно</value>
     <comment>Reset link sent</comment>
@@ -24991,10 +25103,6 @@
     <value>Хранилище этой сети использует только этот браузер. Если убрать этот браузер, оно удалится навсегда: файлы, почта, сохранённые логины и сеансы. У URnetwork нет копии.</value>
     <comment>ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there</comment>
   </data>
-  <data name="sign_out_browser_storage_shared" xml:space="preserve">
-    <value>Хранилище этой сети в этом браузере используют и другие: {}. Браузер пока не может перенести хранилище, поэтому этот браузер нельзя убрать, пока им пользуются. Если какого-то устройства больше нет, удалите его. Вы всё равно можете выйти и оставить всё здесь.</value>
-    <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it</comment>
-  </data>
   <data name="sign_out_browser_storage_unknown" xml:space="preserve">
     <value>Сейчас хранилище в этом браузере не читается, поэтому этот браузер нельзя убрать. Вы всё равно можете выйти и оставить всё здесь.</value>
     <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage can't be read. The button Try again is under it</comment>
@@ -25033,7 +25141,7 @@
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
     <value>Burner и Bot на этом компьютере запускает ur, который вы установили, поэтому этот компьютер остаётся одним из ваших устройств. Его ключи и всё, что он хранит, останутся здесь, а ur продолжит работать. Чтобы убрать этот компьютер из своей сети, выполните {}.</value>
-    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.</comment>
   </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>Удалить и этот браузер</value>
@@ -26461,19 +26569,19 @@
   </data>
   <data name="site_compute_paygo_bill" xml:space="preserve">
     <value>Порог оплаты (USD)</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the card is charged once this much credit was added, and at the end of the month.</comment>
   </data>
   <data name="site_compute_paygo_blocks" xml:space="preserve">
-    <value>Задайте порог оплаты и месячный лимит, кратные {block}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Задайте порог оплаты и месячный лимит, кратные {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_cap" xml:space="preserve">
     <value>Лимит на месяц (USD)</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the most credit that is added in a month.</comment>
   </data>
   <data name="site_compute_paygo_closed" xml:space="preserve">
     <value>Новые автопополнения недоступны.</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where it can’t be turned on now.</comment>
   </data>
   <data name="site_compute_paygo_error" xml:space="preserve">
     <value>Не удалось подтвердить настройки оплаты. Обновите страницу, чтобы проверить статус.</value>
@@ -26481,11 +26589,11 @@
   </data>
   <data name="site_compute_paygo_failed" xml:space="preserve">
     <value>Автопополнение приостановлено из-за неоплаченного счёта.</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It is stopped until an invoice is paid.</comment>
   </data>
   <data name="site_compute_paygo_first" xml:space="preserve">
-    <value>До оплаты первого счёта порог оплаты не может превышать {max}.</value>
-    <comment>Account, compute billing</comment>
+    <value>До оплаты первого счёта порог оплаты не может превышать {}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
     <value>Проверьте лимиты. Лимит на месяц должен покрывать уже начисленные средства.</value>
@@ -26501,7 +26609,7 @@
   </data>
   <data name="site_compute_paygo_owed" xml:space="preserve">
     <value>Новые пополнения прекратятся. Уже начисленные средства останется оплатить.</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. In the question whether to turn it off.</comment>
   </data>
   <data name="site_compute_paygo_refresh" xml:space="preserve">
     <value>Обновить статус</value>
@@ -26513,23 +26621,23 @@
   </data>
   <data name="site_compute_paygo_role" xml:space="preserve">
     <value>Эти настройки доступны только владельцу или администратору оплаты.</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where the person’s role in the Team can’t change it.</comment>
   </data>
   <data name="site_compute_paygo_rule" xml:space="preserve">
-    <value>Когда баланс падает ниже порога, мы добавляем {block} на вычисления. Stripe выставляет счёт при достижении порога оплаты или в конце месяца.</value>
-    <comment>Account, compute billing</comment>
+    <value>Когда баланс падает ниже порога, мы добавляем {} на вычисления. Stripe выставляет счёт при достижении порога оплаты или в конце месяца.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".</comment>
   </data>
   <data name="site_compute_paygo_setup" xml:space="preserve">
     <value>Настроить в Stripe</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The button that opens the card company Stripe’s page, where the person agrees to it with the limits above.</comment>
   </data>
   <data name="site_compute_paygo_stop" xml:space="preserve">
     <value>Отключить автопополнение</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The row and the title of the question to turn it off.</comment>
   </data>
   <data name="site_compute_paygo_threshold" xml:space="preserve">
     <value>Пополнять при балансе ниже (USD)</value>
-    <comment>Account, compute billing</comment>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: when the balance falls below this amount, credit is added.</comment>
   </data>
   <data name="site_compute_paygo_title" xml:space="preserve">
     <value>Вычисления с оплатой по мере использования</value>
@@ -32638,6 +32746,10 @@
   <data name="team_wait_reads_mail" xml:space="preserve">
     <value>Тот, у кого это устройство, сможет читать вашу почту и пароли.</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_refuse" xml:space="preserve">
+    <value>Отклонить</value>
+    <comment>Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Добавить вебхук</value>

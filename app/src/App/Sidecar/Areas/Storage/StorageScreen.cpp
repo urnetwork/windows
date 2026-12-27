@@ -36,9 +36,16 @@ hstring WhereTitle(const urnet::SidecarStorageWhere& where) {
   return Loc("storage_on_enclave");
 }
 
-// ST2: "12 changes waiting for nas", or that nas is away.
+// ST2: "12 changes waiting for nas", or that nas is away. What holds them all up stands in
+// nas's place where the person can do something about it.
 hstring SyncLine(const urnet::SidecarStorageSync& sync) {
   const std::wstring holder = InSentence(sync.holder_name);
+  if (sync.waits_id == urnet::SidecarStorageWaitsFull) {
+    return SayCount("unsaved_waits_full", sync.queued_count, sync.queued_count);
+  }
+  if (sync.waits_id == urnet::SidecarStorageWaitsLocked) {
+    return SayCount("unsaved_waits_locked", sync.queued_count, sync.queued_count);
+  }
   if (sync.state_id != urnet::SidecarStorageSyncOffline) {
     return SayCount("storage_sync_waiting_for_holder", sync.queued_count, sync.queued_count, holder);
   }
@@ -237,6 +244,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     if (storage.part) {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
+    }
+    // what is on this device alone
+    if (0 < storage.conflict_count) {
+      items.push_back({.key = "unsent",
+                       .part = kit::Group{{{.key = kStorageConflicts,
+                                            .title = SayCount("unsent_row", storage.conflict_count, storage.conflict_count),
+                                            .whole = true,
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kStorageConflicts, ""}); }}}}});
     }
     items.push_back({.key = "old-versions",
                      .part = kit::Group{{{.key = kOldVersions,
@@ -734,6 +750,10 @@ void AddSamples(Areas& areas) {
   indexer.can_export = false;
   indexer.read = SampleRead("content", "offline", true);
   add("storage-indexer", MakesSample<StorageScreen>(indexer));
+  indexer.sync->state_id = urnet::SidecarStorageSyncWaiting;
+  indexer.sync->waits_id = urnet::SidecarStorageWaitsFull;
+  indexer.conflict_count = 3;
+  add("storage-waits", MakesSample<StorageScreen>(indexer));
 
   Snapshot cloud = Sample(urnet::SidecarStorageWhereCloudVm);
   cloud.where->account_name = "side-project-4417";

@@ -7196,6 +7196,42 @@ rätt sätt</value>
     <value>Alla inkorgar</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
+  <data name="burner_allow_domain" xml:space="preserve">
+    <value>Tillåt att skicka till {}</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.</comment>
+  </data>
+  <data name="burner_allow_domain_body" xml:space="preserve">
+    <value>E-postservern kan inte autentiseras, så en aktiv edge-server hos URnetwork skulle kunna läsa det du skickar dit. Det gäller allt som den här enheten skickar till {} tills tiden är ute. Hur länge?</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.</comment>
+  </data>
+  <data name="burner_allow_domain_write" xml:space="preserve">
+    <value>Skriv till {} igen</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.</comment>
+  </data>
+  <data name="burner_allowed_domains" xml:space="preserve">
+    <value>Tillåtna domäner</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.</comment>
+  </data>
+  <data name="burner_allowed_domains_note" xml:space="preserve">
+    <value>Den här enheten skickar e-post till de här domänerna trots att deras e-postservrar inte kan autentiseras.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.</comment>
+  </data>
+  <data name="burner_allowed_end" xml:space="preserve">
+    <value>Sluta tillåta</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.</comment>
+  </data>
+  <data name="burner_allowed_full" xml:space="preserve">
+    <value>Den här enheten rymmer inte fler tillåtna domäner. Sluta tillåta en först.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.</comment>
+  </data>
+  <data name="burner_allowed_no_end" xml:space="preserve">
+    <value>Tillåten tills du avslutar det</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.</comment>
+  </data>
+  <data name="burner_allowed_until" xml:space="preserve">
+    <value>Tillåten till {}</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.</comment>
+  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>När du godkänner skapas den här adressen.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -8400,6 +8436,14 @@ rätt sätt</value>
     <value>E-post pausas medan appen är låst.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_receive_here" xml:space="preserve">
+    <value>Ta emot e-post här</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.</comment>
+  </data>
+  <data name="burner_mail_receive_here_ask" xml:space="preserve">
+    <value>En annan enhet i ditt nätverk tar emot din e-post och går inte att nå. Om den är borta för gott kan den här enheten ta emot från och med nu. E-posten och adresserna på den gamla enheten följer inte med.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.</comment>
+  </data>
   <data name="burner_mail_starts_at" xml:space="preserve">
     <value>E-post kommer in från {}. Tills dess försöker avsändare igen.</value>
     <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
@@ -8467,6 +8511,18 @@ rätt sätt</value>
   <data name="burner_mail_turned_off_ask" xml:space="preserve">
     <value>En ägare eller administratör kan slå på den igen.</value>
     <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_waits" xml:space="preserve">
+    <value>Väntar på att komma in</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.</comment>
+  </data>
+  <data name="burner_mail_waits_more" xml:space="preserve">
+    <value>Fler meddelanden väntar.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.</comment>
+  </data>
+  <data name="burner_mail_waits_note" xml:space="preserve">
+    <value>Din lagring hos URnetwork tar inte emot något nytt just nu, så de här meddelandena går inte att öppna än. De kommer in när du har en plan med lagring eller när din e-post har flyttats.</value>
+    <comment>The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>Markera som skräppost</value>
@@ -9436,10 +9492,6 @@ rätt sätt</value>
     <value>Verifierad av {}</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
-  <data name="burner_secrets_in_app" xml:space="preserve">
-    <value>Lösenord kan inte visas på ur.io än. Öppna den här inloggningen i appen.</value>
-    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
-  </data>
   <data name="burner_send" xml:space="preserve">
     <value>Skicka</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -9739,6 +9791,14 @@ rätt sätt</value>
   <data name="calendar_links_writable" xml:space="preserve">
     <value>Kan läsa och lägga till händelser</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
+  </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>URnetwork lade inte till detta i din kalender. Ingen länkad kalender tillät det.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>Agentens förslag</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
   </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Kameraåtkomst krävs för att skanna en kod.</value>
@@ -10084,6 +10144,10 @@ rätt sätt</value>
     <value>Din Google-inloggning stannar på den här enheten. URnetwork ser den aldrig.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
+  <data name="cloud_key_does" xml:space="preserve">
+    <value>En nyckel som kan starta, stoppa, ändra storlek på och ta bort det den här appen skapar, läsa maskinens startmeddelanden och lägga till eller ta bort dina enheters åtkomst till den, och inget annat, inte ens skapa en ny maskin.</value>
+    <comment>Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.</comment>
+  </data>
   <data name="cloud_key_in_browser" xml:space="preserve">
     <value>Nyckeln stannar i den här webbläsaren. Om ur.io:s data rensas här kan webbläsaren inte längre hantera maskinen. Logga in på {0} igen på en av dina enheter eller hantera den i konsolen för {0}.</value>
     <comment>ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.</comment>
@@ -10283,10 +10347,6 @@ rätt sätt</value>
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>En indexerare eller en enklav i ditt Google Cloud- eller AWS-konto, fakturerad där.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_in_app" xml:space="preserve">
-    <value>Konfigurera ditt eget moln i URnetwork-appen på din telefon eller dator.</value>
-    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>Att ställa in ditt eget moln är inte tillgängligt på den här enheten just nu.</value>
@@ -10528,6 +10588,14 @@ rätt sätt</value>
     <value>Reserverat för pågående arbete</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
   </data>
+  <data name="compute_hold" xml:space="preserve">
+    <value>Beräkning är pausad för det här nätverket. Dina molndatorer stoppades, och det som synkats finns kvar. Kontakta supporten.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.</comment>
+  </data>
+  <data name="compute_hold_refused" xml:space="preserve">
+    <value>Beräkning är pausad för det här nätverket. Kontakta supporten.</value>
+    <comment>The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.</comment>
+  </data>
   <data name="compute_holder_cathedral" xml:space="preserve">
     <value>Cathedral: URnetwork och Cathedral kan köra kommandon inuti den</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
@@ -10577,8 +10645,8 @@ rätt sätt</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här, men du kan använda en i ditt eget moln.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
+    <value>Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Ingen säljare erbjuder den här maskinen just nu.</value>
@@ -11260,10 +11328,6 @@ rätt sätt</value>
     <value>Dina agenter får då skicka arbete till {} utan att fråga.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person accepted what an AI provider sees of the work that their agents send to its models. {provider} is that provider's name, such as Anthropic. It can stand after another sentence about what is saved.</comment>
   </data>
-  <data name="confirm_save_disclosure_text" xml:space="preserve">
-    <value>Då godkänner du texten du har läst för alla senare körningar.</value>
-    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
-  </data>
   <data name="confirm_save_go_app_budget" xml:space="preserve">
     <value>Appen får spendera upp till det här beloppet varje dag, från ditt saldo.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
@@ -11307,10 +11371,6 @@ rätt sätt</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Det här ändrar vem som kontrollerar dina agenters resultat innan de skickas ut.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
-  </data>
-  <data name="confirm_save_team_change" xml:space="preserve">
-    <value>Då signerar du ändringen i ditt team som visas ovan.</value>
-    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
     <value>Då tas teamet bort för alla medlemmar.</value>
@@ -11674,7 +11734,7 @@ rätt sätt</value>
   </data>
   <data name="connections_expired" xml:space="preserve">
     <value>Inloggningen gick ut. Försök igen.</value>
-    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+    <comment>Settings &gt; Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it</comment>
   </data>
   <data name="connections_failed" xml:space="preserve">
     <value>Det gick inte att läsa in anslutna tjänster.</value>
@@ -17411,6 +17471,10 @@ rätt sätt</value>
     <value>Radera den här enhetens data</value>
     <comment>A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.</comment>
   </data>
+  <data name="left_data_in_use" xml:space="preserve">
+    <value>Någon är inloggad på ur.io i en annan flik. Logga ut där först.</value>
+    <comment>ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.</comment>
+  </data>
   <data name="left_data_title" xml:space="preserve">
     <value>Radera den här enhetens data?</value>
     <comment>The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.</comment>
@@ -19996,7 +20060,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
   </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>Fortsätt till {}</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
+    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
     <value>Öppna {} i valfri webbläsare och ange den här koden:</value>
@@ -22912,6 +22976,54 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Borttagna enheter kan fortfarande ha åtkomst</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
   </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>Listan ändrades och ingenting raderades. Kontrollera den igen.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>Radera dem</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>De här inloggningarna och meddelandena raderas på alla dina enheter. Det går inte att ångra.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>Radera dem för gott?</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>Raderade för gott.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>Allt gick inte att radera än. Det som är kvar finns fortfarande i listan.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>Det gick inte att kontrollera vad borttagna enheter hade raderat.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>Svara i appen på en av dina enheter.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>Enheter som du har tagit bort hade raderat det här. URnetwork kan inte veta om du ville det, så ingenting är borta än.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>Behåll dem</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>Behållna. Den här enheten frågar inte om dem igen.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>Raderingar att kontrollera</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
+  </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Skicka länken igen</value>
     <comment>Reset link sent</comment>
@@ -24157,7 +24269,7 @@ innehåll i världen</value>
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
     <value>Det ur som du har installerat på den här datorn kör Burner och Bot, så datorn är kvar bland dina enheter. Dess nycklar och det som den lagrar stannar här, och ur fortsätter att köras. Kör {} om du vill ta bort den här datorn från ditt nätverk.</value>
-    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.</comment>
   </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>Ta även bort den här webbläsaren</value>
@@ -29494,6 +29606,10 @@ som det borde vara.</value>
   <data name="team_wait_reads_mail" xml:space="preserve">
     <value>Den som har enheten kan då läsa din e-post och dina lösenord.</value>
     <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_refuse" xml:space="preserve">
+    <value>Avvisa</value>
+    <comment>Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Lägg till en webhook</value>

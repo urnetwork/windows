@@ -28,18 +28,32 @@ hstring TitleWords(const std::string& kindId) {
   return Loc("deleted_network_either");
 }
 
+// The changes made here that no storage has. Both may be said: there may be more than were
+// counted.
+void AddUnsavedChanges(std::vector<hstring>& lines, const Snapshot& now) {
+  if (0 < now.unsaved_change_count) {
+    lines.push_back(SayCount("deleted_network_unsaved_changes", now.unsaved_change_count, now.unsaved_change_count));
+  }
+  if (now.changes_unread) lines.push_back(Loc("deleted_network_unsaved_changes_unknown"));
+}
+
 // What goes that is saved nowhere else. Where that couldn't be told it says so, never that
 // there is nothing.
 std::vector<hstring> UnsavedWords(const Snapshot& now) {
   if (now.unsaved_id == urnet::SidecarDeletedNetworkUnsavedReading) return {Loc("deleted_network_checking")};
-  if (now.unsaved_id != urnet::SidecarDeletedNetworkUnsavedKnown) return {Loc("deleted_network_unchecked")};
   std::vector<hstring> lines;
+  if (now.unsaved_id != urnet::SidecarDeletedNetworkUnsavedKnown) {
+    lines.push_back(Loc("deleted_network_unchecked"));
+    AddUnsavedChanges(lines, now);
+    return lines;
+  }
   if (0 < now.unsaved_session_count) {
     lines.push_back(SayCount("deleted_network_unsaved", now.unsaved_session_count, now.unsaved_session_count));
   }
   if (0 < now.unread_session_count) {
     lines.push_back(SayCount("deleted_network_unread", now.unread_session_count, now.unread_session_count));
   }
+  AddUnsavedChanges(lines, now);
   return lines;
 }
 
@@ -115,6 +129,7 @@ void AddDeletedNetwork(Areas& areas) {
   offer.unsaved_id = urnet::SidecarDeletedNetworkUnsavedKnown;
   offer.unsaved_session_count = 3;
   offer.unread_session_count = 1;
+  offer.unsaved_change_count = 5;
   offer.can_erase = true;
   add("deleted-network", std::move(offer));
   Snapshot checking = Sample(urnet::SidecarDeletedNetworkOffer);
@@ -125,6 +140,7 @@ void AddDeletedNetwork(Areas& areas) {
   unknown.kind_id = urnet::SidecarDeletedNetworkEither;
   unknown.network_name.clear();
   unknown.unsaved_id = urnet::SidecarDeletedNetworkUnsavedUnknown;
+  unknown.changes_unread = true;
   unknown.can_erase = true;
   add("deleted-network-unknown", std::move(unknown));
   add("deleted-network-erasing", Sample(urnet::SidecarDeletedNetworkErasing));

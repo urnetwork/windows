@@ -30,6 +30,9 @@ void AddPairedDevices(Areas& areas);
 // ST19: which files have old versions, and deleting those.
 inline constexpr const char* kOldVersions = "ST19";
 void AddOldVersions(Areas& areas);
+// ST20: changes made here that the storage doesn't have, until the person decides.
+inline constexpr const char* kStorageConflicts = "ST20";
+void AddStorageConflicts(Areas& areas);
 
 // What an act that did not simply succeed says, with Dismiss; nothing for none.
 // Storage, its pairings and its moves share the ids.

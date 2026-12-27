@@ -61,6 +61,9 @@ void AddAsk(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) {
                    now.unsaved_id == urnet::SidecarSignOutUnsavedUnknown || 0 < now.unread_session_count
                        ? Loc("sign_out_unsaved_unknown")
                        : hstring{},
+                   CountOf("sign_out_unsaved_changes", now.unsaved_change_count),
+                   // also beside a count: there may be more
+                   now.changes_unread ? Loc("sign_out_unsaved_changes_unknown") : hstring{},
                    WhereItStays(now)});
   // what no other device has: saved first, or let go with a yes
   std::vector<kit::Action> links;
@@ -181,6 +184,8 @@ void AddSignOutSamples(Areas& areas) {
   Snapshot ask = Sample(urnet::SidecarSignOutStepAsk);
   ask.unsaved_session_count = 2;
   ask.unread_session_count = 1;
+  ask.unsaved_change_count = 3;
+  ask.changes_unread = true;
   ask.where = urnet::SidecarStorageWhere{};
   ask.where->id = urnet::SidecarStorageWhereIndexer;
   ask.where->holder_name = "nas";
