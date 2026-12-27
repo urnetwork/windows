@@ -109,7 +109,7 @@ std::vector<kit::Item> PlanChangePage::Items() const {
 }
 
 void PlanChangePage::AddPlans(std::vector<kit::Item>& items, const Change& change) const {
-  for (const auto& row : pages::ValuesOf(change.rows)) {
+  for (const auto& row : ValuesOf(change.rows)) {
     if (!row.plan) continue;
     const Plan& plan = *row.plan;
     kit::Group group;
