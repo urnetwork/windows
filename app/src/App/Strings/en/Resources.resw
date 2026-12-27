@@ -2360,6 +2360,10 @@
     <value>Public name</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The whole address follows, such as demo.acme.ur.network.</comment>
   </data>
+  <data name="approval_field_public_name_also" xml:space="preserve">
+    <value>Also opens at</value>
+    <comment>A page on a person’s own domain, such as www.example.com. A line of an approval, under Public name: the second address of the same page, at URnetwork.</comment>
+  </data>
   <data name="approval_field_query" xml:space="preserve">
     <value>Added to the address</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.</comment>
@@ -2913,8 +2917,8 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.</comment>
   </data>
   <data name="approval_note_check_attached" xml:space="preserve">
-    <value>It gives work to a session on one of your devices.</value>
-    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.</comment>
+    <value>It gives work to a session of another harness on one of your devices.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open on one of the person’s devices, in another harness than URnetwork’s own, for example Claude Code. Keep “another harness”: it is the reason.</comment>
   </data>
   <data name="approval_note_check_budget" xml:space="preserve">
     <value>Its budget is above what can be approved automatically.</value>
@@ -3011,6 +3015,10 @@
   <data name="approval_note_disclosure_missing" xml:space="preserve">
     <value>This device couldn’t show a disclosure that belongs to this request.</value>
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.</comment>
+  </data>
+  <data name="approval_note_does_admit_browser" xml:space="preserve">
+    <value>This is a browser. While ur.io is open in it, the code that the site sends can act for the person who uses it, and can let in other devices that keep their access.</value>
+    <comment>The approval of a new device that is a web browser: a warning, shown before the button that approves, on the page that compares the safety number and in Pending approvals, below approval_note_does_admit_device. The person who uses it may be the reader or a colleague. Code: the page's program, which ur.io sends each time it opens. To let in: as in the approval of a new device.</comment>
   </data>
   <data name="approval_note_does_admit_device" xml:space="preserve">
     <value>The new device gets access to your network. Approve only if it shows the same safety number.</value>
@@ -3128,6 +3136,10 @@
     <value>Its price isn’t known here.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
   </data>
+  <data name="approval_note_does_prompt_agent" xml:space="preserve">
+    <value>This device can give that one session tasks and stop them. The session reads and changes the files it can use now, for this person too. What their tasks cost stops at the limit here, and none of them uses a plan of yours. For them it opens no web page, mail, calendar, connected service or shell, starts no other agent, and writes nothing where others in your team can read it. This person gets an answer only after you read it and send it. The files it changes stay, and you or your agents may run them later. What this person writes stays in the session too, and its agents read it at your next task there.</value>
+    <comment>Pending approvals, the card of a teammate’s request for a session: what approving does, a sentence under the request’s name. A teammate’s device gives one session of the person’s its tasks. “This person” is the teammate who asks, “the limit here” the amount of money on a line of the same request. A session is one conversation of an AI agent on a device, no sign-in.</comment>
+  </data>
   <data name="approval_note_does_push" xml:space="preserve">
     <value>Approving sends this push to the git host, once.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
@@ -3179,6 +3191,10 @@
   <data name="approval_note_does_scheduled" xml:space="preserve">
     <value>The program’s schedule asks for your approval here.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
+  </data>
+  <data name="approval_note_does_see_agent" xml:space="preserve">
+    <value>This device can see whether that one session works or waits, and nothing of what it works on.</value>
+    <comment>Pending approvals, the card of a teammate’s request for a session: what approving does, a sentence under the request’s name. The device sees whether one session of the person’s works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
     <value>This goes to the device named here.</value>
@@ -4403,7 +4419,7 @@
   </data>
   <data name="balance_code_where_to_buy" xml:space="preserve">
     <value>Don't have a code? Data codes can be purchased at ur.io and emailed to you.</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
+    <comment>Guidance for someone who has no code yet, in the sheet that asks for one. Plain text with no link and no button. Shown only in versions that aren't from the App Store or Google Play: those two name no place to pay outside the store.</comment>
   </data>
   <data name="balance_codes_link" xml:space="preserve">
     <value>Balance codes</value>
@@ -4554,8 +4570,12 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.</comment>
   </data>
   <data name="beta_in_pro_testflight" xml:space="preserve">
+    <value>Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io.</value>
+    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro). Only on ur.io: beta_in_pro_testflight_store is TestFlight's, and the app from Google Play has no such line.</comment>
+  </data>
+  <data name="beta_in_pro_testflight_store" xml:space="preserve">
     <value>Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app.</value>
-    <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
+    <comment>DRAFT (G13, owner approval pending). beta_in_pro_testflight for the app from TestFlight, whose beta card names no place to pay outside the App Store: the same words without "or on ur.io". Once approved, translate it from that key's translations by leaving out "or on ur.io".</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
     <value>You’re in the beta</value>
@@ -5418,7 +5438,7 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
   </data>
   <data name="bot_agent_end" xml:space="preserve">
-    <value>End agent</value>
+    <value>End</value>
     <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.</comment>
   </data>
   <data name="bot_agent_end_body" xml:space="preserve">
@@ -5450,8 +5470,8 @@
     <comment>The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The answer was lost, so the app doesn't know whether it has ended. The page reads the agent again.</comment>
   </data>
   <data name="bot_agent_gone" xml:space="preserve">
-    <value>This agent is no longer available</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.</comment>
+    <value>This is no longer available</value>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On the page of an agent or of the session it leads, which is one page and so names neither, when it can no longer be read, for example after signing in to another network.</comment>
   </data>
   <data name="bot_agent_harness" xml:space="preserve">
     <value>Harness</value>
@@ -5470,8 +5490,8 @@
     <comment>Label for the AI model used by the selected agent.</comment>
   </data>
   <data name="bot_agent_no_runs" xml:space="preserve">
-    <value>No runs yet</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under Runs on an agent's card when this device's harness holds no run of the agent.</comment>
+    <value>No sessions yet</value>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under Sessions on an agent's card when this device's harness holds none of its sessions.</comment>
   </data>
   <data name="bot_agent_no_summaries" xml:space="preserve">
     <value>No summaries available</value>
@@ -5603,27 +5623,27 @@
   </data>
   <data name="bot_agents_active.zero" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_active.one" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_active.two" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_active.few" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_active.many" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_active.other" xml:space="preserve">
     <value>{} active</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.</comment>
   </data>
   <data name="bot_agents_all_agents" xml:space="preserve">
     <value>All agents</value>
@@ -5719,7 +5739,7 @@
   </data>
   <data name="bot_agents_title" xml:space="preserve">
     <value>Agents</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The feed's title.</comment>
+    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A heading over the agents inside one thing (a program, an import, an archive) and over the rows of Settings about agents (Harness, Models, Default mentor, Memory). The feed's own title is bot_feed_title.</comment>
   </data>
   <data name="bot_agents_to_unknown" xml:space="preserve">
     <value>No such agent: {}</value>
@@ -6039,27 +6059,27 @@
   </data>
   <data name="bot_harnesses_agents.zero" xml:space="preserve">
     <value>{} agents</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_agents.one" xml:space="preserve">
     <value>{} agent</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_agents.two" xml:space="preserve">
     <value>{} agents</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_agents.few" xml:space="preserve">
     <value>{} agents</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_agents.many" xml:space="preserve">
     <value>{} agents</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_agents.other" xml:space="preserve">
     <value>{} agents</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.</comment>
+    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.</comment>
   </data>
   <data name="bot_harnesses_create" xml:space="preserve">
     <value>Create remote harness</value>
@@ -6162,12 +6182,12 @@
     <comment>The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.</comment>
   </data>
   <data name="bot_run_agents_active" xml:space="preserve">
-    <value>Active agents: {}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.</comment>
+    <value>Active sessions: {}</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the pill that shows only a number: how many of the person's sessions are active now. A session is the work of one agent and its helpers; the same word as in bot_sessions_title. {count} is the number.</comment>
   </data>
   <data name="bot_run_agents_waiting" xml:space="preserve">
-    <value>Active agents: {}. One is waiting for you.</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.</comment>
+    <value>Active sessions: {}. One is waiting for you.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the pill with the number of sessions when a dot shows on it: how many are active, and that one of them waits for the person's answer. A session is the work of one agent and its helpers; the same word as in bot_sessions_title. {count} is the number.</comment>
   </data>
   <data name="bot_run_another_model" xml:space="preserve">
     <value>Another model</value>
@@ -7875,7 +7895,7 @@
   </data>
   <data name="bridge_harness" xml:space="preserve">
     <value>Harness</value>
-    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in bot_harnesses_title. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
   </data>
   <data name="bridge_holds_more.zero" xml:space="preserve">
     <value>{} more</value>
@@ -12207,6 +12227,30 @@ right way</value>
     <value>{} expired</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what was left of that credit on the day it expired. {amount} is a dollar amount such as "$5.00".</comment>
   </data>
+  <data name="compute_credit_extended.zero" xml:space="preserve">
+    <value>Extended by {} days while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
+  <data name="compute_credit_extended.one" xml:space="preserve">
+    <value>Extended by {} day while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
+  <data name="compute_credit_extended.two" xml:space="preserve">
+    <value>Extended by {} days while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
+  <data name="compute_credit_extended.few" xml:space="preserve">
+    <value>Extended by {} days while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
+  <data name="compute_credit_extended.many" xml:space="preserve">
+    <value>Extended by {} days while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
+  <data name="compute_credit_extended.other" xml:space="preserve">
+    <value>Extended by {} days while compute was unavailable</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.</comment>
+  </data>
   <data name="compute_credit_left" xml:space="preserve">
     <value>{} left</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as "$5.00".</comment>
@@ -12691,6 +12735,10 @@ right way</value>
     <value>You already have this plan.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
   </data>
+  <data name="compute_plans_closed" xml:space="preserve">
+    <value>Not available yet</value>
+    <comment>The compute plans (T63 and T64 in DESIGN-UI.md, and the products page), monthly subscriptions of URnetwork that include an enclave, a private server that receives the network's mail. Beside or under a plan, in place of what would buy it, while no such plan is sold to anybody yet. It names no date.</comment>
+  </data>
   <data name="compute_plans_failed" xml:space="preserve">
     <value>The plans couldn’t be read.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
@@ -13100,8 +13148,8 @@ right way</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). the first value a month more than the cheapest</comment>
   </data>
   <data name="compute_tier_paused" xml:space="preserve">
-    <value>New uploads are paused until you add compute. Everything stored stays readable.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). New uploads are paused until you add compute. Everything stored stays readable.</comment>
+    <value>New uploads are paused until you add compute. After a plan ends, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). New uploads are paused until you add compute. After a plan ends, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it.</comment>
   </data>
   <data name="compute_tier_paygo" xml:space="preserve">
     <value>Pay as you go</value>
@@ -13290,6 +13338,10 @@ right way</value>
   <data name="confirm_save_team_invited" xml:space="preserve">
     <value>This invites the person below to your team.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the address, the role and the days of an invite to the team.</comment>
+  </data>
+  <data name="confirm_save_team_repository" xml:space="preserve">
+    <value>Everyone in the team below then sees this repository’s name and that it’s yours, and can ask you for access.</value>
+    <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io), over the repository and the Team that sees it: what the confirmation does. Nobody can open the repository by it.</comment>
   </data>
   <data name="confirm_save_team_roles" xml:space="preserve">
     <value>This turns on the team’s own roles for good.</value>
@@ -14498,6 +14550,10 @@ right way</value>
   <data name="deleted_network_failed" xml:space="preserve">
     <value>Something couldn’t be erased. You can’t open it any more.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something on this device. Under it: Try again, Not now. On a computer it is also said once on the sign-in screen, alone, after a deletion the person confirmed there.</comment>
+  </data>
+  <data name="deleted_network_last_copy" xml:space="preserve">
+    <value>What this device still has of it may be the last copy. Once erased, it’s gone for good.</value>
+    <comment>A sentence in the question whether to erase what a device still has of the person’s account or Team, which was deleted. It stands under deleted_network_either and above the button deleted_network_erase. Nobody can sign in to that account or Team any more, so nothing brings the data back.</comment>
   </data>
   <data name="deleted_network_team" xml:space="preserve">
     <value>Your team was deleted</value>
@@ -21985,7 +22041,7 @@ Claim your bonus by creating a network!</value>
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>Paired devices reach each other’s services and sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage.</value>
+    <value>Paired devices reach each other’s services and bot sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
@@ -25105,8 +25161,8 @@ run on community devices in a large selection of countries.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review: these tools come from the kind of agent the program uses, and not from the program itself.</comment>
   </data>
   <data name="programs_prompt" xml:space="preserve">
-    <value>From a prompt</value>
-    <comment>Android Programs, T13 through T18. From a prompt</comment>
+    <value>From a session</value>
+    <comment>Android Programs, T13 through T18. Where a program comes from: it was drawn from what the person typed into a session of Bot. The same word for session as in bot_sessions_title.</comment>
   </data>
   <data name="programs_propose" xml:space="preserve">
     <value>Propose changes</value>
@@ -26344,9 +26400,29 @@ run on community devices in a large selection of countries.</value>
     <value>Publish again</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on a name that has ended. It opens the same form, filled in.</comment>
   </data>
+  <data name="publish_name_also" xml:space="preserve">
+    <value>It also opens at {}.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the address. host is the page’s second address, at URnetwork, such as www-example-com.acme.ur.network.</comment>
+  </data>
   <data name="publish_name_asking" xml:space="preserve">
     <value>Waiting for your approval</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name: its approval isn’t answered yet.</comment>
+  </data>
+  <data name="publish_name_domain" xml:space="preserve">
+    <value>Domain</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses which domain the address is on. Its choices are the network’s name at URnetwork and the person’s own domains.</comment>
+  </data>
+  <data name="publish_name_domain_add" xml:space="preserve">
+    <value>Use your own domain</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, a row for a network that has proved no domain of its own yet. It opens the page Custom domain.</comment>
+  </data>
+  <data name="publish_name_domain_role" xml:space="preserve">
+    <value>Only an Owner or Admin can use the network’s own domains.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain. Owner and Admin are roles in a Team.</comment>
+  </data>
+  <data name="publish_name_domain_unread" xml:space="preserve">
+    <value>Your own domains couldn’t be read.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with Retry.</comment>
   </data>
   <data name="publish_name_empty" xml:space="preserve">
     <value>No port of this computer has a public name.</value>
@@ -26396,9 +26472,21 @@ run on community devices in a large selection of countries.</value>
     <value>The approval wasn’t answered in time, so nothing was opened.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the approval ran out.</comment>
   </data>
+  <data name="publish_name_error_address_refused" xml:space="preserve">
+    <value>This address couldn’t be added. Check that the domain is still yours under Custom domain.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. Custom domain is the page team_custom_domain; use its own title there.</comment>
+  </data>
+  <data name="publish_name_error_entries" xml:space="preserve">
+    <value>Your plan has no DNS entries left for this address.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. A plan has a number of DNS entries.</comment>
+  </data>
   <data name="publish_name_error_failed" xml:space="preserve">
     <value>That didn’t work. Nothing was opened.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.</comment>
+  </data>
+  <data name="publish_name_error_first_days" xml:space="preserve">
+    <value>A new network can’t have one more public address before {}.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. time is a date with a time.</comment>
   </data>
   <data name="publish_name_error_invalid" xml:space="preserve">
     <value>Use a to z, 0 to 9 and hyphens, with a letter or digit at both ends.</value>
@@ -26408,9 +26496,21 @@ run on community devices in a large selection of countries.</value>
     <value>Too many names are open or waiting on this computer. Stop one first.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.</comment>
   </data>
+  <data name="publish_name_error_mapped" xml:space="preserve">
+    <value>This address leads to another page of your network already.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address.</comment>
+  </data>
   <data name="publish_name_error_not_reached" xml:space="preserve">
     <value>The computer didn’t answer. Check the list before you try again.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: whether the computer took the request isn’t known.</comment>
+  </data>
+  <data name="publish_name_error_own_none" xml:space="preserve">
+    <value>This computer can’t get certificates for your own domains.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error in the form.</comment>
+  </data>
+  <data name="publish_name_error_own_taken" xml:space="preserve">
+    <value>Another page of this computer has this address already.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error under the name in the form.</comment>
   </data>
   <data name="publish_name_error_port_closed" xml:space="preserve">
     <value>No program answers on this port.</value>
@@ -26424,9 +26524,21 @@ run on community devices in a large selection of countries.</value>
     <value>URnetwork or an agent’s page uses this port. It can’t be published.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: such a port is never published.</comment>
   </data>
+  <data name="publish_name_error_restricted" xml:space="preserve">
+    <value>Your network can’t have one more public address while it’s restricted.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. A network is restricted after complaints, until support has looked at it.</comment>
+  </data>
+  <data name="publish_name_error_role" xml:space="preserve">
+    <value>Only an Owner or Admin can change the network’s addresses.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. Owner and Admin are roles in a Team.</comment>
+  </data>
   <data name="publish_name_error_rules" xml:space="preserve">
     <value>The network’s rules don’t let you publish this name.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: no rule of the network lets this name be published.</comment>
+  </data>
+  <data name="publish_name_error_sign_in" xml:space="preserve">
+    <value>Sign in again, then try once more.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address: the server wants a recent sign-in for this.</comment>
   </data>
   <data name="publish_name_error_taken" xml:space="preserve">
     <value>This name is taken.</value>
@@ -26492,6 +26604,66 @@ run on community devices in a large selection of countries.</value>
     <value>Opening. The certificate can take a few minutes. You can close the app.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
   </data>
+  <data name="publish_name_own_allow" xml:space="preserve">
+    <value>Add address</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A button that adds the address to the network’s DNS zone.</comment>
+  </data>
+  <data name="publish_name_own_checking" xml:space="preserve">
+    <value>Checking who can get certificates for it. This takes about ten minutes. You can close the app.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
+  </data>
+  <data name="publish_name_own_next" xml:space="preserve">
+    <value>Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
+  </data>
+  <data name="publish_name_own_problem_account" xml:space="preserve">
+    <value>The key for this domain’s certificates is on someone else’s computer. They can share it, or publish the page from there.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.</comment>
+  </data>
+  <data name="publish_name_own_problem_admin" xml:space="preserve">
+    <value>The first page on a domain has to be published from a computer of an Owner or Admin.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Owner and Admin are roles in a Team.</comment>
+  </data>
+  <data name="publish_name_own_problem_caa" xml:space="preserve">
+    <value>The domain’s CAA records don’t let Let’s Encrypt give this address a certificate. Add the record below to them.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Let’s Encrypt is a name. A CAA record is a DNS record that says who may issue certificates.</comment>
+  </data>
+  <data name="publish_name_own_problem_terms" xml:space="preserve">
+    <value>Let’s Encrypt changed its terms. Stop publishing, then publish again to agree to them.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Let’s Encrypt is a name. Stop publishing is a button.</comment>
+  </data>
+  <data name="publish_name_own_record_caa" xml:space="preserve">
+    <value>Required. It lets only your own certificate account get certificates for this address.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under a CAA record, a DNS record that says who may issue certificates.</comment>
+  </data>
+  <data name="publish_name_own_record_caa_domain" xml:space="preserve">
+    <value>Required. It counts for the domain and every address under it. If another service gets certificates there, add a CAA record for that service too.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under a CAA record at the domain itself. A CAA record is a DNS record that says who may issue certificates.</comment>
+  </data>
+  <data name="publish_name_own_records" xml:space="preserve">
+    <value>Set these DNS records where you manage the domain. It can take a while until they’re seen everywhere.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address while DNS records that it needs aren’t there. The records follow under it.</comment>
+  </data>
+  <data name="publish_name_own_records_first" xml:space="preserve">
+    <value>Set these DNS records where you manage the domain. Once the CAA record is seen, you can add the address to your network here.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address while its CAA record isn’t there, before which the address can’t be added. A CAA record is a DNS record that says who may issue certificates. The records follow under it, and a button Add address comes later.</comment>
+  </data>
+  <data name="publish_name_own_refused" xml:space="preserve">
+    <value>This address is no longer in your network. The domain or its CAA record may have changed. Check both, then add it again.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address that the server took out, with the button Add address. A CAA record is a DNS record that says who may issue certificates.</comment>
+  </data>
+  <data name="publish_name_own_shown" xml:space="preserve">
+    <value>{} will stay in the public lists of certificates for good.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form. The certificate names the whole address. host is a web address such as www.example.com.</comment>
+  </data>
+  <data name="publish_name_own_terms" xml:space="preserve">
+    <value>Its certificate comes from Let’s Encrypt. By publishing, you agree to Let’s Encrypt’s terms.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, with a link to the terms. Let’s Encrypt is a name.</comment>
+  </data>
+  <data name="publish_name_own_unallowed" xml:space="preserve">
+    <value>Everything is ready. Add this address to your network.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address that can be added now, with the button Add address.</comment>
+  </data>
   <data name="publish_name_port" xml:space="preserve">
     <value>Port</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the port’s number.</comment>
@@ -26519,6 +26691,26 @@ run on community devices in a large selection of countries.</value>
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>Unknown program</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_way" xml:space="preserve">
+    <value>DNS records</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.</comment>
+  </data>
+  <data name="publish_name_way_address" xml:space="preserve">
+    <value>A and AAAA records</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A choice under DNS records. A and AAAA are names of record types and stay as they are.</comment>
+  </data>
+  <data name="publish_name_way_address_note" xml:space="preserve">
+    <value>With the CAA record beside them, and no other one there, only you can get certificates for {}. If our addresses change, you set the A and AAAA records again.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the choice A and AAAA records. A CAA record is a DNS record that says who may issue certificates; the page lists it with the others. host is a web address such as www.example.com.</comment>
+  </data>
+  <data name="publish_name_way_alias" xml:space="preserve">
+    <value>One CNAME record</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A choice under DNS records. CNAME is the name of a record type and stays as it is.</comment>
+  </data>
+  <data name="publish_name_way_alias_note" xml:space="preserve">
+    <value>This is simpler. It also lets URnetwork get certificates for {}.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the choice One CNAME record, as a caution. Whoever has a certificate for an address could pose as it. host is a web address such as www.example.com.</comment>
   </data>
   <data name="purchase_confirmation_timeout" xml:space="preserve">
     <value>We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again.</value>
@@ -28919,6 +29111,10 @@ world's content</value>
     <value>Your whole network stops using this provider</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a provider's name (a company that runs AI models or web search): what happens for the whole network.</comment>
   </data>
+  <data name="sheet_word_repository_shown" xml:space="preserve">
+    <value>Shows a repository to the team</value>
+    <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io): the heading over which repository it is and which Team sees it: what happens.</comment>
+  </data>
   <data name="sheet_word_request_rule_added" xml:space="preserve">
     <value>Adds an access rule for requests that someone approves</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over an access rule that gives access only once somebody approves a request: what happens.</comment>
@@ -30202,8 +30398,8 @@ world's content</value>
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>A spot pays only while the SN25 validator steers its weights. ur.xyz explains how rewards are counted.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers; no share, rate or amount. The page links the word ur.xyz to the explanation there</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>If you published before, you may need to publish again. Commitments in the old format aren't mirrored, and a mirror older than 14 days can't bind.</value>
@@ -30454,7 +30650,7 @@ world's content</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
   </data>
   <data name="site_bot_page_art_agents" xml:space="preserve">
-    <value>Agents</value>
+    <value>Active sessions</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the screen's title.</comment>
   </data>
   <data name="site_bot_page_art_all" xml:space="preserve">
@@ -30918,8 +31114,8 @@ world's content</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_usage" xml:space="preserve">
-    <value>Added this month: {spent} of {cap}.</value>
-    <comment>Account, compute billing</comment>
+    <value>Added this month: {0} of {1}.</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. {spent} is what was added so this month, and {cap} is the most it may add in a month, each a dollar amount such as "$5.00". On ur.io, and in the versions of the apps from the App Store and Google Play.</comment>
   </data>
   <data name="site_connect_app_install_body" xml:space="preserve">
     <value>This browser can't run the URnetwork extension. Install the app on this device and sign in to this account to connect.</value>
@@ -32183,7 +32379,7 @@ world's content</value>
   </data>
   <data name="site_sub_past_due_title" xml:space="preserve">
     <value>Your payment didn't go through</value>
-    <comment>ur.io Manage subscription: title of the notice shown while a Stripe renewal's payment has failed (a declined card, for example) and Stripe is retrying it. Didn't go through = failed.</comment>
+    <comment>ur.io Manage subscription: title of the notice shown while a Stripe renewal's payment has failed (a declined card, for example) and Stripe is retrying it. In the apps from the App Store and Google Play: the whole notice in the plan area after such a payment, which names no way to pay; the other versions show payment_past_due_notice or payment_failed_trial_notice. Didn't go through = failed.</comment>
   </data>
   <data name="site_sub_pay_invoice" xml:space="preserve">
     <value>Pay invoice</value>
@@ -33958,7 +34154,7 @@ as it should be.</value>
     <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
   </data>
   <data name="storage_move_offer_plan_end" xml:space="preserve">
-    <value>When your plan ends, what you’ve stored stays readable, but new mail and files need credit.</value>
+    <value>When your plan ends, new mail and files need credit. Without credit, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it. We’ll email you first.</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
@@ -34274,8 +34470,8 @@ as it should be.</value>
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
   </data>
   <data name="storage_pair_intro" xml:space="preserve">
-    <value>Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</value>
-    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
+    <value>Paired devices can reach each other’s services and bot sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</value>
+    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and bot sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
     <value>Receives your mail</value>
@@ -34322,7 +34518,7 @@ as it should be.</value>
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>After that, neither device reaches the other’s services, sessions or mail. Each keeps its own storage.</value>
+    <value>After that, neither device reaches the other’s services, bot sessions or mail. Each keeps its own storage.</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -35487,7 +35683,7 @@ as it should be.</value>
     <comment>The page that deletes the person's account, a button beside the delete button that opens takeout_title's page.</comment>
   </data>
   <data name="takeout_before_delete_personal" xml:space="preserve">
-    <value>You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it.</value>
+    <value>If you have a personal network, switch to it first and take everything out there: a copy made here has nothing from it.</value>
     <comment>The page that deletes the person's account, in place of the button takeout_before_delete while they are signed in to a Team: the deletion takes their personal network, and a copy made here would be the Team's.</comment>
   </data>
   <data name="takeout_begin" xml:space="preserve">
@@ -35941,6 +36137,10 @@ as it should be.</value>
   <data name="takeout_type_word" xml:space="preserve">
     <value>This computer can’t ask for your password. Type {} to go on. Saved logins stay out of the copy.</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): this computer can't ask for the person's unlock, so they type a word. {word} is an English word, in every language, as the person has to type it.</comment>
+  </data>
+  <data name="takeout_type_word_phone" xml:space="preserve">
+    <value>This device has no screen lock. Type {} to go on. Saved logins stay out of the copy.</value>
+    <comment>Account &gt; Storage, Take everything out (takeout_title), on a phone or tablet without a screen lock: it can't ask for the person's unlock, so they type a word. A text field for the word stands under it. {word} is an English word, in every language, as the person has to type it.</comment>
   </data>
   <data name="takeout_waiting" xml:space="preserve">
     <value>Waiting for the connection</value>
@@ -36547,8 +36747,8 @@ as it should be.</value>
     <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
   </data>
   <data name="team_domain_remove_effect" xml:space="preserve">
-    <value>The team stops using this domain, and its sites and mail stop working.</value>
-    <comment>Team, domains (TM9). Under the question whether to remove a domain.</comment>
+    <value>Everything that uses this domain stops working, such as sites, mail and sign-in through it.</value>
+    <comment>Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.</comment>
   </data>
   <data name="team_domains_verified_only" xml:space="preserve">
     <value>Only verified domains are shown here.</value>
@@ -41404,6 +41604,10 @@ as it should be.</value>
   <data name="waiting_code_unanswered" xml:space="preserve">
     <value>Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.</comment>
+  </data>
+  <data name="waiting_device_browser" xml:space="preserve">
+    <value>Browser</value>
+    <comment>The page Other devices, the group Waiting for approval: under the name of a device that waits, that it is a web browser and no phone or computer app. A noun of its own, no button.</comment>
   </data>
   <data name="waiting_device_not_provable" xml:space="preserve">
     <value>This device can’t be approved. Sign out there, and sign in again.</value>
