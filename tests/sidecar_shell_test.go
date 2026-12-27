@@ -371,6 +371,18 @@ func TestSidecarPublicNamesLinkIsASecret(t *testing.T) {
 	}
 }
 
+// A name that stays until the person ends it (decision 1553) is never said to have a time, nor
+// a number of days: its choice is a value of the sdk's.
+func TestSidecarPublicNameWithoutAnEnd(t *testing.T) {
+	const name = "PublicNamesScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
+	ProvideRequireOrder(t, "StateWords", DefinitionBody(t, name, page, "hstring StateWords(const Name& name) {"),
+		`if (name.until_ended) return Loc("publish_name_open_until_ended");`, `Say("bot_thr_until",`)
+	choices := MemberBody(t, name, page, "void AddChoices(std::vector<kit::Item>& items, const Form& form, bool working) {")
+	ProvideRequireOrder(t, "AddChoices", choices, "millis == urnet::SidecarPublishNameUntilEndedMillis", `Loc("publish_name_until_ended")`)
+	ProvideRequireOrder(t, "AddChoices", choices, `Loc("publish_name_until_ended")`, "bot::DurationText(millis / 1000)")
+}
+
 // A name on a domain of the network's own (BR6): the person agrees to the terms and to what
 // the simpler record lets URnetwork do with the words in view, sets the records from this
 // page, and adds the address by a press of their own.

@@ -73,6 +73,7 @@ hstring StateWords(const Name& name) {
     return Loc(PublicNameOwnStateKey(name.own_state_id, WantsCaaFirst(name)));
   }
   if (IsIn(name, urnet::SidecarPublishNameStateOpen)) {
+    if (name.until_ended) return Loc("publish_name_open_until_ended");
     return 0 < name.until_millis ? Say("bot_thr_until", InSentence(DateTimeText(name.until_millis))) : hstring{};
   }
   if (IsIn(name, urnet::SidecarPublishNameStateEnded)) {
@@ -470,7 +471,10 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
     };
     kit::Choice howLong{.name = Loc("go_app_publish_long"), .chosenKey = std::to_string(form.duration_millis)};
     for (const int64_t millis : ValuesOf(form.durations_millis)) {
-      howLong.options.push_back({std::to_string(millis), bot::DurationText(millis / 1000)});
+      // the last of them may be no length: it stays until the person ends it
+      howLong.options.push_back({std::to_string(millis), millis == urnet::SidecarPublishNameUntilEndedMillis
+                                                             ? Loc("publish_name_until_ended")
+                                                             : bot::DurationText(millis / 1000)});
     }
     howLong.chosen = [this, working, audience = form.audience_id](const std::string& chosen) {
       if (!working) Act([audience, millis = std::stoll(chosen)](const Controller& c) { c.setChoice(audience, millis); });
@@ -677,6 +681,15 @@ void AddPublicNames(Areas& areas) {
   without.url_secret = false;
   links.names->push_back(without);
   add("public-names-link", links);
+
+  Snapshot stays = names;
+  stays.names->at(2).until_ended = true;
+  stays.names->at(2).until_millis = 0;
+  add("public-names-until-ended", stays);
+  stays.form = SampleForm();
+  stays.form->durations_millis->push_back(urnet::SidecarPublishNameUntilEndedMillis);
+  stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
+  add("public-names-until-ended-new", stays);
 
   Snapshot own = names;
   own.form = SampleOwnForm(urnet::SidecarPublishNameWayAddress);
