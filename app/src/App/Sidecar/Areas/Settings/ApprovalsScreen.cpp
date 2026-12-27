@@ -20,6 +20,7 @@
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Links.h"
+#include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -316,7 +317,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                               .busy = deciding == urnet::SidecarDecisionApprove,
                               .agrees = true};
     const kit::Action revoke{.label = Loc("agent_prefs_revoke"),
-                             .run = [this, version] { AskRevoke(version); },
+                             .run = [this, version, hint = detail.sign_out_hint_id] { AskRevoke(version, hint); },
                              .danger = true,
                              .enabled = idle,
                              .busy = deciding == urnet::SidecarDecisionRevoke};
@@ -335,9 +336,10 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     return buttons;
   }
 
-  void AskRevoke(int64_t version) {
+  void AskRevoke(int64_t version, const std::string& signOutHint) {
+    const char* hint = SignOutHintKey(signOutHint);
     Ask({.title = Loc("approval_revoke_title"),
-         .text = Loc("other_device_lost_effect"),
+         .text = bot::RowLines({Loc("other_device_lost_effect"), hint ? Loc(hint) : hstring{}}),
          .action = {.label = Loc("agent_prefs_revoke"),
                     .run = [this, version] { Decide(version, urnet::SidecarDecisionRevoke); },
                     .danger = true}});

@@ -15,6 +15,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamRuleEditor.h"
@@ -585,8 +586,10 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     const Waiting* change = WaitingAt(sign.key);
     const bool done = step == urnet::SidecarTeamStepDone;
     const bool failed = step == urnet::SidecarTeamStepFailed;
+    // the provider's groups are being read: until then nobody knows what is signed
+    const bool reads = step == urnet::SidecarTeamStepChecking;
     kit::Action act;
-    if (!done && !failed) {
+    if (!done && !failed && !reads) {
       act = {.label = Loc("team_sign"),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmSign(id); }); },
              .enabled = step == urnet::SidecarTeamStepConfirm && change && Shows(*change),
@@ -601,13 +604,17 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
       AddSaid(parts.items, "failed", SigningRefusal(sign.error_id, sign.presence_id), kit::Tone::Danger);
     } else {
       AddChange(parts.items, change);
-      if (change) {
+      if (reads) parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 2}});
+      if (change && !reads) {
+        AddGroupLosses(parts.items, sign.losing, sign.by_sign_in);
         if (sign.completes) {
           parts.items.push_back(WordsItem("completes", Loc("team_sign_completes")));
         } else if (0 < sign.missing_after) {
           parts.items.push_back(WordsItem("missing", Say("team_sign_missing", sign.missing_after)));
         }
         parts.asked = AskedBy(*change);
+        // who loses the role is asked too
+        for (const auto& person : ValuesOf(sign.losing)) parts.asked += person.key + "\n";
       }
     }
     sign_.Show(root(), context(), std::move(parts),

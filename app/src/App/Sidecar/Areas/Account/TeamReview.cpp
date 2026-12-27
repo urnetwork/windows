@@ -62,7 +62,7 @@ hstring RefusalOf(const std::string& id) {
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
   if (id == urnet::SidecarTeamRulesErrorTests) return Loc("team_rules_tests_fail");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
-  if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
+  if (id == urnet::SidecarViewUpdateRequired) return Loc("ur_older_than_app");
   return Loc("storage_act_refused");
 }
 
@@ -152,6 +152,7 @@ void AddBlocked(std::vector<kit::Item>& items, const Change& change, const Revie
 
 // Whether this app can say all that the person agrees to.
 bool SaysAll(const Change& change) {
+  if (!SaysAddresses(change.addresses)) return false;
   if (!IsOwnEdit(change.change_id) && EffectOf(change.change_id).empty()) return false;
   const auto& gains = ValuesOf(change.gains);
   const auto& loses = ValuesOf(change.loses);
@@ -168,6 +169,15 @@ void AddEffects(std::vector<kit::Item>& items, const std::string& key, const hst
                           .supporting = EffectWords(effect)});
   }
   AddCard(items, key, title, std::move(group));
+}
+
+hstring MoveWords(const urnet::SidecarTeamAddressMove& move) {
+  const std::wstring from = InSentence(move.address);
+  const std::wstring range = InSentence(move.range);
+  if (move.waits) return Say("team_address_waits", from, range);
+  if (move.role_id.empty() && move.role.empty()) return Say("team_address_moves_out", from, range);
+  return Say("team_address_moves_to", from,
+             move.role_id.empty() ? InSentence(move.role) : InSentence(TeamRole(move.role_id)), range);
 }
 
 void AddPeople(std::vector<kit::Item>& items, const Change& change) {
@@ -234,6 +244,7 @@ void AddAsked(std::vector<kit::Item>& items, const Change& change, const ReviewA
   if (0 < change.more_effect_count) {
     items.push_back(NoteItem("more", Say("team_rules_effects_more", change.more_effect_count)));
   }
+  AddAddresses(items, change.addresses);
   AddPeople(items, change);
   if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
   AddItems(items, change);
@@ -255,6 +266,47 @@ hstring OutcomeOf(const Change& change) {
 }
 
 }  // namespace
+
+bool SaysAddresses(const std::optional<urnet::SidecarTeamAddressMoves>& addresses) {
+  if (!addresses) return true;
+  const std::string& state = addresses->state_id;
+  return state == urnet::SidecarTeamAddressesStay || state == urnet::SidecarTeamAddressesTurnOn ||
+         state == urnet::SidecarTeamAddressesMove;
+}
+
+void AddAddresses(std::vector<kit::Item>& items, const std::optional<urnet::SidecarTeamAddressMoves>& moved) {
+  if (!moved || !SaysAddresses(moved)) return;
+  const urnet::SidecarTeamAddressMoves& addresses = *moved;
+  items.push_back({.key = "addresses-title", .part = kit::SectionTitle{Loc("team_addresses_title")}});
+  if (addresses.state_id == urnet::SidecarTeamAddressesStay) {
+    items.push_back(WordsItem("addresses-update", Loc("team_role_moves_update")));
+    kit::Group updates;
+    for (const auto& device : ValuesOf(addresses.updates)) {
+      updates.rows.push_back(
+          {.key = "update-" + std::to_string(updates.rows.size()), .title = SubjectName(device), .whole = true});
+    }
+    if (!updates.rows.empty()) items.push_back({.key = "addresses-updates", .part = std::move(updates)});
+    if (addresses.more_updates) items.push_back(NoteItem("addresses-more", Loc("team_role_moves_more")));
+    return;
+  }
+  // from this save on, for good
+  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn) {
+    AddSaid(items, "addresses-save", Loc("team_role_moves_save"), kit::Tone::Caution);
+  }
+  kit::Group moves;
+  bool connectsAgain = false;
+  for (const auto& move : ValuesOf(addresses.moves)) {
+    moves.rows.push_back({.key = "move-" + std::to_string(moves.rows.size()),
+                          .title = move.device ? SubjectName(*move.device) : hstring{},
+                          .whole = true,
+                          .supporting = MoveWords(move)});
+    connectsAgain = connectsAgain || !move.waits;
+  }
+  const int64_t more = addresses.move_count - static_cast<int64_t>(moves.rows.size());
+  if (!moves.rows.empty()) items.push_back({.key = "addresses-moves", .part = std::move(moves)});
+  if (0 < more) items.push_back(NoteItem("addresses-more", Say("team_rules_effects_more", more)));
+  if (connectsAgain) items.push_back(NoteItem("addresses-again", Loc("team_addresses_reconnect")));
+}
 
 hstring PolicyEditReason(const std::string& id) {
   if (id.empty() || id == urnet::SidecarTeamRulesNoPolicy || id == urnet::SidecarViewNotBuilt) return {};

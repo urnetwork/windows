@@ -15,6 +15,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
@@ -459,6 +460,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
       if (!role.rows.empty()) parts.items.push_back({.key = "role", .part = std::move(role)});
       if (!people.rows.empty()) parts.items.push_back({.key = "people", .part = std::move(people)});
       if (!says) parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
+      if (shown_->role) AddFollowsGroup(parts.items, NameText(shown_->role->name), change.follows_group);
       AddSignatures(parts.items, change.signatures_needed, change.replaces_waiting);
       if (change.needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
       parts.asked = AskedBy(change, {"state_id", "error_id", "error_message", "presence_id"});
@@ -519,6 +521,7 @@ Snapshot SampleRightsChange(const char* step) {
   change.state_id = step;
   change.signatures_needed = 2;
   change.replaces_waiting = true;
+  change.follows_group = "Design";
   change.signature_id = urnet::SidecarTeamSignatureProposed;
   change.ends_millis = 1'798'000'000'000;
   change.error_id = "presence";

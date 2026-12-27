@@ -76,7 +76,7 @@ hstring TeamReason(const std::string& id) {
   if (id == urnet::SidecarTeamNotOffline) return Loc("bot_agent_status_offline");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
   // the program behind the app is from before this
-  if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
+  if (id == urnet::SidecarViewUpdateRequired) return Loc("ur_older_than_app");
   // nobody has let the person in yet, so there is no role to change
   if (id == "not_admitted") return Loc("team_role_not_let_in");
   if (id == urnet::SidecarTeamErrorAddressUnconfirmed) return Loc("team_address_unconfirmed");
@@ -93,7 +93,7 @@ hstring RefusalText(const std::string& errorId, const std::string& message) {
   if (errorId == urnet::SidecarTeamErrorSignedOut) return Loc("sidecar_state_not_signed_in");
   // nothing was done, and the same press works after a new sign-in
   if (errorId == urnet::SidecarTeamErrorSignInAgain) return Loc("api_error_sign_in_again");
-  if (errorId == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
+  if (errorId == urnet::SidecarViewUpdateRequired) return Loc("ur_older_than_app");
   return Loc("storage_act_refused");
 }
 
@@ -102,7 +102,7 @@ ReadWords TeamReadWords(const std::string& errorId, const hstring& empty) {
   words.notAllowed = Loc("team_reason_role");
   if (errorId == urnet::SidecarTeamErrorSignedOut) words.unavailable = Loc("sidecar_state_not_signed_in");
   if (errorId == urnet::SidecarViewNotBuilt) words.unavailable = Loc("coming_soon");
-  if (errorId == urnet::SidecarViewUpdateRequired) words.unavailable = Loc("sidecar_update_required");
+  if (errorId == urnet::SidecarViewUpdateRequired) words.unavailable = Loc("ur_older_than_app");
   return words;
 }
 

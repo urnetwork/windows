@@ -15,6 +15,8 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/InboxKeys.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
@@ -36,16 +38,6 @@ using pages::Loc;
 
 hstring RoleOf(const std::optional<urnet::SidecarTeamAccessChoice>& role) {
   return role ? AccessChoiceName(*role) : hstring{};
-}
-
-// Why this person can't be given the role now, or is still there. "" for nothing.
-hstring PersonReason(const std::string& id) {
-  if (id == urnet::SidecarTeamGroupNoDevice) return Loc("team_groups_reason_no_device");
-  if (id == urnet::SidecarTeamGroupWaits) return Loc("team_groups_reason_waits");
-  if (id == urnet::SidecarTeamGroupSignatures) return Loc("team_groups_reason_signatures");
-  if (id == urnet::SidecarTeamGroupOwner) return Loc("team_groups_reason_owner");
-  if (id == urnet::SidecarTeamGroupOtherRole) return Loc("team_groups_reason_other_role");
-  return TeamReason(id);
 }
 
 hstring GroupCaution(const ProviderGroup& group) {
@@ -129,11 +121,10 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
     std::vector<kit::Row> rows;
     int64_t open = 0;
     for (const Person& person : waiting) {
-      const hstring why = PersonReason(person.reason_id);
       kit::Row row{.key = "waiting-" + person.key,
                    .title = PersonName(person.email),
                    .whole = true,
-                   .supporting = FactsLine({RoleOf(person.role), NameText(person.group), why})};
+                   .supporting = FactsLine({RoleOf(person.role), NameText(person.group), GroupPersonNote(person)})};
       if (can && person.reason_id.empty()) {
         ++open;
         row.end = kit::End::Switch(person.chosen, [this, key = person.key](bool on) {
@@ -170,7 +161,7 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
       kit::Row row{.key = "leaving-" + person.key,
                    .title = PersonName(person.email),
                    .whole = true,
-                   .supporting = FactsLine({RoleOf(person.role), NameText(person.group), PersonReason(person.reason_id)})};
+                   .supporting = FactsLine({RoleOf(person.role), NameText(person.group), GroupPersonNote(person)})};
       if (person.can_take) {
         row.end = kit::End::Act({.label = Loc("team_groups_take"),
                                  .run = [this, key = person.key] {
@@ -252,19 +243,28 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
       act = {.label = ActLabel(*change),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmChange(id); }); },
              .danger = change->act_id == urnet::SidecarTeamGroupTake,
-             .enabled = change->can_send && SaysWarnings(change->warnings),
+             .enabled = change->can_send && SaysWarnings(change->warnings) && SaysAddresses(change->addresses),
              .busy = change->state_id == urnet::SidecarTeamStepSending,
              // who gets or loses what is agreed to
              .agrees = true};
     }
     SheetParts parts = ActParts(ChangeTitle(*change), std::move(act));
-    parts.asked = AskedBy(*change, {"state_id", "can_send", "waits", "pending", "understood", "error_id",
+    parts.asked = AskedBy(*change, {"state_id", "can_send", "waits", "pending", "understood", "loses_keys", "error_id",
                                     "error_message", "presence_id"});
     if (done) {
       if (change->pending) parts.items.push_back(WordsItem("pending", Loc("team_sign_pending")));
       if (change->waits) parts.items.push_back(WordsItem("waits", Loc("team_groups_waits")));
     } else {
       AddEffect(parts.items, *change);
+      AddAddresses(parts.items, change->addresses);
+      AddInboxKeysLosses(parts.items, change->inbox_keys, Loc("team_loses_title"));
+      if (change->asks_lose_keys) {
+        parts.items.push_back(LoseKeysItem(Loc("team_role_change_anyway"), change->loses_keys,
+                                           change->state_id != urnet::SidecarTeamStepSending,
+                                           [this, id](bool on) {
+                                             Act([id, on](const Controller& c) { c.setChangeLosesKeys(id, on); });
+                                           }));
+      }
       AddWarnings(parts.items, change->warnings,
                   {.needed = change->needs_understood,
                    .is = change->understood,
@@ -294,6 +294,7 @@ class TeamGroupRolesScreen final : public ControllerScreen<Controller, Snapshot>
     if (change.act_id == urnet::SidecarTeamGroupFollow) {
       items.push_back(WordsItem("effect", Loc("team_groups_follow_effect")));
       if (change.manages) items.push_back(WordsItem("manages", Loc("team_groups_follow_manages")));
+      AddGroupLosses(items, change.losing, change.by_sign_in);
       if (0 < change.lack_count) {
         items.push_back(WordsItem("lack", SayCount("team_groups_follow_lack", change.lack_count, change.lack_count)));
       }
@@ -390,7 +391,20 @@ Snapshot SampleChange(const char* act) {
   change.needed_count = 2;
   change.can_send = true;
   if (change.act_id == urnet::SidecarTeamGroupGive) change.people = now.waiting;
-  if (change.act_id == urnet::SidecarTeamGroupTake) change.people = now.leaving;
+  if (change.act_id == urnet::SidecarTeamGroupTake) {
+    change.people = now.leaving;
+    urnet::SidecarInboxKeysLoss lost;
+    lost.kind_id = urnet::SidecarInboxKindAdmin;
+    lost.keys_id = urnet::SidecarInboxKeysNobody;
+    change.inbox_keys = urnet::SidecarInboxKeysLossList{lost};
+    change.asks_lose_keys = true;
+    change.can_send = false;
+  }
+  if (change.act_id == urnet::SidecarTeamGroupFollow) {
+    change.losing = now.leaving;
+    change.losing->front().keys_until_millis = 1'798'000'000'000;
+    change.by_sign_in = true;
+  }
   now.change = std::move(change);
   return now;
 }

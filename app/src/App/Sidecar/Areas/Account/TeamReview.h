@@ -86,6 +86,12 @@ void AddWarnings(std::vector<kit::Item>& items, const Warnings& warnings, Unders
 // Whether this app has words for all of them: nobody agrees to one that it hasn't.
 bool SaysWarnings(const Warnings& warnings);
 
+// What a change does to the addresses of the Team's devices, which follow their roles.
+// Nothing where it does nothing.
+void AddAddresses(std::vector<kit::Item>& items, const std::optional<urnet::SidecarTeamAddressMoves>& moves);
+// Whether this app has words for that too.
+bool SaysAddresses(const std::optional<urnet::SidecarTeamAddressMoves>& moves);
+
 // The sheet of a change of the access policy, and what came of it.
 SheetParts ReviewSheet(const urnet::SidecarTeamRulesChange& change, const ReviewActs& acts);
 

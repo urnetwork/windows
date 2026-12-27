@@ -16,6 +16,8 @@ inline const char* InvitationErrorKey(std::string_view error) {
   if (error == "invite_inviter_sign_in") return "team_invitation_inviter_sign_in";
   if (error == "invite_already_member") return "team_invitation_already_member";
   if (error == "invite_keys_used") return "team_invitation_keys_used";
+  // this device is in that Team, so there is nothing to join
+  if (error == "invite_here") return "team_join_here";
   return nullptr;
 }
 

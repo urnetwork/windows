@@ -214,6 +214,9 @@ hstring WarningWords(const urnet::SidecarTeamRulesWarning& warning) {
   if (id == urnet::SidecarTeamRulesWarnOutside) return Say("team_rules_warn_outside", who);
   if (id == urnet::SidecarTeamRulesWarnEveryone) return Loc("team_rules_warn_everyone");
   if (id == urnet::SidecarTeamRulesWarnApprover) return Say("team_rules_warn_approver", who);
+  if (id == urnet::SidecarTeamRulesWarnFollows) {
+    return Say("team_rules_warn_follows_group", std::wstring{subjects}, std::wstring{PartNames(warning.parts)});
+  }
   return {};
 }
 

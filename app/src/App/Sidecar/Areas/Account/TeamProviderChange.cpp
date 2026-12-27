@@ -61,6 +61,26 @@ hstring DoneText(const Change& change) {
   return {};
 }
 
+// Whose access stays open without the provider, which nothing else ends. Said before the
+// yes, and again once it is gone.
+void AddProviderEffect(std::vector<kit::Item>& items, const urnet::SidecarTeamProviderEffect& effect) {
+  if (0 < effect.open_count) {
+    AddSaid(items, "open", Say("team_idp_open", effect.open_count), kit::Tone::Caution);
+    kit::Group open;
+    for (const auto& person : ValuesOf(effect.open)) {
+      open.rows.push_back({.key = "open-" + person.member_id,
+                           .title = PersonName(person.email),
+                           .whole = true,
+                           .supporting = FactsLine({TeamRole(person.role_id), PersonId(person.email, person.member_id)})});
+    }
+    if (!open.rows.empty()) items.push_back({.key = "open-people", .part = std::move(open)});
+    if (effect.has_more_open) items.push_back(NoteItem("open-more", Loc("team_idp_open_more")));
+  }
+  if (0 < effect.bounded_count) items.push_back(WordsItem("bounded", Say("team_idp_bounded", effect.bounded_count)));
+  if (0 < effect.over_count) items.push_back(WordsItem("over", Say("team_idp_over", effect.over_count)));
+  if (effect.ends_sync) items.push_back(WordsItem("sync", Loc("team_idp_sync_ends")));
+}
+
 }  // namespace
 
 hstring ProviderRefusedText(const Change& change) {
@@ -124,19 +144,25 @@ SheetParts ProviderChangeSheet::PartsOf(const Change& change) {
   const bool ended = done || (change.state_id == urnet::SidecarTeamStepFailed &&
                               change.error_id == urnet::SidecarTeamErrorUnknown);
   const bool sending = change.state_id == urnet::SidecarTeamStepSending;
+  const bool removes = change.act_id == urnet::SidecarTeamSignInRemove;
+  // whose access would stay open isn't known: there is nothing to agree to
+  const bool unknown = removes && change.state_id == urnet::SidecarTeamStepFailed && !change.effect;
   kit::Action act;
-  if (!ended) {
+  if (!ended && !unknown) {
     act = {.label = ActOf(change),
            .run = [this, id] { acts_.confirm(id); },
-           .danger = change.act_id == urnet::SidecarTeamSignInRemove,
+           .danger = removes,
            .enabled = change.can_send,
            .busy = sending,
            // the names are what is agreed to
-           .agrees = change.act_id == urnet::SidecarTeamSignInReadmit};
+           .agrees = removes || change.act_id == urnet::SidecarTeamSignInReadmit};
   }
   SheetParts parts = ActParts(TitleOf(change), std::move(act));
   if (!ended) AddAsked(parts, change, !sending);
-  if (done) parts.items.push_back(WordsItem("done", DoneText(change)));
+  if (done) {
+    parts.items.push_back(WordsItem("done", DoneText(change)));
+    if (removes && change.effect) AddProviderEffect(parts.items, *change.effect);
+  }
   AddSaid(ended ? parts.items : parts.foot, "refused", ProviderRefusedText(change), kit::Tone::Danger);
   return parts;
 }
@@ -147,6 +173,13 @@ void ProviderChangeSheet::AddAsked(SheetParts& parts, const Change& change, bool
   if (change.key_fresh) AddSaid(parts.items, "fresh", Loc("team_key_use_fresh"), kit::Tone::Caution);
   if (change.ends_required) {
     parts.items.push_back(WordsItem("ends-required", Loc("team_provider_remove_ends_required")));
+  }
+  if (change.state_id == urnet::SidecarTeamStepChecking) {
+    parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 2}});
+  }
+  if (change.act_id == urnet::SidecarTeamSignInRemove && change.effect) {
+    AddProviderEffect(parts.items, *change.effect);
+    parts.asked = AskedBy(change, {"state_id", "can_send", "error_id", "error_message"});
   }
   if (change.needs_secret) {
     // the controller let go of a secret that was sent, so it is typed again

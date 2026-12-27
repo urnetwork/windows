@@ -53,8 +53,10 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (snapshot->state_id == urnet::SidecarTeamStepDone) {
       if (!invite_.empty()) joinedWith_ = std::exchange(invite_, {});
-      items.push_back(MessageItem(
-          "joined", snapshot->waiting_for_seat ? Loc("team_seat_waiting_self") : Loc("team_join_done")));
+      items.push_back(MessageItem("joined", snapshot->waiting_for_seat ? Loc("team_seat_waiting_self")
+                                            : snapshot->was_member     ? Loc("team_invitation_already_member")
+                                                                       : Loc("team_join_done")));
+      if (snapshot->not_kept) items.push_back(NoteItem("not-kept", Loc("team_join_not_kept")));
       if (const hstring role = TeamRole(snapshot->role_id); !role.empty()) {
         items.push_back({.key = "role", .part = kit::Facts{{kit::Fact{Loc("team_join_role"), role}}}});
       }
@@ -82,6 +84,10 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
     AddInvitation(items, *snapshot);
     column_.Show(std::move(items));
     page().SetMenu({ReportNameAction(context(), snapshot->network_name, urnet::SidecarNameReportPlaceInvite)});
+    if (snapshot->error_id == urnet::SidecarTeamErrorInviteHere) {
+      ShowFoot({}, Refused(*snapshot));
+      return;
+    }
     const bool noAddress = snapshot->sign_in_reason_id == urnet::SidecarTeamJoinNoAddress;
     ShowFoot({.label = Loc("bot_sessions_join"), .run = [this] { Join(); }, .enabled = canJoin_, .busy = sending},
              noAddress ? Loc("team_join_no_address") : Refused(*snapshot));
@@ -246,6 +252,14 @@ void AddTeamJoin(Areas& areas) {
   Snapshot joined = Sample(urnet::SidecarTeamStepDone);
   joined.role_id = urnet::SidecarTeamRoleMember;
   add("team-joined", std::move(joined));
+  Snapshot member = Sample(urnet::SidecarTeamStepDone);
+  member.was_member = true;
+  member.not_kept = true;
+  add("team-joined-before", std::move(member));
+  Snapshot here = invited(urnet::SidecarTeamInvitationReady);
+  here.state_id = urnet::SidecarTeamStepFailed;
+  here.error_id = urnet::SidecarTeamErrorInviteHere;
+  add("team-join-here", std::move(here));
   Snapshot waits = Sample(urnet::SidecarTeamStepDone);
   waits.waiting_for_seat = true;
   add("team-joined-waits", std::move(waits));
