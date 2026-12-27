@@ -438,12 +438,10 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   // The day the plan renews, or ends once it was cancelled.
-  hstring PlanDayWords(const Snapshot& now) const {
-    const auto& plans = context().plans->now();
-    if (plans && plans->paid_ending && plans->paid_end_millis != 0) {
-      return Say("compute_change_ends", InSentence(now.plan_name), InSentence(DayText(plans->paid_end_millis)));
-    }
-    return now.plan_renew_millis == 0 ? hstring{} : Say("compute_tier_renews", InSentence(DayText(now.plan_renew_millis)));
+  static hstring PlanDayWords(const Snapshot& now) {
+    if (now.plan_renew_millis == 0) return {};
+    const std::wstring day = InSentence(DayText(now.plan_renew_millis));
+    return now.plan_ending ? Say("compute_change_ends", InSentence(now.plan_name), day) : Say("compute_tier_renews", day);
   }
 
   void AddPlanRows(kit::Group& group) {

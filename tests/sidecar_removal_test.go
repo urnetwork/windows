@@ -92,6 +92,17 @@ func TestSidecarSupportSaysWhatAnAutomaticReportHolds(t *testing.T) {
 		"automatic->failed")
 }
 
+// A plan that was cancelled says the day it ends, and never that it renews then.
+func TestSidecarBalanceSaysWhenAPlanEnds(t *testing.T) {
+	const name = "Sidecar/Areas/Compute/BalanceScreen.cpp"
+	page := StripComments(ReadAppSource(t, name))
+	day := memberBody(t, page, "static hstring PlanDayWords(const Snapshot& now) {")
+	ProvideRequireOrder(t, name, day, `now.plan_ending ? Say("compute_change_ends",`, `: Say("compute_tier_renews",`)
+	if got := strings.Count(page, `"compute_tier_renews"`); got != 1 {
+		t.Errorf("the plan's renewal is said in %d places, want 1", got)
+	}
+}
+
 // Erasing one's own support record: that it waits, and what this device couldn't read, are said, the second
 // also once it is done.
 func TestSidecarSupportErasureSaysWhatIsLeft(t *testing.T) {
