@@ -46,6 +46,24 @@ bool TunnelIsCaptured() {
   return published == "up" || published == "preparing";
 }
 
+// Tells the device this computer's own addresses when a new reading waits; true
+// when it called into the sdk.
+bool TellLocalAddresses(WatchdogChannel& channel, urnet::DeviceLocal& device) {
+  std::optional<std::vector<std::string>> addresses;
+  {
+    std::scoped_lock lock(channel.mutex);
+    addresses = std::exchange(channel.localAddresses, std::nullopt);
+  }
+  if (!addresses) return false;
+  LogInfo("watchdog: telling the sdk this device's own addresses ({})", addresses->size());
+  try {
+    device.setBridgeLocalAddresses(*addresses);
+  } catch (const std::exception&) {
+    LogWarn("watchdog: the sdk did not take this device's own addresses");
+  }
+  return true;
+}
+
 }  // namespace
 
 TunnelWatchdog::~TunnelWatchdog() { Stop(); }
@@ -98,6 +116,7 @@ void TunnelWatchdog::Start(urnet::DeviceLocal* device,
     windowStatusSub_ = std::move(windowStatusSub);
     // the network as the monitor last read it, before this session began
     channel->networkAvailable.store(networkAvailable_);
+    channel->localAddresses = localAddresses_;
   }
   ReplayCaptureNetworkEvent(channel->sessionReadiness,
       [this](const auto& session, int64_t eventMillis) {
@@ -339,6 +358,22 @@ void TunnelWatchdog::NoteNetworkAvailable(bool available) {
   channel->wake.notify_all();
 }
 
+void TunnelWatchdog::NoteLocalAddresses(std::optional<std::vector<std::string>> addresses) {
+  std::shared_ptr<WatchdogChannel> channel;
+  {
+    std::scoped_lock lock(stateMutex_);
+    if (localAddresses_ == addresses) return;
+    localAddresses_ = addresses;
+    channel = channel_;
+  }
+  if (!channel || channel->cancelled.load()) return;
+  {
+    std::scoped_lock lock(channel->mutex);
+    channel->localAddresses = std::move(addresses);
+  }
+  channel->wake.notify_all();
+}
+
 void TunnelWatchdog::Fire(const std::shared_ptr<WatchdogChannel>& channel,
                           DeadTunnelReason reason) {
   DeadHandler handler;
@@ -442,6 +477,15 @@ void TunnelWatchdog::RunSampler(std::shared_ptr<WatchdogChannel> channel) {
       } catch (const std::exception& e) {
         LogWarn("watchdog: the sdk network-availability notification failed: {}", e.what());
       }
+      if (channel->cancelled.load()) return;
+      device = channel->device.load();
+      if (device == nullptr) return;
+    }
+
+    // This device's own addresses, before the change that brought them, so the
+    // network's own routes already leave the new gateway out when transports
+    // re-dial over it.
+    if (TellLocalAddresses(*channel, *device)) {
       if (channel->cancelled.load()) return;
       device = channel->device.load();
       if (device == nullptr) return;

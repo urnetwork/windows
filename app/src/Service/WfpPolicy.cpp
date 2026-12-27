@@ -16,6 +16,7 @@
 #include "Ids.h"  // kServiceName: the persistent provider names its service
 #include "Log.h"
 #include "NetPolicy.h"
+#include "NetworkRoutes.h"
 #include "Strings.h"
 
 #pragma comment(lib, "fwpuclnt.lib")
@@ -93,6 +94,13 @@ constexpr uint16_t kIcmpV6NeighborAdvert = 136;
 
 // libwfp weight classes.
 constexpr uint8_t kWeightMax = 15;
+// The network's own routes (4e): what passes for them, and the hold that keeps
+// them off every adapter but the tun. Both over the LAN permits, which the
+// hold is there to beat, and under our own service and app, whose sockets to a
+// device on the same LAN are the tunnel. The hold shares its class with the
+// loopback permit, so 4e repeats that one at its own weight.
+constexpr uint8_t kWeightNetwork = 14;
+constexpr uint8_t kWeightNetworkHold = 13;
 constexpr uint8_t kWeightLoopback = 13;
 constexpr uint8_t kWeightExempt = 12;
 // The split rules (owner decisions, 2026-12-21). Include mode's hold on an
@@ -277,6 +285,41 @@ std::optional<WfpCondition> BypassRouteCondition(const std::string& text) {
     return CondV6(WfpField::RemoteAddrV6, bytes, bits);
   }
   return std::nullopt;
+}
+
+// The network's own routes of one family, for the filters of 4e.
+struct NetworkFamily {
+  const char* suffix;
+  WfpLayer out;
+  WfpLayer in;
+  // Remote-address conditions: the routes, the parts of them the user routes
+  // locally, and the host's resolvers among them while an attempt resolves.
+  std::vector<WfpCondition> routes;
+  std::vector<WfpCondition> bypassed;
+  std::vector<WfpCondition> hostResolvers;
+  // The tun is up and carries this family.
+  bool onTun = false;
+};
+
+// One filter takes this many addresses; a longer list takes more filters.
+constexpr size_t kNetworkAddressesPerFilter = 256;
+
+// Filters at `layers` for the traffic `scope` describes to any of `remotes`.
+void PushNetworkSpecs(std::vector<WfpFilterSpec>& f, const std::string& name,
+                      const std::vector<WfpLayer>& layers, bool block, bool optional,
+                      const std::vector<WfpCondition>& scope,
+                      const std::vector<WfpCondition>& remotes) {
+  for (size_t from = 0; from < remotes.size(); from += kNetworkAddressesPerFilter) {
+    const size_t to = std::min(from + kNetworkAddressesPerFilter, remotes.size());
+    std::vector<WfpCondition> c = scope;
+    for (size_t i = from; i < to; ++i) c.push_back(remotes[i]);
+    for (WfpLayer l : layers) {
+      WfpFilterSpec s = Spec(name, l, WfpSublayer::Baseline, block,
+                             block ? kWeightNetworkHold : kWeightNetwork, c);
+      s.optional = optional;
+      f.push_back(std::move(s));
+    }
+  }
 }
 
 }  // namespace
@@ -511,6 +554,99 @@ std::vector<WfpFilterSpec> BuildFilterSet(WfpState state, const WfpConfig& cfg) 
     for (WfpLayer l : {WfpLayer::ConnectV6, WfpLayer::RecvAcceptV6}) {
       f.push_back(Spec("urnetwork-permit-not-included-v6", l, WfpSublayer::Baseline,
                        false, kWeightSplitDirect));
+    }
+  }
+
+  // 4e. THE NETWORK'S OWN ROUTES (NetworkRoutes.h), in every state with a
+  //     policy. The addresses of the person's other devices lie in the ranges
+  //     filter 4 permits on every adapter, so the routes alone would not keep
+  //     them in the tunnel: without the tun (Armed, Connecting, the moment
+  //     between two sessions, the persistent floor of a dead service), with a
+  //     socket bound to the physical adapter, or with a longer route on the
+  //     LAN, the packet would leave to whoever has the address there. So each
+  //     prefix is held off every adapter, over the LAN permits, and let
+  //     through again only for:
+  //
+  //       * the tun, which is how the devices are reached;
+  //       * loopback, which filter 2 permits at the hold's own class;
+  //       * the hosts the user routes locally (4c) and, in Exclude mode, the
+  //         excluded apps (4d): they go around the tunnel here as everywhere.
+  //         In Include mode only the included apps are held, so every other
+  //         program goes out directly here too;
+  //       * a DHCP server's answer: a lease that ran out because its server's
+  //         address lies in a prefix would cost the machine its network. The
+  //         request itself is a broadcast (filter 5);
+  //       * the host's own resolvers while an attempt resolves (9b), or a
+  //         machine whose resolver lies in a prefix could not reconnect.
+  //
+  //     Our service and app keep their permits (1), over this hold: the tunnel
+  //     itself reaches a device on the same LAN that way. Port 53 stays with
+  //     the DNS sublayer. With no routes nothing here is emitted.
+  {
+    NetworkFamily v4{"-v4", WfpLayer::ConnectV4, WfpLayer::RecvAcceptV4, {}, {}, {},
+                     connected && cfg.tun_luid != 0};
+    NetworkFamily v6{"-v6", WfpLayer::ConnectV6, WfpLayer::RecvAcceptV6, {}, {}, {}, tunnelV6};
+    for (const auto& p : cfg.network_routes.v4) v4.routes.push_back(CondRemoteV4(p.network, p.prefix));
+    for (const auto& p : cfg.network_routes.v6) v6.routes.push_back(CondRemoteV6Prefix(p));
+    for (const auto& route : cfg.bypass_routes) {
+      const std::optional<WfpCondition> c = BypassRouteCondition(route);
+      if (!c) continue;
+      if (c->field == WfpField::RemoteAddrV4) {
+        for (const auto& p : cfg.network_routes.v4) {
+          if (const auto part = net::CommonPart(net::V4Prefix{c->v4_addr, c->v4_prefix}, p))
+            v4.bypassed.push_back(CondRemoteV4(part->network, part->prefix));
+        }
+      } else {
+        for (const auto& p : cfg.network_routes.v6) {
+          if (const auto part = net::CommonPart(net::V6Prefix::FromBytes(c->v6_addr, c->v6_prefix), p))
+            v6.bypassed.push_back(CondRemoteV6Prefix(*part));
+        }
+      }
+    }
+    if (connecting) {
+      for (const auto& server : cfg.host_resolvers_v4) {
+        const std::optional<WfpCondition> c = BypassRouteCondition(server);
+        if (!c || c->field != WfpField::RemoteAddrV4) continue;
+        for (const auto& p : cfg.network_routes.v4) {
+          if (net::CommonPart(net::V4Prefix{c->v4_addr, c->v4_prefix}, p)) v4.hostResolvers.push_back(*c);
+        }
+      }
+    }
+    for (const NetworkFamily& family : {v4, v6}) {
+      if (family.routes.empty()) continue;
+      const std::string suffix = family.suffix;
+      const std::vector<WfpLayer> both = {family.out, family.in};
+      for (WfpLayer l : both) {
+        f.push_back(Spec("urnetwork-permit-network-loopback" + suffix, l, WfpSublayer::Baseline,
+                         false, kWeightNetwork, {CondLoopback()}));
+      }
+      if (family.onTun) {
+        PushNetworkSpecs(f, "urnetwork-permit-network-tun" + suffix, both, false, false,
+                         {CondLocalInterface(cfg.tun_luid)}, family.routes);
+      }
+      PushNetworkSpecs(f, "urnetwork-permit-network-bypass-hosts" + suffix, both, false, false, {},
+                       family.bypassed);
+      if (family.in == WfpLayer::RecvAcceptV4) {
+        PushNetworkSpecs(f, "urnetwork-permit-network-dhcpv4-in", {family.in}, false, false,
+                         {CondProtocol(kProtoUdp), CondLocalPort(kPortDhcpClient),
+                          CondRemotePort(kPortDhcpServer)},
+                         family.routes);
+      }
+      std::vector<WfpCondition> dns;
+      PushUdpTcp(dns);
+      dns.push_back(CondRemotePort(kPortDns));
+      PushNetworkSpecs(f, "urnetwork-permit-network-host-resolver" + suffix, {family.out}, false,
+                       false, dns, family.hostResolvers);
+      for (const auto& path : cfg.app_split_paths) {
+        if (path.empty()) continue;
+        PushNetworkSpecs(f,
+                         (includeMode ? "urnetwork-hold-network-included-app"
+                                      : "urnetwork-permit-network-excluded-app") +
+                             suffix,
+                         both, includeMode, true, {CondAppId(path)}, family.routes);
+      }
+      if (!includeMode)
+        PushNetworkSpecs(f, "urnetwork-hold-network" + suffix, both, true, false, {}, family.routes);
     }
   }
 

@@ -156,6 +156,15 @@ class EgressMonitor {
   using NetworkAvailableHandler = std::function<void(bool)>;
   void SetOnNetworkAvailable(NetworkAvailableHandler handler);
 
+  // Every observation of the binding monitor, whether it moved anything or not:
+  // a gateway or an address of an adapter nobody is bound to changed too, and
+  // the sdk is told all of this device's own addresses
+  // (NetworkConfig::LocalPathAddresses). Same contract as SetOnNetworkEvent,
+  // and like it never fired from Start(). Windows tells no program when only a
+  // resolver changed; that is seen at the next observation.
+  using ObservedHandler = std::function<void()>;
+  void SetOnObserved(ObservedHandler handler);
+
   // Compute the current egress interfaces, push them to the SDK, and register
   // for change notifications to keep them current. Returns false if the
   // notification could not be registered; the initial binding is still applied,
@@ -228,6 +237,7 @@ class EgressMonitor {
   NetworkEventHandler onNetworkEvent_;
   NetworkQualityEventHandler onNetworkQualityEvent_;
   NetworkAvailableHandler onNetworkAvailable_;
+  ObservedHandler onObserved_;
   // the last reading of the network that was reported to onNetworkAvailable_
   std::optional<bool> networkAvailable_;
   WifiSignalLevelTracker wlanSignalLevelTracker_;

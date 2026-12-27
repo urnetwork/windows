@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,7 @@
 #include <iphlpapi.h>
 #include <netioapi.h>  // MIB_IPINTERFACE_ROW
 
+#include "NetPolicy.h"            // NetworkRouteSet
 #include "NetworkChangeNotify.h"  // EgressSignature
 
 namespace urnw {
@@ -87,6 +89,14 @@ class NetworkConfig {
   static void PrepareTunnelDnsClearSettings(DNS_INTERFACE_SETTINGS& settings, bool ipv6,
                                             wchar_t (&emptyValue)[1]);
 
+  // The network's own routes (NetworkRoutes.h): put exactly `routes` on the tun
+  // beside the capture set Apply() installed, adding before it removes, so a
+  // changed list leaves no moment without what both lists have. An IPv6 prefix
+  // on a v4-only tun gets no route. False when a route could not be added; the
+  // rest are in place and the next call tries it again. Revert() removes them
+  // with the others.
+  bool SetNetworkRoutes(const net::NetworkRouteSet& routes);
+
   // Remove the routes/addresses/DNS added by Apply(), restoring prior state.
   void Revert();
 
@@ -124,8 +134,10 @@ class NetworkConfig {
   // raises no SEH at all, and TerminateProcess runs nothing. The sweep is the
   // one that runs regardless of how the last process died.
 
-  // Delete every route Apply() installs from tunLuid, both families (a v6
-  // route that was never installed is simply not found). Allocates nothing,
+  // Delete every route Apply() and SetNetworkRoutes() installed from tunLuid,
+  // both families (a v6 route that was never installed is simply not found;
+  // the network's own routes are this process's, read from a lock-free ledger).
+  // Allocates nothing,
   // takes no lock, and calls only into the tcpip stack; safe from an
   // unhandled-exception filter. Returns how many entries were actually removed.
   static int DeleteTunnelRoutes(NET_LUID tunLuid);
@@ -246,6 +258,13 @@ class NetworkConfig {
   // conclude "no path" and stand the port-53 block down instead.
   static std::vector<std::string> HostResolversV4(NET_LUID excludeLuid);
 
+  // What the sdk keeps out of the network's own routes
+  // (DeviceLocal::setBridgeLocalAddresses): every address, gateway and resolver
+  // of the adapters that are up, both families, as text, nothing of the tun.
+  // Nothing when Windows doesn't name all three (net::LocalAddressesOf): the
+  // sdk is then not told. Read-only, no elevation.
+  static std::optional<std::vector<std::string>> LocalPathAddresses(NET_LUID tunLuid);
+
   // Preferred unicast source address of an interface (network byte order),
   // for the split-tunnel driver to rebind excluded sockets to. addr must hold
   // 4 bytes (family AF_INET) or 16 (AF_INET6). Returns false if none found.
@@ -262,6 +281,8 @@ class NetworkConfig {
   bool applied_ipv6_ = false;
   bool dns_applied_ = false;
   TunnelNetworkSettings settings_;
+  // The network's own routes that are on the tun now.
+  net::NetworkRouteSet networkRoutes_;
 };
 
 }  // namespace urnw

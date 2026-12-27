@@ -14,6 +14,7 @@
 
 #include "Log.h"
 #include "NetPolicy.h"
+#include "NetworkRoutes.h"
 #include "Strings.h"
 #include "TunnelDnsFallback.h"
 
@@ -207,10 +208,30 @@ bool DeleteTunRoute6(NET_LUID tun, const net::V6Prefix& p) {
   return ::DeleteIpForwardEntry2(&row) == NO_ERROR;
 }
 
+// Every route a process added to `tun`, read from the routing table: for the
+// startup sweep of an orphaned tun, never for the crash path (the table is
+// allocated). The stack's own rows (MIB_IPPROTO_LOCAL) go with the address.
+int DeleteAddedRoutes(NET_LUID tun) {
+  PMIB_IPFORWARD_TABLE2 table = nullptr;
+  if (::GetIpForwardTable2(AF_UNSPEC, &table) != NO_ERROR || !table) return 0;
+  int removed = 0;
+  for (ULONG i = 0; i < table->NumEntries; ++i) {
+    const MIB_IPFORWARD_ROW2& row = table->Table[i];
+    if (row.InterfaceLuid.Value != tun.Value || row.Protocol != MIB_IPPROTO_NETMGMT) continue;
+    if (::DeleteIpForwardEntry2(&row) == NO_ERROR) ++removed;
+  }
+  ::FreeMibTable(table);
+  return removed;
+}
+
 // The interface whose routes CrashRevert() must remove, or 0 when the tunnel is
 // down. A plain atomic so the crash path reads it without taking a lock that
 // the crashing thread might already hold.
 std::atomic<uint64_t> g_armedTunLuid{0};
+
+// The network's own routes that are on the tun, for DeleteTunnelRoutes: the
+// crash path knows the capture set at compile time, but not these.
+net::NetworkRouteLedger g_networkRoutes;
 
 // The tun's capture set — the whole IPv4 space EXCEPT the ranges that bypass
 // the tunnel. It is NOT written here any more: it is derived at compile time
@@ -218,7 +239,8 @@ std::atomic<uint64_t> g_armedTunLuid{0};
 // from, so the route table and the firewall cannot disagree about which
 // addresses are local. See NetPolicy.h for why that coupling matters and for
 // the local destinations it bypasses: the sdk's list, the shared address space,
-// link-local, multicast and broadcast included.
+// link-local, multicast and broadcast included. A network's own addresses are
+// routes beside these (SetNetworkRoutes).
 constexpr const auto& kIncludedV4Routes = net::kTunCaptureV4;
 // The IPv6 half, derived the same way from net::kLocalBypassV6; installed only
 // when the settings carry a v6 address.
@@ -709,12 +731,56 @@ bool NetworkConfig::Apply(const TunnelNetworkSettings& settings) {
   return true;
 }
 
+bool NetworkConfig::SetNetworkRoutes(const net::NetworkRouteSet& routes) {
+  if (!applied_) return routes.empty();
+  const net::NetworkRouteSet wanted = net::TunRoutesFor(routes, applied_ipv6_);
+  const net::NetworkRouteSet add = net::RoutesOnlyIn(wanted, networkRoutes_);
+  const net::NetworkRouteSet remove = net::RoutesOnlyIn(networkRoutes_, wanted);
+  if (add.empty() && remove.empty()) return true;
+  // The ledger first: a crash between the two must still find the route.
+  size_t failed = 0;
+  for (const auto& p : add.v4) {
+    g_networkRoutes.Add(p);
+    if (!AddTunRoute(tunLuid_, p.network, p.prefix)) {
+      g_networkRoutes.Remove(p);
+      ++failed;
+      continue;
+    }
+    networkRoutes_.v4.push_back(p);
+  }
+  for (const auto& p : add.v6) {
+    g_networkRoutes.Add(p);
+    if (!AddTunRoute6(tunLuid_, p)) {
+      g_networkRoutes.Remove(p);
+      ++failed;
+      continue;
+    }
+    networkRoutes_.v6.push_back(p);
+  }
+  for (const auto& p : remove.v4) {
+    DeleteTunRoute(tunLuid_, p.network, p.prefix);
+    g_networkRoutes.Remove(p);
+    std::erase(networkRoutes_.v4, p);
+  }
+  for (const auto& p : remove.v6) {
+    DeleteTunRoute6(tunLuid_, p);
+    g_networkRoutes.Remove(p);
+    std::erase(networkRoutes_.v6, p);
+  }
+  LogInfo("netcfg: the network's own routes: {} on the tun now ({} added, {} removed, {} failed)",
+          networkRoutes_.size(), add.size() - failed, remove.size(), failed);
+  return failed == 0;
+}
+
 void NetworkConfig::Revert() {
   if (!applied_ && settings_.local_address_v4.empty()) {
     DisarmCrashRevert();
     return;
   }
   int removed = DeleteTunnelRoutes(tunLuid_);
+  const size_t networkRoutes = networkRoutes_.size();
+  networkRoutes_ = {};
+  g_networkRoutes.Clear();
   // Address and DNS go away with the adapter on session end; clearing DNS
   // explicitly avoids a stale resolver if the adapter lingers.
   ClearTunnelDns(tunLuid_);
@@ -744,7 +810,8 @@ void NetworkConfig::Revert() {
   dns_applied_ = false;
   DisarmCrashRevert();
   LogInfo("netcfg: reverted ({} of {} routes removed, dns clear attempted)", removed,
-          std::size(kIncludedV4Routes) + (hadIpv6 ? std::size(kIncludedV6Routes) : 0));
+          std::size(kIncludedV4Routes) + (hadIpv6 ? std::size(kIncludedV6Routes) : 0) +
+              networkRoutes);
 }
 
 // --- crash safety ----------------------------------------------------------
@@ -759,6 +826,13 @@ int NetworkConfig::DeleteTunnelRoutes(NET_LUID tunLuid) {
   for (const auto& r : kIncludedV6Routes) {
     if (DeleteTunRoute6(tunLuid, r)) ++removed;
   }
+  g_networkRoutes.ForEach(
+      [&](const net::V4Prefix& p) {
+        if (DeleteTunRoute(tunLuid, p.network, p.prefix)) ++removed;
+      },
+      [&](const net::V6Prefix& p) {
+        if (DeleteTunRoute6(tunLuid, p)) ++removed;
+      });
   return removed;
 }
 
@@ -958,7 +1032,9 @@ int NetworkConfig::SweepOrphanedTunnel(const GUID& tunGuid,
               alias, luid.Value);
       continue;
     }
-    int removed = DeleteTunnelRoutes(luid);
+    // The capture set, then whatever else the dead process put there: its
+    // network's own routes are known only from the table.
+    int removed = DeleteTunnelRoutes(luid) + DeleteAddedRoutes(luid);
     ClearTunnelDns(luid);
     LogWarn(
         "netcfg: ORPHANED tun interface \"{}\" (luid {:#x}) present at startup — "
@@ -1102,6 +1178,48 @@ std::vector<std::string> NetworkConfig::HostResolversV4(NET_LUID excludeLuid) {
     }
   }
   return out;
+}
+
+std::optional<std::vector<std::string>> NetworkConfig::LocalPathAddresses(NET_LUID tunLuid) {
+  ULONG size = 16 * 1024;
+  std::vector<uint8_t> buf;
+  ULONG err = ERROR_BUFFER_OVERFLOW;
+  for (int attempt = 0; attempt < 4 && err == ERROR_BUFFER_OVERFLOW; ++attempt) {
+    buf.assign(size, 0);
+    err = ::GetAdaptersAddresses(
+        AF_UNSPEC,
+        GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_FRIENDLY_NAME |
+            GAA_FLAG_INCLUDE_GATEWAYS,
+        nullptr, reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf.data()), &size);
+  }
+  if (err != NO_ERROR) {
+    LogWarn("netcfg: GetAdaptersAddresses failed while reading this device's own addresses: {}",
+            err);
+    return std::nullopt;
+  }
+  // No zone: the sdk compares addresses, and a zone is this machine's own.
+  const auto text = [](const SOCKET_ADDRESS& address) -> std::string {
+    char out[INET6_ADDRSTRLEN] = {};
+    const SOCKADDR* sa = address.lpSockaddr;
+    if (!sa) return {};
+    if (sa->sa_family == AF_INET)
+      ::inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(sa)->sin_addr, out, sizeof(out));
+    if (sa->sa_family == AF_INET6)
+      ::inet_ntop(AF_INET6, &reinterpret_cast<const sockaddr_in6*>(sa)->sin6_addr, out, sizeof(out));
+    return out;
+  };
+  std::vector<net::PathAdapter> adapters;
+  for (auto* a = reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf.data()); a; a = a->Next) {
+    if (a->IfType == IF_TYPE_SOFTWARE_LOOPBACK) continue;
+    net::PathAdapter adapter;
+    adapter.tunnel = tunLuid.Value != 0 && a->Luid.Value == tunLuid.Value;
+    adapter.up = a->OperStatus == IfOperStatusUp;
+    for (auto* u = a->FirstUnicastAddress; u; u = u->Next) adapter.addresses.push_back(text(u->Address));
+    for (auto* g = a->FirstGatewayAddress; g; g = g->Next) adapter.gateways.push_back(text(g->Address));
+    for (auto* d = a->FirstDnsServerAddress; d; d = d->Next) adapter.resolvers.push_back(text(d->Address));
+    adapters.push_back(std::move(adapter));
+  }
+  return net::LocalAddressesOf(adapters);
 }
 
 bool NetworkConfig::InterfaceSourceAddress(uint32_t ifIndex, int family,

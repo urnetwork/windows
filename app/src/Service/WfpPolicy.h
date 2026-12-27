@@ -94,6 +94,8 @@
 #include <string>
 #include <vector>
 
+#include "NetPolicy.h"
+
 namespace urnw {
 
 // The four states the policy has.
@@ -269,6 +271,15 @@ struct WfpConfig {
   // names), so only the address rules reach the firewall. Text that does not
   // parse is skipped.
   std::vector<std::string> bypass_routes;
+
+  // The network's own routes (NetworkRoutes.h): the addresses of the person's
+  // other devices, which lie in the ranges allow_lan permits on every adapter.
+  // Each is permitted on the tun and held off every other adapter in every
+  // state with a policy, over the LAN permits, so a program's traffic to those
+  // devices waits for the tunnel instead of reaching whoever has the address
+  // on the LAN. The split rules hold here as anywhere (filters 4e). Empty
+  // without Sidecar, and then no filter mentions them.
+  net::NetworkRouteSet network_routes;
 
   // Windows' shared DNS Client (Dnscache in svchost.exe). Its queries carry
   // every program's lookups, so it cannot be split by app: it never gets an
