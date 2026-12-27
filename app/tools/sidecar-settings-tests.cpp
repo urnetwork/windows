@@ -347,13 +347,64 @@ void TestPublicNameWords() {
   }
   CHECK(Is(PublicNameEndedKey(kNew), "publish_name_ended_failed"));
   CHECK(!PublicNameErrorKey(""));
-  for (const char* id : {"invalid", "port_closed", "port_own", "taken", "rules", "limit", "not_reached", "failed"}) {
+  for (const char* id : {"invalid", "port_closed", "port_own", "taken", "rules", "limit", "not_reached", "failed",
+                         "own_taken", "own_none", "role", "sign_in", "entries", "first_days", "restricted", "mapped",
+                         "address_refused"}) {
     CHECK(Is(PublicNameErrorKey(id), (std::string("publish_name_error_") + id).c_str()));
   }
   CHECK(Is(PublicNameErrorKey(kNew), "publish_name_error_failed"));
   CHECK(!PublicNamePortErrorKey(""));
   CHECK(Is(PublicNamePortErrorKey("invalid"), "publish_name_error_port_number"));
   CHECK(Is(PublicNamePortErrorKey("port_own"), "publish_name_error_port_own"));
+}
+
+// A name on a domain of the network's own.
+void TestPublicNameOwnWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  for (const bool caaFirst : {true, false}) {
+    for (const char* id : {"unallowed", "checking", "refused"}) {
+      CHECK(Is(PublicNameOwnStateKey(id, caaFirst), (std::string("publish_name_own_") + id).c_str()));
+    }
+    // and a name of ours, whose id is ""
+    for (const char* id : {"certificate", "", kNew}) CHECK(Is(PublicNameOwnStateKey(id, caaFirst), "publish_name_opening"));
+  }
+  CHECK(Is(PublicNameOwnStateKey("records", true), "publish_name_own_records_first"));
+  CHECK(Is(PublicNameOwnStateKey("records", false), "publish_name_own_records"));
+  for (const char* id : {"terms", "account", "admin", "caa"}) {
+    CHECK(Is(PublicNameOwnProblemKey(id), (std::string("publish_name_own_problem_") + id).c_str()));
+  }
+  CHECK(!PublicNameOwnProblemKey(""));
+  CHECK(!PublicNameOwnProblemKey(kNew));
+  for (const char* id : {"address", "alias"}) {
+    CHECK(Is(PublicNameWayKey(id), (std::string("publish_name_way_") + id).c_str()));
+    CHECK(Is(PublicNameWayNoteKey(id), (std::string("publish_name_way_") + id + "_note").c_str()));
+  }
+  // one that this app can't explain isn't offered
+  CHECK(!PublicNameWayKey(kNew));
+  CHECK(!PublicNameWayNoteKey(kNew));
+  CHECK(Is(PublicNameRecordKey("caa"), "publish_name_own_record_caa"));
+  CHECK(Is(PublicNameRecordKey("caa_domain"), "publish_name_own_record_caa_domain"));
+  CHECK(!PublicNameRecordKey("address"));
+
+  for (const char* id : {"records", "checking", "refused"}) {
+    CHECK(PublicNameRecordsAt(false, id, "") == PublicNameRecords::Shown);
+  }
+  for (const char* id : {"unallowed", "certificate", ""}) {
+    CHECK(PublicNameRecordsAt(false, id, "") == PublicNameRecords::None);
+    CHECK(PublicNameRecordsAt(false, id, "terms") == PublicNameRecords::None);
+    // whose words name "the record below"
+    CHECK(PublicNameRecordsAt(false, id, "caa") == PublicNameRecords::Shown);
+  }
+  CHECK(PublicNameRecordsAt(true, "open", "") == PublicNameRecords::Folded);
+  CHECK(PublicNameRecordsAt(true, "open", "caa") == PublicNameRecords::Shown);
+
+  CHECK(PageHostOf("https://ca.example.com/documents/terms.pdf") == "ca.example.com");
+  CHECK(PageHostOf("https://ca.example.com") == "ca.example.com");
+  CHECK(PageHostOf("https://ca.example.com?x=/y") == "ca.example.com");
+  for (const char* other : {"", "http://ca.example.com/terms", "https://", "https://someone@example.com/", "file:///terms"}) {
+    CHECK(PageHostOf(other).empty());
+  }
 }
 
 void TestRepositoryWords() {
@@ -484,6 +535,7 @@ void TestSharedSessionWords() {
 int main() {
   TestTeamStillNeedsWords();
   TestPublicNameWords();
+  TestPublicNameOwnWords();
   TestRepositoryWords();
   TestTeamRepositoryWords();
   TestSharedSessionWords();

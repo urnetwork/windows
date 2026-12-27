@@ -371,6 +371,66 @@ func TestSidecarPublicNamesLinkIsASecret(t *testing.T) {
 	}
 }
 
+// A name on a domain of the network's own (BR6): the person agrees to the terms and to what
+// the simpler record lets URnetwork do with the words in view, sets the records from this
+// page, and adds the address by a press of their own.
+func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
+	const name = "PublicNamesScreen.cpp"
+	page, _, _ := strings.Cut(ReadAppSource(t, "Sidecar/Areas/Account/"+name), "// ---- to look at with no account")
+	page = StripComments(page)
+
+	form := MemberBody(t, name, page, "void DrawForm() {")
+	for _, order := range [][2]string{
+		{".label = Loc(\"publish_name_port\")", "AddDomains(items, form, working);"},
+		{"AddDomains(items, form, working);", ".label = Loc(\"publish_name_field\")"},
+		{"bot::PathText(form.host), kit::WordsUse::Code", `Say("publish_name_also",`},
+		{`Say("publish_name_also",`, "if (own) AddRecordWays(items, form, working);"},
+		{"if (own) AddRecordWays(items, form, working);", "if (own) AddTerms(items, form);"},
+		{"if (own) AddTerms(items, form);", `Loc(own ? "publish_name_own_next" : "publish_name_next")`},
+		// the button waits for the end of all that, and another domain, way or terms start it again
+		{`Loc(own ? "publish_name_own_next" : "publish_name_next")`, ".agrees = true}"},
+		{"parts.asked =", `form.domain + " " + form.record_way_id + " " + form.terms_url`},
+	} {
+		ProvideRequireOrder(t, "DrawForm", form, order[0], order[1])
+	}
+
+	domains := MemberBody(t, name, page, "void AddDomains(std::vector<kit::Item>& items, const Form& form, bool working) {")
+	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsNone", "context().open({kTeamDomains, \"\"});")
+	ProvideRequireOrder(t, "AddDomains", domains, "c.closeForm();", "context().open({kTeamDomains, \"\"});")
+	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, "Refresh();")
+	ProvideRequire(t, "AddDomains", domains, `Loc("publish_name_domain_role")`, "c.setDomain(domain);")
+
+	ways := MemberBody(t, name, page, "void AddRecordWays(std::vector<kit::Item>& items, const Form& form, bool working) {")
+	ProvideRequire(t, "AddRecordWays", ways, "c.setRecordWay(id);",
+		"if (id == urnet::SidecarPublishNameWayAlias && id == form.record_way_id) caution = std::exchange(note, hstring{});",
+		`AddSaid(items, "way-caution", caution, kit::Tone::Caution);`)
+	terms := MemberBody(t, name, page, "void AddTerms(std::vector<kit::Item>& items, const Form& form) {")
+	ProvideRequireOrder(t, "AddTerms", terms, `Say("publish_name_own_shown",`, `Loc("publish_name_own_terms")`)
+	ProvideRequireOrder(t, "AddTerms", terms, `Loc("publish_name_own_terms")`, ".supporting = bot::PathText(form.terms_version)")
+	ProvideRequire(t, "AddTerms", terms, "[url = form.terms_url] { OpenLink(url); }")
+
+	// the caution and the button that accepts it are one card
+	own := MemberBody(t, name, page, "void AddOwn(std::vector<kit::Item>& items, const Name& name) {")
+	ProvideRequireOrder(t, "AddOwn", own, "if (name.can_allow) {", "if (name.record_way_id == urnet::SidecarPublishNameWayAlias) {")
+	ProvideRequireOrder(t, "AddOwn", own, `kit::Attention{.title = Say("publish_name_way_alias_note",`, ".actions = {std::move(allow)}")
+	ProvideRequireOrder(t, "AddOwn", own, "!name.working", `Loc("publish_name_error_role")`)
+
+	// each record's name and value whole, with Copy
+	record := MemberBody(t, name, page, "void AddRecord(std::vector<kit::Item>& items, const std::string& key, const Record& record) {")
+	ProvideRequire(t, "AddRecord", record, "for (const std::string& value : {record.name, record.value}) {", ".code = true",
+		"[this, text] { Copy(text); }", "PublicNameRecordKey(record.use_id)")
+
+	// each act has one place, a press
+	for _, act := range []string{"c.allowHost(key);", "c.checkRecords(key);", "c.publish(digest);", "SignInToAccount("} {
+		if got := strings.Count(page, act); got != 1 {
+			t.Errorf("%s has %q %d times, want 1", name, act, got)
+		}
+		if at := strings.Index(page, act); at < 0 || !strings.Contains(page[max(0, at-200):at], ".run = [this") {
+			t.Errorf("%s does %q without a press", name, act)
+		}
+	}
+}
+
 // The end of a person's access is asked before it is sent, with what it does and what it
 // leaves as it is (owner decision 1446). What a Team still needs of somebody who deletes
 // their account is told and holds nothing back.
