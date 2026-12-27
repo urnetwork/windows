@@ -25,10 +25,14 @@ hstring JoinLine(const JoinStands& now) {
     return now.holderKind == urnet::SidecarStorageHolderHosted ? Loc("storage_join_about_hosted")
                                                                : Say("storage_join_about", HolderIn(now.holder));
   }
-  if (now.state == urnet::SidecarStorageJoinDone) {
-    return now.someStays ? Loc("storage_join_done_some") : Loc("storage_join_done");
-  }
+  // the sdk's word for it: "everything" stands only where nothing stayed on this device
+  if (now.state == urnet::SidecarStorageJoinDone) return Loc("storage_join_done");
+  if (now.state == urnet::SidecarStorageJoinDoneSome) return Loc("storage_join_done_some");
   return {};
+}
+
+bool JoinEnded(const std::string& state) {
+  return state == urnet::SidecarStorageJoinDone || state == urnet::SidecarStorageJoinDoneSome;
 }
 
 void AddBringing(std::vector<kit::Item>& items, const hstring& activity, const BringingNow& now) {

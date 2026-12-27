@@ -23,10 +23,11 @@ struct JoinStands {
   std::string holderKind;
   // the device that holds the network's storage, "" where its name isn't known
   std::string holder;
-  // something stays on this device: then not everything is in the network's storage
-  bool someStays = false;
 };
 kit::hstring JoinLine(const JoinStands& now);
+
+// It came to its end, with everything or without what stayed on this device.
+bool JoinEnded(const std::string& state);
 
 // How far it is, or what it waits for: then it goes on by itself.
 struct BringingNow {

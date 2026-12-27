@@ -88,8 +88,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
                   {now.done_byte_count, now.total_byte_count, now.waits_id, now.holder_name});
       return;
     }
-    const hstring line =
-        JoinLine({state, now.holder_kind_id, now.holder_name, !ValuesOf(now.stays).empty()});
+    const hstring line = JoinLine({state, now.holder_kind_id, now.holder_name});
     if (line.empty()) return;
     if (state == urnet::SidecarStorageJoinLooking) {
       items.push_back(
@@ -143,7 +142,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   static void AddNames(std::vector<kit::Item>& items, const Snapshot& now) {
-    const bool is = now.state_id == urnet::SidecarStorageJoinBringing || now.state_id == urnet::SidecarStorageJoinDone;
+    const bool is = now.state_id == urnet::SidecarStorageJoinBringing || JoinEnded(now.state_id);
     int number = 0;
     for (const auto& name : ValuesOf(now.names)) {
       items.push_back({.key = "name-" + std::to_string(++number),
@@ -154,7 +153,7 @@ class StorageJoinScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void AddFoot(std::vector<kit::Action>& foot, const Snapshot& now) {
     const std::string& state = now.state_id;
-    if (state == urnet::SidecarStorageJoinDone) {
+    if (JoinEnded(state)) {
       foot.push_back({.label = Loc("done"),
                       .run = [this] { Act([](const Controller& c) { c.done(); }); },
                       .busy = now.act_id == urnet::SidecarStorageJoinActDone});
@@ -223,11 +222,12 @@ void AddStorageJoin(Areas& areas) {
   add("storage-join-bringing", bringing);
   bringing.waits_id = urnet::SidecarStorageBringWaitsHolder;
   add("storage-join-waits", bringing);
-  Snapshot done = Sample(urnet::SidecarStorageJoinDone);
+  add("storage-join-done", Sample(urnet::SidecarStorageJoinDone));
+  Snapshot done = Sample(urnet::SidecarStorageJoinDoneSome);
   done.stays = urnet::SidecarStorageStayedRowList{{.kind_id = urnet::SidecarStorageBroughtRepositories,
                                                    .name = "field-notes",
                                                    .reason_id = urnet::SidecarStorageStaysOtherMember}};
-  add("storage-join-done", done);
+  add("storage-join-done-some", done);
   Snapshot declined = Sample(urnet::SidecarStorageJoinDeclined);
   declined.parts.reset();
   declined.names.reset();

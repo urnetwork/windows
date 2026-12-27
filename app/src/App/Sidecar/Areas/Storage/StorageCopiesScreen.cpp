@@ -20,6 +20,7 @@ namespace {
 using Controller = urnet::SidecarStorageCopiesViewController;
 using Snapshot = urnet::SidecarStorageCopiesSnapshot;
 using CopyRow = urnet::SidecarStorageCopyRow;
+using Question = urnet::SidecarStorageTakeOverQuestion;
 using account::WordsItem;
 using kit::hstring;
 
@@ -67,6 +68,7 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
       AddRows(items, *snapshot);
     }
     Show(std::move(items));
+    DrawQuestion(snapshot && snapshot->take_over_question ? &*snapshot->take_over_question : nullptr);
   }
 
  private:
@@ -135,7 +137,7 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
       row.end = kit::End::Act(std::move(remove));
     } else if (copy.action_id == urnet::SidecarStorageCopyActionTakeOver) {
       kit::Action use{.label = Loc("storage_copy_take_over"),
-                      .run = [this, copy, old = now.holder_name] { AskTakeOver(copy, old); },
+                      .run = [this, key] { Act([key](const Controller& c) { c.askTakeOver(key); }); },
                       .danger = true,
                       .enabled = free};
       row.end = copy.can_remove ? kit::End::Menu({std::move(use), std::move(remove)}) : kit::End::Act(std::move(use));
@@ -151,21 +153,62 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
                     .danger = true}});
   }
 
-  // It can't be taken back: what the old device alone had is gone, and the question says so,
-  // with what the copy never had.
-  void AskTakeOver(const CopyRow& copy, const std::string& old) {
-    const std::wstring device = InSentence(DeviceName(copy.device_name));
-    hstring text = Say("storage_copy_take_over_body", device, InSentence(bot::ClockText(copy.current_at_millis)),
-                       InSentence(DeviceName(old)));
-    if (0 < copy.unread_count) {
-      text = text + L"\n\n" + SayCount("storage_copy_unread", copy.unread_count, copy.unread_count);
+  // It can't be taken back: what the copy lacks is gone with the old device. So all of that
+  // stands in the question, by name, and there is no yes while the sdk doesn't know it. The
+  // yes is to these words alone: with other ones the sdk has another question.
+  void DrawQuestion(const Question* question) {
+    if (!question) {
+      sheet_.Close();
+      return;
     }
-    Ask({.title = Say("storage_copy_take_over_title", device),
-         .text = text,
-         .action = {.label = Loc("storage_copy_take_over"),
-                    .run = [this, key = copy.key] { Act([key](const Controller& c) { c.takeOver(key); }); },
-                    .danger = true}});
+    const std::wstring device = InSentence(DeviceName(question->device_name));
+    const std::wstring old = InSentence(DeviceName(question->old_name));
+    SheetParts sheet{.title = Say("storage_copy_take_over_title", device)};
+    auto& items = sheet.items;
+    items.push_back(WordsItem("body", Say("storage_copy_take_over_body", device, old)));
+    items.push_back(WordsItem("time", question->current_at_millis == 0
+                                          ? Loc("storage_copy_take_over_unfinished")
+                                          : Say("storage_copy_take_over_time",
+                                                InSentence(bot::ClockText(question->current_at_millis)), old)));
+    if (!question->missing_known) {
+      const hstring checking = Loc("storage_copy_take_over_checking");
+      items.push_back({.key = "checking",
+                       .part = kit::Group{{{.key = "checking",
+                                            .title = checking,
+                                            .whole = true,
+                                            .end = kit::End::Busy(checking)}}}});
+    } else if (0 < question->missing_count) {
+      AddMissing(items, *question);
+    }
+    const int64_t version = question->question_version;
+    sheet.action = {.label = Loc("storage_copy_take_over"),
+                    .run = [this, version] { Act([version](const Controller& c) { c.confirmTakeOver(version); }); },
+                    .danger = true,
+                    .enabled = question->can_confirm,
+                    .agrees = true};
+    sheet.asked = std::to_string(version);
+    sheet_.Show(root(), context(), std::move(sheet), [this] { Act([](const Controller& c) { c.cancelTakeOver(); }); });
   }
+
+  static void AddMissing(std::vector<kit::Item>& items, const Question& question) {
+    AddSaid(items, "missing", SayCount("storage_copy_take_over_missing", question.missing_count, bot::CountIn(question.missing_count)),
+            kit::Tone::Caution);
+    kit::Group group;
+    for (const std::string& name : ValuesOf(question.missing_names)) {
+      group.rows.push_back(
+          {.key = "missing-" + std::to_string(group.rows.size()), .title = NameText(name), .whole = true});
+    }
+    if (0 < question.more_count) {
+      group.rows.push_back(
+          {.key = "missing-more",
+           .title = SayCount("storage_copy_take_over_missing_more", question.more_count, bot::CountIn(question.more_count)),
+           .whole = true});
+    }
+    if (!group.rows.empty()) items.push_back({.key = "missing-names", .part = std::move(group)});
+  }
+
+  // last, so it closes before what it reads
+  SheetSlot sheet_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -214,6 +257,20 @@ void AddStorageCopies(Areas& areas) {
   away.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
   away.rows->at(0).can_remove = true;
   add("storage-copies-away", away);
+  away.take_over_question = Question{.question_version = 1,
+                                     .key = "1",
+                                     .device_name = "studio",
+                                     .old_name = "nas",
+                                     .current_at_millis = 1'765'400'000'000,
+                                     .missing_known = true,
+                                     .missing_count = 3,
+                                     .missing_names = urnet::StringList{"field-notes", "reports"},
+                                     .more_count = 1,
+                                     .can_confirm = true};
+  add("storage-copies-question", away);
+  away.take_over_question->missing_known = false;
+  away.take_over_question->can_confirm = false;
+  add("storage-copies-checking", away);
   Snapshot taking = Sample();
   taking.take_over_id = urnet::SidecarStorageTakeOverRunning;
   taking.take_over_name = "studio";

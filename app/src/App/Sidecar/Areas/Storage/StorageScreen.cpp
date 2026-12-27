@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Storage/Repositories.h"
 #include "Sidecar/Areas/Storage/RepositoryAccess.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageBrought.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -266,7 +267,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                                               .title = Loc("storage_join_title"),
                                               .whole = true,
                                               .supporting = JoinLine({storage.join_state_id, storage.join_holder_kind_id,
-                                                                      storage.join_holder_name, storage.join_some_stays}),
+                                                                      storage.join_holder_name}),
                                               .end = kit::End::Go(),
                                               .press = [this] { context().open({kStorageJoin, ""}); }}}}});
       }
