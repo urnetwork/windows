@@ -1196,7 +1196,7 @@
   </data>
   <data name="become_supporter" xml:space="preserve">
     <value>Obtener UR Pro</value>
-    <comment>Settings</comment>
+    <comment>The button that gets UR Pro: the Android settings, and the browser extension's screen that offers it. Keep UR Pro as it is.</comment>
   </data>
   <data name="best_available_provider" xml:space="preserve">
     <value>Mejor proveedor disponible</value>
@@ -4829,8 +4829,12 @@ de la manera correcta</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
   <data name="extension_grace" xml:space="preserve">
-    <value>La extensión del navegador pasa a Pro. La tuya funciona hasta el {}.</value>
-    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Tu extensión del navegador funciona hasta el {}. Consérvala con UR Pro.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: it works for this account until {date}, and UR Pro keeps it. The button beside it gets Pro. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
+  </data>
+  <data name="extension_icon_get_ur_pro" xml:space="preserve">
+    <value>Obtén UR Pro para conectar este navegador</value>
+    <comment>Browser extension, the hover text of its toolbar icon while the icon has a badge because the extension took its proxy off and the account needs Pro. A click opens the screen with the offer. To connect here means to use URnetwork in this browser. No full stop. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>Verificando la IP…</value>
@@ -4873,8 +4877,8 @@ de la manera correcta</value>
     <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
   </data>
   <data name="extension_pro_required" xml:space="preserve">
-    <value>La extensión del navegador es parte de Pro.</value>
-    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Con UR Pro conectas este navegador.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension: an offer, and never an error. On ur.io the free app is named right after it. To connect here means to use URnetwork in this browser. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_pro_trial_cancel" xml:space="preserve">
     <value>Cancela en {} antes de que termine la prueba y no se te cobrará.</value>
@@ -4905,8 +4909,8 @@ de la manera correcta</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
   </data>
   <data name="extension_traffic_direct_now" xml:space="preserve">
-    <value>El tráfico de este navegador ahora sale directamente, sin URnetwork.</value>
-    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
+    <value>URnetwork está desactivado ahora en este navegador, así que los sitios ven tu propia dirección IP.</value>
+    <comment>Browser extension popup, the screen that offers UR Pro, under what UR Pro adds: only after the extension took its own proxy off because the server refuses it. The browser is online on its own connection again, so sites see its real IP address. Say it plainly and calmly: this is the one place that tells the person. It blames nobody and is no error. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Activar alertas</value>
@@ -5228,16 +5232,16 @@ de la manera correcta</value>
     <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
   </data>
   <data name="hosted_proxies_grace" xml:space="preserve">
-    <value>Los proxies alojados pasan a Pro. El tuyo funciona hasta el {}.</value>
-    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Tus proxies alojados funcionan hasta el {}. Consérvalos con UR Pro.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: the account's own ones work until {date}, and UR Pro keeps them. The button beside it gets Pro. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required" xml:space="preserve">
-    <value>Los proxies alojados son parte de Pro.</value>
-    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Obtén proxies alojados con UR Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. An offer, and never an error. The button beside it gets Pro. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required_message" xml:space="preserve">
-    <value>Los proxies alojados son parte de Pro. Mejora a Pro para volver a usarlos.</value>
-    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
+    <value>Vuelve a usar proxies alojados con UR Pro: HTTPS, SOCKS, WireGuard y OpenVPN.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro that had hosted proxies before: UR Pro has them again. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. The text must not promise that the same proxy is still there. The button beside it gets Pro. Keep UR Pro and the four names as they are.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Los proxies alojados bloquean el puerto SMTP 25, el que usan los servidores de correo para entregarse mensajes entre sí. El {0}, un proxy alojado de esta red se topó con este bloqueo. Es un aviso: tu red no está suspendida. El bloqueo solo comprueba el número de puerto, y solo guardamos la hora de este aviso. Para enviar correo a través de un proxy alojado, usa el puerto de envío de tu proveedor de correo (587 o 465) o un servicio de correo. Haz ese cambio antes del {1}.</value>
