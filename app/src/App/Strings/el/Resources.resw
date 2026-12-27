@@ -200,7 +200,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Εμφανίζει ακατέργαστες τιμές, αναγνωριστικά, τον επιθεωρητή σύνδεσης και τις ρυθμίσεις αξιοπιστίας σε όλη την εφαρμογή.</value>
+    <value>Εμφανίζει ακατέργαστες τιμές, αναγνωριστικά και τον επιθεωρητή σύνδεσης σε όλη την εφαρμογή.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -623,6 +623,10 @@
     <value>{} εξαιρεμένες περιοχές</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_post_quantum_off" xml:space="preserve">
+    <value>Μετακβαντική ανενεργή</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_providers" xml:space="preserve">
     <value>{0}–{1} πάροχοι</value>
     <comment>Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.</comment>
@@ -675,6 +679,38 @@
     <value>Περισσότεροι</value>
     <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
   </data>
+  <data name="advanced_new_address" xml:space="preserve">
+    <value>Νέα διεύθυνση</value>
+    <comment>Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.</comment>
+  </data>
+  <data name="advanced_new_address_changed" xml:space="preserve">
+    <value>Η διεύθυνση άλλαξε.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.</comment>
+  </data>
+  <data name="advanced_new_address_changing" xml:space="preserve">
+    <value>Αλλαγή διεύθυνσης…</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.</comment>
+  </data>
+  <data name="advanced_new_address_failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αλλαγή της διεύθυνσης. Δοκιμάστε ξανά σε ένα λεπτό.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_no_supply" xml:space="preserve">
+    <value>Δεν υπάρχει άλλη διαθέσιμη μοναδική IP σε αυτήν την τοποθεσία αυτή τη στιγμή. Αυτή η συσκευή διατηρεί την τρέχουσα.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.</comment>
+  </data>
+  <data name="advanced_new_address_not_connected" xml:space="preserve">
+    <value>Λειτουργεί όσο είστε συνδεδεμένοι σε μια τοποθεσία.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.</comment>
+  </data>
+  <data name="advanced_new_address_rate_limited" xml:space="preserve">
+    <value>Μπορείτε να παίρνετε νέα διεύθυνση μία φορά το λεπτό και έως 60 φορές την ημέρα. Δοκιμάστε ξανά αργότερα.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_unconfirmed" xml:space="preserve">
+    <value>Δεν μπορέσαμε να επιβεβαιώσουμε ότι η διεύθυνση άλλαξε.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>Δεν υπάρχουν διαθέσιμες οικιακές έξοδοι εδώ αυτή τη στιγμή.</value>
     <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
@@ -714,6 +750,10 @@
   <data name="advanced_speed" xml:space="preserve">
     <value>Ταχύτητα</value>
     <comment>Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).</comment>
+  </data>
+  <data name="advanced_speed_at_least" xml:space="preserve">
+    <value>{} Mbps ή περισσότερα</value>
+    <comment>Advanced provider settings, speed check: in a provider row, in place of the speed after its latency (provide_share_speed_mbps), when the test could measure no more than this, so the provider may be faster. The argument is the number of megabits per second.</comment>
   </data>
   <data name="advanced_speed_check" xml:space="preserve">
     <value>Έλεγχος ταχύτητας</value>
@@ -4310,6 +4350,10 @@
     <value>Πίσω</value>
     <comment>	Button text for going back to the previous screen.</comment>
   </data>
+  <data name="background_restricted" xml:space="preserve">
+    <value>Το Android έχει ρυθμιστεί να περιορίζει το URnetwork στο παρασκήνιο, οπότε το VPN μπορεί να σταματήσει όταν φύγετε από την εφαρμογή. Για να το αλλάξετε, ανοίξτε τις ρυθμίσεις της εφαρμογής, πατήστε «Μπαταρία» και μετά επιτρέψτε τη χρήση στο παρασκήνιο ή επιλέξτε «Βελτιστοποιημένη».</value>
+    <comment>Android, a notice over the main screen, shown once: Android's battery setting restricts URnetwork in the background, so Android ends the VPN when the app is left. It is shown only while URnetwork is not connected. 'Battery' and 'Optimized' are names in Android's own settings, and 'allow background usage' is the switch there: use the words Android shows in the language. Buttons: Open Settings, Close.</comment>
+  </data>
   <data name="balance" xml:space="preserve">
     <value>Υπόλοιπο</value>
     <comment>Wallet Screen</comment>
@@ -4368,7 +4412,7 @@
   </data>
   <data name="become_supporter" xml:space="preserve">
     <value>Αποκτήστε το UR Pro</value>
-    <comment>Settings</comment>
+    <comment>The button that gets UR Pro: the Android settings, and the browser extension's screen that offers it. Keep UR Pro as it is.</comment>
   </data>
   <data name="best_available_provider" xml:space="preserve">
     <value>Καλύτερος διαθέσιμος πάροχος</value>
@@ -10400,6 +10444,14 @@
     <value>Δεν ήταν δυνατή η φόρτωση της φόρμας πληρωμής. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back stripe_unavailable: Stripe's payment form could not be loaded in the checkout page (usually no internet connection, or a network that blocks it). Nothing was charged.</comment>
   </data>
+  <data name="checkout_error_trial_used_account" xml:space="preserve">
+    <value>Αυτός ο λογαριασμός είχε ήδη δωρεάν δοκιμή, οπότε δεν χρεωθήκατε τίποτα. Δοκιμάστε ξανά για να εγγραφείτε χωρίς τις δωρεάν ημέρες.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the account already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
+  <data name="checkout_error_trial_used_card" xml:space="preserve">
+    <value>Αυτή η κάρτα είχε ήδη δωρεάν δοκιμή, οπότε δεν χρεωθήκατε τίποτα. Δοκιμάστε ξανά για να εγγραφείτε χωρίς τις δωρεάν ημέρες.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the card already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
   <data name="checkout_error_unavailable" xml:space="preserve">
     <value>Η πληρωμή δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back checkout_unavailable, or the server refuses to start a checkout with error.code checkout_unavailable: the site or the server cannot open Stripe's checkout right now (it has no Stripe key), so no payment form was shown and nothing was charged. The user cannot fix it; it may work later.</comment>
@@ -12276,6 +12328,34 @@
     <value>Συνδέστε ένα πορτοφόλι Bittensor για να το προσθέσετε ως μέθοδο σύνδεσης.</value>
     <comment>Add sign-in method sheet: the Bittensor wallet option's explanation (Talisman, WalletConnect, or a pasted signature).</comment>
   </data>
+  <data name="connect_optimize" xml:space="preserve">
+    <value>Βελτιστοποίηση</value>
+    <comment>Connect screen: the quiet button under "Connected to N providers". One tap tests every connected provider and removes the slow ones. A verb. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_failed" xml:space="preserve">
+    <value>Οι πάροχοι δεν δοκιμάστηκαν</value>
+    <comment>Connect screen: the same line for a few seconds after the user tapped Optimize and no test gave a usable result, for example on a slow mobile connection. Nothing was removed.</comment>
+  </data>
+  <data name="connect_optimize_hint" xml:space="preserve">
+    <value>Δοκιμάζει τους συνδεδεμένους παρόχους και αφαιρεί τους αργούς.</value>
+    <comment>Connect screen: what the Optimize button does, in one sentence. Read by screen readers after the button's name, and shown as its tooltip on desktop.</comment>
+  </data>
+  <data name="connect_optimize_none" xml:space="preserve">
+    <value>Δεν αφαιρέθηκε κανένας πάροχος</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed no provider. Also used when a slower provider stays, because it is fast enough or too few would be left, so it must not say that every provider is equally fast.</comment>
+  </data>
+  <data name="connect_optimize_removed.one" xml:space="preserve">
+    <value>Αφαιρέθηκε {} αργός πάροχος</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_removed.other" xml:space="preserve">
+    <value>Αφαιρέθηκαν {} αργοί πάροχοι</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimizing" xml:space="preserve">
+    <value>Βελτιστοποίηση…</value>
+    <comment>Connect screen: the same line while the test and the removal run, beside a ring that fills with the overall progress. Screen readers add the percentage after it.</comment>
+  </data>
   <data name="connect_options" xml:space="preserve">
     <value>Επιλογές σύνδεσης</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
@@ -13436,42 +13516,6 @@
     <value>Ανεξάρτητος έλεγχος πριν από την παράδοση</value>
     <comment>Models settings for the default independent review of unattended deliveries. The reviewer and mentor are different AI models.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Καμία αλλαγή: το SDK απέρριψε αυτή την ενέργεια.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Οι ενέργειες είναι αιτήματα: επιβεβαιώστε το αποτέλεσμά τους στις μετρήσεις και στις γραμμές εξόδων, που ανανεώνονται από κάτω.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Μέγιστη ηλικία συνάφειας</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Για συνηθισμένες νέες συνδέσεις, χρησιμοποιήστε ξανά μόνο μια υγιή έξοδο IP/τομέα εφόσον ο χρόνος από τη δημιουργία της αρχικής σύνδεσης είναι μικρότερος από αυτό το όριο. Προεπιλογή: 1 λεπτό. Το μηδέν ή μια αρνητική τιμή απενεργοποιεί την επαναχρησιμοποίηση. Οι έξοδοι με προειδοποίηση ή κακή κατάσταση οδηγούν πάντα σε αγώνα. Οι υπάρχουσες συνδέσεις και οι ρητές καρφιτσώσεις δεν αλλάζουν.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Συνάφεια βάσει απόδοσης</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Σταθμίζει τους νέους αγώνες TLS με βάση τον μέγιστο ρυθμό επιβεβαιωμένων byte κάθε παρόχου σε σχέση με το δηλωμένο εύρος ζώνης του. Εντός του ορίου ηλικίας συνάφειας, οι πάροχοι με χαμηλές μετρήσεις υποχωρούν στον αγώνα. Οι υπάρχουσες συνδέσεις και οι ρητές καρφιτσώσεις μένουν σταθερές</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Σταθερή συνάφεια ιστότοπου</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Οι νέες συνδέσεις ενός ιστότοπου μένουν στην έξοδο που ήδη χρησιμοποιούν οι προηγούμενες, ακόμη και πάνω από το όριο ροών, ώστε ένας πολυσύχναστος ιστότοπος να κρατά μία IP εξόδου. Το όριο εξακολουθεί να καθορίζει ποιες έξοδοι δέχονται νέους ιστότοπους. Η απενεργοποίηση επαναφέρει το αυστηρό όριο</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Όλοι</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Έκδοση εφαρμογής</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -13479,14 +13523,6 @@
   <data name="dev_behaviour" xml:space="preserve">
     <value>Συμπεριφορά</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Διατήρηση σιωπηλών παρόχων για περισσότερο</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Πόσο καιρό μπορεί ένας πάροχος που ακόμη επιβεβαιώνει κίνηση να μην επιστρέφει τίποτα πριν απορριφθεί. Η απενεργοποίηση τους κρατά μέχρι να σταματήσουν να επιβεβαιώνουν</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Ακτίνα επίπτωσης</value>
@@ -13499,30 +13535,6 @@
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} ανά αστοχία</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Έλεγχος κολλημένων εξόδων πριν από την απόρριψη</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Αναμονή ανιχνευτή απασχόλησης</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Πόσο περιμένει ο ανιχνευτής κολλήματος απάντηση πριν καταδικάσει. Η απενεργοποίηση χρησιμοποιεί το μισό του ορίου κολλήματος</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Όταν μια έξοδος κολλάει, λαμβάνει ένα ping πριν καταδικαστεί. Μια συμφορημένη αλλά ζωντανή έξοδος απαντά και κρατά τις ροές της· μια νεκρή απορρίπτεται ούτως ή άλλως. Η απενεργοποίηση καταδικάζει στο όριο κολλήματος</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Αναμονή ανιχνευτή απασχόλησης</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Πόσο περιμένει ο ανιχνευτής κολλήματος απάντηση πριν καταδικάσει, σε ms. Η απενεργοποίηση χρησιμοποιεί το μισό του ορίου κολλήματος</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Ανιχνευτές απασχόλησης</value>
@@ -13552,22 +13564,6 @@
     <value>Διαγραφή αρχείων καταγραφής…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>Ομαδοποίηση IP ανά ιστότοπο</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Κρατά έναν ιστότοπο σε μία έξοδο όταν το όνομα κεντρικού υπολογιστή του δεν είναι ορατό</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Ενέργειες</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Σύνδεση</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Προορισμός</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -13584,69 +13580,21 @@
     <value>Ροές</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Είδος</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Αποτέλεσμα</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Κατάσταση</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Στόχος</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Βαθμίδα</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Σύνολο</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Παράθυρο</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Έγκαιρη διακοπή νεκρών συνδέσεων</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Απορρίπτει νωρίτερα μια έξοδο που δεν έχει δημιουργήσει τίποτα όταν δύο αδελφές έξοδοι λαμβάνουν. Η απενεργοποίηση περιμένει ολόκληρο το όριο σύνδεσης των 30 δ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Συνδεθείτε για να χρησιμοποιήσετε τα εργαλεία της ενεργής σύνδεσης. Τα διαγνωστικά παρακάτω λειτουργούν σε κάθε περίπτωση.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Επιβεβαίωση σιωπηλών εξόδων</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Πόσοι διαφορετικοί προορισμοί πρέπει να σιωπούν πριν καταδικαστεί μια έξοδος για μη λήψη, ώστε ένας μόνο νεκρός ιστότοπος να μην μπορεί να αφαιρέσει μια λειτουργική έξοδο</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>επηρεάστηκαν</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Έγκαιρη διακοπή νεκρών συνδέσεων</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Απορρίπτει νωρίτερα μια έξοδο που δεν έχει δημιουργήσει τίποτα όταν δύο αδελφές έξοδοι λαμβάνουν, σε ms. Η απενεργοποίηση περιμένει ολόκληρο το όριο σύνδεσης των 30 δ</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Καμία αλλαγή: το SDK απέρριψε αυτή την έξοδο</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Προορισμοί</value>
@@ -13660,14 +13608,6 @@
     <value>Προγραμματιστής</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Επανάληψη απορριφθεισών συνδέσεων αλλού</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Όταν ένας πάροχος δεν μπορεί να φτάσει σε έναν ιστότοπο, μετακινεί τη σύνδεση σε άλλη έξοδο αντί να την αφήνει να κρέμεται</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Αποτυχίες σύνδεσης παρόχων</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -13675,38 +13615,6 @@
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Φορές που ένας πάροχος ανέφερε ότι δεν μπόρεσε να ανοίξει τη σύνδεση προς τον προορισμό</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Απόρριψη</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Γρήγορη απόρριψη κολλημένων εξόδων</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια έξοδος να σταματήσει να παραδίδει πριν απορριφθεί, σε ms. Η απενεργοποίηση περιμένει 30 δ</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Απορρίφθηκε η έξοδος</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Ζωντανός υποβιβασμός βαθμίδας</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Οι αποτυχημένες συνδέσεις και οι ετυμηγορίες που επιβιώθηκαν ρίχνουν έναν πάροχο στην κατάταξη μέσα σε ένα δευτερόλεπτο· η επάνοδος απαιτεί λεπτά χωρίς σφάλματα και μια αποδεδειγμένη σύνδεση</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Υποψήφιοι που αξιολογούνται ανά θέση</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Πόσους παρόχους ελέγχει με ping και κατατάσσει μια επέκταση παραθύρου για κάθε θέση που χρειάζεται, κρατώντας τους καλύτερους. Το 1 αξιολογεί ακριβώς όσους χρειάζονται</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>Αποτυχημένες συνδέσεις: {}</value>
@@ -13727,10 +13635,6 @@
   <data name="dev_exits" xml:space="preserve">
     <value>Έξοδοι</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>Η Απόρριψη, το Κόλλημα και το Ανακάτεμα υποβαθμίζουν σκόπιμα και αμέσως την ενεργή σύνδεση. Τίποτα εδώ δεν μπαίνει σε ουρά ούτε επαναλαμβάνεται — μια ενέργεια που αποτυγχάνει αναφέρεται, δεν ξαναγίνεται.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Εξαγωγή όλων των αρχείων καταγραφής (ακατέργαστα)</value>
@@ -13772,14 +13676,6 @@
     <value>Εξαγωγή…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Γρήγορος έλεγχος πρώτης εξόδου</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Πόσο συχνά μια ροή που συνδέεται ελέγχει ξανά ένα κενό παράθυρο, σε ms, ώστε το πρώτο αίτημα να φύγει μόλις φτάσει η πρώτη έξοδος. Η απενεργοποίηση περιμένει τον ρυθμό επανάληψης των 2 δ</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Ροές που άνοιξαν</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -13808,64 +13704,8 @@
     <value>Πόσες από αυτές τις αστοχίες μεταφέρθηκαν αθόρυβα αντί να μείνουν να κρέμονται</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Ακολούθηση εξόδων στον πάγκο</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Μια έξοδος σε καραντίνα κρατά τις νέες συνδέσεις των δικών της ιστότοπων στην αρχή του πάγκου, όταν η ετυμηγορία είναι λιγότερο αποδεδειγμένη. Οι νέοι ιστότοποι εξακολουθούν να την αποφεύγουν</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Παράθυρο ακολούθησης</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Για πόσο από την αρχή του πάγκου οι νέες συνδέσεις ενός ιστότοπου συνεχίζουν να ακολουθούν την έξοδό τους, σε ms. Η απενεργοποίηση διασκορπίζει αμέσως</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Γρήγορος έλεγχος πρώτης εξόδου</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Πόσο συχνά μια ροή που συνδέεται ελέγχει ξανά ένα κενό παράθυρο, ώστε το πρώτο αίτημα να φύγει μόλις φτάσει η πρώτη έξοδος. Η απενεργοποίηση περιμένει τον ρυθμό επανάληψης των 2 δ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Ακολούθηση εξόδων στον πάγκο</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Παλαιά ρύθμιση συμβατότητας, όχι παράκαμψη ελέγχου υγείας. Οι συνηθισμένες νέες συνδέσεις δεν επαναχρησιμοποιούν ποτέ εξόδους με προειδοποίηση ή κακή κατάσταση· ξεκινούν πάντα νέο αγώνα παρόχων. Οι υπάρχουσες συνδέσεις και οι ρητές καρφιτσώσεις δεν αλλάζουν.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Μια έξοδος σε καραντίνα κρατά τις νέες συνδέσεις των δικών της ιστότοπων στην αρχή του πάγκου, όταν η ετυμηγορία είναι λιγότερο αποδεδειγμένη, ώστε ο πάγκος να μη διασπά την IP εξόδου του ιστότοπου. Οι νέοι ιστότοποι εξακολουθούν να την αποφεύγουν. Η απενεργοποίηση τις διασκορπίζει</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Παράθυρο ακολούθησης</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Για πόσο από την αρχή του πάγκου οι νέες συνδέσεις ενός ιστότοπου συνεχίζουν να ακολουθούν την έξοδό τους, σε ms — οι πρώιμοι πάγκοι είναι συνήθως ψευδείς συναγερμοί· ένας που διαρκεί οδεύει προς αφαίρεση και σταματά να δέχεται ροές. Η απενεργοποίηση διασκορπίζει αμέσως</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Παλμός κατάστασης</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Πόσο συχνά γράφεται στο αρχείο καταγραφής μία γραμμή που συνοψίζει την τρέχουσα κατάσταση για μεταγενέστερη ανάλυση. Η απενεργοποίηση τη σιωπά· συντομότερο εντοπίζει μια μετάβαση, μακρύτερο κρατά περισσότερο buffer</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Πόσο συχνά γράφεται στο αρχείο καταγραφής μία γραμμή που συνοψίζει την τρέχουσα κατάσταση για μεταγενέστερη ανάλυση, σε ms. Η απενεργοποίηση τη σιωπά· συντομότερο εντοπίζει μια μετάβαση, μακρύτερο κρατά περισσότερο buffer</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Εργαλεία για τη διάγνωση παγωμάτων σύνδεσης. Επιδρούν στην ενεργή σύνδεση.</value>
+    <value>Εργαλεία για τη διάγνωση παγωμάτων σύνδεσης.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -13899,22 +13739,6 @@
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Οι συνδέσεις ελέγχου χρησιμοποιούν μόνο IPv6. Απενεργοποιήστε το αν η εφαρμογή δεν φτάνει στον διακομιστή.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Διατήρηση σιωπηλών παρόχων για περισσότερο</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Πόσο καιρό μπορεί ένας πάροχος που ακόμη επιβεβαιώνει κίνηση να μην επιστρέφει τίποτα πριν απορριφθεί, σε ms. Η απενεργοποίηση τους κρατά μέχρι να σταματήσουν να επιβεβαιώνουν</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Επιβεβαίωση βάσει φόρτου</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Επιπλέον σιωπηλοί προορισμοί που απαιτούνται ανά τόσες ροές πριν μια απασχολημένη έξοδος μπει στον πάγκο με αδύναμα στοιχεία: μια έξοδος 24 ροών με τιμή 8 χρειάζεται 3 σιωπηλούς ιστότοπους, όχι 2. Η απενεργοποίηση κρατά το σταθερό ελάχιστο</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Λεπτομέρεια καταγραφής</value>
@@ -13960,26 +13784,6 @@
     <value>Τα αρχεία καταγραφής καταγράφουν την πραγματική σας κίνηση</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Μεγαλύτερο χρονικό όριο αδράνειας TCP</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια σύνδεση TCP να μένει αδρανής, σε ms. Η απενεργοποίηση χρησιμοποιεί το όριο UDP</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Μέγ. συνδέσεις ανά έξοδο</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Η απώλεια μιας εξόδου τερματίζει κάθε σύνδεση σε αυτήν. Χαμηλότερη τιμή μοιράζει τη ζημιά· ένας ιστότοπος μπορεί τότε να χρησιμοποιεί περισσότερες από μία IP εξόδου</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Δεν υπάρχουν ακόμη αστοχίες παρόχων. Κολλήστε μια έξοδο παρακάτω για να προκαλέσετε μία.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Μετρήσεις</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>
@@ -13987,26 +13791,6 @@
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Τι κοστίζει μια αστοχία παρόχου. Επαναφέρετε, εκτελέστε μια δοκιμή, διαβάστε το αποτέλεσμα.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Μεταφορά</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Μεταφορά</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Μεταφέρθηκε η έξοδος</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Επιβεβαίωση σιωπηλών εξόδων</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Πόσοι διαφορετικοί προορισμοί πρέπει να σιωπούν πριν καταδικαστεί μια έξοδος για μη λήψη, ώστε ένας μόνο νεκρός ιστότοπος να μην μπορεί να αφαιρέσει μια λειτουργική έξοδο. Η απενεργοποίηση αφήνει έναν μόνο προορισμό να καταδικάσει</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} από {1}</value>
@@ -14024,141 +13808,13 @@
     <value>Καμία έξοδος. Συνδεθείτε πρώτα.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Δεν υπάρχουν ακόμη αποτελέσματα ελέγχων. Ξεκινήστε τη σειρά.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Δεν υπάρχουν ακόμη αποτυχίες παρόχων.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Δεν εφαρμόστηκε: δεν ισχύει καμία παράκαμψη αξιοπιστίας για αλλαγή.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Δεν στάλθηκε: δεν υπάρχει ενεργή συνεδρία για να επιδράσει.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Δεν ισχύει καμία παράκαμψη αξιοπιστίας, γι’ αυτό οι ενότητες ρυθμίσεων είναι κρυφές αντί να εμφανίζονται στο μηδέν. Οι μετρήσεις και η εικόνα των εξόδων παρακάτω είναι ζωντανές.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (ελάχ.)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Άνοιγμα εργαλείων προγραμματιστή</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Έλεγχος όλων των εξόδων τώρα</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Έλεγχος όλων των εξόδων τώρα</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>απέτυχε</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>ok</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Έλεγχος παρόχων</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Πιστοποιεί τις εξόδους καλώντας πραγματικούς ιστότοπους μέσω αυτών. Μια απάντηση αποδεικνύει την έξοδο· η σιωπή δεν μετρά ποτέ εναντίον της</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Κεντρικοί υπολογιστές ελέγχου ανά γύρο</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Πόσους ιστότοπους ελέγχου καλεί ένας γύρος πιστοποίησης μέσω μιας εξόδου. Το 0 ελέγχει ολόκληρη την ενσωματωμένη λίστα· μικρότερος αριθμός τη διατρέχει σε μπλοκ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Σερί σιωπηλών ελέγχων</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Πόσους διαδοχικούς γύρους ελέγχου μπορεί μια έξοδος να αφήσει χωρίς καμία απάντηση πριν λάβει προειδοποίηση και αποκλειστεί από την τοποθέτηση νέων ροών. Μόνο τοποθέτηση</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Πόσους διαδοχικούς γύρους ελέγχου μπορεί μια έξοδος να αφήσει χωρίς καμία απάντηση πριν λάβει προειδοποίηση και αποκλειστεί από την τοποθέτηση νέων ροών — η αντιστάθμιση για παρόχους που φεύγουν από το δίκτυο στη μέση της συνεδρίας. Μόνο τοποθέτηση: η αφαίρεση εξακολουθεί να βασίζεται στην κίνηση, και κάθε σημάδι ζωής μηδενίζει το σερί</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Έλεγχος κολλημένων εξόδων πριν από την απόρριψη</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Όταν μια έξοδος κολλάει, λαμβάνει ένα ping πριν καταδικαστεί. Μια συμφορημένη αλλά ζωντανή έξοδος απαντά και κρατά τις ροές της· μια νεκρή απορρίπτεται ούτως ή άλλως</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Σειρά ελέγχων</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Καλεί πραγματικούς στόχους μέσω της ενεργής σύνδεσης και χρονομετρά κάθε στάδιο. Εκτελείται με την προεπιλεγμένη διαμόρφωση του ίδιου του SDK.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Δεν εκτελείται.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Η σειρά ελέγχων δεν ξεκίνησε: δεν υπάρχει ενεργή συνεδρία ή εκτελείται ήδη μία.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Εκτελείται.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Έναρξη σειράς ελέγχων</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Η σειρά ελέγχων ξεκίνησε</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Διακοπή</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Η σειρά ελέγχων σταμάτησε</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Αναμονή ανιχνευτή</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Πόσο περιμένει απάντηση ένας ανιχνευτής πιστοποίησης. Η απενεργοποίηση χρησιμοποιεί τα ενσωματωμένα 4 δ. Περιορίζει μόνο την αναμονή για απόδειξη, δεν καταδικάζει ποτέ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Αναμονή ανιχνευτή</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Πόσο περιμένει απάντηση ένας ανιχνευτής πιστοποίησης, σε ms. Η απενεργοποίηση χρησιμοποιεί τα ενσωματωμένα 4 δ. Περιορίζει μόνο την αναμονή για απόδειξη, δεν καταδικάζει ποτέ</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Έξοδοι που ελέγχθηκαν</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Ανιχνευτές</value>
@@ -14175,14 +13831,6 @@
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} αποδεκτές / {2} με νέα σύνδεση)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Επανασύνδεση QUIC σε απώλεια εξόδου</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Καρφιτσώνει ξανά τις εδραιωμένες ροές QUIC σε ζωντανή έξοδο κατά την αφαίρεση αντί να τις τερματίσει</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Χρόνος ανάκαμψης</value>
@@ -14216,50 +13864,6 @@
     <value>Ανανέωση</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Αποδέσμευση κολλημένων αναμεταδόσεων</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Για πόσο συγκρατούνται οι αναμεταδόσεις πριν αποδεσμευτεί μία, σε ms. Η απενεργοποίηση περιμένει 30 δ</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Παρακάμψεις αξιοπιστίας</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Όριο καταιγίδας αφαιρέσεων</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Πόσες αφαιρέσεις λόγω ετυμηγορίας επιτρέπονται ανά παράθυρο πριν αναβληθούν οι υπόλοιπες· ένα κύμα οφείλεται πιθανότερα σε μία τοπική αιτία παρά σε πολλές αστοχίες. Η απενεργοποίηση αφαιρεί χωρίς όριο</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Παράθυρο καταιγίδας αφαιρέσεων</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Το παράθυρο στο οποίο μετριέται το όριο αφαιρέσεων. Η απενεργοποίηση (όπως ένα όριο 0) κλείνει τον διακόπτη</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Όριο καταιγίδας αφαιρέσεων</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Πόσες αφαιρέσεις λόγω ετυμηγορίας επιτρέπονται ανά παράθυρο πριν αναβληθούν οι υπόλοιπες· ένα κύμα οφείλεται πιθανότερα σε μία τοπική αιτία παρά σε πολλές αστοχίες</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Παράθυρο καταιγίδας αφαιρέσεων</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Το παράθυρο στο οποίο μετριέται το όριο αφαιρέσεων, σε ms. Η απενεργοποίηση (όπως ένα όριο 0) κλείνει τον διακόπτη</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Αναβληθείσες αφαιρέσεις</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -14268,41 +13872,9 @@
     <value>Αφαιρέσεις που συγκράτησε ο διακόπτης καταιγίδας μετά από ένα συσχετισμένο κύμα</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Ζητήθηκε:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Επαναφορά εργοστασιακών προεπιλογών</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Επαναφορά μετρήσεων</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Επαναφορά εργοστασιακών προεπιλογών</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Παράθυρο ανάκαμψης μετά από αναστολή</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Για πόσο οι ετυμηγορίες μένουν σε αναμονή μετά από ανιχνευμένη αναστολή, ώστε οι μεταφορές να προλάβουν να επανεγγραφούν. Η απενεργοποίηση χρησιμοποιεί τα ενσωματωμένα 5 δ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Ανιχνευτής αναστολής</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Πόση καθυστέρηση χρονομέτρου ερμηνεύεται ως αναστολή του τηλεφώνου και όχι ως κόλλημα εξόδου, ώστε ένα τηλέφωνο που ξυπνά να μην καταδικάζει όλες τις εξόδους μαζί. Η απενεργοποίηση τον απενεργοποιεί</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Πόση καθυστέρηση χρονομέτρου ερμηνεύεται ως αναστολή του τηλεφώνου και όχι ως κόλλημα εξόδου, σε ms, ώστε ένα τηλέφωνο που ξυπνά να μην καταδικάζει όλες τις εξόδους μαζί. Η απενεργοποίηση τον απενεργοποιεί</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Αναστολές που εντοπίστηκαν</value>
@@ -14312,45 +13884,9 @@
     <value>Αναστολές του κεντρικού υπολογιστή που εντόπισε ο ανιχνευτής, καθεμία μια παρτίδα ετυμηγοριών που κρατήθηκαν αντί να εκτελεστούν σε ένα τηλέφωνο που μόλις ξύπνησε</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Ανίχνευση</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Διαγνωστικά</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Παρατηρησιμότητα</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Τοποθέτηση</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Έλεγχοι</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Ανάκαμψη</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Γρήγορη απόρριψη κολλημένων εξόδων</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια έξοδος να σταματήσει να παραδίδει πριν απορριφθεί. Η απενεργοποίηση περιμένει 30 δ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Σύγκλιση ροών με καθυστερημένο όνομα</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Μετακινεί τις επόμενες συνδέσεις στην έξοδο που ήδη χρησιμοποιεί η πρώτη</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>Η υπηρεσία URnetwork δεν είναι συνδεδεμένη, οπότε η ενεργή σύνδεση δεν μπορεί να διαβαστεί.</value>
@@ -14365,7 +13901,7 @@
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Ό,τι έχει γράψει η υπηρεσία από την εκκίνησή της. Οι γραμμές αξιοπιστίας ([rel] event=...) δείχνουν ότι μια ρύθμιση παρακάτω άλλαξε πράγματι κάτι.</value>
+    <value>Ό,τι έχει γράψει η υπηρεσία από την εκκίνησή της. Οι γραμμές αξιοπιστίας επισημαίνονται με [rel].</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -14384,17 +13920,9 @@
     <value>Η υπηρεσία επανεκκινήθηκε. Αυτό είναι νέο αρχείο καταγραφής· οι γραμμές της προηγούμενης εκτέλεσης χάθηκαν.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Εφαρμογή</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>Κοινοποίηση {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Ανακάτεμα όλων των εξόδων</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
   </data>
   <data name="dev_sidecar_core_reason" xml:space="preserve">
     <value>Αιτία: {}</value>
@@ -14420,34 +13948,6 @@
     <value>Περιβάλλον πέντε καρτελών: Burner, Bot και η νέα Υποστήριξη</value>
     <comment>Developer screen (Settings &gt; Developer), debug builds only: the sidecar block beside the five-tab shell's switch, where developers see the sidecar host's state. The switch that shows the five-tab layout (Connect, Burner, Bot, Support, Account) in place of today's tabs. Burner and Bot are product names and stay in English; Support is the Support tab, as the support key names it.</comment>
   </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Προσομοίωση αλλαγής δικτύου</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Υποβιβασμός πριν από την αφαίρεση</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Οι αμφίσημες ετυμηγορίες βάζουν μια έξοδο στον πάγκο αντί να τερματίζουν τις ροές της· η αφαίρεση απαιτεί επίμονα στοιχεία ή κενή έξοδο</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Κόλλημα</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Προκλήθηκε κόλλημα στην έξοδο</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Μια εφεδρική έξοδος σε ετοιμότητα</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Κάθε παράθυρο έχει μία έξοδο πάνω από τον στόχο, ώστε μια αντικατάσταση να είναι ήδη συνδεδεμένη. Η απενεργοποίηση περιμένει μια απώλεια για να συμπληρώσει</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
-  </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>στον πάγκο</value>
     <comment>Developer page: exit state, benched.</comment>
@@ -14455,14 +13955,6 @@
   <data name="dev_state_done" xml:space="preserve">
     <value>ολοκληρώθηκε</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Παλμός κατάστασης</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Πόσο συχνά γράφεται στο αρχείο καταγραφής μία γραμμή που συνοψίζει την τρέχουσα κατάσταση για μεταγενέστερη ανάλυση, σε ms. Η απενεργοποίηση τη σιωπά</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>αποδεδειγμένη</value>
@@ -14476,30 +13968,6 @@
     <value>με προειδοποίηση</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Σταθερή συνάφεια ιστότοπου</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Οι νέες συνδέσεις ενός ιστότοπου μένουν στην έξοδο που ήδη χρησιμοποιούν οι προηγούμενες, ακόμη και πάνω από το όριο ροών, ώστε ένας πολυσύχναστος ιστότοπος να κρατά μία IP εξόδου</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Ανιχνευτής αναστολής</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Πόση καθυστέρηση χρονομέτρου ερμηνεύεται ως αναστολή του υπολογιστή και όχι ως κόλλημα εξόδου, σε ms, ώστε ένας υπολογιστής που ξυπνά να μην καταδικάζει όλες τις εξόδους μαζί. Η απενεργοποίηση τον απενεργοποιεί</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Παράθυρο ανάκαμψης μετά από αναστολή</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Για πόσο οι ετυμηγορίες μένουν σε αναμονή μετά από ανιχνευμένη αναστολή, σε ms, ώστε οι μεταφορές να προλάβουν να επανεγγραφούν. Η απενεργοποίηση χρησιμοποιεί τα ενσωματωμένα 5 δ</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Αναστολές που εντοπίστηκαν</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -14508,65 +13976,9 @@
     <value>Αναστολές του κεντρικού υπολογιστή που εντόπισε ο ανιχνευτής, καθεμία μια παρτίδα ετυμηγοριών που κρατήθηκαν αντί να εκτελεστούν σε έναν υπολογιστή που μόλις ξύπνησε</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Συγχρονισμός</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Αποδέσμευση κολλημένων αναμεταδόσεων</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Για πόσο συγκρατούνται οι αναμεταδόσεις πριν αποδεσμευτεί μία. Η απενεργοποίηση περιμένει 30 δ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Μεγαλύτερο χρονικό όριο αδράνειας TCP</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια σύνδεση TCP να μένει αδρανής. Η απενεργοποίηση χρησιμοποιεί το όριο UDP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Χρονισμοί</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>Χρονικό όριο αδράνειας UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>Χρονικό όριο αδράνειας UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια ροή που δεν είναι TCP να μένει αδρανής πριν καθαριστεί, σε ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί μια ροή που δεν είναι TCP να μένει αδρανής πριν καθαριστεί</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>Σήμανση τερματισμού UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Ενημερώνει το DNS και το QUIC ότι η διαδρομή χάθηκε αντί να σωπαίνει</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Απεριόριστο</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Ξεκόλλημα</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Ξεκόλλησε η έξοδος</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Ο έλεγχος για ενημερώσεις απέτυχε — δείτε το αρχείο καταγραφής της εφαρμογής.</value>
@@ -14612,22 +14024,6 @@
     <value>Ενημερωμένο. Νεότερη έκδοση: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Πύλη σιωπής ανερχόμενης ζεύξης</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί ολόκληρη η σήραγγα να σιωπά πριν οι ετυμηγορίες για παρόχους κρατηθούν ως απαράδεκτες. Το 0 καταδικάζει όπως πριν</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Πύλη σιωπής ανερχόμενης ζεύξης</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Για πόσο μπορεί ολόκληρη η σήραγγα να σιωπά πριν οι ετυμηγορίες για παρόχους κρατηθούν ως απαράδεκτες, σε ms. Το 0 καταδικάζει όπως πριν</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Ετυμηγορίες σε αναμονή</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -14669,7 +14065,7 @@
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Εργαλεία για τη διάγνωση παγωμάτων σύνδεσης. Επιδρούν στην ενεργή σύνδεση.</value>
+    <value>Εργαλεία για τη διάγνωση παγωμάτων σύνδεσης.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -15553,7 +14949,7 @@
     <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_highlight_post_quantum" xml:space="preserve">
-    <value>Η Μετακβαντική κρυπτογράφηση είναι πλέον στην εφαρμογή. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση, για να σφραγίσεις τη συνεδρία σου ανάμεσα στη συσκευή σου και τον πάροχο.</value>
+    <value>Η Μετακβαντική κρυπτογράφηση είναι ενεργή από προεπιλογή στην εφαρμογή. Σφραγίζει τη συνεδρία σου ανάμεσα στη συσκευή σου και τον πάροχο.</value>
     <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_r1_subject" xml:space="preserve">
@@ -15989,8 +15385,12 @@
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
   <data name="extension_grace" xml:space="preserve">
-    <value>Η επέκταση προγράμματος περιήγησης μεταφέρεται στο Pro. Η δική σας λειτουργεί έως {}.</value>
-    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Η επέκταση προγράμματος περιήγησης που έχετε λειτουργεί έως {}. Κρατήστε την με το UR Pro.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: it works for this account until {date}, and UR Pro keeps it. The button beside it gets Pro. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
+  </data>
+  <data name="extension_icon_get_ur_pro" xml:space="preserve">
+    <value>Αποκτήστε το UR Pro για να συνδέσετε αυτό το πρόγραμμα περιήγησης</value>
+    <comment>Browser extension, the hover text of its toolbar icon while the icon has a badge because the extension took its proxy off and the account needs Pro. A click opens the screen with the offer. To connect here means to use URnetwork in this browser. No full stop. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>Έλεγχος IP…</value>
@@ -16033,8 +15433,8 @@
     <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
   </data>
   <data name="extension_pro_required" xml:space="preserve">
-    <value>Η επέκταση προγράμματος περιήγησης είναι μέρος του Pro.</value>
-    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Με το UR Pro συνδέετε αυτό το πρόγραμμα περιήγησης.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension: an offer, and never an error. On ur.io the free app is named right after it. To connect here means to use URnetwork in this browser. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_pro_trial_cancel" xml:space="preserve">
     <value>Ακυρώστε στο {} πριν λήξει η δοκιμή και δεν θα χρεωθείτε.</value>
@@ -16065,8 +15465,8 @@
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
   </data>
   <data name="extension_traffic_direct_now" xml:space="preserve">
-    <value>Η κίνηση αυτού του προγράμματος περιήγησης βγαίνει πλέον απευθείας, χωρίς το URnetwork.</value>
-    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
+    <value>Το URnetwork είναι αυτή τη στιγμή ανενεργό σε αυτό το πρόγραμμα περιήγησης, οπότε οι ιστότοποι βλέπουν τη δική σας διεύθυνση IP.</value>
+    <comment>Browser extension popup, the screen that offers UR Pro, under what UR Pro adds: only after the extension took its own proxy off because the server refuses it. The browser is online on its own connection again, so sites see its real IP address. Say it plainly and calmly: this is the one place that tells the person. It blames nobody and is no error. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Ενεργοποίηση ειδοποιήσεων</value>
@@ -17596,16 +16996,16 @@
     <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
   </data>
   <data name="hosted_proxies_grace" xml:space="preserve">
-    <value>Οι φιλοξενούμενοι διακομιστές μεσολάβησης μεταφέρονται στο Pro. Ο δικός σας λειτουργεί έως {}.</value>
-    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Οι φιλοξενούμενοι διακομιστές μεσολάβησης που έχετε λειτουργούν έως {}. Κρατήστε τους με το UR Pro.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: the account's own ones work until {date}, and UR Pro keeps them. The button beside it gets Pro. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required" xml:space="preserve">
-    <value>Οι φιλοξενούμενοι διακομιστές μεσολάβησης είναι μέρος του Pro.</value>
-    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Αποκτήστε φιλοξενούμενους διακομιστές μεσολάβησης με το UR Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. An offer, and never an error. The button beside it gets Pro. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required_message" xml:space="preserve">
-    <value>Οι φιλοξενούμενοι διακομιστές μεσολάβησης είναι μέρος του Pro. Αναβαθμίστε για να τους χρησιμοποιήσετε ξανά.</value>
-    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
+    <value>Χρησιμοποιήστε ξανά φιλοξενούμενους διακομιστές μεσολάβησης με το UR Pro: HTTPS, SOCKS, WireGuard και OpenVPN.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro that had hosted proxies before: UR Pro has them again. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. The text must not promise that the same proxy is still there. The button beside it gets Pro. Keep UR Pro and the four names as they are.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Οι φιλοξενούμενοι διακομιστές μεσολάβησης αποκλείουν τη θύρα SMTP 25, τη θύρα που χρησιμοποιούν οι διακομιστές αλληλογραφίας για να παραδίδουν μηνύματα μεταξύ τους. Στις {0}, ένας φιλοξενούμενος διακομιστής μεσολάβησης σε αυτό το δίκτυο έπεσε σε αυτόν τον αποκλεισμό. Πρόκειται για προειδοποίηση: το δίκτυό σας δεν έχει ανασταλεί. Ο αποκλεισμός ελέγχει μόνο τον αριθμό της θύρας, και κρατάμε μόνο την ώρα αυτής της προειδοποίησης. Για να στέλνετε email μέσω φιλοξενούμενου διακομιστή μεσολάβησης, χρησιμοποιήστε τη θύρα υποβολής του παρόχου email σας (587 ή 465) ή μια υπηρεσία email. Κάντε αυτή την αλλαγή πριν από τις {1}.</value>
@@ -18188,8 +17588,8 @@
     <comment>Explains the deliberate SMTP port 25 exception to the VPN kill switch, that IPv6 is routed through the tunnel, and the encrypted SMTP behavior.</comment>
   </data>
   <data name="kill_switch_exception_unrecognized_encrypted" xml:space="preserve">
-    <value>Όταν το Kill switch είναι ανενεργό, η κίνηση που οι κανόνες ασφαλείας του URnetwork κρατούν εκτός δικτύου, όπως μη αναγνωρισμένα κρυπτογραφημένα πρωτόκολλα, παρακάμπτει το VPN και χρησιμοποιεί την τοπική δημόσια IP σας. Με το Kill switch ενεργό, αυτή η κίνηση αποκλείεται.</value>
-    <comment>Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.</comment>
+    <value>Όταν το Kill switch είναι ανενεργό, μέρος της κίνησης που οι κανόνες ασφαλείας του URnetwork κρατούν εκτός δικτύου, όπως SSH, FTP και μη αναγνωρισμένα κρυπτογραφημένα πρωτόκολλα, παρακάμπτει το VPN και χρησιμοποιεί την τοπική δημόσια IP σας. Η υπόλοιπη κίνηση που απορρίπτουν αυτοί οι κανόνες αποκλείεται όσο είστε συνδεδεμένοι. Με το Kill switch ενεργό, αποκλείεται όλη αυτή η κίνηση.</value>
+    <comment>Explains that, with the kill switch off, some traffic URnetwork safety rules keep off the network (SSH, FTP and unrecognized encrypted protocols) bypasses the VPN, and other traffic they refuse is blocked while connected.</comment>
   </data>
   <data name="kill_switch_notice" xml:space="preserve">
     <value>Το Kill switch είναι ενεργό</value>
@@ -20376,10 +19776,6 @@
     <value>Δεν χρειάζεται email, τηλέφωνο ή κωδικός πρόσβασης. Ο λογαριασμός σας προστατεύεται από μια φράση ανάκτησης.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Δεν βρέθηκε πορτοφόλι EthOs</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Δεν υπάρχουν ακόμη εξαιρεμένες τοποθεσίες. Αναζητήστε μια χώρα, περιοχή ή πόλη για να την εξαιρέσετε.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -21861,6 +21257,10 @@
     <value>Εκτελούνται ταυτόχρονα {}</value>
     <comment>Android T25 to T27, a live plan and the steps in it. {count} running at once {count} is the number of steps the plan reports as running at the same time.</comment>
   </data>
+  <data name="plan_skip_trial_pay_now" xml:space="preserve">
+    <value>Παράλειψη δοκιμής και πληρωμή τώρα</value>
+    <comment>Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.</comment>
+  </data>
   <data name="plan_steer" xml:space="preserve">
     <value>Καθοδήγηση</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
@@ -21880,6 +21280,10 @@
   <data name="plan_storage_seat" xml:space="preserve">
     <value>{} χώρου αποθήκευσης στο URnetwork για κάθε θέση, κοινός για όλη την ομάδα</value>
     <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_terms_first_year_billed_today" xml:space="preserve">
+    <value>{0} χρεώνονται σήμερα για τον πρώτο χρόνο, μετά {1}/έτος. Ακύρωση οποιαδήποτε στιγμή.</value>
+    <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} για τον πρώτο χρόνο, μετά {1}/έτος. Ακύρωση οποιαδήποτε στιγμή.</value>
@@ -22071,11 +21475,7 @@
   </data>
   <data name="post_quantum_encryption" xml:space="preserve">
     <value>Μετακβαντική κρυπτογράφηση</value>
-    <comment>Connect drawer: post quantum encryption toggle label.</comment>
-  </data>
-  <data name="post_quantum_encryption_fallback_note" xml:space="preserve">
-    <value>Εφεδρική λειτουργία ενεργή (προσωρινά)</value>
-    <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
     <value>Κλειδί ταυτότητας</value>
@@ -24775,7 +24175,7 @@
   </data>
   <data name="reengage_auto_connect_linux" xml:space="preserve">
     <value>Εκκίνησε το URnetwork όταν συνδέεσαι και άφησέ το να συνδέεται αυτόματα κατά την εκκίνηση.</value>
-    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+    <comment>The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>Αυτόματη σύνδεση;</value>
@@ -24783,7 +24183,7 @@
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>Ενεργοποίηση</value>
-    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+    <comment>The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>Από την τελευταία σου σύνδεση, οι συνδέσεις στο {} έγιναν πιο αξιόπιστες.</value>
@@ -24798,8 +24198,8 @@
     <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
   </data>
   <data name="reengage_reminder_post_quantum" xml:space="preserve">
-    <value>Η Μετακβαντική κρυπτογράφηση είναι έτοιμη για χρήση. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση.</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+    <value>Η Μετακβαντική κρυπτογράφηση είναι ενεργή από προεπιλογή. Θα τη βρεις στην ενότητα Για προχωρημένους, στις επιλογές σύνδεσης της οθόνης Σύνδεση.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app (post_quantum_encryption), 'Advanced' the row of the connection options that has it (advanced) and 'Connect' the screen's (connect): keep all three identical to the app's labels.</comment>
   </data>
   <data name="reengage_reminders_channel_name" xml:space="preserve">
     <value>Υπενθυμίσεις</value>
@@ -26673,6 +26073,10 @@
     <value>Η μέθοδος σύνδεσης προστέθηκε με επιτυχία</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
   </data>
+  <data name="sign_in_method_off" xml:space="preserve">
+    <value>Η σύνδεση με {} είναι απενεργοποιημένη αυτή τη στιγμή. Χρησιμοποιήστε άλλον τρόπο σύνδεσης του λογαριασμού σας ή γράψτε στο support@ur.io.</value>
+    <comment>Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.</comment>
+  </data>
   <data name="sign_in_method_outcome_unknown" xml:space="preserve">
     <value>Δεν ήταν δυνατό να επιβεβαιωθεί η αλλαγή στις μεθόδους σύνδεσής σας. Ελέγξτε τη λίστα πριν δοκιμάσετε ξανά.</value>
     <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
@@ -27701,11 +27105,11 @@
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Αργό διαδίκτυο</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Καθυστέρηση λήψης</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Εφεδρική σύνδεση</value>
@@ -27721,7 +27125,7 @@
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Χρησιμοποιείται πιο αργή εφεδρική σύνδεση</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Να ειδοποιούμαι όταν το διαδίκτυό μου είναι αργό</value>
@@ -27733,23 +27137,19 @@
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Το διαδίκτυο λειτουργεί ξανά κανονικά</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Οι καθυστερήσεις υποχώρησαν</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Αργό</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>Το URnetwork παραμένει συνδεδεμένο</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Καθυστέρηση αποστολής</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατό να ζητηθεί η διεκδίκηση. Δοκιμάστε ξανά αργότερα.</value>
@@ -34206,6 +33606,18 @@
     <value>Μεταφορές</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
   </data>
+  <data name="trial_needs_card_body" xml:space="preserve">
+    <value>Αυτό δεν είναι κάρτα, οπότε δεν ξεκινήσαμε δωρεάν δοκιμή. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;</value>
+    <comment>The question under trial_needs_card_title. The person can subscribe now with the same way to pay, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_needs_card_title" xml:space="preserve">
+    <value>Η δωρεάν δοκιμή χρειάζεται κάρτα</value>
+    <comment>Title of the question asked when no free trial started because the person paid with something that is not a card, for example Amazon Pay or a bank account in Link. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
+  </data>
+  <data name="trial_question_not_now_notice" xml:space="preserve">
+    <value>Δεν χρεωθήκατε τίποτα. Έχετε το δωρεάν πρόγραμμα.</value>
+    <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>Τότε το UR Pro ανανεώνεται. Μπορείτε να ακυρώσετε οποιαδήποτε στιγμή πριν από τότε.</value>
     <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
@@ -34222,6 +33634,14 @@
     <value>Η δωρεάν δοκιμή σας λήγει στις {}</value>
     <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
   </data>
+  <data name="trial_rule_note" xml:space="preserve">
+    <value>Η δωρεάν δοκιμή χρειάζεται κάρτα. Μία δωρεάν δοκιμή ανά λογαριασμό και ανά κάρτα.</value>
+    <comment>Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.</comment>
+  </data>
+  <data name="trial_start_with_card" xml:space="preserve">
+    <value>Έναρξη δωρεάν δοκιμής με κάρτα</value>
+    <comment>Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.</comment>
+  </data>
   <data name="trial_status_no_renew" xml:space="preserve">
     <value>Η δωρεάν δοκιμή λήγει στις {}. Το πρόγραμμά σας δεν θα ανανεωθεί, οπότε δεν θα χρεωθείτε.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
@@ -34237,6 +33657,22 @@
   <data name="trial_status_then_yearly" xml:space="preserve">
     <value>Η δωρεάν δοκιμή λήγει στις {0}. Έπειτα {1} τον χρόνο.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
+  </data>
+  <data name="trial_used_account_body" xml:space="preserve">
+    <value>Αυτός ο λογαριασμός είχε ήδη δωρεάν δοκιμή, οπότε δεν ξεκινήσαμε νέα. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;</value>
+    <comment>The question under trial_used_title when the account already had a free trial, with whatever card. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_account_note" xml:space="preserve">
+    <value>Αυτός ο λογαριασμός είχε ήδη τη δωρεάν δοκιμή του.</value>
+    <comment>Small line on the plan screen, in place of the free trial, once the account had its free trial.</comment>
+  </data>
+  <data name="trial_used_card_body" xml:space="preserve">
+    <value>Αυτή η κάρτα είχε ήδη δωρεάν δοκιμή, οπότε δεν ξεκινήσαμε νέα. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;</value>
+    <comment>The question under trial_used_title when the card already had a free trial, on this or another account. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_title" xml:space="preserve">
+    <value>Η δωρεάν δοκιμή έχει ήδη χρησιμοποιηθεί</value>
+    <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>Εμπιστεύεται από πάνω από 100.000 ιδιωτικά δίκτυα</value>
@@ -35572,9 +35008,21 @@
     <value>Αναγνωριστικό χρήστη (UUID)</value>
     <comment>VLESS settings: the user ID field label. The ID is a UUID the server issued.</comment>
   </data>
+  <data name="vpn_blocked_by_android" xml:space="preserve">
+    <value>Το Android δεν επέτρεψε στο URnetwork να ξεκινήσει το VPN. Αν μια άλλη εφαρμογή VPN έχει ενεργό το «Μόνιμα ενεργό VPN», απενεργοποίησέ το στις ρυθμίσεις VPN και συνδέσου ξανά. Σε συσκευή εργασίας ή σχολείου, ο διαχειριστής μπορεί να μην επιτρέπει VPN.</value>
+    <comment>Android, a notice over the main screen after a tap on Connect: Android refused the VPN permission by itself, without showing its request, so the app went back to Disconnected. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language. Buttons: Open VPN settings, Close.</comment>
+  </data>
   <data name="vpn_notification_protected" xml:space="preserve">
     <value>Προστατευμένο · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
+  </data>
+  <data name="vpn_start_waits_for_app" xml:space="preserve">
+    <value>Το VPN σταμάτησε ή δεν μπόρεσε να ξεκινήσει στο παρασκήνιο. Ανοίξτε το URnetwork για να συνδεθείτε ξανά.</value>
+    <comment>Android, the text of a silent notification under the title vpn_start_waits_for_app_title: the VPN stopped in the background, or Android refused to start it there. Opening the app connects again by itself; a tap on the notification opens it.</comment>
+  </data>
+  <data name="vpn_start_waits_for_app_title" xml:space="preserve">
+    <value>Το URnetwork δεν είναι συνδεδεμένο</value>
+    <comment>Android, the title of a silent notification: the user asked for a connection, but the VPN is down and Android starts it again only once the app is open. The text under it is vpn_start_waits_for_app.</comment>
   </data>
   <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
     <value>Το VPN σταματά συνεχώς καθώς ξεκινά. Το URnetwork θα συνεχίσει να προσπαθεί, πιο αραιά.</value>
@@ -35798,7 +35246,7 @@
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Δεν ήταν δυνατό να επιβεβαιωθεί η σύνδεση. Υπογράψτε ξανά με το πορτοφόλι σας.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Το πορτοφόλι που υπέγραψε δεν αντιστοιχεί στη διεύθυνση που εισαγάγατε.</value>

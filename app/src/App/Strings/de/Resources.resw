@@ -200,7 +200,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Zeigt Rohwerte, Kennungen, den Verbindungsinspektor und die Zuverlässigkeitseinstellungen in der ganzen App an.</value>
+    <value>Zeigt Rohwerte, Kennungen und den Verbindungsinspektor in der ganzen App an.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -623,6 +623,10 @@
     <value>{} Regionen ausgeschlossen</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_post_quantum_off" xml:space="preserve">
+    <value>Post-Quanten aus</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_providers" xml:space="preserve">
     <value>{0}–{1} Anbieter</value>
     <comment>Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.</comment>
@@ -675,6 +679,38 @@
     <value>Mehr</value>
     <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
   </data>
+  <data name="advanced_new_address" xml:space="preserve">
+    <value>Neue Adresse</value>
+    <comment>Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.</comment>
+  </data>
+  <data name="advanced_new_address_changed" xml:space="preserve">
+    <value>Adresse gewechselt.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.</comment>
+  </data>
+  <data name="advanced_new_address_changing" xml:space="preserve">
+    <value>Adresse wird gewechselt…</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.</comment>
+  </data>
+  <data name="advanced_new_address_failed" xml:space="preserve">
+    <value>Die Adresse konnte nicht gewechselt werden. Versuche es in einer Minute erneut.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_no_supply" xml:space="preserve">
+    <value>An diesem Standort ist gerade keine andere eindeutige IP verfügbar. Dieses Gerät behält seine aktuelle.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.</comment>
+  </data>
+  <data name="advanced_new_address_not_connected" xml:space="preserve">
+    <value>Funktioniert, solange du mit einem Standort verbunden bist.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.</comment>
+  </data>
+  <data name="advanced_new_address_rate_limited" xml:space="preserve">
+    <value>Du kannst einmal pro Minute und bis zu 60-mal am Tag eine neue Adresse bekommen. Versuche es später erneut.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_unconfirmed" xml:space="preserve">
+    <value>Wir konnten nicht bestätigen, dass die Adresse gewechselt wurde.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>Hier sind gerade keine Exits an Privatanschlüssen verfügbar.</value>
     <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
@@ -714,6 +750,10 @@
   <data name="advanced_speed" xml:space="preserve">
     <value>Geschwindigkeit</value>
     <comment>Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).</comment>
+  </data>
+  <data name="advanced_speed_at_least" xml:space="preserve">
+    <value>{} Mbit/s oder mehr</value>
+    <comment>Advanced provider settings, speed check: in a provider row, in place of the speed after its latency (provide_share_speed_mbps), when the test could measure no more than this, so the provider may be faster. The argument is the number of megabits per second.</comment>
   </data>
   <data name="advanced_speed_check" xml:space="preserve">
     <value>Geschwindigkeitsprüfung</value>
@@ -4326,6 +4366,10 @@
     <value>Zurück</value>
     <comment>	Button text for going back to the previous screen.</comment>
   </data>
+  <data name="background_restricted" xml:space="preserve">
+    <value>Android ist so eingestellt, dass URnetwork im Hintergrund eingeschränkt wird. Deshalb kann das VPN stoppen, wenn du die App verlässt. Um das zu ändern, öffne die Einstellungen der App, tippe auf „Akku“ und lass dann die Hintergrundnutzung zu oder wähle „Optimiert“.</value>
+    <comment>Android, a notice over the main screen, shown once: Android's battery setting restricts URnetwork in the background, so Android ends the VPN when the app is left. It is shown only while URnetwork is not connected. 'Battery' and 'Optimized' are names in Android's own settings, and 'allow background usage' is the switch there: use the words Android shows in the language. Buttons: Open Settings, Close.</comment>
+  </data>
   <data name="balance" xml:space="preserve">
     <value>Guthaben</value>
     <comment>Wallet Screen</comment>
@@ -4384,7 +4428,7 @@
   </data>
   <data name="become_supporter" xml:space="preserve">
     <value>UR Pro holen</value>
-    <comment>Settings</comment>
+    <comment>The button that gets UR Pro: the Android settings, and the browser extension's screen that offers it. Keep UR Pro as it is.</comment>
   </data>
   <data name="best_available_provider" xml:space="preserve">
     <value>Bester verfügbarer Anbieter</value>
@@ -10528,6 +10572,14 @@ richtig auf</value>
     <value>Das Zahlungsformular konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es dann erneut.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back stripe_unavailable: Stripe's payment form could not be loaded in the checkout page (usually no internet connection, or a network that blocks it). Nothing was charged.</comment>
   </data>
+  <data name="checkout_error_trial_used_account" xml:space="preserve">
+    <value>Mit diesem Konto wurde schon eine kostenlose Testphase genutzt, daher wurde nichts berechnet. Versuche es erneut, um ein Abo ohne die kostenlosen Tage abzuschließen.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the account already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
+  <data name="checkout_error_trial_used_card" xml:space="preserve">
+    <value>Mit dieser Karte wurde schon eine kostenlose Testphase genutzt, daher wurde nichts berechnet. Versuche es erneut, um ein Abo ohne die kostenlosen Tage abzuschließen.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the card already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
   <data name="checkout_error_unavailable" xml:space="preserve">
     <value>Der Bezahlvorgang ist gerade nicht verfügbar. Bitte versuche es später erneut.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back checkout_unavailable, or the server refuses to start a checkout with error.code checkout_unavailable: the site or the server cannot open Stripe's checkout right now (it has no Stripe key), so no payment form was shown and nothing was charged. The user cannot fix it; it may work later.</comment>
@@ -12452,6 +12504,34 @@ richtig auf</value>
     <value>Verbinde eine Bittensor-Wallet, um sie als Anmeldemethode hinzuzufügen.</value>
     <comment>Add sign-in method sheet: the Bittensor wallet option's explanation (Talisman, WalletConnect, or a pasted signature).</comment>
   </data>
+  <data name="connect_optimize" xml:space="preserve">
+    <value>Optimieren</value>
+    <comment>Connect screen: the quiet button under "Connected to N providers". One tap tests every connected provider and removes the slow ones. A verb. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_failed" xml:space="preserve">
+    <value>Anbieter konnten nicht getestet werden</value>
+    <comment>Connect screen: the same line for a few seconds after the user tapped Optimize and no test gave a usable result, for example on a slow mobile connection. Nothing was removed.</comment>
+  </data>
+  <data name="connect_optimize_hint" xml:space="preserve">
+    <value>Testet die verbundenen Anbieter und entfernt langsame.</value>
+    <comment>Connect screen: what the Optimize button does, in one sentence. Read by screen readers after the button's name, and shown as its tooltip on desktop.</comment>
+  </data>
+  <data name="connect_optimize_none" xml:space="preserve">
+    <value>Keine langsamen Anbieter zu entfernen</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed no provider. Also used when a slower provider stays, because it is fast enough or too few would be left, so it must not say that every provider is equally fast.</comment>
+  </data>
+  <data name="connect_optimize_removed.one" xml:space="preserve">
+    <value>{} langsamer Anbieter entfernt</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimize_removed.other" xml:space="preserve">
+    <value>{} langsame Anbieter entfernt</value>
+    <comment>Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.</comment>
+  </data>
+  <data name="connect_optimizing" xml:space="preserve">
+    <value>Wird optimiert…</value>
+    <comment>Connect screen: the same line while the test and the removal run, beside a ring that fills with the overall progress. Screen readers add the percentage after it.</comment>
+  </data>
   <data name="connect_options" xml:space="preserve">
     <value>Verbindungsoptionen</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
@@ -13612,42 +13692,6 @@ richtig auf</value>
     <value>Unabhängige Prüfung vor der Übergabe</value>
     <comment>Models settings for the default independent review of unattended deliveries. The reviewer and mentor are different AI models.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Keine Änderung: Das SDK hat diese Aktion abgelehnt.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Aktionen sind Anfragen: Prüfe ihre Wirkung in den Messwerten und Exit-Zeilen, die sich darunter aktualisieren.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Maximales Affinitätsalter</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Für gewöhnliche neue Verbindungen nur einen gesunden IP-/Domain-Exit wiederverwenden, wenn seit der Erstellung der ursprünglichen Verbindung weniger Zeit als dieses Limit vergangen ist. Standard: 1 Minute. Null oder negative Werte deaktivieren die Wiederverwendung. Bei gewarnten oder ungesunden Exits wird immer ein Race gestartet. Bestehende Verbindungen und explizite Pins bleiben unverändert.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Leistungsbewusste Affinität</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Gewichtet neue TLS-Races nach der höchsten Rate bestätigter Bytes jedes Anbieters im Verhältnis zu seiner angegebenen Bandbreite. Innerhalb des Affinitätsalterslimits weichen Anbieter mit niedrigen Messwerten dem Race. Bestehende Verbindungen und explizite Pins bleiben unverändert</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Feste Website-Affinität</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Neue Verbindungen einer Website bleiben auf dem Exit, den ihre früheren bereits nutzen, auch über das Flow-Limit hinaus, sodass eine stark genutzte Website eine Egress-IP behält. Das Limit bestimmt weiterhin, welche Exits neue Websites aufnehmen. Aus: stellt das strikte Limit wieder her</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Alle</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>App-Version</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -13655,14 +13699,6 @@ richtig auf</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Verhalten</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Stille Anbieter länger behalten</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Wie lange ein Anbieter, der Datenverkehr noch bestätigt, nichts zurückliefern darf, bevor er verworfen wird. Aus: behält ihn, bis er keine Bestätigungen mehr sendet</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Schadensradius</value>
@@ -13675,30 +13711,6 @@ richtig auf</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} pro Ausfall</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Hängende Exits vor dem Verwerfen prüfen</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Wartezeit der Busy-Prüfung</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Wie lange die Hänger-Prüfung auf eine Antwort wartet, bevor verurteilt wird. Aus: nutzt die halbe Hänger-Schwelle</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Wenn ein Exit hängt, wird er vor dem Verurteilen einmal angepingt. Ein überlasteter, aber lebendiger Exit antwortet und behält seine Flows; ein toter wird trotzdem verworfen. Aus: verurteilt allein nach der Hänger-Schwelle</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Wartezeit der Busy-Prüfung</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Wie lange die Hänger-Prüfung auf eine Antwort wartet, bevor verurteilt wird, in ms. Aus: nutzt die halbe Hänger-Schwelle</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Busy-Prüfungen</value>
@@ -13728,22 +13740,6 @@ richtig auf</value>
     <value>Logs werden gelöscht…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>IPs nach Website gruppieren</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Hält eine Website auf einem Exit, wenn ihr Hostname nicht sichtbar ist</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Aktionen</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Verbindungsaufbau</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Ziel</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -13760,69 +13756,21 @@ richtig auf</value>
     <value>Flows</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Art</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Ergebnis</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Status</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Prüfziel</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Stufe</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Gesamt</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Fenster</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Tote Verbindungsaufbauten früh abbrechen</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Verwirft einen Exit, der nichts aufgebaut hat, früher, wenn zwei Geschwister-Exits empfangen. Aus: wartet die vollen 30 s der Verbindungsschwelle ab</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Verbinde dich, um die Werkzeuge für die aktive Verbindung zu nutzen. Die Diagnose unten funktioniert in beiden Fällen.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Stille Exits gegenprüfen</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Wie viele verschiedene Ziele still sein müssen, bevor ein Exit wegen fehlenden Empfangs verurteilt wird, damit eine einzelne tote Website keinen funktionierenden Exit entfernen kann</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>betroffen</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Tote Verbindungsaufbauten früh abbrechen</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Verwirft einen Exit, der nichts aufgebaut hat, früher, wenn zwei Geschwister-Exits empfangen, in ms. Aus: wartet die vollen 30 s der Verbindungsschwelle ab</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Keine Änderung: Das SDK hat diesen Exit abgelehnt</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Ziele</value>
@@ -13836,14 +13784,6 @@ richtig auf</value>
     <value>Entwickler</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Abgelehnte Verbindungen woanders erneut versuchen</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Wenn ein Anbieter eine Website nicht erreicht, wird die Verbindung auf einen anderen Exit verlegt, statt sie hängen zu lassen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Verbindungsfehler bei Anbietern</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -13851,38 +13791,6 @@ richtig auf</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Wie oft ein Anbieter gemeldet hat, dass er die Upstream-Verbindung nicht öffnen konnte</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Verwerfen</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Hängende Exits schnell verwerfen</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Wie lange ein Exit nichts ausliefern darf, bevor er verworfen wird, in ms. Aus: wartet 30 s</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Verworfener Exit</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Stufen-Herabstufung in Echtzeit</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Fehlgeschlagene Verbindungsversuche und überstandene Urteile stufen einen Anbieter innerhalb einer Sekunde im Ranking herab; die Rückkehr nach oben braucht fehlerfreie Minuten und einen nachweislich erfolgreichen Verbindungsaufbau</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Bewertete Kandidaten pro Slot</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Wie viele Anbieter eine Fenstererweiterung pro benötigtem Slot anpingt und bewertet, wobei die besten behalten werden. 1 bewertet genau so viele wie nötig</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>Fehlgeschlagene Verbindungsversuche: {}</value>
@@ -13903,10 +13811,6 @@ richtig auf</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Exits</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>„Verwerfen“, „Hängen lassen“ und „Neu mischen“ verschlechtern die aktive Verbindung absichtlich und sofort. Nichts hier wird eingereiht oder wiederholt – eine Aktion, die ins Leere geht, wird gemeldet, nicht nachgeholt.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Alle Logs exportieren (roh)</value>
@@ -13948,14 +13852,6 @@ richtig auf</value>
     <value>Wird exportiert…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Schnelle Abfrage des ersten Exits</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Wie oft ein Flow im Verbindungsaufbau ein leeres Fenster erneut prüft, in ms, damit die erste Anfrage direkt nach dem Eintreffen des ersten Exits losgeht. Aus: wartet den 2-s-Wiederholungstakt ab</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Geöffnete Flows</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -13984,64 +13880,8 @@ richtig auf</value>
     <value>Wie viele dieser Ausfälle unbemerkt verschoben wurden, statt hängen zu bleiben</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Exits auf der Ersatzbank folgen</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Ein Exit in Quarantäne behält in der frühen Ersatzbankphase, in der das Urteil am wenigsten gesichert ist, die neuen Verbindungen seiner eigenen Websites. Neue Websites meiden ihn weiterhin</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Folgefenster</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Wie lange während einer Ersatzbankphase die neuen Verbindungen einer Website ihrem Exit weiter folgen, in ms. Aus: verteilt sofort</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Schnelle Abfrage des ersten Exits</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Wie oft ein Flow im Verbindungsaufbau ein leeres Fenster erneut prüft, damit die erste Anfrage direkt nach dem Eintreffen des ersten Exits losgeht. Aus: wartet den 2-s-Wiederholungstakt ab</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Exits auf der Ersatzbank folgen</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Alte Kompatibilitätseinstellung, keine Ausnahme von der Zustandsprüfung. Gewöhnliche neue Verbindungen verwenden gewarnte oder ungesunde Exits nie wieder, sondern starten immer ein neues Anbieter-Race. Bestehende Verbindungen und explizite Pins bleiben unverändert.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Ein Exit in Quarantäne behält in der frühen Ersatzbankphase, in der das Urteil am wenigsten gesichert ist, die neuen Verbindungen seiner eigenen Websites, damit die Ersatzbank die Egress-IP der Website nicht aufteilt. Neue Websites meiden ihn weiterhin. Aus: verteilt sie</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Folgefenster</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Wie lange während einer Ersatzbankphase die neuen Verbindungen einer Website ihrem Exit weiter folgen, in ms — frühe Ersatzbankphasen sind meist Fehlalarme; eine, die anhält, läuft auf eine Entfernung hinaus und nimmt keine Flows mehr auf. Aus: verteilt sofort</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Status-Heartbeat</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Wie oft eine Zeile mit einer Zusammenfassung des aktuellen Zustands für spätere Analysen ins Log geschrieben wird. Aus: schaltet sie stumm; kürzer erfasst Übergänge, länger behält mehr Puffer</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Wie oft eine Zeile mit einer Zusammenfassung des aktuellen Zustands für spätere Analysen ins Log geschrieben wird, in ms. Aus: schaltet sie stumm; kürzer erfasst Übergänge, länger behält mehr Puffer</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Werkzeuge zur Diagnose von Verbindungshängern. Diese wirken direkt auf die aktive Verbindung.</value>
+    <value>Werkzeuge zur Diagnose von Verbindungshängern.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -14075,22 +13915,6 @@ richtig auf</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Steuerverbindungen nutzen nur IPv6. Schalte das aus, wenn die App den Server nicht erreicht.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Stille Anbieter länger behalten</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Wie lange ein Anbieter, der Datenverkehr noch bestätigt, nichts zurückliefern darf, bevor er verworfen wird, in ms. Aus: behält ihn, bis er keine Bestätigungen mehr sendet</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Lastabhängige Bestätigung</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Zusätzliche stille Ziele, die pro so vielen Flows nötig sind, bevor ein ausgelasteter Exit auf schwache Hinweise hin auf die Ersatzbank gesetzt werden kann: Ein Exit mit 24 Flows braucht bei 8 3 stille Websites statt 2. Aus: behält das feste Minimum</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Log-Detailgrad</value>
@@ -14136,26 +13960,6 @@ richtig auf</value>
     <value>Die Logs zeichnen deinen echten Datenverkehr auf</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Längeres TCP-Leerlauf-Timeout</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Wie lange eine TCP-Verbindung untätig bleiben darf, in ms. Aus: nutzt die UDP-Grenze</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Max. Verbindungen pro Exit</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Fällt ein Exit weg, brechen alle Verbindungen darauf ab. Ein niedrigerer Wert verteilt den Schaden; eine Website nutzt dann womöglich mehr als eine Exit-IP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
-  <data name="dev_measure_none" xml:space="preserve">
-    <value>Noch keine Anbieterausfälle. Lass unten einen Exit hängen, um einen auszulösen.</value>
-    <comment>Developer tools screen (reliability surface): measure none control label.</comment>
-  </data>
   <data name="dev_measurements" xml:space="preserve">
     <value>Messungen</value>
     <comment>Developer tools screen (reliability surface): measurements control label.</comment>
@@ -14163,26 +13967,6 @@ richtig auf</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Was ein Anbieterausfall kostet. Zurücksetzen, Test ausführen, Ergebnis ablesen.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Migrieren</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Migrieren</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Migrierter Exit</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Stille Exits gegenprüfen</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Wie viele verschiedene Ziele still sein müssen, bevor ein Exit wegen fehlenden Empfangs verurteilt wird, damit eine einzelne tote Website keinen funktionierenden Exit entfernen kann. Aus: ein einzelnes Ziel reicht zur Verurteilung</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} von {1}</value>
@@ -14200,141 +13984,13 @@ richtig auf</value>
     <value>Keine Exits. Verbinde dich zuerst.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Noch keine Prüfergebnisse. Starte die Prüfreihe.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Noch keine Anbieterausfälle.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Nicht angewendet: Es ist kein Zuverlässigkeits-Override aktiv, das sich ändern ließe.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Nicht ausgelöst: Es gibt keine aktive Sitzung, auf die es wirken könnte.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Kein Zuverlässigkeits-Override ist aktiv, daher sind die Einstellungsbereiche ausgeblendet statt mit null angezeigt. Die Messwerte und die Exit-Anzeige unten sind live.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (Min.)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Entwicklertools öffnen</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Alle Exits jetzt prüfen</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Alle Exits jetzt prüfen</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>fehlgeschlagen</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>ok</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Anbieter prüfen</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Qualifiziert Exits, indem echte Websites über sie angewählt werden. Eine Antwort bestätigt den Exit; Stille wird nie gegen ihn gewertet</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Prüf-Hosts pro Durchlauf</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Wie viele Health-Websites ein Qualifizierungsdurchlauf über einen Exit anwählt. 0 prüft die gesamte eingebettete Liste; eine kleinere Zahl arbeitet sie blockweise ab</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Stille Prüfungen in Folge</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Wie viele aufeinanderfolgende Prüfdurchläufe ein Exit mit völliger Stille beantworten darf, bevor er per Warnung aus der Platzierung neuer Flows genommen wird. Nur die Platzierung</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Wie viele aufeinanderfolgende Prüfdurchläufe ein Exit mit völliger Stille beantworten darf, bevor er per Warnung aus der Platzierung neuer Flows genommen wird — der Ausgleich für Anbieter, die das Netzwerk mitten in der Sitzung verlassen. Nur die Platzierung: Entfernt wird weiterhin nach dem Datenverkehr, und jedes Lebenszeichen setzt die Serie zurück</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Hängende Exits vor dem Verwerfen prüfen</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Wenn ein Exit hängt, wird er vor dem Verurteilen einmal angepingt. Ein überlasteter, aber lebendiger Exit antwortet und behält seine Flows; ein toter wird trotzdem verworfen</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Prüfreihe</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Ruft echte Ziele über die aktive Verbindung auf und misst die Zeit jeder Phase. Läuft mit der eigenen Standardkonfiguration des SDK.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Läuft nicht.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Prüfreihe nicht gestartet: keine aktive Sitzung, oder es läuft bereits eine.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Läuft.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Prüfreihe starten</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Prüfreihe gestartet</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Stoppen</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Prüfreihe gestoppt</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Prüf-Wartezeit</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Wie lange eine Qualifizierungsprüfung auf eine Antwort wartet. Aus: nutzt die eingebauten 4 s. Begrenzt nur das Warten auf einen Nachweis und verurteilt nie</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Prüf-Wartezeit</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Wie lange eine Qualifizierungsprüfung auf eine Antwort wartet, in ms. Aus: nutzt die eingebauten 4 s. Begrenzt nur das Warten auf einen Nachweis und verurteilt nie</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Geprüfte Exits</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Prüfungen</value>
@@ -14351,14 +14007,6 @@ richtig auf</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} akzeptiert / {2} neu verbunden)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>QUIC bei Exit-Verlust neu binden</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Bestehende QUIC-Flows während der Entfernung auf einen lebenden Exit umpinnen, statt sie abzubauen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Wiederherstellungszeit</value>
@@ -14392,50 +14040,6 @@ richtig auf</value>
     <value>Aktualisieren</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Hängende Neuübertragungen freigeben</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Wie lange Neuübertragungen zurückgehalten werden, bevor eine freigegeben wird, in ms. Aus: wartet 30 s</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Zuverlässigkeits-Overrides</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Limit für Entfernungsstürme</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Wie viele Entfernungen durch Urteile pro Fenster erlaubt sind, bevor der Rest zurückgestellt wird; eine Häufung hat eher eine lokale Ursache als viele Ausfälle. Aus: entfernt ohne Limit</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Fenster für Entfernungsstürme</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Das Fenster, über das das Entfernungslimit gezählt wird. Aus (wie ein Limit von 0) schaltet den Schutzschalter ab</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Limit für Entfernungsstürme</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Wie viele Entfernungen durch Urteile pro Fenster erlaubt sind, bevor der Rest zurückgestellt wird; eine Häufung hat eher eine lokale Ursache als viele Ausfälle</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Fenster für Entfernungsstürme</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Das Fenster, über das das Entfernungslimit gezählt wird, in ms. Aus (wie ein Limit von 0) schaltet den Schutzschalter ab</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Zurückgestellte Entfernungen</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -14444,41 +14048,9 @@ richtig auf</value>
     <value>Entfernungen, die der Sturm-Schutzschalter nach einer korrelierten Häufung zurückgehalten hat</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Angefordert:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Auf Werkseinstellungen zurücksetzen</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Messungen zurücksetzen</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Auf Werkseinstellungen zurücksetzen</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Erholungsfenster nach Ruhezustand</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Wie lange Urteile nach einem erkannten Ruhezustand zurückgehalten werden, damit sich Transporte neu registrieren können. Aus: nutzt die eingebauten 5 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Ruhezustandserkennung</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Ab wie viel Timer-Überschreitung angenommen wird, dass das Telefon im Ruhezustand war und nicht ein Exit hängt, damit ein aufgewecktes Telefon nicht alle Exits auf einmal verurteilt. Aus: deaktiviert die Erkennung</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Ab wie viel Timer-Überschreitung angenommen wird, dass das Telefon im Ruhezustand war und nicht ein Exit hängt, in ms, damit ein aufgewecktes Telefon nicht alle Exits auf einmal verurteilt. Aus: deaktiviert die Erkennung</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Erkannte Ruhezustände</value>
@@ -14488,45 +14060,9 @@ richtig auf</value>
     <value>Vom Detektor erkannte Ruhezustände des Hosts; jeder davon ist ein Stapel Urteile, der auf einem gerade aufgewachten Telefon zurückgehalten statt vollstreckt wurde</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Erkennung</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Diagnose</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Beobachtbarkeit</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Platzierung</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Prüfung</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Wiederherstellung</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Hängende Exits schnell verwerfen</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Wie lange ein Exit nichts ausliefern darf, bevor er verworfen wird. Aus: wartet 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Spät benannte Flows zusammenführen</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Verschiebt spätere Verbindungen auf den Exit, den die erste bereits nutzt</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>Der URnetwork-Dienst ist nicht angebunden, daher lässt sich die aktive Verbindung nicht auslesen.</value>
@@ -14541,7 +14077,7 @@ richtig auf</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Was der Dienst seit seinem Start geschrieben hat. An den Zuverlässigkeitszeilen ([rel] event=...) zeigt sich, ob eine Einstellung unten etwas verändert hat.</value>
+    <value>Was der Dienst seit seinem Start geschrieben hat. Die Zuverlässigkeitszeilen sind mit [rel] gekennzeichnet.</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -14560,17 +14096,9 @@ richtig auf</value>
     <value>Der Dienst wurde neu gestartet. Dies ist ein neues Log; die Zeilen des vorherigen Laufs sind weg.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Übernehmen</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>{} teilen</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Alle Exits neu mischen</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
   </data>
   <data name="dev_sidecar_core_reason" xml:space="preserve">
     <value>Grund: {}</value>
@@ -14596,34 +14124,6 @@ richtig auf</value>
     <value>Fünf-Tab-Oberfläche: Burner, Bot und der neue Support</value>
     <comment>Developer screen (Settings &gt; Developer), debug builds only: the sidecar block beside the five-tab shell's switch, where developers see the sidecar host's state. The switch that shows the five-tab layout (Connect, Burner, Bot, Support, Account) in place of today's tabs. Burner and Bot are product names and stay in English; Support is the Support tab, as the support key names it.</comment>
   </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Netzwerkwechsel simulieren</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Vor dem Entfernen herabstufen</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Mehrdeutige Urteile setzen einen Exit auf die Ersatzbank, statt seine Flows abzubauen; für eine Entfernung braucht es anhaltende Hinweise oder einen leeren Exit</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Hängen lassen</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Hängen gelassener Exit</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Einen Ersatz-Exit bereithalten</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Bemisst jedes Fenster einen Exit über seinem Ziel, damit bereits ein Ersatz verbunden ist. Aus: füllt erst nach einem Verlust nach</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
-  </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>auf der Ersatzbank</value>
     <comment>Developer page: exit state, benched.</comment>
@@ -14631,14 +14131,6 @@ richtig auf</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>fertig</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Status-Heartbeat</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Wie oft eine Zeile mit einer Zusammenfassung des aktuellen Zustands für spätere Analysen ins Log geschrieben wird, in ms. Aus: schaltet sie stumm</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>bewährt</value>
@@ -14652,30 +14144,6 @@ richtig auf</value>
     <value>gewarnt</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Feste Website-Affinität</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Neue Verbindungen einer Website bleiben auf dem Exit, den ihre früheren bereits nutzen, auch über das Flow-Limit hinaus, sodass eine stark genutzte Website eine Egress-IP behält</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Ruhezustandserkennung</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Ab wie viel Timer-Überschreitung angenommen wird, dass der Rechner im Ruhezustand war und nicht ein Exit hängt, in ms, damit ein aufgeweckter Rechner nicht alle Exits auf einmal verurteilt. Aus: deaktiviert die Erkennung</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Erholungsfenster nach Ruhezustand</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Wie lange Urteile nach einem erkannten Ruhezustand zurückgehalten werden, in ms, damit sich Transporte neu registrieren können. Aus: nutzt die eingebauten 5 s</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Erkannte Ruhezustände</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -14684,65 +14152,9 @@ richtig auf</value>
     <value>Vom Detektor erkannte Ruhezustände des Hosts; jeder davon ist ein Stapel Urteile, der auf einem gerade aufgewachten Rechner zurückgehalten statt vollstreckt wurde</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Synchronisieren</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Hängende Neuübertragungen freigeben</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Wie lange Neuübertragungen zurückgehalten werden, bevor eine freigegeben wird. Aus: wartet 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Längeres TCP-Leerlauf-Timeout</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Wie lange eine TCP-Verbindung untätig bleiben darf. Aus: nutzt die UDP-Grenze</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Zeitsteuerung</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>UDP-Leerlauf-Timeout</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>UDP-Leerlauf-Timeout</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Wie lange ein Nicht-TCP-Flow untätig bleiben darf, bevor er abgeräumt wird, in ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Wie lange ein Nicht-TCP-Flow untätig bleiben darf, bevor er abgeräumt wird</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>UDP-Abbau signalisieren</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Teilt DNS und QUIC mit, dass der Pfad weg ist, statt zu verstummen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Unbegrenzt</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Hänger lösen</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Hänger gelöst bei Exit</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Die Suche nach Updates ist fehlgeschlagen – siehe App-Protokoll.</value>
@@ -14788,22 +14200,6 @@ richtig auf</value>
     <value>Aktuell. Neueste Version: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Uplink-Stille-Sperre</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Wie lange der gesamte Tunnel still sein darf, bevor Urteile über Anbieter als unzulässig zurückgehalten werden. 0 verurteilt wie bisher</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Uplink-Stille-Sperre</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Wie lange der gesamte Tunnel still sein darf, bevor Urteile über Anbieter als unzulässig zurückgehalten werden, in ms. 0 verurteilt wie bisher</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Zurückgehaltene Urteile</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -14845,7 +14241,7 @@ richtig auf</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Werkzeuge zur Diagnose von Verbindungshängern. Diese wirken direkt auf die aktive Verbindung.</value>
+    <value>Werkzeuge zur Diagnose von Verbindungshängern.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -15729,7 +15125,7 @@ richtig auf</value>
     <comment>Re-engagement 'what changed' item for readers in mainland China. 'Connection region' is the setting's name in the app (keep it identical to the app's label). Sent only once the build the reader can install has the setting. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_highlight_post_quantum" xml:space="preserve">
-    <value>Die „Post-Quanten-Verschlüsselung“ ist jetzt in der App. Schalte sie in den Verbindungsoptionen auf dem Bildschirm „Verbinde“ ein, um deine Sitzung zwischen deinem Gerät und dem Anbieter zu versiegeln.</value>
+    <value>Die „Post-Quanten-Verschlüsselung“ ist in der App standardmäßig eingeschaltet. Sie versiegelt deine Sitzung zwischen deinem Gerät und dem Anbieter.</value>
     <comment>Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.</comment>
   </data>
   <data name="email_re_r1_subject" xml:space="preserve">
@@ -16165,8 +15561,12 @@ richtig auf</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
   <data name="extension_grace" xml:space="preserve">
-    <value>Die Browsererweiterung wird Teil von Pro. Deine funktioniert bis {}.</value>
-    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Deine Browsererweiterung funktioniert bis {}. Mit UR Pro behältst du sie.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: it works for this account until {date}, and UR Pro keeps it. The button beside it gets Pro. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
+  </data>
+  <data name="extension_icon_get_ur_pro" xml:space="preserve">
+    <value>Hol dir UR Pro, um diesen Browser zu verbinden</value>
+    <comment>Browser extension, the hover text of its toolbar icon while the icon has a badge because the extension took its proxy off and the account needs Pro. A click opens the screen with the offer. To connect here means to use URnetwork in this browser. No full stop. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>IP wird geprüft…</value>
@@ -16209,8 +15609,8 @@ richtig auf</value>
     <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
   </data>
   <data name="extension_pro_required" xml:space="preserve">
-    <value>Die Browsererweiterung ist Teil von Pro.</value>
-    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Mit UR Pro verbindest du diesen Browser.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension: an offer, and never an error. On ur.io the free app is named right after it. To connect here means to use URnetwork in this browser. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="extension_pro_trial_cancel" xml:space="preserve">
     <value>Kündige vor Ende der Testphase auf {}, und dir wird nichts berechnet.</value>
@@ -16241,8 +15641,8 @@ richtig auf</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
   </data>
   <data name="extension_traffic_direct_now" xml:space="preserve">
-    <value>Der Datenverkehr dieses Browsers geht jetzt direkt hinaus, ohne URnetwork.</value>
-    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
+    <value>URnetwork ist in diesem Browser gerade aus, daher sehen Websites deine eigene IP-Adresse.</value>
+    <comment>Browser extension popup, the screen that offers UR Pro, under what UR Pro adds: only after the extension took its own proxy off because the server refuses it. The browser is online on its own connection again, so sites see its real IP address. Say it plainly and calmly: this is the one place that tells the person. It blames nobody and is no error. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Benachrichtigungen aktivieren</value>
@@ -17808,16 +17208,16 @@ richtig auf</value>
     <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
   </data>
   <data name="hosted_proxies_grace" xml:space="preserve">
-    <value>Gehostete Proxys werden Teil von Pro. Dein Proxy funktioniert bis {}.</value>
-    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+    <value>Deine gehosteten Proxys funktionieren bis {}. Mit UR Pro behältst du sie.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: the account's own ones work until {date}, and UR Pro keeps them. The button beside it gets Pro. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required" xml:space="preserve">
-    <value>Gehostete Proxys sind Teil von Pro.</value>
-    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+    <value>Mit UR Pro bekommst du gehostete Proxys.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. An offer, and never an error. The button beside it gets Pro. Shown only when the server says so. Keep UR Pro as it is.</comment>
   </data>
   <data name="hosted_proxies_pro_required_message" xml:space="preserve">
-    <value>Gehostete Proxys sind Teil von Pro. Führe ein Upgrade durch, um sie wieder zu nutzen.</value>
-    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
+    <value>Nutze gehostete Proxys wieder mit UR Pro: HTTPS, SOCKS, WireGuard und OpenVPN.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro that had hosted proxies before: UR Pro has them again. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. The text must not promise that the same proxy is still there. The button beside it gets Pro. Keep UR Pro and the four names as they are.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Gehostete Proxys blockieren SMTP-Port 25, den Port, über den Mailserver einander E-Mails zustellen. Am {0} ist ein gehosteter Proxy in diesem Netzwerk auf diese Blockierung gestoßen. Das ist eine Warnung: Dein Netzwerk ist nicht gesperrt. Die Blockierung prüft nur die Portnummer, und wir speichern nur den Zeitpunkt dieser Warnung. Um E-Mails über einen gehosteten Proxy zu senden, nutze den Versand-Port deines E-Mail-Anbieters (587 oder 465) oder einen E-Mail-Dienst. Bitte stelle das vor dem {1} um.</value>
@@ -18444,8 +17844,8 @@ richtig auf</value>
     <comment>Explains the deliberate SMTP port 25 exception to the VPN kill switch, that IPv6 is routed through the tunnel, and the encrypted SMTP behavior.</comment>
   </data>
   <data name="kill_switch_exception_unrecognized_encrypted" xml:space="preserve">
-    <value>Wenn der Kill switch deaktiviert ist, umgeht Datenverkehr, den die Sicherheitsregeln von URnetwork aus dem Netzwerk heraushalten, etwa nicht erkannte verschlüsselte Protokolle, das VPN und nutzt deine lokale öffentliche IP. Bei aktiviertem Kill switch wird dieser Datenverkehr blockiert.</value>
-    <comment>Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.</comment>
+    <value>Wenn der Kill switch deaktiviert ist, umgeht ein Teil des Datenverkehrs, den die Sicherheitsregeln von URnetwork aus dem Netzwerk heraushalten, etwa SSH, FTP und nicht erkannte verschlüsselte Protokolle, das VPN und nutzt deine lokale öffentliche IP. Anderer Datenverkehr, den diese Regeln ablehnen, wird blockiert, solange du verbunden bist. Bei aktiviertem Kill switch wird all dieser Datenverkehr blockiert.</value>
+    <comment>Explains that, with the kill switch off, some traffic URnetwork safety rules keep off the network (SSH, FTP and unrecognized encrypted protocols) bypasses the VPN, and other traffic they refuse is blocked while connected.</comment>
   </data>
   <data name="kill_switch_notice" xml:space="preserve">
     <value>Kill switch ist an</value>
@@ -20632,10 +20032,6 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Keine E-Mail, keine Telefonnummer, kein Passwort nötig. Dein Konto wird durch eine Seedphrase geschützt.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
   </data>
-  <data name="no_ethos_wallet_found" xml:space="preserve">
-    <value>Keine EthOs-Wallet gefunden</value>
-    <comment>Sign-in screen (android, ethOS build): no ethOS system wallet is available.</comment>
-  </data>
   <data name="no_excluded_exit_locations" xml:space="preserve">
     <value>Noch keine ausgeschlossenen Orte. Suche nach einem Land, einer Region oder einer Stadt, um sie auszuschließen.</value>
     <comment>Empty state of the Excluded exit locations screen, above its search field.</comment>
@@ -22125,6 +21521,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>{} laufen gleichzeitig</value>
     <comment>Android T25 to T27, a live plan and the steps in it. {count} running at once {count} is the number of steps the plan reports as running at the same time.</comment>
   </data>
+  <data name="plan_skip_trial_pay_now" xml:space="preserve">
+    <value>Testphase überspringen und jetzt bezahlen</value>
+    <comment>Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.</comment>
+  </data>
   <data name="plan_steer" xml:space="preserve">
     <value>Steuern</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
@@ -22144,6 +21544,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="plan_storage_seat" xml:space="preserve">
     <value>{} Speicher bei URnetwork für jeden Platz, gemeinsam für das ganze Team</value>
     <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_terms_first_year_billed_today" xml:space="preserve">
+    <value>{0} werden heute für dein erstes Jahr abgerechnet, danach {1}/Jahr. Jederzeit kündbar.</value>
+    <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} im ersten Jahr, danach {1}/Jahr. Jederzeit kündbar.</value>
@@ -22335,11 +21739,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   </data>
   <data name="post_quantum_encryption" xml:space="preserve">
     <value>Post-Quanten-Verschlüsselung</value>
-    <comment>Connect drawer: post quantum encryption toggle label.</comment>
-  </data>
-  <data name="post_quantum_encryption_fallback_note" xml:space="preserve">
-    <value>Fallback aktiv (vorübergehend)</value>
-    <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
     <value>Identitätsschlüssel</value>
@@ -25043,7 +24443,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   </data>
   <data name="reengage_auto_connect_linux" xml:space="preserve">
     <value>Starte URnetwork bei der Anmeldung und lass es sich beim Start automatisch verbinden.</value>
-    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+    <comment>The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>Automatisch verbinden?</value>
@@ -25051,7 +24451,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>Einschalten</value>
-    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+    <comment>The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>Seit deiner letzten Verbindung sind die Verbindungen unter {} zuverlässiger geworden.</value>
@@ -25066,8 +24466,8 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.</comment>
   </data>
   <data name="reengage_reminder_post_quantum" xml:space="preserve">
-    <value>Die „Post-Quanten-Verschlüsselung“ ist bereit. Schalte sie in den Verbindungsoptionen auf dem Bildschirm „Verbinde“ ein.</value>
-    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).</comment>
+    <value>Die „Post-Quanten-Verschlüsselung“ ist standardmäßig eingeschaltet. Du findest sie unter „Erweitert“ in den Verbindungsoptionen auf dem Bildschirm „Verbinde“.</value>
+    <comment>Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app (post_quantum_encryption), 'Advanced' the row of the connection options that has it (advanced) and 'Connect' the screen's (connect): keep all three identical to the app's labels.</comment>
   </data>
   <data name="reengage_reminders_channel_name" xml:space="preserve">
     <value>Erinnerungen</value>
@@ -27429,6 +26829,10 @@ der Welt</value>
     <value>Anmeldemethode erfolgreich hinzugefügt</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
   </data>
+  <data name="sign_in_method_off" xml:space="preserve">
+    <value>Die Anmeldung mit {} ist gerade abgeschaltet. Nutze eine andere Anmeldung deines Kontos oder schreibe an support@ur.io.</value>
+    <comment>Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.</comment>
+  </data>
   <data name="sign_in_method_outcome_unknown" xml:space="preserve">
     <value>Wir konnten die Änderung an deinen Anmeldemethoden nicht bestätigen. Sieh in der Liste nach, bevor du es erneut versuchst.</value>
     <comment>Account &gt; sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.</comment>
@@ -28313,7 +27717,7 @@ der Welt</value>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
     <value>Ein Platz zahlt nur, solange der SN25-Validator seine Gewichte steuert. ur.xyz erklärt, wie die Vergütung gezählt wird.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers; no share, rate or amount. The page links the word ur.xyz to the explanation there</comment>
+    <comment>App top200 limits: a spot pays only while the validator steers its weights. It gives no share, rate or amount: ur.io doesn't say what miners get, and ur.xyz does. The page links the word ur.xyz to that explanation, so every translation keeps it as it is</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>Wenn du schon veröffentlicht hast, musst du eventuell erneut veröffentlichen. Commitments im alten Format werden nicht gespiegelt, und eine Spiegelung, die älter als 14 Tage ist, kann nicht binden.</value>
@@ -29227,6 +28631,10 @@ der Welt</value>
     <value>Browser-Erweiterung</value>
     <comment>Extension status: section title</comment>
   </data>
+  <data name="site_finish_payment_in_browser" xml:space="preserve">
+    <value>Schließe diese Zahlung im Browser ab und komm dann hierher zurück.</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the sheet Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this page. The apps say plan_change_bank_confirm.</comment>
+  </data>
   <data name="site_generic_error" xml:space="preserve">
     <value>Etwas ist schiefgelaufen. Bitte erneut versuchen.</value>
     <comment>Account panel: generic retry error</comment>
@@ -29574,6 +28982,10 @@ der Welt</value>
   <data name="site_pay_sheet_charge_line" xml:space="preserve">
     <value>{} heute, dann monatlich. Jederzeit kündbar.</value>
     <comment>Embedded pay page: the immediate charge line (monthly). {price} amount.</comment>
+  </data>
+  <data name="site_pay_sheet_charge_today" xml:space="preserve">
+    <value>{} wird heute abgerechnet. Verlängert sich automatisch, bis du kündigst.</value>
+    <comment>Embedded pay page: the line above the form when the app named no amount, and the page read it from Stripe. The plan renews; at which price is not known. {price} amount.</comment>
   </data>
   <data name="site_pay_sheet_done" xml:space="preserve">
     <value>Zahlung abgeschlossen. Du kannst dieses Fenster schließen.</value>
@@ -30393,11 +29805,11 @@ der Welt</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Langsames Internet</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Download-Verzögerung</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Ausweichverbindung</value>
@@ -30413,7 +29825,7 @@ der Welt</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Langsamere Ausweichverbindung wird genutzt</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Mich benachrichtigen, wenn mein Internet langsam ist</value>
@@ -30425,23 +29837,19 @@ der Welt</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Internet wieder normal</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Keine Verzögerungen mehr</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Langsam</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork ist weiterhin verbunden</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Upload-Verzögerung</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Die Einlösung konnte nicht angefordert werden. Versuche es später erneut.</value>
@@ -37122,6 +36530,18 @@ wie es sein sollte.</value>
     <value>Transporte</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
   </data>
+  <data name="trial_needs_card_body" xml:space="preserve">
+    <value>Das ist keine Karte, daher haben wir keine kostenlose Testphase gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?</value>
+    <comment>The question under trial_needs_card_title. The person can subscribe now with the same way to pay, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_needs_card_title" xml:space="preserve">
+    <value>Für die kostenlose Testphase ist eine Karte nötig</value>
+    <comment>Title of the question asked when no free trial started because the person paid with something that is not a card, for example Amazon Pay or a bank account in Link. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
+  </data>
+  <data name="trial_question_not_now_notice" xml:space="preserve">
+    <value>Es wurde nichts berechnet. Du nutzt den kostenlosen Plan.</value>
+    <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>Dann verlängert sich UR Pro. Bis dahin kannst du jederzeit kündigen.</value>
     <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
@@ -37138,6 +36558,14 @@ wie es sein sollte.</value>
     <value>Deine kostenlose Testphase endet am {}</value>
     <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
   </data>
+  <data name="trial_rule_note" xml:space="preserve">
+    <value>Für die kostenlose Testphase ist eine Karte nötig. Eine kostenlose Testphase pro Konto und pro Karte.</value>
+    <comment>Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.</comment>
+  </data>
+  <data name="trial_start_with_card" xml:space="preserve">
+    <value>Kostenlose Testphase mit einer Karte starten</value>
+    <comment>Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.</comment>
+  </data>
   <data name="trial_status_no_renew" xml:space="preserve">
     <value>Die kostenlose Testphase endet am {}. Dein Plan verlängert sich nicht, daher wird dir nichts berechnet.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
@@ -37153,6 +36581,22 @@ wie es sein sollte.</value>
   <data name="trial_status_then_yearly" xml:space="preserve">
     <value>Die kostenlose Testphase endet am {0}. Danach {1} pro Jahr.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
+  </data>
+  <data name="trial_used_account_body" xml:space="preserve">
+    <value>Mit diesem Konto wurde schon eine kostenlose Testphase genutzt, daher haben wir keine neue gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?</value>
+    <comment>The question under trial_used_title when the account already had a free trial, with whatever card. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_account_note" xml:space="preserve">
+    <value>Mit diesem Konto wurde die kostenlose Testphase schon genutzt.</value>
+    <comment>Small line on the plan screen, in place of the free trial, once the account had its free trial.</comment>
+  </data>
+  <data name="trial_used_card_body" xml:space="preserve">
+    <value>Mit dieser Karte wurde schon eine kostenlose Testphase genutzt, daher haben wir keine neue gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?</value>
+    <comment>The question under trial_used_title when the card already had a free trial, on this or another account. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_title" xml:space="preserve">
+    <value>Kostenlose Testphase bereits genutzt</value>
+    <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>Vertraut von über 100.000 privaten Netzwerken</value>
@@ -38504,9 +37948,21 @@ wie es sein sollte.</value>
     <value>Benutzer-ID (UUID)</value>
     <comment>VLESS settings: the user ID field label. The ID is a UUID the server issued.</comment>
   </data>
+  <data name="vpn_blocked_by_android" xml:space="preserve">
+    <value>Android hat URnetwork nicht erlaubt, das VPN zu starten. Wenn für eine andere VPN-App „Durchgehend aktives VPN“ eingeschaltet ist, schalte das in den VPN-Einstellungen aus und verbinde dich erneut. Auf einem Arbeits- oder Schulgerät erlaubt der Administrator VPNs möglicherweise nicht.</value>
+    <comment>Android, a notice over the main screen after a tap on Connect: Android refused the VPN permission by itself, without showing its request, so the app went back to Disconnected. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language. Buttons: Open VPN settings, Close.</comment>
+  </data>
   <data name="vpn_notification_protected" xml:space="preserve">
     <value>Geschützt · {}</value>
     <comment>Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".</comment>
+  </data>
+  <data name="vpn_start_waits_for_app" xml:space="preserve">
+    <value>Das VPN wurde gestoppt oder konnte im Hintergrund nicht starten. Öffne URnetwork, um dich wieder zu verbinden.</value>
+    <comment>Android, the text of a silent notification under the title vpn_start_waits_for_app_title: the VPN stopped in the background, or Android refused to start it there. Opening the app connects again by itself; a tap on the notification opens it.</comment>
+  </data>
+  <data name="vpn_start_waits_for_app_title" xml:space="preserve">
+    <value>URnetwork ist nicht verbunden</value>
+    <comment>Android, the title of a silent notification: the user asked for a connection, but the VPN is down and Android starts it again only once the app is open. The text under it is vpn_start_waits_for_app.</comment>
   </data>
   <data name="vpn_tunnel_keeps_stopping" xml:space="preserve">
     <value>Das VPN stoppt immer wieder beim Start. URnetwork versucht es weiter, seltener.</value>
@@ -38730,7 +38186,7 @@ wie es sein sollte.</value>
   </data>
   <data name="wallet_sign_in_outcome_unknown" xml:space="preserve">
     <value>Wir konnten die Anmeldung nicht bestätigen. Signiere erneut mit deiner Wallet.</value>
-    <comment>Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
+    <comment>Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.</comment>
   </data>
   <data name="wallet_signature_mismatch_linux" xml:space="preserve">
     <value>Die Wallet, die signiert hat, entspricht nicht der eingegebenen Adresse.</value>
