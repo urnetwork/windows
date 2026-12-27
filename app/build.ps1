@@ -23,11 +23,12 @@ param(
   # after the Authenticode step, and only then does the MSI install the driver by
   # default (-p:DriverMicrosoftSigned=true, Package.wxs INSTALLDRIVER).
   [string]$SignedDriverDir = "",
-  # The x64 ur-engine.exe that sidecar/cli's Makefile builds. It runs a local model
-  # apart from the app, with no network and no key (sidecar DESIGN-COMPUTE.md 6.5),
-  # only while a model that the person downloaded is in use. Without it, and on
-  # ARM64, which it isn't built for, the MSI has none and runs no local model.
+  # The ur-engine.exe that sidecar/cli's Makefile builds, for x64 and for ARM64. It
+  # runs a local model apart from the app, with no network and no key (sidecar
+  # DESIGN-COMPUTE.md 6.5), only while a model that the person downloaded is in use.
+  # Without the platform's own the MSI has none and runs no local model.
   [string]$UrEngine = "",
+  [string]$UrEngineArm64 = "",
   # The folder with the compiler and the standard library of Go apps: manifest.json,
   # go-tool.wasm, LICENSE and lib. The app itself runs the compiler, on both
   # architectures (sidecar DESIGN-COMPUTE.md 58). Without it the MSI has none, and
@@ -224,11 +225,12 @@ foreach ($platform in $Platforms) {
     if (Test-Path $left) { Remove-Item $left -Force }
   }
   # beside URnetwork.exe, where the sdk looks for it, and before the signing step
-  $hasEngine = [bool]$UrEngine -and $platform -ne "ARM64"
+  $engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
+  $hasEngine = [bool]$engine
   if ($hasEngine) {
-    Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force
-  } elseif ($platform -ne "ARM64") {
-    Write-Warning "-UrEngine is not set: this MSI has no ur-engine.exe and runs no local model"
+    Copy-Item $engine (Join-Path $bin "ur-engine.exe") -Force
+  } else {
+    Write-Warning "no ur-engine.exe was given for ${platform}: this MSI has none and runs no local model"
   }
   # as data: a native compiler or ur.io's own build program in $GoApps stays out
   $goAppsInBin = Join-Path $bin "go-apps"

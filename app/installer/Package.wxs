@@ -414,7 +414,8 @@
 
          There is no ur.exe in it: the app runs its sidecar in its own process
          (sidecar DESIGN.md 18.4). ur-engine.exe, which runs a local model, is
-         in the x64 package when build.ps1 got one (-UrEngine).
+         in it when build.ps1 got the platform's own (-UrEngine,
+         -UrEngineArm64).
          tools\verify-msi-payload.ps1 refuses a package with any other program.
          An update from a build that had a ur.exe removes it with the old
          product's files.
