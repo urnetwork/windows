@@ -52,7 +52,7 @@ constexpr std::chrono::milliseconds kTypingLook{20};
 // the clipboard was in use as its time was over
 constexpr std::chrono::seconds kClearAgain{1};
 
-constexpr const char* kSearchKey = "search";
+constexpr const char* kSearchItem = "search";
 
 QuickLogin* current = nullptr;
 
@@ -195,7 +195,7 @@ class QuickLogin::Window {
     host_.SetForeground(active, hwnd_);
     if (!shown_ || typing_) return;
     if (active) {
-      if (head_) head_->Focus(kSearchKey);
+      if (head_) head_->Focus(kSearchItem);
     } else if (!IsAsking()) {
       // a press beside it. The unlock's prompt takes the front too, and the window waits for it
       Hide();
@@ -223,7 +223,7 @@ class QuickLogin::Window {
     appWindow_.Show(true);
     window_.Activate();
     ::SetForegroundWindow(hwnd_);
-    if (head_) head_->Focus(kSearchKey);
+    if (head_) head_->Focus(kSearchItem);
   }
 
   void Attach() {
@@ -276,7 +276,7 @@ class QuickLogin::Window {
   void Redraw() {
     if (!head_ || !list_) return;
     std::vector<kit::Item> head;
-    head.push_back({.key = kSearchKey,
+    head.push_back({.key = kSearchItem,
                     .part = kit::Search{.name = Loc("burner_autofill_search"),
                                         .changed = [this](std::string query) {
                                           query_ = query;
