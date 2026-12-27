@@ -1900,14 +1900,16 @@ winrt::fire_and_forget SettingsPage::ShowKillSwitchException() {
     body.TextWrapping(TextWrapping::Wrap);
     body.MinWidth(320);
     // the safety-rule exception depends on the kill switch, unlike the two
-    // above: off, that traffic leaves from the local ip; on, it is dropped
+    // above: off, the traffic it names leaves from the local ip; on, all of
+    // what the rules refuse is dropped
     TextBlock safetyRules;
     safetyRules.Text(Adv(
         "kill_switch_exception_unrecognized_encrypted",
-        L"When the kill switch is off, traffic that URnetwork safety rules keep "
-        L"off the network, such as unrecognized encrypted protocols, bypasses the "
-        L"VPN and uses your local public IP. With the kill switch on, that traffic "
-        L"is blocked."));
+        L"When the kill switch is off, some traffic that URnetwork safety rules "
+        L"keep off the network, such as SSH, FTP and unrecognized encrypted "
+        L"protocols, bypasses the VPN and uses your local public IP. Other traffic "
+        L"these rules refuse is blocked while you're connected. With the kill "
+        L"switch on, all of it is blocked."));
     safetyRules.FontSize(14);
     safetyRules.TextWrapping(TextWrapping::Wrap);
     safetyRules.MinWidth(320);
