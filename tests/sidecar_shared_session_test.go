@@ -49,6 +49,9 @@ func TestSharedSessionsArePressedAndAsked(t *testing.T) {
 	// one that is on another device has no switch, no list and no answer here
 	access := DefinitionBody(t, "SessionAccess.cpp", own, "void AddSessionAccess(")
 	requireInOrder(t, ownName, access, "if (!page->can_manage) {", "AddShown(items, *page, act);", "people.rows.push_back(")
+	// "no files are copied" could be false once the session is shown: its copy may go on without it
+	requireInOrder(t, ownName, DefinitionBody(t, "SessionAccess.cpp", own, "void AddShown("), "if (!page.folder.empty()) {",
+		`"agent_access_copy_folder"`, "} else if (!page.shown) {", `Loc("agent_access_copy_no_folder")`, "if (!page.shown) return;")
 	answers := DefinitionBody(t, "SessionAccess.cpp", own, "void AddSessionAnswers(")
 	requireInOrder(t, ownName, answers, "!page->can_manage) return;", "AddAnswer(items, answer, act);")
 	// the answer is whole and to the letter, and neither button is pushed on the person

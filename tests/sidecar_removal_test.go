@@ -195,7 +195,7 @@ func TestSidecarApprovalShowsAMessagesFilesFirst(t *testing.T) {
 	const page, part = "Sidecar/Areas/Settings/ApprovalsScreen.cpp", "Sidecar/Areas/Settings/ApprovalFiles.cpp"
 	screen := StripComments(ReadAppSource(t, page))
 	for _, want := range []string{
-		"readFile(approval, index)", "files_.Add(items, detail);", ".enabled = detail.can_approve && idle && !files_.holds(),", "files_.Leave();",
+		"readFile(approval, index)", "sayFileShown(approval, index)", "SayFileDrawn(approval, index); }", "files_.Add(items, detail);", ".enabled = detail.can_approve && idle && !files_.holds(),", "files_.Leave();",
 	} {
 		if strings.Count(screen, want) != 1 {
 			t.Errorf("%s has %q %d times, want once", page, want, strings.Count(screen, want))
@@ -206,8 +206,16 @@ func TestSidecarApprovalShowsAMessagesFilesFirst(t *testing.T) {
 		t.Error("a file is read without the person's press")
 	}
 	ProvideRequireOrder(t, "ApprovalFiles::Open", DefinitionBody(t, part, files, "void ApprovalFiles::Open(int64_t index) {"),
-		"if (reading_) return;", "acts_.read(", "if (!shows()) return;", "if (!file) return Opened(index, false);", "Show(file, nullptr);",
-		"if (picture) Show(file, picture);", "Opened(index, picture != nullptr);")
+		"if (reading_) return;", "acts_.read(", "if (!shows()) return;", "if (!file) return Opened(index, false);", "Show(index, file, nullptr);",
+		"if (picture) Show(index, file, picture);", "Opened(index, picture != nullptr);")
+	// read isn't seen: a file counts from the frame after it was laid out in the window, and one that
+	// can't be drawn never does
+	ProvideRequireOrder(t, "ApprovalFiles::SayDrawn", DefinitionBody(t, part, files, "void ApprovalFiles::SayDrawn("),
+		"part.Loaded(", "CompositionTarget::Rendering(", "shown.IsLoaded() && approval == approval_", "if (!there) return frames_.revoke();",
+		"0 < shown.ActualHeight())) return;", "drawn(of, at);")
+	if strings.Count(files, "acts_.drawn") != 1 || strings.Count(files, "SayDrawn(image, index);") != 1 || strings.Count(files, "SayDrawn(end, index);") != 1 {
+		t.Error("a file is said to be shown somewhere else than where it is drawn")
+	}
 	for _, want := range []string{`Loc("approval_field_files")`, "detail.files->withheld", `Loc("approval_file_failed")`, `"approval_file_again" : "approval_file_open"`} {
 		if !strings.Contains(files, want) {
 			t.Errorf("%s lacks %s", part, want)

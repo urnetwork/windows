@@ -302,7 +302,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     items.push_back({.key = "workers", .part = kit::Group{std::move(rows)}});
   }
 
-  // Read is shown, to the sdk: it is asked for as the person opens it, and never before.
+  // Asked for as the person opens it, and never before.
   void ReadFile(const std::string& approval, int64_t index, std::function<void(const ApprovalFiles::File&)> then) {
     Query<ApprovalFiles::File>(
         [attached = host().attached(), approval, index](const Controller&) -> ApprovalFiles::File {
@@ -315,6 +315,13 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
           }
         },
         std::move(then));
+  }
+
+  // The person has the file in front of them: only then can the message be approved.
+  void SayFileDrawn(const std::string& approval, int64_t index) {
+    Act([attached = host().attached(), approval, index](const Controller&) {
+      if (attached) attached->sidecar.getApprovals().sayFileShown(approval, index);
+    });
   }
 
   void Decide(int64_t version, const char* decision) {
@@ -405,6 +412,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                      std::function<void(const ApprovalFiles::File&)> then) { ReadFile(approval, index, std::move(then)); },
       .show = [this](SheetParts sheet) { fileSheet_.Show(root(), context(), std::move(sheet), [] {}); },
       .close = [this] { fileSheet_.Close(); },
+      .drawn = [this](const std::string& approval, int64_t index) { SayFileDrawn(approval, index); },
       .changed =
           [this] {
             if (shown_ && shown_->detail) ShowDetail(*shown_, *shown_->detail);

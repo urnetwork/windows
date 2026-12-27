@@ -1,6 +1,6 @@
 // The files of a message that waits for its approval. Each is opened here, whole, before the
-// approval is signed: the sdk counts it as shown once it was read, and signs nothing before
-// that. A file that this computer can't show keeps the approval off.
+// approval is signed: the sdk is told once it stands drawn before the person, and signs nothing
+// before that (owner decision 1623). A file that this computer can't show keeps the approval off.
 //
 // UI thread only.
 //
@@ -16,6 +16,7 @@
 #include <vector>
 
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
 
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Parts.h"
@@ -34,6 +35,8 @@ class ApprovalFiles {
     // opens the sheet with a file, and closes it
     std::function<void(SheetParts sheet)> show;
     std::function<void()> close;
+    // the person has the file in front of them: said of each once it was drawn, never before
+    std::function<void(const std::string& approval, int64_t index)> drawn;
     // the rows or what they allow are others now
     std::function<void()> changed;
   };
@@ -48,7 +51,9 @@ class ApprovalFiles {
 
  private:
   void Open(int64_t index);
-  void Show(const File& file, const winrt::Microsoft::UI::Xaml::Media::Imaging::BitmapImage& picture);
+  void Show(int64_t index, const File& file, const winrt::Microsoft::UI::Xaml::Media::Imaging::BitmapImage& picture);
+  // Says that the file is drawn, from the frame after `part` was laid out in the window.
+  void SayDrawn(const kit::FrameworkElement& part, int64_t index);
   void Opened(int64_t index, bool shown);
 
   const Acts acts_;
@@ -56,6 +61,8 @@ class ApprovalFiles {
   std::set<int64_t> opened_;
   std::set<int64_t> failed_;
   std::optional<int64_t> reading_;
+  // the frames until a file that was opened stands drawn
+  winrt::Microsoft::UI::Xaml::Media::CompositionTarget::Rendering_revoker frames_;
   // that this is there, for a picture that is still being read
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };

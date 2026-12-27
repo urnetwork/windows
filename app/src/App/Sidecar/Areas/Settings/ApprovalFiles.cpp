@@ -59,6 +59,7 @@ void ApprovalFiles::Leave() {
   opened_.clear();
   failed_.clear();
   reading_.reset();
+  frames_.revoke();
 }
 
 void ApprovalFiles::Open(int64_t index) {
@@ -72,12 +73,12 @@ void ApprovalFiles::Open(int64_t index) {
     if (!shows()) return;
     if (!file) return Opened(index, false);
     if (!file->image || file->image->empty()) {
-      Show(file, nullptr);
+      Show(index, file, nullptr);
       return Opened(index, true);
     }
     PictureOf(*file->image, [this, shows, file, index](const xaml::Media::Imaging::BitmapImage& picture) {
       if (!shows()) return;
-      if (picture) Show(file, picture);
+      if (picture) Show(index, file, picture);
       Opened(index, picture != nullptr);
     });
   });
@@ -94,11 +95,34 @@ void ApprovalFiles::Opened(int64_t index, bool shown) {
   acts_.changed();
 }
 
-void ApprovalFiles::Show(const File& file, const xaml::Media::Imaging::BitmapImage& picture) {
+void ApprovalFiles::SayDrawn(const kit::FrameworkElement& part, int64_t index) {
+  const std::weak_ptr<bool> alive = alive_;
+  part.Loaded([this, alive, part = winrt::make_weak(part), approval = approval_, index](const auto&, const auto&) {
+    if (alive.expired() || approval != approval_) return;
+    frames_ = xaml::Media::CompositionTarget::Rendering(
+        winrt::auto_revoke, [this, alive, part, approval, index, laid = false](const auto&, const auto&) mutable {
+          if (alive.expired()) return;
+          const kit::FrameworkElement shown = part.get();
+          const bool there = shown && shown.IsLoaded() && approval == approval_;
+          // the sheet was closed before it had drawn the file
+          if (!there) return frames_.revoke();
+          // this frame draws what was laid out, and only the next one says so
+          if (!std::exchange(laid, 0 < shown.ActualHeight())) return;
+          const auto drawn = acts_.drawn;
+          const std::string of = approval;
+          const int64_t at = index;
+          // last: what this holds goes with it
+          frames_.revoke();
+          drawn(of, at);
+        });
+  });
+}
+
+void ApprovalFiles::Show(int64_t index, const File& file, const xaml::Media::Imaging::BitmapImage& picture) {
   const hstring name = NameText(file->name);
   SheetParts sheet{.title = name, .leave = Loc("close")};
   if (picture) {
-    sheet.items.push_back({.key = "picture", .part = kit::Custom{.make = [picture, name] {
+    sheet.items.push_back({.key = "picture", .part = kit::Custom{.make = [this, index, picture, name] {
                              controls::Image image;
                              image.Source(picture);
                              image.Stretch(xaml::Media::Stretch::Uniform);
@@ -106,12 +130,20 @@ void ApprovalFiles::Show(const File& file, const xaml::Media::Imaging::BitmapIma
                              image.MaxWidth(picture.PixelWidth());
                              image.HorizontalAlignment(xaml::HorizontalAlignment::Left);
                              xaml::Automation::AutomationProperties::SetName(image, name);
+                             SayDrawn(image, index);
                              return image;
                            }}});
   } else {
     // the sdk escaped it: it is shown as it is, and can be selected
     sheet.items.push_back(
         {.key = "text", .part = kit::Words{winrt::to_hstring(file->text.value_or("")), kit::WordsUse::Code}});
+    // laid out after the text, so the text is there once this is
+    sheet.items.push_back({.key = "end", .part = kit::Custom{.make = [this, index] {
+                             controls::Border end;
+                             end.Height(1);
+                             SayDrawn(end, index);
+                             return end;
+                           }}});
   }
   acts_.show(std::move(sheet));
 }
