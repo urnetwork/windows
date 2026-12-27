@@ -30,6 +30,7 @@
 #include "LoginCarousel.h"
 #include "SdkHost.h"
 #include "SettingsSheets.h"
+#include "SignInMethods.h"
 #include "SignUpFlow.h"
 #include "SsoButton.h"
 #include "SsoStack.h"
@@ -73,6 +74,12 @@ class LoginPage {
   // nobody can see is pure wakeups (iOS gates the same timer on
   // presentationActive).
   void SetPresentationActive(bool active);
+  // The sign-in screen is the window's surface, or gone with a sign-in: its
+  // sign-in services are the sdk's rows (SignInMethods.h), drawn at once. The
+  // server is asked which are off only while the window presents the screen, so
+  // an app that is signed in, or hidden, asks nothing. A network server that
+  // was changed gets rows of its own.
+  void ShowSignInMethods(bool shows);
   // Coming back to the window ends a browser sign-in flow from the user's
   // side, but the SSO / wallet flows answer ONLY through the deep-link
   // callback and a closed browser sends nothing - without this the affordances
@@ -348,12 +355,13 @@ class LoginPage {
   // Google, Apple, Microsoft or X, a button of the single sign-on stack: open
   // the provider's sign-in page and wait for the api's
   // urnetwork://oauth/<provider> answer, with the button's spinner in its
-  // logo's place.
+  // logo's place. A service the server switched off opens nothing: the error
+  // line says so, and what to do instead.
   void StartSsoSignIn(sso::Provider provider);
   // ---- the single sign-on stack (SsoStack.h) ----
-  // The stack's buttons for the sdk's SignInStack (SdkHost::SignInStack: its
-  // default, nothing asked of the api), in its order, with the enabled and
-  // in-flight state they had; unchanged buttons are kept.
+  // The stack's buttons for the sdk's rows (SignInMethods.h), in its order,
+  // with the enabled and in-flight state they had, a service that is off
+  // greyed; unchanged buttons are kept.
   void RenderSsoStack();
   // seedphrase step: word count -> the warning line + the submit gate
   void ValidateSeedphrase();
@@ -398,6 +406,10 @@ class LoginPage {
   bool walletSignInInFlight_ = false;
   // SwitchNetwork's sign-in is on its way
   bool switchingNetwork_ = false;
+  // The sign-in services offered and which are off; open while the sign-in
+  // screen is the window's surface (ShowSignInMethods).
+  SignInMethods signInMethods_;
+  bool signInShows_ = false;
   // The single sign-on stack's buttons, in the order shown.
   std::vector<kit::SsoButton> ssoButtons_;
   // the stack's enabled state (SetWalletSignInEnabled) and the provider whose

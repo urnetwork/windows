@@ -10,7 +10,9 @@
 //   Providers          the fewest and the most providers, two steppers in the
 //                      sdk's bounds, and what each mode keeps of them
 //   Exit type (Pro)    residential exits only and unique IP; a network that is
-//                      not Pro is offered the existing upgrade flow instead
+//                      not Pro is offered the existing upgrade flow instead.
+//                      While Unique IP is on, New address gives this device
+//                      another exit no other device in the network uses
 //   Speed check        Test connected providers, the last test's rows
 //                      (latency, speed, slow ones marked), Remove slow
 //                      providers
@@ -25,6 +27,8 @@
 //   FixedIpBackupEnabled, with the note its reason names under it: "Not used
 //   while Unique IP is on." or "Works with Fixed IP on."; the backup's note,
 //   while it picks, is the section's)
+//   Post Quantum       its switch alone, with no title, wherever the sdk says
+//   Encryption         the row is
 //   Reset to defaults, and Done
 //
 // One ContentDialog shows at a time, so a sub-list that is a sheet of its own
@@ -87,6 +91,7 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildCarrier();
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildExcluded();
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildBackup();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildPostQuantum();
   // the pages inside the dialog: the editor, the carriers, the backup places
   void ShowEditor();
   // the carrier picker: the controller asks for carriers while it shows
@@ -148,6 +153,10 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::Button maxMore_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch residential_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch uniqueIp_{nullptr};
+  // New address and the line under it, there while Unique IP is on
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel newAddressBox_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button newAddress_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock newAddressNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton statusGetPro_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button testButton_{nullptr};
@@ -170,6 +179,8 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   // the reason the backup row is greyed, or the section's note
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel postQuantumSection_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch postQuantum_{nullptr};
 
   // the carriers page
   winrt::Microsoft::UI::Xaml::Controls::StackPanel carrierRows_{nullptr};

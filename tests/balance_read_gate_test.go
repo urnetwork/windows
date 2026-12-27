@@ -131,8 +131,9 @@ func TestBalanceFiguresWaitForTheirSnapshot(t *testing.T) {
 	}
 }
 
-// Builds app/tools/<name>.cpp against the app's headers and runs it.
-func runAppToolTests(t *testing.T, name string) {
+// Builds app/tools/<name>.cpp against the app's headers and runs it with
+// `arguments`.
+func runAppToolTests(t *testing.T, name string, arguments ...string) {
 	t.Helper()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
@@ -146,7 +147,7 @@ func runAppToolTests(t *testing.T, name string) {
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build %s: %v\n%s", name, err, output)
 	}
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
+	if output, err := exec.Command(program, arguments...).CombinedOutput(); err != nil {
 		t.Fatalf("%s: %v\n%s", name, err, output)
 	} else {
 		t.Logf("%s", output)

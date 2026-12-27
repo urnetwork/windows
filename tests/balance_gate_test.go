@@ -185,6 +185,7 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 	for signature, gesture := range map[string]string{
 		"void SdkHost::ConnectBestAvailable()":                                 "urnet::ConnectGestureTray",
 		"void SdkHost::ConnectSelected()":                                      "urnet::ConnectGestureConnectButton",
+		"void SdkHost::ConnectOnLaunch()":                                      "urnet::ConnectGestureConnectButton",
 		"void SdkHost::Connect(const std::string& connectLocationJson)":        "urnet::ConnectGestureLocation",
 		"void SdkHost::Connect(const urnet::ConnectLocation& location)":        "urnet::ConnectGestureLocation",
 		"void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location)": "urnet::ConnectGestureLocation",

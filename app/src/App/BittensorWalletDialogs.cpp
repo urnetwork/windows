@@ -11,6 +11,7 @@
 
 #include "BittensorKeyViews.h"
 #include "BittensorWalletFlow.h"
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
@@ -39,6 +40,7 @@ winrt::fire_and_forget ChooseBittensorWallet(
   dialog.CloseButtonText(Loc("cancel"));
   dialog.Background(colors::SheetBrush());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
 
   auto choice = std::make_shared<int>(-1);
   StackPanel list;
@@ -161,6 +163,8 @@ winrt::fire_and_forget EnterConsentColdkey(
   dialog.DefaultButton(ContentDialogButton::Primary);
   dialog.Background(colors::SheetBrush());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
+  dismiss::KeepDraft(dialog, "payout-address", addressBox);
 
   // the SDK's own ss58 rule, before any request is made for the address
   auto coldkey = std::make_shared<std::string>();

@@ -9,20 +9,18 @@
 // holds the one-time prompt after the first good week that points to the
 // product-updates email field in Settings (ProductUpdatesPromptSheet.h).
 //
-// The sdk's third part, the offer of the platform's auto-connect after a
-// successful connection, is not made on Windows: connections here are
-// click-only and a launch never starts one (SdkHost.cpp, D8, "resume
-// REATTACHES ONLY"), so launching at sign-in reconnects nothing and the
-// platform has no auto-connect to offer.
+// The sdk's third part is the one-time offer, after a successful connection, to
+// connect automatically (MainWindow::OfferAutoConnect): its Turn on is both of
+// Settings' switches, launch on system startup and connect when the app starts.
+// Nothing turns either on without the user.
 //
 // The C ABI, the way ClientEvents.h wraps the event queue: SdkHost makes one
 // beside each network space's ClientEventQueue, which carries the events the
 // sdk records (reengage.reminder.*, reengage.welcome_back.*,
-// reengage.reason.submitted, product_updates.prompt.*), and the handle is
-// released with this object. A
-// JSON answer is read into the generated structs of urnetwork_sdk.hpp and
-// freed with urnet_free_string; a missing or unreadable answer is nothing
-// (nullopt), never an exception.
+// reengage.reason.submitted, reengage.auto_connect.*, product_updates.prompt.*),
+// and the handle is released with this object. A JSON answer is read into the
+// generated structs of urnetwork_sdk.hpp and freed with urnet_free_string; a
+// missing or unreadable answer is nothing (nullopt), never an exception.
 //
 // Threading: any thread. The sdk's object is safe for concurrent use; each call
 // reads (and may write) a small file in the space's local state dir, which a
@@ -86,6 +84,15 @@ class ReengageInApp {
   void WelcomeBackDismissed();
   // A "why did you stop" answer; false for one outside the sdk's list.
   bool SubmitStopReason(const std::string& reason);
+
+  // The one-time offer to connect automatically, asked right after a successful
+  // connection: whether to make it now. `available`: this platform has it to
+  // offer. `alreadyOn` settles it for good. Then what became of it; Shown means
+  // it is never made again.
+  bool ShouldOfferAutoConnect(bool available, bool alreadyOn);
+  void AutoConnectOfferShown();
+  void AutoConnectOfferAccepted();
+  void AutoConnectOfferDismissed();
 
   // The one-time product-updates prompt (ProductUpdatesPromptSheet.h): due
   // from this device's own record, asked at a start or a return to the

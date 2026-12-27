@@ -2,11 +2,14 @@
 // built in code like every sheet here, and drawn from the decisions in
 // CryptoPayPresentation.h:
 //
-//   PaymentMethodRow   the segmented Card · USDC on Solana · Zcash · Monero ·
-//                      More coins row (SelectorBar) directly above a buy
-//                      button, the sdk's tabs after Card; More coins shows the
-//                      TAO, Bitcoin, ETH and SOL marks, each its own, and opens
-//                      a list of those coins under the row. Shared by the
+//   PaymentMethodRow   the Card · USDC on Solana · Zcash · Monero · More coins
+//                      tabs directly above a buy button, the sdk's tabs after
+//                      Card, on as many lines as their words need. Radio
+//                      buttons drawn as tabs (UrTabStyle): a SelectorBar cuts
+//                      the tabs it has no room for, and one per line would
+//                      choose a way to pay as the focus passes it. More coins
+//                      opens a list of TAO, Bitcoin, ETH and SOL under the
+//                      tabs, each with its mark. Shared by the
 //                      upgrade sheet's products page and the onboarding welcome
 //                      and offer pages, with "Temporarily unavailable" under it
 //                      after a coin failed to quote;
@@ -62,7 +65,7 @@ class PaymentMethodRow {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Build();
   // The sdk's coin selector for this surface (cryptopay::PaymentTabsFor) and
   // the method wanted (the device's remembered one, or the selection the user
-  // made here, which is remembered too). Rebuilds the segments and the More
+  // made here, which is remembered too). Rebuilds the tabs and the More
   // coins list when the tabs changed and selects cryptopay::MethodToSelect:
   // Card when the wanted coin cannot be paid with now, and Card with the row
   // hidden when the tabs are empty. `wanted` is also the remembered method a
@@ -83,6 +86,14 @@ class PaymentMethodRow {
   std::function<void(std::string const& method)> onSelect;
 
  private:
+  // A tab: Card's, or one of the sdk's.
+  struct Tab {
+    winrt::Microsoft::UI::Xaml::Controls::RadioButton button{nullptr};
+    winrt::hstring label;
+    // a coin that cannot be paid with now, with the note under its name
+    bool noted = false;
+    bool available = true;
+  };
   // A coin of the More coins list.
   struct Coin {
     std::string asset;
@@ -91,14 +102,18 @@ class PaymentMethodRow {
   };
   struct State {
     winrt::Microsoft::UI::Xaml::Controls::StackPanel root{nullptr};
-    winrt::Microsoft::UI::Xaml::Controls::SelectorBar bar{nullptr};
-    // the list of a tab of several coins (More coins), under the bar while
+    // the lines of tabs, and the first tab of each (cryptopay::TabLineStarts)
+    // for the width the row has, 0 before its first layout
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel lines{nullptr};
+    std::vector<size_t> lineStarts;
+    double room = 0;
+    // the list of a tab of several coins (More coins), under the tabs while
     // that tab is chosen
     winrt::Microsoft::UI::Xaml::Controls::StackPanel coinsPanel{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock unavailable{nullptr};
     std::vector<cryptopay::PaymentTabView> tabs;
-    // Card's segment, then one per tab
-    std::vector<winrt::Microsoft::UI::Xaml::Controls::SelectorBarItem> items;
+    // Card's tab, then one per tab of the sdk's, line after line
+    std::vector<Tab> items;
     std::vector<Coin> coins;
     // what a tap on a tab hands the sdk (cryptopay::TabCoinFor): the coin
     // chosen last in that tab, kept per tab, and the remembered method (the
@@ -108,12 +123,16 @@ class PaymentMethodRow {
     std::string selected = cryptopay::kMethodCard;
     std::string unavailableMethod;
     bool enabled = true;
-    // a programmatic selection: SelectionChanged and Checked stay quiet
+    // a programmatic selection: Checked stays quiet
     bool applying = false;
     std::function<void(std::string const&)>* onSelect = nullptr;
   };
-  // The segments and the More coins list for state.tabs.
+  // The tabs and the More coins list for state.tabs.
   static void Rebuild(std::shared_ptr<State> const& shared);
+  // Add the tab at the end of the row: a tap on it chooses its coin.
+  static void AddTab(std::shared_ptr<State> const& shared, Tab const& added, winrt::hstring const& id);
+  // Put the tabs on the lines they need in state.room.
+  static void LayTabs(State& state);
   static void Apply(State& state);
 
   std::shared_ptr<State> state_ = std::make_shared<State>();
@@ -136,6 +155,8 @@ class RefundCodeBlock {
       winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue);
   // The code to show; "" collapses the block.
   void Set(std::string const& code);
+  // Whether it shows a code that was neither copied nor saved yet.
+  bool Unsaved() const { return !state_->code.empty() && !state_->taken; }
   // the Copied feedback's timer, with its host
   void Stop();
 
@@ -149,6 +170,7 @@ class RefundCodeBlock {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock saveError{nullptr};
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer copiedTimer{nullptr};
     std::string code;
+    bool taken = false;   // copied or saved
     bool saving = false;  // the save dialog is up
   };
   // The save dialog, then the file, for the code shown now.

@@ -47,7 +47,7 @@ constexpr double kSpacing = 8;
 constexpr double kArrowSpacing = 2;
 // the space before the pill, after the header's title
 constexpr double kPillMargin = 10;
-// black, as the compact island draws it, in its 35% amber outline; white in
+// black in its 35% amber outline; white in
 // the light theme (UrColors.h kPillFill)
 constexpr colors::ThemeColor kPillFill = colors::kPillFill;
 constexpr uint8_t kOutlineAlpha = 0x59;

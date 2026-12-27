@@ -3,22 +3,24 @@
 package tests
 
 import (
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
 // The single sign-on stack (App/SsoStack.h): Google, Apple, Microsoft and X, in
 // that order, each a button of one look (App/SsoButton.h) on the sign-in screen
-// and in Settings' Add sign-in method sheet, and shown while the sdk's
-// SignInStack lists it: its default stack, with no api list, that this build
-// runs. The stack's and the sheet's rules run in
-// app/tools/add-sign-in-tests.cpp (TestAddSignInOptionsAndFlow); these hold the
-// WinUI half, which only a Windows build compiles, to them.
+// and in Settings' Add sign-in method sheet. The sign-in screen draws the sdk's
+// rows (App/SignInMethods.h): the services this build runs that the server has,
+// and which of them it switched off for now. The sheet draws the sdk's default
+// stack and asks nothing. The stack's and the sheet's rules run
+// in app/tools/add-sign-in-tests.cpp (TestAddSignInOptionsAndFlow); these hold
+// the WinUI half, which only a Windows build compiles, to them.
 
-// Both screens render exactly the sdk's SignInStack with no api list: the
-// sdk's default, Google, Apple, Microsoft and X once its default lists all
-// four (owner, 2026-12-07: "assume microsoft and x will be there on the next
-// app release. we can't ping the api when the app opens").
+// The sign-in screen draws exactly the sdk's rows, complete before anything is
+// asked; with no controller open it draws the sdk's default stack, none of it
+// off, as the sheet always does.
 func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	stack := functionBody(host, "std::vector<sso::Provider> SdkHost::SignInStack()")
@@ -28,13 +30,33 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 		}
 	}
 
+	methods := stripLineComments(ReadAppSource(t, "SignInMethods.cpp"))
+	signOutRequireInOrder(t, "SignInMethods::Follow",
+		functionBody(methods, "void SignInMethods::Follow("),
+		regexp.QuoteMeta("sdk.space().handle() == space_) return;"),
+		regexp.QuoteMeta("Close();"),
+		regexp.QuoteMeta("sdk.space().openSignInMethodsViewController(sso::BuildMethods());"),
+		regexp.QuoteMeta("vc.addSignInMethodsListener("))
+	signOutRequireInOrder(t, "SignInMethods::Rows",
+		functionBody(methods, "std::vector<sso::Row> SignInMethods::Rows() const"),
+		regexp.QuoteMeta("vc_->getSnapshot();"),
+		regexp.QuoteMeta("return sso::StackRows(*snapshot->Rows);"),
+		regexp.QuoteMeta("SdkHost::SignInStack()"),
+		regexp.QuoteMeta("rows.push_back({provider, false});"))
+	signOutRequireInOrder(t, "SignInMethods::Close",
+		functionBody(methods, "void SignInMethods::Close()"),
+		regexp.QuoteMeta("sub_.reset();"),
+		regexp.QuoteMeta("vc_->close();"),
+		regexp.QuoteMeta("vc_.reset();"))
+
 	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
 	render := functionBody(login, "void LoginPage::RenderSsoStack()")
 	for _, want := range []string{
-		"SdkHost::SignInStack();",
+		"signInMethods_.Rows();",
 		"w_.SsoStackPanel()",
 		"kit::SsoButton button(provider);",
 		"self->login().StartSsoSignIn(provider);",
+		"ssoButtons_[i].SetOff(rows[i].off);",
 	} {
 		if !strings.Contains(render, want) {
 			t.Errorf("LoginPage::RenderSsoStack: missing %s", want)
@@ -45,47 +67,94 @@ func TestSsoStackIsTheSdksOnBothScreens(t *testing.T) {
 	}
 
 	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
-	if !strings.Contains(functionBody(sheets, "void AddAuthSheet::RenderMethods()"),
-		"add_sign_in::SheetMethods(SdkHost::SignInStack())") {
-		t.Error("AddAuthSheet::RenderMethods does not offer the sign-on stack's providers")
+	offered := functionBody(sheets, "void AddAuthSheet::RenderMethods()")
+	if want := "add_sign_in::SheetMethods(SdkHost::SignInStack())"; !strings.Contains(offered, want) {
+		t.Errorf("AddAuthSheet::RenderMethods: missing %s", want)
 	}
 }
 
-// No api call when a sign-in screen opens: neither the sign-in screen (when it
-// is built, comes back on screen, starts over or follows a Change Network API)
-// nor the Add sign-in method sheet asks the api which providers it completes,
-// and nothing in the app makes the GET /auth/sign-in-methods request.
-func TestSignInScreensAskTheApiNothingWhenTheyOpen(t *testing.T) {
+// The server is asked which services are off only when the sign-in screen shows,
+// while the window presents it. An app that is signed in, or hidden, asks
+// nothing, its Add sign-in method sheet included, and nothing in the app makes
+// the request itself.
+func TestTheServerIsAskedOnlyWhenTheSignInScreenShows(t *testing.T) {
+	opens, starts := []string{}, []string{}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		code := StripComments(source)
 		for _, call := range []string{"getSignInMethods", "GetSignInMethods", "sign-in-methods", "SignInMethodsResult"} {
 			if strings.Contains(code, call) {
-				t.Errorf("%s has %s: a sign-in screen asks the api nothing when it opens", name, call)
+				t.Errorf("%s has %s: the sdk's controller asks the server, the app does not", name, call)
 			}
 		}
+		if strings.Contains(code, "openSignInMethodsViewController(") {
+			opens = append(opens, name)
+		}
+		if strings.Contains(code, "signInMethods_.Start(") {
+			starts = append(starts, name)
+		}
 	}
+	if !slices.Equal(opens, []string{"SignInMethods.cpp"}) {
+		t.Errorf("the controller is opened by %v, not by SignInMethods.cpp alone", opens)
+	}
+	if !slices.Equal(starts, []string{"LoginPage.cpp"}) {
+		t.Errorf("the server is asked by %v, not by the sign-in screen alone", starts)
+	}
+
 	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
-	sheets := stripLineComments(ReadAppSource(t, "SettingsSheets.cpp"))
-	opening := map[string]string{
-		"LoginPage::Initialize":            functionBody(login, "void LoginPage::Initialize()"),
-		"LoginPage::ApplyStrings":          functionBody(login, "void LoginPage::ApplyStrings()"),
-		"LoginPage::SetPresentationActive": functionBody(login, "void LoginPage::SetPresentationActive(bool active)"),
-		"LoginPage::ResetToInitialStep":    functionBody(login, "void LoginPage::ResetToInitialStep()"),
-		"LoginPage::RenderSsoStack":        functionBody(login, "void LoginPage::RenderSsoStack()"),
-		"LoginPage::OnChangeNetworkServer": functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer("),
-		"AddAuthSheet::Build":              functionBody(sheets, "void AddAuthSheet::Build(XamlRoot const& root)"),
-		"AddAuthSheet::RenderMethods":      functionBody(sheets, "void AddAuthSheet::RenderMethods()"),
+	if count := strings.Count(login, "signInMethods_.Start("); count != 1 {
+		t.Errorf("LoginPage starts the controller in %d places, want the one that shows the screen", count)
 	}
-	for name, body := range opening {
-		if body == "" {
-			t.Fatalf("%s is gone; update this contract", name)
-		}
-		for _, call := range []string{"SignInMethods", "api_->", ".api()", "SignInStack(api", "apiSignInMethods"} {
-			if strings.Contains(body, call) {
-				t.Errorf("%s has %s: opening a sign-in screen asks the api nothing", name, call)
-			}
+	signOutRequireInOrder(t, "LoginPage::ShowSignInMethods",
+		functionBody(login, "void LoginPage::ShowSignInMethods(bool shows)"),
+		`if \(!shows\) \{\s*signInMethods_\.Close\(\);\s*return;`,
+		regexp.QuoteMeta("signInMethods_.Follow(Sdk(),"),
+		regexp.QuoteMeta("queue.TryEnqueue("),
+		regexp.QuoteMeta("self->login().RenderSsoStack();"),
+		regexp.QuoteMeta("if (presentationActive_) signInMethods_.Start();"),
+		regexp.QuoteMeta("RenderSsoStack();"))
+	// off the screen this opening is over, and the next one is drawn unseen
+	signOutRequireInOrder(t, "LoginPage::SetPresentationActive",
+		functionBody(login, "void LoginPage::SetPresentationActive(bool active)"),
+		regexp.QuoteMeta("if (presentationActive_ && !active) signInMethods_.Close();"),
+		regexp.QuoteMeta("presentationActive_ = active;"),
+		regexp.QuoteMeta("ShowSignInMethods(signInShows_);"))
+	// another server is asked for its own
+	if !strings.Contains(functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer("),
+		"ShowSignInMethods(signInShows_);") {
+		t.Error("LoginPage::OnChangeNetworkServer keeps the last server's sign-in services")
+	}
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	if !strings.Contains(functionBody(window, "void MainWindow::ApplyAuthState("),
+		"login_->ShowSignInMethods(!showHome);") {
+		t.Error("MainWindow::ApplyAuthState does not tell the sign-in screen when it shows and when it is gone")
+	}
+}
+
+// A service the server switched off keeps its place, greyed, and takes the
+// click: no sign-in starts, and the sign-in screen's own error line says it is
+// off and what to do instead.
+func TestAServiceThatIsOffStartsNoSignIn(t *testing.T) {
+	button := stripLineComments(ReadAppSource(t, "SsoButton.cpp"))
+	if !strings.Contains(functionBody(button, "winrt::hstring SsoOffLine(sso::Provider provider)"),
+		`Format("sign_in_method_off", Localized(sso::ServiceNameKey(provider)))`) {
+		t.Error("SsoOffLine does not name the service")
+	}
+	off := functionBody(button, "void SsoButton::SetOff(bool off)")
+	if !strings.Contains(off, "ApplyOffOpacity(root_, off);") {
+		t.Error("SsoButton::SetOff does not grey the button")
+	}
+	for _, gone := range []string{"IsEnabled(", "Visibility("} {
+		if strings.Contains(off, gone) {
+			t.Errorf("SsoButton::SetOff has %s: a service that is off stays in its place and clickable", gone)
 		}
 	}
+
+	login := stripLineComments(ReadAppSource(t, "LoginPage.cpp"))
+	signOutRequireInOrder(t, "LoginPage::StartSsoSignIn",
+		functionBody(login, "void LoginPage::StartSsoSignIn(sso::Provider provider)"),
+		`if \(signInMethods_\.Off\(provider\)\) \{\s*SetInitialLoginError\(kit::SsoOffLine\(provider\)\);\s*return;`,
+		regexp.QuoteMeta("SetWalletSignInEnabled(false);"),
+		regexp.QuoteMeta("Sdk().SignInWithSso("))
 }
 
 // One look: the four providers are one component and one style on both

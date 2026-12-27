@@ -17,6 +17,8 @@
 
 #include "AppLifetime.h"
 #include "BalanceGate.h"
+#include "ConnectOnLaunch.h"
+#include "CrashReports.h"
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
 #include "InstanceHandover.h"
@@ -53,6 +55,11 @@ class AppController {
   ~AppController();
 
   void Start();
+  // What the runs before this one left by crashing (App::OnLaunched took it), for
+  // the question once the first screen shows. Before Start; nullptr asks nothing.
+  void SetCrashReports(std::shared_ptr<urnet::CrashReportStore> store);
+  // Whether to ask to send them, and the answer; nullptr when nothing is kept.
+  CrashReportPrompt* crashReports() { return crashReports_.get(); }
   // End the app, once: the first call wins and every later one returns at
   // once. Every ending stops the app's own work and exits; the tray menu's
   // Quit also stops the tunnel and the provider in the service, after the
@@ -121,6 +128,12 @@ class AppController {
   // read once at Start and kept here, its one reader. UI thread.
   bool SlowInternetNotify() const { return slowNotify_; }
   void SetSlowInternetNotify(bool on);
+  // Settings > General: "Connect automatically when the app starts"
+  // (ConnectOnLaunch.h). A preference of this installation, in app_prefs.json
+  // beside Advanced Mode, default OFF: a change is the next launch's, and
+  // connects nothing now. UI thread.
+  bool ConnectsOnLaunch() const { return connectsOnLaunch_; }
+  void SetConnectsOnLaunch(bool on);
   // Settings > General: "Trial reminder", whether the app posts the free
   // trial's reminder (SubscriptionState.h). A preference of this installation,
   // in app_prefs.json beside Advanced Mode, default on: read once at Start and
@@ -203,10 +216,20 @@ class AppController {
   // is up (a tunnel up at the start is recorded as a connection first, which
   // the sdk reads as no absence at all).
   void ObserveWelcomeBack();
+  // ---- the crash reports' question (CrashReports.h) ----
+  // The sdk's controller on the network space in use, from the first screen on,
+  // signed in or not, and its question in the window. At each presentation,
+  // each auth push (a network space replaced comes with one) and each change
+  // the controller tells.
+  void ObserveCrashQuestion();
   // The product-updates prompt at each return of the signed-in window to the
   // foreground. The run's first presentation asks through the welcome back,
   // which offers the prompt when it shows nothing (MainWindow::OfferWelcomeBack).
   void ObserveProductUpdatesPrompt();
+  // A pass that only looks for a running session said what it found
+  // (SdkHost::SetSessionLookedForHandler): the first one after a launch decides
+  // whether the launch connects by itself.
+  void OnSessionLookedFor(bool sessionRuns);
   // What the tray does for one of the tracker's actions.
   void ApplyClientLimitTray(const std::string& action);
   // The window's copy of the notice (visible window only; resynced on show).
@@ -402,6 +425,8 @@ class AppController {
   std::unique_ptr<sidecar::burner::PasskeyPlugin> passkeyPlugin_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
+  // after sdk_ too, for the same reason
+  std::unique_ptr<CrashReportPrompt> crashReports_;
   UpdateChecker updates_;
   TrayIcon tray_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue uiThread_{nullptr};
@@ -485,6 +510,10 @@ class AppController {
   // Settings > General's "Notify me when my internet is slow"
   // (SetSlowInternetNotify)
   bool slowNotify_ = true;
+  // "Connect automatically when the app starts" (SetConnectsOnLaunch), and this
+  // launch's one connect by it
+  bool connectsOnLaunch_ = false;
+  ConnectOnLaunch connectOnLaunch_;
   // The dwell's next step with no new reading (one-shot), and while the tray
   // says slow, the numbers' refresh: the listener carries them only with a
   // change of level.

@@ -83,6 +83,16 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 		{"BittensorKeySheets.cpp", "void ClaimRelaySheet::StartClaimNow(", []string{
 			"claiming_ = true;", "stillWorking_.Start();", "claimNow_(", "if (!self) return;",
 			"self->claiming_ = false;", "self->stillWorking_.Stop();"}},
+		// a signing that holds the Key screen: under its notice and under the two
+		// words' button
+		{"BittensorKeySheets.cpp", "void BittensorKeySheet::BuildMain(", []string{
+			`Loc("bittensor_key_signing")`, "children.Append(stillWorking_.Line());", "break;"}},
+		{"BittensorKeySheets.cpp", "void BittensorKeySheet::BuildConfirm(", []string{
+			"children.Append(confirmButton_);", "children.Append(stillWorking_.Line());"}},
+		{"BittensorKeySheets.cpp", "void BittensorKeySheet::Refresh(", []string{
+			"BuildMain();", "BuildConfirm();", "if (screen_.busy) {", "stillWorking_.Start();", "stillWorking_.Stop();"}},
+		{"BittensorKeySheets.cpp", "void BittensorKeySheet::Build(", []string{
+			"self->closed_ = true;", "self->stillWorking_.Stop();"}},
 		// the balance code redeem: under the code
 		{"BalanceSheets.cpp", "void RedeemCodeSheet::Build(", []string{
 			"formPanel_.Children().Append(errorText_);", "formPanel_.Children().Append(stillWorking_.Line());"}},
@@ -116,7 +126,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 	}{
 		{"SettingsSheets.h", "StillWorkingLine stillWorking_;", 3},
 		{"ApiKeysPage.h", "StillWorkingLine stillWorking_;", 1},
-		{"BittensorKeySheets.h", "StillWorkingLine stillWorking_;", 1},
+		{"BittensorKeySheets.h", "StillWorkingLine stillWorking_;", 2},
 		{"BalanceSheets.h", "StillWorkingLine stillWorking_;", 1},
 		{"SettingsPage.h", "urnw::StillWorkingLine feedbackStillWorking_;", 1},
 	} {

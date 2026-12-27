@@ -627,7 +627,7 @@ func TestEveryContentDialogTakesTheTheme(t *testing.T) {
 	}
 	settings := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	quitRequireSequence(t, "rows::MakeSheet",
-		DefinitionBody(t, "SettingsSheets.cpp", settings, "ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {"),
+		DefinitionBody(t, "SettingsSheets.cpp", settings, "ContentDialog MakeSheet(XamlRoot const& root, hstring const& title,"),
 		regexp.QuoteMeta("ContentDialog dialog;"), regexp.QuoteMeta("theme::Track(dialog);"), regexp.QuoteMeta("return dialog;"))
 }
 

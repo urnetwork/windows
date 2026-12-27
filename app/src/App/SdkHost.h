@@ -331,7 +331,9 @@ struct PerformanceSettings {
   ConnectionMode mode = ConnectionMode::Auto;
   bool fixedIp = false;       // window size pinned to [1,1]
   bool allowDirect = false;   // inverse of the "Strong Anonymization" toggle
-  bool postQuantum = false;   // "Post Quantum Encryption" toggle (not inverted)
+  // "Post Quantum Encryption" as stored, to show: the Advanced editor's switch
+  // writes it, and SetPerformanceSettings leaves it as it is
+  bool postQuantum = false;
 };
 
 // The sdk's window type for a mode: Web is quality, Streaming speed, Auto auto.
@@ -657,63 +659,14 @@ struct ReliabilitySnapshot {
   bool remoteConnected = false;
   // NULLOPT MEANS "NOTHING IS IN FORCE", NOT "EVERYTHING IS OFF".
   //
-  // getReliabilitySettings() returns null when the device has no multi client
-  // to override — the reliability stack is running on its own defaults. A
-  // zero-initialised ReliabilitySettings is a DIFFERENT thing: writing one back
-  // installs an all-zero override that disables the whole stack, and the
-  // sync re-apply latches it. This bug has shipped once already. Never
-  // substitute a default-constructed struct for a nullopt read on the WRITE
-  // path; the read path may substitute one for DISPLAY only.
+  // getReliabilitySettings() returns null when the device has no multi client,
+  // which is what the developer screen reads as "not connected". The app never
+  // writes these settings: a write is an override of the connection, and a
+  // zero-initialised one disables the whole reliability stack.
   std::optional<urnet::ReliabilitySettings> settings;
   std::optional<urnet::ReliabilityMetrics> metrics;
   std::vector<urnet::Exit> exits;
   std::vector<urnet::DestinationExit> destinationExits;
-  // D6: the probe suite. Running state and the last results ride the same
-  // snapshot as everything else so the screen has ONE consistent read per poll
-  // rather than a second, separately-timed one that can disagree with the exits
-  // table about which session it describes.
-  bool probeSuiteRunning = false;
-  std::vector<urnet::ProbeResult> probeResults;
-};
-
-// The actions on the reliability bridge.
-//
-// D6 correction: an earlier version of this comment said none of these returns
-// anything the C ABI preserves. That was wrong for two of them. migrateExit and
-// probeAllExits are declared `int64_t` on DeviceRemote (urnetwork_sdk.hpp:10122,
-// 10140) and their exports carry it, so "Migrated N flows" is available and is
-// now reported. The other four really are void and "requested" remains the
-// ceiling for them.
-enum class ReliabilityAction {
-  ResetMetrics,
-  ResetSettings,
-  ProbeAllExits,         // returns a count
-  SimulateNetworkChange,
-  Sync,
-  MigrateExit,  // the only one that reads exitClientId; returns a count
-};
-
-// What an action actually did, as opposed to what was asked for.
-//
-// `issued` is the old bool: the call reached a live device and did not throw.
-// `count` is only meaningful when `hasCount` is set, which happens for exactly
-// the two actions whose SDK signature returns int64_t. A caller must not render
-// a count for the void actions — a hardcoded 0 there reads as "migrated nothing"
-// when the truth is "this action has nothing to report".
-//
-// `declined` is the NEGATIVE return, and it was found by RUNNING this, not by
-// reading it: migrateExit against an exit that is not in the window returns -1,
-// and the first version of this struct rendered that verbatim as "affected -1".
-// A negative is a NOT-FOUND SENTINEL, not a flow count — those are different
-// answers and only one of them is a number.
-//
-// Zero is NOT a sentinel. "Migrated 0 flows" is a real and useful result, so
-// the test is `< 0` and must never be relaxed to `<= 0`.
-struct ReliabilityActionResult {
-  bool issued = false;
-  bool hasCount = false;
-  bool declined = false;
-  int64_t count = 0;
 };
 
 class SdkHost {
@@ -1051,13 +1004,12 @@ class SdkHost {
   bool HasPendingAuthJwt();
 
   // ---- the single sign-on stack (SsoStack.h, sdk sso_sign_in_methods.go) ----
-  // The stack both screens show: the sdk's SignInStack with no api list
-  // (urnet::signInStack(nullopt, ...)), its default providers that this build
-  // runs (sso::BuildMethods), in the stack's order: Google, Apple, Microsoft
-  // and X once the sdk's default lists all four. No screen asks the api which
-  // providers it completes (owner, 2026-12-07: "assume microsoft and x will be
-  // there on the next app release. we can't ping the api when the app
-  // opens"). Empty if the sdk answers nothing (logged once).
+  // The stack of the Add sign-in method sheet, and of the sign-in screen while
+  // the sdk's rows are not open (SignInMethods.h, which asks the server once
+  // that screen shows): the sdk's SignInStack with no api list (urnet::signInStack(nullopt, ...)), its
+  // default providers that this build runs (sso::BuildMethods), in the stack's
+  // order. Nothing is asked here. Empty if the sdk answers nothing (logged
+  // once).
   static std::vector<sso::Provider> SignInStack();
 
   // ---- network server (iOS NetworkServerSheet parity) ----------------------
@@ -1422,6 +1374,10 @@ class SdkHost {
   // session nothing is selected, so it is best available, as SelectedLocation
   // answered then.
   void ConnectSelected();
+  // The launch's one connect (ConnectOnLaunch.h): ConnectSelected, but to the
+  // location the user connected to last, which the sdk keeps over a restart. No
+  // session runs then, so there is no selection yet.
+  void ConnectOnLaunch();
   void Disconnect();
   // The start-connect gate's app side; the decision is the sdk's (StartGate).
   // upgrade shows the upgrade path in place of a blocked connect, and is
@@ -1458,6 +1414,14 @@ class SdkHost {
   // Called on the UI thread, inside the gesture or the fetch's settle.
   void SetStartWaitHandler(std::function<void(StartWaitChange)> handler) {
     onStartWait_ = std::move(handler);
+  }
+  // A pass that only looks for a running session (EnsureSession) learned what the
+  // service runs: whether it adopted one, or found none. Not told while the
+  // service does not answer; the watchdog's next pass tells then. The launch's
+  // one connect waits for it (ConnectOnLaunch.h). Called on the session worker,
+  // outside every lock.
+  void SetSessionLookedForHandler(std::function<void(bool sessionRuns)> handler) {
+    onSessionLookedFor_ = std::move(handler);
   }
   // Whether a start waits on its balance now, for a window that shows after
   // it began. UI thread.
@@ -1506,7 +1470,9 @@ class SdkHost {
   // ATTACH to a live service session if one is running, off the calling
   // thread, WITHOUT connecting to anything — and WITHOUT starting a session
   // that is not already there (D8, owner decision: the tunnel starts only on
-  // an explicit Connect gesture; a reattach is not a start). `reason` names
+  // an explicit Connect gesture, or for the user's own "Connect automatically
+  // when the app starts", which presses Connect at a launch and does not come
+  // through here; a reattach is not a start). `reason` names
   // the caller in the log. Same worker, same guarantees as the connect entry
   // points above.
   //
@@ -1861,10 +1827,13 @@ class SdkHost {
   void SetNameReturnHandler(std::function<void(std::string url)> handler);
 
   // ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ----
-  // One controller, open while the window presents with a session, as the
-  // connect screen is (SubscribeDrawer, ClosePresentationLocked): the connect
-  // pane's Advanced row draws its chips from it, and the editor all of it while
-  // it shows. Every rule of the panel is the controller's: the settings with
+  // One controller: the session device's while the window presents with a
+  // session, as the connect screen is (SubscribeDrawer,
+  // ClosePresentationLocked), and with none the space's saved settings' (sdk
+  // Api.OpenAdvancedSettingsViewController), so they can be changed before a
+  // connect. The connect pane's Advanced row draws its chips from it, and the
+  // editor all of it while it shows. Every rule of the panel is the
+  // controller's: the settings with
   // their steppers' bounds and the row's chips, which rows pick and why one is
   // greyed, the carriers (asked only while the picker wants them), Fixed IP's
   // backup, the exit filter status, and the speed check with its button and
@@ -1872,8 +1841,9 @@ class SdkHost {
   // the api: the settings, their bounds and chips are local reads made as it
   // opens, so its snapshot read right after is loaded, and goes to the page at
   // once. Then each snapshot its listener hears, on the sdk's thread, under no
-  // lock of this host's: the page marshals. A session that ends closes it, and
-  // the page hears an empty snapshot (not Loaded).
+  // lock of this host's: the page marshals. A session that ends closes its
+  // own, and the page shows on until the saved settings' first; with none to
+  // open it hears an empty snapshot (not Loaded).
   void SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler);
   // The newest snapshot handed on, empty (not Loaded) with none: a copy, safe
   // on the UI thread, for a row or an editor built before the next push.
@@ -1888,6 +1858,24 @@ class SdkHost {
   // opened again under the picker (the drawer's bring-up, a new session)
   // wants them too. Posted only when it changes. Any thread.
   void SetAdvancedCarriersWanted(bool wanted);
+
+  // ---- the Optimize row (sdk Device.OpenOptimizeViewController) ----
+  // One controller, open while the window presents with a session, as the
+  // connect screen is (SubscribeDrawer, ClosePresentationLocked). The run is
+  // the device's, in the service: it starts by itself for a new window with no
+  // screen open, and closing the controller never ends one, so a window shown
+  // again reads the run that goes on. The snapshot is complete right from the
+  // open and goes to the page at once, then each one its listener hears, on the
+  // sdk's thread, under no lock of this host's: the page marshals. Each handing
+  // on is a whole snapshot; a session that ends hands on an empty one (not
+  // Shown), which is also what a service without Optimize gives.
+  void SetOptimizeHandler(std::function<void(urnet::OptimizeSnapshot)> handler);
+  // The newest snapshot handed on, empty with none: a copy, safe on the UI
+  // thread, for a row built before the next push.
+  urnet::OptimizeSnapshot Optimize();
+  // The tap: starts a run on the write worker. The sdk drops it where it takes
+  // none (a run goes on, or there is nothing to choose between).
+  void StartOptimize();
 
   // ---- the earnings email row (sdk Api.OpenAccountPreferencesViewController) ----
   // The account Settings switch for the epoch earnings email, beside product
@@ -2342,12 +2330,16 @@ class SdkHost {
   // bootstraps and connect passes) and a DeviceRemote setter holds the
   // device's state lock through its rpc, up to the rpc timeout. What a write
   // changes comes back through the handlers below, from that worker.
-  // Connection mode / fixed ip / strong anonymization / post quantum -> device
-  // performance profile. Always writes a profile — Auto carries window_type
-  // "auto" with no window size — so the orthogonal settings (allowDirect,
-  // postQuantum) persist and apply in every mode (macOS DeviceManager
-  // createPerformanceProfile parity). Persisted in the app LocalState.
+  // Connection mode / fixed ip / strong anonymization -> device performance
+  // profile, with the Advanced settings as they are. Always writes a profile —
+  // Auto carries window_type "auto" with no window size — so the orthogonal
+  // settings (allow direct, post quantum) persist and apply in every mode
+  // (macOS DeviceManager createPerformanceProfile parity). Persisted in the
+  // app LocalState.
   void SetPerformanceSettings(const PerformanceSettings& settings);
+  // The no-post-quantum-exits notice's second choice: the Advanced editor's
+  // Post Quantum Encryption switch off (sdk LocalState.SetPostQuantumEncryption).
+  void TurnOffPostQuantum();
   // Ad/tracker blocker: the device applies and persists it; the app stores nothing.
   void SetBlockerEnabled(bool on);
   // Always use extenders (sdk EXTENDER-ALWAYS.md), the extender panel's
@@ -2519,76 +2511,14 @@ class SdkHost {
   void SetAppSplitHandler(std::function<void()> h);
 
   // ---- reliability / developer surface -------------------------------------
-  // All three take mutex_ and issue synchronous RPCs to the service, so they
-  // BLOCK. Never call them from the UI thread; the developer page runs them on
-  // a worker and marshals the result back. Taking mutex_ is also what
-  // serialises them against each other, which the read-modify-write below
-  // depends on (iOS gets the same property from its serial bridgeQueue).
+  // Both take mutex_ and issue synchronous RPCs to the service, so they BLOCK.
+  // Never call them from the UI thread; the developer page runs them on a
+  // worker and marshals the result back.
   ReliabilitySnapshot ReadReliability();
 
-  // Read-modify-write of the WHOLE ReliabilitySettings struct from a FRESH
-  // read — never from a cached snapshot, because every field the caller does
-  // not touch is written back verbatim and a stale snapshot would revert
-  // whatever changed underneath it.
-  //
-  // A NULLOPT fresh read is a NO-OP, not a write of a zeroed struct: see
-  // ReliabilitySnapshot::settings. Returns the settings the device actually
-  // applied (read back after the write), or nullopt if there was nothing to
-  // write to.
-  std::optional<urnet::ReliabilitySettings> UpdateReliabilitySettings(
-      const std::function<void(urnet::ReliabilitySettings&)>& mutate);
-
-  // `issued` is false when there is no session or the rpc threw. A void version
-  // of this let the developer screen render "Requested: sync" on a screen that
-  // simultaneously said there was no session.
-  //
-  // For MigrateExit and ProbeAllExits the result also carries the SDK's own
-  // count (hasCount), so those two can report what they DID rather than what
-  // was asked. For the other four "issued" is still the ceiling.
-  ReliabilityActionResult RunReliabilityAction(ReliabilityAction action,
-                                               const std::string& exitClientId = {});
-
-  // ---- D6: fault injection + the probe suite --------------------------------
-  //
-  // The stale comment these replaced said dropExit/stallExit/shuffleExits and
-  // the probe suite were DeviceLocal-only with no DeviceRemote equivalent. They
-  // have all seven been on DeviceRemote since S1 (urnetwork_sdk.hpp:10114-10150,
-  // exported at urnetwork_sdk.def:334-370), which is why this section exists.
-  //
-  // These are FAULT INJECTION: they deliberately degrade a live connection.
-  // Two rules follow from that and neither is optional:
-  //
-  //   1. IMMEDIATE-OR-NOTHING. Never queue one into sync state and never retry
-  //      client-side. A dropped exit replayed after an RPC reconnect drops a
-  //      DIFFERENT, healthy exit minutes later, which is the bug S1 fixed and
-  //      which the SDK now pins with TestDeviceRemoteAdvancedModeActionsAreNever
-  //      Queued. Every method here is one call under the lock, and a throw is
-  //      reported, not retried.
-  //   2. The log must NAME the exit. These are destructive by design and
-  //      Advanced Mode does not gate them behind a modal, so the log is the only
-  //      record of what was done to which exit.
-  //
-  // Same threading contract as the three above: they take mutex_, they issue a
-  // synchronous rpc, they BLOCK. Never call from the UI thread.
-
-  // Force the exit out of the window. Returns false when there was no session,
-  // the rpc threw, or the SDK declined (no such exit / no multi client).
-  bool DropExit(const std::string& exitClientId);
-  // Mark the exit stalled (or clear it). urnet::Exit carries no stalled flag, so
-  // the client cannot render current state — the caller offers both directions.
-  bool StallExit(const std::string& exitClientId, bool stalled);
-  // Reshuffle the whole exit window. Device-wide, not per-exit.
-  void ShuffleExits();
-
-  // Start the probe suite. A nullopt config asks the SDK for its own default
-  // (urnet::getDefaultProbeSuiteConfig) rather than a zeroed struct, which would
-  // be a suite with zero concurrency and zero timeout.
-  bool StartProbeSuite(const std::optional<urnet::ProbeSuiteConfig>& config = std::nullopt);
-  void StopProbeSuite();
-  bool ProbeSuiteRunning();
-  // ReadSdkList-guarded: Go marshals a nil slice as the 4-byte document `null`
-  // and the unwrap throws type_error.302. Empty, never an exception.
-  std::vector<urnet::ProbeResult> GetProbeResults();
+  // Zeroes the measured counters, so a run starts clean. It changes nothing
+  // about the connection.
+  void ResetReliabilityMetrics();
 
   // Accessors for the UI/view models to drive the SDK directly.
   bool apiReady() { return api_.has_value(); }
@@ -2940,7 +2870,7 @@ class SdkHost {
   // finishing cannot be dropped.
   void SessionWorkerLoop();
   // Apply the request's connect intent, reading the selection for a Selected
-  // one (ConnectSelected). Caller holds mutex_.
+  // one (ConnectSelected, ConnectOnLaunch). Caller holds mutex_.
   void ConnectLocked(const SessionRequest& request);
   // Row-click support (see ConnectFromRow). Whether the session is already
   // driving at the clicked target: `matches` is handed the SDK's own selected
@@ -3301,6 +3231,16 @@ class SdkHost {
   // armed floor for the reconnect, kill switch on or off (stop_tunnel with
   // hold; owner rule, 2026-12-16).
   void TeardownSessionLocked(bool stopTunnel = true, bool hold = false);
+  // Puts the stored sign-in back on api_, the user jwt or this device's client
+  // (the sdk's restoreApiAuthorization, which reads it). A session's DeviceRemote owns the
+  // api's credential, and its close leaves the api with none (sdk
+  // Api.closeDeviceOwner), so every teardown that leaves the person signed in
+  // calls this right after it, even one that failed: the balance, the referral
+  // code, the preferences and the wallet are read with no session too. It names
+  // the store the jwt is renewed in again, which that drops. A sign-out and a
+  // quit don't, and a network switch and a registration install their own.
+  // Caller holds mutex_.
+  void RestoreApiAuthorizationLocked();
   // The Api Initialize created or ApplyNetworkServer replaced: the client info
   // its requests and connect auths carry, "windows" and this build's version
   // (server session/REVOKE-UI-FINAL.md §1.13, the last use the Sessions page
@@ -3580,6 +3520,8 @@ class SdkHost {
   std::function<void()> startWaitAgain_;
   const char* startWaitWhat_ = "";
   std::function<void(StartWaitChange)> onStartWait_;
+  // set before Initialize, whose resume pass tells it (SetSessionLookedForHandler)
+  std::function<void(bool)> onSessionLookedFor_;
   // The sdk reads a stale balance: the start waits, and its answer
   // (StartGateAnswered) runs it, unless a newer tap, a disconnect or a
   // sign-out came first. Returns the wait's token.
@@ -3679,15 +3621,32 @@ class SdkHost {
   std::uint64_t advancedVcGeneration_ = 0;
   bool advancedVcHeard_ = false;
   urnet::AdvancedSettingsSnapshot advancedSnapshot_;
+  // The Optimize row's controller, its listener and the page's handler, held
+  // and published the same way: optimizeVcMutex_ a leaf lock, and
+  // optimizePublishMutex_ ordering the pushes with the open's generation,
+  // whether its listener has spoken, and the newest snapshot handed on.
+  std::mutex optimizeVcMutex_;
+  std::shared_ptr<urnet::OptimizeViewController> optimizeVc_;
+  std::optional<urnet::Sub> optimizeVcSub_;
+  std::function<void(urnet::OptimizeSnapshot)> optimizeHandler_;
+  std::mutex optimizePublishMutex_;
+  std::uint64_t optimizeGeneration_ = 0;
+  bool optimizeHeard_ = false;
+  urnet::OptimizeSnapshot optimizeSnapshot_;
+  // Open on the session's device, its snapshot handed to the page at once, and
+  // close, the page told there is none when `tellPage`; caller holds mutex_
+  void OpenOptimizeLocked();
+  void CloseOptimizeLocked(bool tellPage);
+  void PushOptimize(std::uint64_t generation, urnet::OptimizeSnapshot snapshot, bool heard);
   // whether the carrier picker shows (SetAdvancedCarriersWanted): an open
   // tells its controller
   std::atomic<bool> advancedCarriersWanted_{false};
-  // opens it on the session's device, closing one before it; caller holds
-  // mutex_ (SubscribeDrawer)
+  // opens it on the session's device, or over the saved settings with none,
+  // closing one before it; caller holds mutex_ (SubscribeDrawer, a space's
+  // first read, a session's end)
   void OpenAdvancedSettingsLocked();
-  // closes the open one, and with `tellPage` hands the page an empty
-  // snapshot; caller holds mutex_ (ClosePresentationLocked, an open)
-  void CloseAdvancedSettingsLocked(bool tellPage);
+  // closes the open one; caller holds mutex_ (ClosePresentationLocked, an open)
+  void CloseAdvancedSettingsLocked();
   // hands the page `snapshot` of the controller of `generation`, unless it
   // closed since; `heard` is the listener's, the open's read is not
   void PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard);

@@ -17,11 +17,13 @@
 #include <iterator>
 
 #include "ConnectionRegionSheet.h"  // RegionDisplayName: a country's name in the reader's language
+#include "DialogDismiss.h"
 #include "EmojiKeyboard.h"
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
 #include "Sdk.h"
+#include "SettingsSheets.h"  // rows::Lookup
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "Strings.h"
 #include "Theme.h"  // every sheet here takes the app's theme (MakeDialog)
@@ -78,6 +80,7 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   return dialog;
 }
 
@@ -951,22 +954,28 @@ UIElement EmojiTagSheet::BuildDraftRow() {
 // rows of kEmojiKeysPerRow. One group at a time keeps the dialog light; the
 // strip is the only navigation and it is entirely emoji, so it needs no words.
 UIElement EmojiTagSheet::BuildKeyboard() {
+  namespace automation = winrt::Microsoft::UI::Xaml::Automation;
   StackPanel keyboard;
   keyboard.Spacing(6);
 
   groupStrip_ = StackPanel();
   groupStrip_.Orientation(Orientation::Horizontal);
   groupStrip_.Spacing(2);
+  groupStrip_.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
+  groupStrip_.BorderBrush(colors::MakeBrush(colors::kBorderStrong));
   auto const& groups = emoji::Groups();
   for (size_t i = 0; i < groups.size(); ++i) {
-    Button tab;
+    RadioButton tab;
+    tab.Style(rows::Lookup(L"UrTabStyle"));
     tab.Content(winrt::box_value(EmojiText(emoji::EncodeUtf8(groups[i].icon))));
     tab.Width(kEmojiKeySize);
     tab.Height(36);
     tab.Padding(ThicknessHelper::FromUniformLength(0));
     tab.FontSize(18);
-    tab.Click([weak = weak_from_this(), i](auto const&, auto const&) {
-      if (auto self = weak.lock()) self->ShowGroup(i);
+    automation::AutomationProperties::SetName(tab, EmojiText(emoji::EncodeUtf8(groups[i].icon)));
+    tab.Checked([weak = weak_from_this(), i](auto const&, auto const&) {
+      auto self = weak.lock();
+      if (self && self->group_ != i) self->ShowGroup(i);
     });
     groupButtons_.push_back(tab);
     groupStrip_.Children().Append(tab);
@@ -991,7 +1000,7 @@ void EmojiTagSheet::ShowGroup(size_t index) {
   if (index >= groups.size()) return;
   group_ = index;
   for (size_t i = 0; i < groupButtons_.size(); ++i) {
-    groupButtons_[i].Background(i == index ? colors::SheetCardBrush() : nullptr);
+    groupButtons_[i].IsChecked(i == index);
   }
   keysPanel_.Children().Clear();
   keys_.clear();

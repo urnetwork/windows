@@ -586,10 +586,9 @@ func TestSlowInternetSettingWiring(t *testing.T) {
 }
 
 // The windows app looks up exactly these slow-internet keys: the tray's and
-// the balloon's, the Settings toggle, and the A+ pill's. The Apple-only "Slow"
-// and the Live Activity toggle never; nor what only the old pill and its
-// flyout used, "Fallback connection", the flyout's body and "Delays cleared",
-// which the store has deprecated for windows.
+// the balloon's, the Settings toggle, and the A+ pill's. Never what only the old
+// pill and its flyout used, "Fallback connection", the flyout's body and
+// "Delays cleared", which the store has deprecated for windows.
 func TestSlowInternetLooksUpTheWindowsKeys(t *testing.T) {
 	want := []string{
 		"slow_internet",

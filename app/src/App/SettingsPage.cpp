@@ -562,6 +562,16 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   Supporting(startupSidecarLine_, Loc("settings_startup_sidecar_line"));
   ShowStartupSidecarLine(startupSidecarLineShown_);
 
+  // Connect automatically when the app starts (ConnectOnLaunch.h), as on Linux:
+  // a preference of this installation, off until the user turns it on. It
+  // changes the next launch and connects nothing now, as its note says.
+  connectOnLaunch_ = ToggleRow(card, Loc("conn_connect_on_launch"), Loc("conn_connect_on_launch_note"));
+  ApplyConnectOnLaunch();
+  connectOnLaunch_.Toggled([this](auto const&, auto const&) {
+    if (applyingConnectOnLaunch_) return;  // the read wrote it; do not echo it back
+    urnw::pages::SetConnectsOnLaunch(connectOnLaunch_.IsOn());
+  });
+
   TextBlock unused{nullptr};
   surveyRow_ = NavRow(card, Loc("settings_rate_urnetwork"), unused);
   surveyRow_.Click([this](auto const&, auto const&) { w_.OpenSurvey(); });
@@ -818,8 +828,8 @@ void SettingsPage::BuildAdvancedFoldSection(Panel const& host) {
   advancedModeFold_ = ToggleRow(
       card, Adv("adv_advanced_mode", L"Advanced mode"),
       Adv("adv_advanced_mode_note",
-          L"Show raw values, identifiers, the connection inspector and the "
-          L"reliability tuning surface across the app."));
+          L"Show raw values, identifiers and the connection inspector "
+          L"across the app."));
   advancedModeFold_.IsOn(Sdk().CurrentAdvancedMode());
   advancedModeFold_.Toggled([this](auto const&, auto const&) {
     if (applyingAdvancedMode_) return;  // the apply path wrote it; do not echo back
@@ -877,8 +887,8 @@ void SettingsPage::BuildAdvancedSection(Panel const& host) {
   advancedMode_ = ToggleRow(
       advancedModeHost_, Adv("adv_advanced_mode", L"Advanced mode"),
       Adv("adv_advanced_mode_note",
-          L"Show raw values, identifiers, the connection inspector and the "
-          L"reliability tuning surface across the app."));
+          L"Show raw values, identifiers and the connection inspector "
+          L"across the app."));
   advancedMode_.IsOn(Sdk().CurrentAdvancedMode());
   advancedMode_.Toggled([this](auto const&, auto const&) {
     if (applyingAdvancedMode_) return;  // the apply path wrote it; do not echo back
@@ -1600,6 +1610,21 @@ void SettingsPage::ApplyLaunchAtStartup() {
   applyingLaunchAtStartup_ = false;
 }
 
+void SettingsPage::ApplyConnectOnLaunch() {
+  if (!connectOnLaunch_) return;  // the section is not built yet
+  applyingConnectOnLaunch_ = true;
+  connectOnLaunch_.IsOn(urnw::pages::ConnectsOnLaunch());
+  applyingConnectOnLaunch_ = false;
+}
+
+void SettingsPage::TurnOnAutoConnect() {
+  const bool launches = urnw::SetLaunchAtStartup(true);
+  urnw::pages::SetConnectsOnLaunch(true);
+  ApplyLaunchAtStartup();
+  ApplyConnectOnLaunch();
+  if (!launches) snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
 void SettingsPage::ApplyConnectionReminders() {
   if (!connectionReminders_) return;  // the section is not built yet
   applyingConnectionReminders_ = true;
@@ -1956,14 +1981,16 @@ winrt::fire_and_forget SettingsPage::ShowKillSwitchException() {
     body.TextWrapping(TextWrapping::Wrap);
     body.MinWidth(320);
     // the safety-rule exception depends on the kill switch, unlike the two
-    // above: off, that traffic leaves from the local ip; on, it is dropped
+    // above: off, the traffic it names leaves from the local ip; on, all of
+    // what the rules refuse is dropped
     TextBlock safetyRules;
     safetyRules.Text(Adv(
         "kill_switch_exception_unrecognized_encrypted",
-        L"When the kill switch is off, traffic that URnetwork safety rules keep "
-        L"off the network, such as unrecognized encrypted protocols, bypasses the "
-        L"VPN and uses your local public IP. With the kill switch on, that traffic "
-        L"is blocked."));
+        L"When the kill switch is off, some traffic that URnetwork safety rules "
+        L"keep off the network, such as SSH, FTP and unrecognized encrypted "
+        L"protocols, bypasses the VPN and uses your local public IP. Other traffic "
+        L"these rules refuse is blocked while you're connected. With the kill "
+        L"switch on, all of it is blocked."));
     safetyRules.FontSize(14);
     safetyRules.TextWrapping(TextWrapping::Wrap);
     safetyRules.MinWidth(320);

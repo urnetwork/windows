@@ -3,11 +3,17 @@
 
 #include "App.xaml.h"
 
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "AppController.h"
+#include "CrashHandler.h"
+#include "CrashRecord.h"
+#include "CrashReports.h"
 #include "Log.h"
+#include "Paths.h"
 #include "SingleInstance.h"
 #include "Startup.h"
 #include "Strings.h"
@@ -35,6 +41,10 @@ App::App() {
   // configuration, not only _DEBUG: Release is the build the owner runs.
   // Handled() is deliberately NOT set: masking it would leave a half-dead app.
   UnhandledException([](IInspectable const&, UnhandledExceptionEventArgs const& e) {
+    // First, while the process still stands: XAML ends it with a fail-fast, which
+    // no exception filter sees. The stack is this handler's, not the throw's.
+    const auto code = static_cast<std::uint32_t>(static_cast<std::int32_t>(e.Exception()));
+    urnw::RecordCrash(code != 0 ? code : urnw::crash::kStowedExceptionCode);
     const std::wstring message{e.Message()};
     urnw::LogError("app: unhandled exception: {}", urnw::Narrow(message));
 #if defined(_DEBUG)
@@ -58,6 +68,12 @@ void App::OnLaunched(LaunchActivatedEventArgs const&) {
   // XAML got this far at all.
   urnw::MarkLaunched();
   urnw::LogInfo("app: OnLaunched");
+
+  // What the last run left by crashing, before this run's files take its place:
+  // SdkInit points the sdk's logs, the file a Go panic writes among them, at the
+  // log directory, and InstallCrashHandler empties the record of a native crash.
+  const std::shared_ptr<urnet::CrashReportStore> crashReports = urnw::TakeCrashReports();
+  urnw::InstallCrashHandler(urnw::LogDir(/*isService=*/false));
 
   // A launch that fails here exits as every ending does: it begins exiting
   // first (SingleInstance.h), before the message box holds this thread, so a
@@ -84,6 +100,7 @@ void App::OnLaunched(LaunchActivatedEventArgs const&) {
 
   try {
     auto controller = std::make_unique<urnw::AppController>();
+    controller->SetCrashReports(crashReports);
     controller->Start();
     urnw::SetApp(std::move(controller));
   } catch (winrt::hresult_error const& e) {

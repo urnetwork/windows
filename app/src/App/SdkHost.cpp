@@ -516,19 +516,19 @@ SdkHost::~SdkHost() {
   storedSignInReader_.Stop();
   storedSettingsReader_.Stop();
   // and the Advanced settings' listener, which rebuilds the profile, and the
-  // Advanced panel's controller's and the earnings email row's controller's,
-  // which tell the page; then the exit filter status's reader
+  // Optimize row's and the earnings email row's controllers', which tell the
+  // page; then the exit filter status's reader
   {
     std::optional<urnet::Sub> advanced;
     {
       std::scoped_lock lock(advancedSettingsMutex_);
       advanced.swap(advancedSub_);
     }
-    std::optional<urnet::Sub> panel;
+    std::optional<urnet::Sub> optimize;
     {
-      std::scoped_lock lock(advancedVcMutex_);
-      panel.swap(advancedVcSub_);
-      advancedVcHandler_ = nullptr;
+      std::scoped_lock lock(optimizeVcMutex_);
+      optimize.swap(optimizeVcSub_);
+      optimizeHandler_ = nullptr;
     }
     std::optional<urnet::Sub> earningsEmail;
     {
@@ -559,6 +559,15 @@ SdkHost::~SdkHost() {
   StopSyncWatchdog();
   // And the provider-only statistics loop, which takes mutex_ to publish.
   StopProviderOnlyStats();
+  // The Advanced panel's controller's listener, which tells the page: after
+  // the workers above, whose last job can end a session, which opens the saved
+  // settings' controller.
+  {
+    std::optional<urnet::Sub> panel;
+    std::scoped_lock lock(advancedVcMutex_);
+    panel.swap(advancedVcSub_);
+    advancedVcHandler_ = nullptr;
+  }
   // Drain the session-request slot. The worker is detached by design (see
   // RequestSession) and a request mid-flight at destruction has always been a
   // shutdown race the process exit wins; but the row-click settle added a
@@ -848,6 +857,7 @@ bool SdkHost::Initialize() {
     WatchAppearanceLocked();
     WatchAdvancedLocked();
     OpenStoredSplitControllersLocked();
+    OpenAdvancedSettingsLocked();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.h)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
@@ -973,6 +983,8 @@ bool SdkHost::Initialize() {
     const std::uint64_t storedRevision = BeginStoredSignInRead();
     StoredSignIn stored = ReadStoredSignInFrom(*localState_);
     networkSpace_->restoreApiAuthorization();
+    // renewed in the local state from here on, session or not
+    if (!stored.byJwt.empty()) api_->setNetworkCredentialStore(*localState_);
     // A new account's saved sign-in (owner decision 10): its token with no
     // device client stored is the unregistered sign-in, which the sign-in page
     // offers to finish (RetryRegistration).
@@ -1013,7 +1025,9 @@ bool SdkHost::Initialize() {
       // notice channel, which exists precisely to carry "why this app is not
       // carrying traffic" without touching auth.
       //
-      // D8: "resume" REATTACHES ONLY. An app launch is not a Connect gesture,
+      // D8: "resume" REATTACHES ONLY. An app launch is not a Connect gesture
+      // (with "Connect automatically when the app starts" on, the controller
+      // presses Connect once this pass found nothing: ConnectOnLaunch.h),
       // so a launch that finds a live session adopts it (that is #40's whole
       // flow, unchanged) and a launch that finds none starts nothing — the
       // forensics have app-launch resumes installing capture routes on
@@ -2174,6 +2188,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       WatchAppearanceLocked();
       WatchAdvancedLocked();
       OpenStoredSplitControllersLocked();
+      OpenAdvancedSettingsLocked();
       events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), appVersion_,
                                                    ClientEventLocale());
       // the new space's re-engagement state, in its own local state dir: the
@@ -2193,6 +2208,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       // the new space's Api needs the new space's jwt, for the same reason
       // Initialize() does (see the note there)
       networkSpace_->restoreApiAuthorization();
+      if (!stored.byJwt.empty()) api_->setNetworkCredentialStore(*localState_);
       PublishStoredSignIn(storedRevision, std::move(stored));
       // and the new space's saved settings, as Initialize() reads them
       {
@@ -2466,7 +2482,8 @@ void SdkHost::ReadExitFilterStatusOnWorker() {
   NoteExitFilterStatus(generation, std::move(read));
 }
 
-// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController) ------
+// ---- the Advanced panel (sdk Device.OpenAdvancedSettingsViewController, and
+// Api.OpenAdvancedSettingsViewController with no session) ----------------------
 
 void SdkHost::SetAdvancedSettingsHandler(std::function<void(urnet::AdvancedSettingsSnapshot)> handler) {
   std::scoped_lock lock(advancedVcMutex_);
@@ -2480,19 +2497,26 @@ urnet::AdvancedSettingsSnapshot SdkHost::AdvancedSnapshot() {
 
 void SdkHost::OpenAdvancedSettingsLocked() {
   // caller holds mutex_. the page keeps what it shows until the new one's
-  // snapshot comes
-  CloseAdvancedSettingsLocked(/*tellPage=*/false);
-  if (!device_) return;
+  // snapshot comes, and hears an empty one when none opens
+  CloseAdvancedSettingsLocked();
   std::uint64_t generation = 0;
   {
     std::scoped_lock publishLock(advancedVcPublishMutex_);
     generation = ++advancedVcGeneration_;
     advancedVcHeard_ = false;
   }
+  if (!device_ && (!api_ || !localState_)) {
+    PushAdvancedSettings(generation, {}, /*heard=*/false);
+    return;
+  }
   std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
   std::optional<urnet::Sub> sub;
   try {
-    vc = std::make_shared<urnet::AdvancedSettingsViewController>(device_->openAdvancedSettingsViewController());
+    // with no session, over the space's saved settings: the next session's
+    // device takes them
+    vc = std::make_shared<urnet::AdvancedSettingsViewController>(
+        device_ ? device_->openAdvancedSettingsViewController()
+                : api_->openAdvancedSettingsViewController(*localState_));
     // held before anything else can throw, so a close always finds it
     {
       std::scoped_lock lock(advancedVcMutex_);
@@ -2514,7 +2538,10 @@ void SdkHost::OpenAdvancedSettingsLocked() {
     advancedVcSub_.swap(sub);
   }
   sub.reset();
-  if (!vc) return;
+  if (!vc) {
+    PushAdvancedSettings(generation, {}, /*heard=*/false);
+    return;
+  }
   // the snapshot at once, loaded (the settings, their bounds and chips are
   // read as it opens), so the row and the editor draw it: the listener tells
   // the changes after it
@@ -2525,7 +2552,7 @@ void SdkHost::OpenAdvancedSettingsLocked() {
   }
 }
 
-void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
+void SdkHost::CloseAdvancedSettingsLocked() {
   // caller holds mutex_. a snapshot in flight of the controller closing here
   // is not handed on
   {
@@ -2534,12 +2561,10 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   }
   std::shared_ptr<urnet::AdvancedSettingsViewController> vc;
   std::optional<urnet::Sub> sub;
-  std::function<void(urnet::AdvancedSettingsSnapshot)> handler;
   {
     std::scoped_lock lock(advancedVcMutex_);
     vc.swap(advancedVc_);
     sub.swap(advancedVcSub_);
-    handler = advancedVcHandler_;
   }
   sub.reset();
   if (!vc) return;
@@ -2549,13 +2574,6 @@ void SdkHost::CloseAdvancedSettingsLocked(bool tellPage) {
   } catch (const std::exception& e) {
     LogWarn("sdkhost: closing the advanced settings failed: {}", e.what());
   }
-  // the page hears there is no controller now
-  if (!tellPage) return;
-  {
-    std::scoped_lock publishLock(advancedVcPublishMutex_);
-    advancedSnapshot_ = urnet::AdvancedSettingsSnapshot{};
-  }
-  if (handler) handler(urnet::AdvancedSettingsSnapshot{});
 }
 
 void SdkHost::PushAdvancedSettings(std::uint64_t generation, urnet::AdvancedSettingsSnapshot snapshot, bool heard) {
@@ -2604,6 +2622,139 @@ void SdkHost::PostAdvancedAction(const char* what,
       action(*vc);
     } catch (const std::exception& e) {
       LogWarn("sdkhost: {} failed: {}", what, e.what());
+    }
+  });
+}
+
+// ---- the Optimize row (sdk Device.OpenOptimizeViewController) ----------------
+
+void SdkHost::SetOptimizeHandler(std::function<void(urnet::OptimizeSnapshot)> handler) {
+  std::scoped_lock lock(optimizeVcMutex_);
+  optimizeHandler_ = std::move(handler);
+}
+
+urnet::OptimizeSnapshot SdkHost::Optimize() {
+  std::scoped_lock publishLock(optimizePublishMutex_);
+  return optimizeSnapshot_;
+}
+
+void SdkHost::OpenOptimizeLocked() {
+  // caller holds mutex_. the page keeps what it shows until the new one's
+  // snapshot comes
+  CloseOptimizeLocked(/*tellPage=*/false);
+  if (!device_) return;
+  std::uint64_t generation = 0;
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    generation = ++optimizeGeneration_;
+    optimizeHeard_ = false;
+  }
+  std::shared_ptr<urnet::OptimizeViewController> vc;
+  std::optional<urnet::Sub> sub;
+  try {
+    vc = std::make_shared<urnet::OptimizeViewController>(device_->openOptimizeViewController());
+    // held before anything else can throw, so a close always finds it
+    {
+      std::scoped_lock lock(optimizeVcMutex_);
+      optimizeVc_ = vc;
+    }
+    // each snapshot that changes, on the controller's goroutine
+    sub = vc->addListener([this, generation](std::optional<urnet::OptimizeSnapshot> snapshot) {
+      if (snapshot) PushOptimize(generation, std::move(*snapshot), /*heard=*/true);
+    });
+    vc->start();
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: opening the optimize controller failed: {}", e.what());
+  }
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    optimizeVcSub_.swap(sub);
+  }
+  sub.reset();
+  if (!vc) {
+    // none opened: the page keeps no button that nothing answers
+    CloseOptimizeLocked(/*tellPage=*/true);
+    return;
+  }
+  // the snapshot at once, complete from the open: a run that goes on shows
+  try {
+    if (auto snapshot = vc->getSnapshot()) PushOptimize(generation, std::move(*snapshot), /*heard=*/false);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: reading the optimize controller failed: {}", e.what());
+  }
+}
+
+void SdkHost::CloseOptimizeLocked(bool tellPage) {
+  // caller holds mutex_. a snapshot in flight of the controller closing here
+  // is not handed on
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    ++optimizeGeneration_;
+  }
+  std::shared_ptr<urnet::OptimizeViewController> vc;
+  std::optional<urnet::Sub> sub;
+  std::function<void(urnet::OptimizeSnapshot)> handler;
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    vc.swap(optimizeVc_);
+    sub.swap(optimizeVcSub_);
+    handler = optimizeHandler_;
+  }
+  sub.reset();
+  if (vc) {
+    // a run goes on in the device
+    try {
+      vc->stop();
+      vc->close();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: closing the optimize controller failed: {}", e.what());
+    }
+  }
+  // the page hears there is no controller now
+  if (!tellPage) return;
+  {
+    std::scoped_lock publishLock(optimizePublishMutex_);
+    optimizeSnapshot_ = urnet::OptimizeSnapshot{};
+  }
+  if (handler) handler(urnet::OptimizeSnapshot{});
+}
+
+void SdkHost::PushOptimize(std::uint64_t generation, urnet::OptimizeSnapshot snapshot, bool heard) {
+  std::function<void(urnet::OptimizeSnapshot)> handler;
+  {
+    std::scoped_lock lock(optimizeVcMutex_);
+    handler = optimizeHandler_;
+  }
+  // one push at a time, in order: the listener's are in the controller's
+  // order, and the open's read is dropped once the listener has spoken
+  std::scoped_lock publishLock(optimizePublishMutex_);
+  if (generation != optimizeGeneration_) return;
+  if (heard) {
+    optimizeHeard_ = true;
+  } else if (optimizeHeard_) {
+    return;
+  }
+  optimizeSnapshot_ = snapshot;
+  if (handler) handler(std::move(snapshot));
+}
+
+void SdkHost::StartOptimize() {
+  PostWrite("optimize", [this] {
+    // through a reference, so a close that drops the host's cannot release
+    // the handle under the call; the controller returns at once
+    std::shared_ptr<urnet::OptimizeViewController> vc;
+    {
+      std::scoped_lock lock(optimizeVcMutex_);
+      vc = optimizeVc_;
+    }
+    if (!vc) {
+      LogInfo("sdkhost: 'optimize' dropped: its controller is closed");
+      return;
+    }
+    try {
+      vc->optimize();
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: optimize failed: {}", e.what());
     }
   });
 }
@@ -5446,7 +5597,13 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
               hello.rpc_listen_hostport);
     }
     // D8, owner decision: THE TUNNEL STARTS ONLY ON AN EXPLICIT CONNECT
-    // GESTURE. An EnsureSession — the resume path at launch, a network-server
+    // GESTURE. The one exception is the user's own switch, "Connect
+    // automatically when the app starts" (off until they turn it on): once a
+    // launch it presses Connect for them (AppController::OnSessionLookedFor,
+    // ConnectOnLaunch.h), which arrives here as that press does and not as an
+    // attach. This gate is the same for it.
+    //
+    // An EnsureSession — the resume path at launch, a network-server
     // change, the service-reconnect watchdog — may ADOPT a session that is
     // already running (a reattach changes nothing on the machine), and may do
     // nothing else. The cold start below this gate installs routes, DNS and a
@@ -6419,6 +6576,8 @@ void SdkHost::SubscribeDrawer() {
   // row's chips and the editor (it asks the api nothing until the carrier
   // picker wants carriers)
   OpenAdvancedSettingsLocked();
+  // and the Optimize row's, open with the connect screen the same way
+  OpenOptimizeLocked();
   // dns resolver settings + ad/tracker blocker
   presentationSubs_.push_back(device_->addDnsResolverSettingsChangeListener(
       [this](std::optional<urnet::DnsResolverSettings> settings) {
@@ -8650,9 +8809,6 @@ void SdkHost::SetPerformanceSettings(const PerformanceSettings& settings) {
   PostWrite("set performance settings", [this, settings] {
     std::scoped_lock lock(mutex_);
     WritePerformanceProfileLocked(settings);
-    // the no-device location list lists under the stored post-quantum
-    // setting, which its arming tells it (EnsureApiLocationsLocked)
-    locationsOpener_.Request();
   });
 }
 
@@ -8661,13 +8817,16 @@ void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings)
   // orthogonal settings (allow direct, post quantum encryption) persist and
   // apply in every mode (macOS DeviceManager createPerformanceProfile parity).
   // The sdk builds it: the window's sizes, Auto's most, residential exits only,
-  // the carrier and Fixed IP's backup come from the Advanced settings it keeps.
+  // the carrier, Fixed IP's backup and post-quantum encryption come from the
+  // Advanced settings it keeps.
   if (!localState_) return;
   const std::string windowType = WindowTypeFor(settings.mode);
   try {
-    const std::optional<urnet::PerformanceProfile> profile = localState_->buildPerformanceProfile(
-        windowType, settings.fixedIp, settings.allowDirect, settings.postQuantum);
-    localState_->setPerformanceProfile(profile);   // persistence
+    // built and saved in one step, so a change of the Advanced settings made
+    // meanwhile is never saved over
+    const std::optional<urnet::PerformanceProfile> profile =
+        localState_->saveConnectOptionsPerformanceProfile(windowType, settings.fixedIp,
+                                                          settings.allowDirect);
     if (device_) device_->setPerformanceProfile(profile);  // live device
   } catch (const std::exception& e) {
     LogWarn("sdkhost: set performance profile failed: {}", e.what());
@@ -8689,6 +8848,23 @@ void SdkHost::RebuildPerformanceProfile() {
     }
     // the same choices, built again with the Advanced settings as they are now
     WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));
+    // post-quantum encryption is one of them, and the no-device location list
+    // lists under it (EnsureApiLocationsLocked)
+    locationsOpener_.Request();
+  });
+}
+
+void SdkHost::TurnOffPostQuantum() {
+  PostWrite("turn off post-quantum", [this] {
+    std::scoped_lock lock(mutex_);
+    if (!localState_) return;
+    try {
+      // tells the Advanced settings' listener, which builds the profile again
+      // (RebuildPerformanceProfile)
+      localState_->setPostQuantumEncryption(false);
+    } catch (const std::exception& e) {
+      LogWarn("sdkhost: turn off post-quantum failed: {}", e.what());
+    }
   });
 }
 
@@ -9571,17 +9747,9 @@ AppSplitSheetState SdkHost::CurrentAppSplitSheet() {
 // The bridge ported for iOS (sdk#135) hangs off DeviceRemote, so every one of
 // these works over the rpc with no tunnel — which is the whole point of the
 // rpc-only mode.
-//
-// There used to be a "reachability holes" note here claiming dropExit,
-// stallExit, shuffleExits and the probe-suite getters were DeviceLocal-only
-// with NO DeviceRemote equivalent, so this app could not offer them. That was
-// true when it was written and stopped being true when S1 landed — and it then
-// sat here long enough to cost a later agent a scoping decision. All seven are
-// declared on DeviceRemote (urnetwork_sdk.hpp:10114-10150) and exported
-// (urnetwork_sdk.def:334-370). They are bridged below, under D6.
 
 ReliabilitySnapshot SdkHost::ReadReliability() {
-  // One lock hold for seven rpcs, deliberately: the alternative is seven holds,
+  // One lock hold for five rpcs, deliberately: the alternative is five holds,
   // and then the settings, the metrics and the two exit lists can come from
   // either side of a session teardown and disagree about which session they
   // describe. The cost is that a slow or unreachable service holds mutex_ for
@@ -9615,259 +9783,21 @@ ReliabilitySnapshot SdkHost::ReadReliability() {
                             [&] { return device_->getDestinationExits(); }))
       snap.destinationExits = std::move(*dst);
   }
-  // D6: probe-suite state, read in the SAME hold as the exits table it is shown
-  // beside. probeSuiteRunning is a plain bool over the abi; getProbeResults is
-  // list-shaped and gets the ReadSdkList guard like every other list here — a
-  // suite that has never run returns a nil slice, which is the exact case that
-  // marshals as the document `null` and throws type_error.302 on unwrap.
-  try {
-    snap.probeSuiteRunning = device_->probeSuiteRunning();
-  } catch (const std::exception& e) {
-    static std::atomic<bool> logged{false};
-    if (!logged.exchange(true))
-      LogWarn("sdkhost: probeSuiteRunning failed (logged once): {}", e.what());
-  }
-  {
-    static std::atomic<bool> logged{false};
-    if (auto results =
-            ReadSdkList(logged, "getProbeResults", [&] { return device_->getProbeResults(); }))
-      snap.probeResults = std::move(*results);
-  }
   return snap;
 }
 
-std::optional<urnet::ReliabilitySettings> SdkHost::UpdateReliabilitySettings(
-    const std::function<void(urnet::ReliabilitySettings&)>& mutate) {
-  std::scoped_lock lock(mutex_);
-  if (!device_ || !mutate) {
-    // Say it. This is the path a developer-screen edit takes with no session,
-    // and a silent nullopt here is indistinguishable from a write that landed.
-    LogWarn("sdkhost: reliability settings write skipped: no device");
-    return std::nullopt;
-  }
-  try {
-    // FRESH read, every time. Not the snapshot the view is rendering: the whole
-    // struct goes back, so anything the poll has not seen yet would be reverted.
-    auto current = device_->getReliabilitySettings();
-    if (!current) {
-      // Nothing is in force — there is no multi client to override. Writing a
-      // default-constructed struct here would install an all-zero override that
-      // turns the entire reliability stack off, and sync() re-applies it. Do
-      // nothing and say so.
-      LogWarn("sdkhost: reliability settings write skipped: nothing in force "
-              "(no multi client). Writing a zeroed struct here would disable "
-              "the reliability stack.");
-      return std::nullopt;
-    }
-    mutate(*current);
-    device_->setReliabilitySettings(current);
-    // Report what the device APPLIED, not what was asked for.
-    return device_->getReliabilitySettings();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reliability settings write failed: {}", e.what());
-    return std::nullopt;
-  }
-}
-
-ReliabilityActionResult SdkHost::RunReliabilityAction(ReliabilityAction action,
-                                                      const std::string& exitClientId) {
-  ReliabilityActionResult result;
+void SdkHost::ResetReliabilityMetrics() {
   std::scoped_lock lock(mutex_);
   if (!device_) {
-    LogWarn("sdkhost: reliability action skipped: no device");
-    return result;
-  }
-  try {
-    switch (action) {
-      case ReliabilityAction::ResetMetrics:
-        device_->resetReliabilityMetrics();
-        LogInfo("sdkhost: reliability action: reset metrics");
-        break;
-      case ReliabilityAction::ResetSettings:
-        device_->resetReliabilitySettings();
-        LogInfo("sdkhost: reliability action: reset settings to shipped defaults");
-        break;
-      case ReliabilityAction::ProbeAllExits:
-        // D6: the count DOES survive. DeviceRemote::probeAllExits is declared
-        // int64_t (urnetwork_sdk.hpp:10140); the old comment here claimed the
-        // export was void and dropped the number on the floor.
-        result.count = device_->probeAllExits();
-        result.hasCount = 0 <= result.count;
-        result.declined = !result.hasCount;
-        LogInfo("sdkhost: reliability action: probe all exits: {}",
-                result.hasCount ? std::format("probed {}", result.count)
-                                : std::format("declined by sdk (returned {})", result.count));
-        break;
-      case ReliabilityAction::SimulateNetworkChange:
-        device_->simulateNetworkChange();
-        LogInfo("sdkhost: reliability action: simulate network change");
-        break;
-      case ReliabilityAction::Sync:
-        device_->sync();
-        LogInfo("sdkhost: reliability action: sync");
-        break;
-      case ReliabilityAction::MigrateExit:
-        if (exitClientId.empty()) {
-          LogWarn("sdkhost: migrate exit skipped: no exit client id");
-          return result;
-        }
-        // Same correction as probeAllExits: DeviceRemote::migrateExit is
-        // int64_t (urnetwork_sdk.hpp:10122) and the count is the number of
-        // flows moved off the exit, which is exactly what the view wanted.
-        //
-        // But a NEGATIVE return is the not-found sentinel, not a count. Against
-        // an exit that is not in the window this returns -1, and reporting that
-        // as "moved -1 flows" is a nonsense number presented as a measurement.
-        // Observed live, against a real DeviceRemote. 0 stays a real answer.
-        result.count = device_->migrateExit(exitClientId);
-        result.hasCount = 0 <= result.count;
-        result.declined = !result.hasCount;
-        LogInfo("sdkhost: reliability action: migrate exit {}: {}", exitClientId,
-                result.hasCount ? std::format("moved {} flows", result.count)
-                                : std::format("declined by sdk (returned {})", result.count));
-        break;
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reliability action failed: {}", e.what());
-    return result;
-  }
-  result.issued = true;
-  return result;
-}
-
-// ---- D6: fault injection + the probe suite ---------------------------------
-//
-// Every one of these is ONE call under the lock with no retry and no queueing.
-// See the contract on the declarations in SdkHost.h: a fault-injection action
-// replayed after an RPC reconnect hits a different, healthy exit, which is the
-// bug S1 fixed. If the rpc throws, that is reported and the action is over.
-//
-// Each logs the exit it acted on. Advanced Mode does not put a modal in front
-// of these, so this log line is the record of what was done.
-
-bool SdkHost::DropExit(const std::string& exitClientId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: drop exit skipped: no device");
-    return false;
-  }
-  if (exitClientId.empty()) {
-    LogWarn("sdkhost: drop exit skipped: no exit client id");
-    return false;
-  }
-  try {
-    // The SDK's own bool: false means it declined (no such exit in the window,
-    // or no multi client). That is NOT the same as "the rpc failed", but both
-    // mean the exit was not dropped, so both report false to the caller.
-    const bool dropped = device_->dropExit(exitClientId);
-    LogInfo("sdkhost: fault injection: drop exit {}: {}", exitClientId,
-            dropped ? "dropped" : "declined by sdk");
-    return dropped;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: drop exit {} failed: {}", exitClientId, e.what());
-    return false;
-  }
-}
-
-bool SdkHost::StallExit(const std::string& exitClientId, bool stalled) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: stall exit skipped: no device");
-    return false;
-  }
-  if (exitClientId.empty()) {
-    LogWarn("sdkhost: stall exit skipped: no exit client id");
-    return false;
-  }
-  try {
-    const bool applied = device_->stallExit(exitClientId, stalled);
-    LogInfo("sdkhost: fault injection: {} exit {}: {}", stalled ? "stall" : "unstall", exitClientId,
-            applied ? "applied" : "declined by sdk");
-    return applied;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: stall exit {} ({}) failed: {}", exitClientId, stalled, e.what());
-    return false;
-  }
-}
-
-void SdkHost::ShuffleExits() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: shuffle exits skipped: no device");
+    LogWarn("sdkhost: reset measurements skipped: no device");
     return;
   }
   try {
-    device_->shuffleExits();
-    LogInfo("sdkhost: fault injection: shuffle exits (whole window)");
+    device_->resetReliabilityMetrics();
+    LogInfo("sdkhost: measurements reset");
   } catch (const std::exception& e) {
-    LogWarn("sdkhost: shuffle exits failed: {}", e.what());
+    LogWarn("sdkhost: reset measurements failed: {}", e.what());
   }
-}
-
-bool SdkHost::StartProbeSuite(const std::optional<urnet::ProbeSuiteConfig>& config) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: start probe suite skipped: no device");
-    return false;
-  }
-  try {
-    // A nullopt config means "use the SDK's default", and the SDK has a getter
-    // for exactly that. Passing a default-CONSTRUCTED ProbeSuiteConfig instead
-    // would be a suite with Concurrency 0 and TimeoutMillis 0 — the same class
-    // of mistake as writing a zeroed ReliabilitySettings, which shipped once.
-    auto effective = config ? config : urnet::getDefaultProbeSuiteConfig();
-    const bool started = device_->startProbeSuite(effective);
-    if (effective)
-      LogInfo("sdkhost: probe suite start: {} (concurrency {}, timeout {}ms, dns {}, http {}, "
-              "download {})",
-              started ? "started" : "declined by sdk", effective->Concurrency,
-              effective->TimeoutMillis, effective->IncludeDns, effective->IncludeHttp,
-              effective->IncludeDownload);
-    else
-      LogInfo("sdkhost: probe suite start: {} (no config available)",
-              started ? "started" : "declined by sdk");
-    return started;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: start probe suite failed: {}", e.what());
-    return false;
-  }
-}
-
-void SdkHost::StopProbeSuite() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: stop probe suite skipped: no device");
-    return;
-  }
-  try {
-    device_->stopProbeSuite();
-    LogInfo("sdkhost: probe suite stop");
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: stop probe suite failed: {}", e.what());
-  }
-}
-
-bool SdkHost::ProbeSuiteRunning() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return false;
-  try {
-    return device_->probeSuiteRunning();
-  } catch (const std::exception& e) {
-    static std::atomic<bool> logged{false};
-    if (!logged.exchange(true))
-      LogWarn("sdkhost: probeSuiteRunning failed (logged once): {}", e.what());
-    return false;
-  }
-}
-
-std::vector<urnet::ProbeResult> SdkHost::GetProbeResults() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return {};
-  static std::atomic<bool> logged{false};
-  if (auto results =
-          ReadSdkList(logged, "getProbeResults", [&] { return device_->getProbeResults(); }))
-    return std::move(*results);
-  return {};
 }
 
 // ---- location/provider chooser --------------------------------------------
@@ -10401,6 +10331,17 @@ void SdkHost::ConnectSelected() {
   RequestSession(std::move(r));
 }
 
+void SdkHost::ConnectOnLaunch() {
+  if (!AdmitStartConnect(urnet::ConnectGestureConnectButton, "connect (launch)",
+                         [this] { ConnectOnLaunch(); })) {
+    return;
+  }
+  SessionRequest r;
+  r.kind = ConnectKind::Selected;
+  r.reason = "connect (launch)";
+  RequestSession(std::move(r));
+}
+
 void SdkHost::Connect(const std::string& connectLocationJson) {
   if (!AdmitStartConnect(urnet::ConnectGestureLocation, "connect (location)",
                          [this, connectLocationJson] { Connect(connectLocationJson); })) {
@@ -10697,6 +10638,8 @@ void SdkHost::SessionWorkerLoop() {
     }
 
     bool ok = false;
+    // what an ensure found the service running, for the launch's one connect
+    std::optional<bool> sessionRuns;
     {
       std::scoped_lock lock(mutex_);
       // An owed sign-out first, before the pass reads or changes anything: the
@@ -10721,6 +10664,7 @@ void SdkHost::SessionWorkerLoop() {
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the dead session failed: {}", e.what());
         }
+        RestoreApiAuthorizationLocked();
       }
 
       // ---- WHAT THIS GESTURE ACTUALLY HAS TO DO ------------------------------
@@ -10831,6 +10775,7 @@ void SdkHost::SessionWorkerLoop() {
         } catch (const std::exception& e) {
           LogWarn("sdkhost: teardown of the stale session failed: {}", e.what());
         }
+        RestoreApiAuthorizationLocked();
       }
 
       if (plan.startTunnel) {
@@ -10854,6 +10799,7 @@ void SdkHost::SessionWorkerLoop() {
                               req.kind == ConnectKind::Location ||
                               req.kind == ConnectKind::Selected;
       if (ok) {
+        if (req.kind == ConnectKind::None) sessionRuns = true;
         serviceRecoveryNeeded_.store(false, std::memory_order_release);
         watchdogCv_.notify_all();
         // A sign-out that began after this pass took its request: the pass
@@ -10876,6 +10822,7 @@ void SdkHost::SessionWorkerLoop() {
         // error. Fall through to the stats push, which is what puts the button
         // back to its idle label.
       } else if (bootstrapDeclined_) {
+        if (req.kind == ConnectKind::None) sessionRuns = false;
         serviceRecoveryNeeded_.store(false, std::memory_order_release);
         watchdogCv_.notify_all();
         // D8: the attach-only bootstrap found nothing to reattach to and, by
@@ -10931,6 +10878,7 @@ void SdkHost::SessionWorkerLoop() {
       std::scoped_lock lock(pendingMutex_);
       gestureInFlight_ = 0;
     }
+    if (sessionRuns && onSessionLookedFor_) onSessionLookedFor_(*sessionRuns);
     // OUTSIDE the lock. On failure this is what takes the connect button off
     // "Connecting": with no session there is no listener to push a correcting
     // status, so without it the hero says Connecting for the life of the window.
@@ -11217,7 +11165,8 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
   //
   // The connect button's selection is read here, on the worker: the
   // presented controller's own selection, else the device's location
-  // (ConnectSelected).
+  // (ConnectSelected). A session that is new has neither: then it is the
+  // location the user connected to last (ConnectOnLaunch).
   SessionRequest request = requested;
   if (request.kind == ConnectKind::Selected) {
     std::optional<urnet::ConnectLocation> selected;
@@ -11227,6 +11176,7 @@ void SdkHost::ConnectLocked(const SessionRequest& requested) {
       } else if (device_) {
         selected = device_->getConnectLocation();
       }
+      if (!selected && localState_) selected = localState_->getDefaultLocation();
     } catch (const std::exception& e) {
       LogWarn("sdkhost: reading the selection for '{}' failed: {}", request.reason, e.what());
     }
@@ -11528,6 +11478,7 @@ SdkHost::RpcSyncState SdkHost::CheckSessionSync(std::uint64_t generation,
   } catch (const std::exception& e) {
     LogError("sdkhost: teardown of the refused rpc session failed: {}", e.what());
   }
+  RestoreApiAuthorizationLocked();
   PublishSessionFailure(
       reattached
           ? "The running tunnel rejected this app's saved control credentials. "
@@ -11609,9 +11560,13 @@ void SdkHost::ClosePresentationLocked(bool sessionEnding) {
   // device goes (a teardown drops it after this); a sheet still showing at the
   // session's end is told there is no session.
   CloseProxyDevicesLocked(/*noSession=*/sessionEnding || !device_);
-  // And the Advanced panel's controller, which the drawer opens again; the
-  // page hears it gone with the session.
-  CloseAdvancedSettingsLocked(/*tellPage=*/sessionEnding || !device_);
+  // And the Advanced panel's controller, which the drawer opens again. With no
+  // session it is the saved settings', and stays. At a session's end the saved
+  // settings' opens next (TeardownSessionLocked), so the page shows on.
+  if (device_) CloseAdvancedSettingsLocked();
+  // And the Optimize row's, which the drawer opens again too; the page hears it
+  // gone with the session. A run goes on in the service.
+  CloseOptimizeLocked(/*tellPage=*/sessionEnding || !device_);
   // A hide keeps the selection for the window that comes back; the session's
   // end takes it with the session.
   if (sessionEnding || !device_) KeepSelectedLocation(std::nullopt);
@@ -11914,6 +11869,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   // The close took the Api's credential with it: the stored one again, for the calls
   // that need no session. A sign-out clears it after this, with the store.
   if (networkSpace_) networkSpace_->restoreApiAuthorization();
+  // the Advanced row and its editor over the saved settings from here
+  OpenAdvancedSettingsLocked();
   // A pending rpc-sync check must not act on the session that is ending — its
   // generation stops matching here, which is the whole point of the counter.
   ++sessionGeneration_;
@@ -11943,6 +11900,23 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   // and there is no control to remove it. device_ is already cleared above, so
   // this publishes an INACTIVE notice — which is the retraction.
   PublishModeNotice();
+}
+
+void SdkHost::RestoreApiAuthorizationLocked() {
+  if (!networkSpace_ || !api_ || !localState_) return;
+  bool stored = false;
+  {
+    std::scoped_lock lock(storedSignInMutex_);
+    stored = !storedSignIn_.byJwt.empty();
+  }
+  try {
+    networkSpace_->restoreApiAuthorization();
+    // that drops the store the jwt is renewed in; there is no device to name it
+    // again
+    if (stored) api_->setNetworkCredentialStore(*localState_);
+  } catch (const std::exception& e) {
+    LogWarn("sdkhost: restore the api credential failed: {}", e.what());
+  }
 }
 
 // Past the sdk's own 2 s bound for its sign-out: the tail's local half runs at

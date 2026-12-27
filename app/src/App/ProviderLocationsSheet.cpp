@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <chrono>
 
+#include "DialogDismiss.h"
 #include "IpFamilyStatusRow.h"  // IpFamilyLabelText: the shared row label
 #include "Localization.h"
 #include "PageContext.h"  // pages::Adv
@@ -100,6 +101,7 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::BackgroundBrush());
   // a dialog is hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   return dialog;
 }
 

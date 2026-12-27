@@ -1543,8 +1543,7 @@ func TestUiThreadFileWorkWiring(t *testing.T) {
 		quote("PostWrite("), quote("WritePerformanceProfileLocked(settings);"))
 	quitRequireSequence(t, "SdkHost::WritePerformanceProfileLocked",
 		body("void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {"),
-		quote("localState_->buildPerformanceProfile("),
-		quote("localState_->setPerformanceProfile(profile);"), quote("ReadStoredSettings();"))
+		quote("localState_->saveConnectOptionsPerformanceProfile("), quote("ReadStoredSettings();"))
 	quitRequireSequence(t, "SdkHost::SignOutTailLocked", body("void SdkHost::SignOutTailLocked() {"),
 		quote("if (localState_) localState_->logout();"), quote("ReadStoredSettings();"), quote("SetAuthState(AuthState::LoggedOut);"))
 	for _, signature := range []string{"bool SdkHost::Initialize() {", "bool SdkHost::ApplyNetworkServer("} {

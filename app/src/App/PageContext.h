@@ -44,6 +44,11 @@ bool HostedProxiesPartOfPro();
 // preference, kept by AppController (SlowInternetNotify).
 bool SlowInternetNotify();
 void SetSlowInternetNotify(bool on);
+// Settings > General's "Connect automatically when the app starts"
+// (ConnectOnLaunch.h), kept by AppController (ConnectsOnLaunch). It changes the
+// next launch and connects nothing now.
+bool ConnectsOnLaunch();
+void SetConnectsOnLaunch(bool on);
 // Settings > General's "Trial reminder": whether the app posts the free
 // trial's reminder, kept by AppController (TrialReminderOn).
 bool TrialReminderOn();
