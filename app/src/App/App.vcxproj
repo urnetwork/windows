@@ -844,6 +844,7 @@
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
+    <ClInclude Include="Sidecar\Core\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />
     <ClInclude Include="Sidecar\Core\EndSeen.h" />
@@ -1200,6 +1201,8 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoryWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\SharedSessionWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\SharedSessionsScreen.cpp" />
     <ClCompile Include="Sidecar\Shell\SignOutAsk.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
@@ -1212,6 +1215,7 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
+    <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamProviderChange.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>

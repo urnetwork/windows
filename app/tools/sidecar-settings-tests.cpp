@@ -30,6 +30,7 @@
 #include "Sidecar/Core/OldVersionsWords.h"
 #include "Sidecar/Core/PublicNameWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
+#include "Sidecar/Core/SharedSessionWords.h"
 #include "Sidecar/Core/SettingToConfirmWords.h"
 #include "Sidecar/Core/TeamChangeKeys.h"
 
@@ -432,6 +433,52 @@ void TestTeamRepositoryWords() {
   CHECK(Is(TeamRepositoryDoneKey("end"), "repo_access_end_done") && !TeamRepositoryDoneKey(kNew));
 }
 
+void TestSharedSessionWords() {
+  using namespace urnw::sidecar;
+  const char* const kNew = "a_newer_one";
+  CHECK(Is(SessionLevelKey("look"), "agent_access_look") && Is(SessionLevelKey("prompt"), "agent_access_prompt"));
+  // one that isn't known is said to be nothing, not less or more
+  CHECK(!SessionLevelKey("") && !SessionLevelKey(kNew));
+
+  for (const char* id : {"works", "waits", "away"}) {
+    CHECK(Is(SessionWorkKey(id), (std::string("agent_access_") + id).c_str()));
+  }
+  CHECK(!SessionWorkKey("") && !SessionWorkKey(kNew));
+  CHECK(Is(SessionUseKey("works"), "agent_access_works") && Is(SessionUseKey("waits"), "agent_access_waits"));
+  CHECK(Is(SessionUseKey("away"), "agent_access_away_line") && Is(SessionUseKey("ended"), "agent_access_ended_line"));
+  CHECK(!SessionUseKey("loading") && !SessionUseKey(kNew));
+
+  // that it stopped is always said
+  CHECK(!SessionHeldKey(""));
+  for (const char* id : {"limit", "ended", "model", "tool"}) {
+    CHECK(Is(SessionHeldKey(id), (std::string("agent_access_held_") + id).c_str()));
+  }
+  CHECK(Is(SessionHeldKey(kNew), "agent_access_held"));
+
+  for (const char* id : {"waiting", "not_sent", "none"}) {
+    CHECK(Is(SessionAnswerKey(id), (std::string("agent_access_answer_") + id).c_str()));
+  }
+  // the page shows that it works, and the answer itself
+  CHECK(!SessionAnswerKey("") && !SessionAnswerKey("working") && !SessionAnswerKey("sent") && !SessionAnswerKey(kNew));
+  CHECK(Is(SessionAnswerBlockedKey("long"), "agent_access_answer_long"));
+  CHECK(Is(SessionAnswerBlockedKey("ended"), "agent_access_answer_ended") && !SessionAnswerBlockedKey(""));
+
+  CHECK(Is(SharedSessionErrorKey("rules", false), "agent_access_rules_closed"));
+  CHECK(Is(SharedSessionErrorKey("busy", false), "agent_access_error_busy"));
+  CHECK(Is(SharedSessionErrorKey("level", false), "agent_access_error_level"));
+  // the rest as with a teammate's repository
+  CHECK(Is(SharedSessionErrorKey("unsure", false), "repo_access_error_unsure"));
+  CHECK(Is(SharedSessionErrorKey("elsewhere", true), "repo_access_error_elsewhere"));
+  CHECK(!SharedSessionErrorKey("", true));
+
+  CHECK(Is(SharedSessionDoneKey("end"), "agent_access_end_done"));
+  CHECK(Is(SharedSessionDoneKey("give_up"), "agent_access_given_up"));
+  CHECK(Is(SharedSessionDoneKey("show"), "agent_access_shown") && Is(SharedSessionDoneKey("hide"), "agent_access_hidden"));
+  CHECK(Is(SharedSessionDoneKey("answer_send"), "agent_access_answer_sent_done"));
+  CHECK(Is(SharedSessionDoneKey("answer_keep"), "agent_access_answer_kept"));
+  CHECK(!SharedSessionDoneKey("task") && !SharedSessionDoneKey("stop") && !SharedSessionDoneKey(kNew));
+}
+
 }  // namespace
 
 int main() {
@@ -439,6 +486,7 @@ int main() {
   TestPublicNameWords();
   TestRepositoryWords();
   TestTeamRepositoryWords();
+  TestSharedSessionWords();
   TestCloudSignIn();
   TestFileLinkWords();
   TestNetworkShareWords();

@@ -25,6 +25,7 @@ void AddAccount(Areas& areas) {
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
   account::AddTeamRepositories(areas);
+  account::AddSharedSessions(areas);
   account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);

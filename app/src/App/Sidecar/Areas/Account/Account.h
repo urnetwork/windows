@@ -20,6 +20,8 @@ inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 // the repositories that the Team's people show, and asking for access to one
 inline constexpr const char* kTeamRepositories = "team_repositories";
+// The sessions that people let their Team ask for, and a teammate's while it is used.
+inline constexpr const char* kSharedSessions = "team_sessions";
 // what the plan costs, and its seats once a Team has it
 inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
@@ -98,6 +100,7 @@ void AddSignOutSamples(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamRepositories(Areas& areas);
+void AddSharedSessions(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
