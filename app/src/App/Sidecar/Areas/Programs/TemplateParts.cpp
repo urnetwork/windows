@@ -51,7 +51,7 @@ hstring FileActionWords(const std::string& action) {
 
 void AddWhat(std::vector<kit::Item>& items, const Plan& plan) {
   kit::Group group{{{.key = "repository",
-                     .title = PathText(plan.repository),
+                     .title = plan.repository_name.empty() ? PathText(plan.repository) : NameText(plan.repository_name),
                      .whole = true,
                      .supporting = winrt::to_hstring(plan.base)}}};
   if (!plan.previous.empty()) {

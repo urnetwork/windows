@@ -112,6 +112,17 @@ func TestSidecarTemplateRepositoryProblem(t *testing.T) {
 	ProvideRequireOrder(t, name, problem, "RepositoryProblemWordsOf(problem.id)", "InSentence(NameText(problem.name))",
 		"InSentence(NameText(problem.other))", `context().open({"connected_services", ""});`,
 		"storage::RepositoryArgument(problem.repository_key)", `context().open({"ST3", argument});`)
+	// one of the person's own is picked by its name, and its key is shown nowhere
+	own := memberBody(t, screen, "SheetParts OwnSheet(const Form& form) {")
+	ProvideRequireOrder(t, name, own, `PartReadItem("own", form.repositories_read,`, `Loc("templates_repository_pick_none")`,
+		`Loc("storage_repositories_failed")`, ".title = NameText(one.name)", "c.setRepository(key);", "OpenSheet({});")
+	if strings.Contains(screen, "to_hstring(one.key)") || strings.Contains(screen, "PathText(one.key)") || strings.Contains(screen, "NameText(one.key)") {
+		t.Error("a repository's key is shown")
+	}
+	ProvideRequire(t, name, screen, "if (form.teach && !(form.repository.empty() && form.repository_name.empty())) {")
+	if parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Programs/TemplateParts.cpp")); !strings.Contains(parts, "plan.repository_name.empty() ? PathText(plan.repository) : NameText(plan.repository_name)") {
+		t.Error("a plan for one of the person's own repositories doesn't name it")
+	}
 	const words = "Sidecar/Core/TemplateRepositoryWords.h"
 	table := ReadAppSource(t, words)
 	for id, names := range map[string]string{
