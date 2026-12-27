@@ -75,7 +75,10 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
  private:
   void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {
     const std::wstring holder = InSentence(DeviceName(now.holder_name));
-    items.push_back({.key = "about", .part = kit::Note{Say("storage_copy_about", holder)}});
+    // with URnetwork's own storage nobody keeps a full copy: the page is this device's alone then
+    if (now.holder_kind_id != urnet::SidecarStorageHolderHosted) {
+      items.push_back({.key = "about", .part = kit::Note{Say("storage_copy_about", holder)}});
+    }
     if (now.holder_removed) {
       items.push_back(WordsItem("holder", Say("storage_copy_removed", holder)));
     } else if (0 < now.away_since_millis) {

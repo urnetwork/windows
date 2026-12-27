@@ -94,6 +94,13 @@ class StorageBringBackScreen final : public ControllerScreen<Controller, Snapsho
                       .run = [this] { ChooseFile(); },
                       .enabled = now.can_pick && isFree(),
                       .plain = true});
+      // the full copy that this device keeps, which is ahead of the storage
+      if (now.can_pick_copy) {
+        foot.push_back({.label = Loc("storage_back_copy"),
+                        .run = [this] { Act([](const Controller& c) { c.checkCopy(); }); },
+                        .enabled = isFree(),
+                        .plain = true});
+      }
     } else if (state == urnet::SidecarStorageBringBackChecking || state == urnet::SidecarStorageBringBackComparing) {
       AddBringing(items,
                   Loc(state == urnet::SidecarStorageBringBackChecking ? "storage_back_checking" : "storage_back_comparing"),
@@ -289,6 +296,9 @@ void AddStorageBringBack(Areas& areas) {
   Snapshot pick = Sample(urnet::SidecarStorageBringBackPick);
   pick.can_pick = true;
   add("storage-back", pick);
+  pick.can_pick_copy = true;
+  add("storage-back-copy", pick);
+  pick.can_pick_copy = false;
   pick.error_id = urnet::SidecarStorageBringBackErrorFiles;
   add("storage-back-error", pick);
   Snapshot words = Sample(urnet::SidecarStorageBringBackWords);

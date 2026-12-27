@@ -108,6 +108,8 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	rows := memberBody(t, back, "void AddRows(Items& items, const Snapshot& now) {")
 	requireInOrder(t, "StorageBringBackScreen.cpp", rows, "row.can_choose ? kit::End::Switch(row.chosen,", "c.choose(key, on)",
 		".enabled = row.can_choose && free")
+	// what the full copy of this device has comes back with no picker, and only while the sdk offers it
+	requireInOrder(t, "StorageBringBackScreen.cpp", back, "if (now.can_pick_copy) {", `Loc("storage_back_copy")`, "c.checkCopy();")
 	if strings.Contains(back, "SidecarStorageBringBackErased") {
 		t.Error("the page decides about what was deleted for good itself")
 	}
@@ -118,7 +120,7 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	}
 	copies := StripComments(ReadAppSource(t, areas+"StorageCopiesScreen.cpp"))
 	// what the copy lacks is named in the question, and the yes is the sdk's to allow and names that question
-	take := memberBody(t, copies, "void DrawQuestion(const Question* question) {")
+	take := memberBody(t, copies, "void DrawQuestion(const Snapshot* now) {")
 	requireInOrder(t, "StorageCopiesScreen.cpp", take, `Say("storage_copy_take_over_body"`, `Loc("storage_copy_take_over_unfinished")`,
 		`Say("storage_copy_take_over_time"`, "if (!question->missing_known) {", `Loc("storage_copy_take_over_checking")`,
 		"AddMissing(items, *question);", "c.confirmTakeOver(version)", ".danger = true", ".enabled = question->can_confirm", ".agrees = true",
@@ -144,6 +146,7 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 		"navigator_.OpenOver({storage::kStorageJoin")
 	// the lost device goes by the button that names it, and only once the storage is with the copy
 	head := memberBody(t, copies, "void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, "if (now.holder_kind_id != urnet::SidecarStorageHolderHosted) {", `Say("storage_copy_about", holder)`)
 	requireInOrder(t, "StorageCopiesScreen.cpp", head, "take_over_id == urnet::SidecarStorageTakeOverWaits", "AddLost(items, now);",
 		"take_over_id == urnet::SidecarStorageTakeOverRunning")
 	lost := memberBody(t, copies, "void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {")
