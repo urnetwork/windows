@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Burner/AllowedDomains.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/PasskeyPlugin.h"
 #include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::burner {
@@ -211,6 +212,13 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                 .supporting = Loc("quick_login_line"),
                                 .end = kit::End::Go(),
                                 .press = [this] { context().open({place::kQuickLogin}); }}};
+    if (PasskeyPlugin::Current()) {
+      rows.push_back({.key = place::kPasskeysInWindows,
+                      .title = Loc("passkey_system_title"),
+                      .supporting = Loc("passkey_system_line"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kPasskeysInWindows}); }});
+    }
     items.push_back({.key = "logins", .part = kit::Group{std::move(rows)}});
   }
 

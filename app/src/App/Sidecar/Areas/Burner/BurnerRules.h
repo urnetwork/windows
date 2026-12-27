@@ -192,6 +192,7 @@ inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spa
 inline constexpr const char* kBlocked = "B25";  // the decisions shown first (SidecarMailBlockedFilter*)
 inline constexpr const char* kRules = "mail-rules";
 inline constexpr const char* kQuickLogin = "quick-login";
+inline constexpr const char* kPasskeysInWindows = "passkeys-in-windows";
 inline constexpr const char* kBlockSender = "B26";          // a message's id
 inline constexpr const char* kChangeSender = "B25-change";  // a decision's key, its choice
 inline constexpr const char* kCompose = "compose";          // the address it goes out from

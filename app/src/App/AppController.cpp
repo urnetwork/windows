@@ -397,6 +397,9 @@ void AppController::Start() {
                         },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
   quickLogin_ = std::make_unique<sidecar::burner::QuickLogin>(sidecar_);
+  if (sidecar::burner::PasskeyPlugin::IsPackaged()) {
+    passkeyPlugin_ = std::make_unique<sidecar::burner::PasskeyPlugin>(sidecar_);
+  }
 
   // Every connect entry point (button, hero, tray, location and peer rows)
   // asks the sdk's start gate before it starts anything (SdkHost::
@@ -790,6 +793,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   leftOpenNotice_.reset();
   // what it copied goes off the clipboard with it
   quickLogin_.reset();
+  passkeyPlugin_.reset();
   // The sidecar's work ends with the app, once its pages are gone, which hold its
   // controllers. It ends on its own threads, beside the service's stop, and is
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
@@ -890,6 +894,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (providerNotices_) providerNotices_->OnHost();
             if (leftOpenNotice_) leftOpenNotice_->OnHost();
             if (quickLogin_) quickLogin_->OnHost();
+            if (passkeyPlugin_) passkeyPlugin_->OnHost();
           },
   };
 }

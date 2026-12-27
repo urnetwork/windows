@@ -53,6 +53,8 @@ ScreenPtr MakeSearchScreen(const ScreenContext& context);
 ScreenPtr MakeMailTools(const ScreenContext& context);
 // Find a login: its window and its shortcut.
 ScreenPtr MakeQuickLogin(const ScreenContext& context);
+// Whether Windows asks Burner for passkeys.
+ScreenPtr MakePasskeysInWindows(const ScreenContext& context);
 ScreenPtr MakeIndexer(const ScreenContext& context);
 // Burner settings, or one domain's records.
 ScreenPtr MakeRecords(const ScreenContext& context);

@@ -42,6 +42,7 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
   areas.AddScreen(place::kMailTools, burner::MakeMailTools);
   areas.AddScreen(place::kQuickLogin, burner::MakeQuickLogin);
+  areas.AddScreen(place::kPasskeysInWindows, burner::MakePasskeysInWindows);
   areas.AddScreen(place::kIndexer, burner::MakeIndexer);
   areas.AddScreen(place::kRecords, burner::MakeRecords);
   for (const char* cleanup : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
