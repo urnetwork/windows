@@ -209,9 +209,10 @@ class CodeChip {
 };
 
 // What became of the last change to a message, with its undo. It goes by itself after
-// a while, but not while the person reads it or is about to press Undo, and not while it
-// asks whether spam is reported: that question stands over the page, with all that a report
-// sends. To close it answers nothing, and the next such message asks again.
+// a while, but not while the person reads it or is about to press Undo, and not while a
+// report of spam goes out. It offers that report, or tells what became of it. Until the
+// person has read once what a report sends, a question over the page says all of it first.
+// To close it answers nothing, and the next such message asks again.
 class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
  public:
   struct Acts {
@@ -230,8 +231,8 @@ class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
   NoticeBar(const kit::FrameworkElement& over, const ScreenContext& context, Acts acts)
       : over_(over), context_(context), acts_(std::move(acts)) {}
   void Build();
-  // The question about the report of the notice that shows, or none.
-  void Ask(bool asks);
+  // The question about the report of `notice`, with all that a report sends; null for none.
+  void Ask(const urnet::SidecarMailNotice* notice);
   void Hold(bool held);
   void Wait();
 
@@ -241,10 +242,15 @@ class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
   winrt::Microsoft::UI::Xaml::Controls::Border card_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock words_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock more_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock report_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button review_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button undo_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer timer_{nullptr};
   int64_t number_ = 0;
   bool held_ = false;
+  // a report goes out
+  bool sends_ = false;
   // the notice asks, in this bar or in the one of the list or the message beside it
   bool asks_ = false;
   // the notice whose question the person closed, in either

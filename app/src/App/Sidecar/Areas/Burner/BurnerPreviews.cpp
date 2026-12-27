@@ -504,7 +504,20 @@ void AddPreviews(Areas& areas) {
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
   add("mail-spam-report", all, drawMail,
       MailList(R"({"state":"content","stale":"none"})",
-               R"(,"notice":{"number":1,"change":"spam","state":"done","can_undo":true,"asks_report":true})"));
+               R"(,"notice":{"number":1,"change":"spam","state":"done","can_undo":true,"asks_report":true,"report_to":"network"})"));
+  const auto reported = [&](const char* name, const std::string& notice) {
+    add(name, all, drawMail, MailList(R"({"state":"content","stale":"none"})", R"(,"notice":{"number":1,)" + notice + "}"));
+  };
+  reported("mail-spam-report-provider", R"("change":"report","state":"done","asks_report":true,"report_to":"provider")");
+  reported("mail-spam-report-offer",
+           R"("change":"spam","state":"done","can_undo":true,"asks_report":true,"report_to":"network","report_notice_seen":true)");
+  reported("mail-spam-report-again",
+           R"("change":"report","state":"done","asks_report":true,"report_to":"provider","report_notice_seen":true)");
+  reported("mail-spam-report-waiting",
+           R"("change":"report","state":"done","report_notice_seen":true,"report_state":"waiting","report_approval_id":"a1")");
+  reported("mail-spam-report-failed",
+           R"("change":"spam","state":"done","can_undo":true,"asks_report":true,"report_to":"network","report_notice_seen":true,"report_state":"failed")");
+  reported("mail-spam-report-nobody", R"("change":"report","state":"done","report_state":"nobody")");
   add("mail-spam", inbox, drawMail,
       With(R"("place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"can_manage":true,"folder":"spam","list":)" + List(3) + R"(,"rows":[)" +
            MailRowOf(1, "Prize Office", "You have won", "Send us your details today.", 50,
@@ -846,7 +859,7 @@ void AddPreviews(Areas& areas) {
       {"key":"device","id":"device","kind_id":"device","model_name":"Gemma 3 4B","can_choose":false,"not_here_id":"model_not_ready","can_get_model":true},
       {"key":"m1","id":"m1","kind_id":"sealed","model_name":"Qwen3 30B","tier_id":"enterprise","can_choose":true},
       {"key":"m2","id":"m2","kind_id":"provider","model_name":"A model with a long name of its own 480B","provider_name":"Example AI","tier_id":"not_private","can_choose":true},
-      {"key":"m3","id":"m3","kind_id":"key","model_name":"Small","provider_name":"Example AI","tier_id":"not_private","can_choose":true}],"can_set_reports":true,"provider_reports":true)") +
+      {"key":"m3","id":"m3","kind_id":"key","model_name":"Small","provider_name":"Example AI","tier_id":"not_private","can_choose":true}],"has_reports":true,"can_set_reports":true,"provider_reports":true)") +
                 more);
   };
   const auto asks = [](const char* id) {

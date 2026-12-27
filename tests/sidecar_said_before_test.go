@@ -116,7 +116,7 @@ func TestSidecarSaysWhoReadsMailBeforeAYes(t *testing.T) {
 	ProvideRequireOrder(t, "AddReports", reports, `kit::Note{Loc("burner_spam_report_notice")}`, "if (snapshot.reports_wait) {")
 
 	const parts = "BurnerParts.cpp"
-	bar := DefinitionBody(t, parts, StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/"+parts)), "void NoticeBar::Ask(bool asks) {")
+	bar := DefinitionBody(t, parts, StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/"+parts)), "void NoticeBar::Ask(const urnet::SidecarMailNotice* notice) {")
 	for _, order := range [][2]string{
 		{`parts.items.push_back({.key = "sends", .part = kit::Words{sends}});`, `.label = Loc("burner_spam_report_yes")`},
 		{"answer(true); }, .agrees = true};", "parts.asked = "},
@@ -127,6 +127,11 @@ func TestSidecarSaysWhoReadsMailBeforeAYes(t *testing.T) {
 	if _, closed, found := strings.Cut(bar, "sheet_.Show("); !found || strings.Contains(closed, "answer") {
 		t.Error("closing the question about a report answers it")
 	}
+	// without the question, a report is offered only to who has read what one sends
+	show := DefinitionBody(t, parts, StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/"+parts)),
+		"bool NoticeBar::Show(const std::optional<urnet::SidecarMailNotice>& notice) {")
+	ProvideRequireOrder(t, "NoticeBar::Show", show,
+		"const bool offers = notice && notice->asks_report && notice->report_notice_seen;", "SetShown(send_, offers);")
 }
 
 // A job that is being stopped has no second Stop, and a message that was taken back joins what

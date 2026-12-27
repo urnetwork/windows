@@ -426,6 +426,22 @@ inline const char* NoticeKey(std::string_view state, std::string_view change, bo
   return nullptr;
 }
 
+// What became of a report of spam (SidecarMailReport*); none where none was made.
+inline const char* ReportKey(std::string_view state) {
+  if (state == "sending") return "burner_spam_report_sending";
+  if (state == "sent") return "burner_spam_reported";
+  if (state == "waiting") return "burner_spam_report_waiting";
+  if (state == "failed") return "burner_spam_report_failed";
+  if (state == "refused") return "burner_spam_report_refused";
+  if (state == "nobody") return "burner_spam_report_nobody";
+  return nullptr;
+}
+
+// Whether to report it, by whom the report tells (SidecarMailReportTo*).
+inline const char* ReportAskKey(std::string_view to) {
+  return to == "provider" ? "burner_spam_report_ask_provider" : "burner_spam_report_ask";
+}
+
 // What a thing done to a message is called (SidecarMailAct*, SidecarMailChange*).
 inline const char* ActKey(std::string_view act) {
   if (act == "reply") return "burner_reply";
@@ -436,6 +452,7 @@ inline const char* ActKey(std::string_view act) {
   if (act == "put_back") return "burner_put_back";
   if (act == "not_spam") return "burner_not_spam";
   if (act == "spam") return "burner_mark_spam";
+  if (act == "report") return "burner_spam_report_yes";
   if (act == "flag") return "burner_flag";
   if (act == "unflag") return "burner_unflag";
   return "burner_mark_unread";

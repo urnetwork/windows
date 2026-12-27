@@ -169,9 +169,10 @@ class SpamScreen final : public ControllerScreen<Spam, SpamSnapshot> {
     ask_.Show(root(), context(), std::move(parts), [this] { asks_.reset(); });
   }
 
-  // What the person marks as spam: to URnetwork where it came through it, and to the
-  // sender's provider. What a report sends always stands whole under its switch.
+  // Whom the person's reports of spam may tell: URnetwork where the message came through
+  // it, and the sender's provider. What a report sends always stands whole under its switch.
   void AddReports(std::vector<kit::Item>& items, const SpamSnapshot& snapshot) {
+    if (!snapshot.has_reports) return;
     items.push_back({.key = "report",
                      .part = kit::Group{{{.key = "report",
                                           .title = Loc("burner_spam_report"),
@@ -198,6 +199,7 @@ class SpamScreen final : public ControllerScreen<Spam, SpamSnapshot> {
                                                                     });
                                                                   }),
                                           .enabled = snapshot.can_set_reports}}}});
+    items.push_back({.key = "report-tap", .part = kit::Note{Loc("burner_spam_report_tap")}});
   }
   void Report(bool on) {
     Act([on](const Spam& spam) { spam.setReports(on); });

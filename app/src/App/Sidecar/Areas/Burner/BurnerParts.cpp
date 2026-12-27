@@ -448,8 +448,27 @@ void NoticeBar::Build() {
   lines.VerticalAlignment(VerticalAlignment::Center);
   words_ = kit::MakeText(L"KitBodyTextStyle");
   more_ = kit::MakeText(L"KitDetailTextStyle", Loc("burner_not_learned"));
-  lines.Children().Append(words_);
-  lines.Children().Append(more_);
+  report_ = kit::MakeText(L"KitBodyTextStyle");
+  // offered only once the person has read what a report sends
+  send_ = kit::MakeButton({.label = Loc("burner_spam_report_yes"),
+                           .run =
+                               [weak] {
+                                 if (const auto self = weak.lock()) self->acts_.answer(self->number_, true);
+                               }},
+                          kit::Weight::Text);
+  review_ = kit::MakeButton({.label = Loc("bot_thr_review"),
+                             .run =
+                                 [weak] {
+                                   if (const auto self = weak.lock()) {
+                                     self->context_.follow(Section::Account, {{"settings"}, {"pending_approvals"}});
+                                   }
+                                 }},
+                            kit::Weight::Text);
+  for (const kit::FrameworkElement& line : {kit::FrameworkElement(words_), kit::FrameworkElement(more_),
+                                            kit::FrameworkElement(report_), kit::FrameworkElement(send_),
+                                            kit::FrameworkElement(review_)}) {
+    lines.Children().Append(line);
+  }
   undo_ = kit::MakeButton({.label = Loc("burner_undo"),
                            .run =
                                [weak] {
@@ -471,7 +490,7 @@ void NoticeBar::Build() {
   timer_.IsRepeating(false);
   timer_.Tick([weak](const IInspectable&, const IInspectable&) {
     const auto self = weak.lock();
-    if (self && !self->held_ && !self->asks_ && self->number_ != 0) self->acts_.dismiss(self->number_);
+    if (self && !self->held_ && !self->asks_ && !self->sends_ && self->number_ != 0) self->acts_.dismiss(self->number_);
   });
   const auto hold = [weak](bool held) {
     if (const auto self = weak.lock()) self->Hold(held);
@@ -485,31 +504,45 @@ void NoticeBar::Build() {
 
 bool NoticeBar::Show(const std::optional<urnet::SidecarMailNotice>& notice) {
   const hstring words = notice ? WordsOf(NoticeKey(notice->state, notice->change, notice->undoes)) : hstring{};
-  if (words.empty()) {
+  // the person's own tap on Report, which changes nothing about the message itself
+  const bool tapped = notice && notice->change == urnet::SidecarMailActReport;
+  const bool offers = notice && notice->asks_report && notice->report_notice_seen;
+  hstring report = notice ? WordsOf(ReportKey(notice->report_state)) : hstring{};
+  if (report.empty() && tapped && offers) report = WordsOf(ReportAskKey(notice->report_to));
+  const bool isNumberNew = !notice || number_ != notice->number;
+  const bool isWordsNew = isNumberNew || words_.Text() != words;
+  const bool isReportNew = isNumberNew || report_.Text() != report;
+  number_ = notice ? notice->number : 0;
+  sends_ = notice && notice->report_state == urnet::SidecarMailReportSending;
+  words_.Text(words);
+  report_.Text(report);
+  SetShown(words_, !words.empty());
+  SetShown(report_, !report.empty());
+  SetShown(more_, notice && notice->not_learned);
+  SetShown(send_, offers);
+  SetShown(review_, notice && notice->report_state == urnet::SidecarMailReportWaiting &&
+                        !notice->report_approval_id.empty());
+  SetShown(undo_, notice && notice->can_undo);
+  const bool says = !words.empty() || !report.empty();
+  SetShown(card_, says);
+  const bool asked = asks_;
+  Ask(notice && notice->asks_report && !notice->report_notice_seen && closed_ != number_ ? &*notice : nullptr);
+  if (!says) {
     timer_.Stop();
-    number_ = 0;
-    Ask(false);
-    SetShown(card_, false);
-    // one that says nothing is done with at once
-    if (notice) acts_.dismiss(notice->number);
+    // one that says nothing is done with at once. Whom a report would tell is only being
+    // asked at first, and then its question stands over the page
+    if (notice && !tapped) acts_.dismiss(notice->number);
     return false;
   }
-  const bool isNew = number_ != notice->number || words_.Text() != words;
-  number_ = notice->number;
-  words_.Text(words);
-  SetShown(more_, notice->not_learned);
-  SetShown(undo_, notice->can_undo);
-  SetShown(card_, true);
-  const bool asked = asks_;
-  Ask(notice->asks_report && closed_ != number_);
-  if (isNew) Announce(words_);
-  if (isNew || asked != asks_) Wait();
+  if (isWordsNew && !words.empty()) Announce(words_);
+  if (isReportNew && !report.empty()) Announce(report_);
+  if (isWordsNew || isReportNew || asked != asks_) Wait();
   return true;
 }
 
-void NoticeBar::Ask(bool asks) {
-  asks_ = asks;
-  if (!asks) {
+void NoticeBar::Ask(const urnet::SidecarMailNotice* notice) {
+  asks_ = notice != nullptr;
+  if (!notice) {
     sheet_.Close();
     return;
   }
@@ -518,10 +551,10 @@ void NoticeBar::Ask(bool asks) {
     if (const auto self = weak.lock()) self->acts_.answer(number, report);
   };
   const hstring sends = Loc("burner_spam_report_notice");
-  SheetParts parts{.title = Loc("burner_spam_report_ask")};
+  SheetParts parts{.title = WordsOf(ReportAskKey(notice->report_to))};
   parts.items.push_back({.key = "sends", .part = kit::Words{sends}});
   parts.action = {.label = Loc("burner_spam_report_yes"), .run = [answer] { answer(true); }, .agrees = true};
-  parts.asked = std::to_string(number_) + "\n" + winrt::to_string(sends);
+  parts.asked = std::to_string(number_) + "\n" + notice->report_to + "\n" + winrt::to_string(sends);
   parts.foot.push_back({.key = "no",
                         .part = kit::Actions{.actions = {{.label = Loc("burner_spam_report_no"),
                                                           .run = [answer] { answer(false); },
@@ -533,11 +566,14 @@ void NoticeBar::Ask(bool asks) {
   context.show = [show = context_.show, shown](const controls::ContentDialog& dialog) {
     return *shown = show(dialog);
   };
-  sheet_.Show(over_, context, std::move(parts), [weak, shown, number = number_] {
+  const bool tapped = notice->change == urnet::SidecarMailActReport;
+  sheet_.Show(over_, context, std::move(parts), [weak, shown, tapped, number = number_] {
     const auto self = weak.lock();
     if (!self || !*shown) return;
     closed_ = number;
     self->asks_ = false;
+    // the next tap on Report asks again
+    if (tapped) return self->acts_.dismiss(number);
     self->Wait();
   });
 }
@@ -549,7 +585,7 @@ void NoticeBar::Hold(bool held) {
 
 void NoticeBar::Wait() {
   timer_.Stop();
-  if (!held_ && !asks_ && number_ != 0) timer_.Start();
+  if (!held_ && !asks_ && !sends_ && number_ != 0) timer_.Start();
 }
 
 // ---- a link --------------------------------------------------------------------

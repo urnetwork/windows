@@ -334,6 +334,14 @@ void TestWords() {
   CHECK(Is(NoticeKey("failed", "archive", true), "burner_undo_failed"));
   CHECK(Is(NoticeKey("failed", "archive", false), "burner_change_failed"));
   CHECK(Is(NoticeKey("done", "not_spam", false), "burner_done_not_spam"));
+  // a report says what became of itself, never that something was done to the message
+  CHECK(!NoticeKey("done", "report", false));
+  CHECK(!ReportKey(""));
+  CHECK(Is(ReportKey("waiting"), "burner_spam_report_waiting"));
+  CHECK(Is(ReportKey("sent"), "burner_spam_reported"));
+  CHECK(Is(ReportAskKey("network"), "burner_spam_report_ask"));
+  CHECK(Is(ReportAskKey("provider"), "burner_spam_report_ask_provider"));
+  CHECK(Is(ActKey("report"), "burner_spam_report_yes"));
   // the filter's word takes its number only where there is one
   CHECK(Is(SpamKey("filter", 97), "burner_spam_filter"));
   CHECK(Is(SpamKey("filter", -1), "burner_spam_filter_plain"));
