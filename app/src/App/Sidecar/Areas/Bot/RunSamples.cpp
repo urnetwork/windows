@@ -550,6 +550,27 @@ RunSample Disclosure() {
   return WithRequests({request});
 }
 
+// `connection`: more of one that the person has.
+RunSample ServiceAsked(const char* connection) {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestConnect, urnet::SidecarRunPurposeNone);
+  request.can_answer = false;
+  urnet::SidecarRunRequestService asked;
+  asked.service_id = "google";
+  asked.service_name = "Google";
+  asked.connection = connection;
+  asked.feature_ids = "calendar mail";
+  urnet::SidecarConnectionFeature calendar;
+  calendar.id = "calendar";
+  calendar.words = "See and change events in your calendars";
+  urnet::SidecarConnectionFeature mail;
+  mail.id = "mail";
+  asked.features = urnet::SidecarConnectionFeatureList{calendar, mail};
+  asked.agent_reason = "To find a time for the review with Ana, I need to see when both of you are free next week.";
+  asked.tainted = *connection != 0;
+  request.connect = asked;
+  return WithRequests({request});
+}
+
 RunSample Approval(const char* command = nullptr) {
   RunSample sample = Sample(Working(), Thread(Talk(), true));
   urnet::SidecarApprovalDetail detail;
@@ -1000,6 +1021,8 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());
   add("bot.run-disclosure", Disclosure());
+  add("bot.run-connect", ServiceAsked(""));
+  add("bot.run-connect-more", ServiceAsked("Work"));
   RunSample disclosing = Disclosure();
   disclosing.sheet = "disclosure";
   add("bot.run-disclosure-sheet", disclosing);

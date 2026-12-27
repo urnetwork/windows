@@ -198,7 +198,30 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   }
   if (purpose == urnet::SidecarRunPurposePaidModel) return Loc("bot_run_choose_paid");
   if (purpose == urnet::SidecarRunPurposeSettings) return Loc("settings_confirm_run_title");
+  if (request.kind == urnet::SidecarRunRequestConnect && request.connect) {
+    const urnet::SidecarRunRequestService& asked = *request.connect;
+    return asked.connection.empty() ? Say("bot_run_connect_title", InSentence(asked.service_name))
+                                    : Say("bot_run_connect_more", InSentence(asked.connection));
+  }
   return request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title);
+}
+
+// What an agent wants of a service, and why, in its own words.
+void AddServiceAsked(std::vector<kit::Item>& items, const std::string& key, const urnet::SidecarRunRequestService& asked) {
+  kit::Group features;
+  for (const urnet::SidecarConnectionFeature& feature : ValuesOf(asked.features)) {
+    features.rows.push_back({.key = key + "-feature-" + feature.id,
+                             .title = winrt::to_hstring(feature.words.empty() ? feature.id : feature.words),
+                             .whole = true});
+  }
+  if (!features.rows.empty()) {
+    items.push_back({.key = key + "-features-title", .part = kit::SectionTitle{Loc("connections_features")}});
+    items.push_back({.key = key + "-features", .part = std::move(features)});
+  }
+  if (!asked.agent_reason.empty()) {
+    items.push_back({.key = key + "-why",
+                     .part = kit::Facts{{{Loc("approval_field_agent_reason"), NameText(asked.agent_reason)}}}});
+  }
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -529,8 +552,11 @@ std::string SettingsOf(const urnet::SidecarRunRequest& request) {
 // All a person decides by: with another word in it, it is another request. A review is
 // another one when it was made again.
 std::string AskedOf(const urnet::SidecarRunRequest& request) {
+  const std::string service = request.connect ? request.connect->service_id + "\n" + request.connect->feature_ids + "\n" +
+                                                    request.connect->connection + "\n" + request.connect->agent_reason
+                                              : std::string();
   return request.title + "\n" + request.message + "\n" +
-         (request.review ? std::to_string(request.review->created_millis) : std::string()) + SettingsOf(request);
+         (request.review ? std::to_string(request.review->created_millis) : std::string()) + SettingsOf(request) + service;
 }
 
 // The same of a question: what the person chose and typed in it doesn't make it another.
@@ -803,6 +829,8 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
   const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
   const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+  const urnet::SidecarRunRequestService* service =
+      request.kind == urnet::SidecarRunRequestConnect && request.connect ? &*request.connect : nullptr;
   WaitingCard card{.key = "request-" + key, .title = RequestTitle(request)};
   card.asked = AskedOf(request);
   std::vector<kit::Item>& items = card.items;
@@ -812,6 +840,9 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   } else if (request.purpose == urnet::SidecarRunPurposeSettings) {
     // its message is `ur`'s
     settings::AddSettingsToConfirm(items, key, ValuesOf(request.settings));
+  } else if (service) {
+    if (service->tainted) card.warning = Loc("private_outside");
+    AddServiceAsked(items, key, *service);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
     // why a model failed, in the person's language where the cause has words. Of a key the
@@ -912,9 +943,16 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                         .run = [open = acts.disclosure, key] { open(key); },
                         .enabled = idle},
                        later};
+  } else if (service) {
+    // the sign-in there answers it by itself
+    kit::Action later = cancel;
+    later.label = Loc("bot_run_not_now");
+    actions.actions = {{.label = service->connection.empty() ? Loc("connect") : Loc("add"),
+                        .run = [open = acts.connect, asked = *service] { open(asked); },
+                        .enabled = idle},
+                       later};
   } else {
-    // a connection is made on its own page, and one the app doesn't know is answered
-    // elsewhere
+    // one the app doesn't know is answered elsewhere
     AddNote(items, key + "-where", Loc("bot_run_request_elsewhere"));
     actions.actions = {cancel};
   }
