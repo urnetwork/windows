@@ -199,3 +199,28 @@ func TestTeammateRepositoryAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// What a removed device had deleted goes by the person's yes to one device's question, with
+// the list that they had before them, and never by opening, closing or reading the page.
+func TestRemovedDeletionsAskFirst(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/RemovedDeletions.cpp"))
+	ask := DefinitionBody(t, "RemovedDeletions.cpp", source, "void AskToDelete(")
+	if strings.Count(source, "c.delete_(key, review)") != 1 || !strings.Contains(ask, "c.delete_(key, review)") || strings.Count(source, "AskToDelete(key, review);") != 1 {
+		t.Error("the deletions of a removed device go by more than the question")
+	}
+	for _, want := range []string{`Loc("removed_deletions_delete_title")`, `Loc("removed_deletions_delete_body")`, ".danger = true"} {
+		if !strings.Contains(ask, want) {
+			t.Errorf("the question before they go lacks %s", want)
+		}
+	}
+	entry, _, _ := strings.Cut(DefinitionBody(t, "RemovedDeletions.cpp", source, "void AddEntry("), "\n  }\n")
+	if !strings.Contains(entry, ".equal = true") || strings.Contains(entry, ".danger = true") || strings.Count(entry, "review = row.review") != 2 {
+		t.Error("one of the two answers is pushed on the person, or answers another list than the shown one")
+	}
+	if strings.Count(source, "c.keep(key, review);") != 1 || !strings.Contains(entry, "c.keep(key, review);") || strings.Contains(source, "c.unlocked(") {
+		t.Error("the page answers by itself, or says that the computer was unlocked")
+	}
+	if !strings.Contains(source, "return now && now->read && now->read->state == urnet::SidecarReadContent;") {
+		t.Error("the row stands where nothing waits")
+	}
+}

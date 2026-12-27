@@ -9656,6 +9656,14 @@ cara yang benar</value>
     <value>Dapat membaca dan menambahkan acara</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
   </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>URnetwork tidak menambahkan ini ke kalender Anda. Tidak ada kalender tertaut yang mengizinkannya.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>Usulan agen</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
+  </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>Akses kamera diperlukan untuk memindai kode.</value>
     <comment>Shown when the camera permission was denied on the scan screen.</comment>
@@ -22619,6 +22627,54 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
   <data name="removed_access_title" xml:space="preserve">
     <value>Perangkat yang dihapus mungkin masih punya akses</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>Daftar ini berubah dan tidak ada yang dihapus. Periksa lagi.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>Hapus semuanya</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>Login dan pesan ini dihapus di semua perangkat Anda. Tindakan ini tidak dapat dibatalkan.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>Hapus ini selamanya?</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>Dihapus selamanya.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>Belum semuanya dapat dihapus. Yang tersisa masih ada di daftar.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>Tidak dapat memeriksa apa yang telah dihapus oleh perangkat yang Anda hapus.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>Jawab ini di aplikasi pada salah satu perangkat Anda.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>Perangkat yang Anda hapus sebelumnya telah menghapus ini. URnetwork tidak dapat mengetahui apakah Anda menginginkannya, jadi belum ada yang hilang.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>Simpan semuanya</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>Disimpan. Perangkat ini tidak akan menanyakannya lagi.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>Penghapusan yang perlu diperiksa</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
   </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>Kirim ulang tautan</value>

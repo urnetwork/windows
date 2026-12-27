@@ -10476,6 +10476,14 @@
     <value>يتيح قراءة الأحداث وإضافتها</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
   </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>لم يُضف URnetwork هذا إلى تقويمك. لم يسمح بذلك أي تقويم مرتبط.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>اقترح الوكيل</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
+  </data>
   <data name="camera_permission_needed" xml:space="preserve">
     <value>يلزم الوصول إلى الكاميرا لمسح الرمز.</value>
     <comment>Shown when the camera permission was denied on the scan screen.</comment>
@@ -24509,6 +24517,54 @@
   <data name="removed_access_title" xml:space="preserve">
     <value>قد يظل للأجهزة التي أزلتها وصول</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
+  </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>تغيّرت هذه القائمة ولم يُحذف شيء. راجعها من جديد.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>حذفها</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>تُحذف بيانات تسجيل الدخول والرسائل هذه من كل أجهزتك. لا يمكن التراجع عن ذلك.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>هل تريد حذفها نهائيًا؟</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>حُذفت نهائيًا.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>تعذّر حذف كل شيء حتى الآن. ما تبقى لا يزال في القائمة.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>تعذّر التحقق مما حذفته الأجهزة التي أزلتها.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>أجب عن هذا في التطبيق على أحد أجهزتك.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>حذفت أجهزة أزلتها هذه العناصر. لا يستطيع URnetwork معرفة إن كنت تريد ذلك، لذا لم يُحذف شيء بعد.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>الاحتفاظ بها</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>تم الاحتفاظ بها. لن يسأل هذا الجهاز عنها مرة أخرى.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>عمليات حذف تحتاج إلى مراجعة</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
   </data>
   <data name="resend_reset_link" xml:space="preserve">
     <value>إعادة إرسال الرابط</value>

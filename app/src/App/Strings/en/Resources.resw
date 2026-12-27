@@ -10831,6 +10831,14 @@ right way</value>
     <value>Reads and adds events</value>
     <comment>Capability of a linked calendar on Android B18 that permits reading and adding events.</comment>
   </data>
+  <data name="calendar_not_added" xml:space="preserve">
+    <value>URnetwork didn’t add this to your calendar. No linked calendar allowed it.</value>
+    <comment>In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.</comment>
+  </data>
+  <data name="calendar_not_added_proposed" xml:space="preserve">
+    <value>The agent proposed</value>
+    <comment>A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.</comment>
+  </data>
   <data name="calendar_notice_check" xml:space="preserve">
     <value>No answer came for {}. The list shows whether it was changed.</value>
     <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). After adding, changing or removing a calendar, where it isn’t known whether that was done. {name} is the person’s name for it.</comment>
@@ -26306,6 +26314,54 @@ run on community devices in a large selection of countries.</value>
     <value>Removed devices may still have access</value>
     <comment>Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.</comment>
   </data>
+  <data name="removed_deletions_changed" xml:space="preserve">
+    <value>This list changed, and nothing was deleted. Check it again.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.</comment>
+  </data>
+  <data name="removed_deletions_delete" xml:space="preserve">
+    <value>Delete them</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_delete_body" xml:space="preserve">
+    <value>These logins and messages are deleted on all your devices. This can’t be undone.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.</comment>
+  </data>
+  <data name="removed_deletions_delete_title" xml:space="preserve">
+    <value>Delete these for good?</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.</comment>
+  </data>
+  <data name="removed_deletions_deleted" xml:space="preserve">
+    <value>Deleted for good.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.</comment>
+  </data>
+  <data name="removed_deletions_deleted_part" xml:space="preserve">
+    <value>Not everything could be deleted yet. What’s left is still listed.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.</comment>
+  </data>
+  <data name="removed_deletions_failed" xml:space="preserve">
+    <value>Couldn’t check what removed devices had deleted.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
+  </data>
+  <data name="removed_deletions_in_app" xml:space="preserve">
+    <value>Answer this in the app on one of your devices.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
+  </data>
+  <data name="removed_deletions_intro" xml:space="preserve">
+    <value>Devices you removed had deleted these. URnetwork can’t tell whether you wanted that, so nothing is gone yet.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.</comment>
+  </data>
+  <data name="removed_deletions_keep" xml:space="preserve">
+    <value>Keep them</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.</comment>
+  </data>
+  <data name="removed_deletions_kept" xml:space="preserve">
+    <value>Kept. This device won’t ask about them again.</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.</comment>
+  </data>
+  <data name="removed_deletions_title" xml:space="preserve">
+    <value>Deletions to check</value>
+    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.</comment>
+  </data>
   <data name="repo_access_add_only" xml:space="preserve">
     <value>Add files only</value>
     <comment>A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What a person may do there: put files in, and read none.</comment>
@@ -31569,6 +31625,14 @@ as it should be.</value>
     <value>That change didn’t go through.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
+  <data name="storage_apart_keeps_own" xml:space="preserve">
+    <value>This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them.</value>
+    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
+  </data>
+  <data name="storage_apart_outside" xml:space="preserve">
+    <value>This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here.</value>
+    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
+  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>It holds what this device stored until {}: files, mail, saved logins and sessions.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -31812,6 +31876,14 @@ as it should be.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Store indexer</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_keep_offline" xml:space="preserve">
+    <value>Keep offline</value>
+    <comment>Account &gt; Storage, a switch on a git repository: what this device has opened of it stays on this device.</comment>
+  </data>
+  <data name="storage_keep_offline_note" xml:space="preserve">
+    <value>What you open from it stays on this device, so it opens while the device that holds your storage is away. Nothing is downloaded ahead.</value>
+    <comment>Account &gt; Storage, under storage_keep_offline.</comment>
   </data>
   <data name="storage_kept_shared" xml:space="preserve">
     <value>Others use it, so it stays here.</value>
@@ -32425,6 +32497,34 @@ as it should be.</value>
     <value>Your storage is still moving. It continues when the device that holds it is online.</value>
     <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
+  <data name="storage_not_open_disk_full" xml:space="preserve">
+    <value>Your storage can’t open: this device has no room left. Make some room.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_failed" xml:space="preserve">
+    <value>Your storage couldn’t be opened on this device. We keep trying.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_held" xml:space="preserve">
+    <value>Another program on this device has your storage open. Close it, then start this app again.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_held_site" xml:space="preserve">
+    <value>Another window or program has your storage open in this browser. Close it, then reload this page.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_unreachable" xml:space="preserve">
+    <value>Your storage stopped right after it opened. We try it again soon.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_unsupported" xml:space="preserve">
+    <value>This device can’t keep your storage.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
+  <data name="storage_not_open_unsupported_site" xml:space="preserve">
+    <value>This browser can’t keep your storage. If this is a private window, use a normal one.</value>
+    <comment>Account &gt; Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.</comment>
+  </data>
   <data name="storage_old_delete_body" xml:space="preserve">
     <value>It holds what this device stored before it started over: files, mail, saved logins and sessions.</value>
     <comment>Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.</comment>
@@ -32740,6 +32840,10 @@ as it should be.</value>
   <data name="storage_restore_enter" xml:space="preserve">
     <value>Enter your 12 words</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words</comment>
+  </data>
+  <data name="storage_restore_erased" xml:space="preserve">
+    <value>What was erased since then comes back.</value>
+    <comment>Restore from an export (Account &gt; Storage), before the person confirms, right after storage_restore_made: things that were erased after the export was made are in it, so they are there again.</comment>
   </data>
   <data name="storage_restore_files" xml:space="preserve">
     <value>This isn’t a whole export of your network. Choose its folder, or all of its saved parts.</value>

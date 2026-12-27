@@ -1263,6 +1263,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\LastingApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\RemovedDeletions.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirm.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirmScreen.cpp" />
     <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
@@ -1318,6 +1319,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\ConnectionReplaces.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\RemovedDeletions.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsToConfirm.h" />
   </ItemGroup>
 
