@@ -46,6 +46,7 @@
 #include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Core/PageOpening.h"
 #include "Sidecar/Core/PaygoLook.h"
+#include "Sidecar/Core/PlanChangeWords.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/RefundLook.h"
@@ -1858,6 +1859,26 @@ void CodeLinesCases() {
         "code: where Chinese and Japanese may wrap");
 }
 
+// A change of the monthly plan: each sentence of the sdk's has its words, and one that this
+// app doesn't know has none, so that nobody agrees to it.
+void PlanChangeCases() {
+  using namespace urnw::sidecar;
+  for (const char* line : {"change", "change_instead", "keep", "renew", "changed", "changed_later", "kept", "kept_later",
+                           "store_has_it", "store_asks_others"}) {
+    const PlanChangeLine words = PlanChangeLineOf(line);
+    Check(words.key && std::string_view(words.key) == std::string("compute_change_line_") + line,
+          std::string("plan change: the words of ") + line);
+    Check((words.takes == PlanChangeLine::Takes::Nothing) == std::string_view(line).starts_with("store_"),
+          std::string("plan change: what is put into ") + line);
+  }
+  Check(!PlanChangeLineOf("").key && !PlanChangeLineOf("a_newer_one").key, "plan change: a sentence without words");
+  Check(PlanAtRenewalKey("change") && PlanAtRenewalKey("keep") && PlanAtRenewalKey("renew"), "plan change: its buttons");
+  Check(!PlanAtRenewalKey("") && !PlanAtRenewalKey("a_newer_one"), "plan change: no button for an unknown act");
+  Check(PlanChangeWhereKey("app_store") && PlanChangeWhereKey("google_play_page") && PlanChangeWhereKey("elsewhere"),
+        "plan change: where else it is made");
+  Check(!PlanChangeWhereKey("here") && !PlanChangeWhereKey("a_newer_one"), "plan change: nothing is said of here");
+}
+
 }  // namespace
 
 void LeftToRightCases() {
@@ -2126,6 +2147,7 @@ int main() {
   ComputeBarCases();
   RefundCases();
   PaygoCases();
+  PlanChangeCases();
   SectionDrawingCases();
   SpiralCases();
   WheelCases();

@@ -74,6 +74,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorTierOff) return Loc("model_tiers_enclave_off");
   if (errorId == urnet::SidecarComputeErrorOtherStore) return Loc("compute_plan_change_there");
   if (errorId == urnet::SidecarComputeErrorCurrentPlan) return Loc("compute_plan_yours_already");
+  if (errorId == urnet::SidecarComputeErrorPlanPayer) return Loc("compute_change_payer");
   if (errorId == urnet::SidecarComputeErrorBalanceCap) return Loc("compute_redeem_balance_cap");
   if (errorId == urnet::SidecarComputeErrorDailyLimit) return Loc("compute_pay_daily_limit");
   if (errorId == urnet::SidecarComputeErrorGuest) return Loc("compute_pay_guest");

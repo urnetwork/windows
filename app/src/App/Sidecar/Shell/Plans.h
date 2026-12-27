@@ -93,6 +93,10 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void OpenPaygo();
   // What was sent goes on.
   void ClosePaygo();
+  // Another amount for the monthly plan, whose page T7 shows
+  // (Areas/Compute/PlanChangePage.h).
+  void OpenChange();
+  void CloseChange();
   // The page where a renewal is ended, by its market. It ends nothing by itself.
   void ManageRenewal(const std::string& market);
 
@@ -113,6 +117,7 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void OpenController(std::function<Controller()> open);
   void OpenAlone();
   bool isPaygoOpen() const;
+  bool isChangeOpen() const;
   // A sheet or pay as you go is open, or something paid for is still on its way.
   bool isPaying() const;
   // A press that needs the sidecar while that is still on its way isn't lost, for a moment.

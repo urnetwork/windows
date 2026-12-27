@@ -73,7 +73,7 @@ bool Plans::isPaying() const {
   const Snapshot* snapshot = now();
   if (!snapshot) return false;
   const std::string state = snapshot->purchase ? snapshot->purchase->state : std::string();
-  return !snapshot->sheet.empty() || isPaygoOpen() ||
+  return !snapshot->sheet.empty() || isPaygoOpen() || isChangeOpen() ||
          !(state == urnet::SidecarComputePurchaseNone || state == urnet::SidecarComputePurchaseDone ||
            state == urnet::SidecarComputePurchaseFailed || state == urnet::SidecarComputePurchaseNotPaid);
 }
@@ -173,6 +173,19 @@ void Plans::OpenPaygo() {
 
 void Plans::ClosePaygo() {
   Act([](const Controller& controller) { controller.closePaygo(); });
+}
+
+bool Plans::isChangeOpen() const {
+  const Snapshot* snapshot = now();
+  return snapshot && snapshot->change && snapshot->change->open;
+}
+
+void Plans::OpenChange() {
+  Ask([](const Controller& controller) { controller.openChange(); }, Needs::SignIn);
+}
+
+void Plans::CloseChange() {
+  Act([](const Controller& controller) { controller.closeChange(); });
 }
 
 void Plans::ManageRenewal(const std::string& market) {
