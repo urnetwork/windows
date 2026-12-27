@@ -24710,7 +24710,7 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y termina cuando ur o la app se reinicia allí.</value>
+    <value>Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y vuelve sola cada vez que ur o la app se ejecuta allí de nuevo.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

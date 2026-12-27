@@ -25453,7 +25453,7 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a skončí, když se na něm ur nebo aplikace restartuje.</value>
+    <value>Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a vrátí se sama, kdykoli na něm ur nebo aplikace znovu běží.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

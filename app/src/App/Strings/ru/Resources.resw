@@ -25747,7 +25747,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Теперь одобрите это в разделе «Ожидающие одобрения» и задайте записи DNS. До этого ничего не открыто. Страница работает, пока компьютер не спит, и перестаёт работать, когда ur или приложение перезапускаются на нём.</value>
+    <value>Теперь одобрите это в разделе «Ожидающие одобрения» и задайте записи DNS. До этого ничего не открыто. Страница работает, пока компьютер не спит, и возвращается сама каждый раз, когда ur или приложение снова запускаются на нём.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

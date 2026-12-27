@@ -25454,7 +25454,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i kończy się, gdy ur lub aplikacja uruchomią się tam ponownie.</value>
+    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i wraca sama za każdym razem, gdy ur lub aplikacja znów tam działa.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

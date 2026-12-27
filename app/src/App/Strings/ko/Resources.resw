@@ -24338,7 +24338,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 시작되면 끝납니다.</value>
+    <value>다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 실행될 때마다 자동으로 돌아옵니다.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

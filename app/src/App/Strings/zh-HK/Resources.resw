@@ -24339,7 +24339,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，並在 ur 或應用程式在那裏重新啟動時終止。</value>
+    <value>接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">

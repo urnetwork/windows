@@ -24708,7 +24708,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं और इसके DNS रिकॉर्ड सेट करते हैं। उससे पहले कुछ नहीं खुलता। पेज तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से शुरू होने पर खत्म हो जाता है।</value>
+    <value>इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं और इसके DNS रिकॉर्ड सेट करते हैं। उससे पहले कुछ नहीं खुलता। पेज तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से चलने पर हर बार अपने आप लौट आता है।</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
