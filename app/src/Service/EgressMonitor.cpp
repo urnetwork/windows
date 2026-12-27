@@ -153,6 +153,11 @@ void EgressMonitor::SetOnNetworkAvailable(NetworkAvailableHandler handler) {
   onNetworkAvailable_ = std::move(handler);
 }
 
+void EgressMonitor::SetOnObserved(ObservedHandler handler) {
+  std::scoped_lock lock(mutex_);
+  onObserved_ = std::move(handler);
+}
+
 void EgressMonitor::Refresh() { Update(Reading::Observation); }
 
 void EgressMonitor::Update(Reading reading) {
@@ -180,6 +185,7 @@ void EgressMonitor::Update(Reading reading) {
   ChangeHandler handler;
   NetworkEventHandler networkEvent;
   NetworkAvailableHandler networkAvailable;
+  ObservedHandler observedHandler;
   // whether there is any network, when this reading is the first or changes it
   std::optional<bool> available;
   EgressInterfaces egress;
@@ -289,6 +295,7 @@ void EgressMonitor::Update(Reading reading) {
     handler = onChange_;
     networkEvent = onNetworkEvent_;
     networkAvailable = onNetworkAvailable_;
+    observedHandler = onObserved_;
   }
 
   // Deliberately outside the lock: the handler takes locks of its own, and
@@ -297,6 +304,8 @@ void EgressMonitor::Update(Reading reading) {
   // Before the network event, so the sdk thread that wakes for that event
   // reads the network as this reading found it.
   if (available && networkAvailable) networkAvailable(*available);
+  // Before it too: the sdk learns this device's new addresses with the change.
+  if (reading == Reading::Observation && observedHandler) observedHandler();
   // On what moved the network, not on what moved the binding: the dominant
   // failure (the cable out under a retained index) moves no binding, and is a
   // network change here because the interface became unusable. See the note on

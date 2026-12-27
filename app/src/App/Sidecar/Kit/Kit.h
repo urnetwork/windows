@@ -188,6 +188,8 @@ struct Row {
   hstring spoken;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
+  // a screen reader says that line as the row's description, not as part of its name
+  bool describes = false;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
   // Danger where that line says what is wrong

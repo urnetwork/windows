@@ -89,8 +89,10 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "PacketPump.h"  // PacketCounters
 #include "CaptureReadiness.h"
@@ -213,6 +215,10 @@ struct WatchdogChannel {
   // (OfflineReport).
   std::atomic<int> networkAvailable{-1};
 
+  // This device's own addresses as last read, until the sampler has told the
+  // device (NoteLocalAddresses). Guarded by `mutex`.
+  std::optional<std::vector<std::string>> localAddresses;
+
   // WHAT THE FAILSAFE DOES, AND IT LIVES HERE RATHER THAN ON THE WATCHDOG.
   // Guarded by `mutex`; cleared by Stop() and Cancel().
   //
@@ -291,6 +297,13 @@ class TunnelWatchdog {
   // starts from it.
   void NoteNetworkAvailable(bool available);
 
+  // This device's own addresses, gateways and resolvers after a change of the
+  // network path (NetworkConfig::LocalPathAddresses), nothing where Windows
+  // doesn't name all three: the device is then not told. Only recorded, like
+  // the three above: the sampler tells the device, which leaves them out of
+  // the network's own routes. Kept here too, for a watch that starts after it.
+  void NoteLocalAddresses(std::optional<std::vector<std::string>> addresses);
+
   // "A countdown is running right now", for TunnelStatus::failsafe_armed. Read
   // from the RPC thread while a connect may be wedged holding the session lock,
   // so it is an atomic and not a call into anything.
@@ -326,6 +339,7 @@ class TunnelWatchdog {
   // the monitor's last reading of the network (NoteNetworkAvailable): 1, 0, or
   // -1 before the first
   int networkAvailable_ = -1;
+  std::optional<std::vector<std::string>> localAddresses_;
   // Emits every real destination rebuild (including same-location Reconnect)
   // and every readiness transition. The callback captures only a weak channel,
   // never this object; Stop unsubscribes before the DeviceLocal is closed.

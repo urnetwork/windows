@@ -326,7 +326,7 @@ bool LooksSame(const std::optional<Under>& a, const std::optional<Under>& b) {
 
 bool LooksSame(const Row& a, const Row& b) {
   return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole && a.pill == b.pill && a.spoken == b.spoken &&
-         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.supportingTone == b.supportingTone && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
+         a.supporting == b.supporting && a.describes == b.describes && a.supportingLines == b.supportingLines && a.supportingTone == b.supportingTone && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
          a.selected == b.selected && a.enabled == b.enabled && a.says == b.says &&
          static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
@@ -1048,7 +1048,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (IsAct()) end = row_.end.actions[0].label;
     const bool named = !row_.spoken.empty();
-    name_ = JoinSpoken({named ? row_.spoken : row_.title, named ? hstring{} : row_.pill.text, row_.supporting, row_.ifRoom, end});
+    name_ = JoinSpoken({named ? row_.spoken : row_.title, named ? hstring{} : row_.pill.text,
+                         row_.describes ? hstring{} : row_.supporting, row_.ifRoom, end});
     const FrameworkElement title = row_.code ? code_->words() : FrameworkElement(title_);
     if (kind_ == Touch::None) {
       SetName(touch_, {});
@@ -1059,6 +1060,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       HideFromReader(title);
     }
     HideFromReader(supporting_);
+    automation::AutomationProperties::SetHelpText(touch_, row_.describes ? row_.supporting : hstring{});
     // a list uses a row's element again for another row
     const bool isNews = !row_.says.empty() && saidRow_ == row_.key && said_ != row_.says;
     saidRow_ = row_.key;
