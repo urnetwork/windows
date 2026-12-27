@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
+#include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Words.h"
@@ -80,6 +81,37 @@ void AddHolder(std::vector<kit::Item>& items, const char* key, const std::string
   if (holderId == compute::kCathedral) items.push_back(NoteItem(key, Loc("compute_holder_cathedral")));
 }
 
+// A way to the internet, "" where nobody knows it.
+hstring InternetWay(const std::string& modeId, const std::string& name) {
+  const char* key = InternetWayKey(modeId);
+  if (!key) return {};
+  return modeId == urnet::SidecarBridgeInternetExit ? Say(key, InSentence(name)) : Loc(key);
+}
+
+hstring WordsOf(const char* key) { return key ? Loc(key) : hstring{}; }
+
+kit::Row InternetRow(const urnet::SidecarBridgeInternet& internet, std::function<void()> open) {
+  const char* note = InternetNoteKey(internet.state_id, internet.reason_id, internet.chosen_id);
+  const bool names = internet.state_id == urnet::SidecarBridgeInternetUnasked ||
+                     internet.reason_id == urnet::SidecarBridgeInternetChanging;
+  const hstring chosen = InternetWay(internet.chosen_id, internet.chosen_name);
+  // what it has now, as it says itself
+  const hstring way = InternetWay(internet.mode_id, internet.mode_name);
+  kit::Row row{.key = "enclave-internet",
+               .title = Loc("approval_field_internet"),
+               .supporting = FactsLine({note && names ? Say(note, InSentence(chosen)) : WordsOf(note),
+                                        WordsOf(InternetStepKey(internet.step_id))})};
+  if (internet.step_id == urnet::SidecarBridgeInternetChecking) {
+    row.end = kit::End::Busy(row.title);
+  } else if (internet.can_change) {
+    row.end = kit::End::Go(way);
+    row.press = std::move(open);
+  } else {
+    row.end = kit::End::Value(way);
+  }
+  return row;
+}
+
 }  // namespace
 
 hstring HoldsWords(const urnet::SidecarBridgeDeviceRow& device) {
@@ -110,7 +142,8 @@ kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave) {
 }
 
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
-                     std::function<void()> stop, std::function<void()> deletes, std::function<void()> support) {
+                     std::function<void()> stop, std::function<void()> deletes, std::function<void()> support,
+                     std::function<void()> internet) {
   const hstring title = Loc("bridge_enclave");
   items.push_back({.key = "enclave-title", .part = kit::SectionTitle{title}});
   const std::optional<State> stands = EnclaveState(enclave.state_id);
@@ -143,6 +176,10 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
   }
   if (!facts.facts.empty()) items.push_back({.key = "enclave-facts", .part = std::move(facts)});
   AddHolder(items, "enclave-holder", enclave.holder_id);
+  if (enclave.internet) {
+    items.push_back(
+        {.key = "enclave-online", .part = kit::Group{{InternetRow(*enclave.internet, std::move(internet))}}});
+  }
   const bool deleting = enclave.delete_step_id == urnet::SidecarBridgeStepWorking;
   const bool failed = enclave.delete_step_id == urnet::SidecarBridgeStepFailed;
   if (!enclave.can_delete && !deleting && !failed) return;
@@ -153,6 +190,28 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
                                           .busy = deleting}}}});
   if (deleting) items.push_back(NoteItem("enclave-delete-waits", Loc("bridge_enclave_delete_waits")));
   if (failed) items.push_back(NoteItem("enclave-delete-failed", Loc("compute_launch_failed")));
+}
+
+std::vector<kit::Item> InternetWayItems(const urnet::SidecarBridgeInternet& internet,
+                                        const std::function<void(const std::string& key)>& choose) {
+  kit::Group group;
+  for (const auto& choice : ValuesOf(internet.choices)) {
+    kit::Row row{.key = "way:" + choice.key,
+                 .title = InternetWay(choice.mode_id, choice.name),
+                 .whole = true,
+                 .supporting = WordsOf(InternetWhyNotKey(choice.is_available, choice.why_not_id)),
+                 .end = kit::End::Choice(choice.is_chosen),
+                 .enabled = choice.is_available};
+    if (choice.is_available) row.press = [choose, key = choice.key] { choose(key); };
+    group.rows.push_back(std::move(row));
+  }
+  return {{.key = "ways", .part = std::move(group)}, NoteItem("ways-note", Loc("bridge_internet_note"))};
+}
+
+std::vector<kit::Item> InternetQuestionItems(const urnet::SidecarBridgeInternet& internet) {
+  std::vector<kit::Item> items{WordsItem("way", InternetWay(internet.asked_id, internet.asked_name))};
+  if (const char* follows = InternetWarningKey(internet.warning_id)) items.push_back(WordsItem("follows", Loc(follows)));
+  return items;
 }
 
 void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,
@@ -264,6 +323,16 @@ void SampleEnclaves(urnet::SidecarBridgeSnapshot& snapshot) {
   enclave.tier_id = urnet::SidecarModelTierEnterprise;
   enclave.hour_nano_usd = 120'000'000;
   enclave.can_stop = enclave.can_delete = enclave.delete_loses_work = true;
+  urnet::SidecarBridgeInternet internet;
+  internet.state_id = urnet::SidecarBridgeInternetReady;
+  internet.mode_id = internet.chosen_id = urnet::SidecarBridgeInternetAuto;
+  internet.can_change = true;
+  internet.choices = urnet::SidecarBridgeInternetChoiceList{
+      {"none", urnet::SidecarBridgeInternetNone, "", false, true, ""},
+      {"auto", urnet::SidecarBridgeInternetAuto, "", true, true, ""},
+      {"exit:1", urnet::SidecarBridgeInternetExit, "studio-desktop", false, false, urnet::SidecarBridgeInternetPolicy},
+      {"direct", urnet::SidecarBridgeInternetDirect, "", false, false, urnet::SidecarBridgeInternetAfterInput}};
+  enclave.internet = internet;
   snapshot.enclave = enclave;
   urnet::SidecarBridgeHarness own;
   own.key = "own";

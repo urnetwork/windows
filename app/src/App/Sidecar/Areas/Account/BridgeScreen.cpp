@@ -386,7 +386,11 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
           [this, id = enclave.id, version = enclave.version] {
             Act([id, version](const Controller& c) { c.deleteEnclave(id, version); });
           },
-          [this] { context().follow(Section::Support, {}); });
+          [this] { context().follow(Section::Support, {}); },
+          [this, id = enclave.id] {
+            internetOf_ = id;
+            DrawSheets();
+          });
     }
     if (device) {
       AddHarnesses(head, ValuesOf(snapshot.harnesses), [this](const urnet::SidecarBridgeHarness& harness) {
@@ -713,6 +717,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       use_.Close();
       stop_.Close();
       delete_.Close();
+      internet_.Close();
+      internetOf_.clear();
       change_.Close();
       sessionsOf_ = {};
     }
@@ -726,6 +732,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     const urnet::SidecarBridgeEnclave* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
     ShowStop(enclave);
     ShowDelete(enclave);
+    ShowInternet(enclave);
     ShowChange(snapshot);
   }
 
@@ -793,6 +800,42 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     parts.items.push_back(WordsItem("delete", EnclaveDeletionText(*enclave)));
     delete_.Show(root(), context(), std::move(parts),
                  [this, id] { Act([id](const Controller& c) { c.cancelDeleteEnclave(id); }); });
+  }
+
+  // The ways that it can reach the internet, and then the question about the one that was
+  // pressed. The yes files the request that the person approves.
+  void ShowInternet(const urnet::SidecarBridgeEnclave* enclave) {
+    const urnet::SidecarBridgeInternet* internet = enclave && enclave->internet ? &*enclave->internet : nullptr;
+    if (internet && internet->step_id == urnet::SidecarBridgeStepConfirm) {
+      internetOf_.clear();
+      const std::string id = enclave->id;
+      SheetParts parts =
+          ActParts(Loc("approval_act_egress_change"),
+                   {.label = Loc("change"),
+                    .run = [this, id] { Act([id](const Controller& c) { c.confirmEnclaveInternet(id); }); }});
+      for (kit::Item& item : InternetQuestionItems(*internet)) parts.items.push_back(std::move(item));
+      internet_.Show(root(), context(), std::move(parts),
+                     [this, id] { Act([id](const Controller& c) { c.cancelEnclaveInternet(id); }); });
+      return;
+    }
+    if (!internet || !internet->can_change || internetOf_ != enclave->id) {
+      internetOf_.clear();
+      internet_.Close();
+      return;
+    }
+    internet_.Show(root(), context(),
+                   {.title = Loc("approval_field_internet"),
+                    .items = InternetWayItems(*internet,
+                                              [this, id = enclave->id, version = enclave->version](const std::string& key) {
+                                                // a copy: the sheet that has the row goes first
+                                                const auto choose = [id, version, key](const Controller& c) {
+                                                  c.chooseEnclaveInternet(id, version, key);
+                                                };
+                                                internetOf_.clear();
+                                                internet_.Close();
+                                                Act(choose);
+                                              })},
+                   [this] { internetOf_.clear(); });
   }
 
   // Copied or opened once the controller has checked that it is still the one shown.
@@ -905,6 +948,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   SheetSlot change_;
   SheetSlot stop_;
   SheetSlot delete_;
+  SheetSlot internet_;
+  std::string internetOf_;  // the enclave whose ways to the internet are open
   SheetSlot sessions_;
   bot::TiersOverAct tiers_;
 };
@@ -1062,6 +1107,19 @@ void AddBridge(Areas& areas) {
   Snapshot enclave = SampleEndpoints(false);
   SampleEnclaves(enclave);
   add("bridge-enclave", enclave);
+  Snapshot online = enclave;
+  online.enclave->internet->step_id = urnet::SidecarBridgeStepConfirm;
+  online.enclave->internet->asked_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->warning_id = urnet::SidecarBridgeInternetProviderSees;
+  add("bridge-enclave-internet-ask", online);
+  online.enclave->internet->step_id.clear();
+  online.enclave->internet->chosen_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->reason_id = urnet::SidecarBridgeInternetChanging;
+  add("bridge-enclave-internet-changing", online);
+  online.enclave->internet->state_id = urnet::SidecarBridgeInternetUnasked;
+  online.enclave->internet->mode_id.clear();
+  online.enclave->internet->reason_id.clear();
+  add("bridge-enclave-internet-unasked", std::move(online));
   enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-enclave-stop", enclave);
   enclave.enclave->stop_step_id.clear();
