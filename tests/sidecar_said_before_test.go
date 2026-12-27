@@ -89,3 +89,19 @@ func TestSidecarInvitationSaysTheNameChangedHandsBeforeJoin(t *testing.T) {
 		}
 	}
 }
+
+// A job that is being stopped has no second Stop, and a message that was taken back joins what
+// the person has typed beside a session elsewhere.
+func TestSidecarStopsAJobOnce(t *testing.T) {
+	read := func(name string) string { return StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/"+name)) }
+	stop := MemberBody(t, "ThreadViews.cpp", read("ThreadViews.cpp"),
+		"void ShowStop(const urnet::SidecarThreadToolView& tool, bool another) {")
+	ProvideRequire(t, "ShowStop", stop,
+		"SetShown(stopJob_, stop == ThreadLinks::JobStop::Offered && links_.stopJob != nullptr);")
+	remote := read("RemoteScreen.cpp")
+	ProvideRequire(t, "RemoteScreen.cpp", remote, "urnet::sidecarReturnedDraft(")
+	// the core has the same messages in one text and one by one: each is shown once
+	ProvideRequireOrder(t, "RemoteScreen.cpp", remote, "if (oneByOne) break;", "AddQueued(items, shown_->queued")
+	ProvideRequireOrder(t, "RunScreen.cpp", read("RunScreen.cpp"), "if (ValuesOf(thread.queued).empty()) {",
+		"waits = ValuesOf(thread.steering);")
+}

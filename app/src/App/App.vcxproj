@@ -854,6 +854,7 @@
     <ClInclude Include="Sidecar\Core\OldVersionsWords.h" />
     <ClInclude Include="Sidecar\Core\InvitationWords.h" />
     <ClInclude Include="Sidecar\Core\KeptChangesWords.h" />
+    <ClInclude Include="Sidecar\Core\RunActWords.h" />
     <ClInclude Include="Sidecar\Core\SearchEngineWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
@@ -1017,6 +1018,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\PickerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RemoteScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ReviewParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunActs.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunSamples.cpp" />
@@ -1064,6 +1066,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\PickerScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RemoteScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ReviewParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunActs.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />

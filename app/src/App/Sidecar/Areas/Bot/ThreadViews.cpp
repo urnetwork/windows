@@ -16,6 +16,8 @@
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Core/RunActWords.h"
+#include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::bot {
 
@@ -262,11 +264,20 @@ class ThreadRowView::CallPart final : public Part {
                             })},
                            kit::Weight::Text);
     all_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
+    stopJob_ = kit::MakeButton({.label = Loc("run_act_stop_job"),
+                                .run = Living([this] {
+                                  if (links_.stopJob) links_.stopJob(jobId_);
+                                })},
+                               kit::Weight::Text);
+    stopJob_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
+    stopping_ = kit::MakeText(L"KitDetailTextStyle");
+    stopping_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
     controls::StackPanel card;
     for (const xaml::UIElement& element : {xaml::UIElement{plain_}, xaml::UIElement{press_}, xaml::UIElement{mailbox_},
                                            xaml::UIElement{mail_}, xaml::UIElement{line_},
                                            xaml::UIElement{notAdded_}, xaml::UIElement{calendars_},
-                                           xaml::UIElement{offers_},
+                                           xaml::UIElement{offers_}, xaml::UIElement{stopJob_},
+                                           xaml::UIElement{stopping_},
                                            xaml::UIElement{out_}, xaml::UIElement{all_}}) {
       card.Children().Append(element);
     }
@@ -305,11 +316,13 @@ class ThreadRowView::CallPart final : public Part {
       ShowDiff(tool, lines, open);
       SetShown(all_, open && !isRefused && tool.can_read_output && 0 < tool.omitted_line_count && links_.output != nullptr);
     }
+    // told to stop, which the row's version doesn't say
+    ShowStop(tool, another);
     ShowOutput(row.key, text, folded, whole, tool.state == urnet::SidecarThreadToolRunning, showsText);
     ShowFound(tool);
   }
 
-  hstring Name() const override { return spoken_; }
+  hstring Name() const override { return FactsLine({spoken_, stopping_.Text()}); }
   bool Focus() override { return folds_ && press_.Focus(xaml::FocusState::Programmatic); }
 
  private:
@@ -362,6 +375,20 @@ class ThreadRowView::CallPart final : public Part {
     const hstring called = FactsLine({Text(tool.name), summary, mailbox_.Text(), mail_.Text(), state});
     spoken_ = FactsLine({called, line_.Text(), notAdded_.Text()});
     ShowOpen(press_, chevron_, called, open);
+  }
+
+  // One job of a run that goes on: stopping it leaves the agent with the rest.
+  void ShowStop(const urnet::SidecarThreadToolView& tool, bool another) {
+    jobId_ = tool.job_id;
+    const ThreadLinks::JobStop stop = links_.jobStop && IsJobToStop(tool.job_id, tool.state)
+                                          ? links_.jobStop(tool.job_id)
+                                          : ThreadLinks::JobStop::No;
+    SetShown(stopJob_, stop == ThreadLinks::JobStop::Offered && links_.stopJob != nullptr);
+    const hstring words = stop == ThreadLinks::JobStop::Asked ? Loc("run_act_stopping") : hstring{};
+    const bool isNews = !another && !words.empty() && stopping_.Text().empty();
+    SetWords(stopping_, words);
+    // not of one that only scrolled into view
+    if (isNews) Announce(stopping_);
   }
 
   // Events that no linked calendar took. It says what the call came to, and not whether the
@@ -507,6 +534,10 @@ class ThreadRowView::CallPart final : public Part {
   GrowingText growing_;
   controls::StackPanel diff_;
   controls::Button all_{nullptr};
+  // the way to stop this one job, and what stands there once it was pressed
+  std::string jobId_;
+  controls::Button stopJob_{nullptr};
+  TextBlock stopping_{nullptr};
   kit::GroupView found_;
   // who was asked before the one that answered
   TextBlock passed_{nullptr};

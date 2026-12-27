@@ -25,6 +25,7 @@
 #include "Sidecar/Areas/Bot/FileText.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Core/Evidence.h"
+#include "Sidecar/Core/RunActWords.h"
 #include "Sidecar/Core/SearchEngineWords.h"
 
 namespace {
@@ -371,6 +372,31 @@ void SearchCases() {
         "one that is off can't be chosen, whatever the reason");
 }
 
+// Why stopping one job, or taking a message back, did nothing: a reason of a later core is
+// still said to have failed, and nothing is said where nothing did.
+void RunActCases() {
+  const auto says = [](const char* key, const std::string& words) {
+    Check(key && words == key, "an act inside a run says " + words);
+  };
+  Check(!RunActFailedKey("", "") && !RunActFailedKey("", "refused"), "no act failed, and nothing is said");
+  for (const char* act : {"stop_job", "take_back"}) {
+    says(RunActFailedKey(act, "older"), "run_act_failed_older");
+    says(RunActFailedKey(act, "not_sent"), "run_act_failed_not_sent");
+    says(RunActFailedKey(act, "unsure"), "run_act_failed_unsure");
+    says(RunActFailedKey(act, "of_a_later_core"), "something_went_wrong");
+  }
+  says(RunActFailedKey("take_back", "taken"), "run_act_failed_taken");
+  says(RunActFailedKey("stop_job", "refused"), "run_act_failed_refused_job");
+  says(RunActFailedKey("take_back", "refused"), "run_act_failed_refused_message");
+  says(QueuedHowKey("steer"), "run_act_queued_steer");
+  says(QueuedHowKey("follow_up"), "run_act_queued_follow_up");
+  Check(IsJobToStop("job", "queued") && IsJobToStop("job", "background"), "a job that goes on can be stopped");
+  for (const char* state : {"running", "done", "failed", "stopped", "parked"}) {
+    Check(!IsJobToStop("job", state), std::string("no way to stop a call that is ") + state);
+  }
+  Check(!IsJobToStop("", "background"), "a call that is no job can't be stopped");
+}
+
 int main() {
   StreamCases();
   ChangeCases();
@@ -380,6 +406,7 @@ int main() {
   EvidenceCases();
   FileCases();
   SearchCases();
+  RunActCases();
   std::cout << "sidecar bot: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

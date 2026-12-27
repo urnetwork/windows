@@ -17,6 +17,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/LeftOpenNotice.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/RunActs.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
@@ -47,6 +48,7 @@ class RunScreen final : public Screen {
         head_({.sessions = [this] { Go("T9"); },
                .harnesses = [this] { Go("T2"); },
                .models = [this] { GoToModels(); },
+               .plans = [this] { Go("A6"); },
                .agents = [this] { Go("T5"); },
                .balance = [this] { Go("T7"); },
                .leftOpen = [this] { Go(view_.leftOpen && OnlyKeptWork(*view_.leftOpen) ? "T85" : "T35"); }}),
@@ -73,7 +75,16 @@ class RunScreen final : public Screen {
                                  const std::string& text) { return FilesIn(key, text); },
                  .file = [this](const std::string& path) { Go("T44", ArgumentOf({agentId_, path})); },
                  .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
-                 .menu = redact_.flyout()}),
+                 .menu = redact_.flyout(),
+                 .jobStop =
+                     [this](const std::string& jobId) {
+                       if (!view_.run) return ThreadLinks::JobStop::No;
+                       return IsStoppingJob(view_.run->acts, jobId) ? ThreadLinks::JobStop::Asked
+                                                                    : ThreadLinks::JobStop::Offered;
+                     },
+                 .stopJob = [this](const std::string& jobId) {
+                   OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
+                 }}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
@@ -133,6 +144,7 @@ class RunScreen final : public Screen {
           known_ = true;
           Follow();
           Draw();
+          TakeActs();
           FollowCommands();
         });
     approvals_ = &Hold<urnet::SidecarAgentApprovalsViewController, urnet::SidecarAgentApprovalsSnapshot>(
@@ -524,8 +536,10 @@ class RunScreen final : public Screen {
     bool running = false;
     bool older_unavailable = false;
     bool incomplete = false;
-    // what the person said that the run has not taken yet
+    // what the person said that the run has not taken yet, from a core that can't give one back
     std::vector<std::string> waits;
+    // the same one by one, from one that can
+    std::vector<std::string> queued;
     // the rows that wait on the person, each with its version
     std::vector<std::pair<std::string, int64_t>> waiting;
     // where "Stop asking in this session" stands
@@ -535,8 +549,11 @@ class RunScreen final : public Screen {
     bool operator==(const Around&) const = default;
   };
   static Around AroundOf(const urnet::SidecarThreadSnapshot& thread) {
-    std::vector<std::string> waits = ValuesOf(thread.steering);
-    waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
+    std::vector<std::string> waits;
+    if (ValuesOf(thread.queued).empty()) {
+      waits = ValuesOf(thread.steering);
+      waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
+    }
     std::vector<std::pair<std::string, int64_t>> waiting;
     for (const ThreadRow& row : ValuesOf(thread.waiting)) waiting.emplace_back(row.key, row.version);
     std::string output;
@@ -550,6 +567,7 @@ class RunScreen final : public Screen {
             .older_unavailable = thread.older_unavailable,
             .incomplete = thread.incomplete,
             .waits = std::move(waits),
+            .queued = QueuedEdition(thread.queued),
             .waiting = std::move(waiting),
             .stopAsking = thread.stop_asking_id,
             .output = std::move(output)};
@@ -771,6 +789,11 @@ class RunScreen final : public Screen {
       for (const std::string& text : around_.waits) {
         items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
       }
+      const RunActs acts = view_.run ? view_.run->acts : RunActs{};
+      AddQueued(items, view_.thread->queued, acts, [this](const std::string& messageId) {
+        OnRun([messageId](const RunController& c) { c.takeBack(messageId); });
+      });
+      AddRunActFailed(items, acts);
     }
     if (view_.run) {
       kit::Group commands;
@@ -867,6 +890,18 @@ class RunScreen final : public Screen {
                             .enabled = !isStopping_});
     }
     composer_.Show(std::move(state));
+  }
+
+  // The rows of the jobs say which of them were told to stop. A message that came back is in
+  // the field already, and so is the cursor then: the button it was pressed on is gone.
+  void TakeActs() {
+    const RunActs acts = view_.run ? view_.run->acts : RunActs{};
+    if (std::vector<std::string> stopping = StoppingJobs(acts); stopping_ != stopping) {
+      stopping_ = std::move(stopping);
+      thread_.Redraw();
+    }
+    const int64_t returned = acts ? acts->returned_count : 0;
+    if (std::exchange(returnedCount_, returned) < returned) composer_.Focus();
   }
 
   void OnDraft(const std::string& text) {
@@ -1160,6 +1195,9 @@ class RunScreen final : public Screen {
   const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;
+  // what the last snapshot said of the acts on one job or message (TakeActs)
+  std::vector<std::string> stopping_;
+  int64_t returnedCount_ = 0;
 
   bool details_ = false;
   // the turn was asked to stop, at this version of the run
