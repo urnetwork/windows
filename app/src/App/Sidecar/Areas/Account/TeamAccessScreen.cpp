@@ -73,6 +73,8 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
   // Its own read of the snapshot, and its rows where that has content.
   virtual const std::optional<urnet::SidecarReadState>& ReadOf(const Snapshot& snapshot) const = 0;
   virtual std::vector<kit::Row> RowsOf(const Snapshot& snapshot) = 0;
+  // What stands under its rows.
+  virtual void AddMore(std::vector<kit::Item>&, const Snapshot&) {}
   // The way that its primary makes one of, "" for none.
   virtual std::string NewWay() const { return {}; }
 
@@ -86,6 +88,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
         items.push_back({.key = "rows", .part = kit::Group{std::move(rows)}});
       }
     }
+    if (snapshot) AddMore(items, *snapshot);
     column_.Show(std::move(items));
     ShowNew(snapshot);
     if (snapshot && snapshot->form) {
@@ -372,6 +375,17 @@ class TeamAddScreen final : public AccessScreen {
       rows.push_back(std::move(row));
     }
     return rows;
+  }
+  // whoever may invite sees whom the Team waits for
+  void AddMore(std::vector<kit::Item>& items, const Snapshot& snapshot) override {
+    for (const Way& way : ValuesOf(snapshot.ways)) {
+      if (way.id != urnet::SidecarTeamWayInvite) continue;
+      items.push_back({.key = "invites",
+                       .part = kit::Group{{{.key = kTeamInvites,
+                                            .title = Loc("team_invites_open"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { context().open({kTeamInvites, ""}); }}}}});
+    }
   }
 };
 

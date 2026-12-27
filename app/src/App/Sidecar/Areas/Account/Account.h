@@ -25,6 +25,8 @@ inline constexpr const char* kSharedSessions = "team_sessions";
 // what the plan costs, and its seats once a Team has it
 inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
+// whom the Team waits for
+inline constexpr const char* kTeamInvites = "team_invites";
 inline constexpr const char* kTeamJoin = "team_join";
 // this device asks to be let in to the Team that the person joined
 inline constexpr const char* kTeamAsk = "team_ask";
@@ -103,6 +105,7 @@ void AddTeamRepositories(Areas& areas);
 void AddSharedSessions(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
+void AddTeamInvites(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);

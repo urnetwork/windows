@@ -38,6 +38,8 @@ constexpr EventWord kEventWords[] = {
     {urnet::SidecarTeamAuditNetworkNameReturned, "team_audit_network_name_returned"},
     {urnet::SidecarTeamAuditNetworkAliasChanged, "team_audit_network_alias_changed"},
     {urnet::SidecarTeamAuditPersonInvited, "team_audit_person_invited"},
+    {urnet::SidecarTeamAuditInviteRevoked, "team_audit_invite_revoked"},
+    {urnet::SidecarTeamAuditDeviceRefused, "team_audit_device_refused"},
     {urnet::SidecarTeamAuditPersonAdded, "team_audit_person_added"},
     {urnet::SidecarTeamAuditPersonApproved, "team_audit_person_approved"},
     {urnet::SidecarTeamAuditPersonLeft, "team_audit_person_left"},

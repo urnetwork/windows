@@ -1198,6 +1198,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamAccessScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAuditScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamDomainsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamInvitesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamJoinScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\FileLinks.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\NetworkSharesScreen.cpp" />
