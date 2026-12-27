@@ -847,6 +847,7 @@ void AddPlanSamples(const AddSample& add) {
   without.stay_word_id = "storage_move_lost_wait";
   without.confirm_lines = Lines{SampleLine("storage_move_lost_title", kTitle, "sam-phone"),
                                 SampleLine("storage_move_lost_body", "", "sam-phone"),
+                                SampleLine("other_device_signs_out"),
                                 SampleLine("storage_move_lost_gone", kCaution, "sam-phone"),
                                 SampleLine("storage_move_lost_changes")};
   Snapshot lost = up(SamplePage(urnet::SidecarStorageMoveStepLost,

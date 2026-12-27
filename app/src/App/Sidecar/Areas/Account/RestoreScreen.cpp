@@ -269,10 +269,15 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     items.push_back(WordsItem("meanwhile", Loc("storage_restore_meanwhile")));
     items.push_back(WordsItem("mail", Loc("storage_restore_mail")));
+    // the same yes ends the sign-ins of the apps on those devices
+    const hstring signsOut = chosen.sign_out_hint_id == urnet::SidecarSignOutHintEnds
+                                 ? Loc("storage_restore_none_left_signs_out")
+                                 : hstring{};
     items.push_back({.key = "none-left-card",
                      .part = kit::Group{std::vector<kit::Row>{{.key = "none-left",
                                                                .title = Loc("storage_restore_none_left"),
                                                                .whole = true,
+                                                               .supporting = signsOut,
                                                                .end = kit::End::Switch(noneLeft_,
                                                                                        [this](bool on) {
                                                                                          noneLeft_ = on;

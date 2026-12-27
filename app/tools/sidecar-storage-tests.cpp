@@ -105,12 +105,14 @@ void TestStorageBringWords() {
     CHECK(Is(StorageBackErrorKey(id), std::string("storage_back_error_") + id));
   }
   CHECK(!StorageBackErrorKey("") && Is(StorageBackErrorKey(kNew), "storage_back_error_retry"));
-  for (const char* id : {"asked", "copying", "current", "behind", "full", "damaged", "leaving"}) {
+  for (const char* id : {"asked", "copying", "current", "behind", "ahead", "full", "damaged", "leaving"}) {
     CHECK(Is(StorageCopyKeyOf(id).key, std::string("storage_copy_") + id));
   }
   CHECK(StorageCopyKeyOf("current").takes == StorageCopyTakes::Until);
   CHECK(StorageCopyKeyOf("behind").takes == StorageCopyTakes::Until);
   CHECK(StorageCopyKeyOf("copying").takes == StorageCopyTakes::Sizes);
+  // no time stands beside changes that the storage lacks
+  CHECK(StorageCopyKeyOf("ahead").takes == StorageCopyTakes::Nothing);
   CHECK(!StorageCopyKeyOf("").key && !StorageCopyKeyOf(kNew).key);
 }
 

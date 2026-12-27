@@ -87,6 +87,7 @@ inline StorageCopyKey StorageCopyKeyOf(std::string_view state) {
   if (state == "copying") return {"storage_copy_copying", StorageCopyTakes::Sizes};
   if (state == "current") return {"storage_copy_current", StorageCopyTakes::Until};
   if (state == "behind") return {"storage_copy_behind", StorageCopyTakes::Until};
+  if (state == "ahead") return {"storage_copy_ahead"};
   if (state == "full") return {"storage_copy_full", StorageCopyTakes::Device};
   if (state == "damaged") return {"storage_copy_damaged"};
   if (state == "leaving") return {"storage_copy_leaving"};

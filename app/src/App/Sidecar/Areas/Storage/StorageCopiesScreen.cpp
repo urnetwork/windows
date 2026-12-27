@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Storage/StorageBrought.h"
+#include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Core/StorageBringWords.h"
 
 namespace urnw::sidecar::storage {
@@ -68,7 +69,7 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
       AddRows(items, *snapshot);
     }
     Show(std::move(items));
-    DrawQuestion(snapshot && snapshot->take_over_question ? &*snapshot->take_over_question : nullptr);
+    DrawQuestion(snapshot);
   }
 
  private:
@@ -93,11 +94,17 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     }
   }
 
+  // What its removal does to the app on the lost device, where somebody can say so.
+  static void AddSignsOut(std::vector<kit::Item>& items, const Snapshot& now) {
+    if (const char* key = SignOutHintKey(now.sign_out_hint_id)) items.push_back(WordsItem("signs-out", Loc(key)));
+  }
+
   // The storage is here already, and the lost device still in the network. Removing it is
   // what the person said yes to: their key comes, and no second question.
   void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {
     const std::wstring old = InSentence(DeviceName(now.take_over_old_name));
     items.push_back(WordsItem("lost", Say("storage_copy_lost_stays", old)));
+    AddSignsOut(items, now);
     items.push_back({.key = "lost-remove",
                      .part = kit::Actions{{{.label = Say("storage_copy_lost_remove", old),
                                             .run = [this] { Act([](const Controller& c) { c.removeLost(); }); },
@@ -171,7 +178,8 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
   // It can't be taken back: what the copy lacks is gone with the old device. So all of that
   // stands in the question, by name, and there is no yes while the sdk doesn't know it. The
   // yes is to these words alone: with other ones the sdk has another question.
-  void DrawQuestion(const Question* question) {
+  void DrawQuestion(const Snapshot* now) {
+    const Question* question = now && now->take_over_question ? &*now->take_over_question : nullptr;
     if (!question) {
       sheet_.Close();
       return;
@@ -181,6 +189,7 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     SheetParts sheet{.title = Say("storage_copy_take_over_title", device)};
     auto& items = sheet.items;
     items.push_back(WordsItem("body", Say("storage_copy_take_over_body", device, old)));
+    AddSignsOut(items, *now);
     items.push_back(WordsItem("time", question->current_at_millis == 0
                                           ? Loc("storage_copy_take_over_unfinished")
                                           : Say("storage_copy_take_over_time",
@@ -267,11 +276,15 @@ void AddStorageCopies(Areas& areas) {
     areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<StorageCopiesScreen>(sample)});
   };
   add("storage-copies", Sample());
+  Snapshot ahead = Sample();
+  ahead.rows->at(1).state_id = urnet::SidecarStorageCopyAhead;
+  add("storage-copies-ahead", ahead);
   Snapshot away = Sample();
   away.away_since_millis = 1'765'500'000'000;
   away.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
   away.rows->at(0).can_remove = true;
   add("storage-copies-away", away);
+  away.sign_out_hint_id = urnet::SidecarSignOutHintUnless;
   away.take_over_question = Question{.question_version = 1,
                                      .key = "1",
                                      .device_name = "studio",
@@ -294,6 +307,7 @@ void AddStorageCopies(Areas& areas) {
   add("storage-copies-taking-over", taking);
   taking.take_over_id = urnet::SidecarStorageTakeOverWaits;
   taking.take_over_old_name = "nas";
+  taking.sign_out_hint_id = urnet::SidecarSignOutHintEnds;
   add("storage-copies-lost-stays", taking);
 }
 

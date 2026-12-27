@@ -36,6 +36,8 @@ struct StorageLineWords {
 
 // Every line that a computer gets. A phone and a browser have some more.
 inline constexpr StorageLineWords kStorageLineWords[] = {
+    {"other_device_signs_out"},
+    {"other_device_signs_out_unless"},
     {"storage_device_blocked_away", {StorageSays::Name}},
     {"storage_device_blocked_none"},
     {"storage_device_choose"},
@@ -89,6 +91,8 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_closed", {StorageSays::Name}},
     {"storage_move_copying"},
     {"storage_move_depositing", {StorageSays::Names}},
+    {"storage_move_freeing", {StorageSays::Name, StorageSays::Place}},
+    {"storage_move_freeing_here", {StorageSays::Name}},
     {"storage_move_device_progress", {StorageSays::Size, StorageSays::Total}},
     {"storage_move_done", {StorageSays::Size, StorageSays::Place}},
     {"storage_move_done_by", {StorageSays::Name}},
