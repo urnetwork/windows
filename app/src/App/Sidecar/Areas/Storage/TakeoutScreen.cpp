@@ -82,20 +82,13 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
     now_ = snapshot ? *snapshot : Snapshot();
     isThere_ = snapshot != nullptr;
     face_ = snapshot ? TakeoutFaceOf(now_.state_id) : TakeoutFace::Unknown;
-    if (face_ != TakeoutFace::Ask) picked_.reset();
     if (!AsksWord()) word_.clear();
     if (asked_ != now_.asks_word) {
       asked_ = now_.asks_word;
       word_.clear();
       ++wordFill_;
     }
-    BeginWithPicked();
     DrawPage();
-  }
-
-  // A folder that was picked before the person left begins nothing once they are back.
-  void OnSight(const Sight& sight) override {
-    if (!sight.shown) picked_.reset();
   }
 
  private:
@@ -312,7 +305,9 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the buttons ----
 
-  bool IsBeginning() const { return picked_.has_value() || !now_.act_id.empty(); }
+  // The folder was picked, and the copy begins there by itself once the sdk has looked at it
+  // (will_begin). One that the person left before that begins nothing.
+  bool IsBeginning() const { return now_.will_begin || !now_.act_id.empty(); }
 
   void DrawFoot() {
     const bool rests = !IsBeginning();
@@ -326,9 +321,9 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
                               return;
                             }
                             ChooseFolder([this](const std::string& path) {
-                              picked_ = Picked{path, now_.version};
-                              Press([path](const Controller& c) { c.choosePlace(path, ""); });
-                              DrawPage();
+                              Press([path, logins = now_.logins, word = word_](const Controller& c) {
+                                c.choosePlaceAndBegin(path, "", logins, word);
+                              });
                             });
                           },
                       .enabled = now_.state_id == urnet::SidecarTakeoutStateReady && rests && HasWord(),
@@ -377,18 +372,6 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
     Press([path, word = word_](const Controller& c) { c.goOn(path, "", word); });
   }
 
-  // The folder was picked: the copy begins once the page's snapshot is of it.
-  void BeginWithPicked() {
-    if (!picked_) return;
-    const TakeoutStart start = TakeoutStartOf({.isPlace = now_.place == picked_->path,
-                                               .isReading = now_.reading_place,
-                                               .canBegin = now_.can_begin && now_.act_id.empty(),
-                                               .hasError = !now_.error_id.empty() && now_.version != picked_->version});
-    if (start == TakeoutStart::Wait) return;
-    picked_.reset();
-    if (start == TakeoutStart::Begin) Press([word = word_](const Controller& c) { c.begin(word); });
-  }
-
   // Whatever the person does next, the folder that had no path here is a thing of the past.
   void Press(std::function<void(const Controller&)> act) {
     noPath_ = false;
@@ -409,16 +392,9 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
-  struct Picked {
-    std::string path;
-    // the snapshot's as it was picked
-    int64_t version = 0;
-  };
-
   Snapshot now_;
   bool isThere_ = false;
   TakeoutFace face_ = TakeoutFace::Unknown;
-  std::optional<Picked> picked_;
   bool noPath_ = false;
   bool allLeft_ = false;
   bool allMissing_ = false;

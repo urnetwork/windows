@@ -185,7 +185,7 @@ kit::Row ProviderKeys::KeyRow(const Key& key) const {
   } else if (has(urnet::SidecarProviderKeyNoticeChoices) || has(urnet::SidecarProviderKeyNoticeFormer)) {
     row.end = kit::End::Go(kit::Dot::Caution, Loc("bot_thr_review"));
   } else {
-    row.end = kit::End::Go();
+    row.end = key.asks_count == 0 ? kit::End::Go() : kit::End::Go(kit::Dot::Caution, Loc("bot_thr_review"));
     if (key.state == urnet::SidecarProviderKeyWaiting) {
       row.supporting = FactsLine({Loc("plans_waiting_for_copy"), row.supporting});
     }

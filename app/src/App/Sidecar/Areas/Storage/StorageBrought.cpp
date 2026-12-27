@@ -66,7 +66,8 @@ void AddStayed(std::vector<kit::Item>& items, const std::vector<Stayed>& stayed)
     group.rows.push_back({.key = "stays-" + std::to_string(group.rows.size()),
                           .title = BroughtName(one.kind, one.name),
                           .whole = true,
-                          .supporting = reason ? Loc(reason) : hstring{}});
+                          .supporting = reason ? Loc(reason) : hstring{},
+                          .end = one.bring ? kit::End::Act(*one.bring) : kit::End{}});
   }
   if (group.rows.empty()) return;
   items.push_back({.key = "stays-title", .part = kit::SectionTitle{Loc("storage_join_stays")}});

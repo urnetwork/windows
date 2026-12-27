@@ -24,7 +24,7 @@ using settings::SecretPtr;
 namespace {
 
 // Far more than any private key has. The sdk has the exact bound, and the words for it.
-constexpr size_t kKeyBytesMax = 64 * 1024;
+constexpr size_t kKeyBytesMax = static_cast<size_t>(urnet::SidecarGitKeyFileMaxByteCount);
 
 // A file whole, null where it can't be read, is empty or is no key by its size. No copy of
 // it stays behind.

@@ -231,7 +231,7 @@ void TestFileLinkWords() {
 void TestTeamChangeKeys() {
   using namespace urnw::sidecar;
   for (const char* id : {"roles", "member_admit", "device_admit", "enclave_admit", "device_revoke", "suspend",
-                         "unsuspend", "role_rights", "recovery_code"}) {
+                         "unsuspend", "role_rights", "role_follow", "recovery_code"}) {
     CHECK(Is(TeamChangeTitleKey(id), (std::string("team_change_") + id).c_str()));
   }
   CHECK(Is(TeamChangeTitleKey("member_remove"), "team_remove"));
@@ -488,13 +488,10 @@ void TestRepositoryWords() {
 
 void TestCloudSignIn() {
   using namespace urnw::sidecar;
-  for (const char* id : {"CLOUD_SIGN_IN", "CLOUD_ACCESS_REMOVED", "CLOUD_SIGN_IN_ENDED", "CLOUD_OTHER_ACCOUNT"}) {
-    CHECK(CloudAsksSignIn(id));
-  }
-  CHECK(!CloudAsksSignIn("") && !CloudAsksSignIn("CLOUD_DENIED") && !CloudAsksSignIn("CLOUD_SIGN"));
-  // these say that nothing was lost, or that it was another account
-  CHECK(CloudSaysWhySignIn("CLOUD_SIGN_IN_ENDED") && CloudSaysWhySignIn("CLOUD_OTHER_ACCOUNT"));
-  CHECK(!CloudSaysWhySignIn("CLOUD_SIGN_IN") && !CloudSaysWhySignIn("CLOUD_ACCESS_REMOVED"));
+  CHECK(CloudCardSaysSignIn("CLOUD_SIGN_IN") && CloudCardSaysSignIn("CLOUD_ACCESS_REMOVED"));
+  // these say that nothing was lost, or that it was another account, and the rest what failed
+  CHECK(!CloudCardSaysSignIn("CLOUD_SIGN_IN_ENDED") && !CloudCardSaysSignIn("CLOUD_OTHER_ACCOUNT"));
+  CHECK(!CloudCardSaysSignIn("") && !CloudCardSaysSignIn("CLOUD_DENIED") && !CloudCardSaysSignIn("CLOUD_SIGN"));
 
   const auto foot = [](bool signingIn, bool failed, bool again, bool first) {
     const CloudMakingFoot made = CloudMakingFootOf(signingIn, failed, again, first);

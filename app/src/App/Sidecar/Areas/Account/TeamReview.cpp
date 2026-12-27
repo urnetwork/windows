@@ -150,38 +150,12 @@ void AddBlocked(std::vector<kit::Item>& items, const Change& change, const Revie
 
 // ---- what it does ----
 
-// Whether this app has words for it.
-bool Says(const urnet::SidecarTeamRulesWarning& warning) { return !WarningWords(warning).empty(); }
-
 // Whether this app can say all that the person agrees to.
 bool SaysAll(const Change& change) {
   if (!IsOwnEdit(change.change_id) && EffectOf(change.change_id).empty()) return false;
-  const auto& warnings = ValuesOf(change.warnings);
   const auto& gains = ValuesOf(change.gains);
   const auto& loses = ValuesOf(change.loses);
-  return std::all_of(warnings.begin(), warnings.end(), Says) &&
-         std::all_of(gains.begin(), gains.end(), SaysEffect) && std::all_of(loses.begin(), loses.end(), SaysEffect);
-}
-
-void AddWarnings(std::vector<kit::Item>& items, const Change& change, const ReviewActs& acts, bool saving) {
-  int number = 0;
-  for (const auto& warning : ValuesOf(change.warnings)) {
-    // one that this app has no words for is said to be there, and Save stays off (Says)
-    const hstring words = Says(warning) ? WarningWords(warning) : Loc("team_change_not_shown");
-    AddSaid(items, "warning-" + std::to_string(++number), words,
-            warning.hard ? kit::Tone::Danger : kit::Tone::Caution);
-  }
-  if (!change.needs_understood) return;
-  items.push_back({.key = "understood-card",
-                   .part = kit::Group{std::vector<kit::Row>{
-                       {.key = "understood",
-                        .title = Loc("bot_run_understand"),
-                        .whole = true,
-                        .end = kit::End::Switch(change.understood,
-                                                [understood = acts.understood, id = change.id](bool on) {
-                                                  understood(id, on);
-                                                }),
-                        .enabled = !saving}}}});
+  return SaysWarnings(change.warnings) && std::all_of(gains.begin(), gains.end(), SaysEffect) && std::all_of(loses.begin(), loses.end(), SaysEffect);
 }
 
 void AddEffects(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
@@ -249,7 +223,12 @@ void AddAsked(std::vector<kit::Item>& items, const Change& change, const ReviewA
   const hstring effect = EffectOf(change.change_id);
   if (!effect.empty()) items.push_back(WordsItem("effect", effect));
   if (!SaysAll(change)) items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
-  AddWarnings(items, change, acts, saving);
+  AddWarnings(items, change.warnings, {.needed = change.needs_understood,
+                                       .is = change.understood,
+                                       .enabled = !saving,
+                                       .set = [understood = acts.understood, id = change.id](bool on) {
+                                         understood(id, on);
+                                       }});
   AddEffects(items, "gains", Loc("team_rules_gains"), change.gains);
   AddEffects(items, "loses", Loc("team_rules_loses"), change.loses);
   if (0 < change.more_effect_count) {
@@ -311,6 +290,30 @@ kit::Question DiscardQuestion(std::function<void()> discard) {
   return {.title = Loc("team_rules_discard_title"),
           .text = Loc("team_rules_discard_body"),
           .action = {.label = Loc("programs_discard"), .run = std::move(discard), .danger = true}};
+}
+
+bool SaysWarnings(const Warnings& warnings) {
+  const auto& all = ValuesOf(warnings);
+  return std::all_of(all.begin(), all.end(), [](const auto& warning) { return !WarningWords(warning).empty(); });
+}
+
+void AddWarnings(std::vector<kit::Item>& items, const Warnings& warnings, Understood understood) {
+  int number = 0;
+  for (const auto& warning : ValuesOf(warnings)) {
+    // one that this app has no words for is said to be there, and nobody agrees to it
+    // (SaysWarnings)
+    const hstring words = WarningWords(warning);
+    AddSaid(items, "warning-" + std::to_string(++number), words.empty() ? Loc("team_change_not_shown") : words,
+            warning.hard ? kit::Tone::Danger : kit::Tone::Caution);
+  }
+  if (!understood.needed) return;
+  items.push_back({.key = "understood-card",
+                   .part = kit::Group{std::vector<kit::Row>{
+                       {.key = "understood",
+                        .title = Loc("bot_run_understand"),
+                        .whole = true,
+                        .end = kit::End::Switch(understood.is, std::move(understood.set)),
+                        .enabled = understood.enabled}}}});
 }
 
 SheetParts ReviewSheet(const Change& change, const ReviewActs& acts) {

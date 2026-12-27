@@ -413,13 +413,13 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
             .title = PersonName(holder.email),
             .whole = true,
             .supporting = FactsLine({MeWords(holder.me), PersonId(holder.email, holder.member_id), state,
-                                     RightReason(holder.reason_id), AddressWords(holder.address_id)}),
+                                     RightReason(holder.reason_id)}),
             .end = kit::End::Switch(holder.chosen,
                                     [this, id = holder.member_id](bool on) {
                                       Act([id, on](const Controller& c) { c.setRightHolder(id, on); });
                                     }),
             // what somebody has can still be taken from them
-            .enabled = holder.reason_id.empty() && (holder.address_id.empty() || holder.on || holder.chosen)};
+            .enabled = holder.reason_id.empty() || holder.on || holder.chosen};
   }
 
   // Who gets and who loses what: that is what the admin signs.

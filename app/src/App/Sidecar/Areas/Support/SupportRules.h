@@ -37,13 +37,11 @@ inline const char* FormWordsKey(std::string_view stateId, std::string_view error
 
 // ---- a picture -----------------------------------------------------------------
 
-// The sdk checks every file against its own bounds (DESIGN-COMPUTE.md 28.7, 28.14);
-// these keep it small, as Android's SupportImageSettings.
+// One picture as it is sent, by the sdk's own bounds, which SupportImages.cpp gives.
 struct ImageSettings {
-  // one picture as it is sent; the sdk takes 10 MiB
-  uint64_t maxByteCount = 2 * 1024 * 1024;
+  uint64_t maxByteCount = 0;
   // its longest side, so a screen stays readable
-  uint32_t maxEdgePixelCount = 3200;
+  uint32_t maxEdgePixelCount = 0;
   // tried in order where the PNG is too large
   float jpegQualities[3] = {0.92f, 0.80f, 0.65f};
 };

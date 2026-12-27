@@ -123,12 +123,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     const Snapshot& now = *shown_;
     const bool isOpen = now.machine_key == machine.key;
     const bool isIdle = now.act_id.empty();
-    // the read after a refused delete may succeed, and then only the notice still has it
-    const bool refusedForSignIn = CloudAsksSignIn(now.notice_error_id);
-    const bool asksSignIn =
-        isOpen && now.act_id != urnet::SidecarCloudMachineActDelete && (now.needs_sign_in || refusedForSignIn);
-    // the card says the rest of them itself
-    if (isOpen && (!refusedForSignIn || CloudSaysWhySignIn(now.notice_error_id))) AddNotice(items, machine.cloud_id);
+    const bool asksSignIn = isOpen && now.needs_sign_in && now.act_id != urnet::SidecarCloudMachineActDelete;
+    if (isOpen && !(asksSignIn && CloudCardSaysSignIn(now.notice_error_id))) AddNotice(items, machine.cloud_id);
     const std::wstring cloud = InSentence(CloudName(machine.cloud_id));
     std::wstring text{asksSignIn ? Say("cloud_unfinished_signin", cloud) : Say("cloud_unfinished_line", cloud)};
     text += L"\n" + FactsLine({CloudKindWords(machine.kind_id), NameText(machine.region_id),

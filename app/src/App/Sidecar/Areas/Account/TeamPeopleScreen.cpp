@@ -192,7 +192,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     if (!done) {
       act = {.label = Loc("team_role_change"),
              .run = [this, id] { Act([id](const Controller& c) { c.confirmRoleChange(id); }); },
-             .enabled = step == urnet::SidecarTeamStepConfirm,
+             .enabled = change->can_confirm,
              .busy = sending,
              .agrees = true};
     }
@@ -224,7 +224,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
         AddSaid(parts.items, "failed", SigningRefusal(change->error_id, change->presence_id), kit::Tone::Danger);
       } else if (sending || step == urnet::SidecarTeamStepConfirm) {
         AddRoleEffect(parts.items, *change);
-        parts.asked = AskedBy(*change, {"state_id", "error_id", "error_message", "presence_id"});
+        parts.asked = AskedBy(*change, {"state_id", "can_confirm", "error_id", "error_message", "presence_id"});
       }
     }
     role_.Show(root(), context(), std::move(parts),

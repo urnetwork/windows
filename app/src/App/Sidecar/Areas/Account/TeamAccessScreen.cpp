@@ -237,7 +237,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                        }});
     }
     if (!roles.empty()) items.push_back({.key = "roles", .part = kit::Group{std::move(roles)}});
-    AddDays(items, {1, 7, 30}, form.max_expire_days, form.expire_days, [this, id](int64_t days) {
+    AddEnd(items, form.expire_days_choices, 1, form.expire_days, [this, id](int64_t days) {
       Set(id, [days](const Controller& c, int64_t id) { c.setExpireDays(id, days); });
     });
     items.push_back(NoteItem("send", Loc("team_invite_send")));
@@ -276,9 +276,8 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                                             });
                                           }}});
     }
-    const int64_t most = form.max_expire_seconds <= 0 ? 90 : form.max_expire_seconds / kDaySeconds;
-    AddDays(items, {1, 30, 90}, most, form.expire_seconds / kDaySeconds, [this, id](int64_t days) {
-      Set(id, [days](const Controller& c, int64_t id) { c.setExpireSeconds(id, days * kDaySeconds); });
+    AddEnd(items, form.expire_seconds_choices, kDaySeconds, form.expire_seconds, [this, id](int64_t seconds) {
+      Set(id, [seconds](const Controller& c, int64_t id) { c.setExpireSeconds(id, seconds); });
     });
     items.push_back({.key = "ephemeral",
                      .part = kit::Group{{{.key = "ephemeral",
@@ -353,11 +352,12 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     if (!rows.empty()) items.push_back({.key = "scopes", .part = kit::Group{std::move(rows)}});
   }
 
-  static void AddDays(std::vector<kit::Item>& items, std::initializer_list<int64_t> days, int64_t most, int64_t now,
-                      std::function<void(int64_t days)> set) {
+  // When it ends, from the sdk's choices, each a number of days of `day` units.
+  static void AddEnd(std::vector<kit::Item>& items, const std::optional<urnet::Int64List>& choices, int64_t day,
+                     int64_t now, std::function<void(int64_t chosen)> set) {
     kit::Choice choice{.name = Loc("expires"), .chosenKey = std::to_string(now)};
-    for (const int64_t each : days) {
-      if (each <= most) choice.options.push_back({std::to_string(each), DaysText(each)});
+    for (const int64_t each : ValuesOf(choices)) {
+      choice.options.push_back({std::to_string(each), DaysText(each / day)});
     }
     choice.chosen = [set = std::move(set)](const std::string& key) { set(WholeNumber(key)); };
     items.push_back({.key = "expires-title", .part = kit::SectionTitle{Loc("expires")}});
@@ -601,9 +601,10 @@ Snapshot SampleForm(const char* way, const char* step = urnet::SidecarTeamStepCo
   }
   form.role_id = urnet::SidecarTeamRoleMember;
   form.expire_days = 7;
-  form.max_expire_days = 30;
+  form.expire_days_choices = urnet::Int64List{1, 7, 30};
   form.uses = 1;
   form.expire_seconds = 30 * kDaySeconds;
+  form.expire_seconds_choices = urnet::Int64List{kDaySeconds, 30 * kDaySeconds, 90 * kDaySeconds};
   if (form.way_id == urnet::SidecarTeamWayOauthClient) {
     form.scopes =
         urnet::StringList{urnet::SidecarTeamScopeDevices, urnet::SidecarTeamScopeAuthKeys,

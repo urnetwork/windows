@@ -52,19 +52,21 @@ void TestKeptChangesWords() {
 }
 
 // What can't be taken back asks first, and nothing else does.
-void TestKeptChangesAsk() {
-  CHECK(KeptChangeAskOf("mine", false, false) == KeptChangeAsk::Keep);
-  CHECK(KeptChangeAskOf("mine", true, false) == KeptChangeAsk::KeepDeletes);
-  CHECK(KeptChangeAskOf("mine", false, true) == KeptChangeAsk::Nothing);
-  CHECK(KeptChangeAskOf("theirs", false, false) == KeptChangeAsk::Take);
-  CHECK(KeptChangeAskOf("theirs", false, true) == KeptChangeAsk::Take);
-  CHECK(KeptChangeAskOf("theirs", true, false) == KeptChangeAsk::Nothing);
-  CHECK(KeptChangeAskOf("delete", false, false) == KeptChangeAsk::Delete);
-  CHECK(KeptChangeAskOf("delete", true, false) == KeptChangeAsk::Nothing);
-  for (const bool removed : {false, true}) {
-    CHECK(KeptChangeAskOf("both", removed, false) == KeptChangeAsk::Nothing);
-    CHECK(KeptChangeAskOf("again", removed, false) == KeptChangeAsk::Nothing);
+void TestKeptChangesChoices() {
+  for (const char* id : {"again", "mine", "keep_deleted", "bring_back", "theirs", "keep_file", "both", "delete", "forget"}) {
+    CHECK(KeptChangeLabelKey(id));
   }
+  // one that this app has no words for has no button
+  CHECK(!KeptChangeLabelKey(kNew) && !KeptChangeLabelKey(""));
+  for (const char* id : {"keep", "keep_deleted", "take", "delete"}) {
+    CHECK(Is(KeptChangeQuestionOf(id, false).title, std::string("unsent_") + id + "_title"));
+    CHECK(KeptChangeQuestionOf(id, false).line);
+  }
+  // a version that isn't kept is said to be lost, for each choice that replaces one
+  CHECK(Is(KeptChangeQuestionOf("keep", true).line, "unsent_keep_line_none"));
+  CHECK(Is(KeptChangeQuestionOf("keep_deleted", true).line, "unsent_keep_line_none"));
+  CHECK(Is(KeptChangeQuestionOf("keep", false).line, "unsent_keep_line"));
+  CHECK(!KeptChangeQuestionOf("", false).title && !KeptChangeQuestionOf(kNew, false).title);
 }
 
 void TestFolderOfPath() {
@@ -76,16 +78,18 @@ void TestFolderOfPath() {
 
 // What comes into the storage, what stays and what a copy says are the shared text's, an id each.
 void TestStorageBringWords() {
-  for (const char* id : {"repositories", "mail", "addresses", "vault", "agents", "programs", "settings"}) {
+  for (const char* id : {"repositories", "mail", "addresses", "vault", "agents", "settings"}) {
     CHECK(Is(StorageBroughtKey(id).key, std::string("storage_brought_") + id));
-    CHECK(StorageBroughtKey(id).counted == (std::string_view(id) != "vault" && std::string_view(id) != "settings"));
+    // the others' words are plain, whatever their count
+    CHECK(StorageBroughtKey(id).counted == (std::string_view(id) == "repositories"));
   }
   CHECK(!StorageBroughtKey(kNew).key);
   for (const char* id : {"holder", "room", "room_here", "app", "unmetered", "readers", "retry"}) {
     CHECK(Is(StorageBringWaitsKey(id), std::string("storage_brought_waits_") + id));
   }
   CHECK(!StorageBringWaitsKey("") && !StorageBringWaitsKey(kNew));
-  for (const char* id : {"other_member", "not_admin", "readers", "rules", "differs", "left_out"}) {
+  for (const char* id : {"other_member", "not_admin", "readers", "rules", "differs", "access", "left_out",
+                         "unfinished"}) {
     CHECK(Is(StorageStaysKey(id), std::string("storage_stays_") + id));
   }
   CHECK(!StorageStaysKey(kNew));
@@ -137,7 +141,6 @@ void TestTakeoutWords() {
   CHECK(TakeoutFolderMoved("folder_gone") && TakeoutFolderMoved("folder_other") && !TakeoutFolderMoved("folder"));
 }
 
-// The copy begins in the folder that was picked and in no other, once it was looked at.
 // What belongs in the copy and can't be read: five rows, then all that the snapshot lists, and
 // what is beyond them in one line.
 void TestTakeoutMissing() {
@@ -151,27 +154,15 @@ void TestTakeoutMissing() {
   CHECK(TakeoutMissingMore(0, 0, 0) == 0 && TakeoutMissingMore(1, 3, 3) == 0);
 }
 
-void TestTakeoutStart() {
-  CHECK(TakeoutStartOf({}) == TakeoutStart::Wait);
-  CHECK(TakeoutStartOf({.isReading = true, .canBegin = true}) == TakeoutStart::Wait);
-  // the snapshot is of the folder before
-  CHECK(TakeoutStartOf({.canBegin = true}) == TakeoutStart::Wait);
-  CHECK(TakeoutStartOf({.isPlace = true, .isReading = true, .canBegin = true}) == TakeoutStart::Wait);
-  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true}) == TakeoutStart::Begin);
-  CHECK(TakeoutStartOf({.isPlace = true}) == TakeoutStart::Stop);
-  CHECK(TakeoutStartOf({.isPlace = true, .canBegin = true, .hasError = true}) == TakeoutStart::Stop);
-}
-
 }  // namespace
 
 int main() {
   TestKeptChangesWords();
-  TestKeptChangesAsk();
+  TestKeptChangesChoices();
   TestFolderOfPath();
   TestStorageBringWords();
   TestTakeoutWords();
   TestTakeoutMissing();
-  TestTakeoutStart();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

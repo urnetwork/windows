@@ -145,12 +145,6 @@ hstring LengthText(const Move& move) {
   return bot::DurationText((minutes + 30) / 60 * 3600);
 }
 
-// The missing credit in whole cents, rounded up: adding what is said is enough.
-hstring NeedText(int64_t nanoUsd) {
-  constexpr int64_t kCent = 10'000'000;
-  return kit::MoneyText((nanoUsd + kCent - 1) / kCent * kCent, kit::MoneyForm::Balance);
-}
-
 bool Runs(const Move& move) {
   return move.step_id == urnet::SidecarStorageMoveStepAccount || move.step_id == urnet::SidecarStorageMoveStepMoving;
 }
@@ -306,7 +300,7 @@ hstring WaitText(const Move& move) {
   }
   if (id == urnet::SidecarStorageMoveWaitsForServer) return Loc("storage_move_wait_server");
   if (id == urnet::SidecarStorageMoveWaitsForCredit) {
-    return Say("storage_move_wait_credit", InSentence(NeedText(move.need_nano_usd)));
+    return Say("storage_move_wait_credit", InSentence(kit::MoneyText(move.need_nano_usd, kit::MoneyForm::Balance)));
   }
   if (id == urnet::SidecarStorageMoveWaitsForPayment) return Loc("storage_move_wait_payment");
   if (id == urnet::SidecarStorageMoveWaitsForApproval) return Loc("storage_move_wait_approval");

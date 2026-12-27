@@ -757,6 +757,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   RecordsSnapshot held_;
   // whether held_ is what the page shows
   bool drawn_ = false;
+  // a browser on this computer can ask Burner to fill in
+  bool fillsBrowsers_ = false;
   // what this device sends to all the same; the mail settings alone have it
   ControllerHolder<AllowedMail, AllowedSnapshot>* allowedMail_ = nullptr;
   std::optional<AllowedSnapshot> allowed_;

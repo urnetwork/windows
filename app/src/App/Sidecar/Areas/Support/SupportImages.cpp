@@ -17,6 +17,7 @@
 #include "Log.h"
 #include "Paths.h"
 #include "Strings.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::support {
 
@@ -129,6 +130,11 @@ winrt::fire_and_forget Fill(winrt::Microsoft::UI::Xaml::Media::Imaging::BitmapIm
 }
 
 }  // namespace
+
+SupportImages::SupportImages(std::string directory)
+    : directory_(std::move(directory)),
+      settings_{.maxByteCount = static_cast<uint64_t>(urnet::SidecarSupportPictureMaxByteCount),
+                .maxEdgePixelCount = static_cast<uint32_t>(urnet::SidecarSupportPictureMaxEdgePixelCount)} {}
 
 std::shared_ptr<SupportImages> SupportImages::Make() {
   const std::filesystem::path directory = StorageRoot(/*isService=*/false) / L"support_files";

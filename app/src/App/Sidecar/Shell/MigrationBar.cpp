@@ -3,11 +3,10 @@
 
 #include "Sidecar/Shell/MigrationBar.h"
 
-#include <algorithm>
-#include <chrono>
 #include <optional>
 
 #include "PageContext.h"
+#include "Sidecar/Shell/RelativeDay.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
@@ -26,18 +25,19 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
   if (bar.kind_id == "moving") {
     return Say("migration_bar_moving", destination, SizeInSentence(bar.moved_byte_count), size);
   }
-  if (bar.kind_id == "skipped" && bar.skipped_repo_names && !bar.skipped_repo_names->empty()) {
-    return Say("migration_bar_skipped", InSentence(bar.skipped_repo_names->front()), holder);
+  if (bar.kind_id == "outside") return Say("migration_bar_outside", size);
+  if (bar.kind_id == "skipped") {
+    std::wstring names;
+    for (const std::string& name : bar.skipped_repo_names.value_or(urnet::StringList{})) {
+      if (!names.empty()) names += L", ";
+      names += InSentence(name);
+    }
+    return Say("migration_bar_skipped", names, holder);
   }
   if (bar.kind_id == "countdown") {
-    // part of a day is a day, as the sdk counts it for the balance's own notice
-    constexpr int64_t kDayMillis = 24 * 60 * 60 * 1000;
-    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
-                            std::chrono::system_clock::now().time_since_epoch())
-                            .count();
-    const int64_t days = std::max<int64_t>(1, (bar.ends_at_millis - now + kDayMillis - 1) / kDayMillis);
-    return SayCount("compute_storage_delete_days", days, days);
+    return Say("migration_bar_countdown", holder, std::wstring(RelativeDayText(bar.days_left)));
   }
+  if (bar.kind_id == "ends") return Say("migration_bar_ends", std::wstring(RelativeDayText(bar.days_left)));
   return {};
 }
 

@@ -46,6 +46,8 @@ struct Stayed {
   std::string kind;
   std::string name;
   std::string reason;
+  // "Bring it too", none where it can't come
+  std::optional<kit::Action> bring = {};
 };
 // Under their title; nothing for none.
 void AddStayed(std::vector<kit::Item>& items, const std::vector<Stayed>& stayed);

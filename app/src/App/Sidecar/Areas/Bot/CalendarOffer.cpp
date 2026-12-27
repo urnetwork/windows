@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
+#include "Sidecar/Areas/GoApps/GoAppWords.h"
 #include "Sidecar/Areas/Settings/EventWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Words.h"

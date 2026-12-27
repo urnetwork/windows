@@ -45,6 +45,10 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 	take := memberBody(t, page, "void Take(const Conflict& conflict, const Choice& choice) {")
 	ProvideRequireOrder(t, name, take, "QuestionOf(conflict, choice)", "if (!question) {")
+	// a choice whose words or whose question this app doesn't know has no button
+	ProvideRequireOrder(t, name, memberBody(t, page, "void AddActs(Items& items, const Conflict& conflict, const std::string& at, bool compared) {"),
+		"if (!Offers(conflict, choice)) continue;", "actions.push_back({.label = Loc(KeptChangeLabelKey(choice.label_id)),")
+	ProvideRequire(t, name, page, "(choice.asks_id.empty() || QuestionOf(conflict, choice))")
 	ProvideRequireOrder(t, name, take, "question->action.run = settle;", "question_ = Ask(")
 	drop := memberBody(t, page, "void DropQuestion(const std::vector<Conflict>& rows) {")
 	if !strings.Contains(drop, "row.version_key == askedVersion_") || !strings.Contains(drop, "question.Hide();") {
@@ -172,12 +176,11 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 		"if (snapshot.other_network) {", "if (deletionVc_) add(Loc(\"takeout_before_delete_personal\"));\n    return;\n  }", `Loc("takeout_before_delete")`)
 	ProvideRequire(t, "SettingsSheets.cpp", DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::OpenSubscriptions("),
 		"failed.other_network = true;")
-	// a folder that was picked is the place of the copy, and of no other
-	start := memberBody(t, page, "void BeginWithPicked() {")
-	requireInOrder(t, name, start, ".isPlace = now_.place == picked_->path", "picked_.reset();", "start == TakeoutStart::Begin", "c.begin(word)")
-	if sight := memberBody(t, page, "void OnSight(const Sight& sight) override {"); !strings.Contains(sight, "if (!sight.shown) picked_.reset();") {
-		t.Error("a folder that was picked begins a copy after the person left")
-	}
+	// a folder that was picked is the place of the copy, which the sdk begins by itself: also with the logins that the
+	// person asked for, and not after they left
+	foot := memberBody(t, page, "void DrawFoot() {")
+	requireInOrder(t, name, foot, "if (HasPlace()) {", "c.begin(word);", "ChooseFolder(", "c.choosePlaceAndBegin(path, \"\", logins, word);")
+	ProvideRequire(t, name, page, "return now_.will_begin || !now_.act_id.empty();")
 	root := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	begins, places := 0, 0
 	if err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -196,15 +199,15 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// where the folder was picked, and where the word was typed
-	if begins != 2 {
-		t.Errorf("a copy is begun in %d places, want 2", begins)
+	// where the word was typed, for the folder that stands there
+	if begins != 1 {
+		t.Errorf("a copy is begun in %d places, want 1", begins)
 	}
-	// the choice of the folder, and of another one while the word is typed, which begins nothing
-	if places != 2 {
-		t.Errorf("a folder is chosen in %d places, want 2", places)
+	// the choice of another folder while the word is typed, which begins nothing
+	if places != 1 {
+		t.Errorf("a folder is chosen without a copy in %d places, want 1", places)
 	}
-	if got := strings.Count(page, "picked_ = Picked{"); got != 1 {
+	if got := strings.Count(page, "c.choosePlaceAndBegin("); got != 1 {
 		t.Errorf("%d choices of a folder begin a copy, want 1", got)
 	}
 	// each Owner sees the way to a copy, also one whose key is backed up
