@@ -202,3 +202,64 @@ func TestSidecarBurnerReceivesHereAndWaits(t *testing.T) {
 		t.Error("mail that waits to come in has an unread mark")
 	}
 }
+
+// Every member is told of a cloud computer that receives the network's mail and who can read it
+// there: on the home until their own Got it, on the indexer's page always, and before each yes
+// that gives it mail. Nothing there calls it checked or secure.
+func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
+	home := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/HomeScreen.cpp"))
+	notice := DefinitionBody(t, "HomeScreen.cpp", home, "void AddNotice(")
+	ProvideRequireOrder(t, "HomeScreen::AddNotice", notice, "if (!held_.indexer_notice) return;", "home.dismissIndexerNotice(key);")
+	if strings.Count(home, "dismissIndexerNotice(") != 1 {
+		t.Error("the home puts the notice away by more than Got it")
+	}
+	mail := DefinitionBody(t, "HomeScreen.cpp", home, "void AddMail(")
+	ProvideRequireOrder(t, "HomeScreen::AddMail", mail, "AddTurnedOff(items);", "AddNotice(items);")
+	ProvideRequireOrder(t, "HomeScreen::AddMail", mail, "AddNotice(items);", "AddInboxes(items);")
+
+	indexer := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/IndexerScreen.cpp"))
+	draw := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void Draw(const IndexerSnapshot* snapshot)")
+	ProvideRequireOrder(t, "IndexerScreen::Draw", draw, "AddNotice(items, *held_.notice);", "AddStanding(items);")
+	saved := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSavedMail(")
+	for _, want := range []string{"indexer.reviewMailbox(on);", ".enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)"} {
+		if !strings.Contains(saved, want) {
+			t.Errorf("a member's own switch lacks %s", want)
+		}
+	}
+	if strings.Count(indexer, "reviewMailbox(") != 1 {
+		t.Error("saved mail is shared by more than the member's own switch")
+	}
+	review := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void DrawReview(")
+	ProvideRequireOrder(t, "IndexerScreen::DrawReview", review, "ReadersKey(held_.notice->readers)", "indexer.confirm(number);")
+	setup := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSetup(")
+	if strings.Contains(setup, `"burner_indexer_ask"`) {
+		t.Error("an Admin is asked for a computer that only an Owner can set up")
+	}
+
+	enclave := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/EnclaveBody.cpp"))
+	terms := DefinitionBody(t, "EnclaveBody.cpp", enclave, "void AddTerms(")
+	ProvideRequireOrder(t, "EnclaveBody AddTerms", terms, "if (terms.mail_readers == urnet::SidecarMailReadersCathedral) {", `Loc("burner_indexer_readers_cathedral")`)
+	if key := DefinitionBody(t, "EnclaveBody.cpp", enclave, "std::string TermsKey("); !strings.Contains(key, "terms->mail_readers") {
+		t.Error("other readers of the mail are not read again before the start")
+	}
+	sheet := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanSheet.cpp"))
+	way := DefinitionBody(t, "PlanSheet.cpp", sheet, "void PlanSheet::AddWayOn(")
+	for _, want := range []string{"SidecarComputeErrorCreditFirst", "SidecarComputeErrorDeviceLimit", `Loc("compute_add_credit")`, `Loc("compute_tier_plans")`} {
+		if !strings.Contains(way, want) {
+			t.Errorf("a refused start has no way on by %s", want)
+		}
+	}
+
+	words := ReadAppSource(t, "Strings/en/Resources.resw")
+	claims := regexp.MustCompile(`(?i)\b(verified|genuine|secure|trusted|checked)\b`)
+	keys := regexp.MustCompile(`<data name="(burner_indexer_\w+|compute_launch_(?:credit_first|device_limit))"[^>]*>\s*<value>([^<]*)</value>`)
+	found := keys.FindAllStringSubmatch(words, -1)
+	if len(found) < 30 {
+		t.Fatalf("read only %d texts of the indexer", len(found))
+	}
+	for _, text := range found {
+		if claims.MatchString(text[2]) {
+			t.Errorf("%s claims of the computer what nothing shows: %s", text[1], text[2])
+		}
+	}
+}

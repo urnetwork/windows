@@ -225,6 +225,70 @@ void TestWhen() {
   CHECK(shown(kNow, 2026y / 12 / 22, "2026-12") == When::Date);
 }
 
+// A network that keeps its own storage hears what it needs, and never that an Admin could set
+// it up; every other one hears what it did before.
+void TestSetupAsk() {
+  const SetupAsk admin = SetupAskKeys("ask_admin", "");
+  CHECK(!admin.need);
+  CHECK(Is(admin.who, "burner_indexer_ask"));
+  CHECK(!SetupAskKeys("set_up", "").need);
+  CHECK(!SetupAskKeys("set_up", "").who);
+  const SetupAsk member = SetupAskKeys("ask_admin", "ask_owner");
+  CHECK(Is(member.need, "burner_indexer_own_computer"));
+  CHECK(Is(member.who, "burner_indexer_own_computer_owner"));
+  const SetupAsk owner = SetupAskKeys("set_up", "set_up");
+  CHECK(Is(owner.need, "burner_indexer_own_computer"));
+  CHECK(!owner.who);
+  CHECK(!SetupAskKeys("ask_admin", "new_state").who);
+}
+
+struct FakeNotice {
+  std::string readers = "cathedral";
+  bool set_up_by_me = false;
+  std::string set_up_by;
+  int64_t set_up_at_millis = 1'000;
+  int64_t receives_from_millis = 5'000;
+  bool receiving = false;
+  bool restarted = false;
+  std::string started_by_device;
+  int64_t answered_at_millis = 0;
+};
+
+// Who can read the mail is said to everybody and first; a time that is past and not true is
+// not said at all.
+void TestIndexerNotice() {
+  FakeNotice notice;
+  NoticeKeys says = NoticeKeysOf(notice, "", 2'000);
+  CHECK(Is(says.readers, "burner_indexer_readers_cathedral"));
+  CHECK(Is(says.setUp, "burner_indexer_set_up_on"));
+  CHECK(Is(says.receives, "burner_indexer_receives_from"));
+  CHECK(Is(says.saved, "burner_indexer_saved_mail"));
+  CHECK(Is(says.answered, "burner_indexer_not_answered"));
+  CHECK(!says.restarted);
+  CHECK(!says.unknownDevice);
+  CHECK(!NoticeKeysOf(notice, "shared", 6'000).receives);
+  CHECK(!NoticeKeysOf(notice, "shared", 6'000).saved);
+  CHECK(Is(NoticeKeysOf(notice, "not_shared", 6'000).saved, "burner_indexer_saved_mail"));
+  notice.receiving = notice.restarted = true;
+  notice.set_up_by = "Dana Lee";
+  notice.answered_at_millis = 3'000;
+  says = NoticeKeysOf(notice, "shared", 2'000);
+  CHECK(Is(says.setUp, "burner_indexer_set_up_by"));
+  CHECK(Is(says.receives, "burner_indexer_receives_now"));
+  CHECK(Is(says.answered, "burner_indexer_answered"));
+  CHECK(Is(says.restarted, "burner_indexer_restarted_unnamed"));
+  CHECK(Is(says.unknownDevice, "burner_indexer_restarted_unknown"));
+  notice.set_up_by_me = true;
+  notice.started_by_device = "sam-laptop";
+  notice.readers = {};
+  says = NoticeKeysOf(notice, "", 2'000);
+  CHECK(!says.readers);
+  CHECK(Is(says.setUp, "burner_indexer_set_up_by_me"));
+  CHECK(Is(says.restarted, "burner_indexer_restarted"));
+  notice.set_up_at_millis = 0;
+  CHECK(!NoticeKeysOf(notice, "", 2'000).setUp);
+}
+
 // Nothing to say has no words.
 void TestNothingToSay() {
   CHECK(!AddressCheck(""));
@@ -396,6 +460,8 @@ int main() {
   TestTrash();
   TestTakenBack();
   TestRefusedChanges();
+  TestSetupAsk();
+  TestIndexerNotice();
   TestUnknownIds();
   TestWhen();
   TestNothingToSay();

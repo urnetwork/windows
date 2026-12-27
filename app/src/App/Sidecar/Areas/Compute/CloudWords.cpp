@@ -105,6 +105,7 @@ hstring CloudErrorWords(const std::string& errorId, const std::string& text, con
   if (errorId == urnet::SidecarCloudErrorDenied) return Loc("cloud_error_denied");
   if (errorId == urnet::SidecarCloudErrorNoBrowser) return Loc("cloud_error_no_browser");
   if (errorId == urnet::SidecarCloudErrorTierOff) return Loc("model_tiers_enclave_off");
+  if (errorId == urnet::SidecarCloudErrorDeviceLimit) return Loc("cloud_error_device_limit");
   if (errorId == urnet::SidecarCloudErrorAccessRemoved) {
     return Say("cloud_error_access_removed", InSentence(CloudName(cloud)));
   }

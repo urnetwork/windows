@@ -65,6 +65,7 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     std::vector<kit::Item> items{ReadItem(snapshot, words)};
     const bool stands = held_.indexer == urnet::SidecarMailIndexerStanding;
     const bool none = held_.indexer == urnet::SidecarMailIndexerNone;
+    if (HasContent(held_) && held_.notice) AddNotice(items, *held_.notice);
     if (!HasContent(held_)) {
       // the read says why
     } else if (none) {
@@ -81,18 +82,52 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
   }
 
  private:
+  // Whoever set it up, and whether or not a machine of it stands under this member's own.
+  void AddNotice(std::vector<kit::Item>& items, const urnet::SidecarMailIndexerNotice& notice) {
+    AddIndexerNotice(items, notice, held_.saved_mail, {});
+    const char* answered = NoticeKeysOf(notice, held_.saved_mail, 0).answered;
+    items.push_back({.key = "notice-answered",
+                     .part = kit::Note{notice.answered_at_millis <= 0
+                                           ? Loc(answered)
+                                           : Say(answered, InSentence(DateTimeText(notice.answered_at_millis)))}});
+    AddSavedMail(items);
+  }
+
+  // Whether that computer may read what this member has already is theirs alone to say.
+  void AddSavedMail(std::vector<kit::Item>& items) {
+    const bool shared = held_.saved_mail == urnet::SidecarMailSavedShared;
+    kit::Group group;
+    if (shared || held_.saved_mail == urnet::SidecarMailSavedNotShared) {
+      group.rows.push_back({.key = "saved-mail",
+                            .title = Loc("burner_indexer_mail_allow"),
+                            .whole = true,
+                            .supporting = shared ? Loc("burner_indexer_mail_shared") : hstring{},
+                            .end = kit::End::Switch(shared,
+                                                    [this](bool on) {
+                                                      Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); });
+                                                    }),
+                            .enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)});
+    }
+    const hstring said = ActText(held_.mailbox_task);
+    if (!said.empty()) group.rows.push_back({.key = "saved-mail-said", .title = said, .whole = true});
+    if (!group.rows.empty()) items.push_back({.key = "saved-mail", .part = std::move(group)});
+  }
+
   // ---- B10: why an indexer, and the ways to one that this network has ----
 
   void AddSetup(std::vector<kit::Item>& items) {
     items.push_back({.key = "why", .part = kit::Note{Loc("burner_indexer_why")}});
+    const SetupAsk asks = SetupAskKeys(held_.ask, held_.computer_ask);
+    if (asks.need) items.push_back({.key = "need", .part = kit::Note{Loc(asks.need)}});
     if (!held_.receiver.empty()) {
       items.push_back({.key = "receiver",
                        .part = kit::Note{Say("burner_provider_elsewhere", InSentence(held_.receiver))}});
     }
-    if (held_.ask == urnet::SidecarBurnerAskAdmin) {
-      items.push_back(MessageItem("ask", Loc("burner_indexer_ask")));
+    if (asks.who) items.push_back(MessageItem("ask", Loc(asks.who)));
+    // with no way at all, what stands above says why
+    if (!held_.options_read || held_.options_read->state != urnet::SidecarReadEmpty) {
+      items.push_back(PartReadItem("ways-read", held_.options_read, {}));
     }
-    items.push_back(PartReadItem("ways-read", held_.options_read, {}));
     std::vector<kit::Row> rows;
     for (const auto& option : ValuesOf(held_.options)) AddWay(rows, option.id);
     if (!rows.empty()) items.push_back({.key = "ways", .part = kit::Group{std::move(rows)}});
@@ -194,8 +229,6 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       }
       rows.push_back(std::move(row));
     }
-    const hstring mailbox = ActText(held_.mailbox_task);
-    if (!mailbox.empty()) rows.push_back({.key = key + ":mailbox", .title = mailbox});
     if (0 < machine.month_nano_usd) {
       rows.push_back({.key = key + ":price",
                       .title = Say("compute_per_month",
@@ -228,15 +261,8 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
   }
 
   std::vector<kit::Action> MachineMenu(const Machine& machine) {
-    const bool mailbox = held_.can_change && !IsRunning(held_.mailbox_task);
     const bool stopped = machine.state == "stopped" || machine.state == "stopping" || machine.state == "failed";
-    const auto reviewMailbox = [this, mailbox](const char* label, bool on) {
-      return kit::Action{.label = Loc(label),
-                         .run = [this, on] { Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); }); },
-                         .enabled = mailbox};
-    };
-    std::vector<kit::Action> menu{reviewMailbox("burner_indexer_mail_allow", true),
-                                  reviewMailbox("burner_indexer_mail_stop", false)};
+    std::vector<kit::Action> menu;
     if (!stopped) {
       menu.push_back({.label = Loc("burner_indexer_stop"),
                       .run =
@@ -375,6 +401,8 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     }
     if (review.kind == urnet::SidecarMailIndexerMailbox && review.on) {
       // who could read the mail there
+      const char* readers = held_.notice ? ReadersKey(held_.notice->readers) : nullptr;
+      if (readers) items.push_back({.key = "readers", .part = kit::Attention{.title = Loc(readers)}});
       for (const Machine& machine : ValuesOf(held_.machines)) {
         const kit::Pill pill = bot::TierPill(machine.tier_id);
         if (machine.provider != review.provider || pill.text.empty()) continue;
@@ -409,7 +437,12 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       for (const Device& device : ValuesOf(held_.search)) {
         if (!review.keeper_id.empty() && device.sidecar_id == review.keeper_id) name = NameText(device.name);
       }
-      lines.push_back(FactsLine({name, NameText(review.terms)}));
+      // what a keeper does, in the app's own words; the core's are English alone
+      if (review.on && !review.keeper_id.empty()) {
+        lines.push_back(Say("burner_indexer_keeper_terms", InSentence(name)));
+      } else {
+        lines.push_back(FactsLine({name, NameText(review.terms)}));
+      }
     }
     if (mailbox) lines.push_back(Loc(review.on ? "burner_indexer_mail_allow_line" : "burner_indexer_mail_stop_line"));
     lines.push_back(FactsLine(

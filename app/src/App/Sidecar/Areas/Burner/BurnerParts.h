@@ -123,6 +123,10 @@ kit::Item AllMailItem(const std::optional<urnet::SidecarReadState>& read,
 // The list that a message came from was left by a rule of the person's, and the way to
 // undo that; nothing for "".
 std::optional<kit::Item> RuleItem(const std::string& ruleId, std::function<void(const Route& route)> open);
+// What every member is told of a cloud computer that receives the network's mail
+// (NoticeKeysOf), and with it what the person can do.
+void AddIndexerNotice(std::vector<kit::Item>& items, const urnet::SidecarMailIndexerNotice& notice,
+                      const std::string& savedMail, std::vector<kit::Action> actions);
 // Whether something waiting for the person's approval happens as they give it: their
 // choice for this device.
 kit::Row SendWhenApprovedRow(bool on, std::function<void(bool on)> toggled);

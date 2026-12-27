@@ -135,7 +135,9 @@ void AddSellers(std::vector<kit::Item>& items, const Plans::Snapshot& now, const
                      .run = [act = link.act] { act([](const Controller& c) { c.moreSellers(); }); }};
     items.push_back({.key = "sellers-more", .part = kit::Actions{{std::move(more)}}});
   }
-  if (!hasCloud) AddOwnCloud(items, link);
+  if (!hasCloud && (launch.role != "indexer" || launch.sellers_reason != urnet::SidecarComputeReasonNoRoom)) {
+    AddOwnCloud(items, link);
+  }
 }
 
 void AddReserve(std::vector<kit::Item>& items, const Launch& launch, const EnclaveLink& link) {
@@ -166,7 +168,12 @@ void AddTerms(std::vector<kit::Item>& items, const Launch& launch) {
   items.push_back({.key = "terms", .part = std::move(facts)});
   if (!terms.region_claim.empty()) items.push_back({.key = "claim", .part = kit::Note{ClaimWords(terms.region_claim)}});
   items.push_back({.key = "holder", .part = kit::Words{HolderWords(terms.provider)}});
-  if (terms.role == "indexer" && !isCathedral) {
+  if (terms.mail_readers == urnet::SidecarMailReadersCathedral) {
+    // the last above the button, which waits until it was in view
+    items.push_back({.key = "readers",
+                     .part = kit::Attention{.title = Loc("burner_indexer_readers_cathedral"),
+                                            .text = Loc("burner_indexer_receives_now")}});
+  } else if (terms.role == "indexer" && !isCathedral) {
     items.push_back({.key = "holder-mail", .part = kit::Words{Loc("compute_holder_indexer")}});
   }
 }
@@ -194,7 +201,8 @@ void AddEnclave(std::vector<kit::Item>& items, const Plans::Snapshot& now, const
       retry = {.label = Loc("retry"), .run = [act = link.act] { act([](const Controller& c) { c.refresh(); }); }};
     }
     items.push_back(MessageItem("unread", Loc("compute_launch_unread"), std::move(retry)));
-    AddOwnCloud(items, link);
+    // whether a cloud of one's own gets the network's mail isn't known then
+    if (launch.role != "indexer") AddOwnCloud(items, link);
     return;
   }
   AddEnclaves(items, now, link);
@@ -206,7 +214,8 @@ void AddEnclave(std::vector<kit::Item>& items, const Plans::Snapshot& now, const
 std::string TermsKey(const Launch& launch) {
   std::string key;
   if (const auto& terms = launch.terms) {
-    key = terms->provider + "\n" + terms->label + "\n" + terms->tier_id + "\n" + terms->region_claim;
+    key = terms->provider + "\n" + terms->label + "\n" + terms->tier_id + "\n" + terms->region_claim + "\n" +
+          terms->mail_readers;
   }
   return key;
 }

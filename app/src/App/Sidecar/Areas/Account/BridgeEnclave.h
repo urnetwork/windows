@@ -39,6 +39,9 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
 kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave);
 void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,
                   std::function<void(const urnet::SidecarBridgeHarness&)> open);
+// The sessions of a connected harness that has more than one, each told by what it is about.
+std::vector<kit::Item> HarnessSessionItems(const urnet::SidecarBridgeHarness& harness,
+                                           const std::function<void(const urnet::SidecarBridgeHarness&)>& open);
 // Goes to what a harness's row opens, in Bot. `device` is the one whose page it is on.
 void OpenHarness(const ScreenContext& context, const std::shared_ptr<const OpenAgent>& openAgent,
                  const urnet::SidecarBridgeHarness& harness, const urnet::SidecarBridgeDeviceRow* device);

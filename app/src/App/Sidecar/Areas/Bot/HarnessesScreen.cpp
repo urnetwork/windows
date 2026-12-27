@@ -123,7 +123,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     const bool isOpen = here && here->status != urnet::SidecarHarnessNotOpen;
     kit::Row device{.key = "here", .title = Loc("bot_run_this_device"), .glyph = kComputerGlyph};
     if (here) device.end = HereStatus(here->status);
-    if (isOpen) device.supporting = AgentCount(here->agent_count);
+    if (isOpen) device.supporting = SessionsText(here->status, here->agent_count);
     kit::Group group{{std::move(device)}};
     if (shown_->key) {
       const std::string& state = shown_->key->state;
@@ -139,8 +139,6 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     }
     items.push_back({.key = "this-device", .part = std::move(group)});
   }
-
-  static hstring AgentCount(int64_t count) { return SayCount("bot_harnesses_agents", count, CountIn(count)); }
 
   void ShowKey() {
     const bool asks = shown_ && shown_->key &&
@@ -202,7 +200,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     Act([filter, query](const Controller& c) { c.search(filter, query); });
   }
 
-  // One line for a harness: its name, how many agents it has, how it stands.
+  // One line for a harness: its name, how many sessions it has, how it stands.
   kit::Row RowOf(const Harness& harness) {
     const int64_t count = static_cast<int64_t>(ValuesOf(harness.agents).size());
     kit::Row row{.key = harness.key,
@@ -210,8 +208,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
                  .pill = TierPill(harness.tier_id),
                  .supporting = !harness.denied_by.empty() ? DeniedWords(harness.denied_by)
                                : harness.tier_off         ? Loc("model_tiers_enclave_off")
-                               : 0 < count                ? AgentCount(count)
-                                                          : hstring{},
+                                                          : SessionsText(harness.status, count),
                  .glyph = harness.kind == urnet::SidecarHarnessEnclave ? kEnclaveGlyph : kComputerGlyph,
                  .end = HarnessStatus(harness.status),
                  .selected = harness.key == openKey_};
@@ -238,6 +235,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
       CloseInner();
     });
     kit::Group agents;
+    // each is a session; the agents that help in it stand under its own name
     for (const auto& agent : *harness->agents) {
       const hstring name = NameText(agent.name.empty() ? agent.agent_id : agent.name);
       // the session it has open, where this computer may read it
@@ -249,7 +247,11 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
       }
       agents.rows.push_back({.key = "agent-" + agent.agent_id,
                              .title = name,
-                             .supporting = ModelName(agent.model_name, agent.model),
+                             .supporting = FactsLine(
+                                 {ModelName(agent.model_name, agent.model),
+                                  1 < agent.agent_count
+                                      ? SayCount("bot_harnesses_agents", agent.agent_count, CountIn(agent.agent_count))
+                                      : hstring{}}),
                              .end = AgentStatus(agent.status),
                              .press = std::move(open)});
     }
@@ -285,7 +287,7 @@ Snapshot Sample() {
   snapshot.here = urnet::SidecarHarnessHere{urnet::SidecarHarnessWorking, 3};
   snapshot.key.emplace();
   Harness laptop = SampleHarness(urnet::SidecarHarnessDevice, "Dana's laptop", urnet::SidecarHarnessWorking);
-  laptop.agents = {{.agent_id = "a1", .name = "build1", .model = "Qwen3.8 27B", .status = urnet::SidecarHarnessAgentWorking},
+  laptop.agents = {{.agent_id = "a1", .name = "build1", .model = "Qwen3.8 27B", .status = urnet::SidecarHarnessAgentWorking, .agent_count = 3},
                    {.agent_id = "a2", .name = "release-notes", .model = "Qwen3.8 27B", .status = urnet::SidecarHarnessAgentWaiting},
                    {.agent_id = "a3", .name = "", .model = "Llama 4 Scout", .status = urnet::SidecarHarnessAgentIdle}};
   Harness enclave = SampleHarness(urnet::SidecarHarnessEnclave, "nightly-checks", urnet::SidecarHarnessReady);

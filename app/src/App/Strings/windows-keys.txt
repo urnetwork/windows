@@ -1210,6 +1210,7 @@ bot_deadline_skeleton
 bot_deadline_stop
 bot_deadline_storage
 bot_deadline_tried
+bot_feed_title
 bot_file_cant_edit
 bot_file_changed
 bot_file_changed_by
@@ -1253,6 +1254,7 @@ bot_file_why_mail_you
 bot_file_yours
 bot_harness_strength_explanation
 bot_harness_strong
+bot_harness_title
 bot_harness_weak
 bot_harnesses_agents
 bot_harnesses_create
@@ -1265,9 +1267,11 @@ bot_harnesses_key_registered
 bot_harnesses_key_review
 bot_harnesses_key_scope
 bot_harnesses_no_match
+bot_harnesses_no_sessions
 bot_harnesses_not_ready
 bot_harnesses_ready
 bot_harnesses_search
+bot_harnesses_sessions
 bot_harnesses_title
 bot_harnesses_working
 bot_programs_title

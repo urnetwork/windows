@@ -260,6 +260,14 @@ Snapshot SampleNoRoom() {
   return now;
 }
 
+// Refused before anything was made or paid: the form stays under why.
+Snapshot SampleRefused(const char* errorId, int64_t deviceLimit) {
+  Snapshot now = SampleEnclave();
+  now.launch->error_id = errorId;
+  now.launch->device_limit = deviceLimit;
+  return now;
+}
+
 Snapshot SampleTerms() {
   Snapshot now = SampleEnclave();
   now.sheet = urnet::SidecarComputeSheetIndexer;
@@ -277,6 +285,16 @@ Snapshot SampleTerms() {
   terms.reserve_nano_usd = 5'760'000'000;
   now.launch->terms = terms;
   now.button = SampleButton(urnet::SidecarComputeActStart, 5'760'000'000);
+  return now;
+}
+
+// The network's mail at Cathedral: who can read it stands above the button.
+Snapshot SampleMailTerms() {
+  Snapshot now = SampleTerms();
+  now.launch->terms->provider = "cathedral";
+  now.launch->terms->provider_name = "Cathedral";
+  now.launch->terms->region_claim = {};
+  now.launch->terms->mail_readers = urnet::SidecarMailReadersCathedral;
   return now;
 }
 
@@ -302,6 +320,9 @@ void AddPlanSamples(Areas& areas) {
   add("account.enclave", SampleEnclave());
   add("account.enclave-no-room", SampleNoRoom());
   add("account.enclave-terms", SampleTerms());
+  add("account.enclave-terms-mail", SampleMailTerms());
+  add("account.enclave-credit-first", SampleRefused(urnet::SidecarComputeErrorCreditFirst, 0));
+  add("account.enclave-device-limit", SampleRefused(urnet::SidecarComputeErrorDeviceLimit, 4));
 }
 
 }  // namespace urnw::sidecar::compute

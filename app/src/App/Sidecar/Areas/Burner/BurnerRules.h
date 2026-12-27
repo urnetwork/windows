@@ -770,6 +770,62 @@ inline const char* IndexerErrorKey(std::string_view errorId) {
   return "burner_unavailable";
 }
 
+// Where none stands: what the network needs, and who can set it up (SidecarBurnerAsk*). A
+// network that keeps its own storage has `computerAsk`: what it needs then stands in the place
+// of the ask of an Admin, who can't set that one up.
+struct SetupAsk {
+  const char* need = nullptr;
+  const char* who = nullptr;
+};
+inline SetupAsk SetupAskKeys(std::string_view ask, std::string_view computerAsk) {
+  if (computerAsk.empty()) return {.who = ask == "ask_admin" ? "burner_indexer_ask" : nullptr};
+  return {.need = "burner_indexer_own_computer",
+          .who = computerAsk == "ask_owner" ? "burner_indexer_own_computer_owner" : nullptr};
+}
+
+// What every member is told of a cloud computer that receives the network's mail
+// (SidecarMailIndexerNotice), null for what isn't said. No word and no mark there calls that
+// computer genuine, checked or secure, for its holder gives no proof of it.
+struct NoticeKeys {
+  // who else can read the mail there: a warning, never smaller than the lines under it
+  const char* readers = nullptr;
+  // takes the date, and before it the name where one is known
+  const char* setUp = nullptr;
+  // the one that is still to come takes its time
+  const char* receives = nullptr;
+  const char* saved = nullptr;
+  // takes the device's name where it has one
+  const char* restarted = nullptr;
+  const char* unknownDevice = nullptr;
+  // takes its time where it ever answered
+  const char* answered = nullptr;
+};
+inline const char* ReadersKey(std::string_view readers) {
+  return readers == "cathedral" ? "burner_indexer_readers_cathedral" : nullptr;
+}
+template <class Notice>
+NoticeKeys NoticeKeysOf(const Notice& notice, std::string_view savedMail, int64_t nowMillis) {
+  NoticeKeys says{.readers = ReadersKey(notice.readers)};
+  if (0 < notice.set_up_at_millis) {
+    says.setUp = notice.set_up_by_me           ? "burner_indexer_set_up_by_me"
+                 : !notice.set_up_by.empty() ? "burner_indexer_set_up_by"
+                                             : "burner_indexer_set_up_on";
+  }
+  if (notice.receiving) {
+    says.receives = "burner_indexer_receives_now";
+  } else if (nowMillis < notice.receives_from_millis) {
+    says.receives = "burner_indexer_receives_from";
+  }
+  if (savedMail != "shared") says.saved = "burner_indexer_saved_mail";
+  if (notice.restarted) {
+    says.restarted =
+        notice.started_by_device.empty() ? "burner_indexer_restarted_unnamed" : "burner_indexer_restarted";
+    says.unknownDevice = "burner_indexer_restarted_unknown";
+  }
+  says.answered = 0 < notice.answered_at_millis ? "burner_indexer_answered" : "burner_indexer_not_answered";
+  return says;
+}
+
 // What the indexer's machine does. A state the device could not say is never said to
 // run.
 inline const char* MachineKey(std::string_view state, bool unreachable, std::string_view stopCause) {

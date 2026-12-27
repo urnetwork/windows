@@ -23,6 +23,9 @@ using winrt::hstring;
 
 // "119,000"
 std::wstring CountIn(int64_t count);
+// How many sessions a harness with this status has: "3 sessions". That it has none is only
+// known of one that answers; "" of any other.
+hstring SessionsText(const std::string& status, int64_t count);
 // What reads from left to right in every language, as a number to compare does: "+1 -1".
 hstring LeftToRight(const std::wstring& text);
 // A path or an address as others wrote it: its parts keep their order also where the

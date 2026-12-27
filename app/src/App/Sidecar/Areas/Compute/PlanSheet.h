@@ -62,6 +62,7 @@ class PlanSheet {
   void AddInForce(Items& items, const Snapshot& now);
   void AddUnsettled(Items& items, const Snapshot& now);
   void AddFoot(SheetParts& sheet, const Snapshot& now);
+  void AddWayOn(Items& foot, const Snapshot& now);
   void StepCredits(int direction);
   void ShowTimeLeft();
   kit::Action CopyOf(const kit::hstring& label, const kit::hstring& text);

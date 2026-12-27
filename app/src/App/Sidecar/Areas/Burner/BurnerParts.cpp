@@ -265,6 +265,35 @@ kit::Attention MailElsewhere(const std::optional<urnet::SidecarMailReceiver>& re
           .actions = std::move(actions)};
 }
 
+void AddIndexerNotice(std::vector<kit::Item>& items, const urnet::SidecarMailIndexerNotice& notice,
+                      const std::string& savedMail, std::vector<kit::Action> actions) {
+  const auto now = std::chrono::system_clock::now().time_since_epoch();
+  const NoticeKeys says =
+      NoticeKeysOf(notice, savedMail, std::chrono::duration_cast<std::chrono::milliseconds>(now).count());
+  hstring lines;
+  const auto add = [&lines](const hstring& line) { lines = lines.empty() ? line : lines + L"\n" + line; };
+  if (says.restarted) {
+    add(notice.started_by_device.empty() ? Loc(says.restarted) : Say(says.restarted, InSentence(notice.started_by_device)));
+    add(Loc(says.unknownDevice));
+  }
+  if (says.setUp) {
+    const std::wstring date = InSentence(DayText(notice.set_up_at_millis));
+    add(notice.set_up_by_me || notice.set_up_by.empty() ? Say(says.setUp, date)
+                                                        : Say(says.setUp, InSentence(notice.set_up_by), date));
+  }
+  if (says.receives) {
+    add(notice.receiving ? Loc(says.receives)
+                         : Say(says.receives, InSentence(DateTimeText(notice.receives_from_millis))));
+  }
+  if (says.saved) add(Loc(says.saved));
+  const hstring title = Loc("burner_indexer_notice");
+  if (says.readers) items.push_back({.key = "notice-title", .part = kit::SectionTitle{.text = title}});
+  items.push_back({.key = "notice",
+                   .part = kit::Attention{.title = says.readers ? Loc(says.readers) : title,
+                                          .text = std::move(lines),
+                                          .actions = std::move(actions)}});
+}
+
 kit::Item AllMailItem(const std::optional<urnet::SidecarReadState>& read,
                       const std::optional<urnet::SidecarMailCount>& unread, const Route& route,
                       std::function<void(const Route& route)> open) {
