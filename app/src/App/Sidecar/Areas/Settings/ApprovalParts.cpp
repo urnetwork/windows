@@ -367,6 +367,10 @@ void AddApprovalSessionTerms(std::vector<kit::Item>& items, const Session& sessi
             Say("agent_access_replaces_theirs", InSentence(DateTimeText(session.replaces_until_millis))),
             kit::Tone::Caution);
   }
+  if (session.is_copied) {
+    items.push_back({.key = "session-copied",
+                     .part = kit::Note{Say("agent_access_copy_asked", InSentence(session.harness_name))}});
+  }
   if (session.level_id == urnet::SidecarAgentLevelPrompt) {
     items.push_back({.key = "session-cant", .part = kit::Note{Loc("agent_access_cant_yours")}});
   }
