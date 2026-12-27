@@ -84,6 +84,9 @@ const Functions* Dll() {
   return found ? &*found : nullptr;
 }
 
+// The sdk's bytes, which cross in hex. None for what isn't hex: Windows refuses such an answer.
+std::vector<uint8_t> BytesOf(const std::string& hex) { return Unhex(hex).value_or(std::vector<uint8_t>{}); }
+
 std::string TextOf(PCWSTR text) { return text ? winrt::to_string(text) : std::string(); }
 
 template <class Decoded>
@@ -297,7 +300,7 @@ HRESULT Make(const Functions& dll, const abi::OperationRequest& asked, Question&
   const PromptOver over(asked.window);
   const Reply reply = passkeys->create(request, question.id());
   if (const HRESULT result = ResultOfReply(reply); FAILED(result)) return result;
-  std::vector<uint8_t> authenticatorData = reply.authenticatorData();
+  std::vector<uint8_t> authenticatorData = BytesOf(reply.authenticatorData());
   abi::CredentialAttestation attestation{};
   attestation.version = abi::kCredentialAttestationVersion;
   attestation.format = abi::kAttestationNone;
@@ -321,10 +324,10 @@ HRESULT Use(const Functions& dll, const abi::OperationRequest& asked, Question& 
         return accounts ? ChooseAccount(question, window, site, *accounts) : -1;
       });
   if (const HRESULT result = ResultOfReply(reply); FAILED(result)) return result;
-  std::vector<uint8_t> credentialId = reply.credentialId();
-  std::vector<uint8_t> authenticatorData = reply.authenticatorData();
-  std::vector<uint8_t> signature = reply.signature();
-  std::vector<uint8_t> userHandle = reply.userHandle();
+  std::vector<uint8_t> credentialId = BytesOf(reply.credentialId());
+  std::vector<uint8_t> authenticatorData = BytesOf(reply.authenticatorData());
+  std::vector<uint8_t> signature = BytesOf(reply.signature());
+  std::vector<uint8_t> userHandle = BytesOf(reply.userHandle());
   abi::UserEntity user{};
   user.version = abi::kUserEntityVersion;
   user.idSize = static_cast<DWORD>(userHandle.size());
@@ -527,7 +530,7 @@ class Keeper {
   }
 
   bool Add() {
-    const std::vector<uint8_t> info = urnet::sidecarWindowsPasskeyInfo();
+    const std::vector<uint8_t> info = BytesOf(urnet::sidecarWindowsPasskeyInfo());
     const std::wstring name = Localized("app_name");
     abi::AddAuthenticatorOptions options{};
     options.name = name.c_str();
