@@ -12,7 +12,6 @@ namespace urnw::sidecar {
 inline const char* SafetyCheckReasonKey(std::string_view reason) {
   if (reason == "memory") return "auto_approvals_check_reason_memory";
   if (reason == "device") return "auto_approvals_check_reason_device";
-  if (reason == "browser") return "auto_approvals_browser_asks";
   if (reason == "no_approvals") return "auto_approvals_check_reason_no_approvals";
   if (reason == "off") return "auto_approvals_check_reason_off";
   if (reason == "offline") return "auto_approvals_check_reason_offline";

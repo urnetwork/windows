@@ -124,6 +124,10 @@ void AddFileCard(std::vector<kit::Item>& items, const urnet::FileEditorCard& car
   const hstring size = card.byte_count <= 0 ? hstring{} : SizeText(card.byte_count);
   const hstring readOnly =
       card.read_only.empty() ? hstring{} : FactsLine({Loc("bot_file_cant_edit"), NameText(card.read_only)});
+  // the person's own editor has it open
+  const hstring openIn = card.open_in.empty()
+                             ? hstring{}
+                             : Say("bot_file_open_in", InSentence(NameText(card.open_in)), InSentence(NameText(card.open_on)));
   const auto opens = [&acts](std::string draft) {
     return [open = acts.open, draft = std::move(draft)] { open(draft); };
   };
@@ -137,7 +141,7 @@ void AddFileCard(std::vector<kit::Item>& items, const urnet::FileEditorCard& car
        .supporting = RowLines(
            {FactsLine({PathText(card.path), byMail ? hstring{} : NameText(card.why)}),
             FactsLine({NameText(card.location), size, ChangedWords(change)}), readOnly,
-            drafts.empty() ? hstring{} : Loc("bot_file_draft")}),
+            drafts.empty() ? hstring{} : Loc("bot_file_draft"), openIn}),
        .end = acts.toggle ? kit::End{} : kit::End::Go(),
        .enabled = acts.enabled,
        .press = acts.toggle ? acts.toggle : opens(drafts.size() == 1 ? drafts.front() : std::string())});

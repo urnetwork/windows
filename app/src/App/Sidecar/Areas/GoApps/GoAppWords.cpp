@@ -13,10 +13,11 @@ namespace urnw::sidecar::bot {
 
 ReadWords GoAppReadWords(const std::optional<urnet::SidecarReadState>& read, const hstring& empty,
                          const hstring& failed, const hstring& unavailable) {
-  const bool notYet = read && read->error_id == urnet::SidecarViewNotBuilt;
+  // this device can't build or run one
+  const bool notHere = read && read->error_id == urnet::SidecarViewNotBuilt;
   return {.empty = std::wstring(empty),
           .failed = std::wstring(failed),
-          .unavailable = std::wstring(notYet ? Loc("not_available_yet") : unavailable),
+          .unavailable = std::wstring(notHere ? Loc("go_app_not_here") : unavailable),
           .notAllowed = std::wstring(failed)};
 }
 
@@ -173,7 +174,7 @@ hstring GoAppProblemWords(const urnet::SidecarGoAppSnapshot& page) {
   if (page.error_id == urnet::SidecarGoAppErrorNewerApp) return Loc("go_app_error_newer");
   if (page.error_id == urnet::SidecarStaleOffline) return Loc("connected_apps_unconfirmed");
   // this device can't build or run one
-  if (page.error_id == urnet::SidecarViewNotBuilt) return Loc("not_available_yet");
+  if (page.error_id == urnet::SidecarViewNotBuilt) return Loc("go_app_not_here");
   return FactsLine({Loc("go_app_error_failed"), NameText(page.error_text)});
 }
 
@@ -182,7 +183,7 @@ hstring GoAppMakeProblemWords(const urnet::SidecarGoAppMake& make) {
   if (make.error_id == urnet::SidecarGoAppErrorFull) return Loc("go_app_new_full");
   if (make.error_id == urnet::SidecarGoAppErrorTeamNotReady) return Loc("go_app_new_team");
   if (make.error_id == urnet::SidecarStaleOffline) return Loc("go_app_new_offline");
-  if (make.error_id == urnet::SidecarViewNotBuilt) return Loc("not_available_yet");
+  if (make.error_id == urnet::SidecarViewNotBuilt) return Loc("go_app_not_here");
   return FactsLine({Loc("go_app_error_failed"), NameText(make.error_text)});
 }
 

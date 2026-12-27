@@ -10,6 +10,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 
@@ -46,7 +47,7 @@ class NameAddressesScreen final : public ControllerScreen<Controller, Snapshot> 
  private:
   void AddRows(std::vector<kit::Item>& items, const Snapshot& now) {
     if (now.size_id == "large") {
-      items.push_back(NoteItem("count", SayCount("name_addresses_count", now.total, now.total)));
+      items.push_back(NoteItem("count", Say("name_addresses_count", bot::CountIn(now.total))));
       items.push_back({.key = "search",
                        .part = kit::Search{.name = Loc("name_addresses_search"),
                                            .query = winrt::to_hstring(now.query),

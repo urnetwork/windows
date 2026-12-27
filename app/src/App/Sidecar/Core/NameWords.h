@@ -13,6 +13,7 @@ namespace urnw::sidecar {
 inline const char* NameErrorKey(std::string_view id) {
   if (id.empty()) return nullptr;
   if (id == "changed") return "name_error_changed";
+  if (id == "claim_open") return "name_error_claim_open";
   if (id == "email") return "name_error_email";
   if (id == "expired") return "name_error_expired";
   if (id == "limit") return "name_error_limit";

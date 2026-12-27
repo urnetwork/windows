@@ -283,7 +283,7 @@ void FilePdf::PaintWords() {
           words.size != painted.size || words.is_long != painted.is_long) {
         return;
       }
-      caller.putWords(png);
+      caller.putWords(png.data(), static_cast<int32_t>(png.size()));
     });
   });
 }
@@ -618,7 +618,7 @@ void FilePdf::DrawTools() {
   } else {
     if (any && !wide) {
       tools.push_back({.key = "fill",
-                       .name = count == 0 ? Loc("file_doc_added") : SayCount("file_doc_fill", count),
+                       .name = count == 0 ? Loc("file_doc_added") : Say("file_doc_fill", CountIn(count)),
                        .run = [weak] {
                          const auto self = weak.lock();
                          if (!self) return;
@@ -655,7 +655,7 @@ void FilePdf::DrawForm() {
   std::vector<const urnet::FilePdfField*> fields;
   for (const urnet::FilePdfField& field : ValuesOf(pdf_->fields)) fields.push_back(&field);
   if (!fields.empty()) {
-    items.push_back({.key = "fill", .part = kit::SectionTitle{SayCount("file_doc_fill", static_cast<int64_t>(fields.size()))}});
+    items.push_back({.key = "fill", .part = kit::SectionTitle{Say("file_doc_fill", CountIn(static_cast<int64_t>(fields.size())))}});
   }
   std::set<std::string> groups;
   for (size_t at = 0; at < fields.size(); ++at) {

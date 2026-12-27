@@ -228,7 +228,7 @@ FileDocumentSample Pdf() {
     pdf.pages->push_back(made);
   }
   pdf.fields.emplace();
-  const auto field = [&](const char* name, const char* label, const char* kind, double top) -> urnet::FilePdfField& {
+  const auto addField = [&](const char* name, const char* label, const char* kind, double top) -> urnet::FilePdfField& {
     urnet::FilePdfField made;
     made.name = name;
     made.label = label;
@@ -241,24 +241,24 @@ FileDocumentSample Pdf() {
     pdf.fields->push_back(std::move(made));
     return pdf.fields->back();
   };
-  urnet::FilePdfField& name = field("name", "Full name", urnet::FilePdfFieldText, 120);
+  urnet::FilePdfField& name = addField("name", "Full name", urnet::FilePdfFieldText, 120);
   name.value = "Dana Ahmadi";
   name.is_required = true;
-  urnet::FilePdfField& why = field("why", "Why do you apply?", urnet::FilePdfFieldText, 160);
+  urnet::FilePdfField& why = addField("why", "Why do you apply?", urnet::FilePdfFieldText, 160);
   why.is_long = true;
   why.bottom = 260;
   why.value = "I would like to work on software that people can trust.";
   for (const char* day : {"Weekdays", "Weekends"}) {
-    urnet::FilePdfField& when = field("when", "When", urnet::FilePdfFieldRadio, day[4] == 'd' ? 280 : 304);
+    urnet::FilePdfField& when = addField("when", "When", urnet::FilePdfFieldRadio, day[4] == 'd' ? 280 : 304);
     when.on_value = day;
     when.right = when.left + 16;
     when.bottom = when.top + 16;
     when.value = "Weekdays";
   }
-  urnet::FilePdfField& country = field("country", "Country", urnet::FilePdfFieldChoice, 330);
+  urnet::FilePdfField& country = addField("country", "Country", urnet::FilePdfFieldChoice, 330);
   country.options = {"Austria", "Germany", "Switzerland"};
   country.value = "Austria";
-  urnet::FilePdfField& agrees = field("agrees", "I have read the terms", urnet::FilePdfFieldCheck, 360);
+  urnet::FilePdfField& agrees = addField("agrees", "I have read the terms", urnet::FilePdfFieldCheck, 360);
   agrees.on_value = agrees.value = "Yes";
   agrees.right = agrees.left + 16;
   agrees.bottom = agrees.top + 16;

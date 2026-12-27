@@ -221,7 +221,9 @@ void FilePicture::ReadPicture() {
 // own reader made, or nothing, and says then that this device can't open it.
 void FilePicture::OpenPicture(std::shared_ptr<const FileBytes> bytes) {
   OpenFileImage(std::move(bytes), [file = host_.file](FileBytes png) {
-    file->Act([png = std::move(png)](const FileCaller& caller) { caller.putPicture(png); });
+    file->Act([png = std::move(png)](const FileCaller& caller) {
+      caller.putPicture(png.data(), static_cast<int32_t>(png.size()));
+    });
   });
 }
 

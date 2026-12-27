@@ -684,6 +684,8 @@ FileShown SampleList() {
   now.view.words = "pricing page";
   Card draft = SampleCard("c1", "pricing.md", "This device", "the name matches");
   draft.draft_ids = {"d1", "d2"};
+  draft.open_in = "Visual Studio Code";
+  draft.open_on = "dana-laptop";
   Card binary = SampleCard("c2", "pricing-table.png", "dana-laptop", "the name matches");
   binary.read_only = "PNG image";
   binary.preview.clear();
