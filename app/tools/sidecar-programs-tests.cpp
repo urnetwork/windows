@@ -83,6 +83,27 @@ void DiffCases() {
   Check(DiffBlocksOf<Line>({}, "added", "removed", "fold").empty(), "nothing changed is nothing drawn");
 }
 
+void RefusedCases() {
+  using Names = RunRefusedLine::Names;
+  for (const char* reason : {"input", "nothing", "profile", "profile_here", "model", "disclosure", "tools", "import", "due",
+                             "place", "place_of_skill", "tier", "changed", "unsure", "failed"}) {
+    Check(RunRefusedLineOf(reason).key == std::string("programs_run_refused_") + reason,
+          std::string("a run that didn't start says why: ") + reason);
+  }
+  Check(RunRefusedLineOf("a_newer_one").key == std::string("programs_run_refused_failed") &&
+            RunRefusedLineOf("a_newer_one").names == Names::None,
+        "a reason that this app doesn't know is a run that didn't start");
+  Check(RunRefusedLineOf("model").names == Names::AgentModel && RunRefusedLineOf("tools").names == Names::AgentModel &&
+            RunRefusedLineOf("tier").names == Names::Place && RunRefusedLineOf("input").names == Names::Input,
+        "a sentence has the names that stand in it");
+  for (const char* way : {"model", "models", "disclosure", "enclave", "import"}) {
+    const char* key = RunWayKey(way);
+    Check(key && key == std::string("programs_run_way_") + way, std::string("a way out has its button: ") + way);
+  }
+  Check(!RunWayKey("") && !RunWayKey("inputs") && !RunWayKey("due") && !RunWayKey("place") && !RunWayKey("a_newer_one"),
+        "a field of the form is no button");
+}
+
 void DayCases() {
   using namespace std::chrono;
   Check(DayOf("2027-02-28") == year_month_day{2027y / February / 28d}, "a day as the sdk writes it");
@@ -188,6 +209,7 @@ int main() {
   GraphCases();
   CellCases();
   DiffCases();
+  RefusedCases();
   DayCases();
   ArchiveCases();
   NoticeCases();

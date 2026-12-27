@@ -18,6 +18,11 @@ urnet::SidecarProgramSnapshot SampleProgram();
 // One that waits for its next time, made from a template, with nothing left out.
 urnet::SidecarProgramSnapshot SampleIdleProgram();
 urnet::SidecarProgramSnapshot SampleRunForm();
+// the form, with an enclave picked that can't be reached
+urnet::SidecarProgramSnapshot SampleRunInEnclave();
+urnet::SidecarProgramSnapshot SampleRunNeedsTiers();
+// one that was installed from a skill's repository
+urnet::SidecarProgramSnapshot SampleImportedProgram();
 urnet::SidecarProgramSnapshot SampleTrust();
 urnet::SidecarProgramSnapshot SampleRefine();
 urnet::SidecarProgramSnapshot SampleProgramState(const char* state);

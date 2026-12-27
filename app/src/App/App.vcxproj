@@ -906,8 +906,8 @@
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
     <ClCompile Include="Sidecar\Shell\TimeItem.cpp" />
-    <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClCompile Include="Sidecar\Shell\RelativeDay.cpp" />
+    <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
     <ClInclude Include="Sidecar\Shell\ControllerScreen.h" />
@@ -929,8 +929,8 @@
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
     <ClInclude Include="Sidecar\Shell\TextCard.h" />
     <ClInclude Include="Sidecar\Shell\TimeItem.h" />
-    <ClInclude Include="Sidecar\Shell\Words.h" />
     <ClInclude Include="Sidecar\Shell\RelativeDay.h" />
+    <ClInclude Include="Sidecar\Shell\Words.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <Page Include="Sidecar\Areas\Burner\Burner.xaml"><SubType>Designer</SubType></Page>

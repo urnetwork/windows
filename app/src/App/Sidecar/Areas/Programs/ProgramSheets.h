@@ -19,11 +19,13 @@ struct RunFormActs {
   // the person picks a time, or the program's own holds again
   std::function<void(bool picks)> pickDue;
   std::function<void(int64_t atMillis)> due;
+  std::function<void(const std::string& key)> place;
   std::function<void()> start;
+  // the way out of a refusal that has a button
+  std::function<void()> way;
 };
-// `picksDue`: the person asked for a time of their own. `starts`: it is being started.
-SheetParts RunFormSheet(const urnet::SidecarProgramRunForm& form, bool picksDue, bool starts, bool failed,
-                        const RunFormActs& acts);
+// `picksDue`: the person asked for a time of their own. It draws the snapshot's form.
+SheetParts RunFormSheet(const urnet::SidecarProgramSnapshot& now, bool picksDue, const RunFormActs& acts);
 SheetParts TrustSheet(const urnet::SidecarProgramSnapshot& now, const ReviewActs& acts);
 // `on`: what the person asked for, whose terms may still be on their way.
 SheetParts RefineSheet(const urnet::SidecarProgramSnapshot& now, bool on, const ReviewActs& acts);

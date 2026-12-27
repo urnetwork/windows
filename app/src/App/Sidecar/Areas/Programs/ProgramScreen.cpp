@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Programs/ArchiveParts.h"
 #include "Sidecar/Areas/Programs/ProgramGraph.h"
@@ -25,6 +26,7 @@
 #include "Sidecar/Areas/Programs/ProgramSheets.h"
 #include "Sidecar/Areas/Settings/MemoryRows.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/RowList.h"
 
 namespace urnw::sidecar::bot {
@@ -87,6 +89,12 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   void ShowMemory(const settings::MemoryRows::Snapshot& sample) { memory_.Draw(&sample); }
 
   bool FocusRow(const Route& closed) override {
+    // back at the form that its way out was opened from
+    if (away_) {
+      away_ = false;
+      DrawSheet();
+      return true;
+    }
     if (opener_.Return()) return true;
     if (closed.screen == "T8") {
       if (graph_ && graph_->Focus(closed.argument)) return true;
@@ -134,9 +142,13 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
         {.empty = failed, .failed = failed, .unavailable = {}, .notAllowed = std::wstring(Loc("models_not_allowed"))})};
     if (now) {
       SetTitle(NameText(ProgramOf(*now).name));
-      if (!shown_->failed.empty()) items.push_back({.key = "failed", .part = kit::Note{Loc("connected_apps_unconfirmed")}});
+      // the form says why its run didn't start
+      if (!shown_->failed.empty() && (shown_->sheet != urnet::SidecarProgramSheetRun || away_)) items.push_back({.key = "failed", .part = kit::Note{Loc("connected_apps_unconfirmed")}});
       if (now->partial || shown_->status_failed) items.push_back({.key = "partial", .part = kit::Note{Loc("programs_partial")}});
       items.push_back({.key = "now", .part = NowOf(*now)});
+      if (!now->import_name.empty()) {
+        items.push_back({.key = "import-apart", .part = kit::Note{Loc("programs_import_runs_apart")}});
+      }
       AddAgents(items, *now);
       AddRuns(items);
       AddHow(items, *now);
@@ -205,8 +217,16 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     }
     if (now.can_run) {
       return {.label = Loc("programs_run_again"),
-              .run = [this] { Act([](const Controller& c) { c.openRun(); }); },
+              .run =
+                  [this] {
+                    if (std::exchange(away_, false)) DrawSheet();
+                    Act([](const Controller& c) { c.openRun(); });
+                  },
               .busy = Makes(urnet::SidecarProgramActRun)};
+    }
+    // a skill's import is talked to, stopped and started again on its own page
+    if (!now.import_name.empty()) {
+      return {.label = Loc("programs_open_import"), .run = [this, name = now.import_name] { context().open({"T57", name}); }};
     }
     return {};
   }
@@ -375,9 +395,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
       group.rows.push_back({.key = "T4",
                             .title = Loc("bot_run_models_title"),
                             .end = kit::End::Go(NameText(now.models->worker)),
-                            .press = [this, models = *now.models] {
-                              context().open({"T4", ModelLink::ForProgram(models.task, id_, models.version, models.pick)});
-                            }});
+                            .press = [this, models = *now.models] { OpenModels(models); }});
     }
     if (now.reviewer) {
       group.rows.push_back({.key = "T69",
@@ -417,9 +435,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     AddAlwaysOn(items);
   }
   void AddModelRows(kit::Group& group, const urnet::SidecarProgramModels& models) {
-    const auto opens = [this, models] {
-      context().open({"T4", ModelLink::ForProgram(models.task, id_, models.version, models.pick)});
-    };
+    const auto opens = [this, models] { OpenModels(models); };
     const auto named = [](const std::string& model) { return model.empty() ? Loc("none") : NameText(model); };
     group.rows.push_back({.key = "mentor",
                           .title = Loc("amp_mentor"),
@@ -585,9 +601,51 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
 
   void DrawSheet() {
     std::string wanted = shown_ && shown_->page ? shown_->sheet : std::string();
-    if (wanted != urnet::SidecarProgramSheetRun) picksDue_ = false;
+    if (wanted != urnet::SidecarProgramSheetRun) picksDue_ = away_ = readsTiers_ = false;
+    readsTiers_ = readsTiers_ && shown_->refusal && shown_->refusal->needs_tiers;
+    if (away_ || readsTiers_) wanted.clear();
     if (wanted.empty() && drawing_) wanted = kDrawingSheet;
-    sheet_.Show(root(), context(), wanted);
+    if (readsTiers_) sheet_.Show(root(), context(), {});
+    // who can read what a run sends, in the form's place until it was accepted or put off
+    const bool explains = tiers_.Show(
+        root(), context(), readsTiers_,
+        [this] {
+          readsTiers_ = false;
+          DrawSheet();
+        },
+        [this] { DrawSheet(); });
+    if (!explains) sheet_.Show(root(), context(), wanted);
+  }
+  // Where the refusal's button leads. The form steps back for it with all that was typed,
+  // and comes with Back, or with Run again.
+  void TakeWayOut() {
+    if (!shown_ || !shown_->refusal || !shown_->page) return;
+    const urnet::SidecarProgramRunRefusal refusal = *shown_->refusal;
+    const std::string& way = refusal.way_id;
+    if (refusal.needs_tiers) {
+      readsTiers_ = true;
+      DrawSheet();
+      return;
+    }
+    std::function<void()> opens;
+    if (way == urnet::SidecarProgramRunWayModel && shown_->page->models) {
+      opens = [this, models = *shown_->page->models] { OpenModels(models); };
+    } else if (way == urnet::SidecarProgramRunWayModels) {
+      opens = [this] { context().open({"T49", ""}); };
+    } else if (way == urnet::SidecarProgramRunWayDisclosure) {
+      opens = [this, id = refusal.disclosure_id] { context().open({"disclosures", id}); };
+    } else if (way == urnet::SidecarProgramRunWayEnclave) {
+      opens = [this] { context().plans->OpenEnclave(false); };
+    } else if (way == urnet::SidecarProgramRunWayImport && !shown_->page->import_name.empty()) {
+      opens = [this, name = shown_->page->import_name] { context().open({"T57", name}); };
+    }
+    if (!opens) return;
+    away_ = true;
+    Redraw();
+    opens();
+  }
+  void OpenModels(const urnet::SidecarProgramModels& models) {
+    context().open({"T4", ModelLink::ForProgram(models.task, id_, models.version, models.pick)});
   }
   void Left(const std::string& sheet) {
     if (sheet == kDrawingSheet) {
@@ -606,8 +664,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
       return parts;
     }
     if (sheet == urnet::SidecarProgramSheetRun) {
-      return RunFormSheet(shown_->form.value_or(urnet::SidecarProgramRunForm{}), picksDue_,
-                          Makes(urnet::SidecarProgramActRun), shown_->failed == urnet::SidecarProgramActRun, FormActs());
+      return RunFormSheet(*shown_, picksDue_, FormActs());
     }
     if (sheet == urnet::SidecarProgramSheetTrust) {
       return TrustSheet(*shown_, {.review = [this] { Act([](const Controller& c) { c.reviewTrust(); }); },
@@ -635,7 +692,9 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
                   DrawSheet();
                 },
             .due = [this](int64_t at) { Act([at](const Controller& c) { c.setDueAtMillis(at); }); },
-            .start = [this] { Act([](const Controller& c) { c.startRun(); }); }};
+            .place = [this](const std::string& key) { Act([key](const Controller& c) { c.pickPlace(key); }); },
+            .start = [this] { Act([](const Controller& c) { c.startRun(); }); },
+            .way = [this] { TakeWayOut(); }};
   }
 
   const std::string id_;
@@ -646,6 +705,10 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   bool allRuns_ = false;
   bool drawing_ = false;
   bool picksDue_ = false;
+  // the form stepped back for the page or the sheet that is the way out of a refusal
+  bool away_ = false;
+  // it asked to read who can see what the run sends
+  bool readsTiers_ = false;
   bool refines_ = false;
   // the next controller is told them as it opens: the drawing asks for them once
   const std::shared_ptr<std::atomic<int64_t>> columns_ = std::make_shared<std::atomic<int64_t>>(0);
@@ -656,6 +719,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   RowList<Run> runs_;
   PageAct act_;
   settings::MemoryRows memory_{[this] { context().open({"memory", ""}); }, [this] { Redraw(); }};
+  TiersOverAct tiers_;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };
@@ -682,6 +746,9 @@ void AddProgram(Areas& areas, std::shared_ptr<RunLink> link) {
   add("programs.program-runs", SampleProgram(), [](ProgramScreen& screen) { screen.ShowRuns(); });
   add("programs.program-drawing", SampleProgram(), [](ProgramScreen& screen) { screen.ShowDrawing(); });
   add("programs.program-run", SampleRunForm());
+  add("programs.program-run-place", SampleRunInEnclave());
+  add("programs.program-run-tiers", SampleRunNeedsTiers());
+  add("programs.program-import", SampleImportedProgram());
   add("programs.program-trust", SampleTrust());
   add("programs.program-refine", SampleRefine());
   add("programs.program-loading", SampleProgramState(urnet::SidecarReadLoading));
