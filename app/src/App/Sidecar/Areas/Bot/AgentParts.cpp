@@ -18,8 +18,9 @@ void AddMessage(std::vector<kit::Item>& items, const std::string& key, const hst
 
 }  // namespace
 
-hstring AgentStateWords(const std::string& state, bool retired) {
+hstring AgentStateWords(const std::string& state, bool retired, bool stopped) {
   if (retired) return Loc("bot_agent_retired");
+  if (stopped && state == urnet::SidecarAgentStateIdle) return Loc("bot_run_stopped");
   if (state == urnet::SidecarAgentStateWorking) return Loc("bot_agent_status_working");
   if (state == urnet::SidecarAgentStateWaiting) return Loc("bot_agent_status_waiting");
   if (state == urnet::SidecarAgentStateIdle) return Loc("bot_agent_status_idle");
@@ -37,8 +38,8 @@ kit::Dot AgentDot(const std::string& state, bool retired) {
   return kit::Dot::Idle;
 }
 
-kit::End AgentStatus(const std::string& state, bool retired) {
-  return kit::End::Status(AgentDot(state, retired), AgentStateWords(state, retired));
+kit::End AgentStatus(const std::string& state, bool retired, bool stopped) {
+  return kit::End::Status(AgentDot(state, retired), AgentStateWords(state, retired, stopped));
 }
 
 hstring UnverifiedWords(bool verified) { return verified ? hstring{} : Loc("bot_agents_unverified"); }

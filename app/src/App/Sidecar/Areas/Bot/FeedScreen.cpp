@@ -120,8 +120,8 @@ class FeedComposer {
       for (const auto& agent : ValuesOf(now.mentions)) {
         rows.push_back({.key = "mention-" + agent.key,
                         .title = L"@" + NameText(agent.key),
-                        .supporting = FactsLine({AgentStateWords(agent.state, agent.retired), NameText(agent.host_name),
-                                                 NameText(agent.task)}),
+                        .supporting = FactsLine({AgentStateWords(agent.state, agent.retired, agent.stopped),
+                                                 NameText(agent.host_name), NameText(agent.task)}),
                         .supportingLines = 1,
                         .press = [this, name = agent.key] { Choose(name); }});
       }

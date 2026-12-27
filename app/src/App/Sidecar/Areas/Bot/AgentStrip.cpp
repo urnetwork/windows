@@ -80,7 +80,7 @@ std::shared_ptr<AgentStrip::AgentView> AgentStrip::Make(const std::string& name)
 
 void AgentStrip::Draw(AgentView& view, const urnet::SidecarFeedAgent& agent) {
   const hstring name = NameText(agent.key);
-  const hstring state = AgentStateWords(agent.state, agent.retired);
+  const hstring state = AgentStateWords(agent.state, agent.retired, agent.stopped);
   const hstring host = NameText(agent.host_name);
   view.dot.Child(kit::MakeDot(AgentDot(agent.state, agent.retired)));
   view.name.Text(name);

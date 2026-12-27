@@ -412,3 +412,35 @@ func TestCloudComputersOfARepositoryAskFirst(t *testing.T) {
 	ProvideRequireOrder(t, "GitScreen::AddCloud", row, "if (on) {", "OpenForm(kCloudComputers);")
 	ProvideRequireOrder(t, "GitScreen::AddCloud", row, "OpenForm(kCloudComputers);", "c.setRepositoryCloudComputers(name, false);")
 }
+
+// An agent ends by the person's yes to its page's question and by nothing else, and one
+// that was stopped says so in the place of Idle alone (owner decisions 1423 and 1477).
+func TestEndingAnAgentAsksFirst(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/AgentScreen.cpp"))
+	ask := DefinitionBody(t, "AgentScreen.cpp", source, "void AskToEnd()")
+	if strings.Count(source, "c.end();") != 1 || !strings.Contains(ask, "c.end();") || strings.Count(source, "AskToEnd();") != 1 {
+		t.Error("an agent ends by more than its page's question")
+	}
+	for _, want := range []string{`Say("bot_agent_end_title", InSentence(name_))`, `Loc("bot_agent_end_body")`, ".danger = true"} {
+		if !strings.Contains(ask, want) {
+			t.Errorf("the question before an agent ends lacks %s", want)
+		}
+	}
+	end := DefinitionBody(t, "AgentScreen.cpp", source, "void AddEnd(")
+	ProvideRequireOrder(t, "AgentScreen::AddEnd", end, "if (!now.can_end && !now.ending) return;", "AskToEnd();")
+	ProvideRequireOrder(t, "AgentScreen::AddEnd", end, "if (!now.end_retired)", `Loc("bot_agent_end_later")`)
+	words := DefinitionBody(t, "AgentParts.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/AgentParts.cpp")), "hstring AgentStateWords(")
+	if !strings.Contains(words, `if (stopped && state == urnet::SidecarAgentStateIdle) return Loc("bot_run_stopped");`) {
+		t.Error("an agent that was stopped doesn't say so, or says it in another state")
+	}
+	for _, place := range []struct{ file, words string }{
+		{"FeedScreen.cpp", "AgentStateWords(agent.state, agent.retired, agent.stopped)"},
+		{"AgentStrip.cpp", "AgentStateWords(agent.state, agent.retired, agent.stopped)"},
+		{"AgentScreen.cpp", "AgentStateWords(facts.state, facts.retired, facts.stopped)"},
+		{"AgentScreen.cpp", "AgentStatus(child.state, child.retired, child.stopped)"},
+	} {
+		if !strings.Contains(ReadAppSource(t, "Sidecar/Areas/Bot/"+place.file), place.words) {
+			t.Errorf("%s doesn't say that an agent was stopped", place.file)
+		}
+	}
+}

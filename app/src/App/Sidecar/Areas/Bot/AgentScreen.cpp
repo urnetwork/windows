@@ -72,6 +72,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "facts", .part = FactsOf(*shown_->facts)});
       items.push_back({.key = "parts", .part = PartsOf(*shown_)});
     }
+    if (shown_) AddEnd(items, *shown_);
     Show(std::move(items));
     message_.Show(shown_ && shown_->can_message
                       ? kit::Action{.label = Say("bot_agent_message", InSentence(name_)),
@@ -90,12 +91,46 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     feed->Message(name);
   }
 
+  // What came of ending it, and the button, apart from the rest and red. The sdk says where
+  // it can be ended: on the device it works on, by its own person.
+  void AddEnd(std::vector<kit::Item>& items, const Snapshot& now) {
+    const std::wstring name = InSentence(name_);
+    if (now.end_outcome == urnet::SidecarAgentEndDone) {
+      items.push_back({.key = "ended", .part = kit::Words{Say("bot_agent_end_done", name)}});
+      // the network can't be reached, and the device sees to the rest by itself
+      if (!now.end_retired) items.push_back({.key = "ended-later", .part = kit::Note{Loc("bot_agent_end_later")}});
+      return;
+    }
+    if (now.end_outcome == urnet::SidecarAgentEndNotHere) {
+      AddSaid(items, "end-said", Say("bot_agent_end_not_here", name), kit::Tone::Caution);
+    } else if (now.end_outcome == urnet::SidecarAgentEndFailed) {
+      AddSaid(items, "end-said", Say("bot_agent_end_failed", name), kit::Tone::Danger);
+    } else if (now.end_outcome == urnet::SidecarAgentEndUnsure) {
+      AddSaid(items, "end-said", Say("bot_agent_end_unsure", name), kit::Tone::Caution);
+    }
+    if (!now.can_end && !now.ending) return;
+    items.push_back({.key = "end",
+                     .part = kit::Actions{{{.label = Loc("bot_agent_end"),
+                                            .run = [this] { AskToEnd(); },
+                                            .danger = true,
+                                            .busy = now.ending}}}});
+  }
+
+  // It can't be undone. Nothing but this question's yes ends an agent.
+  void AskToEnd() {
+    Ask({.title = Say("bot_agent_end_title", InSentence(name_)),
+         .text = Loc("bot_agent_end_body"),
+         .action = {.label = Loc("bot_agent_end"),
+                    .run = [this] { Act([](const Controller& c) { c.end(); }); },
+                    .danger = true}});
+  }
+
   static kit::Facts FactsOf(const urnet::SidecarAgentFacts& facts) {
     kit::Facts all;
     const auto add = [&all](std::string_view label, const hstring& value) {
       if (!value.empty()) all.facts.push_back({Loc(label), value});
     };
-    add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired), UnverifiedWords(facts.trusted)}));
+    add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired, facts.stopped), UnverifiedWords(facts.trusted)}));
     add("bot_agent_task", FactsLine({NameText(facts.task), NameText(facts.activity)}));
     add("bot_agent_runs_on", NameText(facts.host_name));
     add("bot_agent_model", ModelName(facts.model_name, facts.model));
@@ -255,7 +290,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
             .title = NameText(child.key),
             .supporting = FactsLine({NameText(child.host_name), NameText(child.task)}),
             .supportingLines = 1,
-            .end = AgentStatus(child.state, child.retired),
+            .end = AgentStatus(child.state, child.retired, child.stopped),
             .press = [this, name = child.key] { context().open({"T8", name}); }};
   }
   kit::Row RowOf(const urnet::SidecarAgentRun& run) {
@@ -348,6 +383,7 @@ Snapshot Sample() {
       {.key = "r2", .model = "Qwen3.8 27B", .first_millis = Ago(3'000), .last_millis = Ago(2'900), .entry_count = 41}};
   snapshot.run_count = 2;
   snapshot.can_message = true;
+  snapshot.can_end = true;
   return snapshot;
 }
 
@@ -406,6 +442,23 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   thread.thread_read = SampleRead(urnet::SidecarReadContent);
   thread.thread = SampleThread();
   add("bot.agent-thread", MakesAgent(thread));
+  Snapshot stopped = Sample();
+  stopped.facts->state = urnet::SidecarAgentStateIdle;
+  stopped.facts->stopped = true;
+  stopped.facts->activity.clear();
+  add("bot.agent-stopped", MakesAgent(stopped));
+  Snapshot ending = Sample();
+  ending.can_end = false;
+  ending.ending = true;
+  add("bot.agent-ending", MakesAgent(ending));
+  // the network couldn't be told yet
+  Snapshot ended = Sample();
+  ended.can_end = ended.can_message = false;
+  ended.end_outcome = urnet::SidecarAgentEndDone;
+  add("bot.agent-ended", MakesAgent(ended));
+  Snapshot unsure = Sample();
+  unsure.end_outcome = urnet::SidecarAgentEndUnsure;
+  add("bot.agent-end-unsure", MakesAgent(unsure));
   Snapshot gone;
   gone.version = 1;
   gone.read = SampleRead(urnet::SidecarReadEmpty);
