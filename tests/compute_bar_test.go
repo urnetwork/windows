@@ -160,7 +160,8 @@ func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
 	calls := map[string]int{}
 	for path, source := range appSourceFiles(t, ".cpp", ".h") {
 		source = StripComments(source)
-		if n := strings.Count(source, ".setOn("); 0 < n {
+		// a switch of the same name that isn't the bar's, such as the Bridge's, holds none of its controllers
+		if n := strings.Count(source, ".setOn("); 0 < n && strings.Contains(source, "SidecarComputeBar") {
 			calls[filepath.Base(path)+" setOn"] = n
 		}
 		if n := len(regexp.MustCompile(`\bcompute(?:_|\(\))\.SetOn\(`).FindAllString(source, -1)); 0 < n {
@@ -525,11 +526,12 @@ func TestComputePaygo(t *testing.T) {
 		"context().plans->OpenPaygo();", "void DrawPaygo() {",
 		`OpenInner("paygo", Loc("compute_tier_paygo"), [this] { context().plans->ClosePaygo(); });`)
 
-	// what the person did on the card company's page is asked for as they come back, and a
-	// sidecar that comes meanwhile takes nothing of the page away
+	// what the person did on the card company's page is asked for as they come back: the shared
+	// controller knows whether a page of its own was open. A sidecar that comes meanwhile takes
+	// nothing of the page away
 	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
 	inOrder("Plans::OnReturn", DefinitionBody(t, "Plans.cpp", plans, "void Plans::OnReturn() {"),
-		"if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;", "controller.refresh();")
+		"controller.returned();")
 	ProvideRequire(t, "Plans::isPaying", DefinitionBody(t, "Plans.cpp", plans, "bool Plans::isPaying() const {"),
 		"isPaygoOpen()")
 	for signature, does := range map[string]string{"void Plans::OpenPaygo() {": "controller.openPaygo(); }, Needs::SignIn);",

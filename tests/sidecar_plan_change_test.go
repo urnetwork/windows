@@ -13,8 +13,8 @@ func TestSidecarPlanChangeIsAgreedToOnce(t *testing.T) {
 	name := "PlanChangePage.cpp"
 	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanChangePage.cpp"))
 	plans := DefinitionBody(t, name, page, "void PlanChangePage::AddPlans(std::vector<kit::Item>& items, const Change& change) const {")
-	ProvideRequireOrder(t, name, plans, "if (row.can_now) {", "c.openPlan(id);")
-	ProvideRequireOrder(t, name, plans, "PlanAtRenewalKey(row.at_renewal_id)", "c.askChange(id);")
+	requireInOrder(t, name, plans, "if (row.can_now) {", "c.openPlan(id);")
+	requireInOrder(t, name, plans, "PlanAtRenewalKey(row.at_renewal_id)", "c.askChange(id);")
 	ask := DefinitionBody(t, name, page, "void PlanChangePage::DrawAsk() {")
 	ProvideRequire(t, name, ask, "c.sendChange(revision);", ".enabled = !ask.revision.empty() && !line.empty(),", ".agrees = true};",
 		"sheet.asked = winrt::to_string(line);", "sheet.canLeave = !sending;", `c.askChange("");`)
@@ -29,6 +29,6 @@ func TestSidecarPlanChangeIsAgreedToOnce(t *testing.T) {
 	}
 	// it is open for as long as somebody looks at it, one page at a time
 	balance := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
-	ProvideRequireOrder(t, "BalanceScreen.cpp", balance, "~BalanceScreen() override {", "if (changeShown_) context().plans->CloseChange();")
-	ProvideRequireOrder(t, "BalanceScreen.cpp", balance, "if (paygoShown_) context().plans->ClosePaygo();", "context().plans->OpenChange();")
+	requireInOrder(t, "BalanceScreen.cpp", balance, "~BalanceScreen() override {", "if (changeShown_) context().plans->CloseChange();")
+	requireInOrder(t, "BalanceScreen.cpp", balance, "if (paygoShown_) context().plans->ClosePaygo();", "context().plans->OpenChange();")
 }

@@ -61,7 +61,7 @@ func TestDeletedAccountIsTheSharedHostsToEnd(t *testing.T) {
 func TestLeftDataGoesByItsQuestionAlone(t *testing.T) {
 	const pane = "Sidecar/Areas/Account/LeftDataPane.cpp"
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		if name != "SidecarHost.cpp" && strings.Contains(StripComments(source), "openLeftDataViewController(") {
+		if name != "Sidecar/Host/SidecarHost.cpp" && strings.Contains(StripComments(source), "openLeftDataViewController(") {
 			t.Errorf("%s opens the controller of what is left beside its page", name)
 		}
 	}

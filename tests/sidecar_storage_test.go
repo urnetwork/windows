@@ -130,7 +130,7 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	remove := memberBody(t, copies, "void AskRemove(const CopyRow& copy) {")
 	requireInOrder(t, "StorageCopiesScreen.cpp", remove, `Loc("storage_copy_remove_body")`, "c.remove(key)", ".danger = true")
 	// "Everything is in your network's storage" stands only where nothing stays on this device: the sdk says so
-	line := memberBody(t, StripComments(ReadAppSource(t, areas+"StorageBrought.cpp")), "hstring JoinLine(const JoinStands& now) {")
+	line := DefinitionBody(t, "StorageBrought.cpp", StripComments(ReadAppSource(t, areas+"StorageBrought.cpp")), "hstring JoinLine(const JoinStands& now) {")
 	requireInOrder(t, "StorageBrought.cpp", line, `SidecarStorageJoinDone) return Loc("storage_join_done");`,
 		`SidecarStorageJoinDoneSome) return Loc("storage_join_done_some");`)
 	home := StripComments(ReadAppSource(t, areas+"StorageScreen.cpp"))

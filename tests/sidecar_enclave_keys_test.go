@@ -15,12 +15,12 @@ func TestSidecarEnclaveKeysAreAskedFirst(t *testing.T) {
 		t.Errorf("the keys are given from %d places, want 1", sends)
 	}
 	asks := DefinitionBody(t, name, screen, "void ShowKeys(const urnet::SidecarBridgeEnclave* enclave) {")
-	ProvideRequireOrder(t, name, asks, "step_id != urnet::SidecarBridgeStepConfirm", "keys_.Close();", "return;",
+	requireInOrder(t, name, asks, "step_id != urnet::SidecarBridgeStepConfirm", "keys_.Close();", "return;",
 		"KeysQuestionItems(*keys)", "if (EnclaveKeysWarningOf(keys->warning_id).canAgree) {", "c.confirmEnclaveProviderKeys(id);",
 		".agrees = true};", "parts.asked =")
 	parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeEnclave.cpp"))
 	question := DefinitionBody(t, "BridgeEnclave.cpp", parts,
 		"std::vector<kit::Item> KeysQuestionItems(const urnet::SidecarBridgeProviderKeys& keys) {")
-	ProvideRequireOrder(t, "BridgeEnclave.cpp", question, `Loc("bridge_enclave_keys_body")`, "EnclaveKeysWarningOf(keys.warning_id)",
+	requireInOrder(t, "BridgeEnclave.cpp", question, `Loc("bridge_enclave_keys_body")`, "EnclaveKeysWarningOf(keys.warning_id)",
 		"Loc(warning)")
 }

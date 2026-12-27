@@ -252,7 +252,7 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
   // Another maker's harness: this person's tasks are worked on in a copy.
   static void AddCopied(std::vector<kit::Item>& items, const Session& session) {
     if (!session.is_copied) return;
-    items.push_back(NoteItem("copied", Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name),
+    items.push_back(NoteItem("in-a-copy", Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name),
                                            HarnessIn(session.harness_name))));
   }
 

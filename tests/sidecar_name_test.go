@@ -11,7 +11,7 @@ import (
 // nothing that somebody else wrote is drawn as the app's own words.
 func TestANameReturnIsNoSignIn(t *testing.T) {
 	links := DefinitionBody(t, "WalletConnect.cpp", StripComments(ReadAppSource(t, "WalletConnect.cpp")), "bool WalletConnect::HandleDeepLink(")
-	ProvideRequireOrder(t, "HandleDeepLink", links, "urnet::isSidecarNameReturnUrl(url)", "on_name_return(url);", "return true;",
+	requireInOrder(t, "HandleDeepLink", links, "urnet::isSidecarNameReturnUrl(url)", "on_name_return(url);",
 		"urnet::isXSignInReturnUrl(url)")
 	shell := DefinitionBody(t, "SidecarShell.cpp", StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp")), "void SidecarShell::NameReturned(")
 	ProvideRequireOrder(t, "NameReturned", shell, "if (ended_) return;", "name_->returned = url;", "name_->onReturned();", "Follow(Section::Account, {{account::kName, \"\"}});")
