@@ -318,7 +318,13 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 	"delete_account_save_first": "it stands where the readable copy can't be taken out; this app always can, and says " +
 		"delete_account_take_out_first (SettingsSheets.cpp)",
-	"team_wait_leave": "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
+	"team_wait_leave":   "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
+	"cloud_setup_empty": "a build that isn't a release says cloud_setup_test_version, and every other one has clouds to offer",
+	"compute_storage_move_files": "it named a command that takes the files home; the card of the plan's end has a button " +
+		"for that (Storage/StorageLines.cpp AddPlanEnd)",
+	"storage_move_freeing":           "the sdk writes the lines of a storage's move now, and none of them is this one",
+	"storage_move_freeing_here":      "the sdk writes the lines of a storage's move now, and none of them is this one",
+	"storage_move_offer_no_way_back": "a storage in our cloud can come home again, so nothing says that it can't",
 }
 
 // The words of sidecar screens that are not in the app yet, by the prefix of

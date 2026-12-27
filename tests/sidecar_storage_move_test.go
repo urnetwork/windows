@@ -3,81 +3,59 @@
 package tests
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// The move of a network's storage to our servers before a Team is bought (Areas/Storage/
-// StorageMoveScreen.cpp): what is said before the yes, and what can't be undone.
-func TestSidecarStorageMovesForATeam(t *testing.T) {
+// The page of a storage's move (Areas/Storage/StorageMoveScreen.cpp): the sdk writes what it
+// says and offers, a press names the plan that was drawn, and what gives something up is
+// asked once more, in the sdk's own words, before it is sent.
+func TestSidecarStorageMovePressesWhatWasDrawn(t *testing.T) {
 	const name = "StorageMoveScreen.cpp"
-	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/"+name))
-
-	// that it can't come back, what it costs and whom it gives full access stand in the
-	// offer, whose button the controller allows
-	offer := DefinitionBody(t, name, page, "std::vector<kit::Item> OfferItems(const Move& move) {")
-	said := []string{"storage_move_offer_cost", "storage_move_offer_plan_end", "storage_move_offer_follows",
-		"storage_move_offer_let_in", "storage_move_offer_paired", "storage_move_offer_second",
-		"storage_move_offer_no_way_back", "storage_move_offer_no_charge"}
-	for i := range said[1:] {
-		ProvideRequireOrder(t, "OfferItems", offer, said[i], said[i+1])
-	}
-	ProvideRequireOrder(t, "ShowAct", page, "if (!move->can_start) {", ".label = OfferAct(*move)")
-	ProvideRequire(t, name, page, "if (controller && forTeam) controller.lookForTeam();",
-		"if (controller && forPro) controller.lookForPro();")
-
-	// the person's second device asks for a yes of its own, and what they lose with it stands
-	// on the page before the button
-	state := memberBody(t, page, "void AddState(std::vector<kit::Item>& head, const Move& move) {")
-	ProvideRequireOrder(t, "AddState", state, "if (IsAsk(move)) {", "storage_move_ask_body")
-	names := memberBody(t, page, "void AddNames(std::vector<kit::Item>& head, const Move& move) {")
-	ProvideRequireOrder(t, "AddNames", names, "const bool before = IsAsk(move) ||", "storage_move_trash")
-	ProvideRequireOrder(t, "AddNames", names, "storage_move_trash", "storage_move_reconnect")
-	act := memberBody(t, page, "void ShowAct() {")
-	_, yes, found := strings.Cut(act, "} else if (IsOffer(*move) || IsAsk(*move)) {\n")
+	page, _, found := strings.Cut(StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/"+name)), "\nSnapshot Sample(")
 	if !found {
-		t.Fatal("ShowAct has no button for the second device's yes")
+		t.Fatalf("%s has no previews after its page", name)
 	}
-	yes, _, _ = strings.Cut(yes, "} else if (")
-	ProvideRequire(t, "ShowAct", yes, "if (!move->can_start) {", `c.startMove(version, "");`,
-		`{.label = Loc("not_now"), .run = [this] { Leave(); }, .plain = true}`)
-	ProvideRequire(t, name, page, `if (IsAsk(move)) return Loc("storage_move_ask_title");`,
-		`if (IsAsk(move)) return Loc("storage_move_ask_action");`)
+	ProvideRequire(t, name, page, "if (of == kMoveForTeam) controller.lookForTeam();", "if (of == kMoveForPro) controller.lookForPro();",
+		"if (of == kMoveHome) controller.lookForHome();", "if (of == kMoveToDevice) controller.lookForDevice();",
+		"AddLines(head, \"line\", lines, To());", "ActionsOf(ValuesOf(move->buttons), shown_->act_id,")
 
-	// a plan that isn't paid opens where that plan is paid, Pro's not the Team's page
-	ProvideRequireOrder(t, "GoToPayment", memberBody(t, page, "void GoToPayment(const std::string& plan) {"),
-		"plan == urnet::SidecarStorageMovePlanPro) {", `context().plans->Open(urnet::SidecarComputeSheetPlans, "storage");`)
-
-	// going on without a device takes it out of the network: only from the question, which
-	// says so, and for the plan that it showed
-	if count := strings.Count(page, "c.goOnWithout("); count != 1 {
-		t.Errorf("%s goes on without a device in %d places", name, count)
+	// one way to the sdk, and no act beside it
+	for call, want := range map[string]int{"c.press(version, key, actionId)": 1, "Send(": 3, "c.startMove(": 0, "c.goOnWithout(": 0,
+		"c.cancel(": 0, "c.answerRemovedDevice(": 0} {
+		if got := strings.Count(page, call); got != want {
+			t.Errorf("%s has %q in %d places, want %d", name, call, got, want)
+		}
 	}
-	question := memberBody(t, page, "void ShowLost() {")
-	ProvideRequireOrder(t, "ShowLost", question, "storage_move_lost_gone", "GoOnWithout(version);")
-	// the devices to turn on first stand over the button, which then tries again
-	wait := memberBody(t, page, "void AddWait(std::vector<kit::Item>& head, const Move& move) {")
-	ProvideRequireOrder(t, "AddWait", wait, "AddLeft(head, move);", "AddTurnOn(head, move);")
-	ProvideRequireOrder(t, "AddWait", wait, "AddTurnOn(head, move);", `Loc("storage_move_lost_go_on")`)
+	press := memberBody(t, page, "void Press(const SaidButton& button) {")
+	requireInOrder(t, "Press", press, "case StorageAct::Press:", "if (!ValuesOf(button.confirm_lines).empty()) {",
+		"AskFirst(button.action_id);", "} else {", "Send(move->plan_version, move->key, button.action_id);")
+	// the yes is to the lines that stand in the question, which goes with its button
+	question := memberBody(t, page, "void ShowQuestion() {")
+	requireInOrder(t, "ShowQuestion", question, "each.enabled && !ValuesOf(each.confirm_lines).empty()", "asks_.clear();", "question_.Close();",
+		"QuestionOf(*button, move->plan_version, To(),", "[this, version = move->plan_version, key = move->key, id = button->action_id]",
+		"Send(version, key, id);", "AddLeft(parts.items, *move);", "question_.Show(")
+
+	// the devices to turn on first, and what can't be kept, stand over the button
+	show := memberBody(t, page, "void ShowMove() {")
+	requireInOrder(t, "ShowMove", show, "AddLinesOf(head, *move);", "AddLeft(head, *move);", "AddTurnOn(head, *move);", "actions.quiet")
 	turnOn := memberBody(t, page, "void AddTurnOn(std::vector<kit::Item>& head, const Move& move) {")
 	ProvideRequire(t, "AddTurnOn", turnOn, `device.phone ? Loc("storage_move_turn_on_phone")`, "HeardText(device.heard_at_millis)",
 		`context().open({"other_devices", ""});`)
-	ProvideRequireOrder(t, "AddWait", wait, "if (again) {", "AskLost();")
-	ProvideRequire(t, "ShowLost", question, "storage_move_lost_changes", ".danger = true", ".agrees = true",
-		`parts.leave = Loc("storage_move_lost_wait");`)
+	// a place that can't take it can't be chosen, and which one is chosen is the sdk's
+	places := memberBody(t, page, "void AddPlaces(std::vector<kit::Item>& head, const Move& move) {")
+	ProvideRequire(t, "AddPlaces", places, "place.blocked_id.empty()", "c.choosePlace(key);", "place.key == move.to->key")
 
-	// the core's own words are English, so a person who moves for a Team never reads them
-	ProvideRequireOrder(t, "FailedText", DefinitionBody(t, name, page, "hstring FailedText(const Move& move) {"),
-		"if (IsForPlan(move) ||", "winrt::to_hstring(move.error_text)")
-
-	// a device that was removed here leaves the network, or stays, by the person's answer,
-	// and neither answer is the page's to propose
-	removed := memberBody(t, page, "void AddRemoved(std::vector<kit::Item>& head, const Move& move) {")
-	ProvideRequire(t, "AddRemoved", removed, "c.answerRemovedDevice(key, remove)", ".equal = true",
-		`answer("storage_move_removed_remove", true)`, `answer("storage_move_removed_keep", false)`)
+	// a plan that isn't paid opens where that plan is paid, Pro's not the Team's page
+	ProvideRequireOrder(t, "GoToPayment", memberBody(t, page, "void GoToPayment(const std::string& plan) {"),
+		"plan == urnet::SidecarStorageMovePlanPro) {", "OpenPlan(context());")
 
 	// the text for support waits in its field: only the person sends it
-	ProvideRequire(t, name, page, "support::ProposedDraft() = text;", "context().follow(Section::Support, {});")
+	ProvideRequire(t, name, page, "support::ProposedDraft() = SupportText(*move);", "context().follow(Section::Support, {});")
 	const supportName = "SupportScreen.cpp"
 	support := StripComments(ReadAppSource(t, "Sidecar/Areas/Support/"+supportName))
 	_, proposed, found := strings.Cut(support, "\n  void TakeProposed() {\n")
@@ -95,6 +73,98 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 	plan := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+planName))
 	ProvideRequire(t, planName, plan, `context().open({"ST7", storage::kMoveForTeam});`,
 		"if (came && moves_) Act([](const PlanController& c) { c.refresh(); });")
+}
+
+// The one drawing of the sdk's lines and buttons (Areas/Storage/StorageLines.cpp).
+func TestSidecarStorageLinesAreDrawnOneWay(t *testing.T) {
+	const name = "StorageLines.cpp"
+	lines, _, found := strings.Cut(StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/"+name)), "\nSaidLine SampleLine(")
+	if !found {
+		t.Fatalf("%s has no samples after its drawing", name)
+	}
+	// a caution has its mark wherever it stands, and is on no row that folds
+	draw := DefinitionBody(t, name, lines, "void AddLines(std::vector<kit::Item>& items, const std::string& key, const std::vector<SaidLine>& lines,")
+	requireInOrder(t, "AddLines", draw, "case StorageTone::Caution:", "MarkedItem(id, DotOf(tone), words)", "case StorageTone::Quiet:")
+	if strings.Contains(lines, "FoldRow") || strings.Contains(lines, ".folded") {
+		t.Errorf("%s folds something away", name)
+	}
+	// a button whose action or word isn't known is left out, and one that is pressed takes no
+	// second press
+	ProvideRequireOrder(t, name, lines, "if (act == StorageAct::Unknown || words.empty()) continue;", ".enabled = button.enabled && busyId.empty(),")
+	// the question has the lines and the words of its button, and all of them were in view
+	// before something is lost with the yes
+	question := DefinitionBody(t, name, lines, "SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace& place, std::function<void()> run) {")
+	ProvideRequire(t, "QuestionOf", question, "ValuesOf(button.confirm_lines)", "parts.title = LineText(lines.front(), place);",
+		`AddLines(parts.items, "question", lines, place);`, ".danger = button.danger,", ".agrees = button.danger", "parts.leave = ButtonText(button.stay_word_id);")
+
+	// the card stands on top of both pages, and the bar over the tabs says the same
+	storage := memberBody(t, StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp")), "void DrawHome() {")
+	ProvideRequireOrder(t, "Storage", storage, "AddPlanEnd(items, shown_->plan_end, context());", "AddActNotice(items);")
+	balance := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
+	requireInOrder(t, "Compute balance", memberBody(t, balance, "void DrawPage() {"), "Items items;", "storage::AddPlanEnd(items, planEnd_, context());", "providers_.Add(items);")
+	ProvideRequire(t, "MigrationBar.cpp", StripComments(ReadAppSource(t, "Sidecar/Shell/MigrationBar.cpp")), "ValuesOf(bar.lines)", "storage::LineText(each)")
+}
+
+// What fills each place of a sentence, by the name that the words give it.
+var storageSaysOfPlaceholders = map[string]string{
+	"size": "Size", "moved": "Size", "total": "Total", "included": "Total", "count": "Count", "device": "Name", "name": "Name",
+	"names": "Names", "duration": "Duration", "date": "Day", "when": "Time", "amount": "Amount", "button": "Button", "place": "Place",
+}
+
+// StorageLineWords.h has a row for every line that the sdk writes for a computer, whose
+// numbers and names are in the order of the words. The sdk and the words are read from the
+// checkouts beside this one; without them there is nothing to compare.
+func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
+	header := StripComments(ReadAppSource(t, "Sidecar/Core/StorageLineWords.h"))
+	table, _, _ := strings.Cut(header, "constexpr const StorageLineWords* StorageLineWordsOf(")
+	rows := map[string][]string{}
+	says := regexp.MustCompile(`StorageSays::(\w+)`)
+	for _, row := range regexp.MustCompile(`(?m)^    \{"(\w+)"(.*)\},$`).FindAllStringSubmatch(table, -1) {
+		rows[row[1]] = []string{}
+		for _, said := range says.FindAllStringSubmatch(row[2], -1) {
+			rows[row[1]] = append(rows[row[1]], said[1])
+		}
+	}
+	if len(rows) < 100 {
+		t.Fatalf("StorageLineWords.h has %d lines", len(rows))
+	}
+	beside := filepath.Dir(RepositoryRoot(t))
+	placeholder := regexp.MustCompile(`(?m)^  - name: (\w+)$`)
+	for id, said := range rows {
+		words, err := os.ReadFile(filepath.Join(beside, "localizations", "keys", id+".yaml"))
+		if err != nil {
+			t.Logf("no words for %s beside this repository: %v", id, err)
+			continue
+		}
+		want := []string{}
+		for _, name := range placeholder.FindAllStringSubmatch(Lf(string(words)), -1) {
+			want = append(want, storageSaysOfPlaceholders[name[1]])
+		}
+		// a device was paired on a day, not at a time
+		if id == "storage_move_offer_paired" {
+			want = []string{"Day"}
+		}
+		if !slices.Equal(said, want) {
+			t.Errorf("%s says %v, and its words name %v", id, said, want)
+		}
+	}
+
+	// what only a phone or a browser gets
+	elsewhere := map[string]bool{"storage_home_offer_browser": true, "storage_move_blocked_reload": true, "storage_move_blocked_session": true,
+		"storage_move_load": true, "storage_move_load_failed": true, "storage_move_use_mobile_data": true, "storage_move_wait_unmetered": true}
+	key := regexp.MustCompile(`"((?:storage|migration)_\w+|account_compute_balance|done|not_now|retry|try_again|templates_resume|takeout_title)"`)
+	for _, file := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go"} {
+		source, err := os.ReadFile(filepath.Join(beside, "sdk", file))
+		if err != nil {
+			t.Logf("no sdk beside this repository: %v", err)
+			return
+		}
+		for _, word := range key.FindAllStringSubmatch(StripComments(Lf(string(source))), -1) {
+			if _, isLine := rows[word[1]]; !isLine && !elsewhere[word[1]] && !strings.Contains(header, "    \""+word[1]+"\",\n") {
+				t.Errorf("the sdk's %s says %s, which StorageLineWords.h doesn't know", file, word[1])
+			}
+		}
+	}
 }
 
 // The body of a member that is defined in its class, by its whole first line.

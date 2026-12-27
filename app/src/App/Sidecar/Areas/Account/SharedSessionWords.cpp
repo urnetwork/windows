@@ -35,6 +35,10 @@ std::wstring TeammateIn(const std::string& personName, const std::string& device
   return InSentence(Loc("agent_access_teammate"));
 }
 
+std::wstring HarnessIn(const std::string& harnessName) {
+  return InSentence(harnessName.empty() ? Loc("agent_access_other_harness") : NameText(harnessName));
+}
+
 hstring SessionPlaceText(const std::string& harnessName, const std::string& deviceName) {
   if (harnessName.empty() || deviceName.empty()) return NameText(harnessName.empty() ? deviceName : harnessName);
   return Say("agent_access_on_device", InSentence(NameText(harnessName)), InSentence(NameText(deviceName)));

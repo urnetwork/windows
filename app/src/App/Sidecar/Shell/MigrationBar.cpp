@@ -6,6 +6,8 @@
 #include <optional>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Storage/StorageLines.h"
+#include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RelativeDay.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
@@ -37,6 +39,17 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
   if (bar.kind_id == "countdown") {
     return Say("migration_bar_countdown", holder, std::wstring(RelativeDayText(bar.days_left)));
   }
+  if (bar.kind_id == "plan_end") {
+    // that it ended, and what happens to the files
+    std::wstring line;
+    for (const urnet::SidecarStorageLine& each : ValuesOf(bar.lines)) {
+      const kit::hstring words = storage::LineText(each);
+      if (words.empty()) continue;
+      if (!line.empty()) line += L"\n";
+      line += words;
+    }
+    return kit::hstring{line};
+  }
   if (bar.kind_id == "ends") return Say("migration_bar_ends", std::wstring(RelativeDayText(bar.days_left)));
   return {};
 }
@@ -50,15 +63,21 @@ const char* ActionKeyOf(std::string_view actionId) {
 
 }  // namespace
 
-MigrationBar::MigrationBar(std::function<void(const std::string& screenId)> act) : act_(std::move(act)) {}
+MigrationBar::MigrationBar(Act act) : act_(std::move(act)) {}
 
 void MigrationBar::Show(const urnet::SidecarShellBar& bar) {
   line_.Say(LineOf(bar), bar.kind_id);
-  if (actionId_ == bar.action_id) return;
-  actionId_ = bar.action_id;
+  // the same word opens another page for another kind
+  const std::string action = bar.kind_id + "/" + bar.action_id;
+  if (action_ == action) return;
+  action_ = action;
   const char* label = ActionKeyOf(bar.action_id);
+  const bool ofMove = bar.kind_id != "plan_end";
   line_.SetAction(label ? std::optional(kit::Action{.label = pages::Loc(label),
-                                                    .run = [act = act_, screenId = bar.screen_id] { act(screenId); }})
+                                                    .run =
+                                                        [act = act_, screenId = bar.screen_id, ofMove] {
+                                                          act(screenId, ofMove);
+                                                        }})
                         : std::nullopt);
 }
 

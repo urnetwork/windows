@@ -839,9 +839,12 @@
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentPlaces.h" />
+    <ClInclude Include="Sidecar\Core\FileDocumentWords.h" />
     <ClInclude Include="Sidecar\Core\FileLinkWords.h" />
     <ClInclude Include="Sidecar\Core\NameWords.h" />
     <ClInclude Include="Sidecar\Core\NetworkShareWords.h" />
+    <ClInclude Include="Sidecar\Core\CloudPartWords.h" />
     <ClInclude Include="Sidecar\Core\CloudRules.h" />
     <ClInclude Include="Sidecar\Core\RepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\SharedSessionWords.h" />
@@ -860,6 +863,7 @@
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
     <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
     <ClInclude Include="Sidecar\Core\FoldersWords.h" />
+    <ClInclude Include="Sidecar\Core\StorageLineWords.h" />
     <ClInclude Include="Sidecar\Core\TakeoutWords.h" />
     <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
     <ClInclude Include="Sidecar\Core\TypedText.h" />
@@ -898,6 +902,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\TopLine.cpp" />
     <ClCompile Include="Sidecar\Shell\Unlock.cpp" />
+    <ClCompile Include="Sidecar\Shell\CloudLink.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\LonePage.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
@@ -921,6 +926,7 @@
     <ClInclude Include="Sidecar\Shell\TopLine.h" />
     <ClInclude Include="Sidecar\Shell\Unlock.h" />
     <ClInclude Include="Sidecar\Shell\KeepsAwake.h" />
+    <ClInclude Include="Sidecar\Shell\CloudLink.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\LonePage.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
@@ -1002,7 +1008,19 @@
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentView.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileElsewhere.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileGrid.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePage.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageRow.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageSelection.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePdf.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePdfDraw.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePicture.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
@@ -1048,7 +1066,18 @@
     <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentView.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileElsewhere.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileGrid.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePage.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageRow.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePdf.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePdfDraw.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePicture.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
@@ -1089,6 +1118,7 @@
     <ClCompile Include="Sidecar\Areas\Compute\BalanceScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudMachinesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudSetupScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\CloudWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\ComputeBar.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\EnclaveBody.cpp" />
@@ -1127,6 +1157,7 @@
     <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplatesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Compute\CloudParts.h" />
     <ClInclude Include="Sidecar\Areas\Compute\CloudWords.h" />
     <ClInclude Include="Sidecar\Areas\Compute\Compute.h" />
     <ClInclude Include="Sidecar\Areas\Compute\ComputeBar.h" />
@@ -1266,6 +1297,7 @@
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
@@ -1284,6 +1316,7 @@
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->

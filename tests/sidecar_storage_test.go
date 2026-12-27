@@ -130,7 +130,7 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	remove := memberBody(t, copies, "void AskRemove(const CopyRow& copy) {")
 	requireInOrder(t, "StorageCopiesScreen.cpp", remove, `Loc("storage_copy_remove_body")`, "c.remove(key)", ".danger = true")
 	// "Everything is in your network's storage" stands only where nothing stays on this device: the sdk says so
-	line := memberBody(t, StripComments(ReadAppSource(t, areas+"StorageBrought.cpp")), "hstring JoinLine(const JoinStands& now) {")
+	line := DefinitionBody(t, "StorageBrought.cpp", StripComments(ReadAppSource(t, areas+"StorageBrought.cpp")), "hstring JoinLine(const JoinStands& now) {")
 	requireInOrder(t, "StorageBrought.cpp", line, `SidecarStorageJoinDone) return Loc("storage_join_done");`,
 		`SidecarStorageJoinDoneSome) return Loc("storage_join_done_some");`)
 	home := StripComments(ReadAppSource(t, areas+"StorageScreen.cpp"))
@@ -142,7 +142,13 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 		"void SidecarShell::OpenStorageJoin() {")
 	requireInOrder(t, "SidecarShell.cpp", shell, "if (!Snapshot().opens_storage_join) {", "callbacks_.sheetOpen()) return;",
 		"navigator_.OpenOver({storage::kStorageJoin")
-	for _, act := range []string{"c.askTakeOver(", "c.confirmTakeOver(", "c.remove("} {
+	// the lost device goes by the button that names it, and only once the storage is with the copy
+	head := memberBody(t, copies, "void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, "take_over_id == urnet::SidecarStorageTakeOverWaits", "AddLost(items, now);",
+		"take_over_id == urnet::SidecarStorageTakeOverRunning")
+	lost := memberBody(t, copies, "void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {")
+	requireInOrder(t, "StorageCopiesScreen.cpp", lost, `Say("storage_copy_lost_stays", old)`, `Say("storage_copy_lost_remove", old)`, "c.removeLost();")
+	for _, act := range []string{"c.askTakeOver(", "c.confirmTakeOver(", "c.remove(", "c.removeLost("} {
 		if got := strings.Count(copies, act); got != 1 {
 			t.Errorf("%s stands %d times, want once and after its question", act, got)
 		}

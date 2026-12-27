@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Core/CloudPartWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::compute {
@@ -87,11 +88,15 @@ kit::End CloudStateEnd(const std::string& state, bool goes) {
   if (state == urnet::SidecarCloudMachineStarting) return end(kit::Dot::Working, Loc("cloud_state_starting"));
   if (state == urnet::SidecarCloudMachineStopping) return end(kit::Dot::Working, Loc("cloud_state_stopping"));
   if (state == urnet::SidecarCloudMachineFailed) return end(kit::Dot::Failed, Loc("bot_work_step_failed"));
+  if (state == urnet::SidecarCloudMachineEmptied) return end(kit::Dot::Idle, Loc("cloud_state_emptied"));
   if (state == urnet::SidecarCloudMachineDeleted) return end(kit::Dot::Idle, Loc("cloud_state_deleted"));
   return end(kit::Dot::Idle, Loc("bot_run_stopped"));
 }
 
 hstring CloudErrorWords(const std::string& errorId, const std::string& text, const std::string& cloud) {
+  if (const CloudRefusal* const refusal = CloudRefusalOf(errorId)) {
+    return refusal->namesCloud ? Say(refusal->word, InSentence(CloudName(cloud))) : Loc(refusal->word);
+  }
   if (errorId == urnet::SidecarCloudErrorNotOffered) return Loc("cloud_error_not_offered");
   if (errorId == urnet::SidecarCloudErrorSignIn) return Loc("cloud_error_sign_in");
   if (errorId == urnet::SidecarCloudErrorSignInEnded) return Loc("cloud_error_sign_in_ended");
@@ -122,6 +127,8 @@ kit::Facts CloudFacts(const urnet::SidecarCloudMachine& machine, bool saysKind) 
         {IsAmazon(machine.cloud_id) ? Loc("account") : Loc("cloud_project"), NameText(machine.account_name)});
   }
   if (!machine.region_id.empty()) facts.facts.push_back({Loc("cloud_region"), NameText(machine.region_id)});
+  // of one whose machine and disk are deleted, neither is true any more
+  if (machine.state_id == urnet::SidecarCloudMachineEmptied) return facts;
   if (!machine.size_id.empty()) {
     const int64_t disk = DiskGibOf(machine);
     facts.facts.push_back(

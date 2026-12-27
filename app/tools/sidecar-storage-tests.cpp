@@ -1,6 +1,7 @@
 // Executable spec for what the pages over Storage work out for themselves: what the ids of the
 // changes that aren't in the storage say, and what a choice there asks first
-// (App/Sidecar/Core/KeptChangesWords.h).
+// (App/Sidecar/Core/KeptChangesWords.h), and how the sdk's lines and buttons of a move are
+// drawn (StorageLineWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-storage-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -16,6 +17,7 @@
 #define far
 #include "Sidecar/Core/KeptChangesWords.h"
 #include "Sidecar/Core/StorageBringWords.h"
+#include "Sidecar/Core/StorageLineWords.h"
 #include "Sidecar/Core/TakeoutWords.h"
 
 namespace {
@@ -154,6 +156,39 @@ void TestTakeoutMissing() {
   CHECK(TakeoutMissingMore(0, 0, 0) == 0 && TakeoutMissingMore(1, 3, 3) == 0);
 }
 
+// A line and a button of a later sdk have no words here; a tone of one is text.
+void TestStorageLines() {
+  const StorageLineWords* size = StorageLineWordsOf("storage_device_offer_size");
+  CHECK(size && size->says[0] == StorageSays::Name && size->says[1] == StorageSays::Size && !size->counted);
+  const StorageLineWords* days = StorageLineWordsOf("storage_end_days");
+  CHECK(days && days->counted && days->says[0] == StorageSays::Count && days->says[1] == StorageSays::Nothing);
+  CHECK(!StorageLineWordsOf(kNew) && !StorageLineWordsOf(""));
+  for (const StorageLineWords& words : kStorageLineWords) {
+    CHECK(StorageLineWordsOf(words.id) == &words);
+    // the first place is filled first, and only days are counted
+    CHECK(words.says[0] != StorageSays::Nothing || words.says[1] == StorageSays::Nothing);
+    CHECK(!words.counted || words.says[0] == StorageSays::Count);
+  }
+  CHECK(IsStorageButtonWord("storage_home_row") && IsStorageButtonWord("storage_move_lost_wait"));
+  CHECK(!IsStorageButtonWord(kNew) && !IsStorageButtonWord(""));
+  CHECK(StorageToneOf("caution") == StorageTone::Caution && StorageToneOf("progress") == StorageTone::Progress);
+  CHECK(StorageToneOf("") == StorageTone::Text && StorageToneOf(kNew) == StorageTone::Text);
+}
+
+// An action that isn't known is none of the sdk's: its button is left out.
+void TestStorageActs() {
+  for (const char* id : {"start", "pause", "resume", "cancel", "refresh", "mobile_data", "pause_session",
+                         "remove_device", "keep_device", "go_on_without"}) {
+    CHECK(StorageActOf(id) == StorageAct::Press);
+  }
+  CHECK(StorageActOf("leave") == StorageAct::Leave);
+  CHECK(StorageActOf("open_plan") == StorageAct::Plan && StorageActOf("open_payment") == StorageAct::Payment);
+  CHECK(StorageActOf("open_credit") == StorageAct::Credit && StorageActOf("open_home") == StorageAct::Home);
+  CHECK(StorageActOf("open_takeout") == StorageAct::Takeout && StorageActOf("open_export") == StorageAct::Export);
+  CHECK(StorageActOf("open_support") == StorageAct::Support);
+  CHECK(StorageActOf(kNew) == StorageAct::Unknown && StorageActOf("") == StorageAct::Unknown);
+}
+
 }  // namespace
 
 int main() {
@@ -163,6 +198,8 @@ int main() {
   TestStorageBringWords();
   TestTakeoutWords();
   TestTakeoutMissing();
+  TestStorageLines();
+  TestStorageActs();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

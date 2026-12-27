@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Areas/Storage/StorageBrought.h"
+#include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -187,6 +188,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (opensExport_ && shown_ && HasContent(*shown_)) {
+      opensExport_ = false;
+      page_ = Page::Export;
+    }
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
@@ -224,6 +229,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void DrawHome() {
     std::vector<kit::Item> items;
+    if (shown_) AddPlanEnd(items, shown_->plan_end, context());
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
     AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
@@ -540,6 +546,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
+  // The storage's way to a device of the person's.
+  kit::Row MoveRow(const char* words, const char* argument) {
+    return {.key = argument, .title = Loc(words), .end = kit::End::Go(),
+            .press = [this, argument] { context().open({"ST7", argument}); }};
+  }
+
   std::vector<kit::Row> MoreRows(const Snapshot& storage) {
     std::vector<kit::Row> rows;
     if (storage.can_move_to_hosted) {
@@ -548,6 +560,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       .end = kit::End::Go(),
                       .press = [this] { context().open({"ST7", kMoveForPro}); }});
     }
+    if (storage.can_move_home) rows.push_back(MoveRow("storage_home_row", kMoveHome));
+    if (storage.can_move_to_device) rows.push_back(MoveRow("storage_device_row", kMoveToDevice));
     if (storage.can_pair) {
       rows.push_back(
           {.key = "ST18",
@@ -724,6 +738,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<KeptSnapshot> kept_;
   ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
   Page page_ = Page::Home;
+  // opened for the export (kStorageExport): once, as soon as it is known whether there is one
+  bool opensExport_ = route().argument == kStorageExport;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
   // the new repository as it is typed, the name that it began with and the one that was
@@ -785,6 +801,33 @@ Areas::Factory InnerSample(Snapshot sample, StorageScreen::Page page) {
   };
 }
 
+// The card of a plan that ended, and the ways to a device of the person's.
+void AddPlanEndSamples(Areas& areas) {
+  const auto end = [&areas](const char* name, const char* state, int64_t daysLeft) {
+    Snapshot ended = Sample(urnet::SidecarStorageWhereHosted);
+    ended.plan_end = SamplePlanEnd(state, daysLeft);
+    ended.can_move_home = ended.can_move_to_device = !ValuesOf(ended.plan_end->buttons).empty();
+    areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<StorageScreen>(ended)});
+  };
+  end("storage-end-60", urnet::SidecarStoragePlanEndKept, 60);
+  end("storage-end-3", urnet::SidecarStoragePlanEndKept, 3);
+  end("storage-end-today", urnet::SidecarStoragePlanEndKept, 0);
+  end("storage-end-held", urnet::SidecarStoragePlanEndHeld, 0);
+  end("storage-end-moving", urnet::SidecarStoragePlanEndMoving, 0);
+  end("storage-end-deleted", urnet::SidecarStoragePlanEndDeleted, 0);
+  // the line over the sections
+  Areas::Preview over{.section = Section::Account, .open = "account"};
+  over.shell.open = true;
+  over.shell.bar = urnet::SidecarShellBar{};
+  over.shell.bar->kind_id = "plan_end";
+  over.shell.bar->action_id = "open";
+  over.shell.bar->screen_id = "storage";
+  over.shell.bar->lines =
+      std::vector<SaidLine>{SampleLine("storage_end_title", urnet::SidecarStorageLineToneTitle),
+                            SampleLine("storage_end_kept", urnet::SidecarStorageLineToneCaution)};
+  areas.AddPreview("storage-end-bar", std::move(over));
+}
+
 void AddSamples(Areas& areas) {
   const auto add = [&areas](const char* name, Areas::Factory made) {
     areas.AddPreview(name, {.section = Section::Account, .detail = std::move(made)});
@@ -796,6 +839,7 @@ void AddSamples(Areas& areas) {
   Snapshot pro = island;
   pro.can_move_to_hosted = true;
   add("storage-pro", MakesSample<StorageScreen>(pro));
+  AddPlanEndSamples(areas);
   Snapshot included = Sample(urnet::SidecarStorageWhereHosted);
   included.hosted_byte_count = 3'200'000'000;
   included.included_byte_count = 10'000'000'000;

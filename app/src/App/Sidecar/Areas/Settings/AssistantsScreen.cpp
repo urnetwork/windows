@@ -7,6 +7,8 @@
 // never as checked.
 //
 // SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
 #include <optional>
 #include <string>
 #include <utility>
@@ -17,7 +19,6 @@
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Core/AssistantsWords.h"
 #include "Sidecar/Shell/Parts.h"
-#include "pch.h"
 
 namespace urnw::sidecar::settings {
 namespace {
