@@ -238,7 +238,7 @@ func TestSidecarFileDocumentElsewhere(t *testing.T) {
 func TestSidecarFileDocumentPicture(t *testing.T) {
 	picture := fileDocumentSources(t)["FilePicture"]
 	opens := DefinitionBody(t, "FilePicture.cpp", picture, "void FilePicture::OpenPicture(")
-	requireInOrder(t, "OpenPicture", opens, "OpenFileImage(", "caller.putPicture(png);")
+	requireInOrder(t, "OpenPicture", opens, "OpenFileImage(", "caller.putPicture(png.data(),")
 	mark := DefinitionBody(t, "FilePicture.cpp", picture, "void FilePicture::DrawMark(")
 	requireInOrder(t, "DrawMark", mark, "if (image_.blurred) {", "MakeImage(image_.blurred)", "cover.Fill(")
 	if strings.Contains(mark, "MakeImage(image_.whole)") {
@@ -247,7 +247,7 @@ func TestSidecarFileDocumentPicture(t *testing.T) {
 	pdf := fileDocumentSources(t)["FilePdf"]
 	words := DefinitionBody(t, "FilePdf.cpp", pdf, "void FilePdf::PaintWords(")
 	requireInOrder(t, "PaintWords", words, "std::exchange(painted_, asked) == asked", "PaintFileWords(",
-		"words.text != painted.text", "caller.putWords(png);")
+		"words.text != painted.text", "caller.putWords(png.data(),")
 	marks := DefinitionBody(t, "FilePdf.cpp", pdf, "void FilePdf::DrawMarks(")
 	ProvideRequire(t, "DrawMarks", marks, "field.is_secret ?")
 }
