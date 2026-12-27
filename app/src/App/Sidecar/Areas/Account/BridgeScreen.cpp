@@ -10,6 +10,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/BridgeEnclave.h"
+#include "Sidecar/Areas/Account/DirectLinks.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
@@ -35,6 +36,8 @@ using Port = urnet::SidecarBridgeLocalPort;
 using Rule = urnet::SidecarBridgeRule;
 using Use = urnet::SidecarBridgeUse;
 using Change = urnet::SidecarBridgeLocalChange;
+using DirectLinks = urnet::SidecarDirectLinksViewController;
+using DirectLinksSnapshot = urnet::SidecarDirectLinksSnapshot;
 using kit::hstring;
 using pages::Loc;
 
@@ -163,6 +166,15 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                     }}) {
     SetBody(body_.root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openBridgeViewController(api); });
+    linksHolder_ = &Hold<DirectLinks, DirectLinksSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openDirectLinksViewController(api); },
+        [this](const DirectLinksSnapshot* links) { ShowDirectLinks(links ? std::optional(*links) : std::nullopt); });
+  }
+
+  // The switch under the devices, by its own controller or a sample.
+  void ShowDirectLinks(std::optional<DirectLinksSnapshot> links) {
+    links_ = std::move(links);
+    ShowNew(shown_ && shown_->new_enclave ? &*shown_->new_enclave : nullptr);
   }
 
  protected:
@@ -209,7 +221,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     return row;
   }
 
-  // ---- under them: a new enclave, files shared by link, and shares with other networks ----
+  // ---- under them: a new enclave, files shared by link, shares with other networks, and direct connections ----
 
   void ShowNew(const urnet::SidecarBridgeNewEnclave* made) {
     std::vector<kit::Item> items;
@@ -228,6 +240,9 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .title = Loc("netshare_title"),
                                           .end = kit::End::Go(),
                                           .press = [this] { context().open({kNetworkShares, ""}); }}}}});
+    AddDirectLinks(items, links_ ? &*links_ : nullptr, [this](bool on) {
+      linksHolder_->Act([on](const DirectLinks& c) { c.setOn(on); });
+    });
     new_->Show(std::move(items));
     body_.SetFoot(new_->root());
     if (!made) return;
@@ -929,6 +944,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   RowList<Device> devices_;
   FootedBody body_{devices_.root()};
   const std::shared_ptr<kit::Column> new_ = kit::Column::MakeHead();
+  ControllerHolder<DirectLinks, DirectLinksSnapshot>* linksHolder_ = nullptr;
+  std::optional<DirectLinksSnapshot> links_;
   // how often the form of a new enclave was asked for, and the row made last
   int64_t formOpened_ = 0;
   std::string madeShown_;
@@ -1082,6 +1099,25 @@ void AddBridge(Areas& areas) {
   };
   add("bridge", Sample(urnet::SidecarBridgeLiveReview));
   add("bridge-admin", Sample(urnet::SidecarBridgeLiveNetwork));
+  const auto addLinks = [&areas](const char* name, bool on, bool fixed, const char* error) {
+    DirectLinksSnapshot links;
+    links.read = SampleRead("content");
+    links.on = on;
+    links.can_change = !fixed;
+    links.is_fixed = fixed;
+    links.error_id = error;
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail = [links](const ScreenContext& context) {
+                              auto screen = std::make_shared<BridgeScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->ShowDirectLinks(links);
+                              return screen;
+                            },
+                            .at = {{kBridge, ""}}});
+  };
+  addLinks("bridge-direct", true, false, "");
+  addLinks("bridge-direct-fixed", false, true, "");
+  addLinks("bridge-direct-failed", false, false, urnet::SidecarDirectLinksErrorOffline);
   add("bridge-device", SampleEndpoints(false));
   add("bridge-everyone", SampleEndpoints(true));
   add("bridge-entry", SampleOpen(1));
