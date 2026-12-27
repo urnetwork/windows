@@ -30,6 +30,12 @@ int64_t NanoOfCredits(int64_t credits) { return credits * kNanoOfDollar; }
 PlanSays SaysOf(const urnet::SidecarComputePurchase& purchase) {
   const std::string& state = purchase.state;
   if (state == urnet::SidecarComputePurchaseSignIn) return {.why = Loc("compute_pay_guest")};
+  if (state == urnet::SidecarComputePurchaseAccountSignIn) {
+    // no money moved, and not a word of any
+    const hstring why = Loc("compute_buy_sign_in");
+    if (purchase.error_id != urnet::SidecarComputeErrorSignInAgain) return {.why = why};
+    return {.why = Loc("api_error_sign_in_again") + L"\n" + why};
+  }
   if (state == urnet::SidecarComputePurchaseBrowser) {
     return {.why = ErrorWords(purchase.error_id, Loc("compute_pay_in_browser"))};
   }
@@ -80,6 +86,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorStoreTwoPlans) return Loc("compute_pay_store_two");
   if (errorId == urnet::SidecarComputeErrorTermsChanged) return Loc("compute_launch_changed");
   if (errorId == urnet::SidecarComputeErrorCreditFirst) return Loc("compute_launch_credit_first");
+  if (errorId == urnet::SidecarComputeErrorHold) return Loc("compute_hold_refused");
   return other;
 }
 
@@ -168,6 +175,7 @@ hstring ButtonWords(const std::string& sheet, const urnet::SidecarComputeButton&
   if (act == urnet::SidecarComputeActQuote) return Loc("crypto_invoice_refresh_quote");
   if (act == urnet::SidecarComputeActRequest) return Loc("compute_request_send");
   if (act == urnet::SidecarComputeActSignIn) return Loc("add_sign_in_method");
+  if (act == urnet::SidecarComputeActAccountSignIn) return Loc("sign_in");
   if (act == urnet::SidecarComputeActPage) return Loc("compute_pay_open_page");
   if (act == urnet::SidecarComputeActRetry) return Loc("retry");
   return Loc("continue_txt");

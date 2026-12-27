@@ -361,7 +361,7 @@ void LoginPage::ApplyStrings() {
   w_.InstantAccountButton().Content(LocBox("create_instant_account"));
   w_.AccountSignInBackButton().Content(LocBox("back"));
   w_.AccountSignInHeading().Text(Loc("account_sign_in_title"));
-  w_.AccountSignInText().Text(Loc("account_sign_in_body"));
+  w_.AccountSignInText().Text(Loc(accountSignInWhyKey_));
   // The tiles carry a one-word caption; the sentence each stands for is their
   // UIA name (ApplySignInAutomationNames). Secret key is the seedphrase sign-in
   // (macOS LoginSeedphrase); Auth code is SdkHost::LoginWithCode.
@@ -511,8 +511,10 @@ void LoginPage::HideSignedOutNotice() {
 
 // ---- the account's sign-in on a device that stays signed in -----------------
 
-void LoginPage::BeginAccountSignIn(std::function<void(bool kept)> closed) {
+void LoginPage::BeginAccountSignIn(const char* whyKey, std::function<void(bool kept)> closed) {
   accountSignInClosed_ = std::move(closed);
+  accountSignInWhyKey_ = whyKey;
+  w_.AccountSignInText().Text(Loc(whyKey));
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
   Sdk().BeginAccountSignIn([queue, weak](std::string outcome) {

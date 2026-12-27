@@ -58,6 +58,9 @@ class Plans : public std::enable_shared_from_this<Plans> {
     // The step in which a guest adds a sign-in. It answers whether one was added, and at
     // once where the step can't be shown.
     std::function<void(std::function<void(bool added)> ended)> addSignIn;
+    // The account's own sign-in, which says the text of `whyKey`. It answers whether one was
+    // kept, or nothing, at once, where it can't be shown.
+    std::function<void(const char* whyKey, std::function<void(std::optional<bool> kept)> ended)> signInToAccount;
   };
 
   Plans(SidecarHost& host, Callbacks callbacks);
@@ -75,7 +78,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // ---- a screen's ----
   // The last snapshot, null before the first and where there is no controller.
   const Snapshot* now() const { return sample_ ? &*sample_ : holder_.snapshot().get(); }
-  // The step that adds a sign-in is on the screen, in the sheet's place.
+  // The step that adds a sign-in, or the account's own, is on the screen, in the sheet's
+  // place.
   bool isAddingSignIn() const { return addingSignIn_; }
   // `changed` runs at each change for as long as the caller keeps what this returns.
   Listening Listen(std::function<void()> changed);
@@ -91,6 +95,15 @@ class Plans : public std::enable_shared_from_this<Plans> {
   const std::string& enclaveWhy() const { return enclaveWhy_; }
   // What a member asked for (T66).
   void OpenRequest(const std::string& key);
+  // Pay as you go, whose page T7 shows (Areas/Compute/PaygoPage.h). Null before the first
+  // snapshot.
+  const urnet::SidecarComputePaygo* paygo() const;
+  // T7 is on the screen, and its row of pay as you go is this controller's: where no
+  // sidecar brings one, it opens on the member's Api.
+  void OpenForBalance();
+  void OpenPaygo();
+  // What was sent goes on.
+  void ClosePaygo();
   // The page where a renewal is ended, by its market. It ends nothing by itself.
   void ManageRenewal(const std::string& market);
 
@@ -118,7 +131,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // `open` runs off the UI thread.
   void OpenController(std::function<Opened()> open);
   void OpenAlone();
-  // A sheet is open, or something paid for is still on its way.
+  bool isPaygoOpen() const;
+  // A sheet or pay as you go is open, or something paid for is still on its way.
   bool isPaying() const;
   // A press that needs the sidecar while that is still on its way isn't lost, for a moment.
   void Ask(std::function<void(const Controller&)> open, Needs needs);

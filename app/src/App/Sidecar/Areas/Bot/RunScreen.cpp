@@ -448,7 +448,8 @@ class RunScreen final : public Screen {
                   request_ = text;
                   DrawSheet();
                 },
-            .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); }};
+            .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); },
+            .credit = [this] { Go("T7"); }};
   }
 
   // ---- drawing ----

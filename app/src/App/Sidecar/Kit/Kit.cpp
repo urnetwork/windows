@@ -326,7 +326,7 @@ bool LooksSame(const std::optional<Under>& a, const std::optional<Under>& b) {
 
 bool LooksSame(const Row& a, const Row& b) {
   return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole && a.pill == b.pill && a.spoken == b.spoken &&
-         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
+         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.supportingTone == b.supportingTone && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
          a.selected == b.selected && a.enabled == b.enabled && a.says == b.says &&
          static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
@@ -1033,6 +1033,12 @@ class RowView : public std::enable_shared_from_this<RowView> {
                                : winrt::to_hstring(JoinFacts({Narrow(row_.supporting), Narrow(row_.ifRoom)}));
     SetText(supporting_, row_.supporting);
     supporting_.MaxLines(row_.supportingLines);
+    if (supportingTone_ != row_.supportingTone) {
+      supportingTone_ = row_.supportingTone;
+      supporting_.Style(
+          StyleOf(supportingTone_ == Tone::Neutral ? L"KitDetailTextStyle" : ChipTextStyleKey(supportingTone_)));
+      supporting_.TextWrapping(xaml::TextWrapping::Wrap);
+    }
     kit::SetShown(supporting_, !row_.supporting.empty());
     icon_.Glyph(row_.glyph);
     kit::SetShown(icon_, !row_.glyph.empty());
@@ -1359,6 +1365,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   TextBlock title_{nullptr};
   std::shared_ptr<CodeText> code_;
   TextBlock supporting_{nullptr};
+  Tone supportingTone_ = Tone::Neutral;
   // the end's words stand in one of these two
   Grid beside_;
   Grid under_;

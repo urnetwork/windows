@@ -498,3 +498,36 @@ func TestSidecarCountsSessions(t *testing.T) {
 	follow := DefinitionBody(t, "BridgeScreen.cpp", page, "void Follow(urnet::SidecarBridgeHarness harness) {")
 	ProvideRequireOrder(t, "Follow", follow, "sessions_.Close();", "OpenHarness(")
 }
+
+// "Add credit" at a call that nobody could pay opens the compute balance's page. It is no
+// answer: the question stands until the person comes back and says Retry, which sends its
+// own.
+func TestSidecarBotAddCreditOpensTheBalance(t *testing.T) {
+	area := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	read := func(name string) string {
+		source, err := os.ReadFile(filepath.Join(area, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return StripComments(string(source))
+	}
+	cards := read("RunCards.cpp")
+	rows := DefinitionBody(t, "RunCards.cpp", cards, "std::vector<kit::Row> ChoiceRows(")
+	at := 0
+	for _, step := range []string{"c.choose(key, answer);",
+		"if (option.choice == urnet::SidecarRunChoiceAddCredit) press = acts.credit;", ".enabled = enabled,",
+		".press = std::move(press),"} {
+		next := strings.Index(rows[at:], step)
+		if next < 0 {
+			t.Fatalf("ChoiceRows: no %q after what stands before it", step)
+		}
+		at += next + len(step)
+	}
+	// every card with a call's choices draws them there
+	if count := strings.Count(cards, "c.choose(key, answer)"); count != 1 {
+		t.Errorf("RunCards.cpp answers a request with a choice in %d places, want 1", count)
+	}
+	if !strings.Contains(read("RunScreen.cpp"), `.credit = [this] { Go("T7"); }`) {
+		t.Error("RunScreen.cpp: \"Add credit\" doesn't open the compute balance")
+	}
+}

@@ -973,31 +973,49 @@ bool MainWindow::AsksAccountSignIn(std::function<void()> then) {
 }
 
 void MainWindow::OpenAccountSignIn(std::function<void()> then) {
-  if (accountSignInOpen_ || sheetOpen_) return;
+  OpenAccountSignIn("account_sign_in_body", [then = std::move(then)](bool kept) {
+    if (kept && then) then();
+  });
+}
+
+bool MainWindow::OpenAccountSignIn(const char* whyKey, std::function<void(bool kept)> closed) {
+  if (accountSignInOpen_ || sheetOpen_) return false;
   accountSignInOpen_ = true;
-  afterAccountSignIn_ = std::move(then);
+  accountSignInClosed_ = std::move(closed);
   HomeNav().Visibility(Visibility::Collapsed);
+  ShowOverSignIn(false);
   ApplyLoginRoot();
-  login_->BeginAccountSignIn([weak = get_weak()](bool kept) {
+  login_->BeginAccountSignIn(whyKey, [weak = get_weak()](bool kept) {
     if (auto self = weak.get()) self->CloseAccountSignIn(kept);
   });
+  return true;
+}
+
+void MainWindow::ShowOverSignIn(bool shown) {
+  const auto show = [shown](UIElement const& over, bool stands) {
+    over.Visibility(shown && stands ? Visibility::Visible : Visibility::Collapsed);
+  };
+  show(OnboardingOverlay(), onboarding_ && onboarding_->Visible());
+  show(ComputePageOverlay(), computePage_ != nullptr);
 }
 
 void MainWindow::CloseAccountSignIn(bool kept) {
   if (!accountSignInOpen_) return;
   accountSignInOpen_ = false;
-  const auto then = std::exchange(afterAccountSignIn_, nullptr);
+  const auto closed = std::exchange(accountSignInClosed_, nullptr);
   login_->EndAccountSignIn();
   if (Sdk().IsLoggedIn()) HomeNav().Visibility(Visibility::Visible);
+  ShowOverSignIn(true);
   ApplyLoginRoot();
   if (!kept) {
     AccountSignInButton().Focus(FocusState::Programmatic);
+    if (closed) closed(false);
     return;
   }
   // what stood in the pages' places, whichever of them asked
   if (AccountSignInView().Visibility() == Visibility::Visible) ShowDestination(currentTag_);
   if (sidecarShell_) sidecarShell_->OnAccountSignIn();
-  if (then) then();
+  if (closed) closed(true);
 }
 
 void MainWindow::SetSidecarLocked(bool locked) {
@@ -2665,6 +2683,11 @@ void MainWindow::OpenSidecarShell() {
                     return;
                   }
                   self->login_->OpenGuestConversion(std::move(ended));
+                },
+            .signInToAccount =
+                [weak](const char* whyKey, std::function<void(std::optional<bool>)> ended) {
+                  auto self = weak.get();
+                  if (!self || !self->OpenAccountSignIn(whyKey, ended)) ended(std::nullopt);
                 }},
        .settingsGroups =
            [weak] {

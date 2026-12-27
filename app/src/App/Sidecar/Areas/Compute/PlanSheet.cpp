@@ -679,6 +679,8 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   if (button.charges_now) note("charge-now", Loc("compute_tier_charge_now"));
   // why a guest is asked for a sign-in, before the press that asks
   if (button.sign_in_first) note("guest", Loc("compute_pay_guest"));
+  // and why the account's own is asked for, where no device buys by itself
+  if (button.account_sign_in_first) note("account", Loc("compute_buy_sign_in"));
 
   sheet.canLeave = now.can_dismiss;
   if (button.act == urnet::SidecarComputeActCheck) {

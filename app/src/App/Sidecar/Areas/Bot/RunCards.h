@@ -43,6 +43,8 @@ struct RunCardActs {
   std::function<void(const std::string& text)> request;
   // the page of the person's provider key `key`
   std::function<void(const std::string& key)> providerKey;
+  // the compute balance's page, where credit is added
+  std::function<void()> credit;
 };
 
 // Which text of a field came from its controller and not from the person: a controller

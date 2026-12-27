@@ -18,7 +18,7 @@
 
 #include "Log.h"
 #include "Paths.h"
-#include "Top200Binding.h"
+#include "Sidecar/Core/AccountSignIn.h"
 
 namespace urnw::sidecar {
 
@@ -45,18 +45,6 @@ std::string TextOf(const std::string& record, const char* field) {
   const nlohmann::json read = nlohmann::json::parse(record, nullptr, false);
   const auto found = read.is_object() ? read.find(field) : read.end();
   return found != read.end() && found->is_string() ? found->get<std::string>() : std::string();
-}
-
-// Whose sign-in it is, where no sidecar says it: the token's own claim.
-std::string MemberOf(const std::string& byJwt) {
-  const size_t start = byJwt.find('.');
-  const size_t end = start == std::string::npos ? start : byJwt.find('.', start + 1);
-  if (end == std::string::npos) return {};
-  const std::optional<std::string> claims =
-      top200sign::detail::DecodeBase64Url(std::string_view(byJwt).substr(start + 1, end - start - 1));
-  if (!claims) return {};
-  const std::string member = TextOf(*claims, "member_id");
-  return member.empty() ? TextOf(*claims, "user_id") : member;
 }
 
 // On the disk before this returns: a payment's page may open next, and the app may end
@@ -177,10 +165,10 @@ void Plans::OpenController(std::function<Opened()> open) {
 
 void Plans::OpenAlone() {
   openedAlone_ = true;
-  OpenController([openApi = host_.ApiOpener()]() -> Opened {
+  OpenController([openApi = host_.ApiOpener(), member = host_.MemberReader()]() -> Opened {
     const urnet::Api api = openApi();
     if (!api) return {};
-    return {api.openSidecarComputePlansViewController(), MemberOf(api.getByJwt())};
+    return {api.openSidecarComputePlansViewController(), member()};
   });
 }
 
@@ -188,7 +176,7 @@ bool Plans::isPaying() const {
   const Snapshot* snapshot = now();
   if (!snapshot) return false;
   const std::string state = snapshot->purchase ? snapshot->purchase->state : std::string();
-  return !snapshot->sheet.empty() ||
+  return !snapshot->sheet.empty() || isPaygoOpen() ||
          !(state == urnet::SidecarComputePurchaseNone || state == urnet::SidecarComputePurchaseDone ||
            state == urnet::SidecarComputePurchaseFailed || state == urnet::SidecarComputePurchaseNotPaid);
 }
@@ -219,7 +207,7 @@ void Plans::OnHost() {
 
 void Plans::OnReturn() {
   const Snapshot* snapshot = now();
-  if (!snapshot || snapshot->sheet.empty()) return;
+  if (!snapshot || (snapshot->sheet.empty() && !isPaygoOpen())) return;
   // there it asks the sellers for their prices anew, which only the person does
   if (snapshot->sheet == urnet::SidecarComputeSheetIndexer || snapshot->sheet == urnet::SidecarComputeSheetTask) return;
   Act([](const Controller& controller) { controller.refresh(); });
@@ -281,6 +269,25 @@ void Plans::OpenRequest(const std::string& key) {
   Ask([key](const Controller& controller) { controller.openRequest(key); }, Needs::SignIn);
 }
 
+const urnet::SidecarComputePaygo* Plans::paygo() const {
+  const Snapshot* snapshot = now();
+  return snapshot && snapshot->paygo ? &*snapshot->paygo : nullptr;
+}
+
+bool Plans::isPaygoOpen() const { return paygo() && paygo()->open; }
+
+void Plans::OpenForBalance() {
+  if (!openedFor_ && !openedAlone_) OpenAlone();
+}
+
+void Plans::OpenPaygo() {
+  Ask([](const Controller& controller) { controller.openPaygo(); }, Needs::SignIn);
+}
+
+void Plans::ClosePaygo() {
+  Act([](const Controller& controller) { controller.closePaygo(); });
+}
+
 void Plans::ManageRenewal(const std::string& market) {
   Act([market](const Controller& controller) { controller.manageRenewal(market); });
 }
@@ -330,6 +337,20 @@ void Plans::Do(const urnet::SidecarComputeHandoff& handoff, Answered answered) {
       if (!self) return;
       self->addingSignIn_ = false;
       answered(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
+      self->Changed();
+    });
+  } else if (handoff.kind == urnet::SidecarComputeHandoffAccountSignIn) {
+    // the sdk hands it over at the person's press alone, never as a sheet opens
+    if (std::exchange(addingSignIn_, true)) return;
+    const Snapshot* snapshot = now();
+    const std::string purchase = snapshot && snapshot->purchase ? snapshot->purchase->state : std::string();
+    Changed();
+    callbacks_.signInToAccount(MoneySignInKey(purchase), [weak = weak_from_this(),
+                                                          answered = std::move(answered)](std::optional<bool> kept) {
+      const auto self = weak.lock();
+      if (!self) return;
+      self->addingSignIn_ = false;
+      answered(MoneySignInOutcome(kept));
       self->Changed();
     });
   } else if (handoff.kind == urnet::SidecarComputeHandoffReadStore ||

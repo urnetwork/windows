@@ -837,6 +837,8 @@
     <ClInclude Include="Sidecar\Core\Posting.h" />
     <ClInclude Include="Sidecar\Core\PublicNameWords.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
+    <ClInclude Include="Sidecar\Core\PaygoLook.h" />
+    <ClInclude Include="Sidecar\Core\RefundLook.h" />
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\CalendarWords.h" />
@@ -1072,6 +1074,7 @@
     <ClCompile Include="Sidecar\Areas\Compute\ComputeBar.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\EnclaveBody.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PayCode.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PaygoPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Compute\PlanSheet.cpp" />
@@ -1109,6 +1112,7 @@
     <ClInclude Include="Sidecar\Areas\Compute\ComputeBar.h" />
     <ClInclude Include="Sidecar\Areas\Compute\EnclaveBody.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PayCode.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PaygoPage.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanCards.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanSheet.h" />
     <ClInclude Include="Sidecar\Areas\Compute\PlanWords.h" />
