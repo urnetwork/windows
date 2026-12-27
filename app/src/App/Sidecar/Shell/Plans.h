@@ -1,9 +1,9 @@
 // The compute plans of the signed-in member (DESIGN-UI.md T63 to T67): one controller of
 // the sdk for the whole shell, since a payment goes on while its sheet is closed and any
 // screen may ask for one. What is on offer, what a payment stands at and what is said of
-// it are the controller's; this gives it what the app knows of the network, keeps its
-// state for the next start, and does what only an app can: open the browser, or the step
-// that adds a sign-in.
+// it are the controller's, and so is what it keeps for the next start; this gives it what
+// the app knows of the network, and does what only an app can: open the browser, or the
+// step that adds a sign-in.
 //
 // It opens on the sidecar where there is one. Where there is none, the first press that
 // asks for a sheet opens it on the member's Api, so credits and plans are for sale in every
@@ -118,18 +118,11 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void Do(const urnet::SidecarComputeHandoff& handoff, Answered answered);
 
  private:
-  // What a member's controller left for the next start. The holder's worker alone uses it.
-  class Kept;
-  struct Opened {
-    Controller controller;
-    // whose state is kept, "" for nobody's
-    std::string memberId;
-  };
   enum class Needs { SignIn, Sidecar };
 
   void Changed();
   // `open` runs off the UI thread.
-  void OpenController(std::function<Opened()> open);
+  void OpenController(std::function<Controller()> open);
   void OpenAlone();
   bool isPaygoOpen() const;
   // A sheet or pay as you go is open, or something paid for is still on its way.
@@ -152,7 +145,6 @@ class Plans : public std::enable_shared_from_this<Plans> {
   std::optional<uint64_t> openedFor_;
   // or it was opened on the Api alone
   bool openedAlone_ = false;
-  std::shared_ptr<Kept> kept_;
   bool addingSignIn_ = false;
   // a payment that went through was told to the rest of the app
   int64_t toldPurchase_ = 0;

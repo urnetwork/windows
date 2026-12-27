@@ -345,6 +345,20 @@ func TestComputeCredits(t *testing.T) {
 		"compute_credits_none", "compute_credits_unread", "compute_credits_not_allowed", "shown_->credit_read")
 }
 
+// A payment under way, its draft and its suggestion are the sdk's to keep, on the disk before a page opens: the
+// shell writes nothing of them, and a device that couldn't save one says so.
+func TestComputePlansKeepNothingThemselves(t *testing.T) {
+	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
+	for _, gone := range []string{"StorageRoot(", "CreateFileW(", "ofstream", "savedState(", "restoreState("} {
+		if strings.Contains(plans, gone) {
+			t.Errorf("Plans.cpp has %s: a payment is kept by the sdk alone", gone)
+		}
+	}
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanWords.cpp"))
+	ProvideRequire(t, "ErrorWords", DefinitionBody(t, "PlanWords.cpp", words, "hstring ErrorWords(const std::string& errorId, const hstring& other) {"),
+		`if (errorId == urnet::SidecarComputeErrorNotKept) return Loc("compute_pay_not_kept");`)
+}
+
 // The Compute plans can wait for enclaves while credit is on sale (decision 1533): the button
 // and a payment that was refused for it say so, and never that credit isn't on sale.
 func TestComputePlansClosed(t *testing.T) {

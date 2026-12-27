@@ -839,7 +839,6 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
           },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
-      .memberId = [this](std::uint64_t epoch) { return sdk_.MemberId(epoch); },
       .openSignedOutDaemon = [this] { return sdk_.OpenSignedOutDaemon(); },
       .bindDevice =
           [this](const urnet::Sidecar& sidecar) {

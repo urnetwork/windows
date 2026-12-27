@@ -2070,10 +2070,6 @@ class SdkHost {
   // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
   // daemon. Empty where the sign-in has passed meanwhile.
   urnet::Api OpenMemberApi(std::uint64_t epoch);
-  // Whose sign-in `epoch` is: the member of a team's network, else the person. It is the
-  // one ParsedJwt shows, so it waits on no lock of the sdk's. "" where nothing can be read
-  // or the sign-in has passed meanwhile.
-  std::string MemberId(std::uint64_t epoch);
   // Gives the sidecar the session's device, whose service forwards for it; without
   // a session this does nothing, and SetSidecarDeviceHandler says when there is one.
   void BindForwardingDevice(const urnet::Sidecar& sidecar);

@@ -79,6 +79,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorGuest) return Loc("compute_pay_guest");
   if (errorId == urnet::SidecarComputeErrorGuestUnknown) return Loc("compute_pay_guest_unknown");
   if (errorId == urnet::SidecarComputeErrorNoBrowser) return Loc("compute_pay_no_browser");
+  if (errorId == urnet::SidecarComputeErrorNotKept) return Loc("compute_pay_not_kept");
   if (errorId == urnet::SidecarComputeErrorStore) return Loc("compute_pay_store_failed");
   if (errorId == urnet::SidecarComputeErrorStoreMissing) return Loc("compute_pay_store_missing");
   if (errorId == urnet::SidecarComputeErrorStorePending) return Loc("compute_pay_store_busy");

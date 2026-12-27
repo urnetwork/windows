@@ -3,21 +3,12 @@
 
 #include "Sidecar/Shell/Plans.h"
 
-#include <bcrypt.h>
-
-#include <filesystem>
-#include <format>
-#include <fstream>
-#include <iterator>
-#include <system_error>
 #include <utility>
 
-#include <nlohmann/json.hpp>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.System.h>
 
 #include "Log.h"
-#include "Paths.h"
 #include "Sidecar/Core/AccountSignIn.h"
 
 namespace urnw::sidecar {
@@ -26,45 +17,6 @@ namespace {
 
 // later than that the person is elsewhere, and a sheet would come out of nowhere
 constexpr std::chrono::seconds kAskedFor{5};
-
-// A name for a member's file that says nothing of who it is. "" where Windows can't.
-std::string DigestOf(const std::string& memberId) {
-  UCHAR digest[32] = {};
-  const auto bytes = reinterpret_cast<PUCHAR>(const_cast<char*>(memberId.data()));
-  if (::BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, bytes, static_cast<ULONG>(memberId.size()), digest,
-                   sizeof(digest)) != 0) {
-    return {};
-  }
-  std::string hex;
-  for (const UCHAR byte : digest) hex += std::format("{:02x}", byte);
-  return hex;
-}
-
-// The text `field` has in a record, "" where there is none.
-std::string TextOf(const std::string& record, const char* field) {
-  const nlohmann::json read = nlohmann::json::parse(record, nullptr, false);
-  const auto found = read.is_object() ? read.find(field) : read.end();
-  return found != read.end() && found->is_string() ? found->get<std::string>() : std::string();
-}
-
-// On the disk before this returns: a payment's page may open next, and the app may end
-// while it is open.
-bool WriteWhole(const std::filesystem::path& path, const std::string& text) {
-  std::filesystem::path next = path;
-  next += L".next";
-  const HANDLE file = ::CreateFileW(next.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,
-                                    nullptr);
-  if (file == INVALID_HANDLE_VALUE) return false;
-  DWORD written = 0;
-  const bool isWritten = ::WriteFile(file, text.data(), static_cast<DWORD>(text.size()), &written, nullptr) &&
-                         written == text.size() && ::FlushFileBuffers(file);
-  ::CloseHandle(file);
-  if (isWritten && ::MoveFileExW(next.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-    return true;
-  }
-  ::DeleteFileW(next.c_str());
-  return false;
-}
 
 void Tell(const Plans::Controller& controller, const PlanAccount& before, const PlanAccount& account) {
   // the payment that waits for this goes on, so what it is judged by comes first
@@ -82,47 +34,6 @@ void Tell(const Plans::Controller& controller, const PlanAccount& before, const 
 
 }  // namespace
 
-// ---- for the next start ------------------------------------------------------------
-
-class Plans::Kept {
- public:
-  // "" for nobody: then nothing is kept.
-  void Open(const std::string& memberId) {
-    const std::string digest = memberId.empty() ? std::string() : DigestOf(memberId);
-    if (digest.empty()) return;
-    std::error_code error;
-    const std::filesystem::path directory = StorageRoot(/*isService=*/false) / L"compute_plans";
-    std::filesystem::create_directories(directory, error);
-    if (error) {
-      LogWarn("sidecar: no place to keep the plans' state: {}", error.message());
-      return;
-    }
-    path_ = directory / (digest + ".json");
-    std::ifstream file(path_, std::ios::binary);
-    const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
-    state_ = TextOf(text, "state");
-    suggestion_ = TextOf(text, "suggestion");
-  }
-
-  const std::string& state() const { return state_; }
-  const std::string& suggestion() const { return suggestion_; }
-
-  void Keep(const std::string& state, const std::string& suggestion) {
-    if (path_.empty() || (state == state_ && suggestion == suggestion_)) return;
-    if (!WriteWhole(path_, nlohmann::json{{"state", state}, {"suggestion", suggestion}}.dump())) {
-      LogWarn("sidecar: the plans' state was not kept");
-      return;
-    }
-    state_ = state;
-    suggestion_ = suggestion;
-  }
-
- private:
-  std::filesystem::path path_;
-  std::string state_;
-  std::string suggestion_;
-};
-
 // ---- its controller ----------------------------------------------------------------
 
 Plans::Plans(SidecarHost& host, Callbacks callbacks)
@@ -131,10 +42,6 @@ Plans::Plans(SidecarHost& host, Callbacks callbacks)
       main_(host.MakeLoops().main),
       holder_(host.MakeLoops(), [this](const std::shared_ptr<const Snapshot>& snapshot) {
         if (snapshot) {
-          // what is kept has a payment in it before its page opens
-          holder_.Act([kept = kept_, suggestion = snapshot->suggestion](const Controller& controller) {
-            kept->Keep(controller.savedState(), suggestion);
-          });
           RunHandoffs();
           const auto& purchase = snapshot->purchase;
           if (purchase && purchase->state == urnet::SidecarComputePurchaseDone &&
@@ -148,27 +55,23 @@ Plans::Plans(SidecarHost& host, Callbacks callbacks)
         if (openedAlone_) OnHost();
       }) {}
 
-void Plans::OpenController(std::function<Opened()> open) {
+void Plans::OpenController(std::function<Controller()> open) {
   toldPurchase_ = 0;
-  kept_ = std::make_shared<Kept>();
-  holder_.Open([open = std::move(open), kept = kept_, account = account_]() -> Controller {
-    Opened opened = open();
-    if (!opened.controller) return {};
-    kept->Open(opened.memberId);
-    opened.controller.setBuild(urnet::ClientDistributionWindows, false);
-    opened.controller.setSuggestion(kept->suggestion());
-    if (!kept->state().empty()) opened.controller.restoreState(kept->state());
-    Tell(opened.controller, {}, account);
-    return std::move(opened.controller);
+  holder_.Open([open = std::move(open), account = account_]() -> Controller {
+    Controller controller = open();
+    if (!controller) return {};
+    controller.setBuild(urnet::ClientDistributionWindows, false);
+    Tell(controller, {}, account);
+    return controller;
   });
 }
 
 void Plans::OpenAlone() {
   openedAlone_ = true;
-  OpenController([openApi = host_.ApiOpener(), member = host_.MemberReader()]() -> Opened {
+  OpenController([openApi = host_.ApiOpener()]() -> Controller {
     const urnet::Api api = openApi();
     if (!api) return {};
-    return {api.openSidecarComputePlansViewController(), member()};
+    return api.openSidecarComputePlansViewController();
   });
 }
 
@@ -195,10 +98,7 @@ void Plans::OnHost() {
     Changed();
     return;
   }
-  OpenController([attached]() -> Opened {
-    return {attached->sidecar.openComputePlansViewController(*attached->api),
-            TextOf(attached->sidecar.getEnrollment(), "member_id")};
-  });
+  OpenController([attached] { return attached->sidecar.openComputePlansViewController(*attached->api); });
   if (const auto asked = std::exchange(asked_, nullptr);
       asked && std::chrono::steady_clock::now() - askedAt_ <= kAskedFor) {
     holder_.Act(asked);
