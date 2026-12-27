@@ -409,7 +409,7 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 	domains := MemberBody(t, name, page, "void AddDomains(std::vector<kit::Item>& items, const Form& form, bool working) {")
 	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsNone", "context().open({kTeamDomains, \"\"});")
 	ProvideRequireOrder(t, "AddDomains", domains, "c.closeForm();", "context().open({kTeamDomains, \"\"});")
-	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, "Refresh();")
+	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, `.label = Loc("retry"), .run = [this] { Refresh(); }`)
 	ProvideRequire(t, "AddDomains", domains, `Loc("publish_name_domain_role")`, "c.setDomain(domain);")
 	// where this app holds no sign-in to the account, Retry would never help
 	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsSignIn", "if (weak.lock()) Refresh();")
