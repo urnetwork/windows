@@ -59,12 +59,15 @@ Zone LocalZone();
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
 
 // What one of the sdk's reads shows in the content's place, or beside it: in the page's
-// words, in the common ones where it has none, and where the person's storage is the
-// reason, in that one's.
+// words, in the common ones where it has none, and where the person's storage or an older
+// `ur` is the reason, in that one's.
 template <class Read>
 ReadView ViewOfRead(const std::optional<Read>& read, ReadWords words) {
   if constexpr (requires(const Read& it) { it.error_device_name; }) {
     if (read) words.storage = StorageWords(read->error_id, read->error_device_name);
+  }
+  if constexpr (requires(const Read& it) { it.error_id; }) {
+    if (read && read->error_id == urnet::SidecarViewUpdateRequired) words.unavailable = Localized("ur_older_than_app");
   }
   return ReadViewOf(read ? *read : Read{}, words, Localized("sidecar_state_unavailable"),
                     Localized("sidecar_state_locked"));

@@ -33,11 +33,6 @@ class BrowsersScreen final : public ControllerScreen<Browsers, BrowsersSnapshot>
   void Draw(const BrowsersSnapshot* snapshot) override {
     std::vector<kit::Item> items;
     items.push_back({.key = "explain", .part = kit::Words{Loc("browsers_explain")}});
-    if (snapshot && snapshot->blocked == urnet::SidecarBrowsersBlockedSandbox) {
-      items.push_back(MessageItem("sandbox", Loc("browsers_sandbox")));
-      Show(std::move(items));
-      return;
-    }
     items.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("browsers_none")),
                                         .failed = std::wstring(Loc("load_failed"))}));
     if (snapshot) {

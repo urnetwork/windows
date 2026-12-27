@@ -896,6 +896,8 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
     found.ExportCount = 1;
     found.FileRepositories = urnet::StringList{"https://code.example.com/acme/login"};
     found.Caveats = urnet::SidecarPrivacyCaveatList{sent};
+    found.MemoryCount = 2;
+    found.ThreadCount = 1;
     found.Version = 1;
     secrets->now.Preview = found;
   }

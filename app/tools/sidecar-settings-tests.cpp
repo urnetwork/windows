@@ -31,6 +31,7 @@
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/AutoApprovalWords.h"
 #include "Sidecar/Core/InvitationWords.h"
+#include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Core/NameWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
@@ -249,6 +250,7 @@ void TestOldVersionsWords() {
   }
   CHECK(!OldVersionsErrorKey(""));
   CHECK(Is(OldVersionsErrorKey("a_newer_one"), "old_versions_error_failed"));
+  CHECK(Is(OldVersionsErrorKey("update_required"), "ur_older_than_app"));
   for (const char* id : {"small_files", "full_copies", "may_full_copies", "offline_devices", "undo_copies"}) {
     CHECK(Is(OldVersionsStaysKey(id), (std::string("old_versions_stays_") + id).c_str()));
   }
@@ -566,6 +568,7 @@ void TestTeamRepositoryWords() {
   CHECK(Is(TeamRepositoryErrorKey("elsewhere", false), "repo_access_error_gone"));
   CHECK(Is(TeamRepositoryErrorKey("offline", true), "bot_thr_offline"));
   CHECK(Is(TeamRepositoryErrorKey(kNew, true), "filelink_error_failed"));
+  CHECK(Is(TeamRepositoryErrorKey("update_required", true), "ur_older_than_app"));
 
   CHECK(Is(TeamRepositoryDoneKey("ask"), "repo_access_asked") && Is(TeamRepositoryDoneKey("take_back"), "repo_access_taken_back"));
   CHECK(Is(TeamRepositoryDoneKey("show"), "storage_repository_shown") && Is(TeamRepositoryDoneKey("hide"), "repo_access_hidden"));
@@ -687,9 +690,27 @@ void TestInvitationWords() {
   CHECK(Is(InvitationErrorKey("invite_inviter_sign_in"), "team_invitation_inviter_sign_in"));
   CHECK(Is(InvitationErrorKey("invite_already_member"), "team_invitation_already_member"));
   CHECK(Is(InvitationErrorKey("invite_keys_used"), "team_invitation_keys_used"));
+  CHECK(Is(InvitationErrorKey("invite_here"), "team_join_here"));
   CHECK(!InvitationErrorKey("") && !InvitationErrorKey("rate_limited") && !InvitationErrorKey("of_a_later_core"));
   CHECK(Is(InvitationUnreadKey("rate_limited"), "team_invitation_limited"));
   CHECK(Is(InvitationUnreadKey("offline"), "team_invitation_failed"));
+}
+
+// What a removal may take along for good. Of a later core's id this device can't tell more
+// than that, and it promises no sign-out.
+void TestRemovalWords() {
+  using namespace urnw::sidecar;
+  CHECK(Is(InboxKeysNameKey("record"), "inbox_keys_record"));
+  CHECK(Is(InboxKeysNameKey("of_a_later_core"), "inbox_keys_group"));
+  CHECK(Is(InboxKeysTextKey("group", "nobody"), "inbox_keys_nobody"));
+  CHECK(Is(InboxKeysTextKey("admin", "unhanded"), "inbox_keys_unhanded"));
+  CHECK(Is(InboxKeysTextKey("group", "unread"), "inbox_keys_others"));
+  CHECK(Is(InboxKeysTextKey("moved", "nobody"), "inbox_keys_moved_nobody"));
+  CHECK(Is(InboxKeysTextKey("moved", "unread"), "inbox_keys_moved_unread"));
+  CHECK(Is(InboxKeysTextKey("moved", "of_a_later_core"), "inbox_keys_moved_others"));
+  CHECK(Is(SignOutHintKey("ends"), "other_device_signs_out"));
+  CHECK(Is(SignOutHintKey("unless"), "other_device_signs_out_unless"));
+  CHECK(!SignOutHintKey("") && !SignOutHintKey("of_a_later_core"));
 }
 
 // The ways on where the computer couldn't ask for its unlock; one of a later core draws
@@ -708,6 +729,7 @@ void TestUnlockWays() {
 
 int main() {
   TestInvitationWords();
+  TestRemovalWords();
   TestUnlockWays();
   TestApprovalKeys();
   TestTeamStillNeedsWords();

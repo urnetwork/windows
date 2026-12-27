@@ -29,6 +29,7 @@ inline const char* KeptChangeErrorKey(std::string_view error) {
   if (error == "holder_offline") return "unsent_error_holder_offline";
   if (error == "folder") return "unsent_error_folder";
   if (error == "unsure") return "unsent_error_unsure";
+  if (error == "update_required") return "ur_older_than_app";
   return "unsent_error_failed";
 }
 

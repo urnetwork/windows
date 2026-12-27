@@ -89,6 +89,7 @@ inline const char* TeamRepositoryErrorKey(std::string_view error, bool named) {
   if (error == "unsure") return "repo_access_error_unsure";
   if (error == "not_confirmed") return "repo_access_error_not_confirmed";
   if (error == "offline") return "bot_thr_offline";
+  if (error == "update_required") return "ur_older_than_app";
   return "filelink_error_failed";
 }
 

@@ -340,7 +340,11 @@ hstring LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineRetrying) {
     return Say("bot_run_retrying", CountIn(line.first), CountIn(line.second));
   }
-  if (what == urnet::SidecarThreadLineSpawned) return Say("bot_run_spawned", InSentence(line.text));
+  if (what == urnet::SidecarThreadLineSpawned) {
+    // on another device, or on a cloud computer
+    if (!line.detail.empty()) return Say("bot_run_spawned_on", InSentence(line.text), InSentence(line.detail));
+    return Say("bot_run_spawned", InSentence(line.text));
+  }
   if (what == urnet::SidecarThreadLineExited) return Say("bot_run_exited", InSentence(line.text));
   if (what == urnet::SidecarThreadLinePlanLimit) return Say("plan_limit_title", InSentence(line.text));
   if (what == urnet::SidecarThreadLineNotesNotStored) {

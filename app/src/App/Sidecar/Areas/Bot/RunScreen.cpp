@@ -948,6 +948,9 @@ class RunScreen final : public Screen {
     if (Disclosing()) return "disclosure";
     if (!request_.empty()) return "request";
     if (view_.secrets && view_.secrets->now.Preview) return "redact";
+    // where nothing reaches what was redacted
+    if (!view_.secrets || view_.secrets->now.Unreached.empty()) reachTold_ = false;
+    else if (!reachTold_) return "reach";
     const auto* deadline = Of(view_.deadline);
     // the time is another run's no longer than that one's card shows
     if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
@@ -1003,6 +1006,7 @@ class RunScreen final : public Screen {
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
     if (sheet == "request") return RequestSheet(request_);
     if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
+    if (sheet == "reach") return ReachSheet(*view_.secrets);
     if (sheet == "task") {
       return AttachedSendSheet(Sending(),
                                {.text = task_,
@@ -1086,6 +1090,8 @@ class RunScreen final : public Screen {
         left->now.Preview.reset();
         view_.secrets = left;
       }
+    } else if (sheet == "reach") {
+      reachTold_ = true;
     } else if (sheet == "output") {
       OnThread([](const ThreadController& c) { c.closeOutput(); });
     } else {
@@ -1205,6 +1211,8 @@ class RunScreen final : public Screen {
   int64_t stopVersion_ = 0;
   // the secrets found in the run are decided about
   bool deciding_ = false;
+  // where nothing reaches what was redacted was read
+  bool reachTold_ = false;
   bool secretsBusy_ = false;
   // a task for the session that `offer_` names is written, or on its way there
   std::string offer_;

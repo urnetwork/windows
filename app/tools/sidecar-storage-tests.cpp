@@ -51,6 +51,7 @@ void TestKeptChangesWords() {
   }
   CHECK(!KeptChangeErrorKey(""));
   CHECK(Is(KeptChangeErrorKey(kNew), "unsent_error_failed"));
+  CHECK(Is(KeptChangeErrorKey("update_required"), "ur_older_than_app"));
 }
 
 // What can't be taken back asks first, and nothing else does.
@@ -137,6 +138,7 @@ void TestTakeoutWords() {
   }
   CHECK(!TakeoutErrorKey(""));
   CHECK(Is(TakeoutErrorKey(kNew), "takeout_error_failed"));
+  CHECK(Is(TakeoutErrorKey("update_required"), "ur_older_than_app"));
   CHECK(Is(TakeoutUnlockKey("UNLOCK_TOO_MANY"), "unlock_too_many"));
   // what speaks of a saved login isn't said here
   CHECK(Is(TakeoutUnlockKey("UNLOCK_CHANGED"), "takeout_error_unlock"));

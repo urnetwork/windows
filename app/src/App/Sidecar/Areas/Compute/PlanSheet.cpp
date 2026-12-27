@@ -503,6 +503,11 @@ void PlanSheet::AddInForce(Items& items, const Snapshot& now) {
   if (0 < now.paid_end_millis) {
     plan.rows[0].supporting = Say("compute_tier_renews", InSentence(DayText(now.paid_end_millis)));
   }
+  if (!now.paid_device_name.empty()) {
+    plan.rows.push_back({.key = "device",
+                         .title = Say("compute_monthly_device", InSentence(NameText(now.paid_device_name))),
+                         .whole = true});
+  }
   if (const hstring words = MarketWords(now.paid_market); !words.empty()) {
     kit::Row market{.key = "market", .title = words, .whole = true, .end = kit::End::Go()};
     market.press = [this, id = now.paid_market] { context_.plans->ManageRenewal(id); };

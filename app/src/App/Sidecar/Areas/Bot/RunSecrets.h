@@ -37,6 +37,8 @@ SheetParts SecretsSheet(const settings::PrivacySnapshot& snapshot, bool busy, co
 // How much of the history has the selected text, where it went, and what redacting it
 // does not reach. The snapshot has a preview.
 SheetParts RedactSheet(const settings::PrivacySnapshot& snapshot, bool busy, const AsksPrivacy& ask);
+// What was redacted, and where nothing reaches it: once after each.
+SheetParts ReachSheet(const settings::PrivacySnapshot& snapshot);
 
 // The system's menu of a selected text, with Redact in it. One serves all of a run's
 // texts, and none of it reads the clipboard.

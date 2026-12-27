@@ -199,6 +199,17 @@ Snapshot SampleDone() {
   return now;
 }
 
+// In force, and paid from another device.
+Snapshot SampleInForce() {
+  Snapshot now = SampleSheet(urnet::SidecarComputeSheetRenewal);
+  Own(now, "pro", "pro");
+  now.button.reset();
+  now.paid_market = "app_store";
+  now.paid_end_millis = 1'768'400'000'000;
+  now.paid_device_name = "The laptop in the back office with a long name";
+  return now;
+}
+
 Snapshot SampleAsk() {
   Snapshot now = SampleSheet(urnet::SidecarComputeSheetRequest);
   now.may_buy = false;
@@ -333,6 +344,7 @@ void AddPlanSamples(Areas& areas) {
   add("account.plans-unknown", SampleUnknown());
   add("account.plans-taken", SampleTaken());
   add("account.plans-done", SampleDone());
+  add("account.plans-in-force", SampleInForce());
   add("account.plans-ask", SampleAsk());
   add("account.plans-storage", SampleStorage());
   add("account.enclave", SampleEnclave());

@@ -94,16 +94,6 @@ kit::Row LoginLine(const LoginRow& row) {
           .end = kit::End::Go()};
 }
 
-// Why nobody in the network can have an address (sdk, sidecar_mail_rules_older.go).
-const char* MailRulesKey(const std::string& state) {
-  if (state == urnet::SidecarMailRulesTurnOn) return "burner_rules_turn_on";
-  if (state == urnet::SidecarMailRulesAskAdmin) return "burner_rules_ask_admin";
-  if (state == urnet::SidecarMailRulesWait) return "burner_rules_wait";
-  if (state == urnet::SidecarMailRulesPolicy) return "burner_rules_policy";
-  // one this build does not know
-  return "burner_unavailable";
-}
-
 // The home's own screens: the first of those beside it is the one its row opened.
 bool IsHomes(const Route& route) {
   static constexpr const char* kOwn[] = {place::kAllInboxes, place::kInbox,   place::kGroup,  place::kCategory,
@@ -259,7 +249,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
       items.push_back({.key = "starts-at", .part = kit::Note{StartsAtText(held_.starts_at_millis)}});
     }
     AddNotice(items);
-    if (held_.rules) AddMailRules(items, *held_.rules);
+    if (held_.policy_leaves_mail_out) AddMailLeftOut(items);
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
@@ -309,8 +299,8 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   // without any mail (owner decision 1159).
   void AddOff(std::vector<kit::Item>& items) {
     std::optional<kit::Action> turnOn = TurnsOn("burner_records_enable");
-    if (held_.rules) {
-      AddMailRules(items, *held_.rules);
+    if (held_.policy_leaves_mail_out) {
+      AddMailLeftOut(items);
     } else if (held_.turned_off) {
       AddTurnedOff(items);
     } else if (held_.logins_need_mail) {
@@ -370,25 +360,10 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
                 : std::nullopt));
   }
 
-  // In the place of Create your address, and of turning mail on: why nobody in this
-  // network has an address yet, and who changes that.
-  void AddMailRules(std::vector<kit::Item>& items, const urnet::SidecarMailRules& rules) {
-    const bool turnsOn = rules.state_id == urnet::SidecarMailRulesTurnOn;
-    items.push_back(MessageItem("mail-rules", Loc(MailRulesKey(rules.state_id))));
-    if (!turnsOn) return;
-    if (0 < rules.pausing_count || rules.pausing_more) {
-      items.push_back({.key = "mail-rules-devices", .part = kit::Note{Loc("burner_rules_older_devices")}});
-    }
-    if (!rules.error_id.empty()) {
-      const bool offline = rules.error_id == urnet::SidecarMailRulesErrorOffline;
-      items.push_back(MessageItem("mail-rules-failed", Loc(offline ? "compute_pay_offline" : "burner_rules_failed")));
-    }
-    items.push_back({.key = "mail-rules-turn-on",
-                     .part = kit::Actions{.actions = {{.label = Loc("burner_rules_turn_on_button"),
-                                                       .run = [this] { Act([](const Home& home) { home.turnOnMailRules(); }); },
-                                                       .enabled = rules.can_turn_on,
-                                                       .busy = rules.turning_on}},
-                                          .primary = true}});
+  // In the place of Create your address, and of turning mail on: the network's policy leaves
+  // mail out, so nobody in it has an address.
+  static void AddMailLeftOut(std::vector<kit::Item>& items) {
+    items.push_back(MessageItem("mail-rules", Loc("burner_rules_policy")));
   }
 
   // B2: the person's first address.
@@ -417,7 +392,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   std::vector<kit::Row> TopRows() {
     std::vector<kit::Row> rows;
     // before the first address there is nothing to search
-    if (!held_.create && (!held_.rules || 0 < held_.inbox_count)) {
+    if (!held_.create && (!held_.policy_leaves_mail_out || 0 < held_.inbox_count)) {
       rows.push_back(Opens({.key = "search", .title = Loc("burner_search_hint"), .glyph = kGlyphSearch}, {place::kSearch}));
     }
     // a message that waits for the person comes before their mail

@@ -119,6 +119,10 @@ SheetParts RedactSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPri
     if (!text.empty()) sheet.items.push_back({.key = std::move(key), .part = kit::Words{text}});
   };
   add("counts", Say("private_counts", CountIn(preview.PlaceCount), CountIn(preview.RunCount), CountIn(preview.ExportCount)));
+  if (0 < preview.MemoryCount + preview.ThreadCount + preview.OtherCount) {
+    add("counts-more", Say("private_counts_more", CountIn(preview.MemoryCount), CountIn(preview.ThreadCount),
+                           CountIn(preview.OtherCount)));
+  }
   // a count that is not whole is never said as one that is
   if (!preview.Complete) add("incomplete", Loc("private_incomplete"));
   int number = 0;
@@ -138,6 +142,17 @@ SheetParts RedactSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPri
                       },
                   .danger = true,
                   .busy = busy};
+  return sheet;
+}
+
+SheetParts ReachSheet(const PrivacySnapshot& snapshot) {
+  SheetParts sheet{.title = Loc("private_redacted"), .leave = Loc("close")};
+  sheet.items.push_back({.key = "unreached", .part = kit::Words{Loc("private_unreached")}});
+  std::vector<hstring> copies;
+  AddCopies(copies, ValuesOf(snapshot.now.Caveats));
+  if (const hstring sent = LinesOf(copies); !sent.empty()) {
+    sheet.items.push_back({.key = "sent-copies", .part = kit::Words{sent}});
+  }
   return sheet;
 }
 

@@ -87,6 +87,7 @@ inline const char* TakeoutErrorKey(std::string_view error) {
   if (error == "unlock") return "takeout_error_unlock";
   if (error == "person_only") return "takeout_error_person_only";
   if (error == "unavailable") return "takeout_error_unavailable";
+  if (error == "update_required") return "ur_older_than_app";
   return "takeout_error_failed";
 }
 

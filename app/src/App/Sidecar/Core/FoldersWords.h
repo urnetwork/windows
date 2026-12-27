@@ -100,6 +100,7 @@ inline const char* FoldersErrorKey(std::string_view error) {
   if (error == "unsure") return "repo_folders_error_unsure";
   if (error == "update") return "repo_folders_error_update";
   if (error == "waiting") return "repo_folders_error_waiting";
+  if (error == "update_required") return "ur_older_than_app";
   return "repo_folders_error_failed";
 }
 

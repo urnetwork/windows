@@ -30,6 +30,7 @@ using kit::hstring;
 bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
 
 hstring CapWords(int64_t byteCount) {
+  if (byteCount == urnet::SidecarStorageCapUsual) return Loc("storage_cache_default");
   return byteCount == 0 ? Loc("storage_cap_none") : Say("storage_cap_of", SizeInSentence(byteCount));
 }
 
@@ -668,9 +669,14 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     AddActNotice(items);
     items.push_back({.key = "used", .part = kit::Note{Say("storage_used_now", SizeInSentence(part.used_byte_count))}});
     std::vector<kit::Row> rows;
-    for (const int64_t size : ValuesOf(part.cap_choices)) {
+    std::vector<int64_t> sizes = ValuesOf(part.cap_choices);
+    // no size, but the one that the device gives it by itself
+    if (part.has_usual_cap) sizes.insert(sizes.begin(), urnet::SidecarStorageCapUsual);
+    for (const int64_t size : sizes) {
       rows.push_back({.key = "cap-" + std::to_string(size),
-                      .title = size == 0 ? Loc("storage_cap_none") : SizeText(size),
+                      .title = size == urnet::SidecarStorageCapUsual ? Loc("storage_cache_default")
+                               : size == 0                           ? Loc("storage_cap_none")
+                                                                     : SizeText(size),
                       .end = kit::End::Choice(size == chosen_),
                       .enabled = !saving,
                       .press = [this, size] {

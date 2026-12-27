@@ -114,6 +114,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     };
     add(LeavesCommits(now.NoteId), "commits", Loc("private_commits"));
     add(now.DeviceOnly, "local", Loc("private_local"));
+    add(!now.Unreached.empty(), "unreached", Loc("private_unreached"));
     add(now.RewritePending, "copies-pending", Loc("private_copies"));
     add(now.RescanPending, "rescan", Loc("private_rescan"));
     add(now.TeamDeliveryPending, "team", Loc("private_team_pending"));

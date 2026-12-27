@@ -91,6 +91,7 @@ void TestErrors() {
   CHECK(!FoldersErrorKey(""));
   // it never reads as done
   CHECK(Is(FoldersErrorKey(kNew), "repo_folders_error_failed"));
+  CHECK(Is(FoldersErrorKey("update_required"), "ur_older_than_app"));
 }
 
 void TestDone() {
