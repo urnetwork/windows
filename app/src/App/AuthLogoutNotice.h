@@ -20,7 +20,7 @@
 // "network_deleted" says that the account, or the team, was deleted elsewhere.
 // Where the person deleted it here, the sidecar on this computer erases what it
 // kept of it before the sign-out (AppController::SignOutOfDeletedNetwork), and
-// the notice says only that something couldn't be erased. The server's report may
+// the notice says only what isn't erased. The server's report may
 // come before that deletion's own answer: DeletionHere holds it from the request on.
 //
 // Pure, for the reason SessionsPresentation.h gives: tools/sessions-tests.cpp
@@ -43,12 +43,15 @@ inline constexpr std::string_view kCauseSessionRevoked = "session_revoked";
 inline constexpr std::string_view kCauseNetworkDeleted = "network_deleted";
 // urnet::SidecarErrorOtherMember: the sidecar here is another person's, and it stays
 inline constexpr std::string_view kEraseOtherMember = "other_member";
+// urnet::SidecarErrorErasePending: the erase goes on by itself, at the latest at the next start
+inline constexpr std::string_view kErasePending = "erase_pending";
 
 enum class Notice {
   None,               // any other cause, "" among them: nothing new is said
   SignedOutRemotely,  // "This session was signed out from another device."
   NetworkDeleted,     // "Your account or team was deleted"
   NotErased,          // "Something couldn't be erased. You can't open it any more."
+  ErasePending,       // "Something couldn't be erased yet. It goes the next time URnetwork starts."
   LeftTeam,           // "You left {team}."
 };
 
@@ -60,7 +63,8 @@ constexpr Notice NoticeFor(std::string_view cause) {
 // After a deletion confirmed here, by what the erase of this computer's copy came
 // to. A colleague's sidecar keeps its own, and that is no failure.
 constexpr Notice NoticeForErase(bool erased, std::string_view code) {
-  return erased || code == kEraseOtherMember ? Notice::None : Notice::NotErased;
+  if (erased || code == kEraseOtherMember) return Notice::None;
+  return code == kErasePending ? Notice::ErasePending : Notice::NotErased;
 }
 
 // The store key of a notice, "" for none.
@@ -72,6 +76,8 @@ constexpr const char* NoticeKey(Notice notice) {
       return "deleted_network_either";
     case Notice::NotErased:
       return "deleted_network_failed";
+    case Notice::ErasePending:
+      return "deleted_network_waits";
     case Notice::LeftTeam:
       return "team_left";
     case Notice::None:

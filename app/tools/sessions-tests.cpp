@@ -1534,6 +1534,8 @@ void TestSignedOutNotice() {
             al::NoticeForErase(false, "") == al::Notice::NotErased,
         "anything else left something here");
   CheckText("deleted_network_failed", al::NoticeKey(al::Notice::NotErased), "and the sign-in page says that");
+  Check(al::NoticeForErase(false, "erase_pending") == al::Notice::ErasePending, "an erase that goes on hasn't failed");
+  CheckText("deleted_network_waits", al::NoticeKey(al::Notice::ErasePending), "and the sign-in page says when it ends");
   CheckText("", al::NoticeKey(al::Notice::None), "nothing new has no words");
   CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true),
             al::NoticeKey(al::Notice::SignedOutRemotely),
