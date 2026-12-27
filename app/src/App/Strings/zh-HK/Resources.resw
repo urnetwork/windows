@@ -9818,7 +9818,7 @@
   </data>
   <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
     <value>免費計劃可同時連接 {} 部裝置。升級至 UR Pro 以連接更多裝置，或在另一部裝置上中斷 URnetwork。</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_statistics" xml:space="preserve">
     <value>客戶端統計</value>
@@ -17207,6 +17207,186 @@
     <value>開源軟件</value>
     <comment>Licenses screen: section header for the open source libraries and fonts</comment>
   </data>
+  <data name="limit_fact_access" xml:space="preserve">
+    <value>你網絡存取清單中的項目：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.</comment>
+  </data>
+  <data name="limit_fact_addresses" xml:space="preserve">
+    <value>使用中的公開地址：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.</comment>
+  </data>
+  <data name="limit_fact_changes" xml:space="preserve">
+    <value>目前的更改次數：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_credit" xml:space="preserve">
+    <value>你的算力餘額不足以支付此項。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_data" xml:space="preserve">
+    <value>你的數據已用完。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_devices" xml:space="preserve">
+    <value>已連接的裝置：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.</comment>
+  </data>
+  <data name="limit_fact_dns" xml:space="preserve">
+    <value>DNS 記錄：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses" xml:space="preserve">
+    <value>電郵地址：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses_day" xml:space="preserve">
+    <value>今日建立的電郵地址：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_burst" xml:space="preserve">
+    <value>短時間內傳送的電郵：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_day" xml:space="preserve">
+    <value>今日已傳送電郵：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_outside" xml:space="preserve">
+    <value>你的網絡暫時未能向 URnetwork 以外的地址傳送郵件。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_fact_mail_people" xml:space="preserve">
+    <value>此電郵的收件人數：{0}，最多 {1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_people_day" xml:space="preserve">
+    <value>今日電郵收件人數：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_size" xml:space="preserve">
+    <value>此電郵的大小：{0}，最大 {1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_mail_size_day" xml:space="preserve">
+    <value>今日已傳送電郵大小：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_other" xml:space="preserve">
+    <value>你的網絡已達到一項上限。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.</comment>
+  </data>
+  <data name="limit_fact_plan" xml:space="preserve">
+    <value>你的計劃不包含此功能。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_fact_requests" xml:space="preserve">
+    <value>存取要求：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.</comment>
+  </data>
+  <data name="limit_fact_review" xml:space="preserve">
+    <value>URnetwork 的職員會先審核此名稱。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.</comment>
+  </data>
+  <data name="limit_fact_rules" xml:space="preserve">
+    <value>規則：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_storage" xml:space="preserve">
+    <value>已用儲存空間：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_store_cap" xml:space="preserve">
+    <value>保存你檔案的裝置上的空間：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_store_disk" xml:space="preserve">
+    <value>保存你檔案的裝置差不多已滿。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_uploads" xml:space="preserve">
+    <value>今日上載：{0}/{1}。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_verify" xml:space="preserve">
+    <value>這需要已驗證的電郵地址或電話號碼。</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_help_credit" xml:space="preserve">
+    <value>請增值，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_disconnect" xml:space="preserve">
+    <value>請在另一部裝置上中斷 URnetwork 的連線，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_help_disconnect_plan" xml:space="preserve">
+    <value>請在另一部裝置上中斷 URnetwork 的連線，或轉用更大的計劃。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_later" xml:space="preserve">
+    <value>請稍後再試。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_new" xml:space="preserve">
+    <value>你的網絡是新建立的。為防止濫用，此上限在 {} 之前較低。如要在此之前加入，請先移除另一項。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.</comment>
+  </data>
+  <data name="limit_help_new_mail" xml:space="preserve">
+    <value>為防止濫用，新網絡需要等到 {}。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.</comment>
+  </data>
+  <data name="limit_help_plan" xml:space="preserve">
+    <value>更大的計劃包含此功能。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_remove" xml:space="preserve">
+    <value>請移除一項不需要的內容，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_remove_plan" xml:space="preserve">
+    <value>請移除一項不需要的內容，或轉用更大的計劃。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_review" xml:space="preserve">
+    <value>請在審核完成後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.</comment>
+  </data>
+  <data name="limit_help_smaller" xml:space="preserve">
+    <value>請縮小郵件，或傳送給較少的人。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.</comment>
+  </data>
+  <data name="limit_help_smaller_plan" xml:space="preserve">
+    <value>請縮小郵件、傳送給較少的人，或轉用更大的計劃。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_space" xml:space="preserve">
+    <value>請刪除不需要的檔案或郵件，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_space_plan" xml:space="preserve">
+    <value>請刪除不需要的檔案或郵件，或轉用更大的計劃。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_stop" xml:space="preserve">
+    <value>請停止其中一個，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.</comment>
+  </data>
+  <data name="limit_help_stop_plan" xml:space="preserve">
+    <value>請停止其中一個，或轉用更大的計劃。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_verify" xml:space="preserve">
+    <value>請在你的帳戶中驗證其中一項，然後再試一次。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.</comment>
+  </data>
+  <data name="limit_help_wait" xml:space="preserve">
+    <value>你可以由 {} 起繼續。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.</comment>
+  </data>
+  <data name="limit_help_wait_plan" xml:space="preserve">
+    <value>你可以由 {} 起繼續；轉用更大的計劃則可即時繼續。</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.</comment>
+  </data>
   <data name="link_another_way_to_sign_in_to" xml:space="preserve">
     <value>連結另一種登入帳戶的方式。</value>
     <comment>A description of the add auth sheet.</comment>
@@ -17586,7 +17766,7 @@
   </data>
   <data name="manage_devices_help" xml:space="preserve">
     <value>每部已連接的裝置或代理都會佔用你計劃的一個名額。移除不再使用的裝置或代理即可釋放名額。</value>
-    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.</comment>
+    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.</comment>
   </data>
   <data name="manage_devices_last_seen" xml:space="preserve">
     <value>上次在線：{}</value>

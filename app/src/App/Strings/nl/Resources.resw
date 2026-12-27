@@ -9958,11 +9958,11 @@ juiste manier</value>
   </data>
   <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
     <value>Je gratis abonnement verbindt {} apparaat tegelijk. Upgrade naar UR Pro om er meer te verbinden, of verbreek URnetwork op een ander apparaat.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
     <value>Je gratis abonnement verbindt {} apparaten tegelijk. Upgrade naar UR Pro om er meer te verbinden, of verbreek URnetwork op een ander apparaat.</value>
-    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_statistics" xml:space="preserve">
     <value>Clientstatistieken</value>
@@ -17443,6 +17443,186 @@ juiste manier</value>
     <value>Opensourcesoftware</value>
     <comment>Licenses screen: section header for the open source libraries and fonts</comment>
   </data>
+  <data name="limit_fact_access" xml:space="preserve">
+    <value>Vermeldingen in de toegangslijst van je netwerk: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.</comment>
+  </data>
+  <data name="limit_fact_addresses" xml:space="preserve">
+    <value>Openbare adressen in gebruik: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.</comment>
+  </data>
+  <data name="limit_fact_changes" xml:space="preserve">
+    <value>Wijzigingen tot nu toe: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_credit" xml:space="preserve">
+    <value>Je rekentegoed is hiervoor niet genoeg.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_data" xml:space="preserve">
+    <value>Je data zijn op.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_devices" xml:space="preserve">
+    <value>Verbonden apparaten: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.</comment>
+  </data>
+  <data name="limit_fact_dns" xml:space="preserve">
+    <value>DNS-vermeldingen: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses" xml:space="preserve">
+    <value>E-mailadressen: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_addresses_day" xml:space="preserve">
+    <value>Vandaag aangemaakte e-mailadressen: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_burst" xml:space="preserve">
+    <value>E-mails verzonden in korte tijd: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_day" xml:space="preserve">
+    <value>Vandaag verzonden e-mails: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_outside" xml:space="preserve">
+    <value>Je netwerk kan nog geen mail sturen naar adressen buiten URnetwork.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_fact_mail_people" xml:space="preserve">
+    <value>Personen in deze e-mail: {0}, hoogstens {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_people_day" xml:space="preserve">
+    <value>Vandaag gemailde personen: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_mail_size" xml:space="preserve">
+    <value>Grootte van deze e-mail: {0}, hoogstens {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_mail_size_day" xml:space="preserve">
+    <value>Hoeveelheid mail vandaag verzonden: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.</comment>
+  </data>
+  <data name="limit_fact_other" xml:space="preserve">
+    <value>Je netwerk heeft een van zijn limieten bereikt.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.</comment>
+  </data>
+  <data name="limit_fact_plan" xml:space="preserve">
+    <value>Dit zit niet in je abonnement.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_fact_requests" xml:space="preserve">
+    <value>Toegangsverzoeken: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.</comment>
+  </data>
+  <data name="limit_fact_review" xml:space="preserve">
+    <value>Iemand bij URnetwork controleert deze naam eerst.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.</comment>
+  </data>
+  <data name="limit_fact_rules" xml:space="preserve">
+    <value>Regels: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_fact_storage" xml:space="preserve">
+    <value>Gebruikte opslag: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_store_cap" xml:space="preserve">
+    <value>Ruimte op het apparaat dat je bestanden bewaart: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_store_disk" xml:space="preserve">
+    <value>Het apparaat dat je bestanden bewaart, is bijna vol.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.</comment>
+  </data>
+  <data name="limit_fact_uploads" xml:space="preserve">
+    <value>Vandaag geüpload: {0} van {1}.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.</comment>
+  </data>
+  <data name="limit_fact_verify" xml:space="preserve">
+    <value>Hiervoor is een geverifieerd e-mailadres of telefoonnummer nodig.</value>
+    <comment>The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.</comment>
+  </data>
+  <data name="limit_help_credit" xml:space="preserve">
+    <value>Voeg tegoed toe en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_disconnect" xml:space="preserve">
+    <value>Verbreek de verbinding van URnetwork op een ander apparaat en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.</comment>
+  </data>
+  <data name="limit_help_disconnect_plan" xml:space="preserve">
+    <value>Verbreek de verbinding van URnetwork op een ander apparaat of stap over op een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_later" xml:space="preserve">
+    <value>Probeer het later opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_new" xml:space="preserve">
+    <value>Je netwerk is nieuw. Om misbruik te voorkomen is deze limiet lager tot {}. Wil je eerder iets toevoegen, verwijder dan iets anders.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.</comment>
+  </data>
+  <data name="limit_help_new_mail" xml:space="preserve">
+    <value>Om misbruik te voorkomen wacht een nieuw netwerk tot {}.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.</comment>
+  </data>
+  <data name="limit_help_plan" xml:space="preserve">
+    <value>In een groter abonnement zit het wel.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_remove" xml:space="preserve">
+    <value>Verwijder iets wat je niet nodig hebt en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_remove_plan" xml:space="preserve">
+    <value>Verwijder iets wat je niet nodig hebt of stap over op een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_review" xml:space="preserve">
+    <value>Probeer het opnieuw als dat klaar is.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.</comment>
+  </data>
+  <data name="limit_help_smaller" xml:space="preserve">
+    <value>Maak hem kleiner of stuur hem naar minder mensen.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.</comment>
+  </data>
+  <data name="limit_help_smaller_plan" xml:space="preserve">
+    <value>Maak hem kleiner, stuur hem naar minder mensen of stap over op een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_space" xml:space="preserve">
+    <value>Verwijder bestanden of mail die je niet nodig hebt en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.</comment>
+  </data>
+  <data name="limit_help_space_plan" xml:space="preserve">
+    <value>Verwijder bestanden of mail die je niet nodig hebt of stap over op een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_stop" xml:space="preserve">
+    <value>Stop er een en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.</comment>
+  </data>
+  <data name="limit_help_stop_plan" xml:space="preserve">
+    <value>Stop er een of stap over op een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.</comment>
+  </data>
+  <data name="limit_help_verify" xml:space="preserve">
+    <value>Verifieer er een in je account en probeer het opnieuw.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.</comment>
+  </data>
+  <data name="limit_help_wait" xml:space="preserve">
+    <value>Je kunt verder vanaf {}.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.</comment>
+  </data>
+  <data name="limit_help_wait_plan" xml:space="preserve">
+    <value>Je kunt verder vanaf {}, of nu met een groter abonnement.</value>
+    <comment>The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.</comment>
+  </data>
   <data name="link_another_way_to_sign_in_to" xml:space="preserve">
     <value>Koppel een andere manier om in te loggen op je account.</value>
     <comment>A description of the add auth sheet.</comment>
@@ -17822,7 +18002,7 @@ naar je hebben gestuurd om je identiteit te verifiëren.</value>
   </data>
   <data name="manage_devices_help" xml:space="preserve">
     <value>Elk verbonden apparaat of elke proxy gebruikt een plek van je abonnement. Verwijder er een die je niet meer gebruikt om de plek vrij te maken.</value>
-    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.</comment>
+    <comment>Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.</comment>
   </data>
   <data name="manage_devices_last_seen" xml:space="preserve">
     <value>Laatst gezien: {}</value>
