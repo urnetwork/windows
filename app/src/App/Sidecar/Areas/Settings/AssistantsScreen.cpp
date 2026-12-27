@@ -1,6 +1,6 @@
-// Assistants (owner decisions 1593, 1596, 1597): whether this computer lets in assistants from
-// outside, the address they take, and every one that was let in on any of the person's
-// computers, each with Remove. Letting one in is a request under Approvals. What may be done
+// Assistants (owner decisions 1593, 1596, 1597, 1613): whether this computer, or a cloud computer
+// of the person's, lets in assistants from outside, the address they take, and every one that was
+// let in on any of the person's computers, each with Remove. Letting one in is a request under Approvals. What may be done
 // is the sdk's to say (sidecar_assistants_view_controller.go).
 //
 // An assistant's name and site are its own words: they stand as they are, never as a link and
@@ -26,6 +26,7 @@ namespace {
 using Controller = urnet::SidecarAssistantsViewController;
 using Snapshot = urnet::SidecarAssistantsSnapshot;
 using Here = urnet::SidecarAssistantsHere;
+using Cloud = urnet::SidecarAssistantsCloud;
 using Assistant = urnet::SidecarStandingApproval;
 using kit::hstring;
 
@@ -103,6 +104,7 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_ && HasContent(*shown_)) {
       if (shown_->here) AddHere(items, *shown_->here, shown_->act_id);
       AddComputers(items, *shown_);
+      AddClouds(items, *shown_);
       AddAssistants(items, *shown_);
     }
     Show(std::move(items));
@@ -133,55 +135,82 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
                                                              }}));
   }
 
-  // ---- this computer ----
+  // ---- this computer, and one in a cloud ----
+
+  // What the buttons under one computer ask.
+  struct ComputerActs {
+    std::function<void()> connect;
+    std::function<void()> turnOn;
+    std::function<void()> turnOff;
+  };
 
   void AddHere(std::vector<kit::Item>& items, const Here& here, const std::string& actId) {
     items.push_back({.key = "here-title", .part = kit::SectionTitle{Loc("assistants_here")}});
-    if (const hstring state = StateWords(here); !state.empty()) items.push_back(MessageItem("state", state));
+    AddComputer(items, "", here, actId,
+                {.connect = [this] { Act([](const Controller& c) { c.connect(); }); },
+                 .turnOn = [this] { Act([](const Controller& c) { c.askTurnOn(); }); },
+                 .turnOff = [this] { Act([](const Controller& c) { c.askTurnOff(); }); }});
+  }
+
+  // How one computer stands, with its address and its buttons. `of` keeps the items of one apart
+  // from another's.
+  void AddComputer(std::vector<kit::Item>& items, const std::string& of, const Here& here, const std::string& actId,
+                   const ComputerActs& acts) {
+    const hstring state = StateWords(here);
+    if (here.state_id == urnet::SidecarAssistantsAsked) {
+      items.push_back(ApprovalsItem(of + "asked", state));
+    } else if (!state.empty()) {
+      items.push_back(MessageItem(of + "state", state));
+    }
     if (!here.address.empty()) {
-      items.push_back({.key = "address",
-                       .part = kit::Group{{{.key = "address",
+      items.push_back({.key = of + "address",
+                       .part = kit::Group{{{.key = of + "address",
                                             .title = bot::PathText(here.address),
                                             .code = true,
                                             .whole = true,
                                             .supporting = Loc("assistants_address"),
                                             .end = CopyEnd(here.address)}}}});
-      items.push_back({.key = "awake", .part = kit::Note{Loc("assistants_awake")}});
+      items.push_back({.key = of + "awake", .part = kit::Note{Loc("assistants_awake")}});
     }
     if (0 < here.waiting_count) {
-      items.push_back(
-          {.key = "waiting",
-           .part = kit::Group{{{.key = "pending_approvals",
-                                .title = SayCount("assistants_waiting", here.waiting_count, here.waiting_count),
-                                .whole = true,
-                                .end = kit::End::Go(),
-                                .press = [this] { context().open({"pending_approvals", ""}); }}}}});
+      items.push_back(ApprovalsItem(of + "waiting", SayCount("assistants_waiting", here.waiting_count, here.waiting_count)));
     }
-    AddButtons(items, here, actId);
+    AddButtons(items, of, here, actId, acts);
   }
 
-  void AddButtons(std::vector<kit::Item>& items, const Here& here, const std::string& actId) {
+  // What waits under Approvals, and the way there.
+  kit::Item ApprovalsItem(const std::string& key, const hstring& words) {
+    return {.key = key,
+            .part = kit::Group{{{.key = key,
+                                 .title = words,
+                                 .whole = true,
+                                 .end = kit::End::Go(),
+                                 .press = [this] { context().open({"pending_approvals", ""}); }}}}};
+  }
+
+  void AddButtons(std::vector<kit::Item>& items, const std::string& of, const Here& here, const std::string& actId,
+                  const ComputerActs& acts) {
     std::vector<kit::Action> actions;
     if (here.can_connect || actId == urnet::SidecarAssistantsActConnect) {
       // it lets nobody in by itself, so it asks nothing
       actions.push_back({.label = Loc("assistants_connect"),
-                         .run = [this] { Act([](const Controller& c) { c.connect(); }); },
+                         .run = acts.connect,
                          .busy = actId == urnet::SidecarAssistantsActConnect});
     }
     if (here.can_turn_on || actId == urnet::SidecarAssistantsActTurnOn) {
       actions.push_back({.label = Loc("assistants_turn_on"),
-                         .run = [this] { Act([](const Controller& c) { c.askTurnOn(); }); },
+                         .run = acts.turnOn,
                          .busy = actId == urnet::SidecarAssistantsActTurnOn});
     }
     const bool leads = !actions.empty();
     if (here.can_turn_off || actId == urnet::SidecarAssistantsActTurnOff) {
       actions.push_back({.label = Loc("assistants_turn_off"),
-                         .run = [this] { Act([](const Controller& c) { c.askTurnOff(); }); },
+                         .run = acts.turnOff,
                          .danger = true,
                          .busy = actId == urnet::SidecarAssistantsActTurnOff});
     }
     if (actions.empty()) return;
-    items.push_back({.key = "acts", .part = kit::Actions{.actions = std::move(actions), .primary = leads}});
+    items.push_back({.key = of + "acts", .part = kit::Actions{.actions = std::move(actions), .primary = leads}});
   }
 
   // The address itself, which the assistant takes, never the text on the screen.
@@ -208,6 +237,27 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     items.push_back({.key = "computers", .part = std::move(group)});
     items.push_back({.key = "computers-awake", .part = kit::Note{Loc("assistants_awake")}});
+  }
+
+  // The person's cloud computers that run now, each as this computer is.
+  void AddClouds(std::vector<kit::Item>& items, const Snapshot& now) {
+    const auto& clouds = ValuesOf(now.clouds);
+    if (clouds.empty() && !now.clouds_unread) return;
+    items.push_back({.key = "clouds-title", .part = kit::SectionTitle{Loc("assistants_clouds")}});
+    if (now.clouds_unread) {
+      items.push_back({.key = "clouds-unread", .part = kit::Note{Loc("assistants_clouds_unread")}});
+      return;
+    }
+    for (const Cloud& cloud : clouds) {
+      const std::string of = "cloud-" + cloud.key + "-";
+      items.push_back({.key = of + "name", .part = kit::Words{ComputerName(cloud.name), kit::WordsUse::Heading}});
+      if (!cloud.status) continue;
+      AddComputer(items, of, *cloud.status, cloud.act_id,
+                  {.connect = [this, key = cloud.key] { Act([key](const Controller& c) { c.connectCloud(key); }); },
+                   .turnOn = [this, key = cloud.key] { Act([key](const Controller& c) { c.askTurnOnCloud(key); }); },
+                   .turnOff = [this, key = cloud.key] { Act([key](const Controller& c) { c.askTurnOffCloud(key); }); }});
+    }
+    items.push_back({.key = "clouds-note", .part = kit::Note{Loc("assistants_clouds_note")}});
   }
 
   void AddAssistants(std::vector<kit::Item>& items, const Snapshot& now) {
@@ -288,7 +338,15 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
     SheetParts parts;
     hstring text;
     const std::string act = review ? review->act_id : std::string();
-    if (act == urnet::SidecarAssistantsActTurnOn) {
+    if (act == urnet::SidecarAssistantsActTurnOn && review->cloud) {
+      parts.title = Say("assistants_cloud_turn_on_ask", InSentence(ComputerName(review->cloud->name)));
+      text = Loc("assistants_cloud_turn_on_body");
+      // over the button, and never scrolled away
+      if (review->warning_id == urnet::SidecarAssistantsWarningCathedral) {
+        AddSaid(parts.foot, "warning", Loc("assistants_cloud_cathedral"), kit::Tone::Caution);
+      }
+      parts.action.label = Loc("assistants_turn_on");
+    } else if (act == urnet::SidecarAssistantsActTurnOn) {
       parts.title = Loc("assistants_turn_on_ask");
       text = Loc("assistants_turn_on_body");
       parts.action.label = Loc("assistants_turn_on");
@@ -414,6 +472,31 @@ void AddSamples(Areas& areas) {
   taking.here->window_end_millis = kSampleTime;
   taking.here->waiting_count = 2;
   add("assistants-taking", taking);
+  Snapshot clouds = on;
+  const auto cloud = [](const char* id, const char* name, const char* state) {
+    Cloud made;
+    made.key = id;
+    made.name = name;
+    made.status = Here{};
+    made.status->state_id = state;
+    return made;
+  };
+  Cloud serves = cloud("1", "northwind-agents", urnet::SidecarAssistantsOn);
+  serves.status->address = "https://northwind-agents.sam-home.assistants.example/mcp";
+  serves.status->can_connect = serves.status->can_turn_off = true;
+  Cloud asked = cloud("2", "northwind-search", urnet::SidecarAssistantsAsked);
+  asked.status->can_turn_off = true;
+  Cloud closed = cloud("3", "northwind-build", urnet::SidecarAssistantsCantServe);
+  closed.status->refusal_id = "no_internet";
+  Cloud idle = cloud("4", "northwind-spare", urnet::SidecarAssistantsOff);
+  idle.status->can_turn_on = true;
+  clouds.clouds = urnet::SidecarAssistantsCloudList{serves, asked, closed, idle};
+  add("assistants-clouds", clouds);
+  Snapshot asksCloud = clouds;
+  asksCloud.review = urnet::SidecarAssistantsReview{.revision = "turn_on:4", .act_id = urnet::SidecarAssistantsActTurnOn};
+  asksCloud.review->cloud = idle;
+  asksCloud.review->warning_id = urnet::SidecarAssistantsWarningCathedral;
+  add("assistants-ask-cloud", asksCloud);
   add("assistants-one", on, "1");
   add("assistants-one-elsewhere", on, "2");
   Snapshot asksOff = on;

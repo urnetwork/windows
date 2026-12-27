@@ -44,6 +44,8 @@ hstring TakesOverWords(const urnet::SidecarComputeOtherPlan& plan);
 // Where a plan is changed or ended, "" for a market without words.
 hstring MarketWords(const std::string& market);
 hstring ProRenewalWords(const urnet::SidecarComputeProRenewal& renewal);
+// The day a plan renews, or ends once its renewal is off; "" without a day.
+hstring PlanDayWords(int64_t millis, bool ends);
 // What a plan's row says of its price: only Community is free, and a price that the
 // service did not say is not 0.
 hstring PriceWords(const urnet::SidecarComputePlanRow& plan);

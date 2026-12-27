@@ -94,12 +94,18 @@ func TestSidecarSupportSaysWhatAnAutomaticReportHolds(t *testing.T) {
 
 // A plan that was cancelled says the day it ends, and never that it renews then.
 func TestSidecarBalanceSaysWhenAPlanEnds(t *testing.T) {
-	const name = "Sidecar/Areas/Compute/BalanceScreen.cpp"
-	page := StripComments(ReadAppSource(t, name))
-	day := memberBody(t, page, "static hstring PlanDayWords(const Snapshot& now) {")
-	ProvideRequireOrder(t, name, day, `now.plan_ending ? Say("compute_change_ends",`, `: Say("compute_tier_renews",`)
-	if got := strings.Count(page, `"compute_tier_renews"`); got != 1 {
-		t.Errorf("the plan's renewal is said in %d places, want 1", got)
+	for name, want := range map[string]string{
+		"PlanWords.cpp":     `Say(ends ? "site_sub_ends_on" : "compute_tier_renews",`,
+		"BalanceScreen.cpp": "PlanDayWords(now.plan_renew_millis, now.plan_ending)",
+		"PlanSheet.cpp":     "PlanDayWords(now.paid_end_millis, now.paid_ending)",
+	} {
+		page := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/"+name))
+		if !strings.Contains(page, want) {
+			t.Errorf("%s lacks %s", name, want)
+		}
+		if said := strings.Contains(page, `"compute_tier_renews"`); said != (name == "PlanWords.cpp") {
+			t.Errorf("%s says itself that a plan renews: %t", name, said)
+		}
 	}
 }
 
@@ -187,6 +193,12 @@ func TestSidecarSaysWhoLosesARoleThatFollowsAGroup(t *testing.T) {
 			t.Errorf("%s gives a role that follows a group and doesn't say so: lacks %s", name, want)
 		}
 	}
+	// the role's own page says it too, and the review of a change, but not of a role that goes
+	if own := "AddFollowsGroup(items, NameText(role->name), role->follows_group);"; !strings.Contains(account("TeamOwnRoleScreen.cpp"), own) {
+		t.Error("a role's page lacks ", own)
+	}
+	ProvideRequireOrder(t, "a role's change", account("TeamReview.cpp"), "if (item.mark_id != urnet::SidecarTeamRulesMarkRemoved) {",
+		"AddFollowsGroup(follows, NameText(item.group), item.follows_group);")
 }
 
 // A message to support is approved with its files, and the sdk takes a file it handed over for one the person saw. So a
@@ -277,7 +289,7 @@ func TestSidecarHarnessFilesAreRedactedByAYesAlone(t *testing.T) {
 		}
 	}
 	flags := DefinitionBody(t, privacy, StripComments(ReadAppSource(t, privacy)), "void ShowFlag(const urnet::SidecarPrivacyTeamFlag& flag) {")
-	ProvideRequireOrder(t, "ShowFlag", flags, "if (flag.CanErase) {", "flag.EraseCommand", "} else {", `Loc("private_flag_others")`)
+	ProvideRequireOrder(t, "ShowFlag", flags, "if (flag.CanErase) {", "EraseEntryArgument(flag.LogId, flag.EntryId)", "} else {", `Loc("private_flag_others")`)
 }
 
 // While a payment waits, or once it went through, the sheet tells of it alone: rows that choose would do nothing.

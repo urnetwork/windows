@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Core/RunActWords.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -73,6 +74,12 @@ void OfferMenu(const TextBlock& text, const ThreadLinks& links) {
   if (!links.menu) return;
   text.ContextFlyout(links.menu);
   text.SelectionFlyout(links.menu);
+}
+// Its menu has Erase while the record has the row (RedactMenu).
+void SetErases(const TextBlock& text, const ThreadRow& row) {
+  text.Tag(row.entry_ids.empty()
+               ? nullptr
+               : winrt::box_value(winrt::to_hstring(settings::EraseMessageArgument(row.run_id, row.entry_ids))));
 }
 
 }  // namespace
@@ -179,6 +186,7 @@ class ThreadRowView::TextPart final : public Part {
     }
     // what still comes would take a selection with it
     whole_.IsTextSelectionEnabled(!writes);
+    SetErases(whole_, row);
     SetWords(whole_, Text(folded && !open ? *folded : TrimmedEnd(text.text)));
     name_ = writes ? Loc("bot_run_thinking")
                    : FactsLine({thinks                      ? Loc("bot_run_thinking")
@@ -297,6 +305,8 @@ class ThreadRowView::CallPart final : public Part {
   void Set(const ThreadRow& row, const ListText& text, bool open) override {
     const urnet::SidecarThreadToolView& tool = *row.tool;
     const bool another = std::exchange(key_, row.key) != row.key;
+    // what it was called with and what it answered go together
+    SetErases(output_, row);
     const std::vector<urnet::SidecarThreadDiffLine>& lines =
         tool.diff ? ValuesOf(tool.diff->lines) : ValuesOf(std::optional<urnet::SidecarThreadDiffLineList>{});
     // the sentence for it takes the place of the output, which is the core's own English

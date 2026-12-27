@@ -7,6 +7,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
+#include "Sidecar/Areas/Account/TeamGroupWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamSigning.h"
@@ -253,6 +254,15 @@ void AddItems(std::vector<kit::Item>& items, const Change& change) {
     // a rule that only moved says the same after it
     if (item.before != item.after) add("-after", item.after, Loc("team_rules_after"));
     if (!rule.rows.empty()) rules.push_back({.key = key, .part = std::move(rule)});
+    // a role that goes follows nothing from then on
+    if (item.mark_id != urnet::SidecarTeamRulesMarkRemoved) {
+      std::vector<kit::Item> follows;
+      AddFollowsGroup(follows, NameText(item.group), item.follows_group);
+      for (kit::Item& line : follows) {
+        line.key = key + "-" + line.key;
+        rules.push_back(std::move(line));
+      }
+    }
   }
   AddCard(items, "group-people", Loc("team_role_group_people"), std::move(people));
   if (rules.empty()) return;

@@ -149,18 +149,26 @@ SheetParts ReachSheet(const PrivacySnapshot& snapshot, std::function<void()> ope
   return sheet;
 }
 
-RedactMenu::RedactMenu(std::function<void(const hstring& selected)> redact) {
+RedactMenu::RedactMenu(std::function<void(const hstring& selected)> redact,
+                       std::function<void(const std::string& message)> erase) {
   // the menu fills itself each time it opens, and this comes after
-  flyout_.Opening(Living([this, redact = std::move(redact)](const auto&, const auto&) {
+  flyout_.Opening(Living([this, redact = std::move(redact), erase = std::move(erase)](const auto&, const auto&) {
     const auto block = flyout_.Target().try_as<controls::TextBlock>();
-    if (!on_ || !block || block.SelectedText().empty()) return;
-    controls::AppBarButton button;
-    button.Label(Loc("private_redact"));
-    button.Click(Living([this, redact, selected = block.SelectedText()](const auto&, const auto&) {
-      flyout_.Hide();
-      redact(selected);
-    }));
-    flyout_.SecondaryCommands().Append(button);
+    if (!block) return;
+    const auto add = [this](const char* label, std::function<void()> run) {
+      controls::AppBarButton button;
+      button.Label(Loc(label));
+      button.Click(Living([this, run = std::move(run)](const auto&, const auto&) {
+        flyout_.Hide();
+        run();
+      }));
+      flyout_.SecondaryCommands().Append(button);
+    };
+    if (const hstring selected = block.SelectedText(); on_ && !selected.empty()) {
+      add("private_redact", [redact, selected] { redact(selected); });
+    }
+    const std::string message = winrt::to_string(winrt::unbox_value_or<hstring>(block.Tag(), hstring{}));
+    if (!message.empty()) add("record_erase_menu", [erase, message] { erase(message); });
   }));
 }
 

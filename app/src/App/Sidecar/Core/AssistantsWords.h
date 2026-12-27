@@ -9,13 +9,16 @@
 
 namespace urnw::sidecar {
 
-// Why this device can't let assistants in. One of a later sdk still says that it can't.
+// Why this device, or a cloud computer, can't let assistants in. One of a later sdk still says
+// that it can't.
 inline const char* AssistantsRefusedKey(std::string_view refusal) {
   if (refusal == "phone") return "assistants_refused_phone";
   if (refusal == "page") return "assistants_refused_page";
   if (refusal == "enclave") return "assistants_refused_enclave";
   if (refusal == "network") return "assistants_refused_network";
   if (refusal == "app") return "assistants_refused_app";
+  if (refusal == "no_internet") return "assistants_refused_no_internet";
+  if (refusal == "unreachable") return "assistants_refused_unreachable";
   return "assistants_refused_device";
 }
 
@@ -26,6 +29,8 @@ inline const char* AssistantsStateKey(std::string_view state, std::string_view r
   if (state == "connecting") return "assistants_connecting";
   if (state == "on") return "assistants_on";
   if (state == "taking") return "assistants_taking";
+  // a cloud computer's alone: the person's yes under Approvals is still to come
+  if (state == "asked") return "assistants_cloud_asked";
   if (state == "unread") return "assistants_unread";
   return nullptr;
 }
@@ -36,6 +41,7 @@ inline const char* AssistantsNoticeKey(std::string_view notice) {
   if (notice == "not_kept") return "assistants_not_kept";
   if (notice == "refused") return "assistants_refused";
   if (notice == "unanswered") return "assistants_unanswered";
+  if (notice == "asked") return "assistants_cloud_asked";
   return nullptr;
 }
 

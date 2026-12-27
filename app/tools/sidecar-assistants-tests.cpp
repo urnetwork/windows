@@ -39,13 +39,15 @@ void TestState() {
   for (const char* id : {"off", "connecting", "on", "taking", "unread"}) {
     CHECK(Is(AssistantsStateKey(id, ""), std::string("assistants_") + id));
   }
+  // a cloud computer's alone
+  CHECK(Is(AssistantsStateKey("asked", ""), "assistants_cloud_asked"));
   CHECK(!AssistantsStateKey("", ""));
   // never that it is on, for one that isn't known
   CHECK(!AssistantsStateKey(kNew, ""));
 }
 
 void TestRefused() {
-  for (const char* id : {"phone", "page", "enclave", "network", "app", "device"}) {
+  for (const char* id : {"phone", "page", "enclave", "network", "app", "device", "no_internet", "unreachable"}) {
     CHECK(Is(AssistantsRefusedKey(id), std::string("assistants_refused_") + id));
     CHECK(Is(AssistantsStateKey("cant_serve", id), std::string("assistants_refused_") + id));
   }
@@ -57,6 +59,7 @@ void TestNotice() {
   for (const char* id : {"turned_off", "not_kept", "refused", "unanswered"}) {
     CHECK(Is(AssistantsNoticeKey(id), std::string("assistants_") + id));
   }
+  CHECK(Is(AssistantsNoticeKey("asked"), "assistants_cloud_asked"));
   // a removal has the words of Lasting approvals
   CHECK(!AssistantsNoticeKey("remove"));
   CHECK(!AssistantsNoticeKey(kNew));

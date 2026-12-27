@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Settings/ApprovalKeyPart.h"
 #include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
+#include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/RedactionReach.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
@@ -95,12 +96,18 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       AddSearch(items);
       AddFound(items);
       AddSaved(items);
-      if (HasHarnessFiles(shown_->now)) {
-        items.push_back({.key = "harness-files", .part = kit::Group{{HarnessFilesRow(shown_->now, [this] {
-                           filesFrom_.clear();
-                           OpenRow(kFiles);
-                         })}}});
-      }
+    }
+    // always there: what it erases doesn't hang on what this page finds
+    items.push_back({.key = kRecordErase,
+                     .part = kit::Group{{{.key = kRecordErase,
+                                          .title = Loc("record_erase_title"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { context().open({kRecordErase, ""}); }}}}});
+    if (shown_ && !shown_->now.Busy && HasHarnessFiles(shown_->now)) {
+      items.push_back({.key = "harness-files", .part = kit::Group{{HarnessFilesRow(shown_->now, [this] {
+                         filesFrom_.clear();
+                         OpenRow(kFiles);
+                       })}}});
     }
     AddApprovalKey(items, key_ ? &*key_ : nullptr, KeyActs());
     if (shown_ && !shown_->now.Busy) AddFlags(items);
@@ -350,18 +357,19 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     question_.Show(root(), context(), *std::move(sheet), [this] { asked_.reset(); });
   }
 
-  // No app erases an entry of the record: ur does, and the page has the command.
+  // Erasing it has a page of its own, which says first what goes.
   void ShowFlag(const urnet::SidecarPrivacyTeamFlag& flag) {
     OpenOver(Loc("private_flags_title"));
     std::vector<kit::Item> items;
     items.push_back({.key = "entry", .part = kit::Words{NameText(flag.EntryId), kit::WordsUse::Code}});
     if (const hstring fields = FieldsOf(flag); !fields.empty()) items.push_back({.key = "fields", .part = kit::Note{fields}});
     if (flag.CanErase) {
-      const hstring command = winrt::to_hstring(flag.EraseCommand);
-      items.push_back({.key = "erase", .part = kit::Words{Loc("private_flag_erase")}});
-      items.push_back({.key = "command", .part = kit::Words{command, kit::WordsUse::Code}});
-      items.push_back(
-          {.key = "copy", .part = kit::Actions{{{.label = Loc("copy"), .run = [this, command] { Copy(command); }}}}});
+      items.push_back({.key = "erase",
+                       .part = kit::Actions{{{.label = Loc("record_erase_menu"),
+                                              .run = [this, argument = EraseEntryArgument(flag.LogId, flag.EntryId)] {
+                                                context().open({kRecordErase, argument});
+                                              },
+                                              .danger = true}}}});
     } else {
       items.push_back({.key = "others", .part = kit::Words{Loc("private_flag_others")}});
     }
@@ -576,11 +584,10 @@ void AddPrivacy(Areas& areas) {
   mine.EntryId = "0193f0a2-7c41-7d0e-9a51-2f6b8c1d3e4f";
   mine.Fields = urnet::StringList{"title", "body"};
   mine.CanErase = true;
-  mine.EraseCommand = "ur record erase --log=0193f0a2-0000-7000-8000-000000000001 --entry=" + mine.EntryId;
+  mine.LogId = "0193f0a2-0000-7000-8000-000000000001";
   urnet::SidecarPrivacyTeamFlag theirs = mine;
   theirs.EntryId = "0193f0a2-7c41-7d0e-9a51-2f6b8c1d3e50";
   theirs.CanErase = false;
-  theirs.EraseCommand.clear();
   files.now.TeamFlags = urnet::SidecarPrivacyTeamFlagList{mine, theirs};
   files.now.TeamFlagMoreCount = 2;
   add("privacy-harness-files", files, kFiles);
