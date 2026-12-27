@@ -33,7 +33,6 @@
 
 namespace {
 namespace add_sign_in = urnw::add_sign_in;
-namespace authlogout = urnw::authlogout;
 namespace clientlimit = urnw::clientlimit;
 namespace sessionlimit = urnw::sessionlimit;
 namespace sso = urnw::sso;
