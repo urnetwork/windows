@@ -21,6 +21,9 @@ using pages::Loc;
 void AddStorageHome(Areas& areas);
 // ST3's argument that opens its page for a new repository.
 inline constexpr const char* kNewRepository = "new_repository";
+// ST3's argument that opens the page of the repository `key` (SidecarStorageRepository's), "" for
+// the list.
+std::string RepositoryArgument(const std::string& key);
 // ST7 to ST16.
 void AddStorageMove(Areas& areas);
 // ST7's argument from the page where a Team is bought: its storage has to be with

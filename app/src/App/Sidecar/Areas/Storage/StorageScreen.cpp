@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/GoApps/GoCompilerRow.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Repositories.h"
@@ -57,6 +58,14 @@ hstring SyncLine(const urnet::SidecarStorageSync& sync) {
   }
   if (sync.queued_count == 0) return Say("storage_sync_offline", holder);
   return SayCount("storage_sync_offline_waiting", sync.queued_count, holder, sync.queued_count);
+}
+
+constexpr const char* kOneRepository = "repository";
+
+// The key in RepositoryArgument, "" for another argument.
+std::string OneOf(const std::string& argument) {
+  const std::vector<std::string> ids = bot::IdsOf(argument);
+  return ids.size() == 2 && ids[0] == kOneRepository ? ids[1] : std::string();
 }
 
 hstring WhereNote(const Snapshot& storage) {
@@ -208,6 +217,19 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       opensNew_ = false;
       OpenRepository({});
       return;
+    }
+    // or to one repository: once, when the list has it
+    if (!opensOne_.empty() && shown_ && shown_->repositories) {
+      const std::string key = opensOne_;
+      const auto& rows = ValuesOf(shown_->repositories->rows);
+      const bool there = std::any_of(rows.begin(), rows.end(), [&key](const auto& row) { return row.key == key && !row.unfinished; });
+      const auto& read = shown_->repositories->read;
+      if (there || (read && read->state == urnet::SidecarReadContent)) opensOne_.clear();
+      if (there) {
+        cameForOne_ = true;
+        OpenOne(key);
+        return;
+      }
     }
     DrawHome();
     ShowPage();
@@ -621,6 +643,11 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       CloseInner();
     } else if (one) {
       OpenInner("repository-" + one->key, RepositoryName(*one), [this] {
+        // back to the page that led here
+        if (cameForOne_) {
+          context().back();
+          return;
+        }
         CloseOne();
         Go(Page::Home);
       });
@@ -761,6 +788,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<int64_t> effectOf_;
   // the repository whose page is open, who has access to it, and the name that was last told
   std::string one_;
+  std::string opensOne_ = OneOf(route().argument);
+  bool cameForOne_ = false;
   std::string read_;
   std::optional<AccessSnapshot> access_;
   ControllerHolder<AccessController, AccessSnapshot>* accessHolder_ = nullptr;
@@ -970,6 +999,10 @@ void AddSamples(Areas& areas) {
 }
 
 }  // namespace
+
+std::string RepositoryArgument(const std::string& key) {
+  return key.empty() ? std::string() : bot::ArgumentOf({kOneRepository, key});
+}
 
 void AddStorageHome(Areas& areas) {
   areas.AddScreen("ST3", MakesScreen<StorageScreen>());

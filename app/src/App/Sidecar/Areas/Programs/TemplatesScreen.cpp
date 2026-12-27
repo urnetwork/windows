@@ -18,6 +18,8 @@
 #include "Sidecar/Areas/Programs/TemplateParts.h"
 #include "Sidecar/Areas/Programs/TemplateSamples.h"
 #include "Sidecar/Areas/Programs/TimeParts.h"
+#include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Core/TemplateRepositoryWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -146,7 +148,8 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
       OpenInner(RowKeyOf(form->template_ ? form->template_->key : std::string()), title,
                 [this] { Act([](const Controller& c) { c.choose(""); }); }, form_.root());
       AddForm(items, *form);
-      form_.Show(std::move(items), ReviewNow());
+      // what is wrong with the repository is said under its field
+      form_.Show(std::move(items), HasRepositoryProblem(*form) ? ReviewProblem{} : ReviewProblem(ReviewNow()));
       ShowFoot(inner(), true);
     }
     // the list says whose steps they are
@@ -256,6 +259,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .edited = [this](std::string repository) {
                                             Act([repository](const Controller& c) { c.setRepository(repository); });
                                           }}});
+      if (HasRepositoryProblem(form)) AddRepositoryProblem(items, *form.repository_problem);
       if (form.teach) {
         items.push_back({.key = "library",
                          .part = kit::Field{.label = Loc("templates_teach_library"),
@@ -292,6 +296,32 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     // why the button waits
     const hstring need = NeedOf(form);
     if (!need.empty()) items.push_back({.key = "still", .part = kit::Note{Say("programs_still_needs", InSentence(need))}});
+  }
+  static bool HasRepositoryProblem(const Form& form) {
+    return form.repository_problem && RepositoryProblemWordsOf(form.repository_problem->id).key;
+  }
+  // Why the repository gets no plan, and the page where that is put right. The form stays as it
+  // is filled in.
+  void AddRepositoryProblem(std::vector<kit::Item>& items, const urnet::SidecarTemplateRepositoryProblem& problem) {
+    const RepositoryProblemWords words = RepositoryProblemWordsOf(problem.id);
+    const std::wstring name = InSentence(NameText(problem.name));
+    AddSaid(items, "repository-problem",
+            words.names == 2   ? Say(words.key, name, InSentence(NameText(problem.other)))
+            : words.names == 1 ? Say(words.key, name)
+                               : Loc(words.key),
+            kit::Tone::Danger);
+    kit::Action way;
+    if (problem.way_id == urnet::SidecarTemplateRepositoryWayConnections) {
+      way = {.label = Loc("templates_repository_connections"), .run = [this] { context().open({"connected_services", ""}); }};
+    } else if (problem.way_id == urnet::SidecarTemplateRepositoryWayAccess) {
+      way = {.label = Loc("templates_repository_access"), .run = [this, argument = storage::RepositoryArgument(problem.repository_key)] {
+               context().open({"ST3", argument});
+             }};
+    } else {
+      return;
+    }
+    way.plain = true;
+    items.push_back({.key = "repository-way", .part = kit::Actions{{std::move(way)}}});
   }
   // The first thing that isn't there.
   static hstring NeedOf(const Form& form) {
@@ -395,6 +425,21 @@ void AddTemplates(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<R
   };
   add("programs.templates", SampleTemplates());
   add("programs.template", SampleTemplateForm());
+  const auto refused = [&add](const char* name, const char* id, const char* way) {
+    Snapshot sample = SampleTemplateForm();
+    sample.form->repository = "acme/api";
+    sample.form->whole = true;
+    urnet::SidecarTemplateRepositoryProblem problem;
+    problem.id = id;
+    problem.way_id = way;
+    problem.name = "GitHub of the northwind team, read and write";
+    problem.other = "GitHub";
+    sample.form->repository_problem = problem;
+    add(name, sample);
+  };
+  refused("programs.template-connections", urnet::SidecarTemplateRepositoryTwoConnections, urnet::SidecarTemplateRepositoryWayConnections);
+  refused("programs.template-access", urnet::SidecarTemplateRepositoryEnclave, urnet::SidecarTemplateRepositoryWayAccess);
+  refused("programs.template-host", urnet::SidecarTemplateRepositoryHost, "");
   add("programs.template-plan", SampleTemplatePlan());
   add("programs.template-check", SampleTemplatePlan(), "check:go:staticcheck");
   add("programs.template-file", SampleTemplateFile());
