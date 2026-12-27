@@ -70,6 +70,7 @@ AccountList::AccountList(const ScreenContext& context) : Screen(context, Loc("ac
       [this](const urnet::SidecarAccountRowsSnapshot* snapshot) {
         rows_ = snapshot ? *snapshot : urnet::SidecarAccountRowsSnapshot{};
         Draw();
+        TellPage();
       });
   OnShell();
 }
@@ -78,6 +79,16 @@ AccountList::AccountList(const ScreenContext& context, urnet::SidecarAccountRows
     : Screen(context, Loc("account")), rows_(std::move(rows)) {
   ShowsWithoutSidecar();
   Draw();
+  TellPage();
+}
+
+void AccountList::TellPage() {
+  if (!context().accountDomains) return;
+  bool domains = false;
+  if (rows_.page_rows) {
+    for (const urnet::SidecarAccountRow& row : *rows_.page_rows) domains |= row.id == urnet::SidecarAccountRowDomains;
+  }
+  context().accountDomains(domains);
 }
 
 void AccountList::OnShell() {

@@ -69,6 +69,10 @@ class AccountPage {
   void FocusSessionsNav();
   // The same for the API keys row, as the API keys page closes.
   void FocusApiKeysNav();
+  // The Custom domain row after it, while the sidecar's shell has it for this network
+  // (AccountList.h), and the keyboard on it as its page closes.
+  void ShowDomainsNav(bool shown);
+  void FocusDomainsNav();
 
   // Drop the signed-out account's identity. passwordResetUserAuth_ is the dangerous
   // one: SendPasswordReset mails a link to it, so a leftover value mails the
@@ -160,6 +164,7 @@ class AccountPage {
   winrt::Microsoft::UI::Xaml::Controls::Button sessionsNavButton_{nullptr};
   bool apiKeysNavBuilt_ = false;
   winrt::Microsoft::UI::Xaml::Controls::Button apiKeysNavButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button domainsNavButton_{nullptr};
   // one-shot: the "nothing has been requested yet" states, applied by
   // ApplyStrings so a load is not needed to make the card readable
   bool initialStatesApplied_ = false;

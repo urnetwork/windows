@@ -26,6 +26,9 @@ class AccountList final : public Screen {
 
  private:
   void Draw();
+  // The page Account's own rows are the window's (AccountPage.h), but for the one to the
+  // network's own domains: a Team's are in Team.
+  void TellPage();
 
   // the controller's row for what is open, "" for none
   std::string openId_;

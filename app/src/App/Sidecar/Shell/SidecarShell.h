@@ -74,6 +74,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     std::function<void()> uncover;
     // keeps the window out of screenshots, recordings and shared screens, or no more
     std::function<void(bool leave)> leaveOutOfCapture;
+    // the page Account has a row to the network's own domains, or none
+    std::function<void(bool shown)> accountDomains;
     // what the plans need of the app around the sidecar (Plans.h)
     Plans::Callbacks plans;
     // SettingsGroups says something new

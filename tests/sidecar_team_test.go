@@ -170,3 +170,40 @@ func TestSidecarEnclaveDeletionAsksFirst(t *testing.T) {
 		t.Error("closing the question doesn't cancel the deletion")
 	}
 }
+
+// Every plan has own domains. A network that is no Team has them behind the person's own page
+// Account, by the sdk's word alone, and the page is the one a Team has.
+func TestSidecarOwnDomainsWithoutATeam(t *testing.T) {
+	list := StripComments(ReadAppSource(t, "Sidecar/Shell/AccountList.cpp"))
+	tell := DefinitionBody(t, "AccountList.cpp", list, "void AccountList::TellPage() {")
+	ProvideRequireOrder(t, "TellPage", tell, "bool domains = false;", "row.id == urnet::SidecarAccountRowDomains")
+	ProvideRequireOrder(t, "TellPage", tell, "row.id == urnet::SidecarAccountRowDomains", "context().accountDomains(domains);")
+	if strings.Count(list, "TellPage();") != 2 {
+		t.Error("Account's list doesn't tell the page of each change of its rows")
+	}
+
+	page := StripComments(ReadAppSource(t, "AccountPage.cpp"))
+	row := DefinitionBody(t, "AccountPage.cpp", page, "void AccountPage::ShowDomainsNav(bool shown) {")
+	ProvideRequireOrder(t, "ShowDomainsNav", row, "host.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);", `Loc("team_custom_domain")`)
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenOwnDomains() {")
+	ProvideRequireOrder(t, "OpenOwnDomains", open, `sidecarShell_->OpenOver({urnw::sidecar::account::kTeamDomains, ""}`, "FocusDomainsNav();")
+	// it is a screen of the shell, so the row goes with the shell
+	ProvideRequireOrder(t, "OnSidecarChanged", DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnSidecarChanged() {"),
+		"sidecarShell_.reset();", "account_->ShowDomainsNav(false);")
+
+	// what is offered hangs on the reason why nothing may be changed, never on a Team
+	domains := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamDomainsScreen.cpp"))
+	domains, _, _ = strings.Cut(domains, "Domain SampleDomain(")
+	for _, want := range []string{"mayChange_ = snapshot && snapshot->change_reason_id.empty();", "reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotUnread",
+		"if (shown && !snapshot->whole)"} {
+		if !strings.Contains(domains, want) {
+			t.Errorf("the domains' page has no %s", want)
+		}
+	}
+	for _, never := range []string{"is_team", "team_failed", "team_none"} {
+		if strings.Contains(domains, never) {
+			t.Errorf("the domains' page asks whether there is a Team: %s", never)
+		}
+	}
+}

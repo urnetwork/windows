@@ -59,8 +59,10 @@ class TeamDomainsScreen final : public ControllerScreen<Controller, Snapshot> {
     mayChange_ = snapshot && snapshot->change_reason_id.empty();
 
     std::vector<kit::Item> items;
-    items.push_back(
-        ReadItem(snapshot, TeamReadWords(snapshot ? snapshot->read : std::nullopt, Loc("compute_breakdown_empty"))));
+    ReadWords words = TeamReadWords(snapshot ? snapshot->read : std::nullopt, Loc("compute_breakdown_empty"));
+    // the network may be no Team
+    words.failed = std::wstring(Loc("something_went_wrong"));
+    items.push_back(ReadItem(snapshot, std::move(words)));
     std::vector<kit::Row> rows;
     for (const Domain& domain : domains_) {
       rows.push_back({.key = domain.domain,
@@ -76,8 +78,10 @@ class TeamDomainsScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown && !snapshot->whole) items.push_back(NoteItem("verified-only", Loc("team_domains_verified_only")));
     column_.Show(std::move(items));
 
-    if (snapshot && snapshot->change_reason_id != urnet::SidecarTeamNotRole) {
-      column_.SetWords(TeamReason(snapshot->change_reason_id));
+    // what a plan allows is said once the plan was read
+    const std::string reason = snapshot ? snapshot->change_reason_id : urnet::SidecarTeamNotUnread;
+    if (reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotUnread) {
+      column_.SetWords(TeamReason(reason));
       page().SetFoot({{.label = Loc("team_domain_add"),
                        .run = [this] { Act([](const Controller& c) { c.openAdd(); }); },
                        .enabled = mayChange_ && !snapshot->full}});
@@ -281,6 +285,16 @@ void AddTeamDomains(Areas& areas) {
   removes.removal->domain = "northwind.example";
   removes.removal->state_id = urnet::SidecarTeamStepConfirm;
   add("team-domain-remove", std::move(removes));
+  // a network that is no Team, from the page Account
+  Snapshot own = Sample();
+  own.whole = false;
+  own.domains = urnet::SidecarTeamDomainRowList{SampleDomain("northwind.example", urnet::SidecarTeamDomainVerified),
+                                                SampleDomain("new.example", urnet::SidecarTeamDomainMissing)};
+  for (const auto& [name, open] : {std::pair{"own-domains", ""}, std::pair{"own-domain", "northwind.example"}}) {
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail = MakesSample<TeamDomainsScreen>(own),
+                            .at = {{"account", ""}, {kTeamDomains, open}}});
+  }
 }
 
 }  // namespace urnw::sidecar::account

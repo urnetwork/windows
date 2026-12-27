@@ -58,6 +58,7 @@ constexpr wchar_t kReferralsGlyph[] = L"\uEB51";  // Heart
 // API keys are Code: the row is about the API, and the key mark is the sign-in
 // methods' (SettingsPage.cpp kSignInMethodGlyph)
 constexpr wchar_t kApiKeysGlyph[] = L"\uE943";  // Code
+constexpr wchar_t kDomainsGlyph[] = L"\uE774";  // Globe
 
 // apple AccountNavStackView.needsNameClaim: true when the account carries NONE
 // of the identity methods, i.e. it is still on its auto-generated name. A
@@ -169,6 +170,25 @@ void AccountPage::BuildApiKeysNav() {
 
 void AccountPage::FocusApiKeysNav() {
   if (apiKeysNavButton_) apiKeysNavButton_.Focus(FocusState::Programmatic);
+}
+
+// The network's own domains (TM9, a screen of the sidecar's shell), for a network that
+// is no Team: a Team has them in Team. Built at the first time it is there.
+void AccountPage::ShowDomainsNav(bool shown) {
+  auto host = w_.AccountDomainsNavHost();
+  host.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+  if (!shown || domainsNavButton_) return;
+  rows::SetPaneMode(true);
+  auto card = rows::Card(host);
+  TextBlock unused{nullptr};
+  domainsNavButton_ = rows::NavRow(card, kit::MakeRowGlyph(kDomainsGlyph), Loc("team_custom_domain"), unused);
+  Automation::AutomationProperties::SetAutomationId(domainsNavButton_, L"acceptance.account.domains");
+  domainsNavButton_.Click([this](auto const&, auto const&) { w_.OpenOwnDomains(); });
+  rows::SetPaneMode(false);
+}
+
+void AccountPage::FocusDomainsNav() {
+  if (domainsNavButton_) domainsNavButton_.Focus(FocusState::Programmatic);
 }
 
 // ---- the profile name's explicit edit mode (R4) ----------------------------

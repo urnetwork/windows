@@ -167,6 +167,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   // also closes a create sheet still up and wipes its key.
   void OpenApiKeys();
   void CloseApiKeys();
+  // The network's own domains, from Account's Custom domain row: a screen of the sidecar's
+  // shell over Account, and Back leads to the row.
+  void OpenOwnDomains();
   // The feedback page, from Settings' Rate URnetwork.
   void OpenSurvey();
   // Looks for a newer release, on Settings at the row that says what it finds.

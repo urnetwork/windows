@@ -2575,6 +2575,7 @@ void MainWindow::OnSidecarChanged() {
     settings_->ShowSurveyRow(false);
     settings_->ShowStartupSidecarLine(false);
     settings_->ShowSidecarRows({});
+    account_->ShowDomainsNav(false);
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
     ApplyBreakpoint();
@@ -2634,6 +2635,10 @@ void MainWindow::OpenSidecarShell() {
        .leaveOutOfCapture =
            [weak](bool leave) {
              if (auto self = weak.get()) self->LeaveOutOfCapture(leave);
+           },
+       .accountDomains =
+           [weak](bool shown) {
+             if (auto self = weak.get()) self->account_->ShowDomainsNav(shown);
            },
        .plans =
            {.readAccount =
@@ -2884,6 +2889,13 @@ void MainWindow::CloseApiKeys() {
   AccountView().Visibility(Visibility::Visible);
   // keyboard focus back on the row that opened the page
   account_->FocusApiKeysNav();
+}
+
+void MainWindow::OpenOwnDomains() {
+  if (!sidecarShell_) return;
+  sidecarShell_->OpenOver({urnw::sidecar::account::kTeamDomains, ""}, [weak = get_weak()] {
+    if (auto self = weak.get()) self->account_->FocusDomainsNav();
+  });
 }
 
 // ---- the Licenses page (reached from Settings' Licenses row) -----------------

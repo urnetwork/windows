@@ -55,6 +55,11 @@ urnet::SidecarAccountRowsSnapshot AccountRows() {
   add("settings", "app");
   add("developer", "app");
   snapshot.rows = std::move(rows);
+  urnet::SidecarAccountRow domains;
+  domains.id = urnet::SidecarAccountRowDomains;
+  domains.group_id = "account";
+  domains.enabled = true;
+  snapshot.page_rows = urnet::SidecarAccountRowList{domains};
   return snapshot;
 }
 

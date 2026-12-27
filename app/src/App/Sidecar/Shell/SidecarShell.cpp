@@ -439,6 +439,11 @@ ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
           },
       .plans = plans_,
       .settingsWaiting = settingsWaiting_,
+      .accountDomains =
+          [weak](bool shown) {
+            const auto self = weak.lock();
+            if (self && !self->ended_ && self->callbacks_.accountDomains) self->callbacks_.accountDomains(shown);
+          },
   };
 }
 
@@ -488,7 +493,8 @@ void SidecarShell::Show() {
     return nullptr;
   };
   // the first is made in any case: what stands over it may act on it
-  if (panes.showsSide) FirstOf(panes.section);
+  // it, and Account's list says which rows the page Account has
+  if (panes.showsSide || panes.section == Section::Account) FirstOf(panes.section);
   const std::shared_ptr<Screen> list = screenAt(stands.list);
   const std::shared_ptr<Screen> page = screenAt(stands.page);
   const Route& destination = stands.destination;

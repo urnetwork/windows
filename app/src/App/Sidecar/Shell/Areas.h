@@ -63,6 +63,9 @@ struct ScreenContext {
   // How many settings wait for the person since a device was removed; null in a page that
   // leads to none of the shell's (SettingsToConfirm.h).
   std::shared_ptr<settings::SettingsWaiting> settingsWaiting = {};
+  // Whether the person's own page Account leads to the network's own domains: told by
+  // Account's list. Empty where nothing stands beside a list.
+  std::function<void(bool)> accountDomains = {};
 };
 
 // Goes on with the session of one of this device's agents, in Bot.

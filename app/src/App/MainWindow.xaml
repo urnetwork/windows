@@ -2786,6 +2786,10 @@
                                      AccountPage::BuildApiKeysNav) -->
                                 <StackPanel x:Name="AccountApiKeysNavHost" />
 
+                                <!-- Custom domain: one row to a screen of the sidecar's
+                                     shell (AccountPage::ShowDomainsNav) -->
+                                <StackPanel x:Name="AccountDomainsNavHost" Visibility="Collapsed" />
+
                                 <!-- security: login methods, auth code, client id,
                                      all moved out of Settings -->
                                 <StackPanel x:Name="AccountSecurityHost" />
