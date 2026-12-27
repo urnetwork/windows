@@ -246,7 +246,8 @@ func TestSidecarFileDocumentPicture(t *testing.T) {
 	}
 	pdf := fileDocumentSources(t)["FilePdf"]
 	words := DefinitionBody(t, "FilePdf.cpp", pdf, "void FilePdf::PaintWords(")
-	requireInOrder(t, "PaintWords", words, "std::exchange(painted_, key) == key", "PaintFileWords(", "caller.putWords(png);")
+	requireInOrder(t, "PaintWords", words, "std::exchange(painted_, asked) == asked", "PaintFileWords(",
+		"words.text != painted.text", "caller.putWords(png);")
 	marks := DefinitionBody(t, "FilePdf.cpp", pdf, "void FilePdf::DrawMarks(")
 	ProvideRequire(t, "DrawMarks", marks, "field.is_secret ?")
 }

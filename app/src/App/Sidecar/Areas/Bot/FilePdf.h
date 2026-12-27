@@ -138,7 +138,8 @@ class FilePdf : public std::enable_shared_from_this<FilePdf> {
   std::vector<std::shared_ptr<Page>> free_;
   std::map<std::string, Typing> typing_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer rest_{nullptr};
-  std::string painted_;
+  // the revision whose words were painted
+  int64_t painted_ = -1;
 
   // in a narrow window the form stands in the place of the pages
   bool filling_ = false;

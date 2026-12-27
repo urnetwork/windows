@@ -226,7 +226,8 @@ void FilePdf::Show(const urnet::FileDocument& document, bool editable) {
     list_.ItemsSource(winrt::single_threaded_vector(std::move(pages)));
   }
   if (!read_ || *read_ != pdf_->file_revision) ReadFile();
-  if (std::exchange(revision_, document.revision) != document.revision) {
+  // while a field's words are to be painted, the file has neither taken nor refused them
+  if (std::exchange(revision_, document.revision) != document.revision && !pdf_->words) {
     // what was sent stands in the file now, or the file said no: the field shows which
     for (const urnet::FilePdfField& field : ValuesOf(pdf_->fields)) {
       const auto typed = typing_.find(field.name);
@@ -268,17 +269,22 @@ void FilePdf::ReadFile() {
 
 // Letters that the form has no font for: painted here, and put into its field as a picture.
 void FilePdf::PaintWords() {
-  if (!pdf_->words) {
-    painted_.clear();
-    return;
-  }
-  const urnet::FileWords& words = *pdf_->words;
-  const std::string key = std::to_string(words.width) + "x" + std::to_string(words.height) + " " +
-                          std::to_string(words.size) + (words.is_long ? " long " : " ") + words.text;
-  if (std::exchange(painted_, key) == key) return;
-  PaintFileWords(words, [file = host_.file](FileBytes png) {
+  // once for each time that the file asks
+  const int64_t asked = pdf_->words ? revision_ : -1;
+  if (std::exchange(painted_, asked) == asked || !pdf_->words) return;
+  PaintFileWords(*pdf_->words, [file = host_.file, painted = *pdf_->words](FileBytes png) {
     // empty where they can't be painted: the file says so then
-    file->Act([png = std::move(png)](const FileCaller& caller) { caller.putWords(png); });
+    file->Act([png = std::move(png), painted](const FileCaller& caller) {
+      // other words may stand in the field by now, and these are never put there for them
+      const auto view = caller.getView();
+      if (!view || !view->document || !view->document->pdf || !view->document->pdf->words) return;
+      const urnet::FileWords& words = *view->document->pdf->words;
+      if (words.text != painted.text || words.width != painted.width || words.height != painted.height ||
+          words.size != painted.size || words.is_long != painted.is_long) {
+        return;
+      }
+      caller.putWords(png);
+    });
   });
 }
 
