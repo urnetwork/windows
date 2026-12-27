@@ -85,6 +85,12 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     allowedMail_ = &Hold<AllowedMail, AllowedSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailAllowedViewController(api); },
         [this](const AllowedSnapshot* snapshot) { ShowAllowed(snapshot); });
+    Hold<urnet::SidecarBrowsersViewController, urnet::SidecarBrowsersSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openBrowsersViewController(api); },
+        [this](const urnet::SidecarBrowsersSnapshot* snapshot) {
+          fillsBrowsers_ = snapshot && snapshot->blocked != urnet::SidecarBrowsersBlockedApp;
+          if (drawn_) Redraw();
+        });
   }
 
   void ShowAllowed(const AllowedSnapshot* snapshot) {
@@ -193,6 +199,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .end = kit::End::Go(),
                     .press = [this] { context().open({place::kMailTools}); }});
     items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
+    AddFillRows(items);
     const bool turningOff = IsBusy() && now.act == urnet::SidecarMailRecordsActTurnOff;
     if (now.can_turn_off || turningOff) {
       items.push_back({.key = "turn-off-network",
@@ -201,6 +208,19 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                               .danger = true,
                                               .busy = turningOff}}}});
     }
+  }
+
+  // What fills in logins outside Burner: web browsers.
+  void AddFillRows(std::vector<kit::Item>& items) {
+    std::vector<kit::Row> rows;
+    if (fillsBrowsers_) {
+      rows.push_back({.key = place::kBrowsers,
+                      .title = Loc("browsers_title"),
+                      .supporting = Loc("browsers_line"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kBrowsers}); }});
+    }
+    if (!rows.empty()) items.push_back({.key = "fill", .part = kit::Group{std::move(rows)}});
   }
 
   // What the question says of the network's own domains, whose MX records the person keeps.

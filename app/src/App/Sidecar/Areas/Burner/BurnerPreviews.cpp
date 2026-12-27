@@ -766,6 +766,18 @@ void AddPreviews(Areas& areas) {
       {"key":"i2","version":1,"name":"Newsletters","address":"news@lee.ur.xyz"},
       {"key":"i3","version":1,"name":"Family","address":"family@lee.ur.xyz","group_repo_id":"r1"}])"));
 
+  const Route browsers{place::kBrowsers};
+  constexpr const char* kStores =
+      R"("stores":[{"name":"Chrome","url":"https://example.com/a"},{"name":"Firefox","url":"https://example.com/b"}])";
+  add("browsers", browsers, PreviewBrowsers,
+      With(std::string(R"("browsers":[{"id":"1","name":"Firefox","paired_millis":1766000000000,"can_act":true,"used_millis":1766700000000},
+      {"id":"2","name":"Edge","paired_millis":1766000000000,"can_act":true}],)") + kStores));
+  add("browsers-none", browsers, PreviewBrowsers,
+      With(std::string(R"("read":{"state":"empty","stale":"none"},)") + kStores));
+  const Route passkey{place::kPasskeyUse, "l1"};
+  add("passkey-use", passkey, PreviewPasskeyUse,
+      With(R"("site":"shop.example","username":"sam@lee.ur.xyz","url":"https://shop.example","ready":false,"can_connect":true)"));
+
   const Route cleanup{place::kCleanup};
   add("cleanup", cleanup, PreviewCleanup,
       With(R"("page":"card","index":0,"resumed":true,"can_back":true,)" + SenderCards()));

@@ -25,6 +25,7 @@
 #include "ReengageReminders.h"
 #include "SdkHost.h"
 #include "Sidecar/Areas/Bot/LeftOpenNotice.h"
+#include "Sidecar/Areas/Burner/BrowserWatch.h"
 #include "Sidecar/Areas/Bot/ProviderNotices.h"
 #include "Sidecar/Areas/Programs/ProgramNotices.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -61,6 +62,8 @@ class AppController {
   // The app's sidecar and the gate over its screens, closed as the app ships
   // (Sidecar/Host/SidecarHost.h).
   sidecar::SidecarHost& sidecarHost() { return sidecar_; }
+  // The web browsers that ask to use Burner (Sidecar/Areas/Burner/BrowserWatch.h).
+  const std::shared_ptr<sidecar::burner::BrowserWatch>& browserWatch() const { return browserWatch_; }
   // The sign-in through a Team's own identity provider, of the sign-in screen.
   TeamSignIn& teamSignIn() { return teamSignIn_; }
   // The subscription balance / plan store (fetch + polling; Phase 1 keystone).
@@ -451,6 +454,7 @@ class AppController {
   std::unique_ptr<sidecar::bot::ProviderNotices> providerNotices_;
   std::string noticedProvider_;
   std::unique_ptr<sidecar::bot::LeftOpenNotice> leftOpenNotice_;
+  std::shared_ptr<sidecar::burner::BrowserWatch> browserWatch_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;

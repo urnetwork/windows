@@ -126,6 +126,9 @@ void SidecarShell::Build() {
   signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
   privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
   privateInput_->OnHost();
+  if (callbacks_.browsers) {
+    browserAsk_ = std::make_unique<burner::BrowserAsk>(frame_.content, ContextFor({}), callbacks_.browsers);
+  }
   plans_->OnHost();
   settingsWaiting_->OnHost();
   Fit();
@@ -355,6 +358,7 @@ std::string SidecarShell::End() {
 
   signOut_.reset();
   privateInput_.reset();
+  browserAsk_.reset();
   planSheet_.reset();
   // the screens first, with their controllers
   inSight_ = {};

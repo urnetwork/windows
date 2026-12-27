@@ -58,6 +58,9 @@ ScreenPtr MakeRecords(const ScreenContext& context);
 ScreenPtr MakeCleanup(const ScreenContext& context);
 ScreenPtr MakeBlocked(const ScreenContext& context);
 ScreenPtr MakeRules(const ScreenContext& context);
+// The web browsers that fill in logins, and how to use one saved passkey.
+ScreenPtr MakeBrowsers(const ScreenContext& context);
+ScreenPtr MakePasskeyUse(const ScreenContext& context);
 
 void AddPreviews(Areas& areas);
 // Each draws a snapshot a preview wrote, as JSON, without a controller.
@@ -89,5 +92,7 @@ ScreenPtr PreviewAllowedDomains(const ScreenContext& context, const std::string&
 ScreenPtr PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 ScreenPtr PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 ScreenPtr PreviewRules(const ScreenContext& context, const std::string& rules);
+ScreenPtr PreviewBrowsers(const ScreenContext& context, const std::string& browsers);
+ScreenPtr PreviewPasskeyUse(const ScreenContext& context, const std::string& passkey);
 
 }  // namespace urnw::sidecar::burner

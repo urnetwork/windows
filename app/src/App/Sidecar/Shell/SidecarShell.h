@@ -29,6 +29,7 @@
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
+#include "Sidecar/Areas/Burner/BrowserAsk.h"
 #include "Sidecar/Areas/Settings/PrivateInput.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
 #include "Sidecar/Core/AccountSignIn.h"
@@ -80,6 +81,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     // the network has now stands everywhere.
     std::function<void()> editName;
     std::function<void(const std::string& name)> nameChanged;
+    // the browsers that ask to use Burner, the app's one watch of them; null in a preview
+    std::shared_ptr<burner::BrowserWatch> browsers;
     // what the plans need of the app around the sidecar (Plans.h)
     Plans::Callbacks plans;
     // SettingsGroups says something new
@@ -214,6 +217,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // before the screens, which listen to it
   std::shared_ptr<Plans> plans_;
   std::shared_ptr<settings::SettingsWaiting> settingsWaiting_;
+  std::unique_ptr<burner::BrowserAsk> browserAsk_;
   // the network's name, between its page and the window
   const std::shared_ptr<NameLink> name_ = std::make_shared<NameLink>();
   std::shared_ptr<const std::function<void()>> settingsListening_;

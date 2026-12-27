@@ -88,6 +88,9 @@ constexpr int kBalloonProvider = 11;
 // The weekly digest of what is left open (Sidecar/Areas/Bot/LeftOpenNotice.h): its click
 // opens the list.
 constexpr int kBalloonLeftOpen = 12;
+
+// a web browser asks to use Burner: its click brings the window, which has the question
+constexpr int kBalloonBrowser = 13;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -270,6 +273,7 @@ void AppController::Start() {
     if (tag == kBalloonProgram) OpenProgram(noticedProgram_);
     if (tag == kBalloonProvider) OpenProvider(noticedProvider_);
     if (tag == kBalloonLeftOpen) OpenLeftOpen();
+    if (tag == kBalloonBrowser) ShowWindow(nullptr);
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -396,6 +400,11 @@ void AppController::Start() {
                           return tray_.ShowBalloon(title, text, kBalloonLeftOpen);
                         },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
+  browserWatch_ = std::make_shared<sidecar::burner::BrowserWatch>(
+      sidecar_, sidecar::burner::BrowserWatch::Callbacks{
+                    .show = [this](const std::wstring& title) { tray_.ShowBalloon(Localized("app_name"), title, kBalloonBrowser); },
+                    .withdraw = [this] { tray_.HideBalloon(kBalloonBrowser); },
+                    .inFront = [this] { return windowShown_ && !windowMinimized_ && windowFocused_; }});
 
   // Every connect entry point (button, hero, tray, location and peer rows)
   // asks the sdk's start gate before it starts anything (SdkHost::
@@ -787,6 +796,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   programNotices_.reset();
   providerNotices_.reset();
   leftOpenNotice_.reset();
+  browserWatch_.reset();
   // The sidecar's work ends with the app, once its pages are gone, which hold its
   // controllers. It ends on its own threads, beside the service's stop, and is
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
@@ -887,6 +897,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (programNotices_) programNotices_->OnHost();
             if (providerNotices_) providerNotices_->OnHost();
             if (leftOpenNotice_) leftOpenNotice_->OnHost();
+            if (browserWatch_) browserWatch_->OnHost();
           },
   };
 }

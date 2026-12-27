@@ -262,7 +262,6 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     rows.push_back({.key = "login:" + login.key,
                     .title = words.isAddress ? AddressText(words.title) : NameText(words.title),
                     .supporting = FactsLine({AddressText(words.under),
-                                             login.has_passkey ? Loc("burner_category_passkey") : hstring{},
                                              archived ? Loc("burner_category_burned") : hstring{}}),
                     .end = menu.empty() ? kit::End{} : kit::End::Menu(std::move(menu))});
     if (login.group == urnet::SidecarMailLoginEarlier) {
@@ -275,6 +274,12 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     }
     if (login.has_password) AddSecret(rows, login.key, urnet::SidecarMailSecretPassword, Loc("password_label"));
     if (login.has_code && !archived) AddSecret(rows, login.key, urnet::SidecarMailSecretCode, Loc("burner_code"));
+    if (login.has_passkey) {
+      rows.push_back({.key = "passkey:" + login.key,
+                      .title = Loc("burner_category_passkey"),
+                      .end = kit::End::Go(),
+                      .press = [this, key = login.key] { context().open({place::kPasskeyUse, key}); }});
+    }
     if (Reveals(login.key, urnet::SidecarMailSecretNotes)) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretNotes, Loc("burner_notes"));
     }

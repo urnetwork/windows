@@ -2683,6 +2683,7 @@ void MainWindow::OpenSidecarShell() {
              // the sign-in says the old one until it is renewed
              Sdk().RefreshJwt();
            },
+       .browsers = previewUi_ ? nullptr : urnw::App().browserWatch(),
        .plans =
            {.readAccount =
                 [weak](std::function<void()> then) {
