@@ -994,6 +994,9 @@
     <ClCompile Include="Sidecar\Areas\Bot\FileCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileDocumentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentView.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileElsewhere.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileGrid.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FilePage.cpp" />
@@ -1047,6 +1050,9 @@
     <ClInclude Include="Sidecar\Areas\Bot\FileCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileDocumentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentView.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileElsewhere.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileGrid.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FilePage.h" />
