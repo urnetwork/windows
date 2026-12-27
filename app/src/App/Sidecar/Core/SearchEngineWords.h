@@ -13,6 +13,8 @@ namespace urnw::sidecar {
 inline const char* SearchEngineOffKey(std::string_view state) {
   if (state.empty()) return nullptr;
   if (state == "team_off") return "models_search_engine_team_off";
+  // the person's own switch, or their Team's: the sentence has the tier's name, not the company's
+  if (state == "tier_off") return "models_search_engine_tier_off";
   return "models_search_engine_not_offered";
 }
 

@@ -364,6 +364,8 @@ void SearchCases() {
   }
   Check(!SearchEngineOffKey(""), "a company that is offered can be chosen");
   Check(SearchEngineOffKey("team_off") == std::string("models_search_engine_team_off"), "the team's rule is told");
+  Check(SearchEngineOffKey("tier_off") == std::string("models_search_engine_tier_off"),
+        "one whose privacy tier is off says so");
   Check(SearchEngineOffKey("not_offered") == std::string("models_search_engine_not_offered") &&
             SearchEngineOffKey("a_newer_one") == std::string("models_search_engine_not_offered"),
         "one that is off can't be chosen, whatever the reason");

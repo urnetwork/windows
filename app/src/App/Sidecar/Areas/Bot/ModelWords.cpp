@@ -2,6 +2,7 @@
 #include "pch.h"
 
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Globalization.NumberFormatting.h>
@@ -279,7 +280,11 @@ hstring SearchEngineName(const urnet::SidecarModelSearchEngineRow& engine) {
 hstring SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRow>& engines, size_t at) {
   const urnet::SidecarModelSearchEngineRow& engine = engines[at];
   const hstring name = SearchEngineName(engine);
-  if (const char* off = SearchEngineOffKey(engine.state_id)) return Say(off, InSentence(name));
+  if (const char* off = SearchEngineOffKey(engine.state_id)) {
+    if (engine.state_id != urnet::SidecarModelSearchEngineTierOff) return Say(off, InSentence(name));
+    const hstring tier = TierPill(engine.tier_id).text;
+    return tier.empty() ? Say("models_search_engine_not_offered", InSentence(name)) : Say(off, InSentence(tier));
+  }
   if (engine.id != urnet::SidecarModelSearchEngineAuto) {
     const std::optional<int64_t> nanoUsd = NanoUsdOf(engine.usd_per_search);
     const hstring price = nanoUsd && 0 < *nanoUsd
