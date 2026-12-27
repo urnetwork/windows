@@ -177,12 +177,14 @@
            version.lib: ServiceSetup.cpp reads ProductVersion resources
            (GetFileVersionInfoW / VerQueryValueW) for the mismatch banner.
            wtsapi32.lib: TrayIcon.cpp hears the session's lock.
-           comctl32.lib: QuitQuestion.cpp's TaskDialogIndirect, of the version app.manifest names. -->
+           comctl32.lib: QuitQuestion.cpp's and PasskeyPlugin.cpp's TaskDialogIndirect, of the version app.manifest names. -->
       <!-- ZXing.lib: the QR decoder behind the extender import sheet (K8). -->
       <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;wtsapi32.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
-      <AdditionalManifestFiles>app.manifest</AdditionalManifestFiles>
+      <!-- UrnIdentityManifest: what names the identity package, from build.ps1 -IdentityPublisher
+           (tools\identity-package.ps1). Unset, the program has no package identity. -->
+      <AdditionalManifestFiles>app.manifest;$(UrnIdentityManifest)</AdditionalManifestFiles>
     </Manifest>
     <PostBuildEvent>
       <Command>copy /y "$(UrnSdkDir)URnetworkSdk.dll" "$(OutDir)"</Command>
@@ -256,6 +258,7 @@
   <ItemGroup>
     <ClCompile Include="pch.cpp"><PrecompiledHeader>Create</PrecompiledHeader></ClCompile>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="NativeHost.cpp" />
     <ClCompile Include="App.xaml.cpp"><DependentUpon>App.xaml</DependentUpon></ClCompile>
     <ClCompile Include="MainWindow.xaml.cpp"><DependentUpon>MainWindow.xaml</DependentUpon></ClCompile>
     <!-- per-destination units split out of MainWindow.xaml.cpp -->
@@ -698,6 +701,7 @@
     <ClInclude Include="BridgeTrampoline.h" />
     <ClInclude Include="WindowShell.h" />
     <ClInclude Include="MobileBroadband.h" />
+    <ClInclude Include="NativeHost.h" />
     <!-- header-only and WinRT-free: tools/network-country-tests.cpp runs it -->
     <ClInclude Include="NetworkCountryWatch.h" />
     <!-- header-only and WinRT-free: tools/log-upload-tests.cpp runs it -->
@@ -977,7 +981,12 @@
     <ClCompile Include="Sidecar\Areas\Burner\NewCategoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\PasskeyPlugin.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\PasskeyPluginScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLogin.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginPlatform.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\QuickLoginScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SpamScreen.cpp" />
@@ -994,7 +1003,15 @@
     <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
     <ClInclude Include="Sidecar\Areas\Burner\OutgoingRules.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPlugin.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPluginAbi.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-passkey-plugin-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Burner\PasskeyPluginRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLogin.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginPlatform.h" />
+    <!-- header-only and WinRT-free: tools/sidecar-quick-login-tests.cpp runs it -->
+    <ClInclude Include="Sidecar\Areas\Burner\QuickLoginRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Beside App/app.manifest in URnetwork.exe, in a build with the identity package alone: it names the
+     package whose identity the program takes (AppxManifest.xml). tools/identity-package.ps1 fills in
+     the publisher.
+     SPDX-License-Identifier: MPL-2.0 -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <msix xmlns="urn:schemas-microsoft-com:msix.v1"
+        publisher="@PUBLISHER@"
+        packageName="URnetwork.Desktop"
+        applicationId="URnetwork" />
+</assembly>

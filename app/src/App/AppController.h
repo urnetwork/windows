@@ -26,6 +26,8 @@
 #include "Sidecar/Areas/Bot/LeftOpenNotice.h"
 #include "Sidecar/Areas/Burner/BrowserWatch.h"
 #include "Sidecar/Areas/Bot/ProviderNotices.h"
+#include "Sidecar/Areas/Burner/PasskeyPlugin.h"
+#include "Sidecar/Areas/Burner/QuickLogin.h"
 #include "Sidecar/Areas/Programs/ProgramNotices.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "SlowInternet.h"
@@ -394,6 +396,10 @@ class AppController {
   std::string noticedProvider_;
   std::unique_ptr<sidecar::bot::LeftOpenNotice> leftOpenNotice_;
   std::shared_ptr<sidecar::burner::BrowserWatch> browserWatch_;
+  // the search window for a login, over any program
+  std::unique_ptr<sidecar::burner::QuickLogin> quickLogin_;
+  // what Windows asks for a passkey, in an app with a package identity
+  std::unique_ptr<sidecar::burner::PasskeyPlugin> passkeyPlugin_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;

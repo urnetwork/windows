@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Burner/AllowedDomains.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/PasskeyPlugin.h"
 #include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::burner {
@@ -199,7 +200,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .end = kit::End::Go(),
                     .press = [this] { context().open({place::kMailTools}); }});
     items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
-    AddFillRows(items);
+    AddLoginRows(items);
     const bool turningOff = IsBusy() && now.act == urnet::SidecarMailRecordsActTurnOff;
     if (now.can_turn_off || turningOff) {
       items.push_back({.key = "turn-off-network",
@@ -210,9 +211,21 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     }
   }
 
-  // What fills in logins outside Burner: web browsers.
-  void AddFillRows(std::vector<kit::Item>& items) {
-    std::vector<kit::Row> rows;
+  // Where the logins are used outside of the app: in any program, in Windows' own passkey
+  // window, and in web browsers.
+  void AddLoginRows(std::vector<kit::Item>& items) {
+    std::vector<kit::Row> rows{{.key = place::kQuickLogin,
+                                .title = Loc("quick_login_title"),
+                                .supporting = Loc("quick_login_line"),
+                                .end = kit::End::Go(),
+                                .press = [this] { context().open({place::kQuickLogin}); }}};
+    if (PasskeyPlugin::Current()) {
+      rows.push_back({.key = place::kPasskeysInWindows,
+                      .title = Loc("passkey_system_title"),
+                      .supporting = Loc("passkey_system_line"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({place::kPasskeysInWindows}); }});
+    }
     if (fillsBrowsers_) {
       rows.push_back({.key = place::kBrowsers,
                       .title = Loc("browsers_title"),
@@ -220,7 +233,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                       .end = kit::End::Go(),
                       .press = [this] { context().open({place::kBrowsers}); }});
     }
-    if (!rows.empty()) items.push_back({.key = "fill", .part = kit::Group{std::move(rows)}});
+    items.push_back({.key = "logins", .part = kit::Group{std::move(rows)}});
   }
 
   // What the question says of the network's own domains, whose MX records the person keeps.

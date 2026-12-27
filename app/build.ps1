@@ -36,6 +36,11 @@ param(
   [string]$GoApps = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
+  # The Subject of that certificate, to the letter: builds the identity package
+  # beside the app and names it in URnetwork.exe (SIGNING.md section 3). Without
+  # it the app has no package identity, as before, and nothing of Passkeys in
+  # Windows.
+  [string]$IdentityPublisher = $env:URN_IDENTITY_PUBLISHER,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
   # default binding (it is only populated once the script body runs), so a default
   # of "$PSScriptRoot\build\out" here silently becomes "\build\out" (= C:\build\out)
@@ -161,6 +166,16 @@ if ($Version -eq "0.0.0-0") {
     $urVersion.UrMsiVersion)
 }
 $env:URN_VERSION = $Version
+
+# What names the identity package in URnetwork.exe, and the package's own manifest.
+$identityDir = Join-Path $PSScriptRoot "build\identity"
+if ($IdentityPublisher) {
+  $identityVersion = if ($Version -eq "0.0.0-0") { "0.0.1.0" } else {
+    "$($urVersion.UrVersionMajor).$($urVersion.UrVersionMinor).$($urVersion.UrVersionPatch).$($urVersion.UrVersionBuild)"
+  }
+  & (Join-Path $PSScriptRoot "tools\identity-package.ps1") -Publisher $IdentityPublisher -Version $identityVersion -OutDir $identityDir
+  $urMsbuildArgs += "/p:UrnIdentityManifest=$(Join-Path $identityDir "identity.manifest")"
+}
 
 # Protocol v3 is only safe to roll out if an MSI upgrade replaces the service
 # process, not merely the files underneath the old process. Keep the WiX
@@ -291,6 +306,20 @@ foreach ($platform in $Platforms) {
     # The driver additionally needs Microsoft's signature - see SIGNING.md and
     # step 4b; that submission is a separate offline step, and the signed .sys
     # replaces the one signed here before packaging.
+  }
+
+  # 4a. The identity package, beside the app: the MSI installs it as a file and
+  #     registers nothing (SIGNING.md section 3).
+  $identityPackage = Join-Path $bin "URnetwork.Identity.msix"
+  if (Test-Path $identityPackage) { Remove-Item $identityPackage -Force }
+  if ($IdentityPublisher) {
+    & (Join-Path $PSScriptRoot "tools\identity-package.ps1") -Publisher $IdentityPublisher -Version $identityVersion `
+      -OutDir $identityDir -Pack $identityPackage
+    if ($SignThumbprint) {
+      signtool sign /sha1 $SignThumbprint /fd SHA256 `
+        /tr http://timestamp.digicert.com /td SHA256 $identityPackage
+      if ($LASTEXITCODE -ne 0) { throw "the identity package isn't signed: is '$IdentityPublisher' the certificate's Subject?" }
+    }
   }
 
   # 4b. The Microsoft-signed driver, when the signing pipeline staged one
