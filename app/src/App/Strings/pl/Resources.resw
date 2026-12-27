@@ -25287,7 +25287,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
   </data>
   <data name="publish_name_ended_restarted" xml:space="preserve">
     <value>Zakończono, ponieważ ur lub aplikacja uruchomiły się na komputerze ponownie. Nikt nie może się teraz połączyć.</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
   </data>
   <data name="publish_name_ended_rules" xml:space="preserve">
     <value>Zasady sieci nie pozwalają na tę nazwę, więc nic nie otwarto.</value>
@@ -25418,7 +25418,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
   </data>
   <data name="publish_name_next" xml:space="preserve">
-    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia. Wcześniej nic nie jest otwarte. Nazwa działa, dopóki komputer nie jest uśpiony, i kończy się, gdy ur lub aplikacja uruchomią się tam ponownie.</value>
+    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia. Wcześniej nic nie jest otwarte. Nazwa działa, dopóki komputer nie jest uśpiony, i wraca sama za każdym razem, gdy ur lub aplikacja znów tam działa.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_no_enclave" xml:space="preserve">
@@ -25454,7 +25454,7 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i kończy się, gdy ur lub aplikacja uruchomią się tam ponownie.</value>
+    <value>Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i wraca sama za każdym razem, gdy ur lub aplikacja znów tam działa.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
@@ -25536,6 +25536,34 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
   <data name="publish_name_until_ended" xml:space="preserve">
     <value>Dopóki tego nie zakończę</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
+  </data>
+  <data name="publish_name_waiting_changed" xml:space="preserve">
+    <value>Nie jest otwarte: na porcie jest inny program lub taki, którego komputer nie rozpoznaje. Aby nadać mu nazwę, zatrzymaj to i opublikuj ponownie.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.</comment>
+  </data>
+  <data name="publish_name_waiting_failed" xml:space="preserve">
+    <value>Jeszcze nie otwarte: nie udało się tego otworzyć. Komputer sam spróbuje ponownie.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.</comment>
+  </data>
+  <data name="publish_name_waiting_network" xml:space="preserve">
+    <value>Jeszcze nie otwarte: komputer nadal łączy się z Twoją siecią. Otworzy się samo.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.</comment>
+  </data>
+  <data name="publish_name_waiting_plan" xml:space="preserve">
+    <value>Nie jest otwarte: Twój plan nie pozwala teraz na ten adres. Otworzy się sam, gdy na to pozwoli.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.</comment>
+  </data>
+  <data name="publish_name_waiting_port_closed" xml:space="preserve">
+    <value>Nie jest otwarte: na porcie nie ma programu. Otworzy się samo, gdy program znów będzie działać.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.</comment>
+  </data>
+  <data name="publish_name_waiting_rules" xml:space="preserve">
+    <value>Nie jest otwarte: reguły sieci teraz na to nie pozwalają. Otworzy się samo, gdy na to pozwolą.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.</comment>
+  </data>
+  <data name="publish_name_waiting_taken" xml:space="preserve">
+    <value>Nie jest otwarte: tę nazwę ma inne urządzenie. Otworzy się samo, gdy nazwa będzie wolna.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>Rekordy DNS</value>

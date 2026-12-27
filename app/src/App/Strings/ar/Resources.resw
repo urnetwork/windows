@@ -26338,7 +26338,7 @@
   </data>
   <data name="publish_name_ended_restarted" xml:space="preserve">
     <value>انتهى لأن ur أو التطبيق أُعيد تشغيله على الكمبيوتر. لا يمكن لأحد الوصول إليه الآن.</value>
-    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.</comment>
   </data>
   <data name="publish_name_ended_rules" xml:space="preserve">
     <value>لا تسمح قواعد الشبكة بهذا الاسم، لذلك لم يُفتح شيء.</value>
@@ -26469,7 +26469,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.</comment>
   </data>
   <data name="publish_name_next" xml:space="preserve">
-    <value>بعد ذلك توافق عليه ضمن «الموافقات المعلقة». لا يُفتح شيء قبل ذلك. يعمل الاسم ما دام الكمبيوتر نشطًا، وينتهي عند إعادة تشغيل ur أو التطبيق عليه.</value>
+    <value>بعد ذلك توافق عليه ضمن «الموافقات المعلقة». لا يُفتح شيء قبل ذلك. يعمل الاسم ما دام الكمبيوتر نشطًا، ويعود تلقائيًا كلما عمل ur أو التطبيق عليه من جديد.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_no_enclave" xml:space="preserve">
@@ -26505,7 +26505,7 @@
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.</comment>
   </data>
   <data name="publish_name_own_next" xml:space="preserve">
-    <value>بعد ذلك توافق عليه ضمن «الموافقات المعلقة» وتضبط سجلات DNS الخاصة به. لا يُفتح شيء قبل ذلك. تعمل الصفحة ما دام الكمبيوتر نشطًا، وتنتهي عند إعادة تشغيل ur أو التطبيق عليه.</value>
+    <value>بعد ذلك توافق عليه ضمن «الموافقات المعلقة» وتضبط سجلات DNS الخاصة به. لا يُفتح شيء قبل ذلك. تعمل الصفحة ما دام الكمبيوتر نشطًا، وتعود تلقائيًا كلما عمل ur أو التطبيق عليه من جديد.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.</comment>
   </data>
   <data name="publish_name_own_problem_account" xml:space="preserve">
@@ -26587,6 +26587,34 @@
   <data name="publish_name_until_ended" xml:space="preserve">
     <value>إلى أن أنهيه</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
+  </data>
+  <data name="publish_name_waiting_changed" xml:space="preserve">
+    <value>غير مفتوح: يوجد برنامج آخر على المنفذ، أو برنامج لا يستطيع الكمبيوتر التعرف عليه. لمنحه الاسم، أوقف هذا وانشر من جديد.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.</comment>
+  </data>
+  <data name="publish_name_waiting_failed" xml:space="preserve">
+    <value>غير مفتوح بعد: تعذّر فتحه. سيحاول الكمبيوتر من جديد تلقائيًا.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.</comment>
+  </data>
+  <data name="publish_name_waiting_network" xml:space="preserve">
+    <value>غير مفتوح بعد: لا يزال الكمبيوتر يتصل بشبكتك. سيُفتح تلقائيًا.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.</comment>
+  </data>
+  <data name="publish_name_waiting_plan" xml:space="preserve">
+    <value>غير مفتوح: خطتك لا تسمح بهذا العنوان الآن. سيُفتح تلقائيًا عندما تسمح به.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.</comment>
+  </data>
+  <data name="publish_name_waiting_port_closed" xml:space="preserve">
+    <value>غير مفتوح: لا يوجد برنامج على المنفذ. سيُفتح تلقائيًا عندما يعمل البرنامج من جديد.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.</comment>
+  </data>
+  <data name="publish_name_waiting_rules" xml:space="preserve">
+    <value>غير مفتوح: قواعد الشبكة لا تسمح به الآن. سيُفتح تلقائيًا عندما تسمح به.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.</comment>
+  </data>
+  <data name="publish_name_waiting_taken" xml:space="preserve">
+    <value>غير مفتوح: جهاز آخر لديه هذا الاسم. سيُفتح تلقائيًا عندما يصبح الاسم متاحًا.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>سجلات DNS</value>

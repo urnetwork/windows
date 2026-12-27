@@ -347,6 +347,10 @@ void TestPublicNameWords() {
     CHECK(Is(PublicNameEndedKey(id), (std::string("publish_name_ended_") + id).c_str()));
   }
   CHECK(Is(PublicNameEndedKey(kNew), "publish_name_ended_failed"));
+  for (const char* id : {"network", "port_closed", "changed", "plan", "rules", "taken", "failed"}) {
+    CHECK(Is(PublicNameWaitingKey(id), (std::string("publish_name_waiting_") + id).c_str()));
+  }
+  CHECK(Is(PublicNameWaitingKey(kNew), "publish_name_waiting_failed"));
   CHECK(!PublicNameErrorKey(""));
   for (const char* id : {"invalid", "port_closed", "port_own", "taken", "rules", "limit", "not_reached", "failed",
                          "own_taken", "own_none", "role", "sign_in", "entries", "first_days", "restricted", "mapped",

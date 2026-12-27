@@ -76,6 +76,9 @@ hstring StateWords(const Name& name) {
     if (name.until_ended) return Loc("publish_name_open_until_ended");
     return 0 < name.until_millis ? Say("bot_thr_until", InSentence(DateTimeText(name.until_millis))) : hstring{};
   }
+  if (IsIn(name, urnet::SidecarPublishNameStateWaiting)) {
+    return name.limit ? LimitText(name.limit) : Loc(PublicNameWaitingKey(name.waits_id));
+  }
   if (IsIn(name, urnet::SidecarPublishNameStateEnded)) {
     return name.limit ? LimitText(name.limit) : Loc(PublicNameEndedKey(name.ended_id));
   }
@@ -698,6 +701,21 @@ void AddPublicNames(Areas& areas) {
   stays.form->durations_millis->push_back(urnet::SidecarPublishNameUntilEndedMillis);
   stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
   add("public-names-until-ended-new", stays);
+
+  Snapshot waits = names;
+  waits.names->clear();
+  for (const char* id : {urnet::SidecarPublishNameWaitsNetwork, urnet::SidecarPublishNameWaitsPortClosed,
+                         urnet::SidecarPublishNameWaitsChanged, urnet::SidecarPublishNameWaitsPlan,
+                         urnet::SidecarPublishNameWaitsRules, urnet::SidecarPublishNameWaitsTaken,
+                         urnet::SidecarPublishNameWaitsFailed}) {
+    Name name = SampleName(id, "docs.northwind.ur.network", urnet::SidecarPublishNameStateWaiting);
+    name.url.clear();
+    name.until_millis = 0;
+    name.waits_id = id;
+    name.until_ended = true;
+    waits.names->push_back(name);
+  }
+  add("public-names-waiting", waits);
 
   Snapshot own = names;
   own.form = SampleOwnForm(urnet::SidecarPublishNameWayAddress);
