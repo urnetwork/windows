@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
 namespace urnw::sidecar {
@@ -19,6 +20,7 @@ void AddSettings(Areas& areas) {
   settings::AddCalendars(areas);
   settings::AddMemory(areas);
   settings::AddAssistants(areas);
+  settings::AddRecordErase(areas);
   settings::AddPrivacy(areas);
   settings::AddPrivateInput(areas);
 }

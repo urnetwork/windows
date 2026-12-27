@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Core/RunActWords.h"
 #include "Sidecar/Shell/Parts.h"
 
@@ -179,6 +180,9 @@ class ThreadRowView::TextPart final : public Part {
     }
     // what still comes would take a selection with it
     whole_.IsTextSelectionEnabled(!writes);
+    whole_.Tag(row.entry_ids.empty()
+                   ? nullptr
+                   : winrt::box_value(winrt::to_hstring(settings::EraseMessageArgument(row.run_id, row.entry_ids))));
     SetWords(whole_, Text(folded && !open ? *folded : TrimmedEnd(text.text)));
     name_ = writes ? Loc("bot_run_thinking")
                    : FactsLine({thinks                      ? Loc("bot_run_thinking")

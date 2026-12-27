@@ -53,7 +53,8 @@ struct ThreadLinks {
   // isn't said. "" while they aren't read, and then no result shows; asked again, as the
   // row is drawn, once they are.
   std::function<winrt::hstring(const std::string& id)> disclosure;
-  // the menu of a text that the person selected; null for the system's own
+  // the menu of a text that the person selected; null for the system's own. A message that can
+  // be erased from the record has the argument of its page (RecordErase.h) as the text's Tag
   winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase menu{nullptr};
   // What a press can do to one job of the run (T25). Null where nothing stops one.
   enum class JobStop { No, Offered, Asked };

@@ -26,6 +26,7 @@
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ConnectionsScreen.h"
 #include "Sidecar/Areas/Settings/HarnessFiles.h"
+#include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -55,9 +56,11 @@ class RunScreen final : public Screen {
                .balance = [this] { Go("T7"); },
                .leftOpen = [this] { Go(view_.leftOpen && OnlyKeptWork(*view_.leftOpen) ? "T85" : "T35"); }}),
         work_([this] { Go("T25", ArgumentOf({agentId_, runId_})); }),
-        redact_([this](const hstring& selected) {
-          if (view_.secrets) PreviewRedaction(AskPrivacy(), view_.secrets->version, selected);
-        }),
+        redact_(
+            [this](const hstring& selected) {
+              if (view_.secrets) PreviewRedaction(AskPrivacy(), view_.secrets->version, selected);
+            },
+            [this](const std::string& message) { Go(settings::kRecordErase, message); }),
         thread_(Loc(InfoFor(Section::Bot).titleKey),
                 {.loadOlder = [this] { OnThread([](const ThreadController& c) { c.loadOlder(); }); },
                  .loadNewer = [this] { OnThread([](const ThreadController& c) { c.loadNewer(); }); },
@@ -502,6 +505,11 @@ class RunScreen final : public Screen {
       menu.push_back({.label = Loc("bot_programs_title"), .run = [this] { Go("T13"); }});
       menu.push_back({.label = has ? Loc("burner_details") : Loc("amp_title"), .run = acts_.details});
       if (has) menu.push_back({.label = Loc("amp_title"), .run = [this] { Go("T31", agentId_); }});
+      if (has && !runId_.empty()) {
+        menu.push_back({.label = Loc("record_erase_menu"),
+                        .run = [this] { Go(settings::kRecordErase, settings::EraseSessionArgument(runId_)); },
+                        .danger = true});
+      }
     }
     page().SetMenu(std::move(menu));
   }

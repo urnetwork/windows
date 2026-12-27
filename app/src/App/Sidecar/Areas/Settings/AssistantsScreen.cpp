@@ -473,9 +473,9 @@ void AddSamples(Areas& areas) {
   taking.here->waiting_count = 2;
   add("assistants-taking", taking);
   Snapshot clouds = on;
-  const auto cloud = [](const char* key, const char* name, const char* state) {
+  const auto cloud = [](const char* id, const char* name, const char* state) {
     Cloud made;
-    made.key = key;
+    made.key = id;
     made.name = name;
     made.status = Here{};
     made.status->state_id = state;

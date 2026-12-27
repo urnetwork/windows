@@ -42,11 +42,12 @@ SheetParts RedactSheet(const settings::PrivacySnapshot& snapshot, bool busy, con
 // harnesses' own files, where there is something to say of them.
 SheetParts ReachSheet(const settings::PrivacySnapshot& snapshot, std::function<void()> openFiles);
 
-// The system's menu of a selected text, with Redact in it. One serves all of a run's
-// texts, and none of it reads the clipboard.
+// The system's menu of a selected text, with Redact in it, and with Erase on a message that the
+// record has. One serves all of a run's texts, and none of it reads the clipboard.
 class RedactMenu : private Lives {
  public:
-  explicit RedactMenu(std::function<void(const hstring& selected)> redact);
+  // `erase` opens the page that says what goes: the message is named by the text's Tag.
+  RedactMenu(std::function<void(const hstring& selected)> redact, std::function<void(const std::string& message)> erase);
   winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase flyout() const { return flyout_; }
   // Redact is offered only while the run's secrets can be read.
   void SetOn(bool on) { on_ = on; }

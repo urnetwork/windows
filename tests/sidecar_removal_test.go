@@ -289,7 +289,7 @@ func TestSidecarHarnessFilesAreRedactedByAYesAlone(t *testing.T) {
 		}
 	}
 	flags := DefinitionBody(t, privacy, StripComments(ReadAppSource(t, privacy)), "void ShowFlag(const urnet::SidecarPrivacyTeamFlag& flag) {")
-	ProvideRequireOrder(t, "ShowFlag", flags, "if (flag.CanErase) {", "flag.EraseCommand", "} else {", `Loc("private_flag_others")`)
+	ProvideRequireOrder(t, "ShowFlag", flags, "if (flag.CanErase) {", "EraseEntryArgument(flag.LogId, flag.EntryId)", "} else {", `Loc("private_flag_others")`)
 }
 
 // While a payment waits, or once it went through, the sheet tells of it alone: rows that choose would do nothing.
