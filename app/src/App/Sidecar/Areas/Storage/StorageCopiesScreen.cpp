@@ -72,7 +72,7 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
   }
 
  private:
-  static void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {
+  void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {
     const std::wstring holder = InSentence(DeviceName(now.holder_name));
     items.push_back({.key = "about", .part = kit::Note{Say("storage_copy_about", holder)}});
     if (now.holder_removed) {
@@ -84,11 +84,26 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     const std::wstring next = InSentence(DeviceName(now.take_over_name));
     if (now.take_over_id == urnet::SidecarStorageTakeOverDone) {
       items.push_back(WordsItem("take-over", Say("storage_copy_took_over", next)));
-    } else if (now.take_over_id == urnet::SidecarStorageTakeOverRunning ||
-               now.take_over_id == urnet::SidecarStorageTakeOverWaits) {
+    } else if (now.take_over_id == urnet::SidecarStorageTakeOverWaits) {
+      items.push_back(WordsItem("take-over", Say("storage_copy_took_over", next)));
+      AddLost(items, now);
+    } else if (now.take_over_id == urnet::SidecarStorageTakeOverRunning) {
       items.push_back(WordsItem("take-over", Say("storage_copy_taking_over", next)));
       AddBringing(items, {}, {now.done_byte_count, now.total_byte_count, now.waits_id, now.take_over_name});
     }
+  }
+
+  // The storage is here already, and the lost device still in the network. Removing it is
+  // what the person said yes to: their key comes, and no second question.
+  void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {
+    const std::wstring old = InSentence(DeviceName(now.take_over_old_name));
+    items.push_back(WordsItem("lost", Say("storage_copy_lost_stays", old)));
+    items.push_back({.key = "lost-remove",
+                     .part = kit::Actions{{{.label = Say("storage_copy_lost_remove", old),
+                                            .run = [this] { Act([](const Controller& c) { c.removeLost(); }); },
+                                            .danger = true,
+                                            .enabled = now.act_id.empty(),
+                                            .busy = now.act_id == urnet::SidecarStorageCopyActionRemoveLost}}}});
   }
 
   void AddRows(std::vector<kit::Item>& items, const Snapshot& now) {
@@ -277,6 +292,9 @@ void AddStorageCopies(Areas& areas) {
   taking.done_byte_count = 400'000'000;
   taking.total_byte_count = 3'000'000'000;
   add("storage-copies-taking-over", taking);
+  taking.take_over_id = urnet::SidecarStorageTakeOverWaits;
+  taking.take_over_old_name = "nas";
+  add("storage-copies-lost-stays", taking);
 }
 
 }  // namespace urnw::sidecar::storage
