@@ -249,3 +249,13 @@ func TestSidecarStorageSmallRows(t *testing.T) {
 	restore := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/RestoreScreen.cpp"))
 	ProvideRequireOrder(t, "RestoreScreen::AddChosen", restore, `Say("storage_restore_made"`, `Loc("storage_restore_erased")`)
 }
+
+// Where the computer's unlock came to nothing as a device was let in, the page says why, in
+// the words of an approval: nothing was let in (owner decision 1489).
+func TestLettingADeviceInSaysWhyItWasNotUnlocked(t *testing.T) {
+	refusal := DefinitionBody(t, "TeamWords.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamWords.cpp")), "hstring RefusalText(")
+	ProvideRequireOrder(t, "RefusalText", refusal, "return settings::NotUnlocked(errorId);", `return Loc("storage_act_refused");`)
+	if !strings.Contains(refusal, "if (!urnet::sidecarUnlockKindOf(errorId).empty())") {
+		t.Error("a refusal that is no unlock's is said as one")
+	}
+}

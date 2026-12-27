@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "urnetwork_sdk.hpp"
 
@@ -63,6 +64,8 @@ hstring TeamReason(const std::string& id) {
 
 hstring RefusalText(const std::string& errorId, const std::string& message) {
   if (errorId.empty()) return {};
+  // letting in a device takes this computer's own unlock too (owner decision 1489)
+  if (!urnet::sidecarUnlockKindOf(errorId).empty()) return settings::NotUnlocked(errorId);
   if (!message.empty()) return NameText(message);
   if (errorId == urnet::SidecarTeamErrorUnknown) return Loc("product_updates_email_outcome_unknown");
   if (errorId == urnet::SidecarTeamErrorChanged) return Loc("team_error_changed");
