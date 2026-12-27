@@ -90,4 +90,8 @@ hstring DaysText(int64_t days) {
   return SayCount("days_count", count, count);
 }
 
+hstring LetsPersonIn(const std::string& email, const std::string& roleId) {
+  return Say("team_waiting_invited_note", InSentence(PersonName(email)), InSentence(TeamRole(roleId)));
+}
+
 }  // namespace urnw::sidecar::account

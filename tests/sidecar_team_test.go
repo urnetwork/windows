@@ -319,6 +319,17 @@ func TestSidecarTeamWaitingDeviceIsRefused(t *testing.T) {
 		t.Error("the page still says that a device can't be refused")
 	}
 
+	// a yes to an invited person's first device lets the person in too (decision 1575)
+	ProvideRequire(t, "TeamWords.h", StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamWords.h")),
+		"return asked.invited && !asked.in_team ? LetsPersonIn(asked.invited_email, asked.gives_role_id) : kit::hstring{};")
+	approvals := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/ApprovalsScreen.cpp"))
+	ProvideRequireOrder(t, "ApprovalsScreen.cpp", approvals, "asked.request = ApprovalAsked(detail);",
+		"const hstring letsIn = account::LetsPersonIn(detail)")
+	ProvideRequireOrder(t, "ApprovalsScreen.cpp", approvals, `account::WordsItem("lets-in", letsIn)`,
+		"item_->Show(std::move(items), std::move(asked)")
+	ProvideRequireOrder(t, "ShowRequest", shows, `asked.said.push_back(WordsItem("lets-in", letsIn));`, "page.Show(")
+	ProvideRequire(t, "ShowRequest", shows, `AskedBy(device, {"version", "signature_count"})`)
+
 	// an approval that another admin has to sign too isn't in yet, and a page that went
 	// without a word would say that it is
 	ProvideRequireOrder(t, "DeviceApprovalScreen", page[strings.Index(page, "class DeviceApprovalScreen"):],

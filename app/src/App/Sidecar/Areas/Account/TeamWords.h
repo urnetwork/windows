@@ -42,4 +42,13 @@ ReadWords TeamReadWords(const std::optional<Read>& read, const kit::hstring& emp
 // "7 days", in the person's language.
 kit::hstring DaysText(int64_t days);
 
+// That a yes to the first device of a person who was invited lets the person into the Team
+// too, and as what (decision 1575).
+kit::hstring LetsPersonIn(const std::string& email, const std::string& roleId);
+// Of a request; "" where the person is in the Team already, and for any other device.
+template <class Asked>
+kit::hstring LetsPersonIn(const Asked& asked) {
+  return asked.invited && !asked.in_team ? LetsPersonIn(asked.invited_email, asked.gives_role_id) : kit::hstring{};
+}
+
 }  // namespace urnw::sidecar::account

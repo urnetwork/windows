@@ -8,7 +8,9 @@
 #include <optional>
 
 #include "Sidecar/Areas/Account/SharedSessionWords.h"
+#include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamRepositoryWords.h"
+#include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
@@ -190,6 +192,10 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       asked.request = ApprovalAsked(detail);
       if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
         asked.said.push_back({.key = "prompt", .part = kit::Note{prompt}});
+      }
+      // the last over the buttons: the yes is for the person too
+      if (const hstring letsIn = account::LetsPersonIn(detail); !letsIn.empty()) {
+        asked.said.push_back(account::WordsItem("lets-in", letsIn));
       }
     }
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
@@ -730,6 +736,9 @@ void AddSamples(Areas& areas) {
   admission.detail->asks_compare = true;
   admission.detail->claimed_device_name = "sam-laptop";
   admission.detail->claimed_member_email = "sam@example.com";
+  admission.detail->invited = true;
+  admission.detail->invited_email = "sam@example.com";
+  admission.detail->gives_role_id = urnet::SidecarTeamRoleMember;
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);

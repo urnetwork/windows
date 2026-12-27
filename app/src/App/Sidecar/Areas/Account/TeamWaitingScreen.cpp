@@ -148,6 +148,11 @@ void ShowRequest(settings::AskedPage& page, const Request& request, const std::s
   const hstring note = offered ? BrowserNote(request) : hstring{};
   settings::Asked asked;
   std::vector<kit::Action> foot;
+  // over the buttons, and part of what the yes is for: AskedBy has the device's own values,
+  // and the core gives the request another id where any of them changes
+  if (const hstring letsIn = offered ? LetsPersonIn(device) : hstring{}; !letsIn.empty()) {
+    asked.said.push_back(WordsItem("lets-in", letsIn));
+  }
   if (!note.empty()) asked.said.push_back(WordsItem("browser", note));
   if (mismatch) foot.push_back({.label = Loc("done"), .run = acts.leave});
   if (offered) {
@@ -414,6 +419,11 @@ void AddTeamWaiting(Areas& areas) {
   Snapshot refused = Sample();
   refused.refused = true;
   add("team-waiting-refused", std::move(refused));
+  Snapshot invited = SampleRequest(1);
+  invited.request->row->invited = true;
+  invited.request->row->invited_email = "dana@northwind.example";
+  invited.request->row->gives_role_id = urnet::SidecarTeamRoleMember;
+  add("team-request-invited", std::move(invited));
   add("team-request-browser", SampleBrowser(1));
   // once it said so, and a sentence that this build has no words for
   Snapshot shown = SampleBrowser(0);
