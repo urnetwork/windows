@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -992,6 +992,7 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentAddress.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\SessionAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentSettingsScreen.cpp" />
@@ -1050,6 +1051,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\TiersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentAddress.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\SessionAccess.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentSettingsScreen.h" />
