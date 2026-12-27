@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
 #include "Sidecar/Areas/Settings/LastingWords.h"
 
 #include "PageContext.h"
 #include "Sidecar/Shell/Words.h"
-#include "pch.h"
 
 namespace urnw::sidecar::settings {
 

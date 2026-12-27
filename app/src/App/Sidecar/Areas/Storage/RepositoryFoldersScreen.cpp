@@ -8,6 +8,8 @@
 // there whole, or two of the same beginning would look alike.
 //
 // SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
 #include <optional>
 #include <string>
 #include <utility>
@@ -22,7 +24,6 @@
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Core/FoldersWords.h"
 #include "Sidecar/Shell/Parts.h"
-#include "pch.h"
 
 namespace urnw::sidecar::storage {
 namespace {
