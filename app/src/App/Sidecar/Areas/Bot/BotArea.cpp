@@ -8,6 +8,7 @@
 #include "Sidecar/Areas/Bot/AgentScreen.h"
 #include "Sidecar/Areas/Bot/AgentSettingsScreen.h"
 #include "Sidecar/Areas/Bot/AttachedScreen.h"
+#include "Sidecar/Areas/Bot/CalendarOffer.h"
 #include "Sidecar/Areas/Bot/ExitsScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileScreen.h"
@@ -38,6 +39,7 @@
 namespace urnw::sidecar {
 
 void AddBot(Areas& areas) {
+  bot::ClearCalendarFiles();
   const auto link = std::make_shared<bot::RunLink>();
   const auto feed = std::make_shared<bot::FeedLink>();
   areas.AddScreen("T1", bot::MakesRun(link));
@@ -70,6 +72,7 @@ void AddBot(Areas& areas) {
   bot::AddGoAppBuild(areas);
   bot::AddGoAppLog(areas);
   bot::AddRunSamples(areas);
+  bot::AddCalendarOfferPreviews(areas);
   bot::AddSessionSamples(areas);
 }
 

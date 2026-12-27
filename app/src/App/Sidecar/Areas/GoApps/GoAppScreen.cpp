@@ -197,7 +197,7 @@ class GoAppScreen final : public GoAppPage {
     if (now.can_run_on) {
       items.push_back({.key = "run-on",
                        .part = kit::Group{{{.key = "run-on",
-                                            .title = Loc("go_app_run_on"),
+                                            .title = GoAppRunOnWords(now.runs_here),
                                             .end = kit::End::Go(),
                                             .press = [this] { OpenPlaces(true); }}}}});
     }
@@ -295,6 +295,9 @@ class GoAppScreen final : public GoAppPage {
         items.push_back({.key = "log-none", .part = std::move(none)});
       }
       return;
+    }
+    if (const hstring age = GoAppLogAgeWords(logShown_->as_of_millis, now.log_device_name); !age.empty()) {
+      items.push_back({.key = "log-age", .part = kit::Note{age}});
     }
     int number = 0;
     for (const LogBlock& block : blocks) {

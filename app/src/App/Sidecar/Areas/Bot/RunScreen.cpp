@@ -67,6 +67,7 @@ class RunScreen final : public Screen {
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
                  .calendars = [this] { this->context().follow(Section::Account, {{"settings"}, {"calendars"}}); },
+                 .host = &context.host,
                  .model = [this] { GoToModels(); },
                  .files = [this](const std::string& key,
                                  const std::string& text) { return FilesIn(key, text); },

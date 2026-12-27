@@ -201,7 +201,18 @@ void GoAppPage::AddProblem(SheetParts& sheet, const char* act) const {
 // permissions before it may stay.
 SheetParts GoAppPage::ReviewSheet(const urnet::SidecarGoAppReview& review) {
   SheetParts sheet{.title = Say("go_app_run_title", InSentence(shown_->name))};
-  auto& items = sheet.items;
+  AddReview(sheet.items, review);
+  AddProblem(sheet, urnet::SidecarGoAppDoRun);
+  sheet.action = RunAction(*shown_);
+  sheet.action.run = [this, digest = review.digest] { Act([digest](const Controller& c) { c.confirmRun(digest); }); };
+  sheet.action.enabled = true;
+  sheet.action.agrees = true;
+  sheet.asked = review.digest;
+  sheet.canLeave = !sheet.action.busy;
+  return sheet;
+}
+
+void GoAppPage::AddReview(std::vector<kit::Item>& items, const urnet::SidecarGoAppReview& review) {
   if (!review.agent_name.empty()) {
     AddSaid(items, "agent", Say("go_app_agent_built", InSentence(review.agent_name)), kit::Tone::Caution);
   }
@@ -229,14 +240,6 @@ SheetParts GoAppPage::ReviewSheet(const urnet::SidecarGoAppReview& review) {
     }
     items.push_back({.key = "before", .part = std::move(group)});
   }
-  AddProblem(sheet, urnet::SidecarGoAppDoRun);
-  sheet.action = RunAction(*shown_);
-  sheet.action.run = [this, digest = review.digest] { Act([digest](const Controller& c) { c.confirmRun(digest); }); };
-  sheet.action.enabled = true;
-  sheet.action.agrees = true;
-  sheet.asked = review.digest;
-  sheet.canLeave = !sheet.action.busy;
-  return sheet;
 }
 
 // A file of the source that changed: how much of it, and its lines under it once it is
@@ -338,23 +341,25 @@ SheetParts GoAppPage::PublishSheet(const urnet::SidecarGoAppQuestion& question) 
 SheetParts GoAppPage::PlacesSheet(const urnet::SidecarGoAppPlaces& places) {
   const urnet::SidecarGoAppPlace* picked = PickedOf(places);
   const bool starting = !shown_->starting_device_id.empty();
-  SheetParts sheet{.title = Loc("go_app_run_on")};
+  SheetParts sheet{.title = GoAppRunOnWords(places.runs_here)};
   const std::wstring none{Loc("go_app_run_on_none")};
   const std::wstring failed{Loc("go_app_run_on_failed")};
   sheet.items.push_back(
       PartReadItem("places-read", places.read, {.empty = none, .failed = failed, .unavailable = failed, .notAllowed = failed}));
   AddPlaces(sheet, places, picked);
   if (ValuesOf(places.places).empty()) return sheet;
+  // a file that never ran: the yes to the device is the yes to what it may do too
+  if (places.review) AddReview(sheet.items, *places.review);
   AddProblem(sheet, urnet::SidecarGoAppDoRunOn);
   const std::string deviceId = picked ? picked->device_id : std::string();
-  sheet.action = {.label = picked ? Say("go_app_run_on_start", InSentence(picked->device_name)) : Loc("go_app_run_on"),
+  sheet.action = {.label = picked ? Say("go_app_run_on_start", InSentence(picked->device_name)) : sheet.title,
                   .run = [this, deviceId, digest = places.digest] {
                     Act([deviceId, digest](const Controller& c) { c.runOn(deviceId, digest); });
                   },
                   .enabled = picked && places.can_run_on,
                   .busy = starting,
                   .agrees = true};
-  sheet.asked = places.digest + "\n" + deviceId;
+  sheet.asked = places.digest + "\n" + deviceId + "\n" + (places.review ? places.review->digest : std::string());
   return sheet;
 }
 

@@ -85,6 +85,9 @@ class GoAppLogScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     const auto read = snapshot ? snapshot->read : std::optional<urnet::SidecarReadState>{};
     head.push_back(ReadItem(snapshot, GoAppLogWords(read, deviceName_, snapshot ? snapshot->search : std::string())));
+    if (const hstring age = GoAppLogAgeWords(snapshot ? snapshot->as_of_millis : 0, deviceName_); !age.empty()) {
+      head.push_back({.key = "age", .part = kit::Note{age}});
+    }
     lines_.ShowHead(std::move(head));
     if (snapshot) lines_.Show(snapshot->list, snapshot->rows);
   }

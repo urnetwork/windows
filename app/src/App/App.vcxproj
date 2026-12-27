@@ -993,6 +993,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\CalendarOffer.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenNotice.cpp" />
@@ -1037,6 +1038,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\CalendarOffer.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
@@ -1303,6 +1305,7 @@
     <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamReview.h" />
+    <ClCompile Include="Sidecar\Areas\Settings\EventWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleEditor.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
@@ -1329,6 +1332,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\AskedPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\CalendarsScreen.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\EventWords.h" />
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionReplaces.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />

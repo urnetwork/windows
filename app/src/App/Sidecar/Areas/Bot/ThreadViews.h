@@ -20,6 +20,10 @@
 #include "Sidecar/Kit/WindowedList.h"
 #include "urnetwork_sdk.hpp"
 
+namespace urnw::sidecar {
+class SidecarHost;
+}
+
 namespace urnw::sidecar::bot {
 
 using ThreadRow = urnet::SidecarThreadRow;
@@ -37,6 +41,8 @@ struct ThreadLinks {
   std::function<void()> plan;
   // the calendars that are linked, in Settings
   std::function<void()> calendars;
+  // whose sidecar tells the events that a call proposed; null, and their titles stand alone
+  SidecarHost* host = nullptr;
   // the models, for another try with a stronger one
   std::function<void()> model;
   // The files a whole answer names; null while they are looked for, and the row is drawn
