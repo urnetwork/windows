@@ -11,6 +11,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 
 namespace urnw::sidecar::burner {
 
@@ -34,11 +35,12 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
           return tools;
         },
         // the person's cleanup may have ended on the page they come back from, and a rule
-        // been turned on or off
+        // or forwarding been turned on or off
         [chosen = chosen_](const Tools& tools) {
           if (!chosen) return;
           tools.countCleanup();
           tools.countRules();
+          tools.readForwarding();
         });
   }
 
@@ -101,6 +103,7 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
       items.push_back({.key = "read", .part = kit::Read{.skeletonRowCount = 3}});
     } else {
       if (snapshot.can_clean) AddSenders(items, snapshot);
+      if (snapshot.can_forward) items.push_back(ForwardingItem(snapshot.forwarding_id));
       AddCalendars(items, snapshot);
     }
     Show(std::move(items));
@@ -145,6 +148,15 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
                                }});
     }
     return row;
+  }
+
+  // Where copies of new mail go, outside the network.
+  kit::Item ForwardingItem(const std::string& stateId) {
+    return {.key = "forwarding",
+            .part = kit::Group{{{.key = place::kForwarding,
+                                 .title = Loc("burner_forwarding"),
+                                 .end = kit::End::Go(WordsOf(ForwardingKey(stateId))),
+                                 .press = [this] { context().open({place::kForwarding}); }}}}};
   }
 
   // Where they are added, set up again and removed.

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -955,6 +955,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\CleanupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\ForwardingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\GroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
@@ -985,6 +986,7 @@
     <ClInclude Include="Sidecar\Areas\Burner\InboxEdit.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailFileSheet.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\OutgoingRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
     <ClInclude Include="Sidecar\Areas\Burner\SentBody.h" />
   </ItemGroup>

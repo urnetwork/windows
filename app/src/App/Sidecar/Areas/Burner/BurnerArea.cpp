@@ -6,6 +6,7 @@
 #include "Sidecar/Areas/Burner/BurnerRules.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/MailFileSheet.h"
+#include "Sidecar/Areas/Burner/OutgoingRules.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
@@ -41,6 +42,7 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
   areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
   areas.AddScreen(place::kMailTools, burner::MakeMailTools);
+  areas.AddScreen(place::kForwarding, burner::MakeForwarding);
   areas.AddScreen(place::kIndexer, burner::MakeIndexer);
   areas.AddScreen(place::kRecords, burner::MakeRecords);
   for (const char* cleanup : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
