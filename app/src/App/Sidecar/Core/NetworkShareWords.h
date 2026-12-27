@@ -14,12 +14,11 @@ inline const char* NetworkShareBlockedKey(std::string_view blocked) {
   if (blocked == "not_admin") return "netshare_blocked_not_admin";
   if (blocked == "device") return "netshare_blocked_device";
   if (blocked == "plan") return "netshare_blocked_plan";
-  // its own devices hold the network's storage, and sharing needs it with us for now
-  if (blocked == "own_storage") return "netshare_blocked_own_storage";
   return nullptr;
 }
 
-// Why a share is paused, refused or ended. The one for "renewal" takes a device's name.
+// Why a share is paused, refused or ended. The ones for "renewal" and "ended_here" take a
+// device's name; the latter has words of its own where that isn't known.
 // One that is paused for its maker's sake goes on once they are an admin again: on the side
 // that takes it that is the person who accepted it.
 inline const char* NetworkShareReasonKey(std::string_view reason, std::string_view state, std::string_view side) {
@@ -28,11 +27,11 @@ inline const char* NetworkShareReasonKey(std::string_view reason, std::string_vi
   }
   if (reason == "own_plan") return "netshare_reason_own_plan";
   if (reason == "own_standing") return "netshare_reason_own_standing";
-  if (reason == "own_storage") return "netshare_reason_own_storage";
   if (reason == "other_network") return "netshare_reason_other_network";
   if (reason == "renewal") return "netshare_reason_renewal";
   if (reason == "time") return "netshare_reason_time";
   if (reason == "ended_there") return "netshare_reason_ended_there";
+  if (reason == "ended_here") return "netshare_reason_ended_here";
   if (reason == "maker_left") return "netshare_reason_maker_left";
   if (reason == "addresses_changed") return "netshare_reason_addresses_changed";
   if (reason == "targets_gone") return "netshare_reason_targets_gone";
@@ -74,6 +73,13 @@ inline NetworkShareAct NetworkShareActOf(std::string_view act) {
   return {};
 }
 
+// What our servers learn by an act, null where that is nothing new.
+inline const char* NetworkShareServersLearnKey(std::string_view learn) {
+  if (learn == "turn_on") return "netshare_servers_turn_on";
+  if (learn == "use") return "netshare_servers_use";
+  return nullptr;
+}
+
 inline const char* NetworkShareLifetimeKey(std::string_view lifetime) {
   if (lifetime == "hour") return "filelink_hour";
   if (lifetime == "day") return "filelink_day";
@@ -97,7 +103,7 @@ inline const char* NetworkShareNoticeKey(std::string_view outcome) {
   if (outcome == "not_allowed") return "netshare_blocked_not_admin";
   if (outcome == "plan") return "netshare_blocked_plan";
   if (outcome == "standing") return "netshare_reason_own_standing";
-  if (outcome == "own_storage") return "netshare_blocked_own_storage";
+  if (outcome == "storage_offline") return "unsent_error_holder_offline";
   if (outcome == "no_room") return "netshare_look_no_room";
   if (outcome == "too_large") return "netshare_look_too_large";
   if (outcome == "no_code") return "netshare_no_code";

@@ -65,6 +65,11 @@ hstring ReasonWords(const Share& share) {
   if (share.reason_id == "renewal") {
     return share.key_device_name.empty() ? hstring{} : Say("netshare_reason_renewal", InSentence(share.key_device_name));
   }
+  if (share.reason_id == urnet::SidecarNetworkShareReasonEndedHere) {
+    // over for everybody, and in the list until the device that holds the storage is back
+    return share.storage_device_name.empty() ? Loc("netshare_reason_ended_here_unnamed")
+                                             : Say("netshare_reason_ended_here", InSentence(share.storage_device_name));
+  }
   return WordsOr(NetworkShareReasonKey(share.reason_id, share.state_id, share.side_id));
 }
 
@@ -466,6 +471,9 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     }
     if (act.line) parts.items.push_back(WordsItem("line", Loc(act.line)));
     AddTargets(parts.items, share.targets);
+    if (const char* learn = NetworkShareServersLearnKey(review.servers_learn_id)) {
+      parts.items.push_back(NoteItem("servers", Loc(learn)));
+    }
     if (turnsOn) {
       kit::Choice lives{.name = Loc("filelink_ends"), .chosenKey = review.lifetime_id};
       for (const std::string& id : ValuesOf(review.lifetimes)) {
@@ -476,7 +484,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
       parts.items.push_back({.key = "lives", .part = std::move(lives)});
       if (!share.check_number.empty()) AddCheckNumber(parts.items, share.check_number);
       parts.asked = AskedOf("turn_on", review.revision, share.network_name, share.network_id, share.targets) + "\n" +
-                    share.check_number;
+                    share.check_number + "\n" + review.servers_learn_id;
     }
     parts.action = {.label = Loc(act.label),
                     .run = [this, revision = review.revision] {
@@ -550,6 +558,9 @@ Snapshot SampleShares() {
   snapshot.may_share = true;
   Share ended = SampleShare("4", kGiven, "ended", "contoso", {"remove"});
   ended.reason_id = "ended_there";
+  Share here = SampleShare("7", kGiven, "ended", "adatum", {});
+  here.reason_id = urnet::SidecarNetworkShareReasonEndedHere;
+  here.storage_device_name = "sam-laptop";
   Share due = SampleShare("5", kTaken, "on", "fabrikam", {"end"});
   due.due_at_millis = InDays(2);
   due.key_device_name = "sam-laptop";
@@ -557,7 +568,7 @@ Snapshot SampleShares() {
   snapshot.given = urnet::SidecarNetworkShareList{SampleShare("1", kGiven, "invited", "", {"withdraw"}),
                                                   SampleShare("2", kGiven, "accepted", "northwind", {"turn_on", "withdraw"}),
                                                   SampleShare("3", kGiven, "on", "a-network-with-quite-a-long-name", {"end"}),
-                                                  ended};
+                                                  ended, here};
   snapshot.given->at(1).check_number = "482 913";
   snapshot.taken = urnet::SidecarNetworkShareList{due, SampleShare("6", kTaken, "ready", "tailspin", {"use", "end"})};
   return snapshot;
@@ -628,10 +639,13 @@ void AddNetworkShares(Areas& areas) {
   asks.review->share = shares.given->at(1);
   asks.review->lifetimes = urnet::StringList{"hour", "day", "week", "month"};
   asks.review->lifetime_id = "week";
+  asks.review->servers_learn_id = urnet::SidecarNetworkShareServersLearnTurnOn;
   add("network-share-turn-on", asks);
+  asks.review->servers_learn_id.clear();
   asks.review->act_id = "end";
   asks.review->share = shares.given->at(2);
   add("network-share-end", asks);
+  asks.review->servers_learn_id = urnet::SidecarNetworkShareServersLearnUse;
   asks.review->act_id = "use";
   asks.review->share = shares.taken->at(1);
   add("network-share-use", std::move(asks));
