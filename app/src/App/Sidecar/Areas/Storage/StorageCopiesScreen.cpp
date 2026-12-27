@@ -157,6 +157,12 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
                                .enabled = free});
     } else if (copy.action_id == urnet::SidecarStorageCopyActionRemove) {
       row.end = kit::End::Act(std::move(remove));
+    } else if (copy.action_id == urnet::SidecarStorageCopyActionDelete) {
+      kit::Action erase{.label = Loc("storage_copy_delete"),
+                        .run = [this, copy] { AskDelete(copy); },
+                        .danger = true,
+                        .enabled = free};
+      row.end = copy.can_remove ? kit::End::Menu({std::move(erase), std::move(remove)}) : kit::End::Act(std::move(erase));
     } else if (copy.action_id == urnet::SidecarStorageCopyActionTakeOver) {
       kit::Action use{.label = Loc("storage_copy_take_over"),
                       .run = [this, key] { Act([key](const Controller& c) { c.askTakeOver(key); }); },
@@ -172,6 +178,15 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
          .text = Loc("storage_copy_remove_body"),
          .action = {.label = Loc("storage_copy_remove"),
                     .run = [this, key = copy.key] { Act([key](const Controller& c) { c.remove(key); }); },
+                    .danger = true}});
+  }
+
+  // This device's own copy, whose changes may be nowhere else.
+  void AskDelete(const CopyRow& copy) {
+    Ask({.title = Say("storage_copy_delete_title", InSentence(DeviceName(copy.device_name))),
+         .text = Loc("storage_copy_delete_body"),
+         .action = {.label = Loc("storage_copy_delete"),
+                    .run = [this, key = copy.key] { Act([key](const Controller& c) { c.delete_(key); }); },
                     .danger = true}});
   }
 
@@ -277,7 +292,9 @@ void AddStorageCopies(Areas& areas) {
   };
   add("storage-copies", Sample());
   Snapshot ahead = Sample();
-  ahead.rows->at(1).state_id = urnet::SidecarStorageCopyAhead;
+  ahead.rows->at(0).state_id = urnet::SidecarStorageCopyAhead;
+  ahead.rows->at(0).action_id = urnet::SidecarStorageCopyActionDelete;
+  ahead.rows->at(0).can_remove = true;
   add("storage-copies-ahead", ahead);
   Snapshot away = Sample();
   away.away_since_millis = 1'765'500'000'000;

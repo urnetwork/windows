@@ -345,3 +345,16 @@ func TestSidecarALostDeviceSaysThatItsAppIsSignedOut(t *testing.T) {
 	ProvideRequireOrder(t, restore, StripComments(ReadAppSource(t, restore)),
 		"chosen.sign_out_hint_id == urnet::SidecarSignOutHintEnds", `Loc("storage_restore_none_left_signs_out")`, `Loc("storage_restore_none_left"),`, ".supporting = signsOut,")
 }
+
+// This device's copy has changes that may be nowhere else: it goes at the yes of its own question alone.
+func TestSidecarACopyIsDeletedByAYesAlone(t *testing.T) {
+	const copies = "Sidecar/Areas/Storage/StorageCopiesScreen.cpp"
+	screen := StripComments(ReadAppSource(t, copies))
+	if strings.Count(screen, "c.delete_(key)") != 1 {
+		t.Error("the copy is deleted from more than its question")
+	}
+	ask := DefinitionBody(t, copies, screen, "void AskDelete(const CopyRow& copy) {")
+	ProvideRequireOrder(t, "AskDelete", ask, `Loc("storage_copy_delete_body")`, "c.delete_(key)", ".danger = true")
+	row := DefinitionBody(t, copies, screen, "kit::Row RowOf(const Snapshot& now, const CopyRow& copy) {")
+	ProvideRequireOrder(t, "RowOf", row, "SidecarStorageCopyActionDelete", "AskDelete(copy);")
+}
