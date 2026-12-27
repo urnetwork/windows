@@ -191,6 +191,7 @@ inline constexpr const char* kRecords = "B21";
 inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
 inline constexpr const char* kBlocked = "B25";  // the decisions shown first (SidecarMailBlockedFilter*)
 inline constexpr const char* kRules = "mail-rules";
+inline constexpr const char* kSpam = "mail-spam";
 inline constexpr const char* kBlockSender = "B26";          // a message's id
 inline constexpr const char* kChangeSender = "B25-change";  // a decision's key, its choice
 inline constexpr const char* kCompose = "compose";          // the address it goes out from
@@ -455,13 +456,54 @@ inline const char* UnsubscribeKey(std::string_view state, std::string_view error
 }
 
 // Why a message is in Spam (SidecarMailSpam*); null for one that is not. The
-// filter's own words with how sure it was take that number.
-inline const char* SpamKey(std::string_view reason, int64_t percent) {
+// filter's own words with how sure it was take that number, and a model's its name where
+// that is known: it answers yes or no, and says no number.
+inline const char* SpamKey(std::string_view reason, int64_t percent, bool named = false) {
   if (reason.empty()) return nullptr;
   if (reason == "verdict") return "burner_spam_you";
   if (reason == "sender_check") return "burner_spam_sender";
   if (reason == "filter") return percent < 0 ? "burner_spam_filter_plain" : "burner_spam_filter";
+  if (reason == "model") return named ? "burner_spam_by_model" : "burner_spam_by_model_plain";
   return "burner_folder_spam";
+}
+
+// What reads new mail for spam (SidecarMailSpamKind*): the name of the choice, null for one
+// that goes by its model's name.
+inline const char* SpamChoiceKey(std::string_view kind) {
+  if (kind == "filter") return "burner_spam_model_filter";
+  if (kind == "device") return "burner_spam_model_device";
+  return nullptr;
+}
+
+// Who can read the mail that it gets. Null for the filter, which gets none. `names`: the
+// words take the provider's name. Of a kind that isn't known here the most is said.
+struct SpamLine {
+  const char* key = nullptr;
+  bool names = false;
+};
+inline SpamLine SpamChoiceLine(std::string_view kind) {
+  if (kind == "filter") return {};
+  if (kind == "device") return {"burner_spam_model_device_line", false};
+  if (kind == "sealed") return {"burner_spam_model_sealed_line", false};
+  if (kind == "key") return {"burner_spam_model_key_line", true};
+  return {"burner_spam_model_provider_line", true};
+}
+
+// Whether the person is asked before it is chosen: mail leaves the device for it.
+inline bool SpamChoiceAsks(std::string_view kind) { return kind != "filter" && kind != "device"; }
+
+// Why a model doesn't answer on this device, or wasn't chosen; null for "" .
+inline const char* SpamWhyKey(std::string_view why) {
+  if (why.empty()) return nullptr;
+  if (why == "no_model") return "burner_spam_why_no_model";
+  if (why == "model_not_ready") return "burner_spam_why_model_not_ready";
+  if (why == "model_unread") return "burner_rule_model_unread";
+  if (why == "disclosure") return "burner_spam_why_disclosure";
+  if (why == "no_balance") return "burner_spam_why_no_balance";
+  if (why == "not_allowed") return "burner_spam_why_not_allowed";
+  if (why == "not_reached") return "burner_spam_why_not_reached";
+  if (why == "day_limit") return "burner_spam_why_day_limit";
+  return "burner_spam_failed";
 }
 
 // Why messages stay in Trash past their 30 days (SidecarMailTrash*), and what helps; null

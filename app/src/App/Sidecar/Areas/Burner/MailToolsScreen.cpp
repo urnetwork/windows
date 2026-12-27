@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,6 +21,8 @@ namespace {
 
 using Tools = urnet::SidecarMailToolsViewController;
 using ToolsSnapshot = urnet::SidecarMailToolsSnapshot;
+using Spam = urnet::SidecarMailSpamViewController;
+using SpamSnapshot = urnet::SidecarMailSpamSnapshot;
 
 class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
  public:
@@ -40,9 +43,22 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
           tools.countCleanup();
           tools.countRules();
         });
+    // what reads new mail for spam, which its row says
+    if (chosen_) {
+      Hold<Spam, SpamSnapshot>(
+          [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailSpamViewController(api); },
+          [this](const SpamSnapshot* spam) { ShowSpam(spam); });
+    }
+  }
+
+  // Also for a preview.
+  void ShowSpam(const SpamSnapshot* spam) {
+    spam_ = spam ? std::optional(*spam) : std::nullopt;
+    Draw(shown_ ? &*shown_ : nullptr);
   }
 
   void Draw(const ToolsSnapshot* snapshot) override {
+    if (snapshot != (shown_ ? &*shown_ : nullptr)) shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     if (!snapshot) {
       Show({ReadItem(nullptr, {})});
     } else if (chosen_) {
@@ -101,6 +117,7 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
       items.push_back({.key = "read", .part = kit::Read{.skeletonRowCount = 3}});
     } else {
       if (snapshot.can_clean) AddSenders(items, snapshot);
+      AddSpam(items);
       AddCalendars(items, snapshot);
     }
     Show(std::move(items));
@@ -125,6 +142,20 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
                     .supporting = Loc("burner_cleanup_from_list")});
     items.push_back({.key = "senders", .part = kit::Group{std::move(rows)}});
   }
+
+  // The page Spam, with the model that reads new mail, where this device can read that.
+  void AddSpam(std::vector<kit::Item>& items) {
+    if (!spam_ || !spam_->read || spam_->read->state == urnet::SidecarReadUnavailable) return;
+    const hstring chosen = !HasSpam()                 ? hstring{}
+                           : spam_->chosen_name.empty() ? Loc("burner_spam_model_filter")
+                                                        : NameText(spam_->chosen_name);
+    items.push_back({.key = "spam",
+                     .part = kit::Group{{{.key = place::kSpam,
+                                          .title = Loc("burner_spam_title"),
+                                          .end = kit::End::Go(chosen),
+                                          .press = [this] { context().open({place::kSpam}); }}}}});
+  }
+  bool HasSpam() const { return spam_->read->state == urnet::SidecarReadContent; }
 
   // Block Wizard, with how many senders it would show.
   kit::Row WizardRow(const ToolsSnapshot& snapshot) {
@@ -189,6 +220,8 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
   }
 
   const bool chosen_;
+  std::optional<ToolsSnapshot> shown_;
+  std::optional<SpamSnapshot> spam_;
   HeldList<urnet::SidecarMailToolsInbox> inboxes_;
 };
 
@@ -201,8 +234,13 @@ ScreenPtr MakeMailTools(const ScreenContext& context) {
 }
 
 ScreenPtr PreviewMailTools(const ScreenContext& context, const std::string& tools) {
+  return PreviewMailToolsWithSpam(context, tools, {});
+}
+
+ScreenPtr PreviewMailToolsWithSpam(const ScreenContext& context, const std::string& tools, const std::string& spam) {
   auto screen = std::make_shared<MailToolsScreen>(context);
   screen->ShowSample(SnapshotOf<ToolsSnapshot>(tools).value_or(ToolsSnapshot{}));
+  if (const auto reads = SnapshotOf<SpamSnapshot>(spam)) screen->ShowSpam(&*reads);
   return screen;
 }
 

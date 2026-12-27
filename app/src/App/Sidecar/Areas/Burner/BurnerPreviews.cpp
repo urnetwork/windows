@@ -464,7 +464,8 @@ void AddPreviews(Areas& areas) {
   const auto add = [&areas](const std::string& name, const Route& route, Preview preview, const std::string& snapshot) {
     // a message, what is done with it and a search inside it stand over the inbox
     const bool inside = route.screen == place::kMessage || route.screen == place::kReply ||
-                        route.screen == place::kBlockSender || route.screen == place::kMailTools;
+                        route.screen == place::kBlockSender || route.screen == place::kMailTools ||
+                        route.screen == place::kSpam;
     areas.AddPreview(
         "burner." + name,
         {.section = Section::Burner,
@@ -501,14 +502,20 @@ void AddPreviews(Areas& areas) {
   add("mail-notice", all, drawMail,
       MailList(R"({"state":"content","stale":"none"})",
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
+  add("mail-spam-report", all, drawMail,
+      MailList(R"({"state":"content","stale":"none"})",
+               R"(,"notice":{"number":1,"change":"spam","state":"done","can_undo":true,"asks_report":true})"));
   add("mail-spam", inbox, drawMail,
-      With(R"("place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"can_manage":true,"folder":"spam","list":)" + List(2) + R"(,"rows":[)" +
+      With(R"("place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"can_manage":true,"folder":"spam","list":)" + List(3) + R"(,"rows":[)" +
            MailRowOf(1, "Prize Office", "You have won", "Send us your details today.", 50,
                      R"(,"spam_reason":"filter","spam_percent":97,"can_not_spam":true)") +
            "," +
            MailRowOf(2, "Bank Example", "Your account", "Sign in here to keep it.", 90,
                      R"(,"spam_reason":"sender_check","can_not_spam":true)") +
-           R"(],"days":[{"day":"today","count":2}])"));
+           "," +
+           MailRowOf(3, "Parcel Desk", "Your parcel waits", "Pay the fee to get it.", 95,
+                     R"(,"spam_reason":"model","spam_model_name":"Qwen3 30B","spam_reported":true,"can_not_spam":true)") +
+           R"(],"days":[{"day":"today","count":3}])"));
   const std::string news =
       With(R"("place":"inbox","address":"news@lee.ur.xyz","name":"Newsletters","receives":true,"folder":"inbox","can_edit_inbox":true,"list":)" +
            List(1) + R"(,"rows":[)" + MailRowOf(5, "Newsletter 5", "This week, number 5", "Five things to read.", 90) +
@@ -756,6 +763,11 @@ void AddPreviews(Areas& areas) {
   add("tools", tools, PreviewMailTools,
       Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"events_mode_id":"ask",)" +
             std::string(kCalendars)));
+  const auto toolsWithSpam = [](const ScreenContext& context, const std::string& snapshot) {
+    return PreviewMailToolsWithSpam(context, snapshot, With(R"("choices":[],"chosen_id":"m2","chosen_name":"Qwen3 30B")"));
+  };
+  add("tools-spam", tools, toolsWithSpam,
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true)"));
   add("tools-counting", tools, PreviewMailTools,
       Tools(
           R"("cleanup_read":{"state":"loading","stale":"none"},"calendar_read":{"state":"failed","stale":"none","can_retry":true})"));
@@ -826,6 +838,27 @@ void AddPreviews(Areas& areas) {
   };
   add("rules-preview", rules, PreviewRules, preview(R"(,"leave_count":2,"today_count":2,"can_turn_on":true)"));
   add("rules-checking", rules, PreviewRules, preview(R"(,"leave_count":2,"checked_count":3,"to_check_count":14)"));
+
+  const Route spam{place::kSpam};
+  const auto choices = [](const std::string& more) {
+    return With(std::string(R"("choices":[
+      {"key":"filter","id":"","kind_id":"filter","selected":true,"can_choose":true},
+      {"key":"device","id":"device","kind_id":"device","model_name":"Gemma 3 4B","can_choose":false,"not_here_id":"model_not_ready","can_get_model":true},
+      {"key":"m1","id":"m1","kind_id":"sealed","model_name":"Qwen3 30B","tier_id":"enterprise","can_choose":true},
+      {"key":"m2","id":"m2","kind_id":"provider","model_name":"A model with a long name of its own 480B","provider_name":"Example AI","tier_id":"not_private","can_choose":true},
+      {"key":"m3","id":"m3","kind_id":"key","model_name":"Small","provider_name":"Example AI","tier_id":"not_private","can_choose":true}],"can_set_reports":true,"provider_reports":true)") +
+                more);
+  };
+  const auto asks = [](const char* id) {
+    return [id](const ScreenContext& context, const std::string& snapshot) { return PreviewSpam(context, snapshot, id); };
+  };
+  add("spam", spam, asks(""), choices(R"(,"reports":true)"));
+  add("spam-wait", spam, asks(""), choices(R"(,"reports":true,"reports_wait":true)"));
+  add("spam-ask", spam, asks("m2"), choices(R"(,"reports":true)"));
+  add("spam-disclosure", spam, asks(""),
+      choices(R"(,"refused_model_id":"m2","refused_id":"disclosure","disclosure_id":"d1")"));
+  add("spam-refused", spam, asks(""), choices(R"(,"refused_model_id":"m3","refused_id":"no_balance")"));
+  add("spam-failed", spam, asks(""), choices(R"(,"error_id":"offline")"));
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));

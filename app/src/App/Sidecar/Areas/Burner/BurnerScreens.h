@@ -58,6 +58,7 @@ ScreenPtr MakeRecords(const ScreenContext& context);
 ScreenPtr MakeCleanup(const ScreenContext& context);
 ScreenPtr MakeBlocked(const ScreenContext& context);
 ScreenPtr MakeRules(const ScreenContext& context);
+ScreenPtr MakeSpam(const ScreenContext& context);
 // The web browsers that fill in logins, and how to use one saved passkey.
 ScreenPtr MakeBrowsers(const ScreenContext& context);
 ScreenPtr MakePasskeyUse(const ScreenContext& context);
@@ -86,12 +87,16 @@ ScreenPtr PreviewGroup(const ScreenContext& context, const std::string& group);
 ScreenPtr PreviewNewGroup(const ScreenContext& context, const std::string& group);
 ScreenPtr PreviewSearch(const ScreenContext& context, const std::string& search);
 ScreenPtr PreviewMailTools(const ScreenContext& context, const std::string& tools);
+// `spam`: the page Spam's snapshot, which its row shows.
+ScreenPtr PreviewMailToolsWithSpam(const ScreenContext& context, const std::string& tools, const std::string& spam);
 ScreenPtr PreviewIndexer(const ScreenContext& context, const std::string& indexer);
 ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records);
 ScreenPtr PreviewAllowedDomains(const ScreenContext& context, const std::string& records, const std::string& allowed);
 ScreenPtr PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 ScreenPtr PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 ScreenPtr PreviewRules(const ScreenContext& context, const std::string& rules);
+// `asks`: the id of the choice whose question stands over it, "" for none.
+ScreenPtr PreviewSpam(const ScreenContext& context, const std::string& spam, const std::string& asks = {});
 ScreenPtr PreviewBrowsers(const ScreenContext& context, const std::string& browsers);
 ScreenPtr PreviewPasskeyUse(const ScreenContext& context, const std::string& passkey);
 

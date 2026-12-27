@@ -180,7 +180,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const Line label = LabelWords(row.label);
   const std::wstring files{CountText(row.attachment_count)};
   const hstring facts =
-      FactsLine({fact, SpamText(row.spam_reason, row.spam_percent), AddressText(row.inbox_name), WordsOf(label.key),
+      FactsLine({fact, SpamText(row.spam_reason, row.spam_percent, row.spam_model_name, row.spam_reported),
+                 AddressText(row.inbox_name), WordsOf(label.key),
                  0 < row.attachment_count ? SayCount("burner_attachments", row.attachment_count, files) : hstring{},
                  rule ? Say("burner_rule_by", InSentence(Loc(rule))) : hstring{}});
   facts_.Style(kit::StyleOf(!row.spam_reason.empty()          ? L"KitChipDangerTextStyle"

@@ -90,6 +90,45 @@ func TestSidecarInvitationSaysTheNameChangedHandsBeforeJoin(t *testing.T) {
 	}
 }
 
+// A model off the device gets no mail before the person was asked with who can read it, and
+// marking a message as spam reports nothing: what a report sends stands there first, and to
+// close the question answers nothing.
+func TestSidecarSaysWhoReadsMailBeforeAYes(t *testing.T) {
+	const name = "SpamScreen.cpp"
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/"+name))
+	if count := strings.Count(page, ".choose("); count != 1 {
+		t.Errorf("%s chooses a model in %d places, and only Choose does", name, count)
+	}
+	choices := MemberBody(t, name, page, "void AddChoices(std::vector<kit::Item>& items, const SpamSnapshot& snapshot) {")
+	ProvideRequireOrder(t, "AddChoices", choices, "if (choice.can_choose) {", "if (!asks) return Choose(id);")
+	ProvideRequireOrder(t, "AddChoices", choices, "if (!asks) return Choose(id);", "DrawAsk();")
+	ask := MemberBody(t, name, page, "void DrawAsk() {")
+	for _, order := range [][2]string{
+		{`{.key = "reads", .part = kit::Words{reads}}`, `kit::Words{Loc("burner_spam_model_ask_line")}`},
+		{`kit::Words{Loc("burner_spam_model_ask_line")}`, `.label = Loc("burner_spam_model_use")`},
+		{`.label = Loc("burner_spam_model_use")`, ".agrees = true"},
+		{".agrees = true", "parts.asked = choice->id"},
+		{"parts.asked = choice->id", "ask_.Show("},
+	} {
+		ProvideRequireOrder(t, "DrawAsk", ask, order[0], order[1])
+	}
+	reports := MemberBody(t, name, page, "void AddReports(std::vector<kit::Item>& items, const SpamSnapshot& snapshot) {")
+	ProvideRequireOrder(t, "AddReports", reports, `kit::Note{Loc("burner_spam_report_notice")}`, "if (snapshot.reports_wait) {")
+
+	const parts = "BurnerParts.cpp"
+	bar := DefinitionBody(t, parts, StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/"+parts)), "void NoticeBar::Ask(bool asks) {")
+	for _, order := range [][2]string{
+		{`parts.items.push_back({.key = "sends", .part = kit::Words{sends}});`, `.label = Loc("burner_spam_report_yes")`},
+		{"answer(true); }, .agrees = true};", "parts.asked = "},
+		{"parts.asked = ", "sheet_.Show("},
+	} {
+		ProvideRequireOrder(t, "NoticeBar::Ask", bar, order[0], order[1])
+	}
+	if _, closed, found := strings.Cut(bar, "sheet_.Show("); !found || strings.Contains(closed, "answer") {
+		t.Error("closing the question about a report answers it")
+	}
+}
+
 // A job that is being stopped has no second Stop, and a message that was taken back joins what
 // the person has typed beside a session elsewhere.
 func TestSidecarStopsAJobOnce(t *testing.T) {

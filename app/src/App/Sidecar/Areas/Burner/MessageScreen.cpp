@@ -104,8 +104,13 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     MakeFrom();
     text_.Spacing(kGap);
     notice_ = NoticeBar::Make(
+        root(), this->context(),
         {.undo = [this](int64_t number) { Act([number](const Mail& mail) { mail.undo(number); }); },
-         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); }});
+         .dismiss = [this](int64_t number) { Act([number](const Mail& mail) { mail.dismissNotice(number); }); },
+         .answer =
+             [this](int64_t number, bool report) {
+               Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+             }});
     SetBody(body_.root());
   }
   ~MessageScreen() override {
@@ -300,7 +305,8 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     if (message.in_spam) {
       rows.push_back({.key = "spam",
                       .title = Loc("burner_in_spam"),
-                      .supporting = SpamText(message.spam_reason, message.spam_percent)});
+                      .supporting = SpamText(message.spam_reason, message.spam_percent, message.spam_model_name,
+                                             message.spam_reported)});
     }
     if (message.in_trash) rows.push_back({.key = "trash", .title = Loc("burner_in_trash")});
     if (!rows.empty()) items.push_back({.key = "standing", .part = kit::Group{std::move(rows)}});

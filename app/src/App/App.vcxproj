@@ -969,6 +969,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\SpamScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SentBody.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\BrowserAsk.h" />
