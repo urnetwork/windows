@@ -1169,7 +1169,7 @@ Snapshot SampleReview(const char* step) {
   urnet::SidecarTeamRulesRepo repo;
   repo.repo_id = "northwind-sessions";
   repo.added_count = 3;
-  repo.removed_count = repo.unseated_count = 1;
+  repo.removed_count = 1;
   change.repos = urnet::SidecarTeamRulesRepoList{std::move(repo)};
   urnet::SidecarTeamRulePart closed;
   closed.text = "tag:build";

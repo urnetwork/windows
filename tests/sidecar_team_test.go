@@ -33,7 +33,7 @@ func TestSidecarTeamRulesSaveSaysWhatElseItSaves(t *testing.T) {
 	ProvideRequireOrder(t, "AddAsked", asked, "AddRepos(items, change);", "AddClosedEnclaves(items, change);")
 	repos := DefinitionBody(t, name, page, "void AddRepos(std::vector<kit::Item>& items, const Change& change) {")
 	ProvideRequire(t, "AddRepos", repos, `count("team_rules_repo_gains", repo.added_count)`,
-		`count("team_rules_repo_loses", repo.removed_count)`, `count("team_rules_repo_unseated", repo.unseated_count)`,
+		`count("team_rules_repo_loses", repo.removed_count)`,
 		`Loc("team_rules_repos_moved")`)
 	closed := DefinitionBody(t, name, page, "void AddClosedEnclaves(std::vector<kit::Item>& items, const Change& change) {")
 	ProvideRequireOrder(t, "AddClosedEnclaves", closed, `Loc("team_rules_closed_enclaves")`, `Loc("team_rules_closed_enclaves_why")`)

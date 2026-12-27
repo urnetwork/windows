@@ -194,8 +194,8 @@ void AddPeople(std::vector<kit::Item>& items, const Change& change) {
   AddCard(items, "people", Loc("team_rules_people"), std::move(group));
 }
 
-// The repositories whose readers the save moves: how many devices may read each from then on, how
-// many no longer, and how many may and get no key.
+// The repositories whose readers the save moves: how many devices may read each from then on, and
+// how many no longer.
 void AddRepos(std::vector<kit::Item>& items, const Change& change) {
   if (0 < change.repo_count) items.push_back(NoteItem("repos", Say("team_rules_repos", change.repo_count)));
   const auto count = [](const char* key, int64_t of) { return of == 0 ? hstring{} : Say(key, of); };
@@ -205,8 +205,7 @@ void AddRepos(std::vector<kit::Item>& items, const Change& change) {
                           .title = NameText(repo.repo_id),
                           .whole = true,
                           .supporting = bot::RowLines({count("team_rules_repo_gains", repo.added_count),
-                                                       count("team_rules_repo_loses", repo.removed_count),
-                                                       count("team_rules_repo_unseated", repo.unseated_count)})});
+                                                       count("team_rules_repo_loses", repo.removed_count)})});
   }
   AddCard(items, "repos-moved", Loc("team_rules_repos_moved"), std::move(moved));
 }
