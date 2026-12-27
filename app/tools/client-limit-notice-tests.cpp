@@ -64,8 +64,8 @@ void TestTheNoticeFollowsTheHoldAndTheRequest() {
 
 void TestTheWords() {
   Check(std::string(kTitleKey) == "client_limit_reached", "the title");
-  Check(kFreePlanConcurrentClients == 2,
-        "the free plan connects 2 devices at once (config/all/pro.yml free.concurrent_clients)");
+  Check(kFreePlanConcurrentClients == 4,
+        "the free plan connects 4 devices at once (config/all/pro.yml free.concurrent_clients)");
   Check(std::string(MessageKey(Notice{true, true})) == "client_limit_upgrade_message_count",
         "the free plan's body names its limit");
   Check(std::string(MessageKey(Notice{true, false})) == "client_limit_upgrade_message",
@@ -78,11 +78,11 @@ void TestTheWords() {
 }
 
 void TestTheBodysText() {
-  Check(MessageText(kFreePlanMessageKey) == L"plural:client_limit_upgrade_message_count:2",
+  Check(MessageText(kFreePlanMessageKey) == L"plural:client_limit_upgrade_message_count:4",
         "the free plan's body is the store's plural of the free plan's limit");
   Check(MessageText(MessageKey(NoticeFor(HeldWith(kPromptUpgrade), true).value())) ==
-            L"plural:client_limit_upgrade_message_count:2",
-        "the connect screen's notice and the tray's, on the free plan, say 2 devices");
+            L"plural:client_limit_upgrade_message_count:4",
+        "the connect screen's notice and the tray's, on the free plan, say 4 devices");
   Check(MessageText(MessageKey(NoticeFor(HeldWith(""), true).value())) ==
             L"plain:client_limit_upgrade_message",
         "with no prompt, the old body");
@@ -125,7 +125,7 @@ void TestARefusedSignIn() {
   Check(upgrade &&
             SignInRefusalMessageKey(*upgrade) == std::string("client_limit_upgrade_message_count") &&
             MessageText(SignInRefusalMessageKey(*upgrade)) ==
-                L"plural:client_limit_upgrade_message_count:2",
+                L"plural:client_limit_upgrade_message_count:4",
         "a refusal an upgrade lifts says to upgrade, with the free plan's limit");
   Check(removeClient && SignInRefusalMessageKey(*removeClient) ==
                             std::string("client_limit_remove_client_message"),

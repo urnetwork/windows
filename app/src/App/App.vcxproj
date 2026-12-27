@@ -893,6 +893,7 @@
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
     <ClCompile Include="Sidecar\Shell\NetworkWatch.cpp" />
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
+    <ClCompile Include="Sidecar\Shell\LimitWords.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Plans.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
@@ -903,6 +904,7 @@
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
     <ClInclude Include="Sidecar\Shell\ControllerScreen.h" />
+    <ClInclude Include="Sidecar\Shell\LimitWords.h" />
     <ClInclude Include="Sidecar\Shell\MessageField.h" />
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\TopLine.h" />

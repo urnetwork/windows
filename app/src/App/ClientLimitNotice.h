@@ -86,7 +86,7 @@ inline std::optional<Notice> NoticeFor(const std::optional<Reading>& reading,
 // The free plan's limit of devices connected at once, which the free plan's
 // body names. The sdk does not carry it: it is the config repository's
 // config/all/pro.yml free.concurrent_clients, and the two change together.
-inline constexpr int64_t kFreePlanConcurrentClients = 2;
+inline constexpr int64_t kFreePlanConcurrentClients = 4;
 
 // The words: the title, and what to do for the plan. The same body answers a
 // sign-in the limit refused.

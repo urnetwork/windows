@@ -24,6 +24,7 @@
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/LimitWords.h"
 #include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Unlock.h"
@@ -338,7 +339,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     const SetUpSnapshot& now = *shown_;
     // the page's last line says so already
     if (now.error_id.empty() || (now.error_id == urnet::SidecarSetUpErrorOffline && now.offline)) return;
-    AddSaid(items, "error", SetUpErrorWords(now.error_id), kit::Tone::Danger);
+    AddSaid(items, "error", now.limit ? LimitText(now.limit) : SetUpErrorWords(now.error_id), kit::Tone::Danger);
   }
 
   // "Later" says first what going on without the words costs. A later code is only left.

@@ -65,7 +65,7 @@ func TestClientLimitBodyNamesTheFreePlansLimit(t *testing.T) {
 	}
 	code := StripComments(notice)
 	ProvideRequire(t, "ClientLimitNotice.h", code,
-		"inline constexpr int64_t kFreePlanConcurrentClients = 2;",
+		"inline constexpr int64_t kFreePlanConcurrentClients = 4;",
 		`inline constexpr const char* kFreePlanMessageKey = "client_limit_upgrade_message_count";`,
 		"if (key == kFreePlanMessageKey) return Plural(kFreePlanMessageKey, kFreePlanConcurrentClients);",
 		"return notice.onFreePlan ? kFreePlanMessageKey : kUpgradeMessageKey;",
@@ -77,7 +77,7 @@ func TestClientLimitBodyNamesTheFreePlansLimit(t *testing.T) {
 	for category, want := range map[string]struct{ count, text string }{
 		"one": {"1", "Your free plan connects 1 device at once. Upgrade to UR Pro to connect more, " +
 			"or disconnect URnetwork on another device."},
-		"other": {"2", "Your free plan connects 2 devices at once. Upgrade to UR Pro to connect more, " +
+		"other": {"4", "Your free plan connects 4 devices at once. Upgrade to UR Pro to connect more, " +
 			"or disconnect URnetwork on another device."},
 	} {
 		value := html.UnescapeString(ReswValue(t, root, "en", "client_limit_upgrade_message_count."+category))

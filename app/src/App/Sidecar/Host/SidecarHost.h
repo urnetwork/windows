@@ -72,6 +72,8 @@ class DesktopDaemon {
     // keys, and until when none is tried after too many wrong ones, 0 for no wait
     bool passNeeded = false;
     int64_t retryAtMillis = 0;
+    // the limit of the network behind actionErrorId, none for another reason
+    std::optional<urnet::SidecarLimitText> actionLimit;
   };
 
   DesktopDaemon() = default;
