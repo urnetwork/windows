@@ -31186,7 +31186,7 @@ world's content</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
-    <value>Check the limits. The monthly cap must cover credits already added this month.</value>
+    <value>Check the limits. One of them can’t be set to this amount.</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_off" xml:space="preserve">
@@ -32568,98 +32568,6 @@ world's content</value>
   <data name="site_subscription_error_store_unavailable" xml:space="preserve">
     <value>Stripe could not be reached just now. Try again in a moment.</value>
     <comment>Manage subscription (ur.io's screen; Settings in the Windows app, Account in the Linux app): Stripe did not answer or refused the change, or the billing portal could not be opened; trying again usually works (error.code store_unavailable).</comment>
-  </data>
-  <data name="site_team_seats_add" xml:space="preserve">
-    <value>Seats to add</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_admit" xml:space="preserve">
-    <value>An admin must still approve this person</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_busy" xml:space="preserve">
-    <value>Another seat payment of this team is still open. Try again in a moment.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_buy" xml:space="preserve">
-    <value>Buy seats</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_changed" xml:space="preserve">
-    <value>The seats or the price changed. Refresh the status and check the price again.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_checkout" xml:space="preserve">
-    <value>These seats cost {renew} a month. You pay on Stripe's page, apart from the store's subscription.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_declined" xml:space="preserve">
-    <value>The payment did not go through. No seat was added.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_error" xml:space="preserve">
-    <value>Could not confirm the seats. Refresh to check the current status.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_held" xml:space="preserve">
-    <value>Every other seat is in use. Remove people from the team first.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_keep_first" xml:space="preserve">
-    <value>Some removed seats are still paid. Keep those first, at no charge, then add more.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_not_sold" xml:space="preserve">
-    <value>This team's plan has no seats to add here.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_payment_due" xml:space="preserve">
-    <value>The team's last payment did not go through. Update the payment method first.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_price" xml:space="preserve">
-    <value>Check the price</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_quote" xml:space="preserve">
-    <value>You pay {amount} now for the rest of this billing period, then {renew} a month for these seats.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove" xml:space="preserve">
-    <value>Seats to remove</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_action" xml:space="preserve">
-    <value>Remove seats</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_note" xml:space="preserve">
-    <value>A removed seat stays paid until the end of the billing period. There is no refund.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_renew" xml:space="preserve">
-    <value>Seats after {date}: {renews}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_role" xml:space="preserve">
-    <value>Only a team's owner, admins and billing admins can see its seats.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_title" xml:space="preserve">
-    <value>Team seats</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_unsure" xml:space="preserve">
-    <value>The payment is not confirmed yet. Select Buy seats again to check. You are charged only once.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_used" xml:space="preserve">
-    <value>Seats in use: {used} of {paid}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_waiting" xml:space="preserve">
-    <value>Waiting for a seat: {count}.</value>
-    <comment>Account, team seats</comment>
   </data>
   <data name="site_unexpected_error" xml:space="preserve">
     <value>Something unexpected happened.</value>

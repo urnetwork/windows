@@ -29328,7 +29328,7 @@ der Welt</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
-    <value>Prüfe die Grenzwerte. Das Monatslimit muss die Aufladungen dieses Monats abdecken.</value>
+    <value>Prüfe die Grenzwerte. Einer davon lässt sich nicht auf diesen Betrag setzen.</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_off" xml:space="preserve">
@@ -30322,98 +30322,6 @@ der Welt</value>
   <data name="site_subscription_error_store_unavailable" xml:space="preserve">
     <value>Stripe ist gerade nicht erreichbar. Versuche es gleich noch einmal.</value>
     <comment>Manage subscription (ur.io's screen; Settings in the Windows app, Account in the Linux app): Stripe did not answer or refused the change, or the billing portal could not be opened; trying again usually works (error.code store_unavailable).</comment>
-  </data>
-  <data name="site_team_seats_add" xml:space="preserve">
-    <value>Plätze hinzufügen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_admit" xml:space="preserve">
-    <value>Ein Admin muss diese Person noch zulassen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_busy" xml:space="preserve">
-    <value>Eine andere Platzzahlung dieses Teams ist noch offen. Versuche es gleich noch einmal.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_buy" xml:space="preserve">
-    <value>Plätze kaufen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_changed" xml:space="preserve">
-    <value>Die Plätze oder der Preis haben sich geändert. Aktualisiere den Status und prüfe den Preis erneut.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_checkout" xml:space="preserve">
-    <value>Diese Plätze kosten {renew} im Monat. Du zahlst auf der Seite von Stripe, getrennt vom Abo im Store.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_declined" xml:space="preserve">
-    <value>Die Zahlung ist fehlgeschlagen. Es wurde kein Platz hinzugefügt.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_error" xml:space="preserve">
-    <value>Die Plätze konnten nicht bestätigt werden. Aktualisiere, um den aktuellen Status zu prüfen.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_held" xml:space="preserve">
-    <value>Alle anderen Plätze sind belegt. Entferne zuerst Personen aus dem Team.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_keep_first" xml:space="preserve">
-    <value>Einige entfernte Plätze sind noch bezahlt. Behalte zuerst diese kostenlos und füge dann weitere hinzu.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_not_sold" xml:space="preserve">
-    <value>Für den Tarif dieses Teams gibt es hier keine weiteren Plätze.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_payment_due" xml:space="preserve">
-    <value>Die letzte Zahlung des Teams ist fehlgeschlagen. Aktualisiere zuerst die Zahlungsmethode.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_price" xml:space="preserve">
-    <value>Preis prüfen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_quote" xml:space="preserve">
-    <value>Du zahlst jetzt {amount} für den Rest dieses Abrechnungszeitraums, danach {renew} im Monat für diese Plätze.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove" xml:space="preserve">
-    <value>Plätze entfernen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_action" xml:space="preserve">
-    <value>Plätze kündigen</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_note" xml:space="preserve">
-    <value>Ein entfernter Platz bleibt bis zum Ende des Abrechnungszeitraums bezahlt. Es gibt keine Rückerstattung.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_renew" xml:space="preserve">
-    <value>Plätze nach dem {date}: {renews}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_role" xml:space="preserve">
-    <value>Nur Inhaber, Admins und Abrechnungsadmins eines Teams können seine Plätze sehen.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_title" xml:space="preserve">
-    <value>Team-Plätze</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_unsure" xml:space="preserve">
-    <value>Die Zahlung ist noch nicht bestätigt. Wähle erneut „Plätze kaufen“, um sie zu prüfen. Du zahlst nur einmal.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_used" xml:space="preserve">
-    <value>Belegte Plätze: {used} von {paid}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_waiting" xml:space="preserve">
-    <value>Warten auf einen Platz: {count}.</value>
-    <comment>Account, team seats</comment>
   </data>
   <data name="site_unexpected_error" xml:space="preserve">
     <value>Etwas Unerwartetes ist passiert.</value>

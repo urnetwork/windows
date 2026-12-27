@@ -31055,7 +31055,7 @@
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
-    <value>تحقّق من الحدود. يجب أن يغطي الحد الشهري المبالغ المضافة هذا الشهر.</value>
+    <value>تحقّق من الحدود. لا يمكن ضبط أحدها على هذا المبلغ.</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_off" xml:space="preserve">
@@ -32065,98 +32065,6 @@
   <data name="site_subscription_error_store_unavailable" xml:space="preserve">
     <value>تعذّر الوصول إلى Stripe الآن. حاول مرة أخرى بعد قليل.</value>
     <comment>Manage subscription (ur.io's screen; Settings in the Windows app, Account in the Linux app): Stripe did not answer or refused the change, or the billing portal could not be opened; trying again usually works (error.code store_unavailable).</comment>
-  </data>
-  <data name="site_team_seats_add" xml:space="preserve">
-    <value>عدد المقاعد المضافة</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_admit" xml:space="preserve">
-    <value>لا يزال يجب أن يوافق مسؤول على هذا الشخص</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_busy" xml:space="preserve">
-    <value>لا تزال هناك دفعة مقاعد أخرى لهذا الفريق قيد المعالجة. حاول مرة أخرى بعد قليل.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_buy" xml:space="preserve">
-    <value>شراء المقاعد</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_changed" xml:space="preserve">
-    <value>تغيّرت المقاعد أو السعر. حدّث الحالة واعرف السعر مرة أخرى.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_checkout" xml:space="preserve">
-    <value>تكلفة هذه المقاعد {renew} شهريًا. تدفع في صفحة Stripe، بشكل منفصل عن اشتراك المتجر.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_declined" xml:space="preserve">
-    <value>لم تتم عملية الدفع. لم يُضف أي مقعد.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_error" xml:space="preserve">
-    <value>تعذّر تأكيد المقاعد. حدّث للتحقق من الحالة الحالية.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_held" xml:space="preserve">
-    <value>جميع المقاعد الأخرى مستخدمة. أزل أشخاصًا من الفريق أولًا.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_keep_first" xml:space="preserve">
-    <value>لا تزال بعض المقاعد المُزالة مدفوعة. احتفظ بها أولًا دون رسوم، ثم أضف المزيد.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_not_sold" xml:space="preserve">
-    <value>لا تتيح خطة هذا الفريق إضافة مقاعد هنا.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_payment_due" xml:space="preserve">
-    <value>لم تتم آخر عملية دفع للفريق. حدّث طريقة الدفع أولًا.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_price" xml:space="preserve">
-    <value>معرفة السعر</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_quote" xml:space="preserve">
-    <value>تدفع الآن {amount} عن بقية فترة الفوترة هذه، ثم {renew} شهريًا مقابل هذه المقاعد.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove" xml:space="preserve">
-    <value>عدد المقاعد المُزالة</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_action" xml:space="preserve">
-    <value>إزالة المقاعد</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_note" xml:space="preserve">
-    <value>يبقى المقعد المُزال مدفوعًا حتى نهاية فترة الفوترة. لا يوجد استرداد.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_renew" xml:space="preserve">
-    <value>المقاعد بعد {date}: {renews}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_role" xml:space="preserve">
-    <value>يمكن فقط لمالك الفريق ومسؤوليه ومسؤولي الفوترة رؤية مقاعده.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_title" xml:space="preserve">
-    <value>مقاعد الفريق</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_unsure" xml:space="preserve">
-    <value>لم يتم تأكيد الدفع بعد. اختر شراء المقاعد مرة أخرى للتحقق. سيتم تحصيل المبلغ مرة واحدة فقط.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_used" xml:space="preserve">
-    <value>المقاعد المستخدمة: {used} من {paid}.</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_waiting" xml:space="preserve">
-    <value>في انتظار مقعد: {count}.</value>
-    <comment>Account, team seats</comment>
   </data>
   <data name="site_unexpected_error" xml:space="preserve">
     <value>حدث خطأ غير متوقع.</value>

@@ -28896,7 +28896,7 @@
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".</comment>
   </data>
   <data name="site_compute_paygo_invalid" xml:space="preserve">
-    <value>请检查限额，每月上限须涵盖本月已充值的额度。</value>
+    <value>请检查限额，其中一项不能设为此金额。</value>
     <comment>Account, compute billing</comment>
   </data>
   <data name="site_compute_paygo_off" xml:space="preserve">
@@ -29886,98 +29886,6 @@
   <data name="site_subscription_error_store_unavailable" xml:space="preserve">
     <value>暂时无法连接 Stripe。请稍后重试。</value>
     <comment>Manage subscription (ur.io's screen; Settings in the Windows app, Account in the Linux app): Stripe did not answer or refused the change, or the billing portal could not be opened; trying again usually works (error.code store_unavailable).</comment>
-  </data>
-  <data name="site_team_seats_add" xml:space="preserve">
-    <value>要添加的席位</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_admit" xml:space="preserve">
-    <value>仍需管理员批准此人</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_busy" xml:space="preserve">
-    <value>此团队的另一笔席位付款仍在处理中。请稍后再试。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_buy" xml:space="preserve">
-    <value>购买席位</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_changed" xml:space="preserve">
-    <value>席位或价格已变更。请刷新状态并重新查看价格。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_checkout" xml:space="preserve">
-    <value>这些席位每月 {renew}。请在 Stripe 页面付款，与应用商店的订阅分开计费。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_declined" xml:space="preserve">
-    <value>付款未成功，未添加席位。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_error" xml:space="preserve">
-    <value>无法确认席位。请刷新以查看当前状态。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_held" xml:space="preserve">
-    <value>其余席位都在使用中。请先从团队中移除人员。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_keep_first" xml:space="preserve">
-    <value>部分已移除的席位仍在付费期内。请先免费保留这些席位，再添加更多。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_not_sold" xml:space="preserve">
-    <value>此团队的套餐无法在这里添加席位。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_payment_due" xml:space="preserve">
-    <value>团队的上一笔付款未成功。请先更新付款方式。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_price" xml:space="preserve">
-    <value>查看价格</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_quote" xml:space="preserve">
-    <value>现在支付 {amount}，用于本计费周期的剩余时间；之后这些席位每月 {renew}。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove" xml:space="preserve">
-    <value>要移除的席位</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_action" xml:space="preserve">
-    <value>移除席位</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_remove_note" xml:space="preserve">
-    <value>移除的席位在计费周期结束前仍然有效，不予退款。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_renew" xml:space="preserve">
-    <value>{date}之后的席位：{renews}。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_role" xml:space="preserve">
-    <value>只有团队的所有者、管理员和账单管理员可以查看席位。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_title" xml:space="preserve">
-    <value>团队席位</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_unsure" xml:space="preserve">
-    <value>付款尚未确认。请再次选择“购买席位”进行检查。您只会被收费一次。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_used" xml:space="preserve">
-    <value>已使用席位：{used}/{paid}。</value>
-    <comment>Account, team seats</comment>
-  </data>
-  <data name="site_team_seats_waiting" xml:space="preserve">
-    <value>等待席位：{count}。</value>
-    <comment>Account, team seats</comment>
   </data>
   <data name="site_unexpected_error" xml:space="preserve">
     <value>发生了意外错误。</value>
