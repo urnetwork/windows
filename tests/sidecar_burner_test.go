@@ -226,9 +226,12 @@ func TestSidecarBurnerTellsWhoCanReadTheMail(t *testing.T) {
 			t.Errorf("a member's own switch lacks %s", want)
 		}
 	}
-	if strings.Count(indexer, "reviewMailbox(") != 1 {
-		t.Error("saved mail is shared by more than the member's own switch")
+	if strings.Count(indexer, "reviewMailbox(") != 2 {
+		t.Error("saved mail is given or taken away in more places than the member's switch and the menu's stop")
 	}
+	// while nobody knows how it stands there is no switch, and the menu can only end it
+	menu := DefinitionBody(t, "IndexerScreen.cpp", indexer, "std::vector<kit::Action> MachineMenu(")
+	ProvideRequireOrder(t, "MachineMenu", menu, "if (held_.saved_mail.empty()) {", "indexer.reviewMailbox(false);")
 	review := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void DrawReview(")
 	ProvideRequireOrder(t, "IndexerScreen::DrawReview", review, "ReadersKey(held_.notice->readers)", "indexer.confirm(number);")
 	setup := DefinitionBody(t, "IndexerScreen.cpp", indexer, "void AddSetup(")

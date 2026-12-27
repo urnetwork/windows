@@ -229,6 +229,10 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       }
       rows.push_back(std::move(row));
     }
+    // where no notice stands above that says it
+    if (const hstring mailbox = held_.notice ? hstring{} : ActText(held_.mailbox_task); !mailbox.empty()) {
+      rows.push_back({.key = key + ":mailbox", .title = mailbox, .whole = true});
+    }
     if (0 < machine.month_nano_usd) {
       rows.push_back({.key = key + ":price",
                       .title = Say("compute_per_month",
@@ -263,6 +267,13 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
   std::vector<kit::Action> MachineMenu(const Machine& machine) {
     const bool stopped = machine.state == "stopped" || machine.state == "stopping" || machine.state == "failed";
     std::vector<kit::Action> menu;
+    // The switch isn't there while nobody knows how it stands. Whoever let the computer read
+    // their saved mail can end that all the same.
+    if (held_.saved_mail.empty()) {
+      menu.push_back({.label = Loc("burner_indexer_mail_stop"),
+                      .run = [this] { Act([](const Indexer& indexer) { indexer.reviewMailbox(false); }); },
+                      .enabled = held_.can_share_mail && !IsRunning(held_.mailbox_task)});
+    }
     if (!stopped) {
       menu.push_back({.label = Loc("burner_indexer_stop"),
                       .run =
