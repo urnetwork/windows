@@ -137,11 +137,15 @@ void AddSessionAccess(std::vector<kit::Item>& items, const AccessSnapshot* now, 
   }
   if (page->read_id != urnet::SidecarReadContent) return;
   if (!page->can_manage) {
-    // it runs on another device of the person, which answers for it
-    const hstring where = account::AnsweredOnText(page->answered_on_name);
-    if (where.empty()) return;
+    // it runs on another device of the person, where all of this is done
+    if (page->answered_on_name.empty()) return;
     items.push_back({.key = "access-title", .part = kit::SectionTitle{Loc("approval_field_access")}});
-    items.push_back(account::WordsItem("access-elsewhere", where));
+    items.push_back({.key = "access-elsewhere",
+                     .part = kit::Group{{{.key = "elsewhere",
+                                          .title = Loc("agent_access_for_team"),
+                                          .whole = true,
+                                          .supporting = Say("repo_access_error_elsewhere",
+                                                            InSentence(NameText(page->answered_on_name)))}}}});
     return;
   }
   AddShown(items, *page, act);

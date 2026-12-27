@@ -54,6 +54,13 @@ RowText Prompt(int number, std::string text) {
   row.person = true;
   return {row, std::move(text)};
 }
+// A teammate's task, to the letter; "" where the network has no address for them.
+RowText Guest(int number, std::string name, std::string text) {
+  Row row = RowOf(number, urnet::SidecarThreadUser);
+  row.is_guest = true;
+  row.guest_name = std::move(name);
+  return {row, std::move(text)};
+}
 RowText Answer(int number, std::string text, bool writing = false) {
   Row row = RowOf(number, urnet::SidecarThreadAnswer);
   row.writing = writing;
@@ -899,6 +906,11 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-kept-unread", Kept(urnet::SidecarLeftOpenKeptUnread, 0, true));
   add("bot.run-nothing-left", Kept(urnet::SidecarLeftOpenKeptNone, 0));
   add("bot.run-kinds", Kinds());
+  std::vector<RowText> shared = Talk();
+  shared.push_back(Guest(8, "sam@northwind.example", "Does the same happen on phones?\nSee https://example.com/ first."));
+  shared.push_back(Answer(9, "No. A phone sets its clock before the token is checked."));
+  shared.push_back(Guest(10, "", "And on a tablet?"));
+  add("bot.run-shared", Sample(Run(), Thread(std::move(shared))));
   add("bot.run-long", Long());
   add("bot.run-files", Files());
   add("bot.run-approval", Approval());
