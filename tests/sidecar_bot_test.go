@@ -261,8 +261,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		// leaving the network, and its storage with it
 		{"../Account/SignOutQuestion.cpp", `kit::Action signOut{.label = Loc("sign_out")`, ".agrees = true}"},
 		{"../Account/SignOutQuestion.cpp", `.label = Loc("sign_out_storage_delete")`, ".agrees = true}"},
-		// everything that earlier sign-ins left here
+		// everything that earlier sign-ins left here, and a repository for the cloud computers
 		{"../Account/LeftDataPane.cpp", `.label = Loc("deleted_network_erase")`, ".agrees = true}"},
+		{"GitScreen.cpp", `sheet.action = Agrees(Loc("turn_on")`, "c.setRepositoryCloudComputers(name, true);"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {
@@ -391,4 +392,23 @@ func TestSidecarTierIsTheSdksWord(t *testing.T) {
 	if pills < 30 {
 		t.Errorf("found only %d pills", pills)
 	}
+}
+
+// Agents on the person's cloud computers get into a repository by the question's yes alone
+// (owner decision 1475): the switch opens it, and only turning them off asks nothing.
+func TestCloudComputersOfARepositoryAskFirst(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/GitScreen.cpp"))
+	sheet := DefinitionBody(t, "GitScreen.cpp", source, "SheetParts CloudSheet(")
+	const allows = "c.setRepositoryCloudComputers(name, true);"
+	if strings.Count(source, "setRepositoryCloudComputers(") != 2 || strings.Count(source, allows) != 1 || !strings.Contains(sheet, allows) {
+		t.Error("a repository is let to the cloud computers by more than the question")
+	}
+	for _, want := range []string{`Loc("approval_note_does_git_cloud")`, "PathText(repository.name)", `Agrees(Loc("turn_on")`} {
+		if !strings.Contains(sheet, want) {
+			t.Errorf("the question before a repository is let to the cloud computers lacks %s", want)
+		}
+	}
+	row := DefinitionBody(t, "GitScreen.cpp", source, "void AddCloud(")
+	ProvideRequireOrder(t, "GitScreen::AddCloud", row, "if (on) {", "OpenForm(kCloudComputers);")
+	ProvideRequireOrder(t, "GitScreen::AddCloud", row, "OpenForm(kCloudComputers);", "c.setRepositoryCloudComputers(name, false);")
 }

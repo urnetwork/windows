@@ -40,7 +40,25 @@ hstring KindWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindRoute) return Loc("approvals_lasting_route");
   if (kind == urnet::SidecarStandingKindDevice) return Loc("approvals_lasting_shell");
   if (kind == urnet::SidecarStandingKindNetwork) return Loc("approval_act_share");
+  if (kind == urnet::SidecarStandingKindExpose) return Loc("approval_act_expose");
+  if (kind == urnet::SidecarStandingKindEgress) return Loc("approval_act_egress_change");
+  if (kind == urnet::SidecarStandingKindGroupAddress) return Loc("approval_act_alias_create");
+  if (kind == urnet::SidecarStandingKindSpendingLimit) return Loc("approval_act_compute_budget_raise");
   return Loc("approval_act_access_request");
+}
+
+// How a device reaches the internet by it, or for how long its limit counts; "" for every
+// other kind, and for a value that this version doesn't know.
+hstring SettingWords(const Approval& approval) {
+  if (approval.kind_id == urnet::SidecarStandingKindEgress) {
+    if (approval.egress_mode_id == urnet::SidecarStandingEgressExits) return Loc("approval_word_internet_chosen");
+    if (approval.egress_mode_id == urnet::SidecarStandingEgressNone) return Loc("approval_word_internet_none");
+  }
+  if (approval.kind_id == urnet::SidecarStandingKindSpendingLimit) {
+    if (approval.period_id == urnet::SidecarStandingPeriodDay) return Loc("approval_word_per_day");
+    if (approval.period_id == urnet::SidecarStandingPeriodMonth) return Loc("approval_word_per_month");
+  }
+  return {};
 }
 
 hstring GroupWords(const std::string& id) {
@@ -76,7 +94,7 @@ hstring EndWords(const Approval& approval) {
 
 // What it is called, and under a shared link its host.
 hstring NameLines(const Approval& approval) {
-  const hstring name = NameText(approval.name);
+  const hstring name = FactsLine({NameText(approval.name), SettingWords(approval)});
   if (approval.host_name.empty()) return name;
   const hstring host = NameText(approval.host_name);
   return name.empty() ? host : name + L"\n" + host;
@@ -100,6 +118,8 @@ hstring OutcomeWords(const std::string& id, const Approval* approval) {
   if (id.empty()) return {};
   if (id == urnet::SidecarStandingOutcomeDone) return Loc("approvals_lasting_done");
   if (id == urnet::SidecarStandingOutcomeDoneUntold) return Loc("approvals_lasting_done_untold");
+  // it stands until the person says yes to one more request
+  if (id == urnet::SidecarStandingOutcomeAsks) return Loc("approvals_lasting_asks");
   if (id == urnet::SidecarStandingOutcomeGone) return Loc("approvals_lasting_gone");
   if (id == urnet::SidecarStandingOutcomeUnread) return Loc("approvals_lasting_unread");
   if (id == urnet::SidecarStandingOutcomeOffline) return Loc("bot_thr_offline");
@@ -130,6 +150,10 @@ std::vector<hstring> EffectWords(const Approval& approval) {
     return {Loc("approvals_lasting_ask_body")};
   }
   if (kind == urnet::SidecarStandingKindNetwork) return {Loc("approvals_lasting_ask_network")};
+  if (kind == urnet::SidecarStandingKindExpose) return {Loc("approvals_lasting_ask_expose")};
+  if (kind == urnet::SidecarStandingKindEgress) return {Loc("approvals_lasting_ask_egress")};
+  if (kind == urnet::SidecarStandingKindGroupAddress) return {Loc("approvals_lasting_ask_address")};
+  if (kind == urnet::SidecarStandingKindSpendingLimit) return {Loc("approvals_lasting_ask_limit")};
   // the device that loses it
   const std::string& device =
       approval.device_name.empty() ? approval.target_device_name : approval.device_name;
@@ -256,8 +280,8 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     return {.key = approval.key,
             .title = KindWords(approval),
             .whole = true,
-            .supporting = FactsLine({NameText(approval.name), NameText(approval.host_name), ForWords(approval),
-                                     UsesWords(approval), EndWords(approval)}),
+            .supporting = FactsLine({NameText(approval.name), SettingWords(approval), NameText(approval.host_name),
+                                     ForWords(approval), UsesWords(approval), EndWords(approval)}),
             .end = approval.is_taking_back ? kit::End::Busy(Loc("approvals_lasting_take_back")) : kit::End::Go(),
             .press = [this, key = approval.key] { Act([key](const Controller& c) { c.select(key); }); }};
   }
@@ -295,6 +319,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     };
     add("name", approval.name.empty() ? NameText(approval.host_name) : NameText(approval.name),
         approval.name.empty() ? hstring{} : NameText(approval.host_name));
+    add("setting", SettingWords(approval));
     add("for", ForWords(approval));
     // the device that has the access to that one
     if (approval.group_id == urnet::SidecarStandingGroupDevices && !approval.target_device_name.empty() &&
@@ -308,11 +333,12 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     add("uses", UsesWords(approval));
     add("end", EndWords(approval));
     if (approval.cloud_computers) add("cloud", Loc("approvals_lasting_cloud"));
-    // an agent that isn't open here has no name, and its id says nothing
-    if (!approval.agent_name.empty()) {
-      facts.rows.push_back({.key = "agent",
-                            .title = Loc("approval_field_agent"),
-                            .end = kit::End::Value(NameText(approval.agent_name))});
+    // Whose limit it is, else who asked for it. An agent that isn't open here has no name,
+    // and its id says nothing.
+    const std::string& agent = approval.for_agent_name.empty() ? approval.agent_name : approval.for_agent_name;
+    if (!agent.empty()) {
+      facts.rows.push_back(
+          {.key = "agent", .title = Loc("approval_field_agent"), .end = kit::End::Value(NameText(agent))});
     }
     items.push_back({.key = "facts", .part = std::move(facts)});
     if (approval.tainted) {
@@ -420,6 +446,15 @@ std::vector<Approval> SampleKinds() {
   all.back().target_device_name = "Work laptop";
   all.push_back(SampleOf(11, urnet::SidecarStandingKindNetwork, urnet::SidecarStandingGroupNetworks, "Printer"));
   all.push_back(SampleOf(12, urnet::SidecarStandingKindAccess, urnet::SidecarStandingGroupDevices, "Files"));
+  // what the person started themselves
+  all.push_back(SampleOf(13, urnet::SidecarStandingKindExpose, urnet::SidecarStandingGroupDevices, "8080, 192.0.2.0/24"));
+  all.push_back(SampleOf(14, urnet::SidecarStandingKindEgress, urnet::SidecarStandingGroupDevices, ""));
+  all.back().egress_mode_id = urnet::SidecarStandingEgressExits;
+  all.push_back(SampleOf(15, urnet::SidecarStandingKindGroupAddress, urnet::SidecarStandingGroupDevices,
+                         "billing@northwind.example"));
+  all.push_back(SampleOf(16, urnet::SidecarStandingKindSpendingLimit, urnet::SidecarStandingGroupDevices, "$10.00"));
+  all.back().period_id = urnet::SidecarStandingPeriodDay;
+  all.back().for_agent_name = "Mira";
   return all;
 }
 
@@ -511,6 +546,10 @@ void AddLastingApprovals(Areas& areas) {
   Snapshot refused = SampleOpen(2);
   refused.selected->outcome_id = urnet::SidecarStandingOutcomeNotConfirmed;
   add("lasting-refused", std::move(refused));
+  Snapshot waits = SampleOpen(13);
+  waits.selected->outcome_id = urnet::SidecarStandingOutcomeAsks;
+  add("lasting-waits", std::move(waits));
+  add("lasting-limit", SampleOpen(15));
   Snapshot asks = SampleOpen(2);
   asks.review.emplace();
   asks.review->revision = "1";

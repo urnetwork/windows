@@ -304,6 +304,10 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   void AddEnd(std::vector<kit::Item>& items, std::vector<kit::Action>& foot) {
     const SetUpSnapshot& now = *shown_;
     AddSaid(items, "line", CodeWords(now), kit::Tone::Neutral);
+    // where that isn't known nothing is said of it
+    if (0 < now.code_made_ms) {
+      items.push_back(NoteItem("made", Say("recovery_code_made", InSentence(DayText(now.code_made_ms)))));
+    }
     if (now.replaces) {
       items.push_back(NoteItem("old", now.code_id == urnet::SidecarSetUpCodeOff ? Loc("recovery_code_old_stays")
                                                                                : Loc("recovery_code_old_until")));
@@ -700,7 +704,9 @@ void AddSetUpSamples(Areas& areas) {
   code.code_only = code.replaces = true;
   add("recovery-code", std::move(code));
   add("recovery-code-none", SampleEnd(urnet::SidecarSetUpCodeNone, true));
-  add("recovery-code-on", SampleEnd(urnet::SidecarSetUpCodeOn, true));
+  SetUpSnapshot counts = SampleEnd(urnet::SidecarSetUpCodeOn, true);
+  counts.code_made_ms = 1'766'000'000'000;
+  add("recovery-code-on", std::move(counts));
   add("recovery-code-off", SampleEnd(urnet::SidecarSetUpCodeOff, true));
   add("recovery-code-unknown", SampleEnd(urnet::SidecarSetUpCodeUnknown, false));
   add("recovery-code-approval", SampleEnd(urnet::SidecarSetUpCodeApproval, false));

@@ -48,6 +48,7 @@ constexpr char kReplaceKey[] = "replace-key";
 constexpr char kRemoveKey[] = "remove-key";
 constexpr char kAddRepository[] = "add-repository";
 constexpr char kChooseKey[] = "choose-key";
+constexpr char kCloudComputers[] = "cloud-computers";
 constexpr char kRemoveRepository[] = "remove-repository";
 constexpr char kAddHost[] = "add-host";
 constexpr char kRemoveHost[] = "remove-host";
@@ -177,7 +178,9 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
   // Whether what the person's form is about is still there.
   bool HasFormSubject() const {
     if (form_ == kReplaceKey || form_ == kRemoveKey) return KeyOf(detail_) != nullptr;
-    if (form_ == kChooseKey || form_ == kRemoveRepository) return RepositoryOf(detail_) != nullptr;
+    if (form_ == kChooseKey || form_ == kCloudComputers || form_ == kRemoveRepository) {
+      return RepositoryOf(detail_) != nullptr;
+    }
     if (form_ == kRemoveHost) return HostOf(detail_) != nullptr;
     return true;
   }
@@ -465,6 +468,7 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
       key.press = Opens(kChooseKey);
     }
     items.push_back({.key = "key", .part = kit::Group{{std::move(key)}}});
+    AddCloud(items, repository);
     if (0 < repository.allowed_at_millis) {
       items.push_back(
           {.key = "facts", .part = kit::Facts{{{Loc("git_added_at"), AgoText(repository.allowed_at_millis)}}}});
@@ -504,6 +508,7 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
         Act([name, key](const Controller& c) { c.setRepositoryKey(name, key); });
       });
     }
+    if (sheet == kCloudComputers) return CloudSheet(*RepositoryOf(detail_));
     if (sheet == kRemoveKey) {
       const Key& key = *KeyOf(detail_);
       return RemoveSheet(Loc("git_key_remove_ask"), Loc("git_key_remove_note"), Loc("git_stops_opening"),
@@ -603,6 +608,41 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     sheet.items.push_back({.key = "keys", .part = std::move(group)});
     AddFormNotice(sheet.items);
+    return sheet;
+  }
+
+  // Whether agents on the person's cloud computers may use it too. Letting them in asks
+  // first; ending it takes a right away and asks nothing.
+  void AddCloud(std::vector<kit::Item>& items, const Repository& repository) {
+    const hstring title = Loc("approvals_lasting_cloud");
+    kit::Row row{.key = "cloud-row", .title = title, .whole = true};
+    if (shown_->act_id == urnet::SidecarGitActSetRepositoryCloud && shown_->act_key == repository.name) {
+      row.end = kit::End::Busy(title);
+    } else if (shown_->can_change) {
+      row.end = kit::End::Switch(repository.cloud_computers, [this, name = repository.name](bool on) {
+        if (on) {
+          OpenForm(kCloudComputers);
+        } else {
+          Act([name](const Controller& c) { c.setRepositoryCloudComputers(name, false); });
+        }
+      });
+      row.enabled = IsIdle();
+    } else if (!repository.cloud_computers) {
+      return;
+    }
+    items.push_back({.key = "cloud", .part = kit::Group{{std::move(row)}}});
+  }
+  // What letting them in does, before it does. What became of it stands on the page.
+  SheetParts CloudSheet(const Repository& repository) {
+    SheetParts sheet{.title = Loc("approval_act_git_repository_use")};
+    sheet.asked = winrt::to_string(sheet.title) + "\n" + repository.name;
+    sheet.items.push_back({.key = "does", .part = kit::Words{Loc("approval_note_does_git_cloud")}});
+    sheet.items.push_back({.key = "name", .part = kit::Words{PathText(repository.name), kit::WordsUse::Code}});
+    sheet.action = Agrees(Loc("turn_on"), [this, name = repository.name] {
+      Act([name](const Controller& c) { c.setRepositoryCloudComputers(name, true); });
+      form_.clear();
+      DrawAll();
+    });
     return sheet;
   }
 
@@ -820,6 +860,7 @@ Snapshot Sample() {
   Repository blocked = SampleRepository("git.example/acme/tools/deployment-scripts",
                                         "git@git.example:acme/tools/deployment-scripts.git", "git.example");
   blocked.blocked_id = urnet::SidecarGitRefusedHostChanged;
+  blocked.cloud_computers = true;
   now.repositories = urnet::SidecarGitRepositoryList{
       SampleRepository("code.example/acme/rate-limiter", "git@code.example:acme/rate-limiter.git", "code.example"),
       blocked};
@@ -880,6 +921,7 @@ void AddGit(Areas& areas) {
   add("bot.git-key-remove", Sample(), "key-k1", kRemoveKey);
   add("bot.git-repository", Sample(), "repository-git.example/acme/tools/deployment-scripts");
   add("bot.git-repository-key", Sample(), "repository-code.example/acme/rate-limiter", kChooseKey);
+  add("bot.git-repository-cloud", Sample(), "repository-code.example/acme/rate-limiter", kCloudComputers);
   add("bot.git-repository-remove", Sample(), "repository-code.example/acme/rate-limiter", kRemoveRepository);
   add("bot.git-repository-add", Sample(), "", kAddRepository);
   add("bot.git-host", Sample(), "host-git.example");
