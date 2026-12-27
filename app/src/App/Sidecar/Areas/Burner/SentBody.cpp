@@ -12,13 +12,12 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
-#include <winrt/Windows.Security.Cryptography.h>
-#include <winrt/Windows.Storage.Streams.h>
 #include <winrt/Windows.UI.Text.h>
 
 #include "Log.h"
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
+#include "Sidecar/Shell/PictureOf.h"
 #include "UrColors.h"
 
 namespace urnw::sidecar::burner {
@@ -42,26 +41,6 @@ constexpr double kQuoteGap = 10;
 constexpr double kUnknownWidth = 96;
 constexpr double kUnknownHeight = 48;
 constexpr size_t kHeldPictureCount = 6;
-
-// The sdk's own copy of a picture, whose bytes this device wrote. Null where Windows
-// can't read them.
-winrt::fire_and_forget Decode(std::string data, std::function<void(imaging::BitmapImage)> then) {
-  // every await comes back to the UI thread, where it began
-  imaging::BitmapImage picture{nullptr};
-  try {
-    const auto bytes =
-        winrt::Windows::Security::Cryptography::CryptographicBuffer::DecodeFromBase64String(winrt::to_hstring(data));
-    winrt::Windows::Storage::Streams::InMemoryRandomAccessStream stream;
-    co_await stream.WriteAsync(bytes);
-    stream.Seek(0);
-    const imaging::BitmapImage read;
-    co_await read.SetSourceAsync(stream);
-    picture = read;
-  } catch (const winrt::hresult_error& error) {
-    LogWarn("sidecar: a picture of a message was not shown: {:#x}", static_cast<uint32_t>(error.code()));
-  }
-  then(picture);
-}
 
 documents::Run RunOf(const Span& span, const std::wstring& text) {
   documents::Run run;
@@ -371,7 +350,7 @@ void SentBody::Take(const std::optional<urnet::SidecarMailPictureCopy>& copy) {
     Look();
     return;
   }
-  Decode(copy->data, [this, alive = std::weak_ptr<bool>(alive_), question = question_, width = copy->width,
+  PictureOf(copy->data, [this, alive = std::weak_ptr<bool>(alive_), question = question_, width = copy->width,
                       height = copy->height](const imaging::BitmapImage& picture) {
     if (alive.expired() || question != question_ || !reading_) return;
     const auto shown = std::exchange(reading_, nullptr);

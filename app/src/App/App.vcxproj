@@ -911,6 +911,7 @@
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\LimitWords.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
+    <ClCompile Include="Sidecar\Shell\PictureOf.cpp" />
     <ClCompile Include="Sidecar\Shell\Plans.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
@@ -935,6 +936,7 @@
     <ClInclude Include="Sidecar\Shell\NetworkWatch.h" />
     <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
+    <ClInclude Include="Sidecar\Shell\PictureOf.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
@@ -1267,12 +1269,11 @@
     <ClCompile Include="Sidecar\Areas\Account\NameParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\NameScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\PublicNamesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\AccountSignIns.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\AccountSignIns.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepositoriesScreen.cpp" />
@@ -1290,12 +1291,11 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\Account.h" />
     <ClInclude Include="Sidecar\Areas\Account\Names.h" />
-    <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
-    <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\AccountSignIns.h" />
     <ClInclude Include="Sidecar\Areas\Account\InboxKeys.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
-    <ClInclude Include="Sidecar\Areas\Account\InboxKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
@@ -1337,10 +1337,10 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamGroupRolesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamGroupWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamOwnRoleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamReview.cpp" />
-    <ClCompile Include="Sidecar\Areas\Account\TeamGroupWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRolesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRuleEditor.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRuleParts.cpp" />
@@ -1376,10 +1376,10 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamReview.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleEditor.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamGroupWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamSignInKeys.h" />
-    <ClInclude Include="Sidecar\Areas\Account\TeamGroupWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamSigning.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
@@ -1400,6 +1400,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalKeyPart.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalFiles.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AskedPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
@@ -1414,6 +1415,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\ApprovalFiles.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeyPart.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalKeys.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalParts.h" />

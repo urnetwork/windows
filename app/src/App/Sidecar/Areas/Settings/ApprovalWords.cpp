@@ -202,6 +202,9 @@ hstring ApprovalOutcome(const std::string& outcome, const std::string& text, con
   if (outcome == "not_here") return Loc("approval_outcome_not_here");
   if (outcome == "unknown") return Loc("approval_outcome_unknown");
   if (outcome == urnet::SidecarApprovalsOutcomeEnded) return Loc("approval_outcome_ended");
+  // it goes out by itself, once the network takes it
+  if (outcome == urnet::SidecarApprovalsOutcomeUnsent) return Loc("bot_run_approval_unsent");
+  if (outcome == urnet::SidecarApprovalsOutcomeFiles) return Loc("approval_files_first");
   return text.empty() ? Loc("approval_outcome_refused") : winrt::to_hstring(text);
 }
 
