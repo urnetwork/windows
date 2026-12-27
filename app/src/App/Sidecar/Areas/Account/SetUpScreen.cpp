@@ -721,7 +721,7 @@ void AddSetUpSamples(Areas& areas) {
 // What stands over Burner, Bot and Storage before this computer is in the network.
 class PlacePreview final : public Screen {
  public:
-  PlacePreview(const ScreenContext& context, const DesktopDaemon::View& daemon)
+  PlacePreview(const ScreenContext& context, const DaemonView& daemon)
       : Screen(context, Loc("account_storage")) {
     ShowsWithoutSidecar();
     const auto nothing = [](const std::string&) {};
@@ -735,7 +735,7 @@ class PlacePreview final : public Screen {
 
 void AddPlaceSamples(Areas& areas) {
   const auto add = [&areas](const char* name, const char* state, const char* reason) {
-    DesktopDaemon::View daemon;
+    DaemonView daemon;
     daemon.state = "ready";
     daemon.networkState = state;
     daemon.networkReason = reason;
@@ -747,20 +747,20 @@ void AddPlaceSamples(Areas& areas) {
   add("place-setting-up", "set_up", "asked");
   add("place-waiting", "waiting", urnet::SidecarWaitingByDevice);
   add("place-removed", "waiting", urnet::SidecarWaitingRemoved);
-  DesktopDaemon::View lost;
+  DaemonView lost;
   lost.state = "unavailable";
   lost.reasonId = urnet::SidecarDaemonReasonKeystoreLost;
   areas.AddPreview("place-lost-keys", {.section = Section::Account, .detail = [lost](const ScreenContext& context) {
                                          return std::make_shared<PlacePreview>(context, lost);
                                        }});
-  DesktopDaemon::View unpaid;
+  DaemonView unpaid;
   unpaid.state = "unavailable";
   unpaid.reasonId = "not_paired";
   unpaid.actionId = "pair";
   unpaid.actionErrorId = std::string(kTeamUnpaid);
   const auto addLocked = [&areas](const char* name, bool passNeeded, const char* busy, const char* error,
                                   int64_t retryAtMillis = 0) {
-    DesktopDaemon::View locked;
+    DaemonView locked;
     locked.state = "unavailable";
     locked.reasonId = urnet::SidecarDaemonReasonLocked;
     locked.actionId = std::string(kUnlock);

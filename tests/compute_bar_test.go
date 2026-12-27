@@ -141,13 +141,12 @@ func TestComputeBarHasOneController(t *testing.T) {
 	}
 	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	signIn := DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {")
-	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "compute_.Close();", "gate_.SetSignIn(signIn);")
-	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "gate_.SetSignIn(signIn);", "compute_.Open(ApiOpener());")
+	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "compute_.Close();", "signIn_ = signIn;")
+	ProvideRequireOrder(t, "SidecarHost::SetSignIn", signIn, "signIn_ = signIn;", "compute_.Open(ApiOpener());")
 	ProvideRequireOrder(t, "SidecarHost::BeginEnd", DefinitionBody(t, "SidecarHost.cpp", host,
-		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"), "compute_.Close();", "gate_.SetSignIn(std::nullopt);")
-	// on the gate's strand: what it is asked first is done first
-	ProvideRequire(t, "SidecarHost::SidecarHost", host, "compute_(loops_) {}", "compute_.Attach(attached ?")
-	ProvideRequireOrder(t, "SidecarHost.h", ReadAppSource(t, "Sidecar/Host/SidecarHost.h"), " gate_;", "ComputeBalance compute_;")
+		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"), "compute_.Close();", "holder_.Close();")
+	// on the host's strand: what it is asked first is done first
+	ProvideRequire(t, "SidecarHost::SidecarHost", host, "compute_(loops_),", "compute_.Attach(attached() ?")
 	// it reads only while the window is in front, as the transfer balance does
 	ProvideRequire(t, "ReconcileWindowPresentation", DefinitionBody(t, "AppController.cpp",
 		StripComments(ReadAppSource(t, "AppController.cpp")), "void AppController::ReconcileWindowPresentation() {"),
@@ -156,8 +155,7 @@ func TestComputeBarHasOneController(t *testing.T) {
 
 // The compute balance shows only while the gate is open, which is while Burner and Bot are:
 // one place says so to the controller, at each change, and without it nothing is read, no
-// bar is drawn and nothing leads to the page. When it is said is the gate's spec
-// (sidecar-core-tests.cpp GateCases).
+// bar is drawn and nothing leads to the page. When it is open is the shared host's.
 func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
 	calls := map[string]int{}
 	for path, source := range appSourceFiles(t, ".cpp", ".h") {
@@ -173,8 +171,8 @@ func TestComputeBalanceOnlyWhileTheGateIsOpen(t *testing.T) {
 		t.Errorf("the bar's switch is told from %v, expected the host's one place", calls)
 	}
 	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
-	ProvideRequireOrder(t, "SidecarHost::OnChanged", DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::OnChanged() {"),
-		"compute_.SetOn(isOpen());", "callbacks_.onChanged();")
+	ProvideRequireOrder(t, "SidecarHost::OnView", DefinitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::OnView(const HostHolder::SnapshotPtr& view) {"), "compute_.SetOn(isOpen());", "callbacks_.onChanged();")
 	store := StripComments(ReadAppSource(t, "Sidecar/Host/ComputeBalance.cpp"))
 	// off while it is drawn: the bars hear of it at once, and find nothing
 	ProvideRequireOrder(t, "ComputeBalance::SetOn", DefinitionBody(t, "ComputeBalance.cpp", store, "void ComputeBalance::SetOn(bool on) {"),
@@ -591,7 +589,7 @@ func TestComputeBuildIsTheBuildsOwn(t *testing.T) {
 	}
 }
 
-// What costs money may ask for the account's own sign-in first (Core/AccountSignIn.h). The app
+// What costs money may ask for the account's own sign-in first (Shell/Plans.cpp). The app
 // opens it for the sdk's handoff alone, which only a person's press makes: never as a sheet
 // opens, nor by the field that says why.
 func TestComputeAccountSignIn(t *testing.T) {

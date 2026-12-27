@@ -232,11 +232,6 @@ struct MainWindow : MainWindowT<MainWindow> {
   // What the server reports of hosted proxies (AppController) -> the Settings
   // row that leads to them.
   void SetHostedProxies(urnw::profeatures::HostedProxies const& hostedProxies);
-  // The account sign-in notice (AppController, AuthLogoutNotice.h) -> the
-  // AccountSignInNotice InfoBar above every destination: the account's own
-  // sign-in was refused while this device stays signed in and connected.
-  // None closes it. Re-renders only on a change.
-  void SetAccountSignInNotice(urnw::authlogout::AccountSignInNotice notice);
   // The low-data warning (AppController, the sdk's LowDataWarningForBalance)
   // -> the LowDataWarningNotice InfoBar: how little data is left, Get Pro on a
   // plan that is not Pro, and its close button. "" closes it. Re-renders only
@@ -808,11 +803,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // what the server reports of hosted proxies, applied again to the Settings
   // rows ApplyStrings builds
   urnw::profeatures::HostedProxies hostedProxies_;
-  // The account sign-in notice's one writer (SetAccountSignInNotice): its
-  // words, open and shown, or closed and collapsed.
+  // The account sign-in notice's one writer, from the shared host's id (AuthLogoutNotice.h):
+  // the account's own sign-in was refused while this device stays signed in and connected.
+  // Open and shown, or closed and collapsed. Renders only a change.
   void ApplyAccountSignInNotice();
-  urnw::authlogout::AccountSignInNotice accountSignInNotice_ =
-      urnw::authlogout::AccountSignInNotice::None;
+  std::string accountNoticeId_;
+  // What the sign-in page says of the last sign-out, once.
+  void ApplySignedOutNotice();
   // The low-data warning's one writer (SetLowDataWarning): its words and Get
   // Pro, open and shown, or closed and collapsed.
   void ApplyLowDataWarning();
@@ -1019,6 +1016,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   bool signedOut_ = false;
   void ApplyLeftData();
   void ApplyDeletedNetwork(bool signedOut);
+  // This computer is being cleared of a network that was just deleted: over the whole
+  // window, with nothing to press.
+  void ApplyErasing();
+  winrt::Microsoft::UI::Xaml::FrameworkElement erasing_{nullptr};
+  std::shared_ptr<urnw::sidecar::kit::Column> erasingWords_;
   void ApplyLoginRoot();
   // `closed` runs on Back too, and as the device is signed out. False, with nothing shown and
   // `closed` dropped, where one is open already or a sheet is.

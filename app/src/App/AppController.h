@@ -16,7 +16,6 @@
 #include <winrt/Microsoft.Windows.AppLifecycle.h>
 
 #include "AppLifetime.h"
-#include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
@@ -161,51 +160,6 @@ class AppController {
   // Earnings with the Top 200 screen: its notification's click.
   void OpenTop200Screen();
 
-  // What the sign-in page says about the sign-out the server made, once
-  // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
-  // so a window opened after the sign-out still says it. UI thread.
-  authlogout::Notice TakeSignedOutNotice() { return signedOutNotice_.Take(); }
-  // The Team that Notice::LeftTeam speaks of.
-  const std::string& leftTeam() const { return signedOutNotice_.team(); }
-  // The person's account or team was deleted from here, and the server said so: the
-  // sidecar erases what this computer kept of it, while the sign-in is still there to
-  // ask with, and then the app signs out. `done` runs right before that, at once where there
-  // is no sidecar. A page that waits for it may be gone by then. `signIn` is what
-  // DeletionSent gave: where somebody else signed in since, nothing is erased and only
-  // `done` runs. The network may be another than that sign-in's: somebody signed in to a
-  // Team deletes their account with their personal network. UI thread.
-  void SignOutOfDeletedNetwork(std::optional<std::uint64_t> signIn, const std::string& networkId,
-                               std::function<void()> done);
-  // That deletion's request goes out now: the server's report that it ended the sign-in
-  // waits for the answer. Gives the sign-in that sends it. UI thread.
-  std::optional<std::uint64_t> DeletionSent() {
-    deletion_.Sent();
-    return sidecar_.signIn();
-  }
-  // The person confirmed here that the Team they are signed in to is deleted. What comes
-  // back hears, on any thread and whether or not the page still stands, that the server
-  // did it: this computer erases what it has of the Team and signs out, unless somebody
-  // else signed in meanwhile. The server's report that it ended the sign-in counts as that
-  // answer too. UI thread.
-  std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId);
-  // The server refused it. UI thread.
-  void TeamNotDeleted() { deletingTeam_.clear(); }
-  // The person confirmed on the Team page that they leave the Team `networkId`, called
-  // `name`. The answer is for the sdk, on any thread, once they are out: this sign-in ends,
-  // and what this computer keeps of the Team stays as at any other sign-out.
-  std::function<void(std::string networkId)> LeavingTeam(const std::string& networkId, const std::string& name);
-  // It was refused, or nobody answered. True where the report that waited says the account
-  // is gone all the same; any other report signs out now, as it would have. UI thread.
-  bool DeletionFailed();
-  // The Sessions page is signing this app's own session out (a confirmed
-  // sign-out of the current session): the app's sign-out follows however the
-  // sdk reports the rejection (OnAccountSignInRequired), with no notice. UI
-  // thread; a sign-in or a sign-out forgets it.
-  void NoteOwnSessionSignOut() { ownSessionSignOut_ = true; }
-  // The main window's account sign-in notice was closed (its close button):
-  // it does not come back on the next show, only for the next refusal. UI
-  // thread.
-  void DismissAccountSignInNotice();
   // The main window's low-data warning was closed (its close button): it does
   // not come back on the next show, only with the sdk's next warning. UI
   // thread.
@@ -222,21 +176,6 @@ class AppController {
   // (minimize and restore both raise it) and before the reconcile on show.
   void SyncWindowMinimized();
   void OnAuthState(AuthState state, const std::string& error);
-  // The server rejected the stored sign-in (SdkHost's auth-invalid handler,
-  // marshalled here with the cause its listener read): the app signs out,
-  // once for the Api's and the device's reports of one rejection, and none
-  // for a report behind a sign-out already done (AuthLogoutNotice.h).
-  void OnAuthInvalid(const std::string& cause);
-  // The server refused the account's own sign-in while this device's client
-  // stays signed in (SdkHost's account sign-in handler, marshalled here with
-  // the cause its listener read): the main window's notice, in that cause's
-  // words, and nothing signs out or disconnects; but the app signs out, with
-  // no notice, for its own session signed out from Sessions
-  // (AuthLogoutNotice.h AccountSignInStepFor, AccountSignInNoticeFor).
-  void OnAccountSignInRequired(const std::string& cause);
-  // The account sign-in notice's one writer: kept here and pushed to the
-  // window while it presents, resynced on show (ReconcileWindowPresentation).
-  void SetAccountSignInNotice(authlogout::AccountSignInNotice notice);
   void OnTunnelState(const proto::TunnelStatus& status);
   void OnStats(const LiveStats& stats);
   // The device's transport delay as SdkHost pushed it (nullopt: unavailable):
@@ -498,24 +437,6 @@ class AppController {
   // then (a sign-in failure inside the password step's bar), and force-scroll
   // the page to it.
   bool authErrorUndelivered_ = false;
-  // the one sign-out a rejection takes, and the sign-in page's notice for it
-  authlogout::SignedOutNotice signedOutNotice_;
-  // Before that sign-out, while the sign-in may still name it: for the page that offers to
-  // erase what this computer has of it (Sidecar/Host/DeletedNetworkKept.h).
-  void KeepDeletedNetwork(const std::string& networkId);
-  // from a deletion confirmed here until its sign-out, and its erase alone
-  authlogout::DeletionHere deletion_;
-  bool signingOutDeleted_ = false;
-  void DeletedTeam(const std::string& networkId);
-  // the Team whose deletion was confirmed here, "" for none
-  std::string deletingTeam_;
-  // what runs before that sign-out: the sheets that wait for it
-  std::vector<std::function<void()>> deletedDone_;
-  // NoteOwnSessionSignOut, until a sign-in or a sign-out
-  bool ownSessionSignOut_ = false;
-  // what the main window's account sign-in notice says, None for nothing:
-  // until its close, or the next sign-in or sign-out
-  authlogout::AccountSignInNotice accountSignInNotice_ = authlogout::AccountSignInNotice::None;
   // what the main window's low-data warning says, "" for nothing: until its
   // close, the next warning, or the next sign-in or sign-out
   std::wstring lowDataWarningMessage_;

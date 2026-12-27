@@ -386,7 +386,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // The Team's name typed, and its key saved first where only this computer has it. The
   // controller checks the name, the role and the sign-in again as it sends. What follows is
-  // the app's (AppController::DeletingTeam): this page may be gone by then.
+  // the shared host's (Host/SidecarHost.h): this page may be gone by then.
   void AskDeletion(const std::optional<Deletion>& deletion) {
     if (!deletion) {
       delete_.Close();
@@ -400,8 +400,6 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     const std::string& step = deletion->state_id;
     const bool failed = step == urnet::SidecarTeamStepFailed;
     const bool sent = step == urnet::SidecarTeamStepSending || step == urnet::SidecarTeamStepDone;
-    // where the answer was lost the Team may be gone all the same
-    if (failed && deletion->error_id != urnet::SidecarTeamErrorUnknown) host().TeamNotDeleted();
 
     SheetParts parts{.title = Loc("team_delete_action")};
     const std::wstring name = InSentence(deletion->network_name);
@@ -442,11 +440,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                                                   });
                                                 }}});
       parts.action = {.label = Loc("team_delete_action"),
-                      .run = [this, id, network = deletion->network_id] {
-                        Act([id, deleted = host().DeletingTeam(network)](const Controller& c) {
-                          c.confirmDeletion(id, deleted);
-                        });
-                      },
+                      .run = [this, id] { Act([id](const Controller& c) { c.confirmDeletion(id, {}); }); },
                       .danger = true,
                       .enabled = deletion->can_confirm,
                       .busy = sent};

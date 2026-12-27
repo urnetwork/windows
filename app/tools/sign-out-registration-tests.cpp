@@ -25,7 +25,6 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKind.h"
-#include "AuthLogoutNotice.h"
 #include "NewAccountSignIn.h"
 #include "ClientLimitNotice.h"
 #include "SessionLimitNotice.h"
@@ -690,6 +689,10 @@ struct Window {
 struct SidecarHost {
   std::vector<std::optional<std::uint64_t>> signIns;
   void SetSignIn(std::optional<std::uint64_t> signIn) { signIns.push_back(signIn); }
+  // what the shared host is told of a sign-out, in order
+  std::vector<std::string> told;
+  void BeginSignOut() { told.push_back("begins"); }
+  void SignedOut() { told.push_back("over"); }
 };
 // The sign-in through a Team's own provider: the screen's part of it alone.
 struct TeamSignInScreen {
@@ -705,8 +708,6 @@ struct AppController {
   std::vector<AuthState> delivered;
   AuthState state = AuthState::LoggedIn;
   bool windowVisible_ = true;
-  authlogout::DeletionHere deletion_;
-  bool signingOutDeleted_ = false;
   Window window_;
   explicit AppController(SdkHost& sdk) : sdk_(sdk) { WireAuth(); WireProgress(); }
   void WireAuth();
@@ -1085,10 +1086,13 @@ void TestQueuedSignOutProgressReadsTheCurrentTail() {
   controller.Drain();
   Check(host.SigningOut() && controller.window_.view.signingOut,
         "an old false sign-out progress event cannot hide a second logout still running");
+  Check(!controller.sidecar_.told.empty() && controller.sidecar_.told.back() == "begins",
+        "nor open the sidecar of somebody who is signing out");
   host.onSignOutProgress_ = progress;
   host.SignOutTail();
   controller.Drain();
   Check(!controller.window_.view.signingOut, "the sign-out row settles after the current tail finishes");
+  Check(controller.sidecar_.told.back() == "over", "and the sidecar hears that the sign-in is gone");
 }
 // The production tail must start server cleanup before either credential is
 // erased. Duplicate local answers also exercise its exactly-once promise.

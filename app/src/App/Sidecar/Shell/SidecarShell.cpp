@@ -556,7 +556,7 @@ std::shared_ptr<Screen> SidecarShell::OpenedAt(Place& place, const Route& route)
   const auto found = std::find_if(place.opened.begin(), place.opened.end(),
                                   [&](const Opened& opened) { return opened.route == route; });
   if (found != place.opened.end()) return found->screen;
-  const bool signIn = AsksAccountSignIn(route.screen) && callbacks_.accountSignInNeeded();
+  const bool signIn = callbacks_.accountSignInNeeded() && urnet::sidecarPageAsksAccountSignIn(route.screen);
   const std::shared_ptr<Screen> screen =
       signIn ? account::MakeAccountSignIn(ContextFor(route), callbacks_.signInToAccount) : ScreenFor(route);
   place.opened.push_back({route, screen, signIn});

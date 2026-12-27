@@ -613,14 +613,14 @@ MainWindow::MainWindow() {
   // The account sign-in notice (AuthLogoutNotice.h): the account's own sign-in
   // was refused while this device stays signed in and connected. Its close
   // button is its dismissal: closed, it takes no room above the destinations,
-  // and AppController forgets it until the next refusal. A close the writer
+  // and the sdk forgets it until the next refusal. A close the writer
   // makes (a sign-in, a sign-out) dismisses nothing more.
   AccountSignInNotice().Closed(
       [](Microsoft::UI::Xaml::Controls::InfoBar const& sender,
          Microsoft::UI::Xaml::Controls::InfoBarClosedEventArgs const& args) {
         sender.Visibility(Visibility::Collapsed);
         if (args.Reason() != Microsoft::UI::Xaml::Controls::InfoBarCloseReason::CloseButton) return;
-        urnw::App().DismissAccountSignInNotice();
+        urnw::App().sidecarHost().DismissAccountNotice();
       });
 
   AccountSignInButton().Click([weak = get_weak()](auto const&, auto const&) {
@@ -923,6 +923,50 @@ void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   if (teamRepairPage_) teamRepairPage_->SetSight(sight);
   if (deletedNetwork_) deletedNetwork_->SetSight(sight);
   ApplyLeftData();
+}
+
+void MainWindow::ApplySignedOutNotice() {
+  auto& host = urnw::App().sidecarHost();
+  const char* notice = urnw::authlogout::SignOutNoticeKey(host.signOutNoticeId());
+  if (!*notice) return;
+  // the one that names a Team, whose name is a person's words
+  login_->ShowSignedOutNotice(urnw::sidecar::Say(notice, urnw::sidecar::InSentence(host.signOutNoticeName())));
+  host.SignOutNoticeSeen();
+}
+
+void MainWindow::ApplyErasing() {
+  const bool erasing = urnw::App().sidecarHost().erasing();
+  if (erasing == (erasing_ != nullptr)) return;
+  // nothing under it takes a press or a key: the sign-out follows by itself
+  HomeNav().IsEnabled(!erasing);
+  // the window's own grid, as for the deleted network's page
+  const auto over = Content().as<Controls::Grid>().Children();
+  if (!erasing) {
+    if (uint32_t at = 0; over.IndexOf(erasing_, at)) over.RemoveAt(at);
+    erasing_ = nullptr;
+    erasingWords_.reset();
+    return;
+  }
+  settings_->CloseDeleteSheet();
+  Controls::Grid page;
+  page.Style(urnw::sidecar::kit::StyleOf(L"KitPageStyle"));
+  Controls::Grid::SetRow(page, Controls::Grid::GetRow(LoginRoot()));
+  Controls::StackPanel panel;
+  panel.VerticalAlignment(VerticalAlignment::Center);
+  panel.HorizontalAlignment(HorizontalAlignment::Center);
+  panel.Spacing(16);
+  Controls::ProgressRing ring;
+  ring.IsActive(true);
+  panel.Children().Append(ring);
+  erasingWords_ = urnw::sidecar::kit::Column::MakeHead();
+  panel.Children().Append(erasingWords_->root());
+  page.Children().Append(panel);
+  over.Append(page);
+  erasing_ = page;
+  // said aloud as it comes
+  std::vector<urnw::sidecar::kit::Item> words;
+  urnw::sidecar::AddSaid(words, "erasing", Loc("deleted_network_erasing"), urnw::sidecar::kit::Tone::Neutral);
+  erasingWords_->Show(std::move(words));
 }
 
 void MainWindow::ApplyDeletedNetwork(bool signedOut) {
@@ -2598,6 +2642,9 @@ void MainWindow::OpenSidecarTakeout() {
 
 void MainWindow::OnSidecarChanged() {
   if (previewUi_) return;  // no session, so no gate; a preview opens its own
+  ApplyAccountSignInNotice();
+  ApplyErasing();
+  if (!identityShown_) ApplySignedOutNotice();
   if (!urnw::App().sidecarHost().isOpen()) {
     if (!sidecarShell_) return;
     // it has the shell's plans
@@ -2686,11 +2733,10 @@ void MainWindow::OpenSidecarShell() {
        .browsers = previewUi_ ? nullptr : urnw::App().browserWatch(),
        .plans =
            {.readAccount =
-                [weak](std::function<void()> then) {
-                  Balance().FetchThen([weak, then = std::move(then)] {
-                    // it was told already where the read changed it
+                [weak] {
+                  // it was told already where the read changed it
+                  Balance().FetchThen([weak] {
                     if (auto self = weak.get()) self->TellSidecarBalance();
-                    if (then) then();
                   });
                   Balance().RefreshSubscriptionState();
                 },
@@ -2718,20 +2764,10 @@ void MainWindow::OpenSidecarShell() {
   TellSidecarBalance();
 }
 
-// What a compute plan is judged by, and what else still renews beside it.
+// The Team's plan is not sold to a guest.
 void MainWindow::TellSidecarBalance() {
-  if (!sidecarShell_) return;
-  urnw::sidecar::PlanAccount account{.proStore = balance_.subscriptionStoreFamily};
-  if (balance_.loaded) account.guest = balance_.guest ? urnet::SidecarComputeGuestYes : urnet::SidecarComputeGuestNo;
-  if (balance_.proWindowsRead) {
-    account.proRenewals.emplace();
-    for (auto const& window : balance_.proWindows) {
-      if (window.endUnix && urnw::planalerts::WindowRenews(window)) {
-        (*account.proRenewals)[window.store] = *window.endUnix * 1'000;
-      }
-    }
-  }
-  sidecarShell_->SetPlanAccount(account);
+  if (!sidecarShell_ || !balance_.loaded) return;
+  sidecarShell_->SetPlanGuest(balance_.guest ? urnet::SidecarComputeGuestYes : urnet::SidecarComputeGuestNo);
 }
 
 // ---- the compute balance's page, from its bars ---------------------------------
@@ -3864,16 +3900,13 @@ void MainWindow::ApplyProFeaturesNotice() {
 
 // ---- the account sign-in notice (AuthLogoutNotice.h) ----------------------------
 
-void MainWindow::SetAccountSignInNotice(urnw::authlogout::AccountSignInNotice notice) {
-  if (notice == accountSignInNotice_) return;
-  accountSignInNotice_ = notice;
-  ApplyAccountSignInNotice();
-}
-
 void MainWindow::ApplyAccountSignInNotice() {
+  const std::string& notice = urnw::App().sidecarHost().accountNoticeId();
+  if (notice == accountNoticeId_) return;
+  accountNoticeId_ = notice;
   auto bar = AccountSignInNotice();
-  const char* lead = urnw::authlogout::AccountSignInLeadKey(accountSignInNotice_);
-  const char* line = urnw::authlogout::AccountSignInLineKey(accountSignInNotice_);
+  const char* lead = urnw::authlogout::AccountSignInLeadKey(accountNoticeId_);
+  const char* line = urnw::authlogout::AccountSignInLineKey(accountNoticeId_);
   if (!*line) {
     bar.IsOpen(false);
     // a closed InfoBar still measures its margin: no gap above the destinations
@@ -4926,17 +4959,14 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
     apiKeys_->ResetForSignOut();
     if (apiKeysOpen_) CloseApiKeys();
   }
-  // The sign-in page, after a sign-out the server made, says why once: the
-  // notice AppController kept for it (AuthLogoutNotice.h), taken whenever the
-  // page shows, after the reset above, so a window shown or opened later
-  // still says it. Signed in, the page's notice goes.
+  // The sign-in page, after a sign-out that the person didn't ask for here, says why once
+  // (AuthLogoutNotice.h), whenever the page shows, after the reset above, so a window shown
+  // or opened later still says it. Signed in, the page's notice goes.
   if (showHome) {
     login_->HideSignedOutNotice();
-  } else if (const char* notice =
-                 urnw::authlogout::NoticeKey(urnw::App().TakeSignedOutNotice());
-             *notice) {
-    // the one that names a Team, whose name is a person's words
-    login_->ShowSignedOutNotice(urnw::sidecar::Say(notice, urnw::sidecar::InSentence(urnw::App().leftTeam())));
+  } else {
+    settings_->CloseDeleteSheet();
+    ApplySignedOutNotice();
   }
   // a new account whose recovery phrase was never confirmed: Show recovery
   // phrase while it is the one signed in (owner decision 10)

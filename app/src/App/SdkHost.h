@@ -722,24 +722,6 @@ class SdkHost {
   // registration result cannot alter the account signed in after a logout.
   using AuthStateHandler = std::function<void(AuthState, const std::string& error,
                                               std::uint64_t epoch)>;
-  // Fired when the sdk finds the stored auth is no longer valid on the server
-  // (e.g. the client was removed, or another device signed this session out):
-  // the sdk has already cleared its local auth state. `cause` is the sdk's
-  // reason, read in its listener (AuthLogoutCause.h): "session_revoked"
-  // (urnet::AuthLogoutCauseSessionRevoked) or "". The Api's listener and,
-  // with a session up, the device's report one rejection each. Runs on an sdk
-  // callback thread and must only marshal -- the ui marshals onto its thread
-  // and calls Logout() once for them (AuthLogoutNotice.h).
-  using AuthInvalidHandler = std::function<void(std::string cause)>;
-  // The server refused the account's own sign-in while this device's client
-  // stays signed in: the sdk's AccountSignInRequired, which the Api reports in
-  // place of an AuthLogout when the client is not of that sign-in's session,
-  // and then signs nothing out. `cause` is the report's, read in its listener
-  // (AuthLogoutCause.h AccountSignInCause): "session_revoked" when the server
-  // confirmed another device signed the account's sign-in out, else "". Runs
-  // on an sdk callback thread and must only marshal; the ui decides
-  // (AppController::OnAccountSignInRequired).
-  using AccountSignInRequiredHandler = std::function<void(std::string cause)>;
   using JwtRefreshedHandler = std::function<void()>;
   using TunnelStateHandler = std::function<void(const proto::TunnelStatus&)>;
   using StatsHandler = std::function<void(const LiveStats&)>;
@@ -1338,13 +1320,6 @@ class SdkHost {
   void BeginAccountSignIn(std::function<void(std::string outcome)> told);
   void EndAccountSignIn() { accountSignIn_.store(0, std::memory_order_release); }
 
-  // The user closed the account sign-in notice: the sdk keeps the notice in
-  // the device's local state, and reports it again after a restart, until this
-  // ends it there (Api::dismissAccountSignInNotice). Asked on the UI thread and
-  // returns at once: the sdk writes the dismissal into the stored sign-in under
-  // its auth lock, through a sync to disk, so it runs on the write worker, under
-  // mutex_.
-  void DismissAccountSignInNotice();
   // Told true as a sign-out begins and false once its tail has ended, after
   // LoggedOut; on the clicking thread or the tail's, and it only marshals.
   void SetSignOutProgressHandler(std::function<void(bool signingOut)> handler) {
@@ -1743,10 +1718,6 @@ class SdkHost {
     return (IsAccountSignIn(epoch) ? accountSignIn_.load(std::memory_order_acquire)
                                    : signOutRun_.Epoch()) == epoch;
   }
-  void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
-  void SetAccountSignInRequiredHandler(AccountSignInRequiredHandler h) {
-    onAccountSignInRequired_ = std::move(h);
-  }
   void SetJwtRefreshedHandler(JwtRefreshedHandler h) { onJwtRefreshed_ = std::move(h); }
   void SetTunnelStateHandler(TunnelStateHandler h) { toldTunnel_.SetTell(std::move(h)); }
   // Live stats push (connection/throughput/provide). Fired on SDK listener
@@ -2055,32 +2026,20 @@ class SdkHost {
   networkmenu::Snapshot NetworkMenu();
   // ---- the sidecar (Sidecar/Host/SidecarHost.h) -----------------------------
   //
-  // Whether the sidecar's screens show, and their shell, for the sign-in of `epoch`:
-  // the sdk's one rule for every app, closed until the network's answer opens it. A
-  // developer's build opens it with URNETWORK_SIDECAR_SHELL=1. Empty where the
-  // sign-in has passed meanwhile.
-  urnet::SidecarShellViewController OpenSidecarShell(std::uint64_t epoch);
-  // This computer's sidecar daemon for the sign-in of `epoch`: the sdk runs it in
-  // this process where the person's own `ur` runs none, so this is called only behind
-  // the sidecar's gate. Empty where the sign-in has passed meanwhile. These four take
-  // mutex_, which a session pass holds through its rpcs: never on the UI thread. The
-  // caller closes it. With it the member's Api, which the sidecar's controllers open
-  // on too.
-  std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
-  // The same while nobody is signed in, for the page of a deleted account alone. It runs
-  // nothing by itself. Empty where somebody is signed in. The caller closes it.
-  urnet::SidecarDaemon OpenSignedOutDaemon();
+  // Gives the shared host the network space in use and the session's device, none without a
+  // session, and answers that space's Api: empty before there is a space. It takes mutex_,
+  // which a session pass holds through its rpcs: never on the UI thread. SetSidecarSessionHandler
+  // says when either is another one.
+  urnet::Api TellSidecarHost(const urnet::SidecarDesktopHost& host);
   // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
   // daemon. Empty where the sign-in has passed meanwhile.
   urnet::Api OpenMemberApi(std::uint64_t epoch);
-  // Gives the sidecar the session's device, whose service forwards for it; without
-  // a session this does nothing, and SetSidecarDeviceHandler says when there is one.
-  void BindForwardingDevice(const urnet::Sidecar& sidecar);
-  // The same device for a message to support, whose service adds its own logs; without a
-  // session, nothing.
+  // Gives a message to support the session's device, whose service adds its own logs;
+  // without a session, nothing.
   void GiveLogDevice(const urnet::SidecarSupportViewController& controller);
-  // A session's device was made; called on the thread that made it, inside mutex_.
-  void SetSidecarDeviceHandler(std::function<void()> handler) { onSidecarDevice_ = std::move(handler); }
+  // Another network space is in use, or a session's device was made or closed; called on the
+  // thread that did it, inside mutex_.
+  void SetSidecarSessionHandler(std::function<void()> handler) { onSidecarSession_ = std::move(handler); }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another sign-in and
@@ -3345,10 +3304,8 @@ class SdkHost {
   // The Api Initialize created or ApplyNetworkServer replaced: the client info
   // its requests and connect auths carry, "windows" and this build's version
   // (server session/REVOKE-UI-FINAL.md §1.13, the last use the Sessions page
-  // lists), and its confirmed rejection of the account's credential routed,
-  // with the rejection's cause, to the sign-out the device's rejection takes
-  // (onAuthInvalid_), or, when the sdk kept the device's client, to the
-  // account sign-in handler (onAccountSignInRequired_). Caller holds mutex_.
+  // lists), and the stored sign-in read again after a confirmed rejection of a
+  // credential. Caller holds mutex_.
   void BindApiLocked();
   // The space's in-app re-engagement, over the space and the event queue in
   // use now (events_), told the device's region; it replaces the last space's.
@@ -3790,7 +3747,7 @@ class SdkHost {
   // jobs posted still run first, so a preference a flow wrote is saved.
   OrderedWorker fileWorker_;
   std::optional<urnet::DeviceRemote> device_;
-  std::function<void()> onSidecarDevice_;
+  std::function<void()> onSidecarSession_;
   // whether a network-visible provide key exists, pushed by
   // addProvideSecretKeysListener (DeviceRemote has no secret-keys getter --
   // the controller subscribes and caches the derived bit)
@@ -4275,7 +4232,7 @@ class SdkHost {
   // and whether the remote is connected, behind their own leaf lock: never
   // mutex_, because the listeners and the reader run on sdk threads while a
   // bootstrap holds mutex_ for seconds. The reader asks the device by its
-  // handle through the c abi, as AuthLogoutCause.h does, so it reads nothing
+  // handle through the c abi, so it reads nothing
   // of device_; a handle a teardown has released since answers nothing.
   mutable std::mutex transportDelayMutex_;
   std::uint64_t transportDelayDevice_ = 0;
@@ -4719,8 +4676,6 @@ class SdkHost {
   std::uint64_t pendingWalletEpoch_ = 0;
 
   AuthStateHandler onAuth_;
-  AuthInvalidHandler onAuthInvalid_;
-  AccountSignInRequiredHandler onAccountSignInRequired_;
   JwtRefreshedHandler onJwtRefreshed_;
   // The tunnel's state as the handler was told it last (ReportedValue.h): told
   // on the control-pipe reader and on the SDK's threads.

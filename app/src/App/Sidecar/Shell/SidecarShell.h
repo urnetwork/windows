@@ -32,7 +32,6 @@
 #include "Sidecar/Areas/Burner/BrowserAsk.h"
 #include "Sidecar/Areas/Settings/PrivateInput.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
-#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -116,7 +115,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void OnActivated() { plans_->OnReturn(); }
   void SetDeveloper(bool developer);
   // What the app's balance says of the network, at each change.
-  void SetPlanAccount(const PlanAccount& account) { plans_->SetAccount(account); }
+  void SetPlanGuest(const std::string& guest) { plans_->SetGuest(guest); }
   // The person signs out: asked first about what goes with it.
   void SignOut(SignOutStart start) { signOut_->Begin(std::move(start)); }
   // The width of the list beside the window's destinations, 0 for none.

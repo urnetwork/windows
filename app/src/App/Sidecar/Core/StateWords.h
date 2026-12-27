@@ -77,22 +77,6 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
   return fallback ? fallback : "sidecar_state_unavailable";
 }
 
-// Where a computer with a sidecar stands in the person's network, as a state and a reason
-// of StateWordsKey: "set_up" or "waiting", "" once it is in it, and while the daemon hasn't
-// read that. A restore from an export comes first: it stands in the set-up's place, also
-// while nobody has started the network. Then the start, which only the network's first
-// device can be at.
-inline std::pair<std::string, std::string> NetworkState(std::string_view networkStart, bool waiting,
-                                                        std::string_view waitingBy) {
-  if (waiting && (waitingBy == "restore" || waitingBy == "restore_words")) {
-    return {"waiting", std::string(waitingBy)};
-  }
-  if (networkStart == "absent") return {"set_up", ""};
-  if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
-  if (waiting) return {"waiting", std::string(waitingBy)};
-  return {};
-}
-
 // The key of why the person's storage can't be used now, for a read's error and a review's
 // problem: their vault isn't made yet, its key hasn't come, or the storage moves. "" for
 // any other id. `named` is whether the device that the move waits for has a name to say.

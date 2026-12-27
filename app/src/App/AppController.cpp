@@ -24,7 +24,6 @@
 #include "Paths.h"        // LoadAppPrefs / SaveAppPref — the slow-internet notice setting
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
-#include "Sidecar/Host/DeletedNetworkKept.h"
 #include "Sidecar/Host/QuitQuestion.h"
 #include "Sidecar/Shell/Links.h"
 #include "SingleInstance.h"
@@ -425,8 +424,15 @@ void AppController::Start() {
   // upgrade path it opens (ShowUpgradeForBlockedConnect queues after it).
   // A sign-out's tail runs off this thread (SdkHost::Logout): the window shows
   // it running, and the tray offers no action meanwhile.
+  // The sidecar closes as it begins, and hears when the sign-in is gone: by what runs now,
+  // since another sign-out may have begun since this was posted.
   sdk_.SetSignOutProgressHandler([this](bool) {
     OnUi([this] {
+      if (sdk_.SigningOut()) {
+        sidecar_.BeginSignOut();
+      } else {
+        sidecar_.SignedOut();
+      }
       UpdateTray();
       if (!windowVisible_ || !window_) return;  // resynced on show
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
@@ -461,8 +467,6 @@ void AppController::Start() {
         sidecar_.SetSignIn(epoch);
       } else if (s == AuthState::LoggedOut) {
         sidecar_.SetSignIn(std::nullopt);
-        // the person signed out themselves while the deletion was on its way
-        if (!signingOutDeleted_) deletion_.Over();
       }
       // the sign-in screen is there exactly while nobody is signed in. What an error
       // leaves is there still
@@ -478,23 +482,8 @@ void AppController::Start() {
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenTeamRepair({});
     });
   });
-  sdk_.SetSidecarDeviceHandler([this] {
-    OnUi([this] { sidecar_.OnDevice(); });
-  });
-  // The server rejected the stored auth (e.g. the client was removed, or
-  // another device signed this session out): log out and return to the login
-  // panel, which says why when the server said so. Logout() fires the
-  // auth-state handler.
-  sdk_.SetAuthInvalidHandler([this](std::string cause) {
-    OnUi([this, cause] { OnAuthInvalid(cause); });
-  });
-  // The server refused the account's own sign-in while this device's client
-  // stays signed in (the sdk kept the client and signed nothing out): the main
-  // window says the account needs a sign-in again, in the words the cause its
-  // listener read calls for, and nothing signs out or disconnects; the app
-  // signs out only when that was its own session, signed out from Sessions.
-  sdk_.SetAccountSignInRequiredHandler([this](std::string cause) {
-    OnUi([this, cause] { OnAccountSignInRequired(cause); });
+  sdk_.SetSidecarSessionHandler([this] {
+    OnUi([this] { sidecar_.OnSession(); });
   });
   sdk_.SetJwtRefreshedHandler([this] {
     OnUi([this] { balance_.OnJwtRefreshed(); });
@@ -716,6 +705,8 @@ void AppController::Start() {
         L"notification area — quit it from there.",
         L"SdkHost::Initialize returned false; the SDK's own error is in the log.");
   }
+  // the disclosures are in the person's language, which SdkHost read at the start
+  sidecar_.Start(PrimaryLanguage());
   // The theme (Theme.h), from the appearance the sdk's local state keeps, before
   // any window exists; with no local state it reads Auto. A change the sdk
   // reports (its listener, a new network space) comes back to this thread.
@@ -842,20 +833,8 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (quitting_.load(std::memory_order_acquire) || !uiThread_) return false;
             return uiThread_.TryEnqueue([task = std::move(task)] { task(); });
           },
-      .openShell = [this](std::uint64_t epoch) { return sdk_.OpenSidecarShell(epoch); },
-      .openDaemon =
-          [this](std::uint64_t epoch) {
-            auto [daemon, api] = sdk_.OpenSidecarDaemon(epoch);
-            return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
-          },
+      .tellHost = [this](const urnet::SidecarDesktopHost& host) { return sdk_.TellSidecarHost(host); },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
-      .openSignedOutDaemon = [this] { return sdk_.OpenSignedOutDaemon(); },
-      .bindDevice =
-          [this](const urnet::Sidecar& sidecar) {
-            // the disclosures in the person's language, which SdkHost read at the start
-            sidecar.setDisclosureLocale(PrimaryLanguage());
-            sdk_.BindForwardingDevice(sidecar);
-          },
       .giveLogDevice =
           [this](const urnet::SidecarSupportViewController& controller) { sdk_.GiveLogDevice(controller); },
       .updateApp =
@@ -885,10 +864,10 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
           },
       .keyNeedsBackup = [](const std::string& networkId) { return BittensorKeyNeedsBackup(networkId); },
       .backUpKey = [this] { OpenEarningsKeyScreen(); },
-      .deletingTeam = [this](const std::string& networkId) { return DeletingTeam(networkId); },
-      .teamNotDeleted = [this] { TeamNotDeleted(); },
-      .leavingTeam = [this](const std::string& networkId,
-                            const std::string& name) { return LeavingTeam(networkId, name); },
+      .signOut = [this] { sdk_.Logout(); },
+      // the network's one-tap Bittensor key and its notes, of which the person was warned
+      // before they confirmed (sdk ForgetNetwork)
+      .networkDeleted = [](const std::string& networkId) { ForgetBittensorKey(networkId); },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
@@ -936,192 +915,18 @@ std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
   return {attached, &attached->sidecar};
 }
 
-void AppController::SignOutOfDeletedNetwork(std::optional<std::uint64_t> signIn, const std::string& networkId,
-                                            std::function<void()> done) {
-  static_assert(authlogout::kCauseNetworkDeleted == urnet::AuthLogoutCauseNetworkDeleted);
-  static_assert(authlogout::kEraseOtherMember == urnet::SidecarErrorOtherMember);
-  static_assert(authlogout::kErasePending == urnet::SidecarErrorErasePending);
-  // somebody else's sign-in neither asks for the erase nor ends with it
-  if (signIn && !sdk_.AuthEventIsCurrent(*signIn)) {
-    done();
-    return;
-  }
-  deletedDone_.push_back(std::move(done));
-  if (signingOutDeleted_) return;
-  signingOutDeleted_ = true;
-  const auto finish = [this, signIn, networkId](authlogout::Notice notice) {
-    signingOutDeleted_ = false;
-    deletion_.Over();
-    // its sheet closes before the sign-in page comes
-    for (const auto& close : std::exchange(deletedDone_, {})) close();
-    // not somebody who signed in meanwhile
-    if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
-      signedOutNotice_.Deleted(notice);
-      KeepDeletedNetwork(networkId);
-      sdk_.Logout();
-    }
-  };
-  if (!CurrentSidecar()) {
-    finish(authlogout::Notice::None);
-    return;
-  }
-  // it stays open until the answer, which the sdk bounds
-  const auto attached = sidecar_.attached();
-  attached->sidecar.eraseDeletedNetwork(
-      *attached->api, networkId,
-      [this, attached, finish](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
-        const bool erased = result && result->ok;
-        // the core's own id of what went wrong
-        const std::string errorId = result ? result->code.value_or(std::string()) : std::string();
-        OnUi([finish, erased, errorId] {
-          LogInfo("app: this computer's copy of the deleted network: {}", erased ? "erased" : "not erased (" + errorId + ")");
-          finish(authlogout::NoticeForErase(erased, errorId));
-        });
-      });
-}
-
-std::function<void(std::string)> AppController::DeletingTeam(const std::string& networkId) {
-  deletingTeam_ = networkId;
-  return [this, signIn = sidecar_.signIn()](std::string deleted) {
-    OnUi([this, signIn, deleted = std::move(deleted)] {
-      if (signIn && sdk_.AuthEventIsCurrent(*signIn) && sdk_.IsLoggedIn()) DeletedTeam(deleted);
-    });
-  };
-}
-
-std::function<void(std::string)> AppController::LeavingTeam(const std::string& networkId, const std::string& name) {
-  return [this, signIn = sidecar_.signIn(), networkId, name](std::string left) {
-    OnUi([this, signIn, networkId, name, left = std::move(left)] {
-      // not somebody who signed in meanwhile, and not another Team
-      if (left != networkId || !signIn || !sdk_.AuthEventIsCurrent(*signIn) || !sdk_.IsLoggedIn()) return;
-      LogInfo("app: the person left their team; signing out");
-      signedOutNotice_.Left(name);
-      sdk_.Logout();
-    });
-  };
-}
-
-void AppController::DeletedTeam(const std::string& networkId) {
-  deletingTeam_.clear();
-  // the answer and the server's report both say it
-  if (signingOutDeleted_) return;
-  // a report that comes now waits for the erase, which asks with this sign-in
-  deletion_.Sent();
-  ForgetBittensorKey(networkId);
-  SignOutOfDeletedNetwork(sidecar_.signIn(), networkId, [] {});
-}
-
-bool AppController::DeletionFailed() {
-  // the account's end is known, and this computer is being cleared of it
-  if (signingOutDeleted_) return true;
-  const std::optional<authlogout::DeletionHere::Held> held = deletion_.Failed();
-  if (!held) return false;
-  if (authlogout::SaysDeleted(held)) {
-    // as if it was answered: the erase asks the server itself whether it is gone
-    deletion_.Sent();
-    return true;
-  }
-  if (held->accountOnly) {
-    OnAccountSignInRequired(held->cause);
-  } else {
-    OnAuthInvalid(held->cause);
-  }
-  return false;
-}
-
-void AppController::OnAuthInvalid(const std::string& cause) {
-  // the sign-out follows the deletion's answer and the erase, which asks with this sign-in
-  if (deletion_.Holds(cause, /*accountOnly=*/false)) return;
-  // the Team that the person deleted here, reported before the deletion's own answer
-  if (cause == authlogout::kCauseNetworkDeleted && !deletingTeam_.empty() && sdk_.IsLoggedIn()) {
-    const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
-    if (jwt && jwt->NetworkId && *jwt->NetworkId == deletingTeam_) {
-      DeletedTeam(*jwt->NetworkId);
-      return;
-    }
-  }
-  // With a session up the Api's listener and the device's both report the
-  // rejection, and a sign-out the user made may have run before either: only
-  // the first report to find the app signed in signs it out, and leaves the
-  // sign-in page its notice.
-  if (!signedOutNotice_.Rejected(sdk_.IsLoggedIn(), cause)) return;
-  LogInfo("app: the server ended this sign-in (cause \"{}\"); signing out", cause);
-  if (cause == authlogout::kCauseNetworkDeleted) {
-    const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
-    KeepDeletedNetwork(jwt ? jwt->NetworkId.value_or(std::string()) : std::string());
-  }
-  sdk_.Logout();
-}
-
-void AppController::KeepDeletedNetwork(const std::string& networkId) {
-  if (networkId.empty()) return;
-  const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
-  const bool its = jwt && jwt->NetworkId.value_or(std::string()) == networkId;
-  sidecar::KeepDeletedNetwork({.id = networkId, .name = its ? jwt->NetworkName : std::string()});
-}
-
-void AppController::OnAccountSignInRequired(const std::string& cause) {
-  if (deletion_.Holds(cause, /*accountOnly=*/true)) return;
-  switch (authlogout::AccountSignInStepFor(sdk_.IsLoggedIn(), ownSessionSignOut_)) {
-    case authlogout::AccountSignInStep::None:
-      return;
-    case authlogout::AccountSignInStep::SignOut:
-      // as the confirmation said: "This app will be signed out", and no notice
-      LogInfo("app: this app signed its own session out from Sessions; signing out");
-      ownSessionSignOut_ = false;
-      sdk_.Logout();
-      return;
-    case authlogout::AccountSignInStep::Notice:
-      // nothing signs out or disconnects: the window says the account needs a
-      // sign-in again, until its close, or the next sign-in or sign-out
-      LogInfo("app: the server refused the account's sign-in (cause \"{}\"); this device stays "
-              "signed in",
-              cause);
-      SetAccountSignInNotice(authlogout::AccountSignInNoticeFor(cause));
-      return;
-  }
-}
-
-void AppController::SetAccountSignInNotice(authlogout::AccountSignInNotice notice) {
-  if (notice == accountSignInNotice_) return;
-  accountSignInNotice_ = notice;
-  if (!windowVisible_ || !window_) return;  // resynced on show
-  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
-    self->SetAccountSignInNotice(accountSignInNotice_);
-}
-
-void AppController::DismissAccountSignInNotice() {
-  LogInfo("app: account sign-in notice -> closed");
-  SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
-  // the sdk keeps the notice across restarts until the close ends it there
-  sdk_.DismissAccountSignInNotice();
-}
-
 void AppController::OnAuthState(AuthState state, const std::string& error) {
   const AuthState previous = authState_;
   const bool wasLoggedIn = (authState_ == AuthState::LoggedIn);
   authState_ = state;
   authError_ = error;
   authErrorUndelivered_ = !error.empty();
-  // a sign-in or a sign-out ends the Sessions page's sign-out of this session
-  if (state == AuthState::LoggedIn || state == AuthState::LoggedOut) {
-    ownSessionSignOut_ = false;
-  }
-  // and the account sign-in notice: a sign-in starting (every one pushes
-  // Authenticating first) or a sign-out. Not LoggedIn: a start from the stored
-  // sign-in reports LoggedIn too, and the sdk reports the notice it keeps
-  // across restarts again then, which LoggedIn would wipe
-  if (state == AuthState::Authenticating || state == AuthState::LoggedOut) {
-    SetAccountSignInNotice(authlogout::AccountSignInNotice::None);
-  }
   UpdateTray();
   // balance store lifecycle follows the session. A repeated LoggedIn push is a
   // device re-registration (guest upgrade): restart the store so the plan
   // reseeds from the new jwt's claims (Guest -> Free).
   if (state == AuthState::LoggedIn) {
     balance_.Start();
-    // signed in again: an earlier sign-out's notice is not shown
-    signedOutNotice_.Clear();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     balance_.Stop();
   }
@@ -2638,7 +2443,8 @@ void AppController::ReconcileWindowPresentation() {
     self->OnAuthStateChanged(authState_,
                              authErrorUndelivered_ ? authError_ : std::string());
     authErrorUndelivered_ = false;
-    // the sidecar's shell, where its gate is open: this window may be a new one
+    // the sidecar's shell, where its gate is open, and what the account says: this window
+    // may be a new one
     self->OnSidecarChanged();
     if (lastTunnelStatus_) self->OnTunnelStateChanged(*lastTunnelStatus_);
     // the slow-internet pill: the level now, and fresh numbers behind it
@@ -2650,8 +2456,6 @@ void AppController::ReconcileWindowPresentation() {
     // and the Pro features notice, which the sdk may have posted meanwhile
     self->SetProFeaturesNotice(proFeaturesNotice_);
     self->SetHostedProxies(hostedProxies_);
-    // and the account sign-in notice, for a refusal that came while hidden
-    self->SetAccountSignInNotice(accountSignInNotice_);
     // and the low-data warning, until it is closed
     self->SetLowDataWarning(lowDataWarningMessage_);
     sdk_.RepublishStats();

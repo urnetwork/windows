@@ -319,7 +319,7 @@ namespace {
 
 // The way on for a computer whose sidecar is there and that isn't in the network yet, or
 // none where it goes on by itself or was removed.
-std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
+std::optional<kit::Action> NetworkAction(const DaemonView& daemon,
                                          const std::function<void(const std::string&)>& open) {
   if (daemon.networkState == "set_up") {
     if (!daemon.networkReason.empty()) return std::nullopt;
@@ -334,7 +334,7 @@ std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
 
 }  // namespace
 
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts, UnlockAsk* unlock) {
+std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs acts, UnlockAsk* unlock) {
   if (!daemon.networkState.empty()) {
     kit::Read place;
     place.view.body = ReadBody::Message;

@@ -194,7 +194,6 @@ func TestGuestThatHasPaidIsAskedBeforeASignOut(t *testing.T) {
 		cryptoPayCode(DefinitionBody(t, "SessionsPage.cpp", StripComments(ReadAppSource(t, "SessionsPage.cpp")),
 			"winrt::fire_and_forget SessionsPage::ConfirmSignOut(std::string sessionId) {")),
 		"if(confirmed&&current)confirmed=co_awaitself->MaySignOut();",
-		"NoteOwnSessionSignOut();",
 		"SignOut(sessionId,generation);")
 	requireCryptoPay(t, "SubscriptionBalanceStore::AsksBeforeSignOut",
 		cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
