@@ -367,9 +367,9 @@ func TestHostedProxiesWordsClaimNoFreeProxy(t *testing.T) {
 	root := RepositoryRoot(t)
 	for key, want := range map[string]string{
 		"hosted_proxies":                      "Hosted proxies",
-		"hosted_proxies_pro_required":         "Hosted proxies are part of Pro.",
-		"hosted_proxies_pro_required_message": "Hosted proxies are part of Pro. Upgrade to use them again.",
-		"hosted_proxies_grace":                "Hosted proxies are moving to Pro. Yours works until {}.",
+		"hosted_proxies_pro_required":         "Get hosted proxies with UR Pro.",
+		"hosted_proxies_pro_required_message": "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.",
+		"hosted_proxies_grace":                "Your hosted proxies work until {}. Keep them with UR Pro.",
 		"opens_ur_io_in_browser":              "Opens ur.io in your browser.",
 		"embed_plan_many_proxies":             "Running many proxies? Ask about the Embed plan: {}",
 	} {
