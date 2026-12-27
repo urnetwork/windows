@@ -125,6 +125,14 @@ advanced_max_providers
 advanced_min_providers
 advanced_mobile_carrier
 advanced_more
+advanced_new_address
+advanced_new_address_changed
+advanced_new_address_changing
+advanced_new_address_failed
+advanced_new_address_no_supply
+advanced_new_address_not_connected
+advanced_new_address_rate_limited
+advanced_new_address_unconfirmed
 advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note
@@ -422,6 +430,8 @@ code
 collapsed
 community_edition
 conn_blocked_kill_switch
+conn_connect_on_launch
+conn_connect_on_launch_note
 conn_degraded
 conn_disconnecting
 conn_failed
@@ -504,6 +514,7 @@ couldnt_update_preferences
 countries
 country
 country_multipliers
+crash_report_prompt
 create
 create_account
 create_account_2
@@ -752,6 +763,7 @@ dns_verify_unconfirmed
 doh_url_placeholder
 done
 dont_see_it
+dont_send
 earnings
 earnings_address_placeholder
 earnings_change_wallet
@@ -1369,6 +1381,9 @@ redeem
 redeem_balance_code
 redeem_code
 redeemed
+reengage_auto_connect_linux
+reengage_auto_connect_title
+reengage_auto_connect_turn_on
 reengage_reminder_connection_fixes
 reengage_reminder_connection_region
 reengage_reminder_neutral
@@ -1539,6 +1554,7 @@ show_on_points_leaderboard
 sign_in
 sign_in_method_add_failed
 sign_in_method_added_successfully
+sign_in_method_off
 sign_in_method_outcome_unknown
 sign_in_method_remove_failed
 sign_in_with_apple

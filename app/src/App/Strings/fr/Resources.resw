@@ -639,6 +639,38 @@
     <value>Plus</value>
     <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
   </data>
+  <data name="advanced_new_address" xml:space="preserve">
+    <value>Nouvelle adresse</value>
+    <comment>Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.</comment>
+  </data>
+  <data name="advanced_new_address_changed" xml:space="preserve">
+    <value>Adresse changée.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.</comment>
+  </data>
+  <data name="advanced_new_address_changing" xml:space="preserve">
+    <value>Changement d’adresse…</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.</comment>
+  </data>
+  <data name="advanced_new_address_failed" xml:space="preserve">
+    <value>Impossible de changer l’adresse. Réessayez dans une minute.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_no_supply" xml:space="preserve">
+    <value>Aucune autre IP unique n’est disponible dans cet emplacement pour le moment. Cet appareil garde l’actuelle.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.</comment>
+  </data>
+  <data name="advanced_new_address_not_connected" xml:space="preserve">
+    <value>Fonctionne quand vous êtes connecté à un emplacement.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.</comment>
+  </data>
+  <data name="advanced_new_address_rate_limited" xml:space="preserve">
+    <value>Vous pouvez obtenir une nouvelle adresse une fois par minute et jusqu’à 60 fois par jour. Réessayez plus tard.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_unconfirmed" xml:space="preserve">
+    <value>Nous n’avons pas pu confirmer que l’adresse a changé.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>Aucune sortie résidentielle n’est disponible ici pour le moment.</value>
     <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
@@ -7767,7 +7799,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   </data>
   <data name="reengage_auto_connect_linux" xml:space="preserve">
     <value>Lance URnetwork à l'ouverture de ta session et laisse-le se connecter automatiquement au démarrage.</value>
-    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+    <comment>The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>Se connecter automatiquement ?</value>
@@ -7775,7 +7807,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>Activer</value>
-    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+    <comment>The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>Depuis votre dernière connexion, les connexions sur {} sont plus fiables.</value>
@@ -8760,6 +8792,10 @@ du monde</value>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Méthode de connexion ajoutée avec succès</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_off" xml:space="preserve">
+    <value>La connexion avec {} est désactivée pour le moment. Utilisez un autre moyen de connexion de votre compte ou écrivez à support@ur.io.</value>
+    <comment>Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.</comment>
   </data>
   <data name="sign_in_method_outcome_unknown" xml:space="preserve">
     <value>Nous n’avons pas pu confirmer la modification de vos méthodes de connexion. Vérifiez la liste avant de réessayer.</value>

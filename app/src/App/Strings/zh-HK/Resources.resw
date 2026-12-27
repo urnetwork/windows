@@ -631,6 +631,38 @@
     <value>增加</value>
     <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
   </data>
+  <data name="advanced_new_address" xml:space="preserve">
+    <value>新地址</value>
+    <comment>Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.</comment>
+  </data>
+  <data name="advanced_new_address_changed" xml:space="preserve">
+    <value>地址已更換。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.</comment>
+  </data>
+  <data name="advanced_new_address_changing" xml:space="preserve">
+    <value>正在更換地址…</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.</comment>
+  </data>
+  <data name="advanced_new_address_failed" xml:space="preserve">
+    <value>無法更換地址。請在一分鐘後再試。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_no_supply" xml:space="preserve">
+    <value>此位置目前沒有其他可用的獨立 IP。此裝置會保留目前的 IP。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.</comment>
+  </data>
+  <data name="advanced_new_address_not_connected" xml:space="preserve">
+    <value>連線到某個位置時可用。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.</comment>
+  </data>
+  <data name="advanced_new_address_rate_limited" xml:space="preserve">
+    <value>每分鐘可更換一次地址，每日最多 60 次。請稍後再試。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_unconfirmed" xml:space="preserve">
+    <value>我們無法確認地址是否已更換。</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>此位置目前沒有可用的住宅出口。</value>
     <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
@@ -7656,7 +7688,7 @@
   </data>
   <data name="reengage_auto_connect_linux" xml:space="preserve">
     <value>登入時啟動 URnetwork，並在啟動時自動連線。</value>
-    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+    <comment>The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>要自動連線嗎？</value>
@@ -7664,7 +7696,7 @@
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>開啟</value>
-    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+    <comment>The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>自你上次連線以來，{} 上的連線變得更可靠了。</value>
@@ -8624,6 +8656,10 @@
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>登入方式已成功添加</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_off" xml:space="preserve">
+    <value>目前已關閉使用 {} 登入。請使用你帳戶的其他登入方式，或寫信至 support@ur.io。</value>
+    <comment>Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.</comment>
   </data>
   <data name="sign_in_method_outcome_unknown" xml:space="preserve">
     <value>無法確認登入方式的更改。請先查看清單，再重試。</value>

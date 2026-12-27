@@ -639,6 +639,38 @@
     <value>Mais</value>
     <comment>Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.</comment>
   </data>
+  <data name="advanced_new_address" xml:space="preserve">
+    <value>Novo endereço</value>
+    <comment>Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.</comment>
+  </data>
+  <data name="advanced_new_address_changed" xml:space="preserve">
+    <value>Endereço trocado.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.</comment>
+  </data>
+  <data name="advanced_new_address_changing" xml:space="preserve">
+    <value>Trocando o endereço…</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.</comment>
+  </data>
+  <data name="advanced_new_address_failed" xml:space="preserve">
+    <value>Não foi possível trocar o endereço. Tente novamente em um minuto.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_no_supply" xml:space="preserve">
+    <value>No momento, não há outro IP único disponível neste local. Este dispositivo mantém o atual.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.</comment>
+  </data>
+  <data name="advanced_new_address_not_connected" xml:space="preserve">
+    <value>Funciona enquanto você está conectado a um local.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.</comment>
+  </data>
+  <data name="advanced_new_address_rate_limited" xml:space="preserve">
+    <value>Você pode receber um novo endereço uma vez por minuto e até 60 vezes por dia. Tente novamente mais tarde.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.</comment>
+  </data>
+  <data name="advanced_new_address_unconfirmed" xml:space="preserve">
+    <value>Não conseguimos confirmar que o endereço mudou.</value>
+    <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>No momento, não há saídas residenciais disponíveis aqui.</value>
     <comment>Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.</comment>
@@ -7767,7 +7799,7 @@ executado em dispositivos da comunidade em uma grande seleção de países.</val
   </data>
   <data name="reengage_auto_connect_linux" xml:space="preserve">
     <value>Abra o URnetwork ao entrar no computador e deixe-o se conectar automaticamente ao iniciar.</value>
-    <comment>The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
+    <comment>The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).</comment>
   </data>
   <data name="reengage_auto_connect_title" xml:space="preserve">
     <value>Conectar automaticamente?</value>
@@ -7775,7 +7807,7 @@ executado em dispositivos da comunidade em uma grande seleção de países.</val
   </data>
   <data name="reengage_auto_connect_turn_on" xml:space="preserve">
     <value>Ativar</value>
-    <comment>The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).</comment>
+    <comment>The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).</comment>
   </data>
   <data name="reengage_reminder_connection_fixes" xml:space="preserve">
     <value>Desde a sua última conexão, as conexões no {} ficaram mais confiáveis.</value>
@@ -8759,6 +8791,10 @@ conteúdo do mundo</value>
   <data name="sign_in_method_added_successfully" xml:space="preserve">
     <value>Método de login adicionado com sucesso</value>
     <comment>Snackbar message displayed when a sign-in method is successfully added.</comment>
+  </data>
+  <data name="sign_in_method_off" xml:space="preserve">
+    <value>O login com {} está desativado no momento. Use outro login da sua conta ou escreva para support@ur.io.</value>
+    <comment>Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.</comment>
   </data>
   <data name="sign_in_method_outcome_unknown" xml:space="preserve">
     <value>Não conseguimos confirmar a alteração nos seus métodos de login. Confira a lista antes de tentar de novo.</value>
