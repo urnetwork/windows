@@ -616,6 +616,10 @@ void TestEnclaveInternetWords() {
   CHECK(Is(InternetWarningKey("took_input"), "approval_note_does_internet_after"));
   CHECK(Is(InternetWarningKey("provider_sees"), "approval_note_does_straight"));
   CHECK(!InternetWarningKey(""));
+  // the provider keys go on only with the warning that stood there
+  CHECK(!EnclaveKeysWarningOf("").key && EnclaveKeysWarningOf("").canAgree);
+  CHECK(Is(EnclaveKeysWarningOf("cathedral").key, "bridge_enclave_keys_cathedral") && EnclaveKeysWarningOf("cathedral").canAgree);
+  CHECK(!EnclaveKeysWarningOf("of_a_later_core").canAgree);
 }
 
 }  // namespace

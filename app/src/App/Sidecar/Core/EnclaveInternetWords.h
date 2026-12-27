@@ -54,4 +54,19 @@ inline const char* InternetWarningKey(std::string_view warning) {
   return nullptr;
 }
 
+// ---- the person's provider keys, for its agents ---------------------------------
+
+// What the person reads before the switch goes on, beside the question.
+struct EnclaveKeysWarning {
+  // null for none
+  const char* key = nullptr;
+  // false for a warning that this app doesn't know: then there is no button
+  bool canAgree = true;
+};
+inline EnclaveKeysWarning EnclaveKeysWarningOf(std::string_view warning) {
+  if (warning.empty()) return {};
+  if (warning == "cathedral") return {.key = "bridge_enclave_keys_cathedral"};
+  return {.canAgree = false};
+}
+
 }  // namespace urnw::sidecar
