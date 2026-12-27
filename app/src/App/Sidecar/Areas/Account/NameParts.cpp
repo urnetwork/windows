@@ -44,8 +44,8 @@ kit::Item NameClaimedItem(const urnet::SidecarNameNotice& notice, const ScreenCo
                                               .run = [open = context.open] { open({kName, ""}); }}}}};
 }
 
-hstring ChangedHands(int64_t changedAtMillis) {
-  return changedAtMillis == 0 ? hstring{} : Say("name_changed_hands", DateIn(changedAtMillis));
+hstring ChangedHands(int64_t changedAtMillis, const char* key) {
+  return changedAtMillis == 0 ? hstring{} : Say(key, DateIn(changedAtMillis));
 }
 
 hstring NameErrorWords(const std::string& id, int64_t retryAtMillis) {

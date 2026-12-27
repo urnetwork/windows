@@ -1,6 +1,8 @@
 // Join a Team with an invitation (TM2, A4). It needs the person's sign-in alone, so it
-// shows without a sidecar. The invitation is a secret: this page's entry has it, and lets
-// go of it once it is used, to the page where this device asks to be let in (TeamAskScreen).
+// shows without a sidecar. The page says what the invitation is for before the person
+// joins with it. The invitation is a secret: this page's entry has it, and lets go of it
+// once it is used, to the page where this device asks to be let in (TeamAskScreen). It is
+// never said, logged or kept.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -12,6 +14,8 @@
 #include "Sidecar/Areas/Account/Names.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Core/InvitationWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::account {
@@ -21,6 +25,12 @@ using Controller = urnet::SidecarTeamJoinViewController;
 using Snapshot = urnet::SidecarTeamJoinSnapshot;
 using kit::hstring;
 using pages::Loc;
+
+// Why it can't be used, "" for an id that is none of an invitation's.
+hstring InvitationError(const std::string& id) {
+  const char* key = InvitationErrorKey(id);
+  return key ? Loc(key) : hstring{};
+}
 
 class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
@@ -69,22 +79,69 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
                                             [this] {
                                               if (canJoin_) Join();
                                             }}});
-    hstring addresses;
-    for (const std::string& address : ValuesOf(snapshot->addresses)) {
-      addresses = addresses.empty() ? NameText(address) : addresses + L"\n" + NameText(address);
-    }
-    if (!addresses.empty()) {
-      items.push_back(
-          {.key = "as", .part = kit::Group{{{.key = "as", .title = Loc("team_join_as"), .supporting = addresses}}}});
-    }
+    AddInvitation(items, *snapshot);
     column_.Show(std::move(items));
     page().SetMenu({ReportNameAction(context(), snapshot->network_name, urnet::SidecarNameReportPlaceInvite)});
     const bool noAddress = snapshot->sign_in_reason_id == urnet::SidecarTeamJoinNoAddress;
     ShowFoot({.label = Loc("bot_sessions_join"), .run = [this] { Join(); }, .enabled = canJoin_, .busy = sending},
-             noAddress ? Loc("team_join_no_address") : RefusalText(snapshot->error_id, snapshot->error_message));
+             noAddress ? Loc("team_join_no_address") : Refused(*snapshot));
   }
 
  private:
+  // What a join came to: of the invitation in the words that its reading has for the same.
+  static hstring Refused(const Snapshot& snapshot) {
+    const hstring words = InvitationError(snapshot.error_id);
+    return words.empty() ? RefusalText(snapshot.error_id, snapshot.error_message) : words;
+  }
+
+  // What the invitation is for: whose Team, as whom, and until when. The names are other
+  // people's words. Before one is there, who would join.
+  void AddInvitation(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    const urnet::SidecarTeamInvitation* invitation = snapshot.invitation ? &*snapshot.invitation : nullptr;
+    const std::string state = invitation ? invitation->state_id : std::string();
+    const bool ready = state == urnet::SidecarTeamInvitationReady;
+    if (state == urnet::SidecarTeamInvitationReading) {
+      AddSaid(items, "reading", Loc("team_invitation_reading"), kit::Tone::Neutral);
+    } else if (state == urnet::SidecarTeamInvitationRefused) {
+      const hstring words = InvitationError(invitation->error_id);
+      AddSaid(items, "refused", words.empty() ? RefusalText(invitation->error_id, {}) : words, kit::Tone::Danger);
+    } else if (state == urnet::SidecarTeamInvitationFailed) {
+      items.push_back(MessageItem("unread", Loc(InvitationUnreadKey(invitation->error_id)),
+                                  kit::Action{.label = Loc("try_again"), .run = [this] {
+                                                Act([text = invite_](const Controller& c) { c.setInvite(text); });
+                                              }}));
+    }
+    kit::Group group;
+    if (ready) {
+      group.rows.push_back({.key = "team",
+                            .title = Say("team_invitation_to", InSentence(invitation->team_name)),
+                            .whole = true,
+                            .supporting = ChangedHands(invitation->name_changed_millis, "team_invitation_name_changed"),
+                            .supportingTone = kit::Tone::Caution});
+    }
+    std::vector<hstring> as{ready ? TeamRole(invitation->role_id) : hstring{}};
+    for (const std::string& address : ValuesOf(snapshot.addresses)) as.push_back(NameText(address));
+    if (const hstring words = bot::RowLines(as); !words.empty()) {
+      group.rows.push_back({.key = "as", .title = Loc("team_join_as"), .supporting = words});
+    }
+    if (ready) {
+      const hstring until = invitation->accepted ? Loc("team_invitation_accepted")
+                            : invitation->expires_millis == 0
+                                ? hstring{}
+                                : Say("team_invitation_until", InSentence(DayText(invitation->expires_millis)));
+      const hstring from = invitation->inviter_email.empty()
+                               ? hstring{}
+                               : Say("team_invitation_from", InSentence(invitation->inviter_email));
+      if (!from.empty() || !until.empty()) {
+        group.rows.push_back({.key = "from",
+                              .title = from.empty() ? until : from,
+                              .whole = true,
+                              .supporting = from.empty() ? hstring{} : until});
+      }
+    }
+    if (!group.rows.empty()) items.push_back({.key = "invitation", .part = std::move(group)});
+  }
+
   void Join() {
     Act([text = invite_](const Controller& c) { c.join(text); });
   }
@@ -158,6 +215,34 @@ void AddTeamJoin(Areas& areas) {
   none.addresses.reset();
   none.sign_in_reason_id = urnet::SidecarTeamJoinNoAddress;
   add("team-join-no-address", std::move(none));
+  const auto invited = [](const char* state, const char* error = "") {
+    Snapshot snapshot = Sample(urnet::SidecarTeamStepEdit);
+    snapshot.has_invite = true;
+    urnet::SidecarTeamInvitation invitation;
+    invitation.state_id = state;
+    invitation.error_id = error;
+    if (std::string(state) == urnet::SidecarTeamInvitationReady) {
+      invitation.team_name = "northwind";
+      invitation.role_id = urnet::SidecarTeamRoleMember;
+      invitation.inviter_email = "dana@northwind.example";
+      invitation.expires_millis = 1'798'000'000'000;
+      snapshot.can_join = true;
+    }
+    snapshot.invitation = std::move(invitation);
+    return snapshot;
+  };
+  add("team-join-reading", invited(urnet::SidecarTeamInvitationReading));
+  add("team-join-invited", invited(urnet::SidecarTeamInvitationReady));
+  Snapshot changed = invited(urnet::SidecarTeamInvitationReady);
+  changed.invitation->name_changed_millis = 1'766'000'000'000;
+  changed.invitation->accepted = true;
+  add("team-join-name-changed", std::move(changed));
+  add("team-join-refused", invited(urnet::SidecarTeamInvitationRefused, urnet::SidecarTeamErrorInviteOtherEmail));
+  add("team-join-unread", invited(urnet::SidecarTeamInvitationFailed, urnet::SidecarTeamErrorLimited));
+  Snapshot late = invited(urnet::SidecarTeamInvitationReady);
+  late.state_id = urnet::SidecarTeamStepFailed;
+  late.error_id = urnet::SidecarTeamErrorInviteExpired;
+  add("team-join-late", std::move(late));
   Snapshot joined = Sample(urnet::SidecarTeamStepDone);
   joined.role_id = urnet::SidecarTeamRoleMember;
   add("team-joined", std::move(joined));

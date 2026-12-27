@@ -22,12 +22,14 @@
 #define interface struct
 
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
+#include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/PrivateInputRules.h"
 #include "Sidecar/Core/CalendarWords.h"
 #include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Core/EnclaveInternetWords.h"
 #include "Sidecar/Core/FileLinkWords.h"
 #include "Sidecar/Core/AutoApprovalWords.h"
+#include "Sidecar/Core/InvitationWords.h"
 #include "Sidecar/Core/NameWords.h"
 #include "Sidecar/Core/NetworkShareWords.h"
 #include "Sidecar/Core/OldVersionsWords.h"
@@ -620,7 +622,46 @@ void TestEnclaveInternetWords() {
 
 }  // namespace
 
+// What letting a browser in also signs out, and the ids that a later core added: each has its
+// words, and one of a later core still has none.
+void TestApprovalKeys() {
+  using namespace urnw::sidecar::settings;
+  for (const std::string_view id : {"signs_out_browser", "signs_out_their_browser"}) {
+    CHECK(SignsOutFormOf(id).known && !SignsOutFormOf(id).several);
+    CHECK(!ApprovalKey("approval_note_", id).empty());
+  }
+  for (const std::string_view id : {"signs_out_browsers", "signs_out_their_browsers"}) {
+    CHECK(SignsOutFormOf(id).known && SignsOutFormOf(id).several);
+    CHECK(!ApprovalKey("approval_note_", id).empty());
+  }
+  CHECK(!SignsOutFormOf("").known && !SignsOutFormOf("does_admit_browser").known);
+  CHECK(!SignsOutFormOf("signs_out_of_a_later_core").known);
+  CHECK(ApprovalKey("approval_field_", "signs_out") == "approval_field_signs_out");
+  for (const std::string_view id : {"check_marked", "does_start_device", "does_start_enclave",
+                                    "does_given_folder_replace", "does_given_folder_delete"}) {
+    CHECK(!ApprovalKey("approval_note_", id).empty());
+  }
+  CHECK(ApprovalKey("approval_word_", "from_assistant") == "approval_word_from_assistant");
+  CHECK(ApprovalKey("approval_word_", "once") == "approval_word_once");
+  CHECK(ApprovalKey("approval_note_", "of_a_later_core").empty());
+}
+
+void TestInvitationWords() {
+  using namespace urnw::sidecar;
+  CHECK(Is(InvitationErrorKey("invite_invalid"), "team_invitation_invalid"));
+  CHECK(Is(InvitationErrorKey("invite_expired"), "team_invitation_expired"));
+  CHECK(Is(InvitationErrorKey("invite_other_email"), "team_invitation_other_email"));
+  CHECK(Is(InvitationErrorKey("invite_inviter_sign_in"), "team_invitation_inviter_sign_in"));
+  CHECK(Is(InvitationErrorKey("invite_already_member"), "team_invitation_already_member"));
+  CHECK(Is(InvitationErrorKey("invite_keys_used"), "team_invitation_keys_used"));
+  CHECK(!InvitationErrorKey("") && !InvitationErrorKey("rate_limited") && !InvitationErrorKey("of_a_later_core"));
+  CHECK(Is(InvitationUnreadKey("rate_limited"), "team_invitation_limited"));
+  CHECK(Is(InvitationUnreadKey("offline"), "team_invitation_failed"));
+}
+
 int main() {
+  TestInvitationWords();
+  TestApprovalKeys();
   TestTeamStillNeedsWords();
   TestPublicNameWords();
   TestPublicNameOwnWords();

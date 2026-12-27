@@ -50,3 +50,42 @@ func TestSidecarSaysWhichBrowsersAYesSignsOut(t *testing.T) {
 	ProvideRequire(t, "ApprovalNoteText", DefinitionBody(t, parts, words, "hstring ApprovalNoteText(const Note& note) {"),
 		"return words.empty() ? NameText(note.text.empty() ? note.id : note.text) : words;")
 }
+
+// What an invitation is for stands on the page before the person joins with it: whose Team,
+// and under its name that the name was another network's lately. The link is a secret: it is
+// typed, given to the controller, and never drawn or logged.
+func TestSidecarInvitationSaysTheNameChangedHandsBeforeJoin(t *testing.T) {
+	const name = "TeamJoinScreen.cpp"
+	page, _, _ := strings.Cut(ReadAppSource(t, "Sidecar/Areas/Account/"+name), "// ---- to look at with no account")
+	page = StripComments(page)
+
+	draw := MemberBody(t, name, page, "void Draw(const Snapshot* snapshot) override {")
+	ProvideRequireOrder(t, "Draw", draw, "AddInvitation(items, *snapshot);", `Loc("bot_sessions_join")`)
+	ProvideRequireOrder(t, "Draw", draw, "canJoin_ = !sending && snapshot->can_join;", ".enabled = canJoin_")
+
+	invitation := MemberBody(t, name, page, "void AddInvitation(std::vector<kit::Item>& items, const Snapshot& snapshot) {")
+	ProvideRequireOrder(t, "AddInvitation", invitation,
+		`.title = Say("team_invitation_to", InSentence(invitation->team_name)),`,
+		`.supporting = ChangedHands(invitation->name_changed_millis, "team_invitation_name_changed"),`)
+	ProvideRequireOrder(t, "AddInvitation", invitation,
+		`.supporting = ChangedHands(invitation->name_changed_millis, "team_invitation_name_changed"),`,
+		".supportingTone = kit::Tone::Caution")
+	parts := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/NameParts.cpp"))
+	ProvideRequire(t, "ChangedHands",
+		DefinitionBody(t, "NameParts.cpp", parts, "hstring ChangedHands(int64_t changedAtMillis, const char* key) {"),
+		"return changedAtMillis == 0 ? hstring{} : Say(key, DateIn(changedAtMillis));")
+
+	// where the link goes: the controller, and the page that asks to be let in with it
+	for _, line := range strings.Split(page, "\n") {
+		for _, secret := range []string{"invite_", "joinedWith_"} {
+			if !strings.Contains(line, secret) {
+				continue
+			}
+			for _, forbidden := range []string{"NameText", "InSentence", "Say(", "to_hstring", "Log", "Store", ".value ="} {
+				if strings.Contains(line, forbidden) {
+					t.Errorf("%s shows, logs or keeps the invitation: %s", name, strings.TrimSpace(line))
+				}
+			}
+		}
+	}
+}
