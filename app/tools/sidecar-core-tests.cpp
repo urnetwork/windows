@@ -1488,6 +1488,15 @@ void RefundCases() {
 }
 
 // the sdk's SidecarComputePaygo and SidecarComputePaygoAsk, as urnetwork_sdk.hpp has them
+struct FakePaygoAsk {
+  std::string kind = "on";
+  std::string revision = "r1";
+  std::string limit_id = {};
+  std::string limit_reason_id = {};
+  int64_t limit_nano_usd = 0;
+  std::string state = {};
+  std::string error_id = {};
+};
 struct FakePaygo {
   std::string state = "on";
   bool can_turn_on = false;
@@ -1497,15 +1506,8 @@ struct FakePaygo {
   bool can_open_billing = false;
   std::string page_state = {};
   std::string page_error_id = {};
-};
-struct FakePaygoAsk {
-  std::string kind = "on";
-  std::string revision = "r1";
-  std::string limit_id = {};
-  std::string limit_reason_id = {};
-  int64_t limit_nano_usd = 0;
-  std::string state = {};
-  std::string error_id = {};
+  std::string setup_refused_id = {};
+  std::optional<FakePaygoAsk> ask = {};
 };
 
 // Pay as you go over T7: its row, what its page offers, and what came of a change.
@@ -1547,6 +1549,17 @@ void PaygoCases() {
                 PageFailed::Other &&
             PaygoLookOf(FakePaygo{.page_error_id = "no_customer"}).pageFailed == PageFailed::None,
         "paygo: that page didn't open, or there is none yet");
+
+  Check(PaygoLookOf(FakePaygo{.setup_refused_id = "paygo_setup_card"}).refused == PaygoRefused::Card &&
+            PaygoLookOf(FakePaygo{.setup_refused_id = "paygo_setup_changed"}).refused == PaygoRefused::Changed &&
+            PaygoLookOf(FakePaygo{.setup_refused_id = "paygo_setup_later"}).refused == PaygoRefused::Changed,
+        "paygo: why the last setup isn't used, the general reason for one of a later sdk");
+  const auto refusedBeside = [](const char* errorId) {
+    return PaygoLookOf(FakePaygo{.setup_refused_id = "paygo_setup_card",
+                                 .ask = FakePaygoAsk{.state = "failed", .error_id = errorId}}).refused;
+  };
+  Check(refusedBeside("paygo_setup_card") == PaygoRefused::None && refusedBeside("offline") == PaygoRefused::Card,
+        "paygo: the form that waited for that setup says it alone");
 
   using Kind = PaygoAskLook::Kind;
   using Said = PaygoAskLook::Said;

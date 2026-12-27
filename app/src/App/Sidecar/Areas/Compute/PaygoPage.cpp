@@ -20,6 +20,11 @@ using Controller = Plans::Controller;
 hstring BalanceText(int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Balance); }
 std::wstring BalanceIn(int64_t nanoUsd) { return InSentence(BalanceText(nanoUsd)); }
 
+hstring RefusedWords(PaygoRefused refused) {
+  return refused == PaygoRefused::Card ? Loc("site_compute_paygo_refused_card")
+                                       : Loc("site_compute_paygo_refused_changed");
+}
+
 // Why it wasn't turned on, or off.
 hstring PaygoErrorWords(PaygoAskLook::Kind kind, const std::string& errorId) {
   if (errorId == urnet::SidecarComputeErrorOfferChanged) return Loc("compute_paygo_changed");
@@ -31,6 +36,8 @@ hstring PaygoErrorWords(PaygoAskLook::Kind kind, const std::string& errorId) {
   if (errorId == urnet::SidecarComputeErrorOffline) return Loc("compute_pay_offline");
   if (errorId == urnet::SidecarComputeErrorBusy) return Loc("compute_redeem_rate_limited");
   if (errorId == urnet::SidecarComputeErrorNoBrowser) return Loc("compute_manage_failed");
+  const PaygoRefused refused = PaygoRefusedOf(errorId);
+  if (refused != PaygoRefused::None) return RefusedWords(refused);
   return kind == PaygoAskLook::Kind::On ? Loc("compute_paygo_page_failed") : Loc("compute_paygo_off_failed");
 }
 
@@ -83,6 +90,9 @@ std::vector<kit::Item> PaygoPage::Items() {
   const PaygoSays says =
       PaygoStateSays(look.state, paygo->block_nano_usd, paygo->added_nano_usd, paygo->cap_nano_usd);
   AddSaid(items, "paygo-state", says.words, says.tone);
+  if (look.refused != PaygoRefused::None) {
+    AddSaid(items, "paygo-refused", RefusedWords(look.refused), kit::Tone::Danger);
+  }
   const auto openBilling = act([](const Controller& c) { c.openBilling(); });
   if (look.paysInvoice) {
     kit::Action pay{.label = Loc("compute_paygo_pay"), .run = openBilling, .busy = look.billingBusy};

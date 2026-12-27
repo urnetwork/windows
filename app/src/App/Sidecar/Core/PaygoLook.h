@@ -30,6 +30,10 @@ inline PaygoState PaygoRowOf(const std::string& state, bool showsOff) {
   return row == PaygoState::Off && !showsOff ? PaygoState::None : row;
 }
 
+// Why the setup finished last on the card company's page isn't used. A reason of a later
+// sdk is the general one, which asks to set it up again.
+enum class PaygoRefused { None, Changed, Card };
+
 struct PaygoLook {
   enum class Reason { None, Role, SalesClosed };
   enum class PageFailed { None, NoCustomer, Other };
@@ -42,12 +46,21 @@ struct PaygoLook {
   // it is changed on ur.io. Without it nothing says so
   bool onWeb = false;
   Reason reason = Reason::None;
+  // said once: by the question that waited for that setup, as long as it is there
+  PaygoRefused refused = PaygoRefused::None;
   bool opensBilling = false;
   bool billingBusy = false;
   PageFailed pageFailed = PageFailed::None;
 
   bool operator==(const PaygoLook&) const = default;
 };
+
+// Of an error of the question, None for what is another failure.
+inline PaygoRefused PaygoRefusedOf(const std::string& errorId) {
+  if (errorId == "paygo_setup_card") return PaygoRefused::Card;
+  if (errorId == "paygo_setup_changed") return PaygoRefused::Changed;
+  return PaygoRefused::None;
+}
 
 // `Paygo` is the sdk's SidecarComputePaygo.
 template <class Paygo>
@@ -60,6 +73,10 @@ PaygoLook PaygoLookOf(const Paygo& paygo) {
   look.onWeb = paygo.web_id == "compute";
   if (paygo.reason_id == "may_not_buy") look.reason = PaygoLook::Reason::Role;
   if (paygo.reason_id == "sales_closed") look.reason = PaygoLook::Reason::SalesClosed;
+  if (!paygo.setup_refused_id.empty() && !(paygo.ask && PaygoRefusedOf(paygo.ask->error_id) != PaygoRefused::None)) {
+    look.refused = PaygoRefusedOf(paygo.setup_refused_id) == PaygoRefused::Card ? PaygoRefused::Card
+                                                                                : PaygoRefused::Changed;
+  }
   look.opensBilling = paygo.can_open_billing;
   look.billingBusy = paygo.page_state == "sending";
   if (paygo.page_state == "failed") {

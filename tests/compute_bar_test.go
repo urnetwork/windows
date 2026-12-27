@@ -441,7 +441,8 @@ func TestComputePaygo(t *testing.T) {
 
 	// from top to bottom, each part by its own field
 	inOrder("Items", body("std::vector<kit::Item> PaygoPage::Items() {"), "ViewOfRead(paygo->read, words)", "c.refresh();",
-		"if (look.state == PaygoState::None) return items;", "PaygoStateSays(", "if (look.paysInvoice) {",
+		"if (look.state == PaygoState::None) return items;", "PaygoStateSays(", "if (look.refused != PaygoRefused::None) {",
+		`AddSaid(items, "paygo-refused", RefusedWords(look.refused), kit::Tone::Danger);`, "if (look.paysInvoice) {",
 		`Loc("compute_paygo_pay")`, `Say("site_compute_paygo_rule", BalanceIn(paygo->block_nano_usd))`,
 		"paygo->threshold_nano_usd", "paygo->bill_at_nano_usd", "paygo->cap_nano_usd",
 		"if (look.turnsOn) {", `Loc("site_compute_paygo_setup")`, "Open(urnet::SidecarComputePaygoOn);",
@@ -479,6 +480,11 @@ func TestComputePaygo(t *testing.T) {
 		"NoBrowser": "compute_manage_failed"} {
 		ProvideRequire(t, "PaygoErrorWords", errors, "if (errorId == urnet::SidecarComputeError"+id+`) return Loc("`+key+`");`)
 	}
+
+	ProvideRequire(t, "PaygoErrorWords", errors, "if (refused != PaygoRefused::None) return RefusedWords(refused);")
+	refused := body("hstring RefusedWords(PaygoRefused refused) {")
+	ProvideRequire(t, "RefusedWords", refused, `return refused == PaygoRefused::Card ? Loc("site_compute_paygo_refused_card")`)
+	ProvideRequire(t, "RefusedWords", refused, `: Loc("site_compute_paygo_refused_changed");`)
 
 	// T7 opens the page from its row, shows it alone, and closes it with itself
 	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
