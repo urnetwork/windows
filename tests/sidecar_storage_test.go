@@ -105,8 +105,8 @@ func TestSidecarTakeoutIsThePersonsToStart(t *testing.T) {
 	requireInOrder(t, name, missing, "if (now_.missing_count <= 0) return;", "kit::Attention{.title = Loc(key)}",
 		"TakeoutMissingRows(listed, allMissing_)", "face_ == TakeoutFace::Done && 0 < more", `SayCount("takeout_missing_more", more, more)`)
 	whole := StripComments(ReadAppSource(t, name))
-	requireInOrder(t, name, DefinitionBody(t, name, whole, "hstring TakeoutLine("), "if (now->missing_count <= 0)", `Loc("takeout_done")`)
-	if got := strings.Count(whole, `Loc("takeout_done")`); got != 2 {
+	ProvideRequire(t, name, DefinitionBody(t, name, whole, "hstring TakeoutLine("), `return Loc(0 < now->missing_count ? "takeout_incomplete" : "takeout_done");`)
+	if got := strings.Count(whole, `"takeout_done"`); got != 2 {
 		t.Errorf("a copy is called ready in %d places, want 2", got)
 	}
 	// from a Team the account's deletion takes another network than a copy made here would have

@@ -559,8 +559,7 @@ hstring TakeoutLine(const std::optional<urnet::SidecarTakeoutSnapshot>& now) {
       return Loc("takeout_stopped");
     case TakeoutFace::Done:
       // one that isn't whole is not called ready: its page says what it goes without
-      if (now->missing_count <= 0) return Loc("takeout_done");
-      break;
+      return Loc(0 < now->missing_count ? "takeout_incomplete" : "takeout_done");
     case TakeoutFace::Ask:
     case TakeoutFace::Unknown:
       break;

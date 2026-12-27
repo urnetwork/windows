@@ -35374,6 +35374,10 @@ as it should be.</value>
     <value>Go on</value>
     <comment>Account &gt; Storage, Take everything out (takeout_title): a copy that stopped goes on.</comment>
   </data>
+  <data name="takeout_incomplete" xml:space="preserve">
+    <value>This copy isn’t complete</value>
+    <comment>Account &gt; Storage, the row of takeout_title, in place of takeout_done: the finished copy lacks something that belongs in it. The page behind the row says what.</comment>
+  </data>
   <data name="takeout_keep_open_page" xml:space="preserve">
     <value>Keep this page open until the copy is finished. If you close it, the copy starts from the beginning.</value>
     <comment>ur.io, Take everything out (takeout_title), under the bar while the copy runs. In a browser a copy can't go on after its page was closed.</comment>
