@@ -13,11 +13,13 @@
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/ApprovalKeys.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -125,6 +127,23 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
         MessageItem("outcome", outcome,
                     kit::Action{.label = Loc("dismiss"),
                                 .run = [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }}));
+    AddUnlockWays(items, ValuesOf(snapshot.outcome_unlock_ways));
+  }
+
+  // Under it, where this computer couldn't ask for its unlock: what the person can do, in
+  // the core's order. The request still waits.
+  void AddUnlockWays(std::vector<kit::Item>& items, const std::vector<std::string>& ways) {
+    kit::Group group;
+    for (const std::string& way : ways) {
+      const char* key = UnlockWayKey(way);
+      if (!key) continue;
+      kit::Row row{.key = way, .title = Loc(key), .whole = true};
+      if (way == urnet::SidecarUnlockWayKey) row.press = [this] { context().open({"privacy"}); };
+      if (way == urnet::SidecarUnlockWayBrowser) row.press = [] { OpenLink("https://ur.io"); };
+      if (row.press) row.end = kit::End::Go();
+      group.rows.push_back(std::move(row));
+    }
+    if (!group.rows.empty()) items.push_back({.key = "unlock-ways", .part = std::move(group)});
   }
 
   void ShowDetail(const Snapshot& snapshot, const Detail& detail) {
@@ -675,6 +694,10 @@ void AddSamples(Areas& areas) {
   unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
   unlock.outcome_unlock_id = urnet::SidecarUnlockNotSetUp;
   add("approval-not-unlocked", unlock);
+  Snapshot ways = unlock;
+  ways.outcome_unlock_ways = urnet::StringList{urnet::SidecarUnlockWayDevice, urnet::SidecarUnlockWayKey,
+                                               urnet::SidecarUnlockWayBrowser};
+  add("approval-unlock-ways", ways);
   // what lasts, which the approval key approves after the unlock
   Snapshot key = Sample(5);
   key.detail = SampleDetail(0, "request", "share");

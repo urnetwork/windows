@@ -659,8 +659,23 @@ void TestInvitationWords() {
   CHECK(Is(InvitationUnreadKey("offline"), "team_invitation_failed"));
 }
 
+// The ways on where the computer couldn't ask for its unlock; one of a later core draws
+// nothing.
+void TestUnlockWays() {
+  using urnw::sidecar::settings::UnlockWayKey;
+  CHECK(Is(UnlockWayKey("device"), "unlock_way_device"));
+  CHECK(Is(UnlockWayKey("package"), "unlock_way_package"));
+  CHECK(Is(UnlockWayKey("password"), "unlock_way_password"));
+  CHECK(Is(UnlockWayKey("terminal"), "unlock_way_terminal"));
+  CHECK(Is(UnlockWayKey("here"), "unlock_way_here"));
+  CHECK(Is(UnlockWayKey("key"), "unlock_way_key"));
+  CHECK(Is(UnlockWayKey("browser"), "unlock_way_browser"));
+  CHECK(!UnlockWayKey("") && !UnlockWayKey("of_a_later_core"));
+}
+
 int main() {
   TestInvitationWords();
+  TestUnlockWays();
   TestApprovalKeys();
   TestTeamStillNeedsWords();
   TestPublicNameWords();

@@ -505,6 +505,19 @@ constexpr std::string_view ApprovalKey(std::string_view prefix, std::string_view
   return {};
 }
 
+// One of the ways to go on where this computer couldn't ask for its unlock (SidecarUnlockWay*).
+// null for one of a later core, which draws nothing.
+constexpr const char* UnlockWayKey(std::string_view way) {
+  if (way == "device") return "unlock_way_device";
+  if (way == "package") return "unlock_way_package";
+  if (way == "password") return "unlock_way_password";
+  if (way == "terminal") return "unlock_way_terminal";
+  if (way == "here") return "unlock_way_here";
+  if (way == "key") return "unlock_way_key";
+  if (way == "browser") return "unlock_way_browser";
+  return nullptr;
+}
+
 // Whether a sentence about the browsers that letting one in also signs out says how many they
 // are, and not which one it is and when it was last used. `known` is false for any other id.
 struct SignsOutForm {
