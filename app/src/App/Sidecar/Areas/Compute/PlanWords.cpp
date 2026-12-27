@@ -79,6 +79,7 @@ hstring ErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarComputeErrorStoreOtherAccount) return Loc("compute_pay_store_other_account");
   if (errorId == urnet::SidecarComputeErrorStoreTwoPlans) return Loc("compute_pay_store_two");
   if (errorId == urnet::SidecarComputeErrorTermsChanged) return Loc("compute_launch_changed");
+  if (errorId == urnet::SidecarComputeErrorHold) return Loc("compute_hold_refused");
   return other;
 }
 

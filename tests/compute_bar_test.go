@@ -534,3 +534,21 @@ func TestComputeSentencesTakeTheirAmounts(t *testing.T) {
 		}
 	}
 }
+
+// Who bills, and so what may be bought or turned on here, follows how the build reached
+// the person, in every controller that sells. No setting has a word in it.
+func TestComputeBuildIsTheBuildsOwn(t *testing.T) {
+	for _, file := range []string{"Sidecar/Shell/Plans.cpp", "Sidecar/Areas/Compute/BalanceScreen.cpp",
+		"Sidecar/Areas/Account/TeamPlanScreen.cpp"} {
+		source := StripComments(ReadAppSource(t, file))
+		if got, own := strings.Count(source, ".setBuild("), strings.Count(source, ".setBuild(urnet::ClientDistributionWindows, false)"); got != 1 || own != 1 {
+			t.Errorf("%s: %d calls of setBuild, %d with this build's own distribution, want 1 and 1", file, got, own)
+		}
+	}
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanWords.cpp"))
+	ProvideRequire(t, "PlanWords.cpp", words, `if (errorId == urnet::SidecarComputeErrorHold) return Loc("compute_hold_refused");`)
+	team := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamPlanScreen.cpp"))
+	if got := strings.Count(team, `if (reason == urnet::SidecarTeamReasonElsewhere) return Loc("compute_plan_change_there");`); got != 2 {
+		t.Errorf("TeamPlanScreen.cpp says in %d places that the plan is billed elsewhere, want 2", got)
+	}
+}

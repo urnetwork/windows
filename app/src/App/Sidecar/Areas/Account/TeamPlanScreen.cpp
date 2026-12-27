@@ -101,7 +101,7 @@ hstring ChargeText(int64_t amount, std::string currency) {
 // Why nothing is for sale here, "" where the page says it by itself.
 hstring NotSoldWords(const std::string& reason) {
   if (reason == urnet::SidecarTeamReasonComingSoon) return Loc("coming_soon");
-  if (reason == urnet::SidecarTeamReasonOnWeb) return Loc("team_plan_on_web");
+  if (reason == urnet::SidecarTeamReasonElsewhere) return Loc("compute_plan_change_there");
   if (reason == urnet::SidecarComputeReasonOwnStorage) return Loc("plan_own_storage");
   if (reason == urnet::SidecarComputeReasonNotSoldHere) return Loc("compute_plan_not_here");
   if (reason == urnet::SidecarComputeReasonBetaBuild) return Loc("compute_plan_test_build");
@@ -110,7 +110,7 @@ hstring NotSoldWords(const std::string& reason) {
 
 // Why no seat can be added or removed, "" where the page's button sells them.
 hstring SeatsOffWords(const std::string& reason) {
-  if (reason == urnet::SidecarTeamReasonOnWeb) return Loc("team_plan_on_web");
+  if (reason == urnet::SidecarTeamReasonElsewhere) return Loc("compute_plan_change_there");
   if (reason == urnet::SidecarTeamReasonFixed) return Loc("team_plan_from_before");
   if (reason == urnet::SidecarTeamReasonPaymentDue) return Loc("team_plan_payment_due");
   if (reason == urnet::SidecarTeamReasonInStore) return Loc("team_plan_in_store");
