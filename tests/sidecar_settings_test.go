@@ -224,3 +224,15 @@ func TestRemovedDeletionsAskFirst(t *testing.T) {
 		t.Error("the row stands where nothing waits")
 	}
 }
+
+// Where no calendar took an agent's events the thread says what the call came to. The titles
+// are the agent's words, and nothing adds an event.
+func TestThreadSaysThatNoCalendarTookTheEvents(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/ThreadViews.cpp"))
+	words := DefinitionBody(t, "ThreadViews.cpp", source, "static hstring NotAddedWords(")
+	ProvideRequireOrder(t, "NotAddedWords", words, `Loc("calendar_not_added")`, "NameText(titles[i])")
+	ProvideRequireOrder(t, "NotAddedWords", words, "events.count - static_cast<int64_t>(count)", `SayCount("bridge_holds_more"`)
+	if !strings.Contains(ReadAppSource(t, "Sidecar/Areas/Bot/RunScreen.cpp"), `{{"settings"}, {"calendars"}}`) {
+		t.Error("the thread has no way to the calendars")
+	}
+}

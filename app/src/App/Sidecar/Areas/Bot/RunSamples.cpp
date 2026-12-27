@@ -758,6 +758,12 @@ RunSample Kinds() {
                          "human input: use a device with a secure dialog");
   refused.first.tool->needs = urnet::SidecarThreadNeedsPrivateInputNotHere;
   rows.push_back(std::move(refused));
+  RowText events = Tool(36, "calendar_add", "4 events", urnet::SidecarThreadToolDone, "");
+  events.first.tool->calendar_not_added = urnet::SidecarThreadCalendarNotAdded{};
+  events.first.tool->calendar_not_added->count = 4;
+  events.first.tool->calendar_not_added->titles =
+      urnet::StringList{"Train to the coast", "Lunch with Dana at the station, before the early train", "Hotel", "Train home"};
+  rows.push_back(std::move(events));
   RowText failed = Line(35, urnet::SidecarThreadLineFailed, "inference capacity: the engine answered 529");
   failed.first.line->failed_id = urnet::SidecarThreadFailedCapacity;
   rows.push_back(std::move(failed));
