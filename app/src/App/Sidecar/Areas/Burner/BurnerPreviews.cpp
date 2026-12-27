@@ -850,6 +850,9 @@ void AddPreviews(Areas& areas) {
   add("indexer-review-keeper", indexer, PreviewIndexer,
       Standing(
           R"(,"review":{"number":6,"kind":"keeper","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","shape":"cpu-1","keeper_id":"s1","terms":"In English.","can_confirm":true})"));
+  add("indexer-mail-off", indexer, PreviewIndexer, With(R"("indexer":"unknown","mail_off":true,"mail_off_ask":"set_up")"));
+  add("indexer-mail-turned-off", indexer, PreviewIndexer,
+      With(R"("indexer":"unknown","mail_off":true,"mail_off_ask":"ask_admin","mail_turned_off":true)"));
   add("indexer-unknown", indexer, PreviewIndexer, With(R"("indexer":"unknown")"));
 
   const Route records{place::kRecords};

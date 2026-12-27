@@ -60,6 +60,12 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       return;
     }
     held_ = *snapshot;
+    if (held_.mail_off) {
+      asked_ = Asked::Nothing;
+      sheet_.Close();
+      Show(MailOffItems());
+      return;
+    }
     ReadWords words;
     words.empty = words.failed = Localized("burner_indexer_unknown");
     std::vector<kit::Item> items{ReadItem(snapshot, words)};
@@ -82,6 +88,20 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
   }
 
  private:
+  // The network's mail is off, which is why nothing of a mail computer can be read. Who can't
+  // turn it on is told who can; while the role isn't known neither stands here.
+  std::vector<kit::Item> MailOffItems() {
+    const bool turnedOff = held_.mail_turned_off;
+    kit::Attention off{.title = Loc(turnedOff ? "burner_mail_turned_off" : "burner_mail_off")};
+    if (held_.mail_off_ask == urnet::SidecarBurnerAskSetUp) {
+      off.actions.push_back({.label = Loc(turnedOff ? "burner_mail_turn_on_again" : "burner_records_enable"),
+                             .run = [this] { context().open({place::kRecords}); }});
+    } else if (held_.mail_off_ask == urnet::SidecarBurnerAskAdmin) {
+      off.text = Loc(turnedOff ? "burner_mail_turned_off_ask" : "burner_mail_off_ask");
+    }
+    return {{.key = "mail-off", .part = std::move(off)}};
+  }
+
   // Whoever set it up, and whether or not a machine of it stands under this member's own.
   void AddNotice(std::vector<kit::Item>& items, const urnet::SidecarMailIndexerNotice& notice) {
     AddIndexerNotice(items, notice, held_.saved_mail, {});
