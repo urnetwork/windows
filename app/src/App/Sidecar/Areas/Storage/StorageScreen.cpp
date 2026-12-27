@@ -94,6 +94,23 @@ hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
   return Loc("storage_moving");
 }
 
+// Why this device has a storage of its own beside the network's. "" for a reason that this
+// app doesn't know.
+hstring ApartWords(const std::string& apart) {
+  if (apart == urnet::SidecarStorageApartKeeps) return Loc("storage_apart_keeps_own");
+  if (apart == urnet::SidecarStorageApartOutside) return Loc("storage_apart_outside");
+  return {};
+}
+
+// Why the storage on this device isn't open.
+hstring NotOpenWords(const std::string& reason) {
+  if (reason == urnet::SidecarStorageNotOpenUnsupported) return Loc("storage_not_open_unsupported");
+  if (reason == urnet::SidecarStorageNotOpenHeld) return Loc("storage_not_open_held");
+  if (reason == urnet::SidecarStorageNotOpenDiskFull) return Loc("storage_not_open_disk_full");
+  if (reason == urnet::SidecarStorageNotOpenUnreachable) return Loc("storage_not_open_unreachable");
+  return Loc("storage_not_open_failed");
+}
+
 hstring WaitsLine(const Snapshot& storage) {
   if (storage.export_waits_for_name.empty()) return {};
   return Say("storage_export_waits", InSentence(storage.export_waits_for_name));
@@ -192,6 +209,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
     AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
+    // it is tried again by itself
+    if (shown_ && !shown_->not_open_id.empty()) {
+      items.push_back(MessageItem("not-open", NotOpenWords(shown_->not_open_id)));
+    }
     const std::wstring failed{Loc("storage_unread")};
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     // what is left here is there also while the network's own storage can't be read
@@ -223,6 +244,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       const std::vector<hstring> about = About(storage);
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
+      }
+      // nothing is lost by it, and there is nothing to do
+      if (const hstring apart = ApartWords(storage.apart_id); !apart.empty()) {
+        items.push_back({.key = "apart", .part = kit::Note{apart}});
       }
       if (0 < storage.included_byte_count) {
         items.push_back({.key = "included",
@@ -258,6 +283,10 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                         .making = repositories.making};
     if (repositories.can_make) acts.finish = [this](const std::string& name) { FinishRepository(name); };
     acts.open = [this](const std::string& key) { OpenOne(key); };
+    acts.keepOffline = [this](const std::string& key, bool keep) {
+      Act([key, keep](const Controller& c) { c.setRepositoryKeptOffline(key, keep); });
+    };
+    acts.offlineWaits = shown_ && shown_->act_id == urnet::SidecarStorageActOffline;
     return acts;
   }
 
@@ -749,6 +778,12 @@ void AddSamples(Areas& areas) {
   starting.part = island.part;
   starting.where_not_known = true;
   add("storage-starting", MakesSample<StorageScreen>(starting));
+  Snapshot apart = island;
+  apart.apart_id = urnet::SidecarStorageApartKeeps;
+  add("storage-apart", MakesSample<StorageScreen>(apart));
+  Snapshot held = starting;
+  held.not_open_id = urnet::SidecarStorageNotOpenHeld;
+  add("storage-not-open", MakesSample<StorageScreen>(held));
   Snapshot loading;
   loading.read = SampleRead("loading");
   add("storage-loading", MakesSample<StorageScreen>(loading));

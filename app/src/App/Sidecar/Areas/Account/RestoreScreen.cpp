@@ -242,6 +242,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
   // can't be restored here.
   bool AddChosen(std::vector<kit::Item>& items, settings::Asked& asked, const Export& chosen) {
     items.push_back(WordsItem("made", Say("storage_restore_made", InSentence(DayText(chosen.time_millis)))));
+    items.push_back(WordsItem("erased", Loc("storage_restore_erased")));
     // what the disk has free isn't always known
     items.push_back({.key = "size",
                      .part = kit::Group{std::vector<kit::Row>{

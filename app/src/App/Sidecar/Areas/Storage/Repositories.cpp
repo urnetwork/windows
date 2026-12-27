@@ -72,6 +72,17 @@ void AddRepositoryAbout(std::vector<kit::Item>& items, const Repository& reposit
   if (!repository.address.empty()) {
     items.push_back({.key = "address", .part = kit::Group{{AddressRow(repository, acts.copy)}}});
   }
+  if (repository.can_keep_offline && acts.keepOffline) {
+    const hstring label = Loc("storage_keep_offline");
+    kit::Row row{.key = "offline", .title = label};
+    row.end = acts.offlineWaits
+                  ? kit::End::Busy(label)
+                  : kit::End::Switch(repository.keeps_offline, [keep = acts.keepOffline, key = repository.key](bool on) {
+                      keep(key, on);
+                    });
+    items.push_back({.key = "offline", .part = kit::Group{{std::move(row)}}});
+    items.push_back({.key = "offline-note", .part = kit::Note{Loc("storage_keep_offline_note")}});
+  }
 }
 
 hstring RepositoryAnswerWords(const urnet::SidecarStorageRepositoryAnswer& answer) {
@@ -90,6 +101,7 @@ urnet::SidecarStorageRepositories SampleRepositories() {
   own.folder_name = "website";
   own.own = own.for_team = true;
   own.access_id = urnet::SidecarStorageRepositoryWrites;
+  own.can_keep_offline = own.keeps_offline = true;
   Repository unfinished;
   unfinished.key = "2";
   unfinished.name = "notes";
