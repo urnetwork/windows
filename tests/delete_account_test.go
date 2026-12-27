@@ -37,8 +37,8 @@ func TestDeleteAccountOutcome(t *testing.T) {
 // (sidecar_ended_sign_in_test.go), whether or not the sheet still stands.
 func TestDeletedAccountIsTheSharedHostsToEnd(t *testing.T) {
 	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
-	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
-	ProvideRequireOrder(t, "DeleteAccountSheet::Submit", submit, "networkDelete(", "if (self) self->dialog_.Hide();")
+	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Delete() {")
+	ProvideRequireOrder(t, "DeleteAccountSheet::Delete", submit, "networkDelete(", "if (self) self->dialog_.Hide();")
 	for _, own := range []string{"Logout()", "App()", "ForgetBittensorKey("} {
 		if strings.Contains(submit, own) {
 			t.Errorf("the sheet ends the account itself: %s", own)

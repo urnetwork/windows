@@ -43,6 +43,8 @@ namespace {
 using Message = urnet::SidecarSupportRow;
 using FormController = urnet::SidecarSupportFormViewController;
 using FormSnapshot = urnet::SidecarSupportFormSnapshot;
+using Automatic = urnet::SidecarSupportAutomaticViewController;
+using AutomaticSnapshot = urnet::SidecarSupportAutomaticSnapshot;
 
 constexpr double kEdge = 16;
 // how long after a key the message is put by, for the next controller
@@ -91,6 +93,12 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       ++*opened;
       return controller;
     });
+    automaticHolder_ = &Hold<Automatic, AutomaticSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSupportAutomaticViewController(api); },
+        [this](const AutomaticSnapshot* automatic) {
+          automatic_ = automatic ? std::optional(*automatic) : std::nullopt;
+          if (open_ == "agents") ShowSheet();
+        });
     SetHostFoot(form_.root());
     formSized_ = root().SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
       form_.Fit(args.NewSize().Height);
@@ -541,7 +549,11 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     if (sheet == "secret") return SecretSheet(now, ask_);
     if (sheet == "logs") return DeviceLogsSheet(*now.device_logs, logsShown_, LogPart(), ask_);
     if (sheet == "notice") return NoticeSheet(now, ask_);
-    if (sheet == "agents") return AgentsSheet(now, ask_);
+    if (sheet == "agents") {
+      return AgentsSheet(now, ask_, automatic_, [this](bool on) {
+        automaticHolder_->Act([on](const Automatic& c) { c.set(on); });
+      });
+    }
     if (sheet == "erasure") return ErasureSheet(*now.erasure, ask_);
     attach_.pick = [this] { Pick(); };
     attach_.showPicture = [this](const std::string& key) {
@@ -700,6 +712,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   bool noticeAsked_ = false;
   std::string noticeOpened_;
   bool wantsAgents_ = false;
+  // whether failures are reported by themselves, in the same sheet
+  ControllerHolder<Automatic, AutomaticSnapshot>* automaticHolder_ = nullptr;
+  std::optional<AutomaticSnapshot> automatic_;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
 };

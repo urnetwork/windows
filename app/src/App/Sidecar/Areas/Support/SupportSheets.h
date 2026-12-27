@@ -50,8 +50,11 @@ SheetParts DeviceLogsSheet(const urnet::SidecarSupportDeviceLogs& logs, int numb
 // nothing goes unless it is switched on.
 SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const Asks& ask);
 
-// What the person's agents may do here (DESIGN-COMPUTE.md 28.6).
-SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask);
+// What the person's agents may do here, and whether failures are reported by themselves
+// (DESIGN-COMPUTE.md 28.6). `automatic` is null until that is known.
+SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask,
+                       const std::optional<urnet::SidecarSupportAutomaticSnapshot>& automatic,
+                       std::function<void(bool on)> setAutomatic);
 
 SheetParts ErasureSheet(const urnet::SidecarSupportErasure& erasure, const Asks& ask);
 

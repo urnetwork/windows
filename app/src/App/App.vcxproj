@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -1270,6 +1270,8 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamLeaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamProviderChange.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\AccountSignIns.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\InboxKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRepairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
@@ -1290,6 +1292,8 @@
     <ClInclude Include="Sidecar\Areas\Account\Names.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamLeaveWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\AccountSignIns.h" />
+    <ClInclude Include="Sidecar\Areas\Account\InboxKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRepositoryWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\InboxKeys.h" />
     <ClInclude Include="Sidecar\Areas\Account\SharedSessionWords.h" />

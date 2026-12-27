@@ -63,8 +63,8 @@ func TestDeleteAccountPrimaryWaitsForTheSubscriptionCheck(t *testing.T) {
 	if !strings.Contains(gate, "!deleting_ && !checking_ && !networkName_.empty()") {
 		t.Error("the primary does not wait while the subscriptions are checked")
 	}
-	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit() {")
-	if !strings.Contains(submit, "if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;") {
+	submit := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::Submit(bool anyway) {")
+	if !strings.Contains(submit, "if (deleting_ || checking_ || !signIns_ || !sdk_.IsLoggedIn()) return;") {
 		t.Error("Submit does not refuse a deletion while the subscriptions are checked")
 	}
 	apply := DefinitionBody(t, "SettingsSheets.cpp", sheets, "void DeleteAccountSheet::ApplySubscriptions(")

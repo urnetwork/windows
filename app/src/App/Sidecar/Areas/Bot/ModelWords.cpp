@@ -163,7 +163,7 @@ hstring ModelMemberWords(const urnet::SidecarModelMember& member) {
                     NameText(member.label), member.label_signed ? hstring{} : Loc("models_unsigned"), strength,
                     strength.empty()          ? hstring{}
                     : member.harness_measured ? ModelDayText(member.harness_measured_on)
-                                              : Loc("models_default"),
+                                              : Loc("bot_harness_unmeasured"),
                     NameText(member.disclosure)});
 }
 

@@ -255,7 +255,9 @@ SheetParts AttachSheet(const Snapshot& snapshot, const AttachView& view, const A
   return sheet;
 }
 
-SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask) {
+SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask,
+                       const std::optional<urnet::SidecarSupportAutomaticSnapshot>& automatic,
+                       std::function<void(bool on)> setAutomatic) {
   SheetParts sheet{.title = Loc("support_agents")};
   const urnet::SidecarSupportAgents agents = *snapshot.agents;
   AddSaid(sheet.items, "error",
@@ -280,6 +282,22 @@ SheetParts AgentsSheet(const Snapshot& snapshot, const Asks& ask) {
                   .enabled = !agents.busy && !agents.network_write_off && !agents.network_attach_off &&
                              agents.may_write};
   sheet.items.push_back({.key = "agents", .part = kit::Group{{std::move(write), std::move(attach)}}});
+  if (automatic && automatic->shown) {
+    sheet.items.push_back(
+        {.key = "automatic",
+         .part = kit::Group{{{.key = "automatic",
+                              .title = Loc("support_automatic"),
+                              .whole = true,
+                              .supporting = automatic->on ? Say("support_automatic_until",
+                                                                InSentence(DayText(automatic->until_millis)))
+                                                          : policy(automatic->network_off),
+                              .end = kit::End::Switch(automatic->on, std::move(setAutomatic)),
+                              .enabled = automatic->can_set}}}});
+    // what a report holds, before it is turned on
+    sheet.items.push_back(
+        {.key = "automatic-holds", .part = kit::Note{Say("support_automatic_detail", automatic->day_count)}});
+    AddSaid(sheet.items, "automatic-error", automatic->failed ? Loc("support_not_saved") : hstring{}, kit::Tone::Danger);
+  }
   return sheet;
 }
 

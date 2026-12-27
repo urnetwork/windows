@@ -19,6 +19,7 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKindSdk.h"  // a call's failure by the sdk's kind, never its text
+#include "AppController.h"
 #include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
 #include "CallFailureWords.h"
@@ -36,6 +37,7 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // FormatLocalDate: a subscription's renewal day
 #include "SubscriptionBalance.h"
+#include "Sidecar/Areas/Account/AccountSignIns.h"
 #include "Sidecar/Areas/Account/TeamLeaveWords.h"
 #include "Sidecar/Shell/Words.h"
 #include "Strings.h"
@@ -3119,6 +3121,7 @@ std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& r
   auto sheet = std::shared_ptr<DeleteAccountSheet>(new DeleteAccountSheet(sdk));
   sheet->canTakeOut_ = canTakeOut;
   sheet->Build(root);
+  sheet->OpenSignIns();
   sheet->LoadNetworkName();  // the gate arms only on a fresh read
   sheet->OpenSubscriptions();  // the subscriptions' warning comes before the confirmation
   return sheet;
@@ -3176,6 +3179,21 @@ void DeleteAccountSheet::CloseSubscriptions() {
     }
   }
   deletionVc_.reset();
+}
+
+// The sign-ins at other companies are on this person's devices alone, so nothing can end
+// one once the account is gone: the deletion ends them first, or the person says to go on
+// without.
+void DeleteAccountSheet::OpenSignIns() {
+  signIns_ = sidecar::account::AccountSignInsPart::Make(
+      App().sidecarHost(),
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->UpdateGate();
+      },
+      [weak = weak_from_this()] {
+        if (auto self = weak.lock()) self->Submit(true);
+      });
+  signInsPlace_.Child(signIns_->root());
 }
 
 // What the deletion takes for good, and that an exported copy doesn't outlive the
@@ -3394,8 +3412,9 @@ void DeleteAccountSheet::ApplyName(rows::FieldState state, std::string const& na
 void DeleteAccountSheet::UpdateGate() {
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   // the subscriptions' warning comes before the confirmation
-  dialog_.IsPrimaryButtonEnabled(!deleting_ && !checking_ && !networkName_.empty() &&
-                                 typed == networkName_);
+  const bool armed = !deleting_ && !checking_ && !networkName_.empty() && typed == networkName_;
+  dialog_.IsPrimaryButtonEnabled(armed && signIns_ && signIns_->CanDelete());
+  if (signIns_) signIns_->SetArmed(armed);
 }
 
 void DeleteAccountSheet::Build(XamlRoot const& root) {
@@ -3429,6 +3448,10 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   teamsPanel_.Spacing(6);
   teamsPanel_.Visibility(Visibility::Collapsed);
   content.Children().Append(teamsPanel_);
+
+  // then what is signed in at other companies with this account (OpenSignIns)
+  signInsPlace_ = Border();
+  content.Children().Append(signInsPlace_);
 
   // the store subscriptions that will bill the network again, the sdk's
   // (ApplySubscriptions), and a cancel page that did not open
@@ -3494,14 +3517,31 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
       });
 }
 
-void DeleteAccountSheet::Submit() {
-  if (deleting_ || checking_ || !sdk_.IsLoggedIn()) return;
+void DeleteAccountSheet::Submit(bool anyway) {
+  if (deleting_ || checking_ || !signIns_ || !sdk_.IsLoggedIn()) return;
   const std::string typed = Trim(Narrow(confirmBox_.Text().c_str()));
   if (networkName_.empty() || typed != networkName_) return;  // belt and braces
   deleting_ = true;
-  dialog_.IsPrimaryButtonEnabled(false);
+  UpdateGate();
   errorText_.Visibility(Visibility::Collapsed);
+  signIns_->End(anyway, [weak = weak_from_this()](bool mayDelete) {
+    auto self = weak.lock();
+    if (!self) return;
+    if (mayDelete) return self->Delete();
+    // the list says what stands, and waits for the person
+    self->deleting_ = false;
+    self->UpdateGate();
+  });
+}
 
+void DeleteAccountSheet::Delete() {
+  // The deletion takes whoever is signed in. Another network's name was never typed here, so
+  // the question closes where that changed while the sign-ins ended.
+  const auto jwt = sdk_.ParsedJwt();
+  if (!sdk_.IsLoggedIn() || (jwt && jwt->NetworkId ? *jwt->NetworkId : std::string()) != networkId_) {
+    dialog_.Hide();
+    return;
+  }
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().networkDelete([queue, weak](
@@ -3532,7 +3572,7 @@ void DeleteAccountSheet::Submit() {
       if (!self) return;
       self->deleting_ = false;
       // Still signed in: the sheet stays open with the primary enabled for a retry.
-      self->dialog_.IsPrimaryButtonEnabled(true);
+      self->UpdateGate();
       self->errorText_.Text(H(account::DeleteAccountErrorText(
           winrt::to_string(Loc("error_deleting_account")), detail)));
       self->errorText_.Visibility(Visibility::Visible);
