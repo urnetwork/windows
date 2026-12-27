@@ -37,7 +37,8 @@ hstring UseOf(const Network& network) {
 }
 
 winrt::fire_and_forget RunDialog(winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog,
-                                 std::function<void(bool open)> setSheetOpen) {
+                                 std::function<bool()> sheetOpen, std::function<void(bool open)> setSheetOpen) {
+  if (sheetOpen()) co_return;  // only one ContentDialog can show at a time
   setSheetOpen(true);
   try {
     co_await dialog.ShowAsync();
@@ -234,7 +235,7 @@ void LeftDataPane::SetStep(LeftDataStep step) {
 
 bool LeftDataPane::ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog) {
   if (callbacks_.sheetOpen()) return false;
-  RunDialog(dialog, callbacks_.setSheetOpen);
+  RunDialog(dialog, callbacks_.sheetOpen, callbacks_.setSheetOpen);
   return true;
 }
 

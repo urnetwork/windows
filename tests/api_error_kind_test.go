@@ -151,6 +151,9 @@ var apiErrorKindNamesakes = map[string]struct {
 }{
 	// a message's state in the Outbox (urnet::SidecarMailOutboxNotSent)
 	filepath.Join("app", "src", "App", "Sidecar", "Areas", "Burner", "BurnerRules.h"): {`"not_sent"`, 1},
+	// what came of a task for a teammate's agent (urnet::SidecarAgentAnswerNotSent)
+	filepath.Join("app", "src", "App", "Sidecar", "Core", "SharedSessionWords.h"): {`"not_sent"`, 1},
+	filepath.Join("app", "tools", "sidecar-settings-tests.cpp"):                   {`"not_sent"`, 1},
 }
 
 func TestApiErrorKindsHaveOneCopy(t *testing.T) {
