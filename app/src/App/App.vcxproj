@@ -993,7 +993,12 @@
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileDocumentParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePage.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageRow.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FilePageSelection.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
@@ -1037,7 +1042,11 @@
     <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileDocumentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePage.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FilePageRow.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />

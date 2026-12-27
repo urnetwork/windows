@@ -142,4 +142,171 @@
     <Style x:Key="BotPillWaitingMarkStyle" TargetType="IconElement">
         <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
     </Style>
+
+    <!-- ===== a file that is more than plain text (FileDocument.h) ===== -->
+    <!-- a row of a page: its words, and the box that takes their place while it is written in -->
+    <Style x:Key="BotFileRowTextStyle" TargetType="RichTextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="DetectFromContent" />
+        <Setter Property="IsTextSelectionEnabled" Value="False" />
+    </Style>
+    <Style x:Key="BotFileRowCodeTextStyle" TargetType="RichTextBlock" BasedOn="{StaticResource BotFileRowTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style x:Key="BotFileRowSourceTextStyle" TargetType="RichTextBlock" BasedOn="{StaticResource BotFileRowCodeTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
+    </Style>
+    <Style x:Key="BotFileRowBoxStyle" TargetType="RichEditBox">
+        <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="DetectFromContent" />
+        <Setter Property="ClipboardCopyFormat" Value="PlainText" />
+        <Setter Property="DisabledFormattingAccelerators" Value="All" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style x:Key="BotFileRowCodeBoxStyle" TargetType="RichEditBox" BasedOn="{StaticResource BotFileRowBoxStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="IsSpellCheckEnabled" Value="False" />
+        <Setter Property="IsTextPredictionEnabled" Value="False" />
+    </Style>
+    <!-- the whole row, which the arrows go to; 2 at its sides are the frame of one that is chosen -->
+    <Style x:Key="BotFileRowStyle" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource KitFocusBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="BotFileFrameStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="4,3" />
+    </Style>
+    <Style x:Key="BotFileFrameChosenStyle" TargetType="Border" BasedOn="{StaticResource BotFileFrameStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitActionBrush}" />
+    </Style>
+    <Style x:Key="BotFileFrameMarkedStyle" TargetType="Border" BasedOn="{StaticResource BotFileFrameStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitInfoTintBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource KitInfoTintBrush}" />
+    </Style>
+    <Style x:Key="BotFileQuoteStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="Width" Value="3" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style x:Key="BotFileRuleStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="0,10" />
+    </Style>
+    <Style x:Key="BotFileCellStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="MaxWidth" Value="320" />
+    </Style>
+    <Style x:Key="BotFileTableStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1,1,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="BotFileLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <!-- a colour to draw with -->
+    <Style x:Key="BotFileSwatchStyle" TargetType="Ellipse">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Stroke" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+    <!-- a sheet -->
+    <Style x:Key="BotGridTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotGridErrorTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BotGridTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
+    </Style>
+    <Style x:Key="BotGridOldTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BotGridTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
+    </Style>
+    <Style x:Key="BotGridNameStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotGridOldMarkStyle" TargetType="Ellipse">
+        <Setter Property="Fill" Value="{ThemeResource KitMutedBrush}" />
+        <Setter Property="Width" Value="4" />
+        <Setter Property="Height" Value="4" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotGridLineStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitLineBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotGridGroundStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitPageBrush}" />
+    </Style>
+    <Style x:Key="BotGridHeadStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+    </Style>
+    <Style x:Key="BotGridChosenStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitActionBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style x:Key="BotGridRangeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitInfoTintBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotGridBoxStyle" TargetType="TextBox" BasedOn="{StaticResource KitFieldTextStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="IsSpellCheckEnabled" Value="False" />
+        <Setter Property="IsTextPredictionEnabled" Value="False" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+    </Style>
+    <!-- a page of a PDF file: paper, in any theme -->
+    <Style x:Key="BotPaperStyle" TargetType="Border">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- a field of a form on its page, and a note: seen where the pointer or the keyboard is -->
+    <Style x:Key="BotPaperMarkStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style x:Key="BotPaperNoteStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource UrBlueMediumBrush}" />
+    </Style>
 </ResourceDictionary>
