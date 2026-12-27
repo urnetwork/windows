@@ -85,9 +85,10 @@ void TestTakeoutWords() {
   // what this app can't name is left out
   CHECK(!TakeoutPartKey(kNew) && !TakeoutPartKey(""));
   for (const char* id : {"old_versions", "elsewhere", "mail_elsewhere", "calendars", "passkeys", "logins",
-                         "logins_here", "team", "members", "drafts", "unread"}) {
+                         "logins_here", "team", "team_closed", "groups", "members", "drafts", "unread"}) {
     CHECK(Is(TakeoutLeftKey(id).key, std::string("takeout_left_") + id));
   }
+  CHECK(TakeoutLeftKey("team_closed").counted && TakeoutLeftKey("groups").counted);
   CHECK(TakeoutLeftKey("team").counted && TakeoutLeftKey("unread").counted && !TakeoutLeftKey("passkeys").counted);
   CHECK(!TakeoutLeftKey(kNew).key);
   for (const char* id : {"folder", "folder_gone", "folder_other", "no_room", "network", "locked", "busy", "typed",
@@ -103,6 +104,19 @@ void TestTakeoutWords() {
 }
 
 // The copy begins in the folder that was picked and in no other, once it was looked at.
+// What belongs in the copy and can't be read: five rows, then all that the snapshot lists, and
+// what is beyond them in one line.
+void TestTakeoutMissing() {
+  CHECK(TakeoutMissingRows(0, false) == 0 && TakeoutMissingRows(5, false) == 5);
+  CHECK(TakeoutMissingRows(6, false) == 5 && TakeoutMissingRows(6, true) == 6);
+  // while some are folded away the line would count them wrong
+  CHECK(TakeoutMissingMore(9, 6, 5) == 0);
+  CHECK(TakeoutMissingMore(9, 6, 6) == 3 && TakeoutMissingMore(6, 6, 6) == 0);
+  // none of them is of a part that this app knows: it still says how many
+  CHECK(TakeoutMissingMore(2, 0, 0) == 2);
+  CHECK(TakeoutMissingMore(0, 0, 0) == 0 && TakeoutMissingMore(1, 3, 3) == 0);
+}
+
 void TestTakeoutStart() {
   CHECK(TakeoutStartOf({}) == TakeoutStart::Wait);
   CHECK(TakeoutStartOf({.isReading = true, .canBegin = true}) == TakeoutStart::Wait);
@@ -121,6 +135,7 @@ int main() {
   TestKeptChangesAsk();
   TestFolderOfPath();
   TestTakeoutWords();
+  TestTakeoutMissing();
   TestTakeoutStart();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;

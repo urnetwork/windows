@@ -41,6 +41,15 @@ hstring LeftText(const urnet::SidecarTakeoutLeft& left) {
   return words.counted ? SayCount(words.key, left.count, left.count) : Loc(words.key);
 }
 
+// A part, or a folder or a repository in one, that can't be read whole. "" for a part that this
+// app doesn't know.
+hstring MissingText(const urnet::SidecarTakeoutMissing& missing) {
+  const char* part = TakeoutPartKey(missing.part_id);
+  if (missing.name.empty()) return part ? Loc(part) : hstring{};
+  if (!part) return bot::PathText(missing.name);
+  return Say("takeout_missing_named", InSentence(Loc(part)), InSentence(bot::PathText(missing.name)));
+}
+
 // "" for nothing, and where the person closed the unlock.
 hstring ErrorText(const std::string& id) {
   const std::string kind = urnet::sidecarUnlockKindOf(id);
@@ -118,7 +127,10 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
                             .title = Loc(name),
                             .whole = true,
                             .end = kit::End::Value(FactsLine({0 < part.count ? CountText(part.count) : hstring{},
-                                                              About(part.byte_count, part.about)}))});
+                                                              // nothing of it could be read, so its size isn't known
+                                                              part.unread && part.byte_count == 0
+                                                                  ? hstring{}
+                                                                  : About(part.byte_count, part.about)}))});
     }
     // where counting failed it says so under the page, with Retry
     if (now_.state_id != urnet::SidecarTakeoutStateReady && now_.error_id.empty()) {
@@ -135,6 +147,7 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (0 < now_.byte_count) {
       items.push_back({.key = "whole", .part = kit::Note{About(now_.byte_count, now_.about)}});
     }
+    AddMissing(items, "takeout_missing_now");
     AddLeft(items);
     if (now_.can_logins) {
       items.push_back(
@@ -152,6 +165,39 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
                                 .enabled = !IsBeginning()}}}});
     }
     items.push_back({.key = "plain", .part = kit::Attention{.title = Loc("takeout_plain")}});
+  }
+
+  // What belongs in the copy and can't be read: before the button of one made now, and in place
+  // of "ready" over one that has ended. The warning itself is never folded away.
+  void AddMissing(Items& items, const char* key) {
+    if (now_.missing_count <= 0) return;
+    items.push_back({.key = "missing-title", .part = kit::Attention{.title = Loc(key)}});
+    std::vector<kit::Row> all;
+    for (const auto& missing : ValuesOf(now_.missing)) {
+      const hstring text = MissingText(missing);
+      if (text.empty()) continue;
+      kit::Row row{.key = "missing-" + std::to_string(all.size()), .title = text, .whole = true};
+      if (0 < missing.count) row.supporting = SayCount("takeout_missing_count", missing.count, missing.count);
+      if (0 < missing.byte_count) row.end = kit::End::Value(SizeText(missing.byte_count));
+      all.push_back(std::move(row));
+    }
+    const size_t listed = all.size();
+    const size_t shown = TakeoutMissingRows(listed, allMissing_);
+    kit::Group rows;
+    rows.rows.assign(std::make_move_iterator(all.begin()),
+                     std::make_move_iterator(all.begin() + static_cast<ptrdiff_t>(shown)));
+    if (shown < listed) {
+      rows.rows.push_back({.key = "missing-more", .title = Loc("bot_run_show_more"), .press = [this] {
+                             allMissing_ = true;
+                             DrawPage();
+                           }});
+    }
+    if (!rows.rows.empty()) items.push_back({.key = "missing", .part = std::move(rows)});
+    // the file that names them all is in the copy: before it there is none
+    const int64_t more = TakeoutMissingMore(now_.missing_count, listed, shown);
+    if (face_ == TakeoutFace::Done && 0 < more) {
+      items.push_back({.key = "missing-rest", .part = kit::Note{SayCount("takeout_missing_more", more, more)}});
+    }
   }
 
   void AddLeft(Items& items) {
@@ -201,7 +247,11 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   void AddDone(Items& items) {
-    items.push_back({.key = "done-title", .part = kit::SectionTitle{Loc("takeout_done")}});
+    if (0 < now_.missing_count) {
+      AddMissing(items, "takeout_missing_done");
+    } else {
+      items.push_back({.key = "done-title", .part = kit::SectionTitle{Loc("takeout_done")}});
+    }
     if (!now_.done) return;
     const urnet::SidecarTakeoutDone& done = *now_.done;
     items.push_back({.key = "done", .part = kit::Note{Say("takeout_done_line", SizeInSentence(done.byte_count))}});
@@ -371,6 +421,7 @@ class TakeoutScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<Picked> picked_;
   bool noPath_ = false;
   bool allLeft_ = false;
+  bool allMissing_ = false;
   // the word that is asked for, what was typed of it, and which field it is in
   std::string asked_;
   std::string word_;
@@ -418,6 +469,27 @@ Snapshot SampleReady() {
   return now;
 }
 
+// Six rows, and three more that only the copy's own file names.
+void AddSampleMissing(Snapshot& now) {
+  const auto missing = [&now](const char* part, const char* name, int64_t count, int64_t byteCount) {
+    urnet::SidecarTakeoutMissing one;
+    one.part_id = part;
+    one.name = name;
+    one.count = count;
+    one.byte_count = byteCount;
+    if (!now.missing) now.missing.emplace();
+    now.missing->push_back(one);
+  };
+  missing(urnet::SidecarTakeoutPartMail, "", 0, 0);
+  missing(urnet::SidecarTakeoutPartFiles, "Photos", 214, 1'900'000'000);
+  missing(urnet::SidecarTakeoutPartFiles,
+          "A folder with a very long name of its own that goes on for more than a line of the page", 1, 0);
+  missing(urnet::SidecarTakeoutPartRepositories, "render-server", 0, 38'000'000);
+  missing(urnet::SidecarTakeoutPartRepositories, "site", 0, 0);
+  missing(urnet::SidecarTakeoutPartSessions, "", 12, 0);
+  now.missing_count = 9;
+}
+
 void AddTakeoutPreviews(Areas& areas) {
   const auto add = [&areas](const char* name, Snapshot sample) {
     areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<TakeoutScreen>(std::move(sample))});
@@ -429,6 +501,9 @@ void AddTakeoutPreviews(Areas& areas) {
   counting.parts->resize(2);
   counting.byte_count = 0;
   add("takeout-counting", counting);
+  Snapshot part = ready;
+  AddSampleMissing(part);
+  add("takeout-missing", part);
   Snapshot full = ready;
   full.logins = true;
   full.place = "D:\\Backup";
@@ -470,6 +545,8 @@ void AddTakeoutPreviews(Areas& areas) {
   done.done->file_count = 9'614;
   done.done->unread_count = 3;
   add("takeout-done", done);
+  AddSampleMissing(done);
+  add("takeout-done-missing", done);
 }
 
 }  // namespace
@@ -481,7 +558,8 @@ hstring TakeoutLine(const std::optional<urnet::SidecarTakeoutSnapshot>& now) {
     case TakeoutFace::Stopped:
       return Loc("takeout_stopped");
     case TakeoutFace::Done:
-      return Loc("takeout_done");
+      // one that isn't whole is not called ready: its page says what it goes without
+      return Loc(0 < now->missing_count ? "takeout_incomplete" : "takeout_done");
     case TakeoutFace::Ask:
     case TakeoutFace::Unknown:
       break;

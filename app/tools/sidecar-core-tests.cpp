@@ -2177,6 +2177,22 @@ void EndSeenCases() {
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
 
+// The words over the buttons, in a window that has no room for them.
+void SaidPlaceCases() {
+  SaidPlace place;
+  Check(!place.inText(), "over the buttons to begin with");
+  Check(!place.Look(400, 0, 300) && !place.Look(0, 480, 300), "nothing is known before it is laid out");
+  Check(!place.Look(400, 480, 240) && !place.inText(), "half the page is room enough");
+  Check(place.Look(400, 480, 241) && place.inText(), "more than half goes into the text");
+  Check(!place.Look(400, 480, 0) && place.inText(), "and stays there, though nothing stands over the buttons now");
+  Check(!place.Look(380, 460, 0) && place.inText(), "in a smaller window too");
+  Check(place.Look(400, 700, 0) && !place.inText(), "a larger one tries it again");
+  Check(!place.Look(400, 700, 300) && !place.inText(), "where it has room");
+  Check(place.Look(400, 500, 300) && place.inText(), "until the window is small again");
+  place.Reset();
+  Check(!place.inText(), "another request starts over the buttons");
+}
+
 void ListEndSeenCases() {
   ListEndSeen nothing;
   nothing.Show(1, false);
@@ -2379,6 +2395,7 @@ int main() {
   TabCases();
   LeftToRightCases();
   EndSeenCases();
+  SaidPlaceCases();
   ListEndSeenCases();
   OneMoreCases();
   WholeLinesCases();

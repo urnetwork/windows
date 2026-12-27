@@ -122,4 +122,38 @@ double WholeLines(double cut, double most, const std::vector<TextSpan>& texts, L
   return first;
 }
 
+// Where the words stand that belong right over the buttons, as what a yes lets a teammate do.
+// They never scroll there, so large text in a small window would cut them and leave the
+// request no room. They are the end of the request then, and what agrees waits for them too.
+class SaidPlace {
+ public:
+  bool inText() const { return inText_; }
+  // Another request: over the buttons, until its words were laid out.
+  void Reset() { inText_ = false; }
+  // The page and the words over its buttons as they were laid out. True where they go to the
+  // other place, to be drawn again.
+  bool Look(double width, double height, double said) {
+    if (width <= 0 || height <= 0) return false;
+    if (inText_) {
+      // with more room than it was too little in they are tried over the buttons again
+      if (width <= width_ && height <= height_) return false;
+      inText_ = false;
+      return true;
+    }
+    if (said <= height * kShare) return false;
+    inText_ = true;
+    width_ = width;
+    height_ = height;
+    return true;
+  }
+
+ private:
+  static constexpr double kShare = 0.5;
+
+  bool inText_ = false;
+  // the page's as they went into the text
+  double width_ = 0;
+  double height_ = 0;
+};
+
 }  // namespace urnw::sidecar

@@ -6230,6 +6230,7 @@ take_back_unchecked
 take_back_wrong_pass
 takeout_about
 takeout_before_delete
+takeout_before_delete_personal
 takeout_begin
 takeout_done
 takeout_done_line
@@ -6246,9 +6247,11 @@ takeout_error_typed
 takeout_error_unavailable
 takeout_error_unlock
 takeout_go_on
+takeout_incomplete
 takeout_left_calendars
 takeout_left_drafts
 takeout_left_elsewhere
+takeout_left_groups
 takeout_left_logins
 takeout_left_logins_here
 takeout_left_mail_elsewhere
@@ -6256,11 +6259,17 @@ takeout_left_members
 takeout_left_old_versions
 takeout_left_passkeys
 takeout_left_team
+takeout_left_team_closed
 takeout_left_title
 takeout_left_unread
 takeout_logins
 takeout_logins_warning
 takeout_measuring
+takeout_missing_count
+takeout_missing_done
+takeout_missing_more
+takeout_missing_named
+takeout_missing_now
 takeout_needs
 takeout_no_room
 takeout_open_folder

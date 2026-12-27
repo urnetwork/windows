@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "Sidecar/Core/EndSeen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/ReadThrough.h"
 
@@ -25,7 +26,8 @@ struct Asked {
   std::vector<kit::hstring> warnings;
   // the item that is no longer part of it, "" for none
   std::string endsBefore;
-  // what stays in view over the buttons: what came of a press, why one is off
+  // what stays in view over the buttons: what came of a press, why one is off. The end of the
+  // request where it would take more than half of the page
   std::vector<kit::Item> said;
 };
 
@@ -43,8 +45,11 @@ class AskedPage : public std::enable_shared_from_this<AskedPage> {
 
  private:
   explicit AskedPage(SetFoot setFoot);
+  void ShowItems();
   void ShowOver();
   void DrawFoot();
+  // Once the layout is done: whether what is said has its room over the buttons.
+  void Fit();
 
   const SetFoot setFoot_;
   const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
@@ -55,6 +60,12 @@ class AskedPage : public std::enable_shared_from_this<AskedPage> {
   const std::shared_ptr<kit::Column> said_ = kit::Column::MakeHead();
   std::string endsBefore_;
   std::vector<kit::Action> foot_;
+  // as they were shown last, to draw them in the other place
+  std::string request_;
+  std::vector<kit::Item> items_;
+  std::vector<kit::Item> saidItems_;
+  SaidPlace place_;
+  winrt::Microsoft::UI::Xaml::FrameworkElement::LayoutUpdated_revoker laidOut_;
 };
 
 }  // namespace urnw::sidecar::settings

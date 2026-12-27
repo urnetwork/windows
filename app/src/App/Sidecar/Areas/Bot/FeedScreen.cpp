@@ -601,6 +601,31 @@ FeedSample SampleApproval() {
   return sample;
 }
 
+// A teammate asks for tasks on a session of the person.
+FeedSample SampleSessionRequest() {
+  FeedSample sample = SampleApproval();
+  urnet::SidecarAgentApproval& approval = sample.approvals->approvals->front();
+  approval.agent_id.clear();
+  approval.run_id.clear();
+  approval.tainted = false;
+  urnet::SidecarApprovalDetail& detail = *approval.detail;
+  detail.text.clear();
+  detail.kind_id = detail.action_id = urnet::SidecarApprovalKindAgentRequest;
+  detail.device_name = "render-server";
+  urnet::SidecarApprovalAgent wants;
+  wants.person_name = "sam@northwind.example";
+  wants.device_name = detail.device_name;
+  wants.agent_name = "release-notes";
+  wants.level_id = urnet::SidecarAgentLevelPrompt;
+  wants.limit_text = "$10";
+  wants.until_millis = 1'798'300'000'000;
+  wants.reason = "I wait for the notes.";
+  wants.replaces = true;
+  wants.replaces_until_millis = 1'798'200'000'000;
+  detail.agent = wants;
+  return sample;
+}
+
 FeedSample SampleMention() {
   FeedSample sample = Sample();
   Snapshot& feed = sample.feed;
@@ -665,6 +690,7 @@ void AddFeed(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedLi
   };
   add("bot.agents", Sample());
   add("bot.agents-approval", SampleApproval());
+  add("bot.agents-session-request", SampleSessionRequest());
   add("bot.agents-mention", SampleMention());
   add("bot.agents-many", SampleMany());
   add("bot.agents-empty", SampleState(urnet::SidecarReadEmpty));
