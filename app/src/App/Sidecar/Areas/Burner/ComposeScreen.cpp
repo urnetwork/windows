@@ -665,7 +665,6 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     if (allowedMail_ || !connected_) return;
     const std::vector<urnet::SidecarMailSentDomain>& domains = ValuesOf(sent.domains);
     if (std::none_of(domains.begin(), domains.end(), [](const auto& domain) { return domain.can_allow; })) return;
-    const auto main = host().MakeLoops().main;
     allowedMail_ = &Hold<AllowedMail, AllowedSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailAllowedViewController(api); },
         [this](const AllowedSnapshot* snapshot) {
@@ -673,17 +672,26 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
           if (held_.sent) DrawSent(*held_.sent);
           DrawAllowing();
         },
-        [main, weak = weak_from_this(), this](const AllowedMail& mail) {
-          main([ends = EndsOf(mail), weak, this] {
-            if (weak.lock()) allowing_.SetEnds(ends);
-          });
-        });
+        ReadEnds());
+  }
+
+  // When each choice would end, by the day that it is now.
+  std::function<void(const AllowedMail&)> ReadEnds() {
+    return [main = host().MakeLoops().main, weak = weak_from_this(), this](const AllowedMail& mail) {
+      main([ends = EndsOf(mail), weak, this] {
+        if (!weak.lock()) return;
+        allowing_.SetEnds(ends);
+        if (allowing_.isOpen()) DrawAllowing();
+      });
+    };
   }
 
   void AskToAllow(const std::string& domain) {
     if (!allowedMail_) return;
     allowing_.Open(domain);
     allowedMail_->Act([domain](const AllowedMail& mail) { mail.showDomain(domain); });
+    // the page may be open since yesterday
+    allowedMail_->Act(ReadEnds());
     DrawAllowing();
   }
 

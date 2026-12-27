@@ -24,8 +24,7 @@ bool Waits(const std::optional<RemovedDeletionsSnapshot>& now) {
   return now && now->read && now->read->state == urnet::SidecarReadContent;
 }
 
-// Why the computer's unlock came to nothing, as at a saved password. "" where the person
-// said no themselves.
+// Why the computer's unlock came to nothing. "" where the person said no themselves.
 hstring NotDeletedWords(const std::string& unlock) {
   const std::string kind = urnet::sidecarUnlockKindOf(unlock);
   if (kind == urnet::SidecarUnlockKindQuiet) return {};
@@ -33,7 +32,7 @@ hstring NotDeletedWords(const std::string& unlock) {
   if (unlock == urnet::SidecarUnlockTooMany) return Loc("unlock_too_many");
   if (unlock == urnet::SidecarUnlockNoDisplay) return Loc("unlock_no_display");
   if (unlock == urnet::SidecarUnlockNotSetUp) return Loc("unlock_not_set_up");
-  if (kind == urnet::SidecarUnlockKindCannotAsk) return Loc("unlock_unsupported");
+  if (kind == urnet::SidecarUnlockKindCannotAsk) return Loc("approval_unlock_unsupported");
   return Loc("connections_refused");
 }
 
