@@ -175,26 +175,10 @@ void TakeBack(State& state) {
   state.changed.notify_all();
 }
 
-// The daemon's prompt opens over the window that asks, and over the app's own again after that.
-class PromptOver {
- public:
-  explicit PromptOver(HWND window) {
-    if (window && ::IsWindow(window)) Set(window);
-  }
-  ~PromptOver() {
-    const HWND front = ::GetForegroundWindow();
-    DWORD process = 0;
-    if (front) ::GetWindowThreadProcessId(front, &process);
-    Set(process == ::GetCurrentProcessId() ? front : nullptr);
-  }
-  PromptOver(const PromptOver&) = delete;
-  PromptOver& operator=(const PromptOver&) = delete;
-
- private:
-  static void Set(HWND window) {
-    urnet::setSidecarInAppPromptWindow(static_cast<int64_t>(reinterpret_cast<intptr_t>(window)));
-  }
-};
+// The daemon's prompt opens over the window that asks, for this question alone.
+void AskOver(const Request& request, HWND window) {
+  if (window && ::IsWindow(window)) request.setWindow(static_cast<int64_t>(reinterpret_cast<intptr_t>(window)));
+}
 
 HRESULT CALLBACK OnAccounts(HWND dialog, UINT event, WPARAM, LPARAM, LONG_PTR question) {
   if (event == TDN_CREATED) {
@@ -297,7 +281,7 @@ HRESULT Make(const Functions& dll, const abi::OperationRequest& asked, Question&
   }
   const std::shared_ptr<const Passkeys> passkeys = question.Await();
   if (!passkeys) return question.isTakenBack() ? Result(kUserCancelled) : E_FAIL;
-  const PromptOver over(asked.window);
+  AskOver(request, asked.window);
   const Reply reply = passkeys->create(request, question.id());
   if (const HRESULT result = ResultOfReply(reply); FAILED(result)) return result;
   std::vector<uint8_t> authenticatorData = BytesOf(reply.authenticatorData());
@@ -318,7 +302,7 @@ HRESULT Use(const Functions& dll, const abi::OperationRequest& asked, Question& 
                                     decoded->allowed, decoded->options);
   const std::shared_ptr<const Passkeys> passkeys = question.Await();
   if (!passkeys) return question.isTakenBack() ? Result(kUserCancelled) : E_FAIL;
-  const PromptOver over(asked.window);
+  AskOver(request, asked.window);
   const Reply reply = passkeys->signIn(
       request, question.id(), [&question, window = asked.window](std::string site, std::optional<urnet::StringList> accounts) -> int64_t {
         return accounts ? ChooseAccount(question, window, site, *accounts) : -1;
