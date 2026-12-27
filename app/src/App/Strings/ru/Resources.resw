@@ -2060,6 +2060,14 @@
     <value>Не удалось загрузить форму оплаты. Проверьте подключение к интернету и повторите попытку.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back stripe_unavailable: Stripe's payment form could not be loaded in the checkout page (usually no internet connection, or a network that blocks it). Nothing was charged.</comment>
   </data>
+  <data name="checkout_error_trial_used_account" xml:space="preserve">
+    <value>В этом аккаунте уже был бесплатный пробный период, поэтому ничего не списано. Попробуйте ещё раз, чтобы оформить подписку без бесплатных дней.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the account already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
+  <data name="checkout_error_trial_used_card" xml:space="preserve">
+    <value>С этой картой уже был бесплатный пробный период, поэтому ничего не списано. Попробуйте ещё раз, чтобы оформить подписку без бесплатных дней.</value>
+    <comment>Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the card already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.</comment>
+  </data>
   <data name="checkout_error_unavailable" xml:space="preserve">
     <value>Оплата сейчас недоступна. Повторите попытку позже.</value>
     <comment>Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back checkout_unavailable, or the server refuses to start a checkout with error.code checkout_unavailable: the site or the server cannot open Stripe's checkout right now (it has no Stripe key), so no payment form was shown and nothing was charged. The user cannot fix it; it may work later.</comment>
@@ -7882,6 +7890,14 @@
     <value>{}/год</value>
     <comment>Yearly plan card label: the store-formatted price per year.</comment>
   </data>
+  <data name="plan_skip_trial_pay_now" xml:space="preserve">
+    <value>Пропустить пробный период и оплатить сейчас</value>
+    <comment>Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.</comment>
+  </data>
+  <data name="plan_terms_first_year_billed_today" xml:space="preserve">
+    <value>{0} списывается сегодня за первый год, затем {1}/год. Отменить можно в любой момент.</value>
+    <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
+  </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} за первый год, затем {1}/год. Отменить можно в любой момент.</value>
     <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
@@ -7968,11 +7984,7 @@
   </data>
   <data name="post_quantum_encryption" xml:space="preserve">
     <value>Постквантовое шифрование</value>
-    <comment>Connect drawer: post quantum encryption toggle label.</comment>
-  </data>
-  <data name="post_quantum_encryption_fallback_note" xml:space="preserve">
-    <value>Резервный режим включён (временно)</value>
-    <comment>Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.</comment>
+    <comment>Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.</comment>
   </data>
   <data name="post_quantum_identity" xml:space="preserve">
     <value>Ключ идентификации</value>
@@ -10416,8 +10428,8 @@
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>Место приносит выплаты, только пока валидатор SN25 управляет своими весами, и пропорционально вашему баллу, а не месту в рейтинге. Все выбранные парки делят один канал: 3 % эмиссии майнеров до запуска «Захвата флага» и 5 % с этого момента.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>Место приносит выплаты, только пока валидатор SN25 управляет своими весами. ur.xyz объясняет, как считаются вознаграждения.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers its weights. It gives no share, rate or amount: ur.io doesn't say what miners get, and ur.xyz does. The page links the word ur.xyz to that explanation, so every translation keeps it as it is</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>Если вы уже публиковали коммитмент, возможно, его нужно опубликовать заново. Коммитменты в старом формате не зеркалируются, а зеркало старше 14 дней не может привязывать устройства.</value>
@@ -10779,6 +10791,10 @@
     <value>Расширение для браузера</value>
     <comment>Extension status: section title</comment>
   </data>
+  <data name="site_finish_payment_in_browser" xml:space="preserve">
+    <value>Завершите этот платёж в браузере и вернитесь сюда.</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the sheet Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this page. The apps say plan_change_bank_confirm.</comment>
+  </data>
   <data name="site_generic_error" xml:space="preserve">
     <value>Что-то пошло не так. Попробуйте ещё раз.</value>
     <comment>Account panel: generic retry error</comment>
@@ -11126,6 +11142,10 @@
   <data name="site_pay_sheet_charge_line" xml:space="preserve">
     <value>{} сегодня, затем ежемесячно. Отмена в любое время.</value>
     <comment>Embedded pay page: the immediate charge line (monthly). {price} amount.</comment>
+  </data>
+  <data name="site_pay_sheet_charge_today" xml:space="preserve">
+    <value>{} списывается сегодня. Подписка продлевается автоматически, пока вы её не отмените.</value>
+    <comment>Embedded pay page: the line above the form when the app named no amount, and the page read it from Stripe. The plan renews; at which price is not known. {price} amount.</comment>
   </data>
   <data name="site_pay_sheet_done" xml:space="preserve">
     <value>Оплата завершена. Это окно можно закрыть.</value>
@@ -12994,6 +13014,18 @@
     <value>Транспорты</value>
     <comment>Title of the transport distribution bar under the client statistics chart and of the transport settings editor.</comment>
   </data>
+  <data name="trial_needs_card_body" xml:space="preserve">
+    <value>Это не карта, поэтому мы не начали бесплатный пробный период. Ничего не списано. Хотите оформить подписку сейчас?</value>
+    <comment>The question under trial_needs_card_title. The person can subscribe now with the same way to pay, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_needs_card_title" xml:space="preserve">
+    <value>Для бесплатного пробного периода нужна карта</value>
+    <comment>Title of the question asked when no free trial started because the person paid with something that is not a card, for example Amazon Pay or a bank account in Link. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
+  </data>
+  <data name="trial_question_not_now_notice" xml:space="preserve">
+    <value>Ничего не списано. У вас бесплатный тариф.</value>
+    <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>В этот день UR Pro будет продлён. До этого можно отменить в любой момент.</value>
     <comment>Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.</comment>
@@ -13010,6 +13042,14 @@
     <value>Ваш бесплатный пробный период заканчивается {}</value>
     <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
   </data>
+  <data name="trial_rule_note" xml:space="preserve">
+    <value>Для бесплатного пробного периода нужна карта. Один бесплатный пробный период на аккаунт и на карту.</value>
+    <comment>Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.</comment>
+  </data>
+  <data name="trial_start_with_card" xml:space="preserve">
+    <value>Начать бесплатный пробный период с картой</value>
+    <comment>Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.</comment>
+  </data>
   <data name="trial_status_no_renew" xml:space="preserve">
     <value>Бесплатный пробный период заканчивается {}. Ваш тариф не будет продлён, поэтому с вас ничего не спишут.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.</comment>
@@ -13025,6 +13065,22 @@
   <data name="trial_status_then_yearly" xml:space="preserve">
     <value>Бесплатный пробный период заканчивается {0}. Затем {1} в год.</value>
     <comment>Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).</comment>
+  </data>
+  <data name="trial_used_account_body" xml:space="preserve">
+    <value>В этом аккаунте уже был бесплатный пробный период, поэтому новый мы не начали. Ничего не списано. Хотите оформить подписку сейчас?</value>
+    <comment>The question under trial_used_title when the account already had a free trial, with whatever card. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_account_note" xml:space="preserve">
+    <value>В этом аккаунте бесплатный пробный период уже был.</value>
+    <comment>Small line on the plan screen, in place of the free trial, once the account had its free trial.</comment>
+  </data>
+  <data name="trial_used_card_body" xml:space="preserve">
+    <value>С этой картой уже был бесплатный пробный период, поэтому новый мы не начали. Ничего не списано. Хотите оформить подписку сейчас?</value>
+    <comment>The question under trial_used_title when the card already had a free trial, on this or another account. The person can subscribe now, without free days, or say Not now.</comment>
+  </data>
+  <data name="trial_used_title" xml:space="preserve">
+    <value>Бесплатный пробный период уже использован</value>
+    <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
   <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
     <value>Доверяют более 100 000 частных сетей</value>
