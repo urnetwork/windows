@@ -14,6 +14,8 @@
 namespace urnw::sidecar::account {
 
 // The Team's pages. Those with a DESIGN-UI.md id go by it.
+// the applications that may use the account, under Connected apps
+inline constexpr const char* kApplications = "applications";
 inline constexpr const char* kTeam = "TM1";
 // the person's networks; its argument is the one to ask about by itself, or none
 inline constexpr const char* kTeamNetworks = "team_networks";
@@ -89,6 +91,7 @@ std::shared_ptr<Screen> MakeTeamRepair(const ScreenContext& context,
 
 void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
+void AddApplications(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 // What earlier sign-ins left, asked on the sign-in page (LeftDataPane.h): its samples.
 void AddLeftData(Areas& areas);

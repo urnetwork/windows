@@ -16,6 +16,7 @@ namespace urnw::sidecar {
 void AddAccount(Areas& areas) {
   account::AddAccountSignIn(areas);
   account::AddConnectedApps(areas);
+  account::AddApplications(areas);
   account::AddDeletedNetwork(areas);
   account::AddLeftData(areas);
   account::AddLostKeys(areas);
