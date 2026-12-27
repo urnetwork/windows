@@ -95,7 +95,8 @@ func TestSidecarBrowserIsLetInWithItsNoteInView(t *testing.T) {
 	ProvideRequire(t, "BrowserNote", note, "return key.empty() ? NameText(request.browser_note_text) : Loc(key);")
 
 	request := DefinitionBody(t, name, page,
-		"void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefuse, const RequestActs& acts) {")
+		"void ShowRequest(settings::AskedPage& page, const Request& request, const std::string& notRefused,\n"+
+			"                 const RequestActs& acts) {")
 	for _, order := range [][2]string{
 		// not where the two buttons aren't
 		{"const hstring note = offered ? BrowserNote(request) : hstring{};",
