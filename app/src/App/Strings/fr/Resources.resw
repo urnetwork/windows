@@ -3929,6 +3929,10 @@
     <value>La limite précédente s’applique à nouveau. Ce qui a déjà été dépensé n’est pas rendu.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
   </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>Le courrier vers ce domaine n’est envoyé que si son serveur de messagerie peut être authentifié.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>L’autre réseau et le vôtre ne peuvent plus se joindre de cette façon.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
@@ -19600,10 +19604,6 @@ vous avons envoyé pour vérifier votre identité.</value>
     <value>Le niveau de confidentialité de ce modèle est désactivé. Choisissez un autre modèle.</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>La recherche web est désactivée, car « Non privé » est désactivé.</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>Voir qui peut le lire</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -19931,6 +19931,10 @@ vous avons envoyé pour vérifier votre identité.</value>
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>Votre équipe n’autorise pas les recherches avec {}.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>Désactivé tant que « {} » est désactivé. Le réglage se trouve dans « Qui peut lire votre travail ».</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.one" xml:space="preserve">
     <value>Dès {0} en entrée / {1} en sortie par million de jetons chez {2} vendeur vérifié</value>
@@ -24689,6 +24693,10 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <value>Mettez à jour URnetwork sur cet ordinateur pour donner des noms publics à ses ports.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
   </data>
+  <data name="publish_name_open_until_ended" xml:space="preserve">
+    <value>Ouvert jusqu’à ce que vous y mettiez fin</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.</comment>
+  </data>
   <data name="publish_name_opening" xml:space="preserve">
     <value>Ouverture en cours. Le certificat peut prendre quelques minutes. Vous pouvez fermer l’application.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
@@ -24780,6 +24788,10 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>Programme inconnu</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_until_ended" xml:space="preserve">
+    <value>Jusqu’à ce que j’y mette fin</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>Enregistrements DNS</value>
@@ -33342,6 +33354,10 @@ comme il devrait être.</value>
   <data name="team_wait_refused" xml:space="preserve">
     <value>L’appareil est refusé. La même personne peut refaire une demande.</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>Approuver cet appareil admet aussi {0} dans l’équipe avec le rôle {1}.</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Ajouter un webhook</value>

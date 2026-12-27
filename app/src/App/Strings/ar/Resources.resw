@@ -3973,6 +3973,10 @@
     <value>يعود الحد السابق إلى السريان. وما أُنفق يبقى منفقًا.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
   </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>لن يُرسَل البريد إلى هذا النطاق إلا إذا أمكن التحقق من هوية خادم بريده.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>لن تتمكن الشبكة الأخرى وشبكتك من الوصول إحداهما إلى الأخرى بهذه الطريقة بعد الآن.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
@@ -20939,10 +20943,6 @@
     <value>مستوى خصوصية هذا النموذج متوقف. اختر نموذجًا آخر.</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>البحث على الويب متوقف، لأن «غير خاص» متوقف.</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>معرفة من يمكنه قراءته</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -21302,6 +21302,10 @@
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>لا يسمح فريقك بالبحث باستخدام {}.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>متوقف ما دام «{}» متوقفًا. تجد الإعداد في «من يمكنه قراءة عملك».</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.zero" xml:space="preserve">
     <value>من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى {2} بائع تم التحقق منه</value>
@@ -26484,6 +26488,10 @@
     <value>حدّث URnetwork على هذا الكمبيوتر لإعطاء منافذه أسماء عامة.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
   </data>
+  <data name="publish_name_open_until_ended" xml:space="preserve">
+    <value>مفتوح إلى أن تنهيه</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.</comment>
+  </data>
   <data name="publish_name_opening" xml:space="preserve">
     <value>جارٍ الفتح. قد تستغرق الشهادة بضع دقائق. يمكنك إغلاق التطبيق.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
@@ -26575,6 +26583,10 @@
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>برنامج غير معروف</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_until_ended" xml:space="preserve">
+    <value>إلى أن أنهيه</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>سجلات DNS</value>
@@ -30639,7 +30651,7 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك.</value>
+    <value>تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها وكان المستوى «غير خاص» مفعّلًا، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك.</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
@@ -30719,7 +30731,7 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>يمر عبر شبكة URnetwork إلى Brave، التي قد تحتفظ به 90 يومًا، أو إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه. لا تعرف أي منهما من سأل. يحتفظ سجلك بما بحثت عنه، لا بالنتائج.</value>
+    <value>يمر عبر شبكة URnetwork إلى Brave، التي قد تحتفظ به 90 يومًا، أو، فقط ما دام المستوى «غير خاص» مفعّلًا، إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه. لا تعرف أي منهما من سأل. يحتفظ سجلك بما بحثت عنه، لا بالنتائج.</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
@@ -38429,6 +38441,10 @@
   <data name="team_wait_refused" xml:space="preserve">
     <value>رُفض الجهاز. يمكن للشخص نفسه أن يطلب مجددًا.</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>الموافقة على هذا الجهاز تسمح أيضًا لـ {0} بدخول الفريق بصفة {1}.</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>إضافة ويب هوك</value>

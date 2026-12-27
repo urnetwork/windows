@@ -3933,6 +3933,10 @@
     <value>之前的限额将重新生效。已花费的不会退回。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
   </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>只有在能够验证该域名的邮件服务器的身份时，才会向其发送邮件。</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>对方网络与你的网络将无法再以这种方式互相访问。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
@@ -19600,10 +19604,6 @@
     <value>此模型的隐私级别已关闭。请选择其他模型。</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>网页搜索已关闭，因为“不私密”已关闭。</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>查看谁能读到</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -19923,6 +19923,10 @@
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>你的团队不允许使用 {} 搜索。</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>“{}”关闭期间，此项也关闭。可在“谁能读到你的工作内容”中找到该设置。</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>{2} 家已验证的卖家，每百万 token 输入 {0} / 输出 {1} 起</value>
@@ -24586,6 +24590,10 @@
     <value>请更新此电脑上的 URnetwork，以便为其端口设置公开名称。</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
   </data>
+  <data name="publish_name_open_until_ended" xml:space="preserve">
+    <value>开放，直到你结束为止</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.</comment>
+  </data>
   <data name="publish_name_opening" xml:space="preserve">
     <value>正在开放。获取证书可能需要几分钟。你可以关闭应用。</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
@@ -24677,6 +24685,10 @@
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>未知程序</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_until_ended" xml:space="preserve">
+    <value>直到我结束为止</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>DNS 记录</value>
@@ -28480,7 +28492,7 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>你和你的智能体搜索网页时，无需账户，也不会暴露你的地址。Brave 会读取每次搜索。如果 Brave 无法处理，搜索会转到 Parallel，托管其网关的 Vercel 也会读取。它们都不知道是谁在搜索，URnetwork 的服务器也看不到。Brave 最多可将搜索保留 90 天，Parallel 可能保留搜索并用于训练，因此切勿搜索密码或个人信息。每次搜索都从你的计算余额中支付。</value>
+    <value>你和你的智能体搜索网页时，无需账户，也不会暴露你的地址。Brave 会读取每次搜索。如果 Brave 无法处理，且“不私密”已开启，搜索会转到 Parallel，托管其网关的 Vercel 也会读取。它们都不知道是谁在搜索，URnetwork 的服务器也看不到。Brave 最多可将搜索保留 90 天，Parallel 可能保留搜索并用于训练，因此切勿搜索密码或个人信息。每次搜索都从你的计算余额中支付。</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
@@ -28560,7 +28572,7 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>经由 URnetwork 的网络发送到 Brave（最多可保留 90 天）或 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。</value>
+    <value>经由 URnetwork 的网络发送到 Brave（最多可保留 90 天），或仅在“不私密”开启时发送到 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
@@ -35670,6 +35682,10 @@
   <data name="team_wait_refused" xml:space="preserve">
     <value>已拒绝该设备。同一个人可以再次请求。</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>批准此设备也会让 {0} 以“{1}”角色加入团队。</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>添加 Webhook</value>

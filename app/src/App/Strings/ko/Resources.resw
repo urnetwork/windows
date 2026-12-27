@@ -3921,6 +3921,10 @@
     <value>이전 한도가 다시 적용됩니다. 이미 쓴 금액은 돌아오지 않습니다.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
   </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>이 도메인으로 보내는 메일은 메일 서버를 인증할 수 있을 때만 전송됩니다.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>상대 네트워크와 내 네트워크는 더 이상 이 방법으로 서로 연결할 수 없습니다.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
@@ -19340,10 +19344,6 @@
     <value>이 모델의 개인정보 보호 등급이 꺼져 있습니다. 다른 모델을 선택하세요.</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>‘비공개 아님’이 꺼져 있어 웹 검색도 꺼져 있습니다.</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>누가 읽을 수 있는지 보기</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -19663,6 +19663,10 @@
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>팀에서 {} 검색을 허용하지 않습니다.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>‘{}’ 등급이 꺼져 있는 동안 꺼져 있습니다. 설정은 ‘내 작업을 읽을 수 있는 대상’에 있습니다.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>검증된 판매자 {2}곳에서 100만 토큰당 입력 {0} / 출력 {1}부터</value>
@@ -24317,6 +24321,10 @@
     <value>이 컴퓨터의 포트에 공개 이름을 지정하려면 URnetwork를 업데이트하세요.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.</comment>
   </data>
+  <data name="publish_name_open_until_ended" xml:space="preserve">
+    <value>직접 끝낼 때까지 열림</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.</comment>
+  </data>
   <data name="publish_name_opening" xml:space="preserve">
     <value>여는 중입니다. 인증서를 받는 데 몇 분 걸릴 수 있습니다. 앱을 닫아도 됩니다.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.</comment>
@@ -24408,6 +24416,10 @@
   <data name="publish_name_unknown_service" xml:space="preserve">
     <value>알 수 없는 프로그램</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.</comment>
+  </data>
+  <data name="publish_name_until_ended" xml:space="preserve">
+    <value>직접 끝낼 때까지</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.</comment>
   </data>
   <data name="publish_name_way" xml:space="preserve">
     <value>DNS 레코드</value>
@@ -32801,6 +32813,10 @@
   <data name="team_wait_refused" xml:space="preserve">
     <value>기기를 거부했습니다. 같은 사람이 다시 요청할 수 있습니다.</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>이 기기를 승인하면 {0}도 {1} 역할로 팀에 들어오게 됩니다.</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>웹훅 추가</value>

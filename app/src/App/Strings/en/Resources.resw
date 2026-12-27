@@ -3976,6 +3976,10 @@
     <value>The earlier limit counts again. What was already spent stays spent.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.</comment>
   </data>
+  <data name="approvals_lasting_ask_mail_server" xml:space="preserve">
+    <value>Mail to this domain is sent only when its mail server can be authenticated.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.</comment>
+  </data>
   <data name="approvals_lasting_ask_network" xml:space="preserve">
     <value>The other network and yours can’t reach each other this way any more.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.</comment>
@@ -13339,6 +13343,10 @@ right way</value>
     <value>This invites the person below to your team.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the address, the role and the days of an invite to the team.</comment>
   </data>
+  <data name="confirm_save_team_own_keys" xml:space="preserve">
+    <value>This is for everyone in the team below. While members’ own keys are on, the provider bills the member, not the team. Once they’re off, a session on a member’s own key stops before its next request to a model. Members keep their keys.</value>
+    <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io), over the Team whose switch “Members’ own provider keys” they turn on or off: what either way does, for whom. A key is one from a member's own account at an AI provider, such as OpenAI. The same text stands there for on and for off.</comment>
+  </data>
   <data name="confirm_save_team_repository" xml:space="preserve">
     <value>Everyone in the team below then sees this repository’s name and that it’s yours, and can ask you for access.</value>
     <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io), over the repository and the Team that sees it: what the confirmation does. Nobody can open the repository by it.</comment>
@@ -21015,10 +21023,6 @@ sent you to verify your identity.</value>
     <value>This model’s privacy tier is off. Pick another model.</value>
     <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
   </data>
-  <data name="model_tiers_search_off" xml:space="preserve">
-    <value>Web search is off, because Not private is off.</value>
-    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
-  </data>
   <data name="model_tiers_see" xml:space="preserve">
     <value>See who can read it</value>
     <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
@@ -21382,6 +21386,10 @@ sent you to verify your identity.</value>
   <data name="models_search_engine_team_off" xml:space="preserve">
     <value>Your team doesn't allow searches with {}.</value>
     <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.</comment>
+  </data>
+  <data name="models_search_engine_tier_off" xml:space="preserve">
+    <value>Off while {} is off. The setting is in Who can read your work.</value>
+    <comment>Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).</comment>
   </data>
   <data name="models_seller_prices.zero" xml:space="preserve">
     <value>From {0} in / {1} out per M at {2} verified sellers</value>
@@ -26420,6 +26428,10 @@ run on community devices in a large selection of countries.</value>
     <value>Only an Owner or Admin can use the network’s own domains.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain. Owner and Admin are roles in a Team.</comment>
   </data>
+  <data name="publish_name_domain_sign_in" xml:space="preserve">
+    <value>To use your own domain, sign in to your account again.</value>
+    <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with the button Sign in: this app has no sign-in to the network’s account.</comment>
+  </data>
   <data name="publish_name_domain_unread" xml:space="preserve">
     <value>Your own domains couldn’t be read.</value>
     <comment>Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with Retry.</comment>
@@ -29107,6 +29119,14 @@ world's content</value>
     <value>Turns memory on</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose agents it is for: what happens.</comment>
   </data>
+  <data name="sheet_word_own_keys_off" xml:space="preserve">
+    <value>Stops members from using their own provider keys</value>
+    <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io): the heading over which Team it is, where the person turns off “Members’ own provider keys”: what happens.</comment>
+  </data>
+  <data name="sheet_word_own_keys_on" xml:space="preserve">
+    <value>Lets members use their own provider keys</value>
+    <comment>ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io): the heading over which Team it is, where the person turns on “Members’ own provider keys”: what happens.</comment>
+  </data>
   <data name="sheet_word_policy_changed" xml:space="preserve">
     <value>Changes your access rules</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over the changed lines of the network's access rules: what happens.</comment>
@@ -30762,7 +30782,7 @@ world's content</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
-    <value>You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance.</value>
+    <value>You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one and Not private is on, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance.</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
   </data>
   <data name="site_bot_page_search_title" xml:space="preserve">
@@ -30842,7 +30862,7 @@ world's content</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_what" xml:space="preserve">
-    <value>Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results.</value>
+    <value>Goes through URnetwork's network to Brave, which may keep it for 90 days, or, only while Not private is on, to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results.</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.</comment>
   </data>
   <data name="site_bot_page_words_search_who" xml:space="preserve">
@@ -38961,6 +38981,10 @@ as it should be.</value>
   <data name="team_wait_refused" xml:space="preserve">
     <value>The device is refused. The same person can ask again.</value>
     <comment>Team waiting for approval (TM3): said once a waiting device was refused.</comment>
+  </data>
+  <data name="team_waiting_invited_note" xml:space="preserve">
+    <value>Approving this device also lets {0} into the Team as {1}.</value>
+    <comment>Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Add a webhook</value>
