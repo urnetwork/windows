@@ -11139,6 +11139,10 @@ right way</value>
     <value>Nothing to show.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.</comment>
   </data>
+  <data name="compute_buy_sign_in" xml:space="preserve">
+    <value>To buy, sign in to your account again. No agent on this device can buy for you.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), beside the button that buys, on a network that keeps its files on its own devices: there no device buys by itself, only the person signed in to their account. Pressing the button opens the app's sign-in to the account, and the same payment then goes on by itself. Also the text of that sign-in.</comment>
+  </data>
   <data name="compute_by_agent" xml:space="preserve">
     <value>By agent</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.</comment>
@@ -11606,6 +11610,10 @@ right way</value>
   <data name="compute_paygo_pay" xml:space="preserve">
     <value>Pay the invoice</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. After an unpaid invoice stopped it: the button that opens the card company’s page, where the invoice is paid.</comment>
+  </data>
+  <data name="compute_paygo_sign_in" xml:space="preserve">
+    <value>To change this, sign in to your account again. No agent on this device can change it for you.</value>
+    <comment>The page of pay as you go in the app (T7 in DESIGN-UI.md), which adds credit by itself when the balance runs low: above the buttons that turn it on or off, while the app holds no sign-in of the account's own. Pressing one opens the app's sign-in to the account, and what was pressed then opens. Also the text of that sign-in.</comment>
   </data>
   <data name="compute_paygo_state" xml:space="preserve">
     <value>Adding {0} as you use it · {1} of {2} this month</value>

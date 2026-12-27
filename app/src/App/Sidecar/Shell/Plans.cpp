@@ -18,6 +18,7 @@
 
 #include "Log.h"
 #include "Paths.h"
+#include "Sidecar/Core/AccountSignIn.h"
 
 namespace urnw::sidecar {
 
@@ -336,6 +337,20 @@ void Plans::Do(const urnet::SidecarComputeHandoff& handoff, Answered answered) {
       if (!self) return;
       self->addingSignIn_ = false;
       answered(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
+      self->Changed();
+    });
+  } else if (handoff.kind == urnet::SidecarComputeHandoffAccountSignIn) {
+    // the sdk hands it over at the person's press alone, never as a sheet opens
+    if (std::exchange(addingSignIn_, true)) return;
+    const Snapshot* snapshot = now();
+    const std::string purchase = snapshot && snapshot->purchase ? snapshot->purchase->state : std::string();
+    Changed();
+    callbacks_.signInToAccount(MoneySignInKey(purchase), [weak = weak_from_this(),
+                                                          answered = std::move(answered)](std::optional<bool> kept) {
+      const auto self = weak.lock();
+      if (!self) return;
+      self->addingSignIn_ = false;
+      answered(MoneySignInOutcome(kept));
       self->Changed();
     });
   } else if (handoff.kind == urnet::SidecarComputeHandoffReadStore ||

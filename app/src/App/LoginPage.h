@@ -138,7 +138,8 @@ class LoginPage {
   // (SdkHost::BeginAccountSignIn): with Back, and without what makes an account or changes
   // the server. `closed(kept)` runs on Back and on a sign-in that was kept; one that
   // wasn't says why here.
-  void BeginAccountSignIn(std::function<void(bool kept)> closed);
+  // `whyKey` is the text that says why it is asked.
+  void BeginAccountSignIn(const char* whyKey, std::function<void(bool kept)> closed);
   // The page as it is while signed out. `closed` is dropped.
   void EndAccountSignIn();
 
@@ -226,6 +227,7 @@ class LoginPage {
   void OnAccountSignIn(std::string const& outcome);
   // while the page asks for the account's sign-in
   std::function<void(bool kept)> accountSignInClosed_;
+  const char* accountSignInWhyKey_ = "account_sign_in_body";
   // The initial step's Finish signing in, shown while SdkHost keeps a token
   // whose client step never went through and the app is signed out
   // (newaccount::OffersFinishSigningIn), with the line of its last failure.

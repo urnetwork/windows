@@ -558,3 +558,46 @@ func TestComputeBuildIsTheBuildsOwn(t *testing.T) {
 		t.Errorf("TeamPlanScreen.cpp says in %d places that the plan is billed elsewhere, want 2", got)
 	}
 }
+
+// What costs money may ask for the account's own sign-in first (Core/AccountSignIn.h). The app
+// opens it for the sdk's handoff alone, which only a person's press makes: never as a sheet
+// opens, nor by the field that says why.
+func TestComputeAccountSignIn(t *testing.T) {
+	plans := StripComments(ReadAppSource(t, "Sidecar/Shell/Plans.cpp"))
+	do := DefinitionBody(t, "Plans.cpp", plans, "void Plans::Do(")
+	ProvideRequireOrder(t, "Plans::Do", do, "handoff.kind == urnet::SidecarComputeHandoffAccountSignIn", "callbacks_.signInToAccount(")
+	ProvideRequireOrder(t, "Plans::Do", do, "callbacks_.signInToAccount(", "answered(MoneySignInOutcome(kept));")
+	if strings.Count(plans, "signInToAccount(") != 1 {
+		t.Error("the plans open the account's sign-in in more than one place")
+	}
+	for _, name := range []string{"PlanSheet.cpp", "PlanWords.cpp", "PaygoPage.cpp", "BalanceScreen.cpp"} {
+		if strings.Contains(StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/"+name)), "signInToAccount") {
+			t.Errorf("%s opens the account's sign-in by itself", name)
+		}
+	}
+
+	words := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanWords.cpp"))
+	_, waits, _ := strings.Cut(DefinitionBody(t, "PlanWords.cpp", words, "PlanSays SaysOf("), "state == urnet::SidecarComputePurchaseAccountSignIn")
+	waits, _, _ = strings.Cut(waits, "\n  }\n")
+	if !strings.Contains(waits, `Loc("compute_buy_sign_in")`) || !strings.Contains(waits, `Loc("api_error_sign_in_again")`) || strings.Contains(waits, ".money") {
+		t.Error("a purchase that waits for the account's sign-in says something of money, or not why")
+	}
+	sheet := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PlanSheet.cpp"))
+	ProvideRequireOrder(t, "PlanSheet::AddFoot", DefinitionBody(t, "PlanSheet.cpp", sheet, "void PlanSheet::AddFoot("),
+		"if (button.account_sign_in_first)", "sheet.action = {.label = ButtonWords(now.sheet, button)")
+	paygo := DefinitionBody(t, "PaygoPage.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/PaygoPage.cpp")), "std::vector<kit::Item> PaygoPage::Items() {")
+	for _, button := range []string{"if (look.paysInvoice) {", "if (look.turnsOn) {", "if (look.turnsOff) {", "if (look.opensBilling) {"} {
+		ProvideRequireOrder(t, "PaygoPage::Items", paygo, "if (look.signsInFirst)", button)
+	}
+
+	// the window answers in every case: kept, Back, signed out, and where it can't be shown
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "bool MainWindow::OpenAccountSignIn(")
+	ProvideRequireOrder(t, "MainWindow::OpenAccountSignIn", open, "if (accountSignInOpen_ || sheetOpen_) return false;", "login_->BeginAccountSignIn(whyKey,")
+	closed := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::CloseAccountSignIn(bool kept)")
+	ProvideRequireOrder(t, "MainWindow::CloseAccountSignIn", closed, "if (!kept) {", "if (closed) closed(false);")
+	ProvideRequireOrder(t, "MainWindow::CloseAccountSignIn", closed, "if (closed) closed(false);", "if (closed) closed(true);")
+	if !strings.Contains(window, "if (!self || !self->OpenAccountSignIn(whyKey, ended)) ended(std::nullopt);") {
+		t.Error("a sign-in that can't be shown leaves the plans waiting")
+	}
+}

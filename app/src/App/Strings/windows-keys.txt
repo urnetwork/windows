@@ -2313,6 +2313,7 @@ compute_bar_label_storage
 compute_billing_none
 compute_billing_open
 compute_breakdown_empty
+compute_buy_sign_in
 compute_by_agent
 compute_by_agent_month
 compute_by_agent_week
@@ -2417,6 +2418,7 @@ compute_paygo_on_web
 compute_paygo_opened
 compute_paygo_page_failed
 compute_paygo_pay
+compute_paygo_sign_in
 compute_paygo_state
 compute_per_month
 compute_plan_change_there

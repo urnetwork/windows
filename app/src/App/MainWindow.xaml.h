@@ -985,10 +985,16 @@ struct MainWindow : MainWindowT<MainWindow> {
   void ApplyDeletedNetwork(bool signedOut);
   void ApplyLoginRoot();
   void OpenAccountSignIn(std::function<void()> then);
+  // `closed` runs on Back too, and as the device is signed out. False, with nothing shown and
+  // `closed` dropped, where one is open already or a sheet is.
+  bool OpenAccountSignIn(const char* whyKey, std::function<void(bool kept)> closed);
   void CloseAccountSignIn(bool kept);
+  // What stands over the sign-in's page: the introduction, and the compute balance's page over
+  // it. Shown again they are as they were.
+  void ShowOverSignIn(bool shown);
   // the sign-in page is open for the account of a device that stays signed in
   bool accountSignInOpen_ = false;
-  std::function<void()> afterAccountSignIn_;
+  std::function<void(bool kept)> accountSignInClosed_;
 
   // balance / plan state (UI thread only; pushed by the store via AppController)
   urnw::BalanceSnapshot balance_;

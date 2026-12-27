@@ -1501,6 +1501,7 @@ struct FakePaygo {
   std::string state = "on";
   bool can_turn_on = false;
   bool can_turn_off = false;
+  bool account_sign_in_first = false;
   std::string web_id = {};
   std::string reason_id = {};
   bool can_open_billing = false;
@@ -1530,6 +1531,9 @@ void PaygoCases() {
         "paygo: turning it on, or its limits, by its own field");
   Check(PaygoLookOf(FakePaygo{.can_turn_off = true}) == PaygoLook{.state = PaygoState::On, .turnsOff = true},
         "paygo: turning it off by its own field");
+  const PaygoLook account = PaygoLookOf(FakePaygo{.can_turn_off = true, .account_sign_in_first = true});
+  Check(account == PaygoLook{.state = PaygoState::On, .turnsOff = true, .signsInFirst = true},
+        "paygo: the account's sign-in is asked for first, and what asks for it stays pressable");
   Check(PaygoLookOf(FakePaygo{.web_id = "compute"}) == PaygoLook{.state = PaygoState::On, .onWeb = true},
         "paygo: ur.io is named where the sdk names it");
   Check(!PaygoLookOf(FakePaygo{.web_id = "later"}).onWeb, "paygo: a page that the app doesn't know is not named");
@@ -2447,6 +2451,15 @@ void AccountSignInCases() {
                          "needs_you", "privacy", "settings"}) {
     Check(!AsksAccountSignIn(id), std::string(id) + " works by the device's client");
   }
+  Check(std::string(MoneySignInKey("account_sign_in")) == "compute_buy_sign_in",
+        "the account's sign-in: to buy, where a purchase waits for it");
+  for (const char* state : {"", "done", "add_sign_in", "not_paid"}) {
+    Check(std::string(MoneySignInKey(state)) == "compute_paygo_sign_in",
+          std::string("the account's sign-in: pay as you go, with a purchase that is ") + state);
+  }
+  Check(std::string(MoneySignInOutcome(true)) == "done", "the account's sign-in: kept, the payment goes on");
+  Check(std::string(MoneySignInOutcome(false)) == "cancelled", "the account's sign-in: closed, nothing was bought");
+  Check(std::string(MoneySignInOutcome(std::nullopt)) == "failed", "the account's sign-in: not shown, nothing decided");
 }
 
 int main() {

@@ -58,6 +58,9 @@ class Plans : public std::enable_shared_from_this<Plans> {
     // The step in which a guest adds a sign-in. It answers whether one was added, and at
     // once where the step can't be shown.
     std::function<void(std::function<void(bool added)> ended)> addSignIn;
+    // The account's own sign-in, which says the text of `whyKey`. It answers whether one was
+    // kept, or nothing, at once, where it can't be shown.
+    std::function<void(const char* whyKey, std::function<void(std::optional<bool> kept)> ended)> signInToAccount;
   };
 
   Plans(SidecarHost& host, Callbacks callbacks);
@@ -75,7 +78,8 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // ---- a screen's ----
   // The last snapshot, null before the first and where there is no controller.
   const Snapshot* now() const { return sample_ ? &*sample_ : holder_.snapshot().get(); }
-  // The step that adds a sign-in is on the screen, in the sheet's place.
+  // The step that adds a sign-in, or the account's own, is on the screen, in the sheet's
+  // place.
   bool isAddingSignIn() const { return addingSignIn_; }
   // `changed` runs at each change for as long as the caller keeps what this returns.
   Listening Listen(std::function<void()> changed);

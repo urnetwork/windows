@@ -93,6 +93,8 @@ std::vector<kit::Item> PaygoPage::Items() {
   if (look.refused != PaygoRefused::None) {
     AddSaid(items, "paygo-refused", RefusedWords(look.refused), kit::Tone::Danger);
   }
+  // why, before the press that asks
+  if (look.signsInFirst) items.push_back({.key = "paygo-sign-in", .part = kit::Note{Loc("compute_paygo_sign_in")}});
   const auto openBilling = act([](const Controller& c) { c.openBilling(); });
   if (look.paysInvoice) {
     kit::Action pay{.label = Loc("compute_paygo_pay"), .run = openBilling, .busy = look.billingBusy};

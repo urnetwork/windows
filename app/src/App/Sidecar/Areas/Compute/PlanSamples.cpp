@@ -112,6 +112,22 @@ Snapshot SampleCredits() {
   return now;
 }
 
+// No device buys on this network: why, before the press, and while its sign-in is asked for.
+Snapshot SampleAccountFirst() {
+  Snapshot now = SampleUpgrade();
+  now.button->account_sign_in_first = true;
+  return now;
+}
+
+Snapshot SampleAccountSignIn() {
+  Snapshot now = SampleUpgrade();
+  now.purchase->state = urnet::SidecarComputePurchaseAccountSignIn;
+  now.purchase->money_moved = urnet::SidecarComputeMoneyNo;
+  now.purchase->error_id = urnet::SidecarComputeErrorSignInAgain;
+  now.button = SampleButton(urnet::SidecarComputeActAccountSignIn);
+  return now;
+}
+
 Snapshot SampleInvoice() {
   Snapshot now = SampleCredits();
   now.credits_method = "btc";
@@ -292,6 +308,8 @@ void AddPlanSamples(Areas& areas) {
   add("account.plans", SampleChoice());
   add("account.plans-next", SampleUpgrade());
   add("account.plans-credits", SampleCredits());
+  add("account.plans-account-first", SampleAccountFirst());
+  add("account.plans-account-sign-in", SampleAccountSignIn());
   add("account.plans-invoice", SampleInvoice());
   add("account.plans-browser", SampleBrowser());
   add("account.plans-unknown", SampleUnknown());

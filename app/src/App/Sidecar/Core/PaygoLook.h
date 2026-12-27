@@ -43,6 +43,8 @@ struct PaygoLook {
   bool paysInvoice = false;
   bool turnsOn = false;
   bool turnsOff = false;
+  // a press of those, or of the invoices, asks for the account's sign-in first
+  bool signsInFirst = false;
   // it is changed on ur.io. Without it nothing says so
   bool onWeb = false;
   Reason reason = Reason::None;
@@ -70,6 +72,7 @@ PaygoLook PaygoLookOf(const Paygo& paygo) {
   look.paysInvoice = look.state == PaygoState::Suspended && paygo.can_open_billing;
   look.turnsOn = paygo.can_turn_on;
   look.turnsOff = paygo.can_turn_off;
+  look.signsInFirst = paygo.account_sign_in_first;
   look.onWeb = paygo.web_id == "compute";
   if (paygo.reason_id == "may_not_buy") look.reason = PaygoLook::Reason::Role;
   if (paygo.reason_id == "sales_closed") look.reason = PaygoLook::Reason::SalesClosed;

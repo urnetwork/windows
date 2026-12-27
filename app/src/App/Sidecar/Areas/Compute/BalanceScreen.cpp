@@ -1188,6 +1188,9 @@ void AddPaygoPreviews(Areas& areas) {
   add("account.paygo", SamplePaygo());
   add("account.paygo-off", SamplePaygo(urnet::SidecarComputePaygoOff));
   add("account.paygo-suspended", SamplePaygo(urnet::SidecarComputePaygoSuspended));
+  urnet::SidecarComputePaygo account = SamplePaygo();
+  account.account_sign_in_first = true;
+  add("account.paygo-account-first", account);
   add("account.paygo-web", SamplePaygoFixed(urnet::SidecarComputeWebCompute, "", true));
   add("account.paygo-role", SamplePaygoFixed("", urnet::SidecarComputeErrorMayNotBuy, false));
   add("account.paygo-store", SamplePaygoFixed("", "", false));

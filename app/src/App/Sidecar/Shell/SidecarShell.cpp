@@ -319,6 +319,12 @@ void SidecarShell::MakePlans() {
     if (!self || self->ended_) return;
     self->planSheet_->Close([addSignIn, ended = std::move(ended)] { addSignIn(ended); });
   };
+  callbacks.signInToAccount = [weak = weak_from_this(), signIn = callbacks.signInToAccount](
+                                  const char* whyKey, std::function<void(std::optional<bool>)> ended) {
+    const auto self = weak.lock();
+    if (!self || self->ended_) return;
+    self->planSheet_->Close([signIn, whyKey, ended = std::move(ended)] { signIn(whyKey, ended); });
+  };
   plans_ = std::make_shared<Plans>(host_, std::move(callbacks));
 }
 
