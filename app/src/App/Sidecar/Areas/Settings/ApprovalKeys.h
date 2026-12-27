@@ -264,6 +264,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_delete_record",
     "approval_note_does_delete_ref",
     "approval_note_does_finish_work",
+    "approval_note_does_git_away",
     "approval_note_does_git_cloud",
     "approval_note_does_git_list",
     "approval_note_does_git_run",

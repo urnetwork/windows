@@ -136,6 +136,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .title = Loc("publish_name_new"),
                                           .end = kit::End::Go(),
                                           .press = [this] { Act([](const Controller& c) { c.openForm(0); }); }}}}});
+    if (now->cloud_computer) items.push_back(NoteItem("cloud", Loc("publish_name_cloud_note")));
     for (const Name& name : ValuesOf(now->names)) AddName(items, name);
     return items;
   }
@@ -357,6 +358,7 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(NoteItem("also", Say("publish_name_also", InSentence(bot::PathText(form.also_host)))));
     }
     if (own) AddRecordWays(items, form, working);
+    if (now_->cloud_computer) items.push_back(NoteItem("cloud", Loc("publish_name_cloud_note")));
     AddChoices(items, form, working);
     if (form.strangers) AddSaid(items, "strangers", Loc("publish_name_strangers"), kit::Tone::Caution);
     if (form.shows_network) {

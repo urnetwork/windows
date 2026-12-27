@@ -368,7 +368,7 @@ void TestPublicNameWords() {
   const char* const kNew = "a_newer_one";
   CHECK(!PublicNamesUnavailableKey(""));
   CHECK(Is(PublicNamesUnavailableKey("old_device"), "publish_name_old_device"));
-  CHECK(Is(PublicNamesUnavailableKey("enclave"), "publish_name_no_enclave"));
+  CHECK(Is(PublicNamesUnavailableKey("enclave"), "publish_name_enclave_stopped"));
   CHECK(Is(PublicNamesUnavailableKey("none"), "publish_name_none"));
   for (const char* id : {"restarted", "time", "stopped", "refused", "unanswered", "changed", "port_closed", "rules",
                          "taken", "certificate", "failed"}) {

@@ -327,7 +327,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
             .press = [this, key = entry.key] { Act([key](const Controller& c) { c.openEntry(key); }); }};
   }
 
-  // The public names of a computer of the person's own. What it has none for says so.
+  // The public names of a computer of the person's own, an enclave for agents among them. What it
+  // has none for says so.
   void AddPublicNamesOf(std::vector<kit::Item>& items, const Device& device) {
     if (device.publish_name_id.empty()) return;
     kit::Row row{.key = "public-names", .title = Loc("publish_name_title")};
@@ -335,7 +336,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       row.end = kit::End::Go();
       row.press = [this, key = device.key] { context().open({kPublicNames, key}); };
     } else {
-      row.supporting = Loc("publish_name_no_enclave");
+      row.supporting = Loc("publish_name_enclave_stopped");
       row.enabled = false;
     }
     items.push_back({.key = "public-names", .part = kit::Group{{std::move(row)}}});

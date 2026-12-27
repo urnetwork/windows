@@ -614,11 +614,11 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
   // Whether agents on the person's cloud computers may use it too. Letting them in asks
   // first; ending it takes a right away and asks nothing.
   void AddCloud(std::vector<kit::Item>& items, const Repository& repository) {
-    const hstring title = Loc("approvals_lasting_cloud");
-    kit::Row row{.key = "cloud-row", .title = title, .whole = true};
+    const hstring title = Loc("git_repository_cloud");
+    kit::Row row{.key = "cloud-row", .title = title, .whole = true, .supporting = Loc("git_repository_cloud_note")};
     if (shown_->act_id == urnet::SidecarGitActSetRepositoryCloud && shown_->act_key == repository.name) {
       row.end = kit::End::Busy(title);
-    } else if (shown_->can_change) {
+    } else {
       row.end = kit::End::Switch(repository.cloud_computers, [this, name = repository.name](bool on) {
         if (on) {
           OpenForm(kCloudComputers);
@@ -626,9 +626,7 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
           Act([name](const Controller& c) { c.setRepositoryCloudComputers(name, false); });
         }
       });
-      row.enabled = IsIdle();
-    } else if (!repository.cloud_computers) {
-      return;
+      row.enabled = shown_->can_change && IsIdle();
     }
     items.push_back({.key = "cloud", .part = kit::Group{{std::move(row)}}});
   }
