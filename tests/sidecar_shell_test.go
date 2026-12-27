@@ -444,7 +444,7 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 func TestSidecarSuspendingAPersonAsksFirst(t *testing.T) {
 	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	people := readFileOrFail(t, filepath.Join(app, "Sidecar", "Areas", "Account", "TeamPeopleScreen.cpp"))
-	_, asks, found := strings.Cut(people, "void AskSuspension(const Removal& removal) {")
+	_, asks, found := strings.Cut(people, "void AskSuspension(const std::string& email, const std::string& member, std::function<void()> left) {")
 	asks, _, _ = strings.Cut(asks, "\n  }\n")
 	if !found || !strings.Contains(asks, "c.suspendPerson(member);") || !strings.Contains(asks, "AddSuspensionEffect(parts.items);") {
 		t.Error("the question before a person's access ends doesn't say what that does")

@@ -79,16 +79,22 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     head.push_back(ReadItem(snapshot, words));
     list().ShowHead(std::move(head));
     const Suspension* suspension = snapshot && snapshot->suspension ? &*snapshot->suspension : nullptr;
-    if (snapshot && snapshot->person && snapshot->person->row) {
-      ShowPerson(*snapshot->person, suspension);
+    const urnet::SidecarTeamPerson* open =
+        snapshot && snapshot->person && snapshot->person->row ? &*snapshot->person : nullptr;
+    if (open) {
+      ShowPerson(*open, suspension);
     } else {
       CloseInner();
     }
     // the one follows the other in the same sheet
     const Removal* removal = snapshot && snapshot->removal ? &*snapshot->removal : nullptr;
     if (!removal || !removal->can_suspend) asksSuspension_ = 0;
-    if (!removal && suspension && suspension->suspends) {
+    const bool suspends = suspension && suspension->suspends;
+    if (removal || suspends || !open || !open->can_suspend || open->row->key != endsFor_) endsFor_.clear();
+    if (!removal && suspends) {
       ShowSuspension(*suspension);
+    } else if (!endsFor_.empty()) {
+      AskSuspension(open->row->email, endsFor_, [this] { endsFor_.clear(); });
     } else {
       ShowRemoval(removal);
     }
@@ -158,6 +164,16 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
            [this, key = person.key] { Act([key](const Controller& c) { c.openRoleChange(key); }); });
     AddAct(acts, "remove", Loc("team_remove"), open.remove_reason_id,
            [this, key = person.key] { Act([key](const Controller& c) { c.openRemoval(key); }); });
+    // the access alone, which can be given back
+    if (open.can_suspend) {
+      acts.rows.push_back({.key = "suspend",
+                           .title = Loc("team_suspend"),
+                           .end = kit::End::Go(),
+                           .press = [this, key = person.key, email = person.email] {
+                             endsFor_ = key;
+                             AskSuspension(email, key, [this] { endsFor_.clear(); });
+                           }});
+    }
     if (!acts.rows.empty()) items.push_back({.key = "acts", .part = std::move(acts)});
     ShowInner(std::move(items));
   }
@@ -261,7 +277,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       return;
     }
     if (asksSuspension_ != 0 && asksSuspension_ == removal->id) {
-      AskSuspension(*removal);
+      AskInstead(*removal);
       return;
     }
     const std::string& step = removal->state_id;
@@ -280,7 +296,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
              .run =
                  [this, waits = *removal] {
                    asksSuspension_ = waits.id;
-                   AskSuspension(waits);
+                   AskInstead(waits);
                  },
              .danger = true};
     }
@@ -321,15 +337,19 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
   }
 
   // What the end of a person's access does, asked before it is sent.
-  void AskSuspension(const Removal& removal) {
-    SheetParts parts = SuspensionParts(removal.email, removal.member_id,
+  void AskSuspension(const std::string& email, const std::string& member, std::function<void()> left) {
+    SheetParts parts = SuspensionParts(email, member,
                                        {.label = Loc("team_suspend"),
-                                        .run = [this, member = removal.member_id] {
+                                        .run = [this, member] {
                                           Act([member](const Controller& c) { c.suspendPerson(member); });
                                         },
                                         .danger = true});
     AddSuspensionEffect(parts.items);
-    removal_.Show(root(), context(), std::move(parts),
+    removal_.Show(root(), context(), std::move(parts), std::move(left));
+  }
+  // In the place of a removal that waits.
+  void AskInstead(const Removal& removal) {
+    AskSuspension(removal.email, removal.member_id,
                   [this, id = removal.id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); });
   }
 
@@ -389,6 +409,8 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
   // the removal that waits whose person the end of the access is asked for, 0 for none
   int64_t asksSuspension_ = 0;
+  // the person whose page is open and whose access the question is about, "" for none
+  std::string endsFor_;
   // last, so it closes while what it draws still stands
   SheetSlot removal_;
   SheetSlot role_;
@@ -428,6 +450,7 @@ Snapshot SampleOpen(size_t index, const char* reason) {
   snapshot.person = urnet::SidecarTeamPerson{};
   snapshot.person->row = snapshot.rows->at(index);
   snapshot.person->remove_reason_id = reason;
+  snapshot.person->can_suspend = index == 2;
   return snapshot;
 }
 
