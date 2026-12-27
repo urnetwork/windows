@@ -207,3 +207,21 @@ func TestSidecarOwnDomainsWithoutATeam(t *testing.T) {
 		}
 	}
 }
+
+// A share's page covers the list, and a code's sheet lies over it: each says what came of its
+// own press, and that it has to be approved first.
+func TestSidecarNetworkSharesSayWhatCame(t *testing.T) {
+	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/NetworkSharesScreen.cpp"))
+	page := DefinitionBody(t, "NetworkSharesScreen.cpp", screen, "void ShowShare(const Share& share) {")
+	ProvideRequireOrder(t, "ShowShare", page, "AddNotice(items, *now_, &share);", "AddNetwork(items,")
+	notice := DefinitionBody(t, "NetworkSharesScreen.cpp", screen, "void AddNotice(")
+	for _, want := range []string{"now.waiting && (!share || now.waiting->key == share->key)", "now.notice->share && now.notice->share->key == share->key"} {
+		if !strings.Contains(notice, want) {
+			t.Errorf("a share's page says what is about another one: no %s", want)
+		}
+	}
+	draft := DefinitionBody(t, "NetworkSharesScreen.cpp", screen, "void DrawDraft() {")
+	ProvideRequireOrder(t, "DrawDraft", draft, "AddRefused(parts);", "draft_.Show(")
+	look := DefinitionBody(t, "NetworkSharesScreen.cpp", screen, "void DrawLook() {")
+	ProvideRequireOrder(t, "DrawLook", look, "if (look) AddRefused(parts);", "look_.Show(")
+}

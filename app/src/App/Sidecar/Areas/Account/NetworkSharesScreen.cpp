@@ -191,7 +191,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     std::vector<kit::Item> items;
     if (now) {
       if (gone_) items.push_back(NoteItem("gone", Loc("netshare_selected_gone")));
-      AddNotice(items, *now);
+      AddNotice(items, *now, nullptr);
       if (now->may_share) {
         items.push_back({.key = "acts",
                          .part = kit::Group{{{.key = "netshare-share",
@@ -214,18 +214,30 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     return items;
   }
 
-  void AddNotice(std::vector<kit::Item>& items, const Snapshot& now) {
-    if (now.waiting) {
+  // What came of the last act, and one that waits to be approved: all of it on the list, and on
+  // a share's page, which covers the list, what is about `share`.
+  void AddNotice(std::vector<kit::Item>& items, const Snapshot& now, const Share* share) {
+    if (now.waiting && (!share || now.waiting->key == share->key)) {
       items.push_back(MessageItem("waiting", Loc("netshare_waiting_approval"),
                                   kit::Action{.label = Loc("bot_thr_review"), .run = [this] {
                                                 context().follow(Section::Account, {{"settings"}, {"pending_approvals"}});
                                               }}));
     }
-    const char* outcome = now.notice ? NetworkShareNoticeKey(now.notice->outcome_id) : nullptr;
+    const bool told = now.notice && (!share || (now.notice->share && now.notice->share->key == share->key));
+    const char* outcome = told ? NetworkShareNoticeKey(now.notice->outcome_id) : nullptr;
     if (!outcome) return;
     items.push_back(MessageItem("notice", Loc(outcome), kit::Action{.label = Loc("got_it"), .run = [this] {
                                                                       Act([](const Controller& c) { c.dismissNotice(); });
                                                                     }}));
+  }
+
+  // The sheet of a code stays open over the list when its press came to nothing. What it was
+  // about has no share yet; an outcome with one is of an act before it.
+  void AddRefused(SheetParts& parts) const {
+    if (!now_->notice || now_->notice->share) return;
+    if (const char* outcome = NetworkShareNoticeKey(now_->notice->outcome_id)) {
+      AddSaid(parts.foot, "refused", Loc(outcome), kit::Tone::Caution);
+    }
   }
 
   void AddShares(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
@@ -252,6 +264,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
               share.network_name.empty() ? Loc("netshare_other_network") : NameText(share.network_name),
               [this] { Act([](const Controller& c) { c.select(""); }); });
     std::vector<kit::Item> items;
+    AddNotice(items, *now_, &share);
     AddNetwork(items, share.network_name, share.network_id);
     if (const hstring state = StateWords(share); !state.empty()) AddSaid(items, "state", state, kit::Tone::Neutral);
     if (0 < share.due_at_millis) {
@@ -336,6 +349,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
                     },
                     .enabled = draft.can_make,
                     .busy = draft.is_making};
+    AddRefused(parts);
     draft_.Show(root(), context(), std::move(parts), [this] { Act([](const Controller& c) { c.cancelShare(); }); });
   }
 
@@ -415,6 +429,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
       if (reads) parts.items.push_back(NoteItem("reading", Loc("netshare_look_reading")));
       parts.action = {.label = Loc("next"), .run = [this] { Look(); }, .enabled = !code_.empty(), .busy = reads};
     }
+    if (look) AddRefused(parts);
     look_.Show(root(), context(), std::move(parts), [this] {
       CloseLook();
       Act([](const Controller& c) { c.cancelLook(); });
@@ -579,6 +594,9 @@ void AddNetworkShares(Areas& areas) {
   add("network-share-accepted", one);
   one.selected = shares.taken->at(0);
   add("network-share-on", one);
+  Snapshot waits = one;
+  waits.waiting = urnet::SidecarNetworkShareWaiting{.key = one.selected->key};
+  add("network-share-waits", std::move(waits));
   Snapshot draft = none;
   draft.draft.emplace();
   draft.draft->size_id = urnet::SidecarSizeSmall;
@@ -586,6 +604,8 @@ void AddNetworkShares(Areas& areas) {
   draft.draft->candidates->at(0).is_on = true;
   draft.draft->can_make = true;
   add("network-shares-pick", draft);
+  draft.notice = urnet::SidecarNetworkShareNotice{.outcome_id = "offline"};
+  add("network-shares-pick-refused", std::move(draft));
   Snapshot invite = shares;
   invite.invite.emplace();
   invite.invite->code = "URN-7Q2M-K9XD-4TVB-83HP";
