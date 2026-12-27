@@ -44,6 +44,7 @@ hstring KindWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindEgress) return Loc("approval_act_egress_change");
   if (kind == urnet::SidecarStandingKindGroupAddress) return Loc("approval_act_alias_create");
   if (kind == urnet::SidecarStandingKindSpendingLimit) return Loc("approval_act_compute_budget_raise");
+  if (kind == urnet::SidecarStandingKindMailServer) return Loc("approval_act_mail_tls_unauthenticated");
   return Loc("approval_act_access_request");
 }
 
@@ -154,6 +155,7 @@ std::vector<hstring> EffectWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindEgress) return {Loc("approvals_lasting_ask_egress")};
   if (kind == urnet::SidecarStandingKindGroupAddress) return {Loc("approvals_lasting_ask_address")};
   if (kind == urnet::SidecarStandingKindSpendingLimit) return {Loc("approvals_lasting_ask_limit")};
+  if (kind == urnet::SidecarStandingKindMailServer) return {Loc("approvals_lasting_ask_mail_server")};
   // the device that loses it
   const std::string& device =
       approval.device_name.empty() ? approval.target_device_name : approval.device_name;
@@ -455,6 +457,7 @@ std::vector<Approval> SampleKinds() {
   all.push_back(SampleOf(16, urnet::SidecarStandingKindSpendingLimit, urnet::SidecarStandingGroupDevices, "$10.00"));
   all.back().period_id = urnet::SidecarStandingPeriodDay;
   all.back().for_agent_name = "Mira";
+  all.push_back(SampleOf(17, urnet::SidecarStandingKindMailServer, urnet::SidecarStandingGroupDevices, "old-mail.example"));
   return all;
 }
 
