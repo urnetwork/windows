@@ -253,7 +253,7 @@ class SharedSessionsScreen final : public ControllerScreen<Controller, Snapshot>
   static void AddCopied(std::vector<kit::Item>& items, const Session& session) {
     if (!session.is_copied) return;
     items.push_back(NoteItem("copied", Say("agent_access_copy_theirs", TeammateIn(session.person_name, session.device_name),
-                                           InSentence(session.harness_name))));
+                                           HarnessIn(session.harness_name))));
   }
 
   void AddLevels(std::vector<kit::Item>& items, const Asking& ask, bool sending) {
