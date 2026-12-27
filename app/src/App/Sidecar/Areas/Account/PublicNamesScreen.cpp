@@ -401,6 +401,14 @@ class PublicNamesScreen final : public ControllerScreen<Controller, Snapshot> {
                                               }}}}});
       } else if (reason == urnet::SidecarPublishNameDomainsRole) {
         items.push_back(NoteItem("domain-role", Loc("publish_name_domain_role")));
+      } else if (reason == urnet::SidecarPublishNameDomainsSignIn) {
+        // read again once the person is signed in, which can take minutes
+        items.push_back(MessageItem("domain-sign-in", Loc("publish_name_domain_sign_in"),
+                                    kit::Action{.label = Loc("sign_in"), .run = [this] {
+                                                  host().SignInToAccount([this, weak = weak_from_this()] {
+                                                    if (weak.lock()) Refresh();
+                                                  });
+                                                }}));
       } else if (reason == urnet::SidecarPublishNameDomainsUnread) {
         items.push_back(MessageItem("domain-unread", Loc("publish_name_domain_unread"),
                                     kit::Action{.label = Loc("retry"), .run = [this] { Refresh(); }}));
@@ -698,6 +706,7 @@ void AddPublicNames(Areas& areas) {
   add("public-names-own-alias", own);
   for (const auto& [name, reason] : {std::pair{"public-names-domain-none", urnet::SidecarPublishNameDomainsNone},
                                      std::pair{"public-names-domain-role", urnet::SidecarPublishNameDomainsRole},
+                                     std::pair{"public-names-domain-sign-in", urnet::SidecarPublishNameDomainsSignIn},
                                      std::pair{"public-names-domain-unread", urnet::SidecarPublishNameDomainsUnread}}) {
     own.form = SampleForm();
     own.form->domains_reason_id = reason;

@@ -411,6 +411,8 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 	ProvideRequireOrder(t, "AddDomains", domains, "c.closeForm();", "context().open({kTeamDomains, \"\"});")
 	ProvideRequireOrder(t, "AddDomains", domains, `Loc("publish_name_domain_unread")`, "Refresh();")
 	ProvideRequire(t, "AddDomains", domains, `Loc("publish_name_domain_role")`, "c.setDomain(domain);")
+	// where this app holds no sign-in to the account, Retry would never help
+	ProvideRequireOrder(t, "AddDomains", domains, "SidecarPublishNameDomainsSignIn", "if (weak.lock()) Refresh();")
 
 	ways := MemberBody(t, name, page, "void AddRecordWays(std::vector<kit::Item>& items, const Form& form, bool working) {")
 	ProvideRequire(t, "AddRecordWays", ways, "c.setRecordWay(id);",
@@ -433,7 +435,8 @@ func TestSidecarPublicNameOnAnOwnDomain(t *testing.T) {
 		"[this, text] { Copy(text); }", "PublicNameRecordKey(record.use_id)")
 
 	// each act has one place, a press
-	for _, act := range []string{"c.allowHost(key);", "c.checkRecords(key);", "c.publish(digest);", "SignInToAccount("} {
+	for _, act := range []string{"c.allowHost(key);", "c.checkRecords(key);", "c.publish(digest);", "SignInToAccount({})",
+		"SignInToAccount([this, weak = weak_from_this()] {"} {
 		if got := strings.Count(page, act); got != 1 {
 			t.Errorf("%s has %q %d times, want 1", name, act, got)
 		}
