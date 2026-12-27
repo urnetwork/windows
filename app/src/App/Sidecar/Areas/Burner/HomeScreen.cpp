@@ -18,6 +18,7 @@
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/RemovedDeletions.h"
 #include "Sidecar/Shell/Plans.h"
 #include "Strings.h"
 
@@ -129,6 +130,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     Hold<Records, RecordsSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailRecordsViewController(api); },
         [this](const RecordsSnapshot* snapshot) { DrawRecords(snapshot); });
+    Hold<settings::RemovedDeletions, settings::RemovedDeletionsSnapshot>(
+        settings::OpenRemovedDeletions,
+        [this](const settings::RemovedDeletionsSnapshot* snapshot) { DrawDeletions(snapshot); });
   }
 
   void OnDetail(const std::optional<Route>& detail) override {
@@ -169,6 +173,11 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   void DrawOutbox(const OutboxSnapshot* snapshot) {
     outboxCount_ = snapshot ? snapshot->count : 0;
     outboxState_ = snapshot ? snapshot->state : std::string();
+    Redraw();
+  }
+
+  void DrawDeletions(const settings::RemovedDeletionsSnapshot* snapshot) {
+    deletions_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     Redraw();
   }
 
@@ -222,6 +231,11 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   }
 
   void AddBody(std::vector<kit::Item>& items) {
+    // logins and mail that a removed device had deleted wait for the person's answer
+    const Route deletions{settings::kRemovedDeletions};
+    if (std::optional<kit::Row> row = settings::RemovedDeletionsRow(deletions_, {})) {
+      items.push_back({.key = row->key, .part = kit::Group{{Opens(std::move(*row), deletions)}}});
+    }
     if (held_.body == urnet::SidecarBurnerHomeMail) {
       AddMail(items);
     } else if (held_.body == urnet::SidecarBurnerHomeElsewhere) {
@@ -601,6 +615,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   HeldList<LoginRow> logins_;
   int64_t outboxCount_ = 0;
   std::string outboxState_;
+  std::optional<settings::RemovedDeletionsSnapshot> deletions_;
   bool canTurnOn_ = false;
   int64_t needCount_ = 0;
   bool writes_ = false;

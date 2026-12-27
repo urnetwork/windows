@@ -19,6 +19,8 @@ inline constexpr const char* kLastingApprovals = "lasting_approvals";
 void AddLastingApprovals(Areas& areas);
 // What waits for the person since a device was removed.
 void AddSettingsToConfirmPage(Areas& areas);
+// What a removed device had deleted.
+void AddRemovedDeletionsPage(Areas& areas);
 void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);

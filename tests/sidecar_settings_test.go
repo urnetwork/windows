@@ -199,3 +199,63 @@ func TestTeammateRepositoryAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// What a removed device had deleted goes by the person's yes to one device's question, with
+// the list that they had before them, and never by opening, closing or reading the page.
+func TestRemovedDeletionsAskFirst(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/RemovedDeletions.cpp"))
+	ask := DefinitionBody(t, "RemovedDeletions.cpp", source, "void AskToDelete(")
+	if strings.Count(source, "c.delete_(key, review)") != 1 || !strings.Contains(ask, "c.delete_(key, review)") || strings.Count(source, "AskToDelete(key, review);") != 1 {
+		t.Error("the deletions of a removed device go by more than the question")
+	}
+	for _, want := range []string{`Loc("removed_deletions_delete_title")`, `Loc("removed_deletions_delete_body")`, ".danger = true"} {
+		if !strings.Contains(ask, want) {
+			t.Errorf("the question before they go lacks %s", want)
+		}
+	}
+	entry, _, _ := strings.Cut(DefinitionBody(t, "RemovedDeletions.cpp", source, "void AddEntry("), "\n  }\n")
+	if !strings.Contains(entry, ".equal = true") || strings.Contains(entry, ".danger = true") || strings.Count(entry, "review = row.review") != 2 {
+		t.Error("one of the two answers is pushed on the person, or answers another list than the shown one")
+	}
+	if strings.Count(source, "c.keep(key, review);") != 1 || !strings.Contains(entry, "c.keep(key, review);") || strings.Contains(source, "c.unlocked(") {
+		t.Error("the page answers by itself, or says that the computer was unlocked")
+	}
+	if !strings.Contains(source, "return now && now->read && now->read->state == urnet::SidecarReadContent;") {
+		t.Error("the row stands where nothing waits")
+	}
+}
+
+// Where no calendar took an agent's events the thread says what the call came to. The titles
+// are the agent's words, and nothing adds an event.
+func TestThreadSaysThatNoCalendarTookTheEvents(t *testing.T) {
+	source := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/ThreadViews.cpp"))
+	words := DefinitionBody(t, "ThreadViews.cpp", source, "static hstring NotAddedWords(")
+	ProvideRequireOrder(t, "NotAddedWords", words, `Loc("calendar_not_added")`, "NameText(titles[i])")
+	ProvideRequireOrder(t, "NotAddedWords", words, "events.count - static_cast<int64_t>(count)", `SayCount("bridge_holds_more"`)
+	if !strings.Contains(ReadAppSource(t, "Sidecar/Areas/Bot/RunScreen.cpp"), `{{"settings"}, {"calendars"}}`) {
+		t.Error("the thread has no way to the calendars")
+	}
+}
+
+// Storage says why it isn't open, why this device keeps its own and what a restored export
+// brings back, and "Keep offline" shows what is, not what was pressed.
+func TestSidecarStorageSmallRows(t *testing.T) {
+	screen := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp"))
+	home := DefinitionBody(t, "StorageScreen.cpp", screen, "void DrawHome()")
+	ProvideRequireOrder(t, "StorageScreen::DrawHome", home, "NotOpenWords(shown_->not_open_id)", "items.push_back(ReadItem(")
+	ProvideRequireOrder(t, "StorageScreen::DrawHome", home, `.key = "where-row"`, "ApartWords(storage.apart_id)")
+	about := DefinitionBody(t, "Repositories.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/Repositories.cpp")), "void AddRepositoryAbout(")
+	ProvideRequireOrder(t, "AddRepositoryAbout", about, "if (repository.can_keep_offline && acts.keepOffline) {", "kit::End::Switch(repository.keeps_offline,")
+	restore := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/RestoreScreen.cpp"))
+	ProvideRequireOrder(t, "RestoreScreen::AddChosen", restore, `Say("storage_restore_made"`, `Loc("storage_restore_erased")`)
+}
+
+// Where the computer's unlock came to nothing as a device was let in, the page says why, in
+// the words of an approval: nothing was let in (owner decision 1489).
+func TestLettingADeviceInSaysWhyItWasNotUnlocked(t *testing.T) {
+	refusal := DefinitionBody(t, "TeamWords.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Account/TeamWords.cpp")), "hstring RefusalText(")
+	ProvideRequireOrder(t, "RefusalText", refusal, "return settings::NotUnlocked(errorId);", `return Loc("storage_act_refused");`)
+	if !strings.Contains(refusal, "if (!urnet::sidecarUnlockKindOf(errorId).empty())") {
+		t.Error("a refusal that is no unlock's is said as one")
+	}
+}

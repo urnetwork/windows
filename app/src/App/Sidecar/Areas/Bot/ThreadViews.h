@@ -35,6 +35,8 @@ struct ThreadLinks {
   // something the run left open (T35)
   std::function<void(const std::string& id)> leftOpen;
   std::function<void()> plan;
+  // the calendars that are linked, in Settings
+  std::function<void()> calendars;
   // the models, for another try with a stronger one
   std::function<void()> model;
   // The files a whole answer names; null while they are looked for, and the row is drawn

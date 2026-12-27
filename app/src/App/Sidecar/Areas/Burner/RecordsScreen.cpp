@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Burner/AllowedDomains.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Shell/Links.h"
@@ -28,8 +29,10 @@ using Domain = urnet::SidecarMailDomainRow;
 
 // ---- words ---------------------------------------------------------------------
 
-hstring ActText(const std::optional<urnet::SidecarMailTask>& task) {
-  return TaskText(task, RecordsRefusalKey, "burner_group_write_unknown");
+hstring ActText(const RecordsSnapshot& now) {
+  return TaskText(
+      now.task, [&now](std::string_view errorId) { return RecordsRefusalKey(errorId, now.others); },
+      "burner_group_write_unknown");
 }
 
 hstring PromptText(const Domain& row) {
@@ -78,9 +81,19 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
       if (mail && !domain.empty()) mail.showDomain(domain);
       return mail;
     });
+    if (!domain_.empty()) return;
+    allowedMail_ = &Hold<AllowedMail, AllowedSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailAllowedViewController(api); },
+        [this](const AllowedSnapshot* snapshot) { ShowAllowed(snapshot); });
+  }
+
+  void ShowAllowed(const AllowedSnapshot* snapshot) {
+    allowed_ = snapshot ? std::optional<AllowedSnapshot>(*snapshot) : std::nullopt;
+    if (drawn_) Redraw();
   }
 
   void Draw(const RecordsSnapshot* snapshot) override {
+    drawn_ = snapshot != nullptr;
     if (!snapshot) {
       held_.can_turn_off = false;
       CloseTurnOffAsk();
@@ -116,7 +129,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     words.failed = Localized("load_failed");
     std::vector<kit::Item> items;
     // what Fix came to is said where it was pressed
-    if (!held_.fix) AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
+    if (!held_.fix) AddSaid(items, "said", ActText(held_), kit::Tone::Caution);
     if (domain_.empty()) {
       AddMailRows(items, held_);
       if (!HasContent(held_) || held_.can_search || !domains_.rows().empty()) {
@@ -124,6 +137,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
       }
       items.push_back(ReadItem(&held_, words));
       if (HasContent(held_)) AddDomains(items);
+      AddAllowed(items);
     } else {
       items.push_back(ReadItem(&held_, words));
       if (held_.page) {
@@ -135,6 +149,21 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     DrawFoot();
     Show(std::move(items));
     DrawSheet();
+  }
+
+  // The domains that this device sends to all the same, by a read of their own. Where the
+  // person may not see them or the store is locked, the page above says so.
+  void AddAllowed(std::vector<kit::Item>& items) {
+    if (!allowed_ || !HasContent(held_)) return;
+    const auto act = [this](std::function<void(const AllowedMail&)> action) {
+      if (allowedMail_) allowedMail_->Act(std::move(action));
+    };
+    AddAllowedDomains(items, *allowed_,
+                      {.key = "allowed-read",
+                       .part = kit::Read{.view = ViewOf(allowed_->read, AllowedWords()),
+                                         .retry = [act] { act([](const AllowedMail& mail) { mail.refresh(); }); },
+                                         .inCard = true}},
+                      [act](const std::string& domain) { act([domain](const AllowedMail& mail) { mail.end(domain); }); });
   }
 
   // ---- B21: whether the mail is on, and each domain with what it needs ----
@@ -207,6 +236,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // Mail on this device alone, where it is on or the person turned it off.
   kit::Row HereRow(const RecordsSnapshot& now) {
     const bool on = now.here_state == urnet::SidecarMailHereOn;
+    const bool taking = IsBusy() && now.act == urnet::SidecarMailRecordsActReceiveHere;
+    if (now.can_receive_here || taking) return ReceiveRow(now, taking);
     const bool turning = IsBusy() && (now.act == urnet::SidecarMailRecordsActHereOff ||
                                       now.act == urnet::SidecarMailRecordsActHereOn);
     const hstring title = Loc("storage_on_this_device");
@@ -223,6 +254,25 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                                 }
                                               }),
             .enabled = turning || now.can_turn_on_here || now.can_turn_off_here};
+  }
+
+  // In the place of the switch, where the device that has the mail can't be reached: this
+  // one can take over from one that is gone for good.
+  kit::Row ReceiveRow(const RecordsSnapshot& now, bool taking) {
+    const hstring label = Loc("burner_mail_receive_here");
+    return {.key = "here",
+            .title = Loc("storage_on_this_device"),
+            .supporting = Loc(OffHereKey(now.others)),
+            .end = taking ? kit::End::Busy(label)
+                          : kit::End::Act({.label = label, .run = [this] { AskToReceiveHere(); }, .enabled = !IsBusy()})};
+  }
+
+  // The mail and the addresses of the other device don't come along.
+  void AskToReceiveHere() {
+    const hstring title = Loc("burner_mail_receive_here");
+    Ask({.title = title,
+         .text = Loc("burner_mail_receive_here_ask"),
+         .action = {.label = title, .run = [this] { Act([](const RecordsMail& mail) { mail.receiveHere(); }); }}});
   }
 
   void AskToTurnOffHere() {
@@ -583,7 +633,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // itself, or left as it is, and then the other changes together.
   void DrawFix(const urnet::SidecarMailFix& fix) {
     std::vector<kit::Item> items;
-    AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
+    AddSaid(items, "said", ActText(held_), kit::Tone::Caution);
     ReadWords words;
     words.empty = Localized("burner_records_ready");
     words.failed = Localized("load_failed");
@@ -685,6 +735,11 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // "" for the list
   const std::string domain_;
   RecordsSnapshot held_;
+  // whether held_ is what the page shows
+  bool drawn_ = false;
+  // what this device sends to all the same; the mail settings alone have it
+  ControllerHolder<AllowedMail, AllowedSnapshot>* allowedMail_ = nullptr;
+  std::optional<AllowedSnapshot> allowed_;
   HeldList<Domain> domains_;
   HeldList<Record> records_;
   // the person's choices on the page, until they ask for the change
@@ -711,6 +766,14 @@ ScreenPtr MakeRecords(const ScreenContext& context) {
 ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records) {
   auto screen = std::make_shared<RecordsScreen>(context);
   screen->ShowSample(SnapshotOf<RecordsSnapshot>(records).value_or(RecordsSnapshot{}));
+  return screen;
+}
+
+ScreenPtr PreviewAllowedDomains(const ScreenContext& context, const std::string& records, const std::string& allowed) {
+  auto screen = std::make_shared<RecordsScreen>(context);
+  screen->ShowSample(SnapshotOf<RecordsSnapshot>(records).value_or(RecordsSnapshot{}));
+  const std::optional<AllowedSnapshot> sample = SnapshotOf<AllowedSnapshot>(allowed);
+  screen->ShowAllowed(sample ? &*sample : nullptr);
   return screen;
 }
 

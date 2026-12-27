@@ -16,6 +16,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Burner/AllowedDomains.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Burner/ComposeWords.h"
@@ -114,6 +115,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   }
 
   void Connect() {
+    connected_ = true;
     const auto main = host().MakeLoops().main;
     Open([main, weak = weak_from_this(), this, route = route(), kept = kept_](const urnet::Sidecar& sidecar,
                                                                              const urnet::Api& api) {
@@ -140,6 +142,16 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     });
   }
 
+  // What is allowed and the question for `domain`, as a preview wrote them.
+  void ShowAllowing(const AllowedSnapshot& sample, const std::string& domain) {
+    allowed_ = sample;
+    if (held_.sent) DrawSent(*held_.sent);
+    if (domain.empty()) return;
+    allowing_.Open(domain);
+    allowing_.SetEnds({1'767'225'600'000, 1'767'744'000'000, 1'769'731'200'000});
+    DrawAllowing();
+  }
+
   void Draw(const ComposeSnapshot* snapshot) override {
     if (!snapshot) {
       held_ = {};
@@ -157,6 +169,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
              : held_.kind == urnet::SidecarMailComposeForward ? Loc("burner_forward")
                                                               : Loc("burner_new_message"));
     TakeTexts();
+    if (held_.sent) HoldAllowed(*held_.sent);
     const bool writes = held_.state == urnet::SidecarMailComposeStateForm;
     if (writes) {
       DrawForm();
@@ -616,6 +629,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                 false));
     }
     if (!rows.empty()) items.push_back({.key = "rows", .part = kit::Group{std::move(rows)}});
+    AddAllowing(items, sent);
     // the foot has room for one act beside Done
     if (Waits(sent) && sent.can_send_again) {
       kit::Action again = SendAgain();
@@ -623,6 +637,68 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       items.push_back({.key = "again", .part = kit::Actions{{std::move(again)}}});
     }
     page_->Show(std::move(items));
+  }
+
+  // Under the rows, for a domain whose mail server can't be authenticated: the question for
+  // it, and once it is allowed the same message as a new form to that domain's people.
+  // sendToAllowed only writes it: the person looks at it and sends it.
+  void AddAllowing(std::vector<kit::Item>& items, const urnet::SidecarMailSent& sent) {
+    kit::Actions actions;
+    for (const auto& domain : ValuesOf(sent.domains)) {
+      if (!domain.can_allow) continue;
+      const std::string& name = domain.domain;
+      if (IsAllowed(allowed_, name)) {
+        actions.actions.push_back({.label = Say("burner_allow_domain_write", InSentence(name)),
+                                   .run = [this, name] { Act([name](const Compose& c) { c.sendToAllowed(name); }); },
+                                   .plain = true});
+      } else {
+        actions.actions.push_back({.label = Say("burner_allow_domain", InSentence(name)),
+                                   .run = [this, name] { AskToAllow(name); },
+                                   .plain = true});
+      }
+    }
+    if (!actions.actions.empty()) items.push_back({.key = "allow", .part = std::move(actions)});
+  }
+
+  // What this device may send to is read once a message has such a domain.
+  void HoldAllowed(const urnet::SidecarMailSent& sent) {
+    if (allowedMail_ || !connected_) return;
+    const std::vector<urnet::SidecarMailSentDomain>& domains = ValuesOf(sent.domains);
+    if (std::none_of(domains.begin(), domains.end(), [](const auto& domain) { return domain.can_allow; })) return;
+    allowedMail_ = &Hold<AllowedMail, AllowedSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMailAllowedViewController(api); },
+        [this](const AllowedSnapshot* snapshot) {
+          allowed_ = snapshot ? std::optional<AllowedSnapshot>(*snapshot) : std::nullopt;
+          if (held_.sent) DrawSent(*held_.sent);
+          DrawAllowing();
+        },
+        ReadEnds());
+  }
+
+  // When each choice would end, by the day that it is now.
+  std::function<void(const AllowedMail&)> ReadEnds() {
+    return [main = host().MakeLoops().main, weak = weak_from_this(), this](const AllowedMail& mail) {
+      main([ends = EndsOf(mail), weak, this] {
+        if (!weak.lock()) return;
+        allowing_.SetEnds(ends);
+        if (allowing_.isOpen()) DrawAllowing();
+      });
+    };
+  }
+
+  void AskToAllow(const std::string& domain) {
+    if (!allowedMail_) return;
+    allowing_.Open(domain);
+    allowedMail_->Act([domain](const AllowedMail& mail) { mail.showDomain(domain); });
+    // the page may be open since yesterday
+    allowedMail_->Act(ReadEnds());
+    DrawAllowing();
+  }
+
+  void DrawAllowing() {
+    allowing_.Draw(root(), context(), allowed_, [this](const std::string& domain, int64_t days) {
+      if (allowedMail_) allowedMail_->Act([domain, days](const AllowedMail& mail) { mail.allow(domain, days); });
+    });
   }
 
   static kit::Row OutcomeRow(const std::string& key, const std::vector<std::string>& recipients, const hstring& lead,
@@ -651,6 +727,12 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   NumberedText text_;
   std::string quoted_;
   bool copiesAsked_ = false;
+  // what this device sends to although it can't tell the server, and the question for one
+  ControllerHolder<AllowedMail, AllowedSnapshot>* allowedMail_ = nullptr;
+  std::optional<AllowedSnapshot> allowed_;
+  AllowDomainSheet allowing_;
+  // whether a controller is behind the page, which a preview has none of
+  bool connected_ = false;
   // the last file chosen has no path here
   bool notPicked_ = false;
   int64_t focused_ = 0;
@@ -673,6 +755,14 @@ ScreenPtr MakeCompose(const ScreenContext& context) {
 ScreenPtr PreviewCompose(const ScreenContext& context, const std::string& compose) {
   auto screen = std::make_shared<ComposeScreen>(context);
   screen->ShowSample(SnapshotOf<ComposeSnapshot>(compose).value_or(ComposeSnapshot{}));
+  return screen;
+}
+
+ScreenPtr PreviewAllowing(const ScreenContext& context, const std::string& compose, const std::string& allowed,
+                          const std::string& domain) {
+  auto screen = std::make_shared<ComposeScreen>(context);
+  screen->ShowSample(SnapshotOf<ComposeSnapshot>(compose).value_or(ComposeSnapshot{}));
+  screen->ShowAllowing(SnapshotOf<AllowedSnapshot>(allowed).value_or(AllowedSnapshot{}), domain);
   return screen;
 }
 

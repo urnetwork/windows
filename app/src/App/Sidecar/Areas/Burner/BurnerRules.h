@@ -609,7 +609,10 @@ inline const char* EventsModeKey(std::string_view modeId) {
 
 // ---- mail records (B21, B22) ---------------------------------------------------
 
-inline const char* RecordsRefusalKey(std::string_view errorId) {
+// `others` is whether another device receives (SidecarMailOthers*).
+inline const char* RecordsRefusalKey(std::string_view errorId, std::string_view others = {}) {
+  // this device didn't take the mail over: the other one can be reached after all
+  if (errorId == "receive_here" && others == "some") return "burner_mail_off_here_other_receives";
   if (errorId == "records_changed") return "burner_records_changed";
   if (errorId == "records_role") return "burner_records_admin";
   // the sign-in is too old for an act on the whole network, and nothing was done
@@ -648,6 +651,19 @@ inline const char* OffHereKey(std::string_view others) {
   if (others == "none") return "burner_mail_off_here_nobody_receives";
   if (others == "some") return "burner_mail_off_here_other_receives";
   return "burner_mail_off_here";
+}
+
+// Why a domain isn't allowed (SidecarMailErrorAllowed*).
+inline const char* AllowedRefusalKey(std::string_view errorId) {
+  if (errorId == "allowed_full") return "burner_allowed_full";
+  return "burner_unavailable";
+}
+
+// Whether two texts name one domain: its letters have no case.
+inline bool IsSameDomain(std::string_view a, std::string_view b) {
+  const auto low = [](char letter) { return 'A' <= letter && letter <= 'Z' ? static_cast<char>(letter - 'A' + 'a') : letter; };
+  return a.size() == b.size() &&
+         std::equal(a.begin(), a.end(), b.begin(), [&low](char x, char y) { return low(x) == low(y); });
 }
 
 // Why a message that went to a computer couldn't be taken back.

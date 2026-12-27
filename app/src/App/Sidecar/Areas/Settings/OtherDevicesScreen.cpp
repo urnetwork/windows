@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/ConnectionReplaces.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/RemovedDeletions.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Shell/TimeItem.h"
 
@@ -139,6 +140,14 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
           return sidecar.openWaitingDevicesViewController(api);
         },
         [this](const Waiting* waiting) { ShowWaiting(waiting); });
+    deletionsHolder_ = &Hold<RemovedDeletions, RemovedDeletionsSnapshot>(
+        OpenRemovedDeletions, [this](const RemovedDeletionsSnapshot* deletions) { ShowDeletions(deletions); });
+  }
+
+  // What a removed device had deleted, which has a page of its own.
+  void ShowDeletions(const RemovedDeletionsSnapshot* deletions) {
+    deletions_ = deletions ? std::optional(*deletions) : std::nullopt;
+    list().ShowHead(Head());
   }
 
   // The devices that wait, which have a controller of their own.
@@ -207,6 +216,10 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     }
     AddReplacesRow(head, replacesRead_, replaces_, PartReadItem("replaces-read", replacesRead_, ReplacesWords()),
                    [this] { context().open({"connected_services", ""}); });
+    AddRemovedDeletionsRow(head, deletions_, [this] { context().open({kRemovedDeletions, ""}); },
+                           [this] {
+                             if (deletionsHolder_) deletionsHolder_->Act([](const RemovedDeletions& c) { c.refresh(); });
+                           });
     AddWaiting(head);
     head.push_back(PartReadItem("read", read_,
                                 {.empty = std::wstring(Loc("other_devices_none")),
@@ -499,6 +512,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   std::vector<Replace> replaces_;
   ControllerHolder<WaitingController, Waiting>* waitingHolder_ = nullptr;
   std::optional<Waiting> waiting_;
+  ControllerHolder<RemovedDeletions, RemovedDeletionsSnapshot>* deletionsHolder_ = nullptr;
+  std::optional<RemovedDeletionsSnapshot> deletions_;
   // the request whose page was opened
   std::string approval_;
   // the one that is taken away, without its rows
@@ -576,6 +591,18 @@ void AddSamples(Areas& areas) {
   };
   add("devices", Sample());
   addWaiting("devices-waiting", SampleWaiting());
+  const auto addDeletions = [&areas](const char* name, const char* read) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = [read](const ScreenContext& context) {
+                              auto screen = std::make_shared<OtherDevicesScreen>(context);
+                              RemovedDeletionsSnapshot deletions = SampleRemovedDeletions();
+                              deletions.read = SampleRead(read);
+                              screen->ShowSample(Sample());
+                              screen->ShowDeletions(&deletions);
+                              return screen;
+                            }});
+  };
+  addDeletions("devices-deletions", "content");
+  addDeletions("devices-deletions-failed", "failed");
   Waiting opening = SampleWaiting();
   opening.opening_key = "11";
   addWaiting("devices-waiting-opening", std::move(opening));

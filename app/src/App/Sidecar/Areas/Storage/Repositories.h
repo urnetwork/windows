@@ -21,8 +21,12 @@ struct RepositoryActs {
   std::function<void(const std::string& name)> finish;
   // the page of one that is finished, by its key
   std::function<void(const std::string& key)> open;
+  // whether what is opened from it stays on this device, by its key
+  std::function<void(const std::string& key, bool keep)> keepOffline;
   // one is being made
   bool making = false;
+  // that is being changed for one
+  bool offlineWaits = false;
 };
 
 kit::hstring RepositoryName(const urnet::SidecarStorageRepository& repository);

@@ -780,8 +780,8 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Add folder</comment>
   </data>
   <data name="agent_prefs_busy" xml:space="preserve">
-    <value>実行セッションが使用中の場合</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy</comment>
+    <value>セッションが作業中の場合</value>
+    <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a session of a harness is busy</comment>
   </data>
   <data name="agent_prefs_busy_help" xml:space="preserve">
     <value>自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加はデバイスごとに最大 2 セッションです。</value>
@@ -982,7 +982,7 @@
     <comment>Bot amplifier controls and checked run results. Erase all.</comment>
   </data>
   <data name="amp_erase_all_body" xml:space="preserve">
-    <value>エージェントはこのメモリなしで開始します。この操作は元に戻せません。</value>
+    <value>セッションはこのメモリなしで開始します。この操作は元に戻せません。</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.</comment>
   </data>
   <data name="amp_erase_all_title" xml:space="preserve">
@@ -2302,8 +2302,8 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: where several devices answer under one name, one with twice the number gets twice the connections.</comment>
   </data>
   <data name="approval_field_when_busy" xml:space="preserve">
-    <value>エージェントが作業中の場合</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+    <value>セッションが作業中の場合</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the session is already working.</comment>
   </data>
   <data name="approval_field_why" xml:space="preserve">
     <value>確認する理由</value>
@@ -2562,8 +2562,8 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.</comment>
   </data>
   <data name="approval_note_check_attached" xml:space="preserve">
-    <value>あなたのデバイスのエージェントアプリに作業を渡します。</value>
-    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.</comment>
+    <value>あなたのデバイスのセッションに作業を渡します。</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.</comment>
   </data>
   <data name="approval_note_check_budget" xml:space="preserve">
     <value>予算が、自動で承認できる額を超えています。</value>
@@ -2758,7 +2758,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
   </data>
   <data name="approval_note_does_manage_agents" xml:space="preserve">
-    <value>このデバイスは、相手側のエージェントにタスクを渡し、指示し、停止できます。費用はそのスポンサーの予算から出ます。新しいエージェントの起動やシェルの利用はできません。</value>
+    <value>このデバイスは、相手側のセッションにタスクを渡し、指示し、停止できます。費用はそのスポンサーの予算から出ます。新しいセッションの開始やシェルの利用はできません。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
   </data>
   <data name="approval_note_does_move_tag" xml:space="preserve">
@@ -3243,7 +3243,7 @@
   </data>
   <data name="approval_word_it_decides" xml:space="preserve">
     <value>もう一方のデバイスが決める</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the software on that device chooses to wait or to start a new session.</comment>
   </data>
   <data name="approval_word_major" xml:space="preserve">
     <value>重大な問題</value>
@@ -3283,7 +3283,7 @@
   </data>
   <data name="approval_word_new_session" xml:space="preserve">
     <value>新しいセッション</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the task starts a new session.</comment>
   </data>
   <data name="approval_word_new_task" xml:space="preserve">
     <value>新しいタスクとして</value>
@@ -3535,7 +3535,7 @@
   </data>
   <data name="approval_word_waits" xml:space="preserve">
     <value>タスクは待機する</value>
-    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy.</comment>
   </data>
   <data name="approval_word_web_site" xml:space="preserve">
     <value>ウェブサイト</value>
@@ -5047,7 +5047,7 @@
     <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_none_active" xml:space="preserve">
-    <value>稼働中のエージェントはありません</value>
+    <value>稼働中のセッションはありません</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
   </data>
   <data name="bot_agents_not_sent" xml:space="preserve">
@@ -5423,7 +5423,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_harnesses_search" xml:space="preserve">
-    <value>ハーネスとエージェントを検索</value>
+    <value>ハーネスとセッションを検索</value>
     <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
@@ -5771,7 +5771,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the same card when the app could not read that notice's text: the person can only decline for now.</comment>
   </data>
   <data name="bot_run_open_failed" xml:space="preserve">
-    <value>このデバイスでエージェントを実行する準備ができませんでした</value>
+    <value>このデバイスでセッションを実行する準備ができませんでした</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
   <data name="bot_run_output" xml:space="preserve">
@@ -5959,7 +5959,7 @@
     <comment>Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.</comment>
   </data>
   <data name="bot_session_stop_unsure" xml:space="preserve">
-    <value>エージェントは停止していない可能性があります。まだ動作している場合は、もう一度停止してください。</value>
+    <value>セッションは停止していない可能性があります。まだ動作している場合は、もう一度停止してください。</value>
     <comment>The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.</comment>
   </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
@@ -6007,7 +6007,7 @@
     <comment>Android Bot T9 and T2. Identify the active session owner. {holder} is a verified device identifier.</comment>
   </data>
   <data name="bot_sessions_join_scope" xml:space="preserve">
-    <value>メッセージを確認して指示を送れます。エージェントが作業中の場合、指示は順番待ちになります。</value>
+    <value>メッセージを確認して指示を送れます。セッションが作業中の場合、指示は順番待ちになります。</value>
     <comment>Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.</comment>
   </data>
   <data name="bot_sessions_last_active" xml:space="preserve">
@@ -6023,7 +6023,7 @@
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
-    <value>このデバイスでエージェントを実行できるようになると、ここにセッションが表示されます。</value>
+    <value>このデバイスでセッションを実行できるようになると、ここに表示されます。</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).</comment>
   </data>
   <data name="bot_sessions_no_matches" xml:space="preserve">
@@ -6087,7 +6087,7 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under the title: what Switch does.</comment>
   </data>
   <data name="bot_sessions_switch_live" xml:space="preserve">
-    <value>エージェントがまだ作業中のため、停止するまで切り替えられません。</value>
+    <value>このセッションはまだ作業中のため、停止するまで切り替えられません。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
   </data>
   <data name="bot_sessions_switch_live_on" xml:space="preserve">
@@ -6095,7 +6095,7 @@
     <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
-    <value>エージェントがまだ作業中か確認できなかったため、今は切り替えられません。</value>
+    <value>このセッションがまだ作業中か確認できなかったため、今は切り替えられません。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.</comment>
   </data>
   <data name="bot_sessions_switch_model_elsewhere" xml:space="preserve">
@@ -18519,7 +18519,7 @@
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>ペアリング済みデバイスは相互のサービスやエージェントにアクセスでき、メールを受信したデバイスからメールを読めます。ストレージは各デバイスに残ります。</value>
+    <value>ペアリング済みデバイスは相互のサービスやセッションにアクセスでき、メールを受信したデバイスからメールを読めます。ストレージは各デバイスに残ります。</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
@@ -25917,7 +25917,7 @@
     <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
   </data>
   <data name="storage_move_together" xml:space="preserve">
-    <value>セッション、エージェント、メールをまとめています</value>
+    <value>セッションとメールをまとめています</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
@@ -26081,8 +26081,8 @@
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
   </data>
   <data name="storage_pair_intro" xml:space="preserve">
-    <value>ペア設定したデバイスは互いのサービスやエージェントに接続し、メールを受信したデバイスからメールを読めます。ストレージは別々です。両方のデバイスでアプリを開いたままにしてください。</value>
-    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
+    <value>ペア設定したデバイスは互いのサービスやセッションに接続し、メールを受信したデバイスからメールを読めます。ストレージは別々です。両方のデバイスでアプリを開いたままにしてください。</value>
+    <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
     <value>メールを受信</value>
@@ -26129,7 +26129,7 @@
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>解除すると、互いのサービス、エージェント、メールにアクセスできなくなります。それぞれのストレージは残ります。</value>
+    <value>解除すると、互いのサービス、セッション、メールにアクセスできなくなります。それぞれのストレージは残ります。</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -27593,7 +27593,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
   </data>
   <data name="team_own_keys_about" xml:space="preserve">
-    <value>メンバーは、プロバイダーにある自分のアカウントのキーでエージェントを実行できます。その場合、請求先はチームではなくメンバー本人です。</value>
+    <value>メンバーは、プロバイダーにある自分のアカウントのキーでセッションを実行できます。その場合、請求先はチームではなくメンバー本人です。</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
   </data>
   <data name="team_own_keys_elsewhere" xml:space="preserve">
@@ -27601,7 +27601,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
   </data>
   <data name="team_own_keys_off_effect" xml:space="preserve">
-    <value>メンバーのキーで動いているエージェントは、モデルへの次のリクエストの前に停止します。キーはメンバーの手元に残り、これをオンにすればまた使えます。</value>
+    <value>メンバーのキーで動いているセッションは、モデルへの次のリクエストの前に停止します。キーはメンバーの手元に残り、これをオンにすればまた使えます。</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
   </data>
   <data name="team_own_keys_off_title" xml:space="preserve">

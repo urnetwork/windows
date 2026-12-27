@@ -928,6 +928,7 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <Page Include="Sidecar\Areas\Burner\Burner.xaml"><SubType>Designer</SubType></Page>
+    <ClCompile Include="Sidecar\Areas\Burner\AllowedDomains.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BlockedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerParts.cpp" />
@@ -943,6 +944,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\MailFileSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
+    <ClInclude Include="Sidecar\Areas\Burner\AllowedDomains.h" />
     <ClInclude Include="Sidecar\Areas\Burner\LoginEnd.h" />
     <ClCompile Include="Sidecar\Areas\Burner\LoginEnd.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />
@@ -1270,6 +1272,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\LastingApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\RemovedDeletions.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirm.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirmScreen.cpp" />
     <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
@@ -1325,6 +1328,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\ConnectionReplaces.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\RemovedDeletions.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsToConfirm.h" />
   </ItemGroup>
 

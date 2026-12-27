@@ -385,7 +385,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
           },
           [this, id = enclave.id, version = enclave.version] {
             Act([id, version](const Controller& c) { c.deleteEnclave(id, version); });
-          });
+          },
+          [this] { context().follow(Section::Support, {}); });
     }
     if (device) {
       AddHarnesses(head, ValuesOf(snapshot.harnesses), [this](const urnet::SidecarBridgeHarness& harness) {
@@ -1027,6 +1028,12 @@ void AddBridge(Areas& areas) {
   enclave.enclave->stop_step_id.clear();
   enclave.enclave->delete_step_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-enclave-delete", enclave);
+  Snapshot held = enclave;
+  held.enclave->state_id = urnet::SidecarBridgeEnclaveStopped;
+  held.enclave->stop_cause = urnet::SidecarBridgeStopHold;
+  held.enclave->can_stop = false;
+  held.enclave->delete_step_id.clear();
+  add("bridge-enclave-hold", std::move(held));
   // one that failed: a name and its settings are left of it
   enclave.enclave->state_id = urnet::SidecarBridgeEnclaveFailed;
   enclave.enclave->can_stop = enclave.enclave->delete_loses_work = false;

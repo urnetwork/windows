@@ -158,9 +158,7 @@ hstring ApprovalPromptWords(const urnet::SidecarApprovalDetail& detail) {
   return detail.asks_key ? Loc("approval_unlock_then_key") + L"\n" + code : code;
 }
 
-namespace {
-
-// Why nothing was approved. A reason of a later core is said as a prompt that failed.
+// A reason of a later core is said as a prompt that failed.
 hstring NotUnlocked(const std::string& unlock) {
   if (urnet::sidecarUnlockKindOf(unlock) == urnet::SidecarUnlockKindQuiet) return {};
   if (unlock == urnet::SidecarUnlockOtherAsked) return Loc("approval_unlock_other_asked");
@@ -178,8 +176,6 @@ hstring NotUnlocked(const std::string& unlock) {
   if (urnet::sidecarUnlockKindOf(unlock) == urnet::SidecarUnlockKindCannotAsk) return Loc("approval_unlock_unsupported");
   return Loc("approval_unlock_failed");
 }
-
-}  // namespace
 
 hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& unlock,
                         const std::string& closed) {

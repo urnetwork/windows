@@ -22,6 +22,7 @@
 namespace urnw::sidecar::burner {
 
 struct MailRowActs {
+  // without it the row is text: it can't be pressed, and is a little quieter
   std::function<void(const std::string& key)> open;
   // for a message in Spam; without it the row offers nothing
   std::function<void(const std::string& key)> notSpam;
@@ -43,6 +44,7 @@ class MailRow {
 
  private:
   const std::shared_ptr<const MailRowActs> acts_;
+  const bool still_;
   // the message it shows now
   const std::shared_ptr<std::string> key_ = std::make_shared<std::string>();
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;

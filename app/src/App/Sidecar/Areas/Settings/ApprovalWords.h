@@ -34,6 +34,8 @@ kit::hstring ApprovalOperation(const std::string& operation);
 // shows the same code, and a second one may ask for their approval key. "" for a request
 // that asks for none.
 kit::hstring ApprovalPromptWords(const urnet::SidecarApprovalDetail& detail);
+// Why nothing was approved, by a SidecarUnlock* id. "" for a prompt that the person closed.
+kit::hstring NotUnlocked(const std::string& unlock);
 // What came of the last decision, or why the open item is no longer shown. `unlock`: why
 // the computer was not unlocked for it. "" for nothing to say, as for a prompt that the
 // person closed.

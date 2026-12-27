@@ -90,7 +90,7 @@ kit::hstring EnclaveDeletionText(const urnet::SidecarBridgeEnclave& enclave) {
 }
 
 void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
-                     std::function<void()> stop, std::function<void()> deletes) {
+                     std::function<void()> stop, std::function<void()> deletes, std::function<void()> support) {
   const hstring title = Loc("bridge_enclave");
   items.push_back({.key = "enclave-title", .part = kit::SectionTitle{title}});
   const std::optional<State> stands = EnclaveState(enclave.state_id);
@@ -107,6 +107,10 @@ void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEn
     state.end = kit::End::Act({.label = Loc("bridge_enclave_stop"), .run = std::move(stop), .danger = true});
   }
   items.push_back({.key = "enclave", .part = kit::Group{{std::move(state)}}});
+  if (enclave.stop_cause == urnet::SidecarBridgeStopHold) {
+    items.push_back(MessageItem("enclave-hold", Loc("compute_hold"),
+                                kit::Action{.label = Loc("storage_move_support"), .run = std::move(support)}));
+  }
   kit::Facts facts;
   if (!enclave.machine.empty()) facts.facts.push_back({Loc("compute_launch_machine"), NameText(enclave.machine)});
   if (!enclave.seller_name.empty()) {

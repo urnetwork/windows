@@ -227,12 +227,19 @@ class ThreadRowView::CallPart final : public Part {
 
     mailbox_ = kit::MakeText(L"BotCallTextStyle");
     mail_ = kit::MakeText(L"KitDetailStrongTextStyle");
-    for (const TextBlock& each : {mailbox_, mail_}) {
+    notAdded_ = kit::MakeText(L"KitDetailStrongTextStyle");
+    for (const TextBlock& each : {mailbox_, mail_, notAdded_}) {
       each.TextWrapping(xaml::TextWrapping::Wrap);
       each.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, 4));
     }
     line_ = kit::MakeText(L"KitDetailTextStyle");
     line_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
+    calendars_ = kit::MakeButton({.label = Loc("calendar_links_title"),
+                                  .run = Living([this] {
+                                    if (links_.calendars) links_.calendars();
+                                  })},
+                                 kit::Weight::Text);
+    calendars_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
     output_ = kit::MakeText(L"BotOutputTextStyle");
     OfferMenu(output_, links);
     controls::StackPanel out;
@@ -250,6 +257,7 @@ class ThreadRowView::CallPart final : public Part {
     controls::StackPanel card;
     for (const xaml::UIElement& element : {xaml::UIElement{plain_}, xaml::UIElement{press_}, xaml::UIElement{mailbox_},
                                            xaml::UIElement{mail_}, xaml::UIElement{line_},
+                                           xaml::UIElement{notAdded_}, xaml::UIElement{calendars_},
                                            xaml::UIElement{out_}, xaml::UIElement{all_}}) {
       card.Children().Append(element);
     }
@@ -329,9 +337,26 @@ class ThreadRowView::CallPart final : public Part {
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
     SetWords(line_, FactsLine(facts));
 
+    SetWords(notAdded_, tool.calendar_not_added ? NotAddedWords(*tool.calendar_not_added) : hstring{});
+    SetShown(calendars_, tool.calendar_not_added && links_.calendars);
+
     const hstring called = FactsLine({Text(tool.name), summary, mailbox_.Text(), mail_.Text(), state});
-    spoken_ = FactsLine({called, line_.Text()});
+    spoken_ = FactsLine({called, line_.Text(), notAdded_.Text()});
     ShowOpen(press_, chevron_, called, open);
+  }
+
+  // Events that no linked calendar took. It says what the call came to, and not whether the
+  // person added them since. Their titles are the agent's words.
+  static hstring NotAddedWords(const urnet::SidecarThreadCalendarNotAdded& events) {
+    constexpr size_t kTitleCount = 3;
+    std::wstring words{Loc("calendar_not_added")};
+    const std::vector<std::string>& titles = ValuesOf(events.titles);
+    const size_t count = std::min(titles.size(), kTitleCount);
+    if (0 < count) words += L"\n" + std::wstring(Loc("calendar_not_added_proposed"));
+    for (size_t i = 0; i < count; ++i) words += L"\n" + std::wstring(NameText(titles[i]));
+    const int64_t more = events.count - static_cast<int64_t>(count);
+    if (0 < count && 0 < more) words += L"\n" + std::wstring(SayCount("bridge_holds_more", more, CountIn(more)));
+    return hstring{words};
   }
 
   // Beside the call; its words, for a screen reader.
@@ -452,6 +477,9 @@ class ThreadRowView::CallPart final : public Part {
   TextBlock mailbox_{nullptr};
   TextBlock mail_{nullptr};
   TextBlock line_{nullptr};
+  // the events that it wanted to add, and the way to the calendars
+  TextBlock notAdded_{nullptr};
+  controls::Button calendars_{nullptr};
   controls::Border out_;
   TextBlock output_{nullptr};
   GrowingText growing_;

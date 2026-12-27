@@ -243,7 +243,9 @@ ApprovalFields UnnamedLines(const Detail& detail) {
   urnet::SidecarApprovalFieldList lines;
   for (const Field& field : ValuesOf(detail.fields)) {
     const std::string& label = field.label_id;
-    const bool said = label == urnet::SidecarApprovalFieldTarget || label == urnet::SidecarApprovalFieldFor ||
+    // an unnamed person's id stands nowhere else
+    const bool person = label == urnet::SidecarApprovalFieldFor && !detail.access->person_name.empty();
+    const bool said = label == urnet::SidecarApprovalFieldTarget || person ||
                       label == urnet::SidecarApprovalFieldUntil || label == urnet::SidecarApprovalFieldReason ||
                       (access && label == urnet::SidecarApprovalFieldAccess);
     if (!said) lines.push_back(field);

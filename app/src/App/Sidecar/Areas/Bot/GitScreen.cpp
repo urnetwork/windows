@@ -639,7 +639,11 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
     sheet.items.push_back({.key = "does", .part = kit::Words{Loc("approval_note_does_git_cloud")}});
     sheet.items.push_back({.key = "name", .part = kit::Words{PathText(repository.name), kit::WordsUse::Code}});
     sheet.action = Agrees(Loc("turn_on"), [this, name = repository.name] {
-      Act([name](const Controller& c) { c.setRepositoryCloudComputers(name, true); });
+      // another address, or no right to change it any more: nobody said yes to that
+      const Repository* now = shown_ && shown_->can_change ? RepositoryOf(detail_) : nullptr;
+      if (now && now->name == name) {
+        Act([name](const Controller& c) { c.setRepositoryCloudComputers(name, true); });
+      }
       form_.clear();
       DrawAll();
     });
