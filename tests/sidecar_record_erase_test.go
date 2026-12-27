@@ -98,8 +98,8 @@ func TestSidecarRecordEraseIsReached(t *testing.T) {
 	requireInOrder(t, runName, memberBody(t, run, "void DrawMenu() {"), "if (has && !runId_.empty()) {", `Loc("record_erase_menu")`,
 		"settings::EraseSessionArgument(runId_)")
 	views := StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/ThreadViews.cpp"))
-	ProvideRequireOrder(t, "ThreadViews.cpp", views, "whole_.Tag(row.entry_ids.empty()",
-		"settings::EraseMessageArgument(row.run_id, row.entry_ids)")
+	ProvideRequireOrder(t, "ThreadViews.cpp", views, "text.Tag(row.entry_ids.empty()",
+		"settings::EraseMessageArgument(row.run_id, row.entry_ids)", "SetErases(whole_, row);", "SetErases(output_, row);")
 	menu := DefinitionBody(t, "RunSecrets.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/RunSecrets.cpp")), "RedactMenu::RedactMenu(")
 	ProvideRequire(t, "RedactMenu", menu, `if (!message.empty()) add("record_erase_menu", [erase, message] { erase(message); });`)
 }
