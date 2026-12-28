@@ -77,7 +77,6 @@ winrt::fire_and_forget ChooseBittensorWallet(
     }
     TextBlock heading;
     heading.Text(Loc("bittensor_key_or_choose_wallet"));
-    heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     heading.Margin(Thickness{0, 8, 0, 0});
     list.Children().Append(heading);
   }
@@ -86,7 +85,6 @@ winrt::fire_and_forget ChooseBittensorWallet(
     StackPanel label;
     TextBlock name;
     name.Text(H(urnet::bittensorWalletDisplayName(walletId)));
-    name.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     label.Children().Append(name);
     const std::string hintKey = bittensor::ChooserHintKey(walletId);
     if (!hintKey.empty()) {

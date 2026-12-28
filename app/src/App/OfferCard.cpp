@@ -33,7 +33,7 @@ constexpr int64_t kReminderDaysBeforeCharge = 2;
 TextBlock MakeLine(hstring const& text, Brush const& brush) {
   TextBlock block;
   block.Text(text);
-  block.FontSize(13);
+  block.FontSize(14);
   block.Foreground(brush);
   block.TextWrapping(TextWrapping::Wrap);
   return block;
@@ -55,7 +55,7 @@ Grid MakeTimelineRow(hstring const& when, TextBlock& what, TextBlock* whenOut = 
   dot.Height(8);
   dot.Fill(colors::ProGoldBrush());
   dot.VerticalAlignment(VerticalAlignment::Top);
-  dot.Margin(Thickness{0, 5, 0, 0});
+  dot.Margin(Thickness{0, 4, 0, 0});
   row.Children().Append(dot);
   auto whenBlock = MakeLine(when, colors::MakeBrush(colors::kProGoldLight));
   whenBlock.TextWrapping(TextWrapping::NoWrap);

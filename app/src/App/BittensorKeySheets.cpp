@@ -57,13 +57,12 @@ Style StyleNamed(std::wstring_view key) {
   return app.Resources().TryLookup(winrt::box_value(hstring{key})).try_as<Style>();
 }
 
-TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush, bool semibold = false) {
+TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush) {
   TextBlock block;
   block.Text(text);
   block.FontSize(fontSize);
   block.Foreground(brush);
   block.TextWrapping(TextWrapping::Wrap);
-  if (semibold) block.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   return block;
 }
 
@@ -84,7 +83,7 @@ FontIcon Glyph(wchar_t const* glyph, double size, Brush const& brush) {
 // A notice in a tinted box: an icon or a spinner, then its content.
 Border Notice(colors::ThemeColor tint, wchar_t const* glyph, bool spinner, UIElement const& content) {
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   ColumnDefinition lead;
   lead.Width(GridLengthHelper::Auto());
   grid.ColumnDefinitions().Append(lead);
@@ -475,7 +474,7 @@ UIElement BittensorKeySheet::BuildWords() {
     auto icon = Glyph(screen_.needs_authentication ? kHelloGlyph : kHiddenGlyph, 22, colors::MutedBrush());
     icon.HorizontalAlignment(HorizontalAlignment::Center);
     label.Children().Append(icon);
-    auto words = MakeText(Loc("bittensor_key_reveal"), 14, colors::TextBrush(), true);
+    auto words = MakeText(Loc("bittensor_key_reveal"), 14, colors::TextBrush());
     words.HorizontalAlignment(HorizontalAlignment::Center);
     label.Children().Append(words);
     cover.Content(label);
@@ -510,11 +509,11 @@ UIElement BittensorKeySheet::BuildWords() {
     Border cell;
     // a card inside the sheet
     cell.Background(colors::SheetCardBrush());
-    cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
-    cell.Padding(Thickness{8, 6, 8, 6});
+    cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+    cell.Padding(Thickness{8, 8, 8, 8});
     StackPanel pair;
     pair.Orientation(Orientation::Horizontal);
-    pair.Spacing(6);
+    pair.Spacing(8);
     TextBlock ordinal;
     ordinal.Text(hstring{std::to_wstring(index + 1) + L"."});
     ordinal.FontFamily(FontFamily(L"Consolas"));
@@ -640,7 +639,7 @@ void BittensorKeySheet::BuildDeleteExplained() {
   countdown_ = nullptr;
 
   StackPanel bullets;
-  bullets.Spacing(6);
+  bullets.Spacing(8);
   for (auto const& bullet : text.bullets) {
     Grid row;
     row.ColumnSpacing(8);
@@ -853,7 +852,7 @@ void ClaimRelaySheet::Build(XamlRoot const& root) {
     if (snpayout::RelayTotalKnown(snpayout::RelayAccountsFrom(*status_), coldkey,
                                   snpayout::UnavailablePoolsFrom(status_->unavailable_pools))) {
       StackPanel figure;
-      figure.Spacing(2);
+      figure.Spacing(4);
       figure.Children().Append(MakeText(Loc("sn_ledger_claimable"), 12, colors::MutedBrush()));
       figure.Children().Append(MakeText(hstring{FormatAlphaRao(status_->claimable_rao)}, 28, colors::TextBrush()));
       content.Children().Append(figure);

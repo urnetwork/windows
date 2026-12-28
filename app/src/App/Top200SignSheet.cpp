@@ -62,7 +62,7 @@ void ShowMono(TextBlock const& tb, std::string const& full) {
 Button MakeSmallButton(hstring const& text) {
   Button button;
   button.Content(winrt::box_value(text));
-  button.Padding(Thickness{10, 2, 10, 2});
+  button.Padding(Thickness{12, 4, 12, 4});
   return button;
 }
 
@@ -77,7 +77,7 @@ Grid MakeCopyRow(hstring const& caption, TextBlock const& mono, Button const& co
   row.ColumnDefinitions().Append(star);
   row.ColumnDefinitions().Append(automatic);
   StackPanel texts;
-  texts.Spacing(2);
+  texts.Spacing(4);
   texts.Children().Append(MakeCaption(caption));
   texts.Children().Append(mono);
   row.Children().Append(texts);
@@ -231,7 +231,7 @@ void Top200SignSheet::Build(XamlRoot const& root) {
   content.Children().Append(progressRow_);
 
   donePanel_ = StackPanel();
-  donePanel_.Spacing(6);
+  donePanel_.Spacing(8);
   donePanel_.Visibility(Visibility::Collapsed);
   donePanel_.Children().Append(MakeText(Loc("top200_sign_done"), 13, colors::AccentBrush(), true));
   payloadBox_ = TextBox();

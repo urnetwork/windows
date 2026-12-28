@@ -115,7 +115,7 @@ void BittensorConvertSheet::Build(XamlRoot const& root) {
   content.MaxWidth(sheetfit::Width(root, 520));
   auto children = content.Children();
 
-  title_ = sheetparts::MakeText(16, colors::TextBrush(), /*semibold=*/true);
+  title_ = sheetparts::MakeText(15, colors::TextBrush(), /*title=*/true);
   // the conversion goes on by itself while the sheet shows: say so
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
       title_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
@@ -153,7 +153,7 @@ void BittensorConvertSheet::Build(XamlRoot const& root) {
 
 void BittensorConvertSheet::BuildForm() {
   form_ = StackPanel();
-  form_.Spacing(10);
+  form_.Spacing(8);
   auto children = form_.Children();
 
   balance_ = MakeFigure(Loc("bittensor_convert_balance"));
