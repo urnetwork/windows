@@ -2405,6 +2405,10 @@
     <value>وقت الطلب</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_rating" xml:space="preserve">
+    <value>التقييم (1–5)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An agent sends URnetwork’s support a private review of URnetwork. Before a number from 1 to 5, 5 the best.</comment>
+  </data>
   <data name="approval_field_reaches" xml:space="preserve">
     <value>يمكنه الوصول إلى</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.</comment>
@@ -2529,6 +2533,10 @@
     <value>الإعداد</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.</comment>
   </data>
+  <data name="approval_field_setup_minutes" xml:space="preserve">
+    <value>الحد الأقصى لمدة الإعداد بالدقائق</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into an enclave. Before a number: the most minutes that its setup may take.</comment>
+  </data>
   <data name="approval_field_setup_sites" xml:space="preserve">
     <value>المواقع اللازمة للإعداد</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.</comment>
@@ -2548,6 +2556,10 @@
   <data name="approval_field_socket_name" xml:space="preserve">
     <value>يستجيب باسم</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.</comment>
+  </data>
+  <data name="approval_field_spend_limit" xml:space="preserve">
+    <value>حد الإنفاق</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A teammate asks to use a session of the person’s, and this is before an amount of money: the most that the teammate’s tasks may cost.</comment>
   </data>
   <data name="approval_field_strangers" xml:space="preserve">
     <value>يمكن للغرباء الوصول إليه</value>
@@ -2684,6 +2696,10 @@
   <data name="approval_field_widens" xml:space="preserve">
     <value>الجديد في هذه الموافقة</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
+  </data>
+  <data name="approval_field_worked" xml:space="preserve">
+    <value>هل نجح الإصلاح؟</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. URnetwork’s support said that a problem is fixed, and an agent answers whether the fix works. Before Yes or No.</comment>
   </data>
   <data name="approval_file_again" xml:space="preserve">
     <value>فتح مرة أخرى</value>
@@ -3101,6 +3117,18 @@
     <value>يحذف هذا الدفع فرعًا أو وسمًا على خادم Git.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
   </data>
+  <data name="approval_note_does_expose" xml:space="preserve">
+    <value>يمكن للأجهزة التي تسمح لها سياسة شبكتك الوصول إلى ما هو مذكور هنا، عبر الجهاز المذكور هنا.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach a port of a computer, or a range of addresses behind it. The computer, the port and the addresses each stand on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_internet" xml:space="preserve">
+    <value>يمكن للأجهزة التي تسمح لها سياسة شبكتك الوصول إلى الإنترنت عبر الجهاز المذكور هنا.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach the whole internet through one computer, which stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_unnamed" xml:space="preserve">
+    <value>لا يذكر الطلب على أي جهاز يوجد هذا المنفذ. قد يكون أي جهاز يصل إليه الجهاز المذكور هنا.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A warning beside the sentence before it: an older computer asked and didn’t say on which machine the port is, which can be itself or any other it can connect to.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>الموافقة تدمج هذا العمل وترسله كما تقول الخطة هنا.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
@@ -3449,6 +3477,10 @@
     <value>لا يمكن عرض ملفات هذه الرسالة هنا.</value>
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
   </data>
+  <data name="approval_note_support_image" xml:space="preserve">
+    <value>قد تحمل صورة في هذه الرسالة أكثر مما يظهر فيها، مثل تعليق. يُرسل ذلك أيضًا ولا يُعرض هنا.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message with an image to URnetwork’s support. A picture’s file can hold text that nobody sees in the picture, such as a comment or where it was taken. It goes along, and this page doesn’t show it.</comment>
+  </data>
   <data name="approval_note_support_readers" xml:space="preserve">
     <value>سيقرأ هذه الرسالة دعم URnetwork والشركات المذكورة في إفصاحه.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
@@ -3613,6 +3645,10 @@
     <value>فكرة</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.</comment>
   </data>
+  <data name="approval_word_fix_check" xml:space="preserve">
+    <value>التحقق من الإصلاح</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the answer whether support’s fix of a problem works.</comment>
+  </data>
   <data name="approval_word_friday" xml:space="preserve">
     <value>الجمعة</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
@@ -3685,6 +3721,10 @@
     <value>الاتصال به</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.</comment>
   </data>
+  <data name="approval_word_may_prompt_agent" xml:space="preserve">
+    <value>إعطاء الجلسة مهام وإيقافها</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate gives the session tasks and stops them. A session is one conversation of an AI agent on a device, no sign-in.</comment>
+  </data>
   <data name="approval_word_may_publish" xml:space="preserve">
     <value>النشر على هذا العنوان</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.</comment>
@@ -3696,6 +3736,10 @@
   <data name="approval_word_may_run_agents" xml:space="preserve">
     <value>بدء الوكلاء هناك والرد عليهم</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.</comment>
+  </data>
+  <data name="approval_word_may_see_agent" xml:space="preserve">
+    <value>معرفة ما إذا كانت الجلسة تعمل أو تنتظر</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate sees whether the session works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.</comment>
   </data>
   <data name="approval_word_merge_push" xml:space="preserve">
     <value>دمج ودفع التغييرات</value>
@@ -3872,6 +3916,10 @@
   <data name="approval_word_ref_replaces" xml:space="preserve">
     <value>تُستبدل الإيداعات الموجودة هناك</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
+  </data>
+  <data name="approval_word_review" xml:space="preserve">
+    <value>مراجعة</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: an agent’s private review of URnetwork, with a rating.</comment>
   </data>
   <data name="approval_word_runs_agents" xml:space="preserve">
     <value>تشغيل الوكلاء</value>
@@ -34882,6 +34930,10 @@
     <value>في انتظار أن يسمح شخص بدخول هذا الجهاز</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.</comment>
   </data>
+  <data name="team_audit_access_suspended" xml:space="preserve">
+    <value>عُلّق الوصول</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the access of a person or a device was ended for now, and can be given back.</comment>
+  </data>
   <data name="team_audit_api_key_created" xml:space="preserve">
     <value>أُنشئ مفتاح API</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -34934,6 +34986,10 @@
     <value>تم تشغيل الدفع مقابل البيانات على المواقع الأخرى</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_checkout_opened" xml:space="preserve">
+    <value>فُتحت صفحة الدفع للخطة</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.</comment>
+  </data>
   <data name="team_audit_device_access_ended" xml:space="preserve">
     <value>انتهى وصول جهاز</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -34970,6 +35026,10 @@
     <value>تغيّرت مجموعة في الدليل</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_indexer_restarted" xml:space="preserve">
+    <value>أُعيد تشغيل المُفهرِس</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the cloud computer that keeps the team’s search index was started again.</comment>
+  </data>
   <data name="team_audit_invite_revoked" xml:space="preserve">
     <value>سُحبت دعوة</value>
     <comment>Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.</comment>
@@ -35001,6 +35061,30 @@
   <data name="team_audit_mail_records_fixed" xml:space="preserve">
     <value>أُصلحت سجلات البريد</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_name_case_answered" xml:space="preserve">
+    <value>أُرسل رد في قضية بشأن اسم</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decides who gets a name, and a member said something for the network: its answer, or that it needs more days for it.</comment>
+  </data>
+  <data name="team_audit_name_case_appealed" xml:space="preserve">
+    <value>استؤنف قرار بشأن اسم</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decided who gets a name, and a member appealed for the network, so another person looks at it again.</comment>
+  </data>
+  <data name="team_audit_name_claim_objected" xml:space="preserve">
+    <value>اعتُرض على مطالبة باسم الشبكة</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: another network claimed the name of this one, and a member of this one objected.</comment>
+  </data>
+  <data name="team_audit_name_claim_withdrawn" xml:space="preserve">
+    <value>سُحبت مطالبة باسم</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network took back its own claim on a name.</comment>
+  </data>
+  <data name="team_audit_name_claimed" xml:space="preserve">
+    <value>قُدّمت مطالبة باسم شبكة</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a member claimed a name for the network. A claim is a wish for a name that may be somebody else’s: whether the network gets it shows later.</comment>
+  </data>
+  <data name="team_audit_name_moved" xml:space="preserve">
+    <value>تغيّر اسم الشبكة بمطالبة أو قرار</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network’s name is another one now, because a claim on a name went through or a person at URnetwork decided it. The network got the name it claimed, or lost its own to somebody else and has another in its place.</comment>
   </data>
   <data name="team_audit_network_alias_changed" xml:space="preserve">
     <value>تغيّر الاسم البديل للشبكة</value>
@@ -35038,6 +35122,10 @@
     <value>طُلبت إضافة شخص</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_person_deadline_cleared" xml:space="preserve">
+    <value>أُلغي موعد تسجيل الدخول المحدد لشخص</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person had to sign in through the identity provider before a deadline to keep their access. The deadline is gone, so it ends their access no more.</comment>
+  </data>
   <data name="team_audit_person_invited" xml:space="preserve">
     <value>دُعي شخص</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -35069,6 +35157,10 @@
   <data name="team_audit_preapproval_added" xml:space="preserve">
     <value>أُضيفت موافقة مسبقة</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_removed" xml:space="preserve">
+    <value>أُزيلت موافقة مسبقة</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a key or a program that could let devices in by itself can’t any more.</comment>
   </data>
   <data name="team_audit_project_not_restored" xml:space="preserve">
     <value>لم يُستعد المشروع</value>
@@ -35125,6 +35217,14 @@
   <data name="team_audit_roles_changed" xml:space="preserve">
     <value>تغيّرت الأدوار</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_seats_added" xml:space="preserve">
+    <value>أُضيفت مقاعد</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has more seats. A seat is a place for one more person in the team.</comment>
+  </data>
+  <data name="team_audit_seats_removed" xml:space="preserve">
+    <value>أُزيلت مقاعد</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has fewer seats from its next period on. A seat is a place for one person in the team.</comment>
   </data>
   <data name="team_audit_sign_in_not_required" xml:space="preserve">
     <value>سُمح بطرق أخرى لتسجيل الدخول</value>

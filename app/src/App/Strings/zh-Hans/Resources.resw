@@ -2365,6 +2365,10 @@
     <value>请求时间</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_rating" xml:space="preserve">
+    <value>评分(1–5)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An agent sends URnetwork’s support a private review of URnetwork. Before a number from 1 to 5, 5 the best.</comment>
+  </data>
   <data name="approval_field_reaches" xml:space="preserve">
     <value>可访问</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.</comment>
@@ -2489,6 +2493,10 @@
     <value>设置</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.</comment>
   </data>
+  <data name="approval_field_setup_minutes" xml:space="preserve">
+    <value>安装时限(分钟)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into an enclave. Before a number: the most minutes that its setup may take.</comment>
+  </data>
   <data name="approval_field_setup_sites" xml:space="preserve">
     <value>设置所需的网站</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.</comment>
@@ -2508,6 +2516,10 @@
   <data name="approval_field_socket_name" xml:space="preserve">
     <value>应答名称</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.</comment>
+  </data>
+  <data name="approval_field_spend_limit" xml:space="preserve">
+    <value>支出上限</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A teammate asks to use a session of the person’s, and this is before an amount of money: the most that the teammate’s tasks may cost.</comment>
   </data>
   <data name="approval_field_strangers" xml:space="preserve">
     <value>陌生人可以访问</value>
@@ -2644,6 +2656,10 @@
   <data name="approval_field_widens" xml:space="preserve">
     <value>此次批准的新内容</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
+  </data>
+  <data name="approval_field_worked" xml:space="preserve">
+    <value>修复有效</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. URnetwork’s support said that a problem is fixed, and an agent answers whether the fix works. Before Yes or No.</comment>
   </data>
   <data name="approval_file_again" xml:space="preserve">
     <value>再次打开</value>
@@ -3061,6 +3077,18 @@
     <value>此推送会删除 Git 服务器上的一个分支或标签。</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
   </data>
+  <data name="approval_note_does_expose" xml:space="preserve">
+    <value>你的网络策略允许的设备可以通过此处所列的设备访问此处所列的内容。</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach a port of a computer, or a range of addresses behind it. The computer, the port and the addresses each stand on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_internet" xml:space="preserve">
+    <value>你的网络策略允许的设备可以通过此处所列的设备访问互联网。</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach the whole internet through one computer, which stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_unnamed" xml:space="preserve">
+    <value>此请求没有说明此端口在哪台计算机上。它可能是此处所列设备能够访问的任何一台计算机。</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A warning beside the sentence before it: an older computer asked and didn’t say on which machine the port is, which can be itself or any other it can connect to.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>批准后会按此处的计划合并并推送这些工作。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
@@ -3409,6 +3437,10 @@
     <value>无法在此显示此消息中的文件。</value>
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
   </data>
+  <data name="approval_note_support_image" xml:space="preserve">
+    <value>此消息中的图片可能包含画面上看不到的内容，例如备注。这些内容也会一并发送，但不会在此显示。</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message with an image to URnetwork’s support. A picture’s file can hold text that nobody sees in the picture, such as a comment or where it was taken. It goes along, and this page doesn’t show it.</comment>
+  </data>
   <data name="approval_note_support_readers" xml:space="preserve">
     <value>URnetwork 客户支持及其披露说明中列出的公司会阅读此消息。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
@@ -3573,6 +3605,10 @@
     <value>建议</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.</comment>
   </data>
+  <data name="approval_word_fix_check" xml:space="preserve">
+    <value>修复确认</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the answer whether support’s fix of a problem works.</comment>
+  </data>
   <data name="approval_word_friday" xml:space="preserve">
     <value>星期五</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
@@ -3645,6 +3681,10 @@
     <value>连接到它</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.</comment>
   </data>
+  <data name="approval_word_may_prompt_agent" xml:space="preserve">
+    <value>给会话任务并停止这些任务</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate gives the session tasks and stops them. A session is one conversation of an AI agent on a device, no sign-in.</comment>
+  </data>
   <data name="approval_word_may_publish" xml:space="preserve">
     <value>在此地址发布</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.</comment>
@@ -3656,6 +3696,10 @@
   <data name="approval_word_may_run_agents" xml:space="preserve">
     <value>在那里启动智能体并答复它们</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.</comment>
+  </data>
+  <data name="approval_word_may_see_agent" xml:space="preserve">
+    <value>查看会话是在工作还是在等待</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate sees whether the session works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.</comment>
   </data>
   <data name="approval_word_merge_push" xml:space="preserve">
     <value>合并并推送</value>
@@ -3832,6 +3876,10 @@
   <data name="approval_word_ref_replaces" xml:space="preserve">
     <value>那里的提交会被替换</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
+  </data>
+  <data name="approval_word_review" xml:space="preserve">
+    <value>评价</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: an agent’s private review of URnetwork, with a rating.</comment>
   </data>
   <data name="approval_word_runs_agents" xml:space="preserve">
     <value>运行智能体</value>
@@ -32243,6 +32291,10 @@
     <value>正在等待有人允许此设备加入</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.</comment>
   </data>
+  <data name="team_audit_access_suspended" xml:space="preserve">
+    <value>已暂停访问权限</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the access of a person or a device was ended for now, and can be given back.</comment>
+  </data>
   <data name="team_audit_api_key_created" xml:space="preserve">
     <value>已创建 API 密钥</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -32295,6 +32347,10 @@
     <value>已开启为其他网站上的数据付费</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_checkout_opened" xml:space="preserve">
+    <value>已打开套餐的付款页面</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.</comment>
+  </data>
   <data name="team_audit_device_access_ended" xml:space="preserve">
     <value>设备的访问权限已终止</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -32331,6 +32387,10 @@
     <value>已更改目录组</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_indexer_restarted" xml:space="preserve">
+    <value>已重新启动索引器</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the cloud computer that keeps the team’s search index was started again.</comment>
+  </data>
   <data name="team_audit_invite_revoked" xml:space="preserve">
     <value>已撤回邀请</value>
     <comment>Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.</comment>
@@ -32362,6 +32422,30 @@
   <data name="team_audit_mail_records_fixed" xml:space="preserve">
     <value>已修复邮件记录</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_name_case_answered" xml:space="preserve">
+    <value>已在关于名称的案件中答复</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decides who gets a name, and a member said something for the network: its answer, or that it needs more days for it.</comment>
+  </data>
+  <data name="team_audit_name_case_appealed" xml:space="preserve">
+    <value>已对关于名称的决定提出申诉</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decided who gets a name, and a member appealed for the network, so another person looks at it again.</comment>
+  </data>
+  <data name="team_audit_name_claim_objected" xml:space="preserve">
+    <value>已对网络名称的申请提出异议</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: another network claimed the name of this one, and a member of this one objected.</comment>
+  </data>
+  <data name="team_audit_name_claim_withdrawn" xml:space="preserve">
+    <value>已撤回名称申请</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network took back its own claim on a name.</comment>
+  </data>
+  <data name="team_audit_name_claimed" xml:space="preserve">
+    <value>已申请网络名称</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a member claimed a name for the network. A claim is a wish for a name that may be somebody else’s: whether the network gets it shows later.</comment>
+  </data>
+  <data name="team_audit_name_moved" xml:space="preserve">
+    <value>网络名称已因申请或决定而更改</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network’s name is another one now, because a claim on a name went through or a person at URnetwork decided it. The network got the name it claimed, or lost its own to somebody else and has another in its place.</comment>
   </data>
   <data name="team_audit_network_alias_changed" xml:space="preserve">
     <value>已更改网络别名</value>
@@ -32399,6 +32483,10 @@
     <value>已请求添加成员</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_person_deadline_cleared" xml:space="preserve">
+    <value>已取消成员的登录期限</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person had to sign in through the identity provider before a deadline to keep their access. The deadline is gone, so it ends their access no more.</comment>
+  </data>
   <data name="team_audit_person_invited" xml:space="preserve">
     <value>已邀请成员</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -32430,6 +32518,10 @@
   <data name="team_audit_preapproval_added" xml:space="preserve">
     <value>已添加预先批准</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_removed" xml:space="preserve">
+    <value>已移除预先批准</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a key or a program that could let devices in by itself can’t any more.</comment>
   </data>
   <data name="team_audit_project_not_restored" xml:space="preserve">
     <value>项目未还原</value>
@@ -32486,6 +32578,14 @@
   <data name="team_audit_roles_changed" xml:space="preserve">
     <value>已更改角色</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_seats_added" xml:space="preserve">
+    <value>已添加席位</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has more seats. A seat is a place for one more person in the team.</comment>
+  </data>
+  <data name="team_audit_seats_removed" xml:space="preserve">
+    <value>已减少席位</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has fewer seats from its next period on. A seat is a place for one person in the team.</comment>
   </data>
   <data name="team_audit_sign_in_not_required" xml:space="preserve">
     <value>已允许其他登录方式</value>

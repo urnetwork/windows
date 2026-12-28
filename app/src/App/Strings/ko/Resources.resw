@@ -2357,6 +2357,10 @@
     <value>요청 시각</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_rating" xml:space="preserve">
+    <value>평점(1~5)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An agent sends URnetwork’s support a private review of URnetwork. Before a number from 1 to 5, 5 the best.</comment>
+  </data>
   <data name="approval_field_reaches" xml:space="preserve">
     <value>연결 대상</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.</comment>
@@ -2481,6 +2485,10 @@
     <value>설정</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.</comment>
   </data>
+  <data name="approval_field_setup_minutes" xml:space="preserve">
+    <value>설치 제한 시간(분)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into an enclave. Before a number: the most minutes that its setup may take.</comment>
+  </data>
   <data name="approval_field_setup_sites" xml:space="preserve">
     <value>설정에 필요한 사이트</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.</comment>
@@ -2500,6 +2508,10 @@
   <data name="approval_field_socket_name" xml:space="preserve">
     <value>응답 이름</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.</comment>
+  </data>
+  <data name="approval_field_spend_limit" xml:space="preserve">
+    <value>지출 한도</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A teammate asks to use a session of the person’s, and this is before an amount of money: the most that the teammate’s tasks may cost.</comment>
   </data>
   <data name="approval_field_strangers" xml:space="preserve">
     <value>모르는 사람도 접근할 수 있음</value>
@@ -2636,6 +2648,10 @@
   <data name="approval_field_widens" xml:space="preserve">
     <value>이번 승인에서 새로운 내용</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.</comment>
+  </data>
+  <data name="approval_field_worked" xml:space="preserve">
+    <value>수정 효과 있음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. URnetwork’s support said that a problem is fixed, and an agent answers whether the fix works. Before Yes or No.</comment>
   </data>
   <data name="approval_file_again" xml:space="preserve">
     <value>다시 열기</value>
@@ -3049,6 +3065,18 @@
     <value>이 푸시는 Git 서버의 브랜치나 태그를 삭제합니다.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
   </data>
+  <data name="approval_note_does_expose" xml:space="preserve">
+    <value>네트워크 정책이 허용하는 기기는 여기에 적힌 기기를 통해 여기에 적힌 것에 연결할 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach a port of a computer, or a range of addresses behind it. The computer, the port and the addresses each stand on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_internet" xml:space="preserve">
+    <value>네트워크 정책이 허용하는 기기는 여기에 적힌 기기를 통해 인터넷에 연결할 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach the whole internet through one computer, which stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_expose_unnamed" xml:space="preserve">
+    <value>요청에 이 포트가 어느 컴퓨터에 있는지 나와 있지 않습니다. 여기에 적힌 기기가 연결할 수 있는 어떤 컴퓨터든 될 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A warning beside the sentence before it: an older computer asked and didn’t say on which machine the port is, which can be itself or any other it can connect to.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>승인하면 여기 계획대로 이 작업이 병합되어 전송됩니다.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
@@ -3397,6 +3425,10 @@
     <value>이 메시지의 파일은 여기에서 표시할 수 없습니다.</value>
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
   </data>
+  <data name="approval_note_support_image" xml:space="preserve">
+    <value>이 메시지의 이미지에는 주석처럼 눈에 보이지 않는 내용이 들어 있을 수 있습니다. 그 내용도 함께 전송되며 여기에는 표시되지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message with an image to URnetwork’s support. A picture’s file can hold text that nobody sees in the picture, such as a comment or where it was taken. It goes along, and this page doesn’t show it.</comment>
+  </data>
   <data name="approval_note_support_readers" xml:space="preserve">
     <value>URnetwork 고객 지원과 안내문에 나온 회사들이 이 메시지를 읽습니다.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
@@ -3561,6 +3593,10 @@
     <value>제안</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.</comment>
   </data>
+  <data name="approval_word_fix_check" xml:space="preserve">
+    <value>수정 확인</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the answer whether support’s fix of a problem works.</comment>
+  </data>
   <data name="approval_word_friday" xml:space="preserve">
     <value>금요일</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
@@ -3633,6 +3669,10 @@
     <value>연결</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.</comment>
   </data>
+  <data name="approval_word_may_prompt_agent" xml:space="preserve">
+    <value>세션에 작업을 주고 중지하기</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate gives the session tasks and stops them. A session is one conversation of an AI agent on a device, no sign-in.</comment>
+  </data>
   <data name="approval_word_may_publish" xml:space="preserve">
     <value>이 주소에 게시</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.</comment>
@@ -3644,6 +3684,10 @@
   <data name="approval_word_may_run_agents" xml:space="preserve">
     <value>거기서 에이전트를 시작하고 답변</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.</comment>
+  </data>
+  <data name="approval_word_may_see_agent" xml:space="preserve">
+    <value>세션이 작업 중인지 기다리는 중인지 보기</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate sees whether the session works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.</comment>
   </data>
   <data name="approval_word_merge_push" xml:space="preserve">
     <value>병합 및 푸시</value>
@@ -3820,6 +3864,10 @@
   <data name="approval_word_ref_replaces" xml:space="preserve">
     <value>그곳의 커밋이 대체됨</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
+  </data>
+  <data name="approval_word_review" xml:space="preserve">
+    <value>리뷰</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: an agent’s private review of URnetwork, with a rating.</comment>
   </data>
   <data name="approval_word_runs_agents" xml:space="preserve">
     <value>에이전트 실행</value>
@@ -29378,6 +29426,10 @@
     <value>누군가 이 기기를 들여보내기를 기다리는 중</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.</comment>
   </data>
+  <data name="team_audit_access_suspended" xml:space="preserve">
+    <value>접근 권한이 정지됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the access of a person or a device was ended for now, and can be given back.</comment>
+  </data>
   <data name="team_audit_api_key_created" xml:space="preserve">
     <value>API 키 생성됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -29430,6 +29482,10 @@
     <value>다른 사이트의 데이터 요금 지불이 켜짐</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_checkout_opened" xml:space="preserve">
+    <value>요금제 결제 페이지 열림</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.</comment>
+  </data>
   <data name="team_audit_device_access_ended" xml:space="preserve">
     <value>기기의 액세스 종료됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -29466,6 +29522,10 @@
     <value>디렉터리 그룹 변경됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_indexer_restarted" xml:space="preserve">
+    <value>인덱서 다시 시작됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the cloud computer that keeps the team’s search index was started again.</comment>
+  </data>
   <data name="team_audit_invite_revoked" xml:space="preserve">
     <value>초대 철회됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.</comment>
@@ -29497,6 +29557,30 @@
   <data name="team_audit_mail_records_fixed" xml:space="preserve">
     <value>메일 레코드 수정됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_name_case_answered" xml:space="preserve">
+    <value>이름에 관한 사례에 답변함</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decides who gets a name, and a member said something for the network: its answer, or that it needs more days for it.</comment>
+  </data>
+  <data name="team_audit_name_case_appealed" xml:space="preserve">
+    <value>이름에 관한 결정에 이의 제기함</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person at URnetwork decided who gets a name, and a member appealed for the network, so another person looks at it again.</comment>
+  </data>
+  <data name="team_audit_name_claim_objected" xml:space="preserve">
+    <value>네트워크 이름에 대한 신청에 반대함</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: another network claimed the name of this one, and a member of this one objected.</comment>
+  </data>
+  <data name="team_audit_name_claim_withdrawn" xml:space="preserve">
+    <value>이름 신청 철회됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network took back its own claim on a name.</comment>
+  </data>
+  <data name="team_audit_name_claimed" xml:space="preserve">
+    <value>네트워크 이름 신청됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a member claimed a name for the network. A claim is a wish for a name that may be somebody else’s: whether the network gets it shows later.</comment>
+  </data>
+  <data name="team_audit_name_moved" xml:space="preserve">
+    <value>신청 또는 결정에 따라 네트워크 이름 변경됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the network’s name is another one now, because a claim on a name went through or a person at URnetwork decided it. The network got the name it claimed, or lost its own to somebody else and has another in its place.</comment>
   </data>
   <data name="team_audit_network_alias_changed" xml:space="preserve">
     <value>네트워크 별칭 변경됨</value>
@@ -29534,6 +29618,10 @@
     <value>사람 추가 요청됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
+  <data name="team_audit_person_deadline_cleared" xml:space="preserve">
+    <value>구성원의 로그인 기한 해제됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a person had to sign in through the identity provider before a deadline to keep their access. The deadline is gone, so it ends their access no more.</comment>
+  </data>
   <data name="team_audit_person_invited" xml:space="preserve">
     <value>사람 초대됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
@@ -29565,6 +29653,10 @@
   <data name="team_audit_preapproval_added" xml:space="preserve">
     <value>사전 승인 추가됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_removed" xml:space="preserve">
+    <value>사전 승인 삭제됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: a key or a program that could let devices in by itself can’t any more.</comment>
   </data>
   <data name="team_audit_project_not_restored" xml:space="preserve">
     <value>프로젝트 복원되지 않음</value>
@@ -29621,6 +29713,14 @@
   <data name="team_audit_roles_changed" xml:space="preserve">
     <value>역할 변경됨</value>
     <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_seats_added" xml:space="preserve">
+    <value>좌석 추가됨</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has more seats. A seat is a place for one more person in the team.</comment>
+  </data>
+  <data name="team_audit_seats_removed" xml:space="preserve">
+    <value>좌석 수 줄임</value>
+    <comment>Team, the audit log. What an event was, as the title of its row: the team’s plan has fewer seats from its next period on. A seat is a place for one person in the team.</comment>
   </data>
   <data name="team_audit_sign_in_not_required" xml:space="preserve">
     <value>다른 로그인 방법 허용됨</value>

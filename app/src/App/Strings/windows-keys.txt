@@ -574,6 +574,7 @@ approval_field_public_name
 approval_field_public_name_also
 approval_field_query
 approval_field_raised
+approval_field_rating
 approval_field_reaches
 approval_field_read_by
 approval_field_read_only
@@ -605,12 +606,14 @@ approval_field_secrets_removed
 approval_field_service
 approval_field_session
 approval_field_setting
+approval_field_setup_minutes
 approval_field_setup_sites
 approval_field_severity
 approval_field_shares
 approval_field_signs_out
 approval_field_size
 approval_field_socket_name
+approval_field_spend_limit
 approval_field_strangers
 approval_field_support_item
 approval_field_support_kind
@@ -645,6 +648,7 @@ approval_field_weight
 approval_field_when_busy
 approval_field_why
 approval_field_widens
+approval_field_worked
 approval_file_again
 approval_file_failed
 approval_file_open
@@ -732,6 +736,9 @@ approval_note_does_create_enclave
 approval_note_does_delete_enclave
 approval_note_does_delete_record
 approval_note_does_delete_ref
+approval_note_does_expose
+approval_note_does_expose_internet
+approval_note_does_expose_unnamed
 approval_note_does_finish_work
 approval_note_does_git_away
 approval_note_does_git_cloud
@@ -831,6 +838,7 @@ approval_note_signs_out_browsers
 approval_note_signs_out_their_browser
 approval_note_signs_out_their_browsers
 approval_note_support_files
+approval_note_support_image
 approval_note_support_readers
 approval_note_support_readers_own
 approval_note_support_readers_person
@@ -877,6 +885,7 @@ approval_word_draft_settings
 approval_word_every_day
 approval_word_everyone
 approval_word_feature
+approval_word_fix_check
 approval_word_friday
 approval_word_from_assistant
 approval_word_from_container
@@ -896,9 +905,11 @@ approval_word_it_decides
 approval_word_major
 approval_word_may_answer
 approval_word_may_connect
+approval_word_may_prompt_agent
 approval_word_may_publish
 approval_word_may_route
 approval_word_may_run_agents
+approval_word_may_see_agent
 approval_word_merge_push
 approval_word_monday
 approval_word_network_members
@@ -943,6 +954,7 @@ approval_word_ref_deletes
 approval_word_ref_moves
 approval_word_ref_new
 approval_word_ref_replaces
+approval_word_review
 approval_word_runs_agents
 approval_word_runs_search
 approval_word_same_family
@@ -7640,6 +7652,7 @@ team_ask_in
 team_ask_other_team
 team_ask_part
 team_ask_waits
+team_audit_access_suspended
 team_audit_api_key_created
 team_audit_api_key_deleted
 team_audit_app_disconnected
@@ -7653,6 +7666,7 @@ team_audit_change_proposed
 team_audit_change_signed
 team_audit_charges_off
 team_audit_charges_on
+team_audit_checkout_opened
 team_audit_device_access_ended
 team_audit_device_owner_changed
 team_audit_device_refused
@@ -7662,6 +7676,7 @@ team_audit_domain_removed
 team_audit_domain_verified
 team_audit_event
 team_audit_group_changed
+team_audit_indexer_restarted
 team_audit_invite_revoked
 team_audit_log
 team_audit_mail_off
@@ -7670,6 +7685,12 @@ team_audit_mail_records_asked
 team_audit_mail_records_changed
 team_audit_mail_records_fault
 team_audit_mail_records_fixed
+team_audit_name_case_answered
+team_audit_name_case_appealed
+team_audit_name_claim_objected
+team_audit_name_claim_withdrawn
+team_audit_name_claimed
+team_audit_name_moved
 team_audit_network_alias_changed
 team_audit_network_name_returned
 team_audit_network_renamed
@@ -7679,6 +7700,7 @@ team_audit_person_access_ended
 team_audit_person_added
 team_audit_person_approved
 team_audit_person_asked
+team_audit_person_deadline_cleared
 team_audit_person_invited
 team_audit_person_left
 team_audit_person_let_back_in
@@ -7687,6 +7709,7 @@ team_audit_person_restored
 team_audit_person_suspended
 team_audit_person_withdrawn
 team_audit_preapproval_added
+team_audit_preapproval_removed
 team_audit_project_not_restored
 team_audit_project_partly_restored
 team_audit_provider_added
@@ -7705,6 +7728,8 @@ team_audit_result
 team_audit_role_follow
 team_audit_role_leave
 team_audit_roles_changed
+team_audit_seats_added
+team_audit_seats_removed
 team_audit_sign_in_not_required
 team_audit_sign_in_repaired
 team_audit_sign_in_required
