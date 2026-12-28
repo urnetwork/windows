@@ -45,17 +45,16 @@ Style StyleNamed(std::wstring_view key) {
   return app.Resources().TryLookup(winrt::box_value(hstring{key})).try_as<Style>();
 }
 
-TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush, bool semibold = false) {
+TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush) {
   TextBlock block;
   block.Text(text);
   block.FontSize(fontSize);
   block.Foreground(brush);
   block.TextWrapping(TextWrapping::Wrap);
-  if (semibold) block.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   return block;
 }
 
-TextBlock Title(hstring const& text) { return MakeText(text, 14, colors::TextBrush(), true); }
+TextBlock Title(hstring const& text) { return MakeText(text, 14, colors::TextBrush()); }
 TextBlock Body(hstring const& text) { return MakeText(text, 12, colors::MutedBrush()); }
 TextBlock Danger(hstring const& text) { return MakeText(text, 12, colors::DangerBrush()); }
 
@@ -130,7 +129,7 @@ StackPanel AddressRow(std::string const& address) {
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(text, hstring{Widen(address)});
   row.Children().Append(text);
   Button copy;
-  copy.Padding(Thickness{6, 2, 6, 2});
+  copy.Padding(Thickness{8, 4, 8, 4});
   copy.Background(colors::MakeBrush(winrt::Windows::UI::Color{0, 0, 0, 0}));
   copy.BorderThickness(Thickness{0, 0, 0, 0});
   auto icon = Glyph(kCopyGlyph, 13, colors::MutedBrush());
@@ -183,7 +182,7 @@ Grid StatusRow(colors::ThemeColor const* dot, wchar_t const* glyph, hstring cons
   mark.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(mark, 0);
   row.Children().Append(mark);
-  auto words = MakeText(text, 12, colors::TextBrush(), true);
+  auto words = MakeText(text, 12, colors::TextBrush());
   Grid::SetColumn(words, 1);
   row.Children().Append(words);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(row, text);
@@ -318,14 +317,14 @@ FrameworkElement MakeBackupBanner(std::function<void()> open) {
   Button button;
   button.HorizontalAlignment(HorizontalAlignment::Stretch);
   button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  button.Padding(Thickness{12, 10, 12, 10});
+  button.Padding(Thickness{12, 8, 12, 8});
   button.Margin(Thickness{12, 12, 12, 4});
   button.Background(colors::CardBrush());
   button.BorderBrush(colors::MakeBrush(colors::kUrAmber));
   button.BorderThickness(Thickness{1, 1, 1, 1});
   button.CornerRadius(CornerRadius{8, 8, 8, 8});
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   ColumnDefinition lead;
   lead.Width(GridLengthHelper::Auto());
   grid.ColumnDefinitions().Append(lead);
@@ -367,7 +366,7 @@ FrameworkElement MakeFundsDisclaimer(std::string_view disclaimer, bool boxed) {
   grid.ColumnDefinitions().Append(ColumnDefinition());
   auto shield = Glyph(kShieldGlyph, 13, colors::MutedBrush());
   shield.VerticalAlignment(VerticalAlignment::Top);
-  shield.Margin(Thickness{0, 2, 0, 0});
+  shield.Margin(Thickness{0, 4, 0, 0});
   Grid::SetColumn(shield, 0);
   grid.Children().Append(shield);
   // the owner's words, from the store, word for word
@@ -436,7 +435,7 @@ FrameworkElement MakeClaimedBanner(urnet::SnClaimStatusResult const& status) {
   const std::string url = status.claim_tx_url.value_or(std::string());
   if (!url.empty()) words.Children().Append(Link(Loc("transaction"), true, [url] { OpenTransaction(url); }));
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   ColumnDefinition lead;
   lead.Width(GridLengthHelper::Auto());
   grid.ColumnDefinitions().Append(lead);
@@ -450,7 +449,7 @@ FrameworkElement MakeClaimedBanner(urnet::SnClaimStatusResult const& status) {
   Border box;
   box.Background(colors::MakeBrush(colors::WithAlpha(colors::kUrGreen, 0x1F)));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
-  box.Padding(Thickness{12, 10, 12, 10});
+  box.Padding(Thickness{12, 8, 12, 8});
   box.Child(grid);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(box, sentence);
   return box;
@@ -469,7 +468,7 @@ FrameworkElement MakeRelayRows(std::vector<snpayout::RelayRow> const& rows, std:
                                bool pendingPill) {
   if (rows.empty()) return nullptr;
   StackPanel list;
-  list.Spacing(6);
+  list.Spacing(8);
   for (auto const& row : rows) {
     Grid line;
     line.ColumnSpacing(8);
@@ -522,7 +521,7 @@ FrameworkElement MakeRelayRows(std::vector<snpayout::RelayRow> const& rows, std:
       Border pill;
       pill.Background(fill);
       pill.CornerRadius(CornerRadius{9, 9, 9, 9});
-      pill.Padding(Thickness{8, 2, 8, 2});
+      pill.Padding(Thickness{8, 4, 8, 4});
       pill.VerticalAlignment(VerticalAlignment::Center);
       pill.Child(MakeText(word, 12, ink));
       Grid::SetColumn(pill, 2);
@@ -550,7 +549,7 @@ void DrawRelaySection(StackPanel const& host, urnet::SnClaimStatusResult const& 
     auto glyph = Glyph(kRelayGlyph, 13, colors::MakeBrush(colors::kUrLightBlue));
     glyph.VerticalAlignment(VerticalAlignment::Center);
     row.Children().Append(glyph);
-    row.Children().Append(MakeText(Loc("sn_claim_relay_for_you"), 12, colors::TextBrush(), true));
+    row.Children().Append(MakeText(Loc("sn_claim_relay_for_you"), 12, colors::TextBrush()));
     add(row);
   }
   // the claimed state (4d): what URnetwork's claim paid, where, and its transaction
@@ -566,16 +565,16 @@ void DrawRelaySection(StackPanel const& host, urnet::SnClaimStatusResult const& 
     Border pill;
     pill.Background(colors::BorderBrush());
     pill.CornerRadius(CornerRadius{9, 9, 9, 9});
-    pill.Padding(Thickness{8, 2, 8, 2});
+    pill.Padding(Thickness{8, 4, 8, 4});
     pill.VerticalAlignment(VerticalAlignment::Top);
-    pill.Child(MakeText(Loc("pending_data_key"), 12, colors::TextBrush(), true));
+    pill.Child(MakeText(Loc("pending_data_key"), 12, colors::TextBrush()));
     Grid::SetColumn(pill, 0);
     row.Children().Append(pill);
     StackPanel why;
-    why.Spacing(2);
+    why.Spacing(4);
     const btkey::ReasonText reason = btkey::ReasonTextFor(
         status.reason, status.automatic_threshold_tao_rao, status.automatic_threshold_rao);
-    if (!reason.titleKey.empty()) why.Children().Append(MakeText(Loc(reason.titleKey), 12, colors::TextBrush(), true));
+    if (!reason.titleKey.empty()) why.Children().Append(MakeText(Loc(reason.titleKey), 12, colors::TextBrush()));
     switch (reason.detail) {
       case btkey::ReasonDetail::Threshold:
         why.Children().Append(Body(hstring{urnw::Format(

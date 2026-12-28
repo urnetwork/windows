@@ -83,7 +83,7 @@ kit::Item NamesItem(std::string key, std::vector<LineName> names, std::function<
                   const LineName& name = names[i];
                   controls::StackPanel line;
                   line.Orientation(controls::Orientation::Horizontal);
-                  line.Spacing(4);
+                  line.Spacing(kit::kSpaceXs);
                   const controls::TextBlock text = kit::MakeText(L"KitDetailTextStyle", name.text);
                   text.VerticalAlignment(xaml::VerticalAlignment::Center);
                   line.Children().Append(text);
@@ -96,13 +96,15 @@ kit::Item NamesItem(std::string key, std::vector<LineName> names, std::function<
                     line.Children().Append(dot);
                   }
                   if (!name.opens) {
-                    line.Margin(xaml::ThicknessHelper::FromLengths(2, 6, 2, 6));
+                    line.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceXs, kit::kSpaceS, kit::kSpaceXs, kit::kSpaceS));
                     parts.Append(line);
                     continue;
                   }
                   const controls::Button press =
                       kit::MakeButton({.run = [open, key = name.key] { open(key); }}, kit::Weight::Text);
-                  press.Padding(xaml::ThicknessHelper::FromLengths(2, 6, 2, 6));
+                  press.Padding(xaml::ThicknessHelper::FromLengths(
+                      kit::kSpaceXs - kit::kHairline, kit::kSpaceS - kit::kHairline, kit::kSpaceXs - kit::kHairline,
+                      kit::kSpaceS - kit::kHairline));
                   press.Content(line);
                   xaml::Automation::AutomationProperties::SetName(press, FactsLine({name.text, name.mark}));
                   parts.Append(press);

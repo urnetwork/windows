@@ -81,7 +81,6 @@ void WelcomeBackSheet::Build(XamlRoot const& root, urnet::ReengageWelcomeBack co
     content.Children().Append(MakeLine(Loc("reengage_welcome_back_ready"), 14, colors::TextBrush()));
   } else {
     TextBlock heading = MakeLine(Loc("email_re_r1_subject"), 16, colors::TextBrush());
-    heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     content.Children().Append(heading);
     for (const char* paragraph : paragraphs) {
       content.Children().Append(MakeLine(Loc(paragraph), 14, colors::MutedBrush()));
@@ -90,15 +89,14 @@ void WelcomeBackSheet::Build(XamlRoot const& root, urnet::ReengageWelcomeBack co
 
   // "Why did you stop?": optional, one tap, the sdk's answers in its order
   StackPanel question;
-  question.Spacing(6);
+  question.Spacing(8);
   question.Margin(ThicknessHelper::FromLengths(0, 8, 0, 0));
   TextBlock questionTitle = MakeLine(Loc("reengage_welcome_back_reasons_title"), 14, colors::TextBrush());
-  questionTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   question.Children().Append(questionTitle);
   question.Children().Append(
       MakeLine(Loc("reengage_welcome_back_reasons_hint"), 12, colors::MutedBrush()));
   answers_ = StackPanel();
-  answers_.Spacing(6);
+  answers_.Spacing(8);
   for (const std::string& reason : ReengageReasons()) {
     const char* label = reengage::ReasonButtonFor(reason);
     if (!label) continue;

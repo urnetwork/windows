@@ -439,7 +439,6 @@ void RedeemCodeSheet::Build(XamlRoot const& root) {
   redeemed.HorizontalAlignment(HorizontalAlignment::Center);
   successPanel_.Children().Append(redeemed);
   successAmountText_ = MakeText(hstring{L""}, 22, colors::TextBrush());
-  successAmountText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   successAmountText_.HorizontalAlignment(HorizontalAlignment::Center);
   successPanel_.Children().Append(successAmountText_);
   content.Children().Append(successPanel_);
@@ -564,7 +563,7 @@ StackPanel MakeDataInfoRow(hstring const& name, colors::ThemeColor const& dot,
   line.ColumnDefinitions().Append(amountColumn);
   StackPanel key;
   key.Orientation(Orientation::Horizontal);
-  key.Spacing(6);
+  key.Spacing(8);
   ShapeEllipse mark;
   mark.Width(8);
   mark.Height(8);
@@ -797,7 +796,6 @@ void UpgradeSheet::Build(XamlRoot const& root) {
 
   // "Get Pro", the same heading onboarding, Android and Apple give this sheet
   auto proTitle = MakeText(Loc("get_pro"), 28, colors::TextBrush(), true);
-  proTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   productsPanel_.Children().Append(proTitle);
   // What UR Pro adds, under the title whatever opened the sheet (owner,
   // 2026-12-21: Pro's benefits on every Get Pro sheet, "Longer, with hosted
@@ -862,7 +860,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       if (self->haloStoryboard_ && !self->closed_) self->haloStoryboard_.Begin();
     }
   });
-  plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo
+  plans.Margin(Thickness{0, 32, 0, 0});  // room for the halo
   productsPanel_.Children().Append(plans);
   plans_.onSelect = [weak = weak_from_this()](bool) {
     // the button says what the click does: the plan's for Card, the coin's
@@ -974,7 +972,6 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   Grid checkoutHeader;
   // the product name is never translated (the store marks it so; linux parity)
   auto checkoutTitle = MakeText(hstring{L"UR Pro"}, 18, colors::TextBrush());
-  checkoutTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   checkoutTitle.VerticalAlignment(VerticalAlignment::Center);
   checkoutHeader.Children().Append(checkoutTitle);
   Button checkoutClose;
@@ -1031,7 +1028,6 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   waitRing.HorizontalAlignment(HorizontalAlignment::Center);
   waitingPanel_.Children().Append(waitRing);
   auto waitTitle = MakeText(Loc("waiting_for_approval"), 18, colors::TextBrush());
-  waitTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   waitTitle.HorizontalAlignment(HorizontalAlignment::Center);
   waitingPanel_.Children().Append(waitTitle);
   // the body names where the payment is finishing: the browser (hosted) or
@@ -1054,7 +1050,6 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   StackPanel successBody;
   successBody.Spacing(8);
   auto premium = MakeText(Loc("you_re_premium"), 22, colors::MakeBrush(colors::kInverseText));
-  premium.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   successBody.Children().Append(premium);
   successBody.Children().Append(
       MakeText(Loc("thanks_for_building_the_new_internet_with_us"), 16,

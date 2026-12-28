@@ -41,5 +41,5 @@ func TestTheMoveBarHasASentenceForEachKind(t *testing.T) {
 	}
 	day := StripComments(ReadAppSource(t, "Sidecar/Shell/RelativeDay.cpp"))
 	ProvideRequire(t, "RelativeDay.cpp", day, "LOAD_LIBRARY_SEARCH_SYSTEM32")
-	ProvideRequireOrder(t, "RelativeDay.cpp", day, "if (const std::wstring text = Written(days); !text.empty())", "return DayText(")
+	ProvideRequireOrder(t, "RelativeDay.cpp", day, "if (const std::wstring text = Written(days); !text.empty())", "InSentence(DayText(")
 }

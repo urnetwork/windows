@@ -132,7 +132,7 @@ void Run(const Json& vectors) {
           "title lines " + row.dump());
   }
   Check(WithLineFeeds("a\rb\r\nc\n\r") == "a\nb\nc\n\n" && WithLineFeeds("").empty(), "every line's end is one \\n");
-  Check(BadgeTextSize(1, true) == 12 && BadgeTextSize(2, true) == 24 && BadgeTextSize(2, false) == 12,
+  Check(BadgeTextSize(1, true) == 11 && BadgeTextSize(2, true) == 22 && BadgeTextSize(2, false) == 11,
         "a tab's count grows beside the title, not on the icon");
   {
     // a list's row, the button at its end, what stands under it and the chip there

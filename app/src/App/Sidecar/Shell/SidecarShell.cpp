@@ -260,8 +260,8 @@ void SidecarShell::BuildContent() {
   toldBar_.Style(kit::StyleOf(L"UrSnackbarStyle"));
   toldBar_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
   toldBar_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
-  toldBar_.Margin(xaml::ThicknessHelper::FromUniformLength(24));
-  toldBar_.MaxWidth(480);
+  toldBar_.Margin(xaml::ThicknessHelper::FromUniformLength(kit::kSpaceXl));
+  toldBar_.MaxWidth(kit::kToldWidth);
   toldBar_.IsOpen(false);
   place(toldBar_, kContentRow, 0, 2);
   told_ = std::make_unique<urnw::kit::Snackbar>(toldBar_, frame_.nav.DispatcherQueue());

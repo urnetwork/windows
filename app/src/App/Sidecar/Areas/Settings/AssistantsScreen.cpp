@@ -327,8 +327,8 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
     add("computer", ThroughWords(assistant));
     add("end", UntilWords(assistant));
     const hstring approved = LastingApproved(assistant);
-    const hstring when = DateTimeText(assistant.approved_at_millis);
-    add("approved", approved.empty() ? when : approved, approved.empty() ? hstring{} : when);
+    add("approved", approved.empty() ? DateTimeText(assistant.approved_at_millis) : approved,
+        approved.empty() ? hstring{} : DateTimeText(assistant.approved_at_millis));
     return facts;
   }
 

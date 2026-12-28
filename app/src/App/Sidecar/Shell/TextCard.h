@@ -25,9 +25,9 @@ inline kit::Item TextCard(std::string key, std::vector<kit::hstring> paragraphs)
                   [] {
                     controls::Border card;
                     card.Style(kit::StyleOf(L"KitCardStyle"));
-                    card.Padding(xaml::ThicknessHelper::FromLengths(16, 12, 16, 12));
+                    card.Padding(xaml::ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceM, kit::kSpaceL, kit::kSpaceM));
                     controls::StackPanel lines;
-                    lines.Spacing(8);
+                    lines.Spacing(kit::kSpaceS);
                     card.Child(lines);
                     return card.as<kit::FrameworkElement>();
                   },

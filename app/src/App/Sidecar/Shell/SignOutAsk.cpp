@@ -56,6 +56,8 @@ void SignOutAsk::Opened(const std::shared_ptr<Controller>& controller) {
     return;
   }
   holder_.Open([controller] { return std::move(*controller); });
+  // before it asks: the question has the sentences for a removed computer, and Export
+  Act([](const Controller& c) { c.setShowsRemoved(true); });
   if (start_->confirmed) {
     Act([](const Controller& c) { c.askIfAnythingIsLost(); });
   } else {
@@ -89,6 +91,10 @@ void SignOutAsk::Draw(const Snapshot& now) {
                                           .unsavedWork =
                                               [this] {
                                                 Stay([follow = context_.follow] { follow(Section::Bot, {{"T85", ""}}); });
+                                              },
+                                          .storage =
+                                              [this] {
+                                                Stay([follow = context_.follow] { follow(Section::Account, {{"ST3", ""}}); });
                                               }}),
               [this] { Stay(); });
 }

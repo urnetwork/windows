@@ -839,6 +839,9 @@
     <CopyFileToFolders Include="Assets\Fonts\pp_neue_bit_bold.ttf">
       <DestinationFolders>$(OutDir)Assets\Fonts</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Fonts\pp_neue_montreal_bold.ttf">
+      <DestinationFolders>$(OutDir)Assets\Fonts</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="Assets\Fonts\pp_neue_montreal_regular.ttf">
       <DestinationFolders>$(OutDir)Assets\Fonts</DestinationFolders>
     </CopyFileToFolders>

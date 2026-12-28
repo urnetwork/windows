@@ -204,6 +204,11 @@ void Screen::ShowsBeforeNetwork() {
   ShowHostState();
 }
 
+void Screen::ShowsAfterRemoval() {
+  showsAfterRemoval_ = true;
+  ShowHostState();
+}
+
 void Screen::ShowsWithoutSidecar() {
   needsSidecar_ = false;
   ShowHostState();
@@ -278,8 +283,11 @@ bool Screen::Copy(const kit::hstring& text, bool secret) {
 }
 
 void Screen::ShowHostState() {
+  const bool removed =
+      showsAfterRemoval_ && host().daemon().networkReason == urnet::SidecarWaitingRemoved;
   const bool covered =
-      needsSidecar_ && (!host().attached() || (needsNetwork_ && !host().daemon().networkState.empty()));
+      needsSidecar_ &&
+      (!host().attached() || (needsNetwork_ && !removed && !host().daemon().networkState.empty()));
   const bool locked = covered && !host().attached() && host().daemon().actionId == kUnlock;
   if (locked && !unlock_) {
     unlock_ = std::make_shared<UnlockAsk>(
@@ -332,7 +340,10 @@ std::optional<kit::Action> NetworkAction(const DaemonView& daemon,
     if (!daemon.networkReason.empty()) return std::nullopt;
     return kit::Action{.label = Loc("set_up_action"), .run = [open] { open(account::kSetUp); }};
   }
-  if (daemon.networkReason == urnet::SidecarWaitingRemoved) return std::nullopt;
+  // what this computer kept of the storage can still be exported
+  if (daemon.networkReason == urnet::SidecarWaitingRemoved) {
+    return kit::Action{.label = Loc("account_storage"), .run = [open] { open("ST3"); }};
+  }
   if (daemon.networkReason == urnet::SidecarWaitingRestore || daemon.networkReason == urnet::SidecarWaitingRestoreWords) {
     return kit::Action{.label = Loc("continue_txt"), .run = [open] { open(account::kRestore); }};
   }
@@ -370,6 +381,15 @@ std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs ac
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
+  // what this computer kept of the storage can still be exported
+  if (daemon.signedOutStorage && (daemon.reasonId == urnet::SidecarDaemonReasonRevoked ||
+                                  daemon.reasonId == urnet::SidecarDaemonReasonNotPaired)) {
+    items.push_back({.key = "storage",
+                     .part = kit::Group{{{.key = "ST3",
+                                          .title = Loc("account_storage"),
+                                          .end = kit::End::Go(),
+                                          .press = [open = acts.open] { open("ST3"); }}}}});
+  }
   if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
     items.push_back({.key = "daemon-error", .part = kit::Note{daemon.actionLimit ? LimitText(daemon.actionLimit) : Loc(error)}});
   }

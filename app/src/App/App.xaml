@@ -87,16 +87,16 @@
                             <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59FFFFFF" />
                             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#638BFC" />
                             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlForeground" Color="#D3D3D3" />
-                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#D3D3D3" />
-                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#D3D3D3" />
+                            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#989898" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#989898" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#989898" />
                             <!-- WinUI thickens the underline to 2px on focus; android
                                  keeps 1dp and only changes its colour -->
-                            <Thickness x:Key="TextControlBorderThemeThickness">0,0,0,1</Thickness>
-                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0,0,0,1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
 
                             <!-- NavigationView paints its own content-area layer
                                  OVER the root grid's brand background, and in
@@ -281,8 +281,8 @@
                             <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#5C6066" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59101010" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59101010" />
                             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2A60FF" />
                             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlForeground" Color="#101010" />
@@ -291,8 +291,8 @@
                             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5C6066" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5C6066" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5C6066" />
-                            <Thickness x:Key="TextControlBorderThemeThickness">0,0,0,1</Thickness>
-                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0,0,0,1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
                             <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
                             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
                             <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
@@ -352,6 +352,7 @@
                    abcgravity_extended.otf        -> "ABC Gravity Extended"
                    abcgravity_extra_condensed.otf -> "ABC Gravity Extra Condensed"
                    pp_neue_montreal_regular.ttf   -> "PP Neue Montreal"
+                   pp_neue_montreal_bold.ttf      -> "PP Neue Montreal" (Bold)
                    pp_neue_bit_bold.ttf           -> "PP NeueBit"   (note: no space
                                                      in "NeueBit"; the Bold face is
                                                      the only one in the file)
@@ -366,25 +367,15 @@
             <FontFamily x:Key="UrHeadingFontFamily">ms-appx:///Assets/Fonts/abcgravity_extended.otf#ABC Gravity Extended</FontFamily>
             <FontFamily x:Key="UrHeadingCondensedFontFamily">ms-appx:///Assets/Fonts/abcgravity_extra_condensed.otf#ABC Gravity Extra Condensed</FontFamily>
             <FontFamily x:Key="UrBodyFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_regular.ttf#PP Neue Montreal</FontFamily>
+            <FontFamily x:Key="UrBodyBoldFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_bold.ttf#PP Neue Montreal</FontFamily>
             <FontFamily x:Key="UrWordmarkFontFamily">ms-appx:///Assets/Fonts/pp_neue_bit_bold.ttf#PP NeueBit</FontFamily>
 
-            <!-- ================= THE TYPE RAMP (R1) =============================
-                 The spec's Windows type ramp (Caption / Body / Body strong /
-                 Subtitle / Title), realized in the BRAND faces per the owner
-                 reconciliation, not Segoe UI Variable:
-                   * Title / Title large  -> ABC Gravity Extended. The display
-                     face is reserved for page titles, the hero and the wordmark,
-                     where a heavy brand voice belongs.
-                   * everything below Title -> PP Neue Montreal. This is the fix
-                     for the "two clashing heading styles" complaint: card SECTION
-                     HEADERS drop out of ABC Gravity (where "Provide mode" and
-                     "Connect options" were shouting at display weight beside body
-                     copy) and into Montreal at Subtitle scale, so the hierarchy
-                     is one voice sized down, not two faces competing.
-                 Sizes/line-heights are the spec's epx ramp. Montreal ships a
-                 single regular face; SemiBold is DirectWrite-synthesised, which
-                 is deliberately the only weight step used for emphasis (the spec:
-                 "semibold rather than bold"). -->
+            <!-- ================= the type ramp (DESIGNSTYLE, desktop column) ====
+                 Heading 20 on 28 and Figure 32 on 32 in the ABC Gravity faces;
+                 Title 15 on 20 in PP Neue Montreal Bold; Body 14 on 20, Detail
+                 12 on 16, Caption 11 on 16. Weight is regular; where the table
+                 says Bold the Bold file is named, and nothing is drawn heavier
+                 by the platform. -->
             <Style x:Key="UrCaptionTextStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="12" />
@@ -397,31 +388,17 @@
                 <Setter Property="LineHeight" Value="20" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
             </Style>
-            <Style x:Key="UrBodyStrongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
-                <Setter Property="FontWeight" Value="SemiBold" />
-            </Style>
-            <Style x:Key="UrBodyLargeTextStyle" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="18" />
-                <Setter Property="LineHeight" Value="24" />
-                <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
-            </Style>
             <Style x:Key="UrSubtitleTextStyle" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
+                <Setter Property="FontFamily" Value="{StaticResource UrHeadingFontFamily}" />
                 <Setter Property="FontSize" Value="20" />
                 <Setter Property="LineHeight" Value="28" />
-                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
             </Style>
             <Style x:Key="UrTitleTextStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrHeadingFontFamily}" />
-                <Setter Property="FontSize" Value="28" />
-                <Setter Property="LineHeight" Value="36" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="LineHeight" Value="28" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
-            </Style>
-            <Style x:Key="UrTitleLargeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrTitleTextStyle}">
-                <Setter Property="FontSize" Value="40" />
-                <Setter Property="LineHeight" Value="52" />
             </Style>
 
             <!-- brand palette (mirrors UrColors.h) -->
@@ -442,14 +419,8 @@
                  page's color (kRowFill) -->
             <SolidColorBrush x:Key="UrRowFillBrush" Color="#1C1C1C" />
             <SolidColorBrush x:Key="UrBorderBrush" Color="#1FFFFFFF" />
-            <!-- the same edge, one step up, for a card the pointer is over: the
-                 hover fill alone moves #1C1C1C to #242424, which is under the
-                 just-noticeable difference on most panels. -->
-            <SolidColorBrush x:Key="UrBorderStrongBrush" Color="#38FFFFFF" />
             <!-- a control's outline (kControlOutline): white at 35% -->
             <SolidColorBrush x:Key="UrControlOutlineBrush" Color="#59FFFFFF" />
-            <!-- the app's own secondary button's fill (kSecondaryFill) -->
-            <SolidColorBrush x:Key="UrSecondaryFillBrush" Color="#FFFFFF" />
             <!-- a placeholder's bar (UrSkeletonStyle) -->
             <SolidColorBrush x:Key="UrSkeletonBrush" Color="#14FFFFFF" />
             <!-- the referral crowning's cover, and the well its code sits in -->
@@ -470,7 +441,6 @@
                  the light theme's #2A60FF, where the ink is 3.8:1 -->
             <SolidColorBrush x:Key="UrOnActionBrush" Color="#101010" />
             <SolidColorBrush x:Key="UrDangerBrush" Color="#FF6C58" />
-            <SolidColorBrush x:Key="UrAccentBrush" Color="#EFF7BB" />
             <SolidColorBrush x:Key="UrGreenBrush" Color="#87FB67" />
             <SolidColorBrush x:Key="UrPinkBrush" Color="#ED8FFF" />
             <SolidColorBrush x:Key="UrCoralBrush" Color="#FF6C58" />
@@ -541,6 +511,7 @@
                          and the label silently renders in the body face. -->
                     <ContentPresenter x:Name="Presenter"
                                       Content="{TemplateBinding Content}"
+                                      TextWrapping="Wrap"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
                                       Padding="{TemplateBinding Padding}"
                                       Foreground="{TemplateBinding Foreground}"
@@ -598,6 +569,7 @@
                          and the label silently renders in the body face. -->
                     <ContentPresenter x:Name="Presenter"
                                       Content="{TemplateBinding Content}"
+                                      TextWrapping="Wrap"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
                                       Padding="{TemplateBinding Padding}"
                                       Foreground="{TemplateBinding Foreground}"
@@ -634,7 +606,7 @@
 
             <Style x:Key="UrButtonBaseStyle" TargetType="Button">
                 <Setter Property="CornerRadius" Value="12" />
-                <Setter Property="MinHeight" Value="48" />
+                <Setter Property="MinHeight" Value="36" />
                 <Setter Property="Padding" Value="16,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -654,13 +626,12 @@
                 <Setter Property="Foreground" Value="White" />
             </Style>
 
-            <!-- the app's own secondary: white on the dark page; on the light one
-                 #F1F3F7 with the hairline, since white belongs to other brands
-                 (the light theme review). The provider sign-in buttons stay white. -->
+            <!-- secondary: no fill, one control outline, the primary text (owner,
+                 28 Dec). The provider sign-in buttons stay white. -->
             <Style x:Key="UrSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
-                <Setter Property="Background" Value="{StaticResource UrSecondaryFillBrush}" />
-                <Setter Property="Foreground" Value="Black" />
-                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource UrControlOutlineBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
 
@@ -700,25 +671,27 @@
 
             <!-- URTextInputLabel: 12sp in TextMuted, 8dp above the field -->
             <Style x:Key="UrTextInputLabelStyle" TargetType="TextBlock">
+                <Setter Property="LineHeight" Value="16" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="Margin" Value="0,0,0,8" />
             </Style>
 
-            <!-- the field itself; the state colours come from the TextControl*
-                 theme resources above -->
+            <!-- an outlined field, radius 8; the state colours come from the
+                 TextControl* theme resources above -->
             <Style x:Key="UrTextInputStyle" TargetType="TextBox">
+                <Setter Property="MinHeight" Value="32" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="16" />
-                <!-- an underline must not curve at its ends -->
-                <Setter Property="CornerRadius" Value="0" />
-                <Setter Property="Padding" Value="0,0,0,8" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="12,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
 
             <!-- URInlineErrorText: bodySmall in Red400, full width -->
             <Style x:Key="UrInlineErrorTextStyle" TargetType="TextBlock">
+                <Setter Property="LineHeight" Value="16" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrErrorTextBrush}" />
@@ -741,6 +714,7 @@
                  secondaryBodyFont in textMuted. The caption above a value, the
                  supporting line under a field, a card's section label. -->
             <Style x:Key="UrLabelStyle" TargetType="TextBlock">
+                <Setter Property="LineHeight" Value="16" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
@@ -760,18 +734,9 @@
                  label ABOVE the surface is PP NeueBit 22 bold in the text colour
                  (iOS UrCard cardLabel), not the muted 12sp caption most of the
                  current cards use inside themselves. -->
-            <!-- THE EDGE. Card fill is #1C1C1C on a #101010 page: 6 levels of
-                 luminance, which is a difference the eye does not reliably
-                 resolve at panel scale. Without a border the cards did not read
-                 as objects at all and the app came out, in the owner's words,
-                 "just buttons on a black screen". kBorder (#1FFFFFFF) has been
-                 in UrColors.h since the palette landed and was applied to
-                 nothing. One hairline is the whole difference between a tint
-                 and a module. -->
+            <!-- no edge: a card is its fill (DESIGNSTYLE "Surfaces") -->
             <Style x:Key="UrCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource UrCardBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="Padding" Value="16" />
             </Style>
@@ -800,18 +765,15 @@
                  PP Neue Montreal (body face) at Body-strong scale: one voice,
                  sized for hierarchy, not a second face. -->
             <Style x:Key="UrSectionHeadingStyle" TargetType="TextBlock">
+                <Setter Property="LineHeight" Value="16" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="15" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
 
             <!-- the larger variant that names a whole panel section: Subtitle
                  scale, still Montreal. -->
-            <Style x:Key="UrPanelHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource UrSectionHeadingStyle}">
-                <Setter Property="FontSize" Value="18" />
-            </Style>
 
             <!-- ==== icons ====================================================
                  Windows 11 ships Segoe Fluent Icons, so every standard
@@ -832,7 +794,7 @@
             <!-- the leading mark on a row or a section header -->
             <Style x:Key="UrRowIconStyle" TargetType="FontIcon">
                 <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
-                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontSize" Value="24" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <!-- decoration beside a label that already says the same thing -->
@@ -867,7 +829,7 @@
 
             <Style x:Key="UrStatValueStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrHeadingCondensedFontFamily}" />
-                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontSize" Value="32" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
             </Style>
@@ -876,7 +838,6 @@
                  edges (the metric strip on a page that has no card around it) -->
             <Style x:Key="UrStatTileStyle" TargetType="Border" BasedOn="{StaticResource UrCardStyle}">
                 <Setter Property="Padding" Value="16,12" />
-                <Setter Property="CornerRadius" Value="8" />
             </Style>
 
             <!-- ==== the persistent status strip ==============================
@@ -893,7 +854,7 @@
                 <Setter Property="Background" Value="{StaticResource UrSheetBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
                 <Setter Property="BorderThickness" Value="0,1,0,0" />
-                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="Padding" Value="16,8" />
             </Style>
 
             <!-- One field of that strip: an 11sp muted caption and a 12sp value
@@ -921,12 +882,6 @@
                 <Setter Property="TextWrapping" Value="NoWrap" />
             </Style>
 
-            <Style x:Key="UrCardLabelStyle" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource UrWordmarkFontFamily}" />
-                <Setter Property="FontSize" Value="22" />
-                <Setter Property="FontWeight" Value="Bold" />
-                <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
-            </Style>
 
             <!-- A card the user can ACTIVATE is a Button, not a Border with a
                  Tapped handler. That is the whole difference between the two
@@ -943,13 +898,7 @@
             <Style x:Key="UrCardButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="{StaticResource UrCardBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
-                <!-- the same hairline UrCardStyle carries: an actionable card
-                     and a static one are the same object and must have the same
-                     edge, or the page grows two card species. The template's
-                     Root is a Grid, which in WinUI does render BorderBrush /
-                     BorderThickness / CornerRadius. -->
-                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="Padding" Value="16" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -986,16 +935,11 @@
                                         <VisualState x:Name="PointerOver">
                                             <VisualState.Setters>
                                                 <Setter Target="Root.Background" Value="{StaticResource UrCardHoverBrush}" />
-                                                <!-- #1C1C1C -> #242424 is 8 levels;
-                                                     lifting the edge as well is what
-                                                     actually reads as "this one" -->
-                                                <Setter Target="Root.BorderBrush" Value="{StaticResource UrBorderStrongBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Pressed">
                                             <VisualState.Setters>
                                                 <Setter Target="Root.Background" Value="{StaticResource UrCardPressedBrush}" />
-                                                <Setter Target="Root.BorderBrush" Value="{StaticResource UrBorderStrongBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Disabled">
@@ -1061,10 +1005,11 @@
                  underline treatment (the colours come from the TextControl*
                  theme keys, which both controls read). -->
             <Style x:Key="UrPasswordInputStyle" TargetType="PasswordBox">
+                <Setter Property="MinHeight" Value="32" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="16" />
-                <Setter Property="CornerRadius" Value="0" />
-                <Setter Property="Padding" Value="0,0,0,8" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="12,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
 
@@ -1078,7 +1023,7 @@
             <Style x:Key="UrSnackbarStyle" TargetType="InfoBar">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="IsClosable" Value="True" />
-                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="CornerRadius" Value="12" />
             </Style>
             <!-- the referral gold toast (a friend joined with your code): the
                  same snackbar mechanics on a gold-bordered surface -->
@@ -1118,9 +1063,9 @@
 
             <!-- pane metrics, in one place so every pane is the same construction -->
             <x:Double x:Key="UrPaneHeaderHeight">40</x:Double>
-            <x:Double x:Key="UrGroupHeaderHeight">28</x:Double>
-            <x:Double x:Key="UrPaneRowHeight">40</x:Double>
-            <x:Double x:Key="UrPaneListRowHeight">36</x:Double>
+            <x:Double x:Key="UrGroupHeaderHeight">32</x:Double>
+            <x:Double x:Key="UrPaneRowHeight">48</x:Double>
+            <x:Double x:Key="UrPaneListRowHeight">48</x:Double>
 
             <!-- The vertical rule BETWEEN two panes, and the horizontal one
                  between two rows. One token, two orientations: the whole
@@ -1149,10 +1094,10 @@
             <!-- its title. Montreal, small, letterspaced: chrome that names a
                  column, deliberately NOT the page-title voice. -->
             <Style x:Key="UrPaneTitleStyle" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="CharacterSpacing" Value="60" />
+                <Setter Property="LineHeight" Value="20" />
+                <Setter Property="FontFamily" Value="{StaticResource UrBodyBoldFontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="Bold" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1187,8 +1132,7 @@
 
             <Style x:Key="UrGroupHeaderTextStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="11" />
-                <Setter Property="CharacterSpacing" Value="90" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1201,7 +1145,7 @@
                  kit begins only while UISettings.AnimationsEnabled. -->
             <Style x:Key="UrSkeletonStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource UrSkeletonBrush}" />
-                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
             </Style>
@@ -1290,7 +1234,7 @@
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="MinHeight" Value="36" />
-                <Setter Property="Padding" Value="12,6,12,6" />
+                <Setter Property="Padding" Value="12,8,12,8" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1369,9 +1313,9 @@
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="MinHeight" Value="32" />
                 <Setter Property="Padding" Value="8,0" />
                 <Setter Property="Margin" Value="-8,0" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
@@ -1421,14 +1365,14 @@
             </Style>
 
             <!-- the icon-only command that rides in a pane or group header (open
-                 the editor, open the full sheet). 28px square, no chrome until
+                 the editor, open the full sheet). 32px square, no chrome until
                  hovered. Every instance MUST carry AutomationProperties.Name:
                  a glyph is not a name. -->
             <Style x:Key="UrPaneActionButtonStyle" TargetType="Button" BasedOn="{StaticResource UrPaneRowButtonStyle}">
-                <Setter Property="MinHeight" Value="24" />
-                <Setter Property="Height" Value="24" />
-                <Setter Property="MinWidth" Value="28" />
-                <Setter Property="Width" Value="28" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="Width" Value="32" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
@@ -1439,7 +1383,7 @@
             <!-- the two halves of a key/value row in a pane -->
             <Style x:Key="UrKeyTextStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1448,7 +1392,7 @@
 
             <Style x:Key="UrValueTextStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
@@ -1460,7 +1404,7 @@
             <!-- the row label in a list pane: the thing the row IS -->
             <Style x:Key="UrRowTitleStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -1474,14 +1418,14 @@
                  that a list picks ONE height and holds it. So a list of
                  explained rows is 44 throughout - including the rows in it that
                  have no explanation. -->
-            <x:Double x:Key="UrPaneRowTallHeight">44</x:Double>
+            <x:Double x:Key="UrPaneRowTallHeight">48</x:Double>
 
             <!-- The second line of a two-line pane row. Muted, 11, single line,
                  trimmed: an explanation that wrapped would break the fixed
                  height the row species exists to guarantee. -->
             <Style x:Key="UrRowNoteStyle" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource UrTextMutedBrush}" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                 <Setter Property="TextWrapping" Value="NoWrap" />
@@ -1494,7 +1438,7 @@
                  from the Border it sits in. -->
             <Style x:Key="UrPaneSearchStyle" TargetType="TextBox">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="14" />
                 <Setter Property="CornerRadius" Value="0" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Background" Value="Transparent" />
@@ -1565,37 +1509,12 @@
                 <Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="4" />
-                <Setter Property="MinHeight" Value="40" />
-                <Setter Property="Height" Value="40" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="MinHeight" Value="36" />
                 <Setter Property="Margin" Value="12,12,12,12" />
-                <Setter Property="Padding" Value="12,0" />
-                <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Padding" Value="16,8" />
             </Style>
 
-            <!-- EARNINGS / PREMIUM primary action. Same control as
-                 UrPaneActionPrimaryStyle (40px, 12px inset, 4px radius, 14sp
-                 SemiBold, #101010 label) but the fill is the pale lime kAccent:
-                 lime is reserved for earnings / contribution / premium, blue
-                 stays the action colour. The label is already
-                 UrInverseTextBrush, which is ~17:1 on #EFF7BB (vs 5.9:1 on the
-                 blue) - no foreground change. The UrButtonBaseStyle template's
-                 hover/press state layer is a wash of the FOREGROUND colour, so
-                 the dark wash works on lime unchanged. -->
-            <Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionPrimaryStyle}">
-                <!-- the content-colour wash, not the action blue's darker fills -->
-                <Setter Property="Template" Value="{StaticResource UrButtonBaseTemplate}" />
-                <Setter Property="Background" Value="{StaticResource UrAccentBrush}" />
-                <!-- the dark ink on the lime in both themes: the primary's words
-                     turn white on the light theme's blue -->
-                <Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />
-                <!-- lime is for earnings, and it carries the hairline (the light
-                     theme review) -->
-                <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-            </Style>
 
             <!-- The same control, de-emphasised: same geometry, same position,
                  no fill. This is the CONNECTED state's Disconnect.
@@ -1621,6 +1540,15 @@
                 <!-- a control's outline: ink at 35% on the light theme -->
                 <Setter Property="BorderBrush" Value="{StaticResource UrControlOutlineBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <!-- every dialog's buttons (Theme.cpp DressDialog). The platform gives a
+                 default button AccentButtonStyle, so that name is the primary. -->
+            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionPrimaryStyle}">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+            </Style>
+            <Style x:Key="UrDialogSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource UrPaneActionSecondaryStyle}">
+                <Setter Property="Margin" Value="0" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

@@ -20,8 +20,8 @@ using winrt::Windows::Foundation::IInspectable;
 
 namespace {
 
-constexpr double kToldMargin = 24;
-constexpr double kToldMaxWidth = 480;
+constexpr double kToldMargin = kit::kSpaceXl;
+constexpr double kToldMaxWidth = kit::kToldWidth;
 
 }  // namespace
 

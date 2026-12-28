@@ -46,7 +46,7 @@ using FormSnapshot = urnet::SidecarSupportFormSnapshot;
 using Automatic = urnet::SidecarSupportAutomaticViewController;
 using AutomaticSnapshot = urnet::SidecarSupportAutomaticSnapshot;
 
-constexpr double kEdge = 16;
+constexpr double kEdge = kit::kSpaceL;
 // how long after a key the message is put by, for the next controller
 constexpr std::chrono::milliseconds kKeepDelay{1000};
 
@@ -268,7 +268,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     headPlace_.Child(head_->root());
     list_.view().StandAtFoot();
     controls::Grid::SetRow(list_.root(), 1);
-    composerPlace_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 8, kEdge, kEdge));
+    composerPlace_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, kit::kSpaceS, kEdge, kEdge));
     composerPlace_.Child(composer_.root());
     composerPlace_.Visibility(xaml::Visibility::Collapsed);
     controls::Grid::SetRow(composerPlace_, 2);

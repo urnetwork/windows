@@ -9,12 +9,14 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "Sdk.h"
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::storage {
 
@@ -40,6 +42,23 @@ EnclaveActs EnclaveActsOf(EnclaveHolder* holder, std::function<void()> move,
                           std::function<void(const std::string& key)> machine);
 
 void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const EnclaveActs& acts);
+
+// The one question about a device that URnetwork's servers have as the one with the storage,
+// and that this device never heard of. The same on Full copies, at the end of a restore and
+// after Unlock: drawn into `slot` while the page's snapshot has `holder`, false where it has
+// none. `asked` is that page's note of the device in the slot, "" for none. `confirm` gets
+// the key that was drawn; `keep` runs for its own button and for Escape.
+bool AskOtherHolder(SheetSlot& slot, std::string& asked, const kit::FrameworkElement& over,
+                    const ScreenContext& context, const std::optional<urnet::SidecarStorageOtherHolder>& holder,
+                    bool busy, std::function<void(const std::string& key)> confirm, std::function<void()> keep);
+// The same for a page of the enclave's line, in a slot of its own.
+struct EnclaveHolderAsk {
+  void Draw(const kit::FrameworkElement& over, const ScreenContext& context, const EnclaveSnapshot* now,
+            EnclaveHolder* holder);
+
+  std::string asked;
+  SheetSlot slot;
+};
 
 // For the previews.
 EnclaveSnapshot SampleEnclave(const char* stateId);

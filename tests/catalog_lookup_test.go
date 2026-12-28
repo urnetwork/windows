@@ -330,8 +330,6 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 	"storage_move_offer_no_way_back": "a storage in our cloud can come home again, so nothing says that it can't",
 	"storage_move_blocked_repo_admin": "the sdk no longer writes it: the way out of a holder makes the device that takes the " +
 		"storage an admin, and storage_home_offer_admin says so before the yes",
-	"storage_apart_keeps_own":      "the first row of the way into the network's storage stands in its place (StorageJoinScreen.cpp)",
-	"storage_apart_outside":        "the first row of the way into the network's storage stands in its place (StorageJoinScreen.cpp)",
 	"storage_back_pick":            "a folder and a file each have a button of their own here (StorageBringBackScreen.cpp)",
 	"burner_cleanup_contacts":      "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",
 	"burner_cleanup_contacts_here": "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",

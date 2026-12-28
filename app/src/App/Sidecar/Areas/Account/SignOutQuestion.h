@@ -26,6 +26,8 @@ struct SignOutActs {
   std::function<void()> recoveryCode;
   std::function<void()> devices;
   std::function<void()> unsavedWork;
+  // Storage, with the export of what a removed computer still keeps
+  std::function<void()> storage;
 };
 
 // What a SheetSlot shows for a step that has a question. Cancel is the slot's.

@@ -124,10 +124,20 @@ func TestTheServerIsAskedOnlyWhenTheSignInScreenShows(t *testing.T) {
 		t.Error("LoginPage::OnChangeNetworkServer keeps the last server's sign-in services")
 	}
 	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
-	if !strings.Contains(functionBody(window, "void MainWindow::ApplyAuthState("),
-		"login_->ShowSignInMethods(!showHome);") {
-		t.Error("MainWindow::ApplyAuthState does not tell the sign-in screen when it shows and when it is gone")
+	// it is told where it is covered, by the signed-in app or by a deleted network's
+	// page, and uncovered, by the one function that does either
+	signOutRequireInOrder(t, "MainWindow::ApplyLoginRoot",
+		functionBody(window, "void MainWindow::ApplyLoginRoot()"),
+		regexp.QuoteMeta("const bool covered = HomeNav().Visibility() == Visibility::Visible || (deletedNetwork_ && deletedNetwork_->shows());"),
+		regexp.QuoteMeta("LoginRoot().Visibility(covered ? Visibility::Collapsed : Visibility::Visible);"),
+		regexp.QuoteMeta("login_->ShowSignInMethods(!covered);"))
+	if count := strings.Count(window, "login_->ShowSignInMethods("); count != 1 {
+		t.Errorf("MainWindow tells the sign-in screen from %d places, want ApplyLoginRoot alone", count)
 	}
+	signOutRequireInOrder(t, "MainWindow::ApplyAuthState",
+		functionBody(window, "void MainWindow::ApplyAuthState("),
+		regexp.QuoteMeta("HomeNav().Visibility(showHome && !accountSignInOpen_ ? Visibility::Visible : Visibility::Collapsed);"),
+		regexp.QuoteMeta("ApplyLoginRoot();"))
 }
 
 // A service the server switched off keeps its place, greyed, and takes the

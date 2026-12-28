@@ -105,7 +105,7 @@ class ThreadRowView::TextPart final : public Part {
     controls::StackPanel stack;
     title_ = kit::MakeText(L"KitDetailTextStyle", Loc("bot_run_thinking"));
     controls::Grid head = MakeAcross({0, 0});
-    head.ColumnSpacing(4);
+    head.ColumnSpacing(kit::kSpaceXs);
     foldText_ = kit::MakeText(L"KitDetailTextStyle");
     chevron_ = MakeChevron();
     PutAt(head, foldText_, 0);
@@ -237,8 +237,8 @@ class ThreadRowView::CallPart final : public Part {
     state_.VerticalAlignment(xaml::VerticalAlignment::Center);
     press_.Style(kit::StyleOf(L"KitRowButtonStyle"));
     press_.Click(Living([this](const IInspectable&, const xaml::RoutedEventArgs&) { links_.fold(key_); }));
-    plain_.Padding(xaml::ThicknessHelper::FromLengths(kCardEdge, 6, kCardEdge, 6));
-    plain_.MinHeight(48);
+    plain_.Padding(xaml::ThicknessHelper::FromLengths(kCardEdge, kit::kSpaceXs, kCardEdge, kit::kSpaceXs));
+    plain_.MinHeight(kit::kRowHeight);
     head_.VerticalAlignment(xaml::VerticalAlignment::Center);
     plain_.Child(head_);
     SetShown(press_, false);
@@ -248,7 +248,7 @@ class ThreadRowView::CallPart final : public Part {
     notAdded_ = kit::MakeText(L"KitDetailStrongTextStyle");
     for (const TextBlock& each : {mailbox_, mail_, notAdded_}) {
       each.TextWrapping(xaml::TextWrapping::Wrap);
-      each.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, 4));
+      each.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kit::kSpaceXs));
     }
     line_ = kit::MakeText(L"KitDetailTextStyle");
     line_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
@@ -257,27 +257,27 @@ class ThreadRowView::CallPart final : public Part {
                                     if (links_.calendars) links_.calendars();
                                   })},
                                  kit::Weight::Text);
-    calendars_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
+    calendars_.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceXs, 0, kit::kSpaceXs, kit::kSpaceXs));
     output_ = kit::MakeText(L"BotOutputTextStyle");
     OfferMenu(output_, links);
     controls::StackPanel out;
     out.Children().Append(output_);
     out.Children().Append(growing_.root());
     out.Children().Append(diff_);
-    out_.Padding(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, 12));
+    out_.Padding(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kit::kSpaceM));
     out_.Child(out);
     all_ = kit::MakeButton({.label = Loc("bot_agents_show_all"),
                             .run = Living([this] {
                               if (links_.output) links_.output(key_);
                             })},
                            kit::Weight::Text);
-    all_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
+    all_.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceXs, 0, kit::kSpaceXs, kit::kSpaceXs));
     stopJob_ = kit::MakeButton({.label = Loc("run_act_stop_job"),
                                 .run = Living([this] {
                                   if (links_.stopJob) links_.stopJob(jobId_);
                                 })},
                                kit::Weight::Text);
-    stopJob_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
+    stopJob_.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceXs, 0, kit::kSpaceXs, kit::kSpaceXs));
     stopping_ = kit::MakeText(L"KitDetailTextStyle");
     stopping_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
     controls::StackPanel card;
@@ -810,7 +810,7 @@ class ThreadRowView::StatusPart final : public Part {
   explicit StatusPart(const ThreadLinks& links) : links_(links) {
     more_ = kit::MakeText(L"KitDetailTextStyle");
     more_.TextWrapping(xaml::TextWrapping::Wrap);
-    words_.Spacing(4);
+    words_.Spacing(kit::kSpaceXs);
     words_.Children().Append(line_);
     words_.Children().Append(more_);
     press_.Style(kit::StyleOf(L"KitRowButtonStyle"));

@@ -617,6 +617,9 @@ class Sheet {
   // which then stands alone. `can` false: the person can't leave it now, and nothing that
   // would is shown.
   void SetLeave(const hstring& label, bool can);
+  // What it gives is here this once, and wasn't taken yet: neither Escape nor a click outside
+  // leaves it, its button does.
+  void SetGivesOnce(bool gives);
   void Close();
 
  private:
@@ -627,6 +630,7 @@ class Sheet {
   Action action_;
   hstring leave_;
   bool canLeave_ = true;
+  bool givesOnce_ = false;
   // itself, while the dialog is open
   std::shared_ptr<Sheet> open_;
 };

@@ -321,10 +321,11 @@ class TeamWebhooksScreen final : public ControllerScreen<Controller, Snapshot> {
         removes ? Say("models_remove_title", InSentence(change->url)) : Loc("team_webhook_add"), std::move(act));
     const hstring refused = RefusalText(change->error_id, change->error_message);
     if (done) {
+      parts.givesOnce = true;
       parts.items.push_back(WordsItem("once", Loc("team_secret_once")));
       parts.items.push_back(
           {.key = "made", .part = kit::Group{{CopyRow("secret", Loc("private_extender_secret"), {}, [this, text = change->secret] {
-                            Copy(winrt::to_hstring(text), true);
+                            if (Copy(winrt::to_hstring(text), true)) change_.Taken();
                           })}}});
     } else if (over) {
       AddSaid(parts.items, "over", refused, removes ? kit::Tone::Danger : kit::Tone::Caution);

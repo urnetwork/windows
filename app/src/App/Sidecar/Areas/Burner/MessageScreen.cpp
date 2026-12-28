@@ -36,8 +36,8 @@ using Mail = urnet::SidecarMailMessageViewController;
 using MailSnapshot = urnet::SidecarMailMessageSnapshot;
 using Acts = urnet::SidecarMailActList;
 
-constexpr double kGap = 12;
-constexpr double kReadableWidth = 640;
+constexpr double kGap = kit::kSpaceM;
+constexpr double kReadableWidth = kit::kReadableWidth;
 constexpr const wchar_t* kGlyphFile = L"\xE723";
 constexpr const wchar_t* kGlyphWarning = L"\xE7BA";
 
@@ -77,7 +77,7 @@ class ActBar {
       icon.Glyph(ActGlyph(acts[i].act));
       const auto words = kit::MakeText(L"BurnerActTextStyle", label);
       controls::StackPanel face;
-      face.Spacing(4);
+      face.Spacing(kit::kSpaceXs);
       face.Children().Append(icon);
       face.Children().Append(words);
       controls::Button button;
@@ -261,7 +261,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     from_.ColumnDefinitions().Append(controls::ColumnDefinition());
     from_.Children().Append(circle_.root());
     controls::StackPanel words;
-    sender_ = kit::MakeText(L"UrBodyStrongTextStyle");
+    sender_ = kit::MakeText(L"UrBodyTextStyle");
     sender_.TextWrapping(xaml::TextWrapping::Wrap);
     address_ = kit::MakeText(L"KitDetailTextStyle");
     landed_ = kit::MakeText(L"KitDetailTextStyle");
@@ -277,7 +277,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                 kit::Weight::Text);
     category_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
     // its words stand in line with those over it
-    category_.Margin(xaml::ThicknessHelper::FromLengths(-12, 0, 0, 0));
+    category_.Margin(xaml::ThicknessHelper::FromLengths(-kit::kSpaceS, 0, 0, 0));
     words.Children().Append(category_);
     controls::Grid::SetColumn(words, 1);
     from_.Children().Append(words);

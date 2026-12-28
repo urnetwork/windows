@@ -15,7 +15,7 @@ using xaml::Automation::AutomationProperties;
 
 namespace {
 
-constexpr double kControlHeight = 36;
+constexpr double kControlHeight = kit::kControlHeight;
 
 controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
   controls::ColumnDefinition column;
@@ -37,8 +37,8 @@ Composer::Composer(const hstring& automationId, Acts acts)
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   send_ = kit::MakeButton({.label = Loc("send"), .run = [this] { acts_.send(); }}, kit::Weight::Primary);
-  sending_.Width(16);
-  sending_.Height(16);
+  sending_.Width(kit::kRingSize);
+  sending_.Height(kit::kRingSize);
   sendPlace_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
   sendPlace_.Children().Append(send_);
   sendPlace_.Children().Append(sending_);

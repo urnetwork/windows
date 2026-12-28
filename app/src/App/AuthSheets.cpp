@@ -97,19 +97,17 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
 
   StackPanel content;
   content.MinWidth(sheetfit::Width(root, 400));
-  content.Spacing(10);
+  content.Spacing(8);
 
   TextBlock title;
   title.Text(Loc("your_seedphrase"));
   title.FontSize(20);
-  title.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   content.Children().Append(title);
 
   // The warning is the point of the screen, so it wears the one colour on this
   // sheet that is not text-muted.
   TextBlock warning;
   warning.Text(Loc("seedphrase_only_time"));
-  warning.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::MakeBrush(colors::kUrAmber));
   content.Children().Append(warning);
@@ -133,7 +131,7 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
 
   Grid grid;
   grid.ColumnSpacing(8);
-  grid.RowSpacing(6);
+  grid.RowSpacing(8);
   for (int c = 0; c < 2; ++c) {
     ColumnDefinition column;
     column.Width(GridLength{1, GridUnitType::Star});
@@ -145,12 +143,12 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
     Border cell;
     // a card inside the sheet
     cell.Background(colors::SheetCardBrush());
-    cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
-    cell.Padding(ThicknessHelper::FromLengths(8, 6, 8, 6));
+    cell.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+    cell.Padding(ThicknessHelper::FromLengths(8, 8, 8, 8));
 
     StackPanel row;
     row.Orientation(Orientation::Horizontal);
-    row.Spacing(6);
+    row.Spacing(8);
 
     TextBlock ordinal;
     ordinal.Text(winrt::hstring{std::to_wstring(i + 1) + L"."});
@@ -406,7 +404,7 @@ void NetworkServerSheet::Build(XamlRoot const& root) {
   auto field = [&content, this](TextBox& box, std::string_view labelKey,
                                 std::string_view helpKey, std::string const& value) {
     StackPanel group;
-    group.Spacing(2);
+    group.Spacing(4);
     box = TextBox();
     box.Header(winrt::box_value(Loc(labelKey)));
     box.Text(H(value));

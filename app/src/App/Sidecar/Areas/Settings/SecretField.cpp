@@ -22,8 +22,8 @@ namespace automation = winrt::Microsoft::UI::Xaml::Automation;
 namespace {
 
 // the kit's Field has the same
-constexpr double kFieldGap = 4;
-constexpr double kShowGap = 8;
+constexpr double kFieldGap = kit::kSpaceXs;
+constexpr double kShowGap = kit::kSpaceS;
 constexpr wchar_t kGlyphShow[] = L"\uE7B3";
 
 }  // namespace

@@ -161,7 +161,6 @@ void PlanChangeSheet::Render() {
     text.Text(hstring{LineText(line)});
     text.TextWrapping(TextWrapping::Wrap);
     text.FontSize(first ? 20 : 14);
-    if (first) text.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     text.Foreground(first ? colors::TextBrush() : colors::MutedBrush());
     lines_.Children().Append(text);
     first = false;

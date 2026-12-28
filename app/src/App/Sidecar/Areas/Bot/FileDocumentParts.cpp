@@ -79,7 +79,7 @@ void FileQueue::LogFailure() { LogWarn("sidecar: an open file did not answer"); 
 FileTools::FileTools(const kit::hstring& name) {
   LoadLook();
   line_.Orientation(controls::Orientation::Horizontal);
-  line_.Spacing(4);
+  line_.Spacing(kit::kSpaceXs);
   line_.VerticalAlignment(xaml::VerticalAlignment::Center);
   line_.XYFocusKeyboardNavigation(xaml::Input::XYFocusKeyboardNavigationMode::Enabled);
   line_.TabFocusNavigation(xaml::Input::KeyboardNavigationMode::Once);

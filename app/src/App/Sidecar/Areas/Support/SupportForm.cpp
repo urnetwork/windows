@@ -17,8 +17,8 @@ using xaml::Visibility;
 
 namespace {
 
-constexpr double kEdge = 16;
-constexpr double kTight = 8;
+constexpr double kEdge = kit::kSpaceL;
+constexpr double kTight = kit::kSpaceS;
 constexpr double kReadableWidth = 720;
 constexpr double kLinesShare = 0.4;
 

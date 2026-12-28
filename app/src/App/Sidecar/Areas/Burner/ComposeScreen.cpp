@@ -39,7 +39,7 @@ using winrt::Windows::Foundation::IInspectable;
 using Compose = urnet::SidecarMailComposeViewController;
 using ComposeSnapshot = urnet::SidecarMailComposeSnapshot;
 
-constexpr double kTight = 8;
+constexpr double kTight = kit::kSpaceS;
 // the least of it: it takes what the page has left
 constexpr int kTextLineCount = 3;
 // a message to many domains keeps room to write

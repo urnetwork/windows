@@ -69,7 +69,9 @@ kit::hstring RelativeDayText(int64_t days) {
   days = (std::max)(days, int64_t{0});
   if (const std::wstring text = Written(days); !text.empty()) return kit::hstring{text};
   const auto day = std::chrono::system_clock::now() + std::chrono::hours(24 * days);
-  return DayText(std::chrono::duration_cast<std::chrono::milliseconds>(day.time_since_epoch()).count());
+  // every use is inside a sentence, where a date keeps its own order
+  return kit::hstring{
+      InSentence(DayText(std::chrono::duration_cast<std::chrono::milliseconds>(day.time_since_epoch()).count()))};
 }
 
 }  // namespace urnw::sidecar

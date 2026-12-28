@@ -26,7 +26,7 @@ namespace {
 
 using File = urnet::SidecarSupportFile;
 
-constexpr double kTight = 8;
+constexpr double kTight = kit::kSpaceS;
 constexpr int kThumbnailSize = 72;
 constexpr int kPictureSize = 480;
 constexpr wchar_t kGlyphRemove[] = L"\uE711";

@@ -42,7 +42,7 @@ constexpr int64_t kSmallCount = 12;
 constexpr int kRowLines = 6;
 // the agents a mention may mean, before their list scrolls
 constexpr int kMentionsInView = 4;
-constexpr double kRowHeight = 48;
+constexpr double kRowHeight = kit::kRowHeight;
 // T6's word for every agent
 constexpr wchar_t kEveryone[] = L"@all";
 

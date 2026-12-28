@@ -19,7 +19,7 @@ namespace urnw::sheetparts {
 
 winrt::Microsoft::UI::Xaml::Controls::TextBlock MakeText(double fontSize,
                                                          winrt::Microsoft::UI::Xaml::Media::Brush const& brush,
-                                                         bool semibold = false);
+                                                         bool title = false);
 
 // A sheet's button: its words and a spinner after them.
 struct BusyButton {

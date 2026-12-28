@@ -31,6 +31,7 @@ static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorSigner));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorMoved));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorDone));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorLate));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorOtherHolder));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarCloudErrorEvidence));
 
 hstring LineWords(const StorageEnclaveLine& line, const EnclaveSnapshot& now) {
@@ -43,6 +44,8 @@ hstring LineWords(const StorageEnclaveLine& line, const EnclaveSnapshot& now) {
 // What was said with the error is never shown.
 hstring ErrorWords(const EnclaveSnapshot& now) {
   if (now.error_id.empty()) return {};
+  // while the question is open it says more than this would
+  if (now.other_holder && now.error_id == urnet::SidecarStorageEnclaveErrorOtherHolder) return {};
   if (const char* const key = StorageEnclaveErrorKey(now.error_id)) return Loc(key);
   return compute::CloudErrorWords(now.error_id, {}, now.cloud_id);
 }
@@ -122,6 +125,56 @@ void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const
                      .part = kit::Attention{.title = LineWords(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveMoveOut), *now),
                                             .actions = {MoveAction(acts)}}});
   }
+}
+
+bool AskOtherHolder(SheetSlot& slot, std::string& asked, const kit::FrameworkElement& over,
+                    const ScreenContext& context, const std::optional<urnet::SidecarStorageOtherHolder>& holder,
+                    bool busy, std::function<void(const std::string& key)> confirm, std::function<void()> keep) {
+  if (!holder) {
+    if (!std::exchange(asked, {}).empty()) slot.Close();
+    return false;
+  }
+  // another device is another question
+  if (asked != holder->key) {
+    slot.Close();
+    asked = holder->key;
+  }
+  const std::wstring name = holder->name.empty()
+                                ? InSentence(Say("storage_other_holder_unnamed", InSentence(holder->short_id)))
+                                : InSentence(holder->name);
+  SheetParts parts{.title = Say("storage_other_holder_title", name)};
+  parts.items.push_back(
+      {.key = "body",
+       .part = kit::Words{holder->since_millis == 0
+                              ? Say("storage_other_holder_body_undated", name)
+                              : Say("storage_other_holder_body", name, InSentence(DayText(holder->since_millis)))}});
+  parts.items.push_back({.key = "loss", .part = kit::Words{Loc("storage_other_holder_loss")}});
+  // Keep has the focus: the sheet holds what agrees until it was read
+  parts.action = {.label = Loc("storage_other_holder_confirm"),
+                  .run = [confirm = std::move(confirm), key = holder->key] { confirm(key); },
+                  .danger = true,
+                  .enabled = !busy,
+                  .busy = busy,
+                  .agrees = true};
+  parts.asked = holder->key;
+  parts.leave = Loc("storage_other_holder_keep");
+  parts.canLeave = !busy;
+  slot.Show(over, context, std::move(parts), std::move(keep));
+  return true;
+}
+
+void EnclaveHolderAsk::Draw(const kit::FrameworkElement& over, const ScreenContext& context, const EnclaveSnapshot* now,
+                            EnclaveHolder* holder) {
+  const std::optional<urnet::SidecarStorageOtherHolder> other =
+      now ? now->other_holder : std::optional<urnet::SidecarStorageOtherHolder>{};
+  AskOtherHolder(
+      slot, asked, over, context, other, false,
+      [holder](const std::string& key) {
+        if (holder) holder->Act([key](const EnclaveController& c) { c.confirmHolderLost(key); });
+      },
+      [holder] {
+        if (holder) holder->Act([](const EnclaveController& c) { c.cancelHolderLost(); });
+      });
 }
 
 EnclaveSnapshot SampleEnclave(const char* stateId) {

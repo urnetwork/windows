@@ -34,8 +34,7 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 		"kBorderStrong":      "#3D101010",
 		"kControlOutline":    "#59101010",
 		"kFocusRing":         "#0039DE",
-		"kPillFill":          "#F1F3F7",
-		"kSecondaryFill":     "#F1F3F7",
+		"kPillFill":          "#E9EBEF",
 		"kSnackbarFill":      "#101010",
 		"kSnackbarText":      "#E9EBEF",
 		"kText":              "#101010",
@@ -159,9 +158,8 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 	for key, wants := range map[string][]string{
 		"UrPrimaryButtonStyle":       {`Value="{StaticResource UrActionButtonTemplate}"`},
 		"UrPaneActionPrimaryStyle":   {`Value="{StaticResource UrActionButtonTemplate}"`},
-		"UrPaneActionEarningsStyle":  {`Value="{StaticResource UrButtonBaseTemplate}"`, `Value="{StaticResource UrAccentBrush}"`, `<Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />`},
 		"UrPaneActionSecondaryStyle": {`Value="{StaticResource UrButtonBaseTemplate}"`, `Value="{StaticResource UrControlOutlineBrush}"`},
-		"UrSecondaryButtonStyle":     {`Value="{StaticResource UrSecondaryFillBrush}"`, `<Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />`},
+		"UrSecondaryButtonStyle":     {`<Setter Property="Background" Value="Transparent" />`, `Value="{StaticResource UrControlOutlineBrush}"`},
 	} {
 		body := style(key)
 		for _, want := range wants {

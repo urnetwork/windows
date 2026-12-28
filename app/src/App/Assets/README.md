@@ -18,6 +18,7 @@ in the fallback face. These were read out of the files, not guessed:
 | `abcgravity_extended.otf` | `ABC Gravity Extended` | Regular | `headlineLarge`, `headlineSmall` |
 | `abcgravity_extra_condensed.otf` | `ABC Gravity Extra Condensed` | Regular | `headlineMedium` |
 | `pp_neue_montreal_regular.ttf` | `PP Neue Montreal` | Regular | `bodyLarge/Medium/Small` |
+| `pp_neue_montreal_bold.ttf` | `PP Neue Montreal` | Bold | the desktop page title |
 | `pp_neue_bit_bold.ttf` | `PP NeueBit` | **Bold only** | `TopBarTitleTextStyle` |
 
 Two traps in that table. Both ABC Gravity files share the *typographic* family

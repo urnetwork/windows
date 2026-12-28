@@ -189,21 +189,21 @@ void ReferralCard::Apply() {
   panel.Children().Append(halo);
 
   Border box;
-  box.CornerRadius(CornerRadius{20, 20, 20, 20});
+  box.CornerRadius(CornerRadius{12, 12, 12, 12});
   box.BorderThickness(Thickness{1, 1, 1, 1});
   box.BorderBrush(colors::MakeBrush(colors::WithAlpha(colors::kReferralGold, crowned ? 0xBF : 0x66)));
   box.Background(colors::MakeBrush(colors::kBackground));
-  box.Padding(Thickness{22, 28, 22, 28});
+  box.Padding(Thickness{24, 24, 24, 24});
   Grid boxContent;
   Border wash;
-  wash.CornerRadius(CornerRadius{19, 19, 19, 19});
-  wash.Margin(Thickness{-22, -28, -22, -28});
+  wash.CornerRadius(CornerRadius{12, 12, 12, 12});
+  wash.Margin(Thickness{-24, -24, -24, -24});
   wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kReferralGoldFill, 0x1A)));
   wash.IsHitTestVisible(false);
   boxContent.Children().Append(wash);
 
   StackPanel content;
-  content.Spacing(6);
+  content.Spacing(8);
   content.HorizontalAlignment(HorizontalAlignment::Stretch);
 
   Image frog;
@@ -215,7 +215,6 @@ void ReferralCard::Apply() {
   content.Children().Append(frog);
 
   auto kicker = MakeText(Upper(Loc("referrals")), 11, colors::ReferralGoldBrush());
-  kicker.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   kicker.CharacterSpacing(140);
   kicker.HorizontalAlignment(HorizontalAlignment::Center);
   content.Children().Append(kicker);
@@ -235,7 +234,6 @@ void ReferralCard::Apply() {
 
   if (loaded) {
     auto label = MakeText(Upper(Loc("your_referral_code")), 11, colors::MakeBrush(kPanelLabelText));
-    label.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     label.CharacterSpacing(80);
     label.HorizontalAlignment(HorizontalAlignment::Center);
     label.Margin(Thickness{0, 12, 0, 0});
@@ -258,20 +256,18 @@ void ReferralCard::Apply() {
     pill.Children().Append(dashed);
     StackPanel pillRow;
     pillRow.Orientation(Orientation::Horizontal);
-    pillRow.Spacing(10);
-    pillRow.Padding(Thickness{18, 8, 8, 8});
+    pillRow.Spacing(8);
+    pillRow.Padding(Thickness{16, 8, 8, 8});
     auto codeBlock = MakeText(H(codeText), 18, colors::ReferralGoldLightBrush());
-    codeBlock.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
     codeBlock.VerticalAlignment(VerticalAlignment::Center);
     pillRow.Children().Append(codeBlock);
     Button copy;
     copy.Content(winrt::box_value(Loc("copy")));
-    copy.CornerRadius(CornerRadius{18, 18, 18, 18});
+    copy.CornerRadius(CornerRadius{12, 12, 12, 12});
     copy.Padding(Thickness{16, 8, 16, 8});
     copy.BorderThickness(Thickness{0, 0, 0, 0});
     copy.Background(GoldGradient(colors::kReferralGoldPaleFill, colors::kReferralGoldFill));
     copy.Foreground(colors::ReferralGoldInkBrush());
-    copy.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
     // the button from the sender: a handler holding `copy` would own its own
     // button (tests/handler_self_capture_test.go)
     copy.Click([codeText](winrt::Windows::Foundation::IInspectable const& sender, auto const&) {
@@ -287,13 +283,12 @@ void ReferralCard::Apply() {
     Button share;
     share.Content(winrt::box_value(Loc("share")));
     share.HorizontalAlignment(HorizontalAlignment::Stretch);
-    share.CornerRadius(CornerRadius{22, 22, 22, 22});
+    share.CornerRadius(CornerRadius{12, 12, 12, 12});
     share.Padding(Thickness{0, 12, 0, 12});
     share.BorderThickness(Thickness{0, 0, 0, 0});
     share.Background(GoldGradient(colors::kReferralGoldPaleFill, colors::kReferralGoldFill));
     share.Foreground(colors::ReferralGoldInkBrush());
-    share.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
-    share.Margin(Thickness{0, 6, 0, 0});
+    share.Margin(Thickness{0, 8, 0, 0});
     share.Click([codeText](winrt::Windows::Foundation::IInspectable const& sender, auto const&) {
       rows::CopyToClipboard(Narrow(ReferralShareText(
           Format("referral_share_message", Widen(codeText)),
@@ -336,7 +331,7 @@ void ReferralCard::Apply() {
     const bool capped = referral->capped;
     Grid track;
     track.Height(6);
-    track.Margin(Thickness{0, 10, 0, 0});
+    track.Margin(Thickness{0, 8, 0, 0});
     track.CornerRadius(CornerRadius{3, 3, 3, 3});
     track.Background(colors::MakeBrush(colors::WithAlpha(colors::kReferralGold, 0x2E)));
     ColumnDefinition joinedColumn, freeColumn;
@@ -378,16 +373,15 @@ void ReferralCard::Apply() {
       status.Text(hstring{L"\U0001F451 " + PluralFormat("referral_crowned_congrats", total, total,
                                                          referral->earned_gib_per_day)});
       status.Foreground(colors::ReferralGoldLightBrush());
-      status.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       status.FontSize(14);
     } else {
       status.Text(Loc("referral_panel_none"));
       status.Foreground(colors::MakeBrush(kPanelNoteText));
-      status.FontSize(13);
+      status.FontSize(14);
     }
     status.TextWrapping(TextWrapping::Wrap);
     status.TextAlignment(TextAlignment::Center);
-    status.Margin(Thickness{0, 6, 0, 0});
+    status.Margin(Thickness{0, 8, 0, 0});
     content.Children().Append(status);
   }
 

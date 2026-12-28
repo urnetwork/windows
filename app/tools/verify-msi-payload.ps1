@@ -54,6 +54,7 @@ param(
     "Microsoft.ui.xaml.dll",
     "resources.pri",
     "pp_neue_montreal_regular.ttf",
+    "pp_neue_montreal_bold.ttf",
     "App.xbf",
     "vcruntime140.dll",
     "vcruntime140_1.dll",

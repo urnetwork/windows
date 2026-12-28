@@ -868,9 +868,9 @@ func TestClaimReadOrder(t *testing.T) {
 // apple (UrButton .primary, accentColor), the primary button on android
 // (URButton PRIMARY, BlueMedium), the earnings gold button on linux
 // (ur-earn-gold-button), the tile action on ur.io (actionBtn). Here that button
-// is the earnings action, UrPaneActionEarningsStyle, the primary action filled
-// with the UrAccentBrush resource: the v1 tile's Claim wears it, so the v2
-// tile's does, by the style and never by a colour of its own.
+// is the primary action, UrPaneActionPrimaryStyle: the v1 tile's Claim wears it,
+// so the v2 tile's does, by the style and never by a colour of its own. A primary
+// button is blue, the earnings one too (owner, 2026-12-28).
 func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 	misses := []string{}
 	button := func(name string) string {
@@ -891,8 +891,8 @@ func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 		misses = append(misses, `MainWindow.xaml: settlement v2's Claim wears "`+style(v2)+`" and the v1 tile's Claim "`+
 			style(v1)+`": the two are one button on every platform`)
 	}
-	if style(v2) != "UrPaneActionEarningsStyle" {
-		misses = append(misses, "MainWindow.xaml: settlement v2's Claim is not the earnings action (UrPaneActionEarningsStyle)")
+	if style(v2) != "UrPaneActionPrimaryStyle" {
+		misses = append(misses, "MainWindow.xaml: settlement v2's Claim is not the primary action (UrPaneActionPrimaryStyle)")
 	}
 	// the colour is the style's, a brush of the app's resources
 	for _, own := range []string{"Background", "Foreground", "BorderBrush"} {
@@ -900,23 +900,12 @@ func settlementV2ClaimStyleMisses(mainWindow, appXaml string) []string {
 			misses = append(misses, "MainWindow.xaml: settlement v2's Claim sets a "+own+" of its own")
 		}
 	}
-	// the content-colour wash's template, the fill, the dark ink on it in both
-	// themes (the primary's words are white on the light theme's blue), and the
-	// hairline lime carries (the light theme review), nothing of its own besides
-	if !regexp.MustCompile(`<Style x:Key="UrPaneActionEarningsStyle" TargetType="Button" BasedOn="\{StaticResource UrPaneActionPrimaryStyle\}">\s*(?:<!--(?s:.*?)-->\s*)?` +
-		`<Setter Property="Template" Value="\{StaticResource UrButtonBaseTemplate\}" />\s*` +
-		`<Setter Property="Background" Value="\{StaticResource UrAccentBrush\}" />\s*(?:<!--(?s:.*?)-->\s*)?` +
-		`<Setter Property="Foreground" Value="\{StaticResource UrInverseTextBrush\}" />\s*(?:<!--(?s:.*?)-->\s*)?` +
-		`<Setter Property="BorderBrush" Value="\{StaticResource UrBorderBrush\}" />\s*` +
-		`<Setter Property="BorderThickness" Value="1" />\s*</Style>`).MatchString(appXaml) {
-		misses = append(misses, "App.xaml: the earnings action is no longer the primary action filled with the UrAccentBrush resource")
-	}
 	return misses
 }
 
-// Settlement v2's Claim wears the earnings claim action, as the v1 tile's Claim
+// Settlement v2's Claim wears the claim action, as the v1 tile's Claim
 // above it does.
-func TestSettlementV2ClaimWearsTheEarningsAction(t *testing.T) {
+func TestSettlementV2ClaimWearsTheClaimAction(t *testing.T) {
 	for _, miss := range settlementV2ClaimStyleMisses(ReadAppSource(t, "MainWindow.xaml"), ReadAppSource(t, "App.xaml")) {
 		t.Error(miss)
 	}
@@ -924,48 +913,39 @@ func TestSettlementV2ClaimWearsTheEarningsAction(t *testing.T) {
 
 // Each of those assertions, with the change it pins taken out of a copy of the
 // markup, reports exactly that.
-func TestSettlementV2ClaimWearsTheEarningsActionCatchesEachRegression(t *testing.T) {
+func TestSettlementV2ClaimWearsTheClaimActionCatchesEachRegression(t *testing.T) {
 	sources := map[string]string{
 		"MainWindow.xaml": ReadAppSource(t, "MainWindow.xaml"),
 		"App.xaml":        ReadAppSource(t, "App.xaml"),
 	}
 	const v2Button = "<Button x:Name=\"SettlementV2ClaimButton\"\n" +
-		"                                                    Style=\"{StaticResource UrPaneActionEarningsStyle}\""
+		"                                                    Style=\"{StaticResource UrPaneActionPrimaryStyle}\""
 	const v1Button = "<Button x:Name=\"ClaimButton\"\n" +
-		"                                                    Style=\"{StaticResource UrPaneActionEarningsStyle}\""
+		"                                                    Style=\"{StaticResource UrPaneActionPrimaryStyle}\""
 	for _, control := range []struct {
 		name, file, old, new, want string
 	}{
 		{"the v2 Claim is the plain action blue", "MainWindow.xaml", v2Button,
-			strings.Replace(v2Button, "UrPaneActionEarningsStyle", "UrPaneActionPrimaryStyle", 1),
+			strings.Replace(v2Button, "UrPaneActionPrimaryStyle", "UrPaneActionSecondaryStyle", 1),
 			"the two are one button on every platform"},
 		{"the v1 Claim moves on alone", "MainWindow.xaml", v1Button,
-			strings.Replace(v1Button, "UrPaneActionEarningsStyle", "UrPaneActionSecondaryStyle", 1),
+			strings.Replace(v1Button, "UrPaneActionPrimaryStyle", "UrPaneActionSecondaryStyle", 1),
 			"the two are one button on every platform"},
-		{"both Claims leave the earnings action", "MainWindow.xaml", "UrPaneActionEarningsStyle}\"\n                                                    HorizontalAlignment=\"Stretch\"\n                                                    IsEnabled=\"False\"",
-			"UrPaneActionPrimaryStyle}\"\n                                                    HorizontalAlignment=\"Stretch\"\n                                                    IsEnabled=\"False\"",
-			"settlement v2's Claim is not the earnings action"},
+		{"both Claims leave the primary action", "MainWindow.xaml", v1Button,
+			strings.Replace(v1Button, "UrPaneActionPrimaryStyle", "UrPaneActionSecondaryStyle", 1),
+			"settlement v2's Claim is not the primary action"},
 		{"a colour of its own", "MainWindow.xaml", v2Button, v2Button + "\n                                                    Background=\"#EFF7BB\"",
 			"settlement v2's Claim sets a Background of its own"},
-		{"the earnings action's fill is written out", "App.xaml",
-			"                <Setter Property=\"Background\" Value=\"{StaticResource UrAccentBrush}\" />",
-			"                <Setter Property=\"Background\" Value=\"#EFF7BB\" />",
-			"the earnings action is no longer the primary action filled with the UrAccentBrush resource"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			mutated := map[string]string{"MainWindow.xaml": sources["MainWindow.xaml"], "App.xaml": sources["App.xaml"]}
-			count := strings.Count(mutated[control.file], control.old)
-			if control.name == "both Claims leave the earnings action" {
-				// the two Claims share these lines: both change
-				if count != 2 {
-					t.Fatalf("%s no longer has exactly two %q; update this control", control.file, control.old)
-				}
-				mutated[control.file] = strings.ReplaceAll(mutated[control.file], control.old, control.new)
-			} else {
-				if count != 1 {
-					t.Fatalf("%s no longer has exactly one %q; update this control", control.file, control.old)
-				}
-				mutated[control.file] = strings.Replace(mutated[control.file], control.old, control.new, 1)
+			if count := strings.Count(mutated[control.file], control.old); count != 1 {
+				t.Fatalf("%s no longer has exactly one %q; update this control", control.file, control.old)
+			}
+			mutated[control.file] = strings.Replace(mutated[control.file], control.old, control.new, 1)
+			if control.name == "both Claims leave the primary action" {
+				mutated[control.file] = strings.Replace(mutated[control.file], v2Button,
+					strings.Replace(v2Button, "UrPaneActionPrimaryStyle", "UrPaneActionSecondaryStyle", 1), 1)
 			}
 			for _, miss := range settlementV2ClaimStyleMisses(mutated["MainWindow.xaml"], mutated["App.xaml"]) {
 				if strings.Contains(miss, control.want) {

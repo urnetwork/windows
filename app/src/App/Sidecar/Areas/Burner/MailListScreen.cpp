@@ -29,7 +29,7 @@ using MailSnapshot = urnet::SidecarMailListSnapshot;
 
 constexpr const wchar_t* kGlyphSearch = L"\xE721";
 constexpr const wchar_t* kGlyphWrite = L"\xE70F";
-constexpr double kReadableWidth = 640;
+constexpr double kReadableWidth = kit::kReadableWidth;
 
 hstring FirstTitle(const Route& route) {
   if (route.screen == place::kAllInboxes) return Loc("burner_all_inboxes");

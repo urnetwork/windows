@@ -317,11 +317,14 @@ class TeamSignInScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (told) AddSaid(parts.items, "refused", RefusalText(sync->error_id, sync->error_message), kit::Tone::Danger);
     if (done && !sync->secret.empty()) {
+      parts.givesOnce = true;
       parts.items.push_back(WordsItem("once", Loc("team_secret_once")));
       parts.items.push_back(
           {.key = "made",
            .part = kit::Group{{CopyRow("token", title, {},
-                                       [this, text = sync->secret] { Copy(winrt::to_hstring(text), true); }),
+                                       [this, text = sync->secret] {
+                                         if (Copy(winrt::to_hstring(text), true)) sync_.Taken();
+                                       }),
                                CopyRow("address", NameText(sync->url), {},
                                        [this, text = sync->url] { Copy(winrt::to_hstring(text)); })}}});
     } else if (done && RefusalText(sync->error_id, sync->error_message).empty()) {

@@ -24,14 +24,14 @@ using xaml::Visibility;
 
 namespace {
 
-constexpr double kGap = 12;
-constexpr double kTight = 8;
+constexpr double kGap = kit::kSpaceM;
+constexpr double kTight = kit::kSpaceS;
 // a row's own padding with its focus edge, as KitRowButtonStyle's, and the circle: the
 // line's words start here, and what is under them too
-constexpr double kWordsStart = 16 + 36 + kGap;
-constexpr double kRadius = 11;
+constexpr double kWordsStart = kit::kSpaceL + kit::kControlHeight + kGap;
+constexpr double kRadius = kit::kRadiusCard - kit::kHairline;
 // between a text button's edge and its words
-constexpr double kTextButtonInset = 11;
+constexpr double kTextButtonInset = kit::kSpaceS - kit::kHairline;
 
 void SetShown(const xaml::UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
@@ -103,7 +103,7 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts)
   put(facts_, 3, 0, 4);
 
   controls::Grid line;
-  line.Margin(ThicknessHelper::FromLengths(0, 6, 0, 6));
+  line.Margin(ThicknessHelper::FromLengths(0, kit::kSpaceXs, 0, kit::kSpaceXs));
   line.ColumnSpacing(kGap);
   line.ColumnDefinitions().Append(ColumnOf(0, xaml::GridUnitType::Auto));
   line.ColumnDefinitions().Append(ColumnOf(1, xaml::GridUnitType::Star));
@@ -120,7 +120,7 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts)
   actions_ = controls::StackPanel();
   actions_.Orientation(controls::Orientation::Horizontal);
   actions_.Spacing(kTight);
-  actions_.Margin(ThicknessHelper::FromLengths(kWordsStart, 0, 16, kTight));
+  actions_.Margin(ThicknessHelper::FromLengths(kWordsStart, 0, kit::kSpaceL, kTight));
   actions_.Children().Append(code_.root());
   notSpam_ = kit::MakeButton({.label = Loc("burner_not_spam"),
                               .run =
@@ -134,7 +134,7 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts)
   root_.RowDefinitions().Append(AutoRow());
   if (still_) {
     // where the button has its words
-    line.Margin(ThicknessHelper::FromLengths(16, 10, 16, 10));
+    line.Margin(ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceS, kit::kSpaceL, kit::kSpaceS));
     line.VerticalAlignment(VerticalAlignment::Center);
     root_.Children().Append(line);
   } else {

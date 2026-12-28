@@ -21,6 +21,7 @@
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "Sidecar/Core/LeftToRight.h"
@@ -61,20 +62,16 @@ using xaml::Visibility;
 
 namespace {
 
-// UI-KIT.md's measures that code lays out with; the rest are Kit.xaml's.
-constexpr double kEdge = 16;
-constexpr double kTight = 8;
-// the least height of a row, for a pointer
-constexpr double kRowHeight = 48;
+// the measures that code lays out with are KitRules.h's; these are one part's own
+constexpr double kEdge = kSpaceL;
+constexpr double kTight = kSpaceS;
 // KitIconButtonStyle's
-constexpr double kIconButton = 36;
+constexpr double kIconButton = kControlHeight;
 // the switch itself, of WinUI's template
 constexpr double kSwitchWidth = 44;
-constexpr double kSection = 24;
-constexpr double kReadableWidth = 640;
+constexpr double kSection = kSpaceXl;
 // the width from which a pane shows the groups of a longer list all open
 constexpr double kWidePane = 600;
-constexpr double kSegmentGap = 2;
 constexpr std::chrono::milliseconds kPulse{850};
 
 constexpr const wchar_t* kGlyphBack = L"\xE72B";
@@ -488,8 +485,8 @@ Button MakeButton(const Action& action, Weight weight) {
     words.Text(action.label);
     words.Opacity(0);
     controls::ProgressRing ring;
-    ring.Width(16);
-    ring.Height(16);
+    ring.Width(kRingSize);
+    ring.Height(kRingSize);
     ring.IsActive(true);
     Grid content;
     content.Children().Append(words);
@@ -507,7 +504,7 @@ Button MakeButton(const Action& action, Weight weight) {
 
 FontIcon MakeGlyph(const hstring& glyph) {
   FontIcon icon = MakeIcon(L"KitSectionIconStyle", glyph);
-  icon.FontSize(16);
+  icon.FontSize(kGlyphSize);
   return icon;
 }
 
@@ -946,7 +943,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       if (kind == Touch::None) {
         Border still;
         still.MinHeight(kRowHeight);
-        still.Padding(ThicknessHelper::FromLengths(kEdge, 6, kEdge, 6));
+        still.Padding(ThicknessHelper::FromLengths(kEdge, kSpaceXs, kEdge, kSpaceXs));
         body_.VerticalAlignment(VerticalAlignment::Center);
         still.Child(body_);
         touch_ = still;
@@ -1176,8 +1173,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       }
       case End::Kind::Busy: {
         controls::ProgressRing ring;
-        ring.Width(16);
-        ring.Height(16);
+        ring.Width(kRingSize);
+        ring.Height(kRingSize);
         ring.IsActive(true);
         HideFromReader(ring);
         mark_.Children().Append(ring);
@@ -1187,7 +1184,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
         break;
     }
     // without a mark the words end where the row's line does
-    mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : 12, 0, 0, 0));
+    mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : kSpaceM, 0, 0, 0));
     if (words_) HideFromReader(words_);
     if (endWords_) {
       kit::SetShown(endWords_, !EndText().empty());
@@ -1199,7 +1196,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   // The buttons a row has beside its own press.
   void ShowAside(const End& end) {
     FillAside(end);
-    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, asideHost_.Children().Size() == 0 ? 0 : 4, 0));
+    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, asideHost_.Children().Size() == 0 ? 0 : kSpaceXs, 0));
   }
 
   void FillAside(const End& end) {
@@ -1515,7 +1512,7 @@ class GroupItemView final : public ItemView {
 class WordsView final : public ItemView {
  public:
   FrameworkElement root() const override { return root_; }
-  void Show(const Item& item, const Pane&) override {
+  void Show(const Item& item, const Pane& pane) override {
     if (const auto* note = std::get_if<Note>(&item.part)) {
       Write(note->text, L"KitDetailTextStyle");
       return;
@@ -1527,7 +1524,7 @@ class WordsView final : public ItemView {
       case WordsUse::Figure:
         return Write(words.text, L"KitFigureTextStyle");
       case WordsUse::Code:
-        return WriteCode(words.text);
+        return WriteCode(words.text, pane.surface);
       case WordsUse::Body:
         return Write(words.text, L"KitBodyTextStyle");
     }
@@ -1543,11 +1540,11 @@ class WordsView final : public ItemView {
     }
     SetText(text_, text);
   }
-  void WriteCode(const hstring& text) {
+  void WriteCode(const hstring& text, Surface surface) {
     if (!code_) code_ = CodeText::Make();
     if (root_.Child() != code_->root()) {
       styleKey_ = nullptr;
-      root_.Style(StyleOf(L"KitCodeStyle"));
+      root_.Style(StyleOf(surface == Surface::Sheet ? L"KitSheetCodeStyle" : L"KitCodeStyle"));
       root_.Child(code_->root());
     }
     code_->Show(text);
@@ -1563,7 +1560,7 @@ class FactsView final : public ItemView {
  public:
   explicit FactsView(Surface surface) {
     root_.Style(StyleOf(surface == Surface::Sheet ? L"KitSheetCardStyle" : L"KitCardStyle"));
-    root_.Padding(ThicknessHelper::FromLengths(kEdge, 12, kEdge, 12));
+    root_.Padding(ThicknessHelper::FromLengths(kEdge, kSpaceM, kEdge, kSpaceM));
     lines_.Spacing(kTight);
     lines_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
       if (args.PreviousSize().Width != args.NewSize().Width) Split();
@@ -1653,7 +1650,7 @@ class AttentionView final : public ItemView {
     content.Spacing(kTight);
     title_ = MakeText(L"KitAttentionTitleTextStyle");
     text_ = MakeText(L"KitDetailStrongTextStyle");
-    well_.Style(StyleOf(L"KitCodeStyle"));
+    well_.Style(StyleOf(L"KitPanelStyle"));
     well_.Child(command_->root());
     for (const UIElement& element : {UIElement{title_}, UIElement{text_}, UIElement{well_}, UIElement{bar_.root()}}) {
       content.Children().Append(element);
@@ -1661,8 +1658,11 @@ class AttentionView final : public ItemView {
     root_.Child(content);
   }
   FrameworkElement root() const override { return root_; }
-  void Show(const Item& item, const Pane&) override {
+  void Show(const Item& item, const Pane& pane) override {
     const auto& part = std::get<Attention>(item.part);
+    const bool sheet = pane.surface == Surface::Sheet;
+    root_.Style(StyleOf(sheet ? L"KitSheetAttentionStyle" : L"KitAttentionStyle"));
+    well_.Style(StyleOf(sheet ? L"KitSheetPanelStyle" : L"KitPanelStyle"));
     SetText(title_, part.title);
     SetText(text_, part.text);
     SetShown(text_, !part.text.empty());
@@ -1768,11 +1768,11 @@ class StripView final : public ItemView {
       TextBlock label = MakeText(L"KitDetailTextStyle", states[i].label);
       Border swatch;
       swatch.Style(StyleOf(StripStyleKey(states[i].tone)));
-      swatch.Width(8);
+      swatch.Width(kDotSize);
       swatch.VerticalAlignment(VerticalAlignment::Center);
       StackPanel entry;
       entry.Orientation(controls::Orientation::Horizontal);
-      entry.Spacing(4);
+      entry.Spacing(kSpaceXs);
       entry.Children().Append(swatch);
       entry.Children().Append(label);
       legend_.Children().Append(entry);
@@ -1804,7 +1804,7 @@ void TakeEdge(const controls::Control& box) {
   box.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
                          winrt::box_value(ThicknessHelper::FromUniformLength(0)));
   // the template keeps 32 for the text and starts it at the top
-  box.Padding(ThicknessHelper::FromLengths(0, 7, 0, 7));
+  box.Padding(ThicknessHelper::FromLengths(0, kFieldInset, 0, kFieldInset));
 }
 
 class SearchView final : public ItemView {
@@ -1865,7 +1865,7 @@ class SearchView final : public ItemView {
 class FieldView final : public ItemView {
  public:
   explicit FieldView(bool secret) {
-    root_.Spacing(4);
+    root_.Spacing(kSpaceXs);
     label_ = MakeText(L"KitDetailTextStyle");
     line_ = MakeText(L"KitDetailTextStyle");
     line_.VerticalAlignment(VerticalAlignment::Center);
@@ -2214,10 +2214,10 @@ class SectionsView final : public ItemView {
 
   std::shared_ptr<GroupPart> MakeGroup(const std::string& key) {
     auto part = std::make_shared<GroupPart>(surface_);
-    part->root.Spacing(4);
+    part->root.Spacing(kSpaceXs);
     part->header.Style(StyleOf(L"KitFoldButtonStyle"));
     // its words begin where the page's other titles do; its edge and padding are 4
-    part->header.Margin(ThicknessHelper::FromLengths(-4, 0, -4, 0));
+    part->header.Margin(ThicknessHelper::FromLengths(-kSpaceXs, 0, -kSpaceXs, 0));
     Grid words;
     words.ColumnSpacing(kTight);
     words.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
@@ -2343,7 +2343,7 @@ class ReadStateView final : public ItemView {
     Border card;
     card.Style(StyleOf(surface == Surface::Sheet ? L"KitSheetCardStyle" : L"KitCardStyle"));
     card.MinHeight(kRowHeight);
-    card.Padding(ThicknessHelper::FromLengths(kEdge, 6, kTight, 6));
+    card.Padding(ThicknessHelper::FromLengths(kEdge, kSpaceXs, kTight, kSpaceXs));
     card.Child(line);
     return card;
   }
@@ -2353,7 +2353,7 @@ class ReadStateView final : public ItemView {
     StackPanel whole;
     whole.Spacing(kTight);
     whole.HorizontalAlignment(HorizontalAlignment::Center);
-    whole.Margin(ThicknessHelper::FromLengths(0, 32, 0, 32));
+    whole.Margin(ThicknessHelper::FromLengths(0, kSpaceXxl, 0, kSpaceXxl));
     words_.TextAlignment(xaml::TextAlignment::Center);
     whole.Children().Append(words_);
     if (action) {
@@ -2379,7 +2379,7 @@ class ReadStateView final : public ItemView {
         Border bar;
         bar.Style(StyleOf(L"KitSkeletonStyle"));
         bar.Width(width);
-        bar.Height(bars.Children().Size() == 0 ? 14 : 10);
+        bar.Height(bars.Children().Size() == 0 ? kSpaceL : kSpaceM);
         bars.Children().Append(bar);
       }
       row.Children().Append(bars);
@@ -2642,7 +2642,7 @@ Page::Page()
 
   Grid header;
   header.MinHeight(kRowHeight);
-  header.Padding(ThicknessHelper::FromLengths(4, 0, 4, 0));
+  header.Padding(ThicknessHelper::FromLengths(kSpaceXs, 0, kSpaceXs, 0));
   header.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
   header.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
   header.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
@@ -2653,7 +2653,7 @@ Page::Page()
   });
   SetShown(back_, false);
   title_ = MakeText(L"KitTitleTextStyle");
-  title_.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  title_.Margin(ThicknessHelper::FromLengths(kSpaceM, 0, kSpaceM, 0));
   bar_ = StackPanel();
   bar_.Orientation(controls::Orientation::Horizontal);
   bar_.VerticalAlignment(VerticalAlignment::Center);
@@ -2687,7 +2687,7 @@ void Page::SetTitleWhole(bool whole) {
   title_.TextWrapping(whole ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
   title_.TextTrimming(whole ? xaml::TextTrimming::None : xaml::TextTrimming::CharacterEllipsis);
   const double over = whole ? kTight : 0;
-  title_.Margin(ThicknessHelper::FromLengths(12, over, 12, over));
+  title_.Margin(ThicknessHelper::FromLengths(kSpaceM, over, kSpaceM, over));
 }
 
 void Page::SetHead(const FrameworkElement& head) {
@@ -2815,17 +2815,30 @@ namespace {
 
 // Where every dialog of the sidecar's starts: the button that closes it has the kit's
 // shape, as the one beside it does.
-controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title) {
+controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title, double width,
+                                   dismiss::Dismissal dismissal = {}) {
   controls::ContentDialog dialog;
+  dialog.Style(StyleOf(L"KitDialogStyle"));
+  // Windows lays its own layer under the content; clear, the dialog's fill shows there too
+  dialog.Resources().Insert(winrt::box_value(L"ContentDialogTopOverlay"),
+                            xaml::Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0}));
+  const double fits = std::min(width, static_cast<double>(root.Size().Width) - 2 * kSpaceL);
+  if (0 < fits) {
+    dialog.Resources().Insert(winrt::box_value(L"ContentDialogMinWidth"), winrt::box_value(fits));
+    dialog.Resources().Insert(winrt::box_value(L"ContentDialogMaxWidth"), winrt::box_value(fits));
+  }
   dialog.XamlRoot(root);
   theme::Track(dialog);
   // it stands beside the shell in the window, and takes no direction from it
   if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
-  dialog.Title(winrt::box_value(title));
+  // a dialog's title is a Heading, not Windows' own letters
+  dialog.Title(MakeText(L"KitHeadingTextStyle", title));
+  xaml::Automation::AutomationProperties::SetName(dialog, title);
   dialog.CloseButtonStyle(StyleOf(ButtonStyleKey(Weight::Secondary, false)));
   // Windows fills a default button with its own accent, whatever style it was given; and
   // Enter in a field of a sheet must not press Cancel
   dialog.DefaultButton(controls::ContentDialogButton::None);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -2833,7 +2846,7 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
 
 controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question,
                                      const FrameworkElement& body) {
-  const controls::ContentDialog dialog = MakeDialog(root, question.title);
+  const controls::ContentDialog dialog = MakeDialog(root, question.title, kQuestionWidth);
   dialog.Content(body);
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
@@ -2848,7 +2861,7 @@ controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question&
 
 controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& title,
                                   const std::shared_ptr<Column>& column) {
-  const controls::ContentDialog dialog = MakeDialog(root, title);
+  const controls::ContentDialog dialog = MakeDialog(root, title, kSheetWidth);
   // a Sheet with an action says Cancel
   dialog.CloseButtonText(Loc("close"));
   dialog.Content(column->root());
@@ -2861,7 +2874,10 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
                                    const std::shared_ptr<Column>& column, Action action,
                                    std::function<void()> closed, const FrameworkElement& body) {
   std::shared_ptr<Sheet> sheet(new Sheet());
-  sheet->dialog_ = MakeDialog(root, title);
+  sheet->dialog_ = MakeDialog(root, title, kSheetWidth, {.allowed = [weak = std::weak_ptr<Sheet>(sheet)] {
+                                const auto self = weak.lock();
+                                return !self || (self->canLeave_ && !self->givesOnce_);
+                              }});
   sheet->working_ = controls::ProgressBar();
   sheet->working_.IsIndeterminate(true);
   Grid workingPlace;
@@ -2883,7 +2899,7 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
     const std::function<void()> run = self->action_.run;
     if (run) run();
   });
-  // Escape too
+  // whatever asks it to
   sheet->dialog_.Closing([weak = std::weak_ptr<Sheet>(sheet)](const controls::ContentDialog&,
                                                               const controls::ContentDialogClosingEventArgs& args) {
     const auto self = weak.lock();
@@ -2921,13 +2937,16 @@ void Sheet::SetAction(Action action) {
 }
 
 void Sheet::SetTitle(const hstring& title) {
-  if (winrt::unbox_value_or<hstring>(dialog_.Title(), {}) != title) dialog_.Title(winrt::box_value(title));
+  SetText(dialog_.Title().as<controls::TextBlock>(), title);
+  xaml::Automation::AutomationProperties::SetName(dialog_, title);
 }
 
 void Sheet::SetLeave(const hstring& label, bool can) {
   leave_ = label;
   canLeave_ = can;
 }
+
+void Sheet::SetGivesOnce(bool gives) { givesOnce_ = gives; }
 
 void Sheet::Close() {
   canLeave_ = true;

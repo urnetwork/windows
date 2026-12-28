@@ -21,7 +21,7 @@ constexpr double kCutHeight = 24;
 // of the next card, with the space between them
 constexpr double kMoreInView = 20;
 // under the thread's last line
-constexpr double kThreadEnd = 16;
+constexpr double kThreadEnd = kit::kSpaceL;
 
 controls::RowDefinition RowOf(xaml::GridUnitType unit) {
   controls::RowDefinition row;
@@ -58,7 +58,7 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   leadOver_.Padding(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
 
   controls::StackPanel waits;
-  waits.Spacing(12);
+  waits.Spacing(kit::kSpaceM);
   waits.Children().Append(cards_.root());
   waits.Children().Append(leadWaiting_);
   waits.Children().Append(overWaiting_);

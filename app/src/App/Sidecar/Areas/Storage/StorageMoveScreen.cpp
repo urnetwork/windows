@@ -277,9 +277,14 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     if (WaitsForEnclave() && !enclave_ && !enclaveSample_) {
-      enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(OpenEnclave, [this](const EnclaveSnapshot*) { ShowMove(); });
+      enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(OpenEnclave, [this](const EnclaveSnapshot*) {
+        ShowMove();
+        holderAsk_.Draw(root(), context(), enclave(), enclave_);
+      });
     }
     ShowMove();
+    // the question goes with the wait for the enclave
+    holderAsk_.Draw(root(), context(), enclave(), enclave_);
     if (!shown_) return;
     list().Show(shown_->list, shown_->rows);
     // the rows are the list's
@@ -658,6 +663,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   std::optional<EnclaveSnapshot> enclaveSample_;
   // last, so it closes while what it draws still stands
   SheetSlot question_;
+  EnclaveHolderAsk holderAsk_;
 };
 
 // ---- previews ------------------------------------------------------------------

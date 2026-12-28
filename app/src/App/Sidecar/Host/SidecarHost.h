@@ -68,6 +68,8 @@ struct DaemonView {
   std::optional<urnet::SidecarLimitText> actionLimit;
   // this process runs the daemon; false while the person's own ur does, or none runs
   bool inApp = false;
+  // a computer that is out of the network and still keeps its storage
+  bool signedOutStorage = false;
   // null unless it is ready or reconnecting
   std::shared_ptr<const Attached> sidecar;
   // the daemon itself, for a controller that opens from it and needs no sidecar

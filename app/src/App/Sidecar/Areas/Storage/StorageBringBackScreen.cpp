@@ -114,6 +114,7 @@ class StorageBringBackScreen final : public ControllerScreen<Controller, Snapsho
       items.push_back(WordsItem("state", Say("storage_back_let_in", InSentence(DateTimeText(now.admits_at_millis)))));
     } else if (state == urnet::SidecarStorageBringBackChoose) {
       AddMade(items, now);
+      AddLeftOut(items, now.left_out_count);
       AddRows(items, now);
       foot.push_back({.label = Say("storage_back_bring", SizeInSentence(now.chosen_byte_count)),
                       .run = [this] { Act([](const Controller& c) { c.bring(); }); },
