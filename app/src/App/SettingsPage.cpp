@@ -2940,7 +2940,7 @@ void SettingsPage::OnSignOut(IInspectable const&, RoutedEventArgs const&) {
 }
 
 void SettingsPage::CloseDeleteSheet() {
-  if (deleteSheet_) deleteSheet_->Dialog().Hide();
+  if (deleteSheet_) deleteSheet_->Dismiss();
 }
 
 void SettingsPage::SetSigningOut(bool signingOut) {
