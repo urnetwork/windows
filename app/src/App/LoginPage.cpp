@@ -712,6 +712,8 @@ winrt::fire_and_forget LoginPage::OpenGuestConversion(std::function<void(bool do
 // step. The wallet buttons and the auth-code login stay on the initial step.
 
 void LoginPage::ShowLoginStep(LoginStep step) {
+  // the password from a sign-up is held for its code step alone
+  if (loginStep_ == LoginStep::Verify && step != LoginStep::Verify) Sdk().DropSignUpPassword();
   loginStep_ = step;
   const bool switching = switchingNetwork_ && step == LoginStep::Initial;
   w_.NetworkSwitchPanel().Visibility(switching ? Visibility::Visible : Visibility::Collapsed);
@@ -1331,7 +1333,10 @@ void LoginPage::RegisterDevice(signup::Step step, std::function<void(signup::Ans
       auto& page = self->login();
       switch (step) {
         case signup::Step::Create: page.createAnswer_ = r; break;
-        case signup::Step::Verify: page.verifyAnswer_ = r; break;
+        case signup::Step::Verify:
+          page.verifyAnswer_ = r;
+          if (r.ok) self->SetSignUpPasswordRetired(page.passwordRetired_);
+          break;
         case signup::Step::Instant:
           page.instantAnswerError_ = r.error;
           page.instantAnswerRefusalText_ = r.refusalText;
@@ -1499,6 +1504,7 @@ void LoginPage::EnterVerifyStep(std::string const& userAuth) {
   // a new verify step's flow, for the account the code is for
   verifyFlow_->Reset();
   verifyAnswer_ = urnw::AuthResult{};
+  passwordRetired_ = false;
   w_.VerifyCodeBox().Text(L"");
   w_.VerifyButton().IsEnabled(false);
   w_.VerifyInfo().IsOpen(false);
@@ -1546,6 +1552,8 @@ void LoginPage::SubmitVerify(std::function<void(signup::Answer)> done) {
       if (!self) return;
       auto& page = self->login();
       page.verifyAnswer_ = r;
+      page.passwordRetired_ = r.passwordRetired;
+      if (r.ok) self->SetSignUpPasswordRetired(page.passwordRetired_);
       if (done) done(AnswerOf(r));
       if (!r.ok) {
         // clear the entered code so retyping can resubmit (macOS parity)
