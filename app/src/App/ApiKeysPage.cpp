@@ -83,7 +83,7 @@ TextBlock MakeLine(std::string const& text, wchar_t const* style, std::string co
 // Prose on the pane's rhythm: the row inset and hairline, wrapping allowed.
 TextBlock AppendProse(Panel const& host, hstring const& text, Media::Brush const& brush) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   TextBlock prose;
@@ -147,7 +147,7 @@ void ApiKeyCreateSheet::Build(XamlRoot const& root) {
 
   StackPanel content;
   content.MinWidth(sheetfit::Width(root, 400));
-  content.Spacing(10);
+  content.Spacing(8);
 
   // the name step: the key's name, required here although a key made through
   // the API may have none
@@ -184,13 +184,12 @@ void ApiKeyCreateSheet::Build(XamlRoot const& root) {
 
   // the created step: the warning, the key once, and its copy
   createdPanel_ = StackPanel();
-  createdPanel_.Spacing(10);
+  createdPanel_.Spacing(8);
   createdPanel_.Visibility(Visibility::Collapsed);
   // The warning is the point of the step, so it wears the one colour here
   // that is not text-muted (the seedphrase sheet's).
   TextBlock warning;
   warning.Text(Loc("api_keys_created_warning"));
-  warning.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::MakeBrush(colors::kUrAmber));
   createdPanel_.Children().Append(warning);
@@ -431,19 +430,19 @@ void ApiKeysPage::Build() {
   // the intro and the API reference, then Create, above the list
   auto host = w_.ApiKeysIntroHost();
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   StackPanel intro;
   intro.Spacing(4);
   introText_ = TextBlock();
-  introText_.FontSize(13);
+  introText_.FontSize(14);
   introText_.TextWrapping(TextWrapping::Wrap);
   introText_.Foreground(colors::MutedBrush());
   intro.Children().Append(introText_);
   docsLink_ = HyperlinkButton();
   docsLink_.NavigateUri(winrt::Windows::Foundation::Uri(apikeys::kDocsUrl));
-  docsLink_.FontSize(13);
+  docsLink_.FontSize(14);
   docsLink_.Padding(ThicknessHelper::FromLengths(0, 0, 0, 0));
   intro.Children().Append(docsLink_);
   box.Child(intro);
@@ -626,7 +625,7 @@ void ApiKeysPage::RenderBody(apikeys::View const& view) {
 void ApiKeysPage::AppendRow(Panel const& host, apikeys::Row const& row) {
   Border box;
   box.MinHeight(kRowMinHeight);
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
 
@@ -644,7 +643,7 @@ void ApiKeysPage::AppendRow(Panel const& host, apikeys::Row const& row) {
   grid.Children().Append(mark);
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(text, 1);
   // the name, or "Unnamed key"
