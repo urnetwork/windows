@@ -43,9 +43,16 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_device_choose"},
     {"storage_device_offer_admin", {StorageSays::Name}},
     {"storage_device_offer_enclave", {StorageSays::Name}},
+    {"storage_device_offer_enclave_ends", {StorageSays::Name, StorageSays::Day}},
+    {"storage_device_offer_enclave_ends_title", {StorageSays::Day}},
+    {"storage_device_offer_enclave_keep_on"},
+    {"storage_device_offer_enclave_locks", {StorageSays::Name}},
+    {"storage_device_offer_enclave_restart", {StorageSays::Name}},
+    {"storage_device_offer_enclave_two_devices"},
     {"storage_device_offer_one_copy", {StorageSays::Name}},
     {"storage_device_offer_reach", {StorageSays::Name}},
     {"storage_device_offer_reach_phone", {StorageSays::Name}},
+    {"storage_device_offer_servers"},
     {"storage_device_offer_size", {StorageSays::Name, StorageSays::Size}},
     {"storage_device_row"},
     {"storage_device_wait", {StorageSays::Name}},
@@ -98,6 +105,9 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_done", {StorageSays::Size, StorageSays::Place}},
     {"storage_move_done_by", {StorageSays::Name}},
     {"storage_move_done_by_phone", {StorageSays::Name}},
+    {"storage_move_enclave_back"},
+    {"storage_move_enclave_gone", {StorageSays::Name}},
+    {"storage_move_enclave_unconfirmed", {StorageSays::Name}},
     {"storage_move_heard", {StorageSays::Time}},
     {"storage_move_kept", {StorageSays::Size}},
     {"storage_move_kept_until"},
@@ -135,6 +145,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_offer_way_back"},
     {"storage_move_open_there", {StorageSays::Name}},
     {"storage_move_paused"},
+    {"storage_move_place_lost", {StorageSays::Name}},
     {"storage_move_readers", {StorageSays::Names}},
     {"storage_move_readmit"},
     {"storage_move_reconnect", {StorageSays::Names}},
@@ -145,6 +156,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_stopped"},
     {"storage_move_stopped_there", {StorageSays::Name}},
     {"storage_move_switch"},
+    {"storage_move_then_servers"},
     {"storage_move_time_left", {StorageSays::Duration}},
     {"storage_move_title"},
     {"storage_move_together"},
@@ -154,6 +166,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_wait_approval"},
     {"storage_move_wait_connection"},
     {"storage_move_wait_credit", {StorageSays::Amount}},
+    {"storage_move_wait_enclave", {StorageSays::Name}},
     {"storage_move_wait_first"},
     {"storage_move_wait_payment"},
     {"storage_move_wait_room"},
@@ -195,8 +208,11 @@ inline constexpr std::string_view kStorageButtonWords[] = {
     "account_compute_balance",
     "cancel",
     "done",
+    "enclave_reopen_unlock",
     "not_now",
     "retry",
+    "storage_copy_title",
+    "storage_device_offer_enclave_add_device",
     "storage_end_renew",
     "storage_home_row",
     "storage_home_second_export",
@@ -239,9 +255,24 @@ constexpr StorageTone StorageToneOf(std::string_view id) {
   return StorageTone::Text;
 }
 
-// What a button does: the sdk's own work (Press), or a page of this app's. A button whose
-// action isn't known here isn't drawn.
-enum class StorageAct { Unknown, Press, Leave, Plan, Payment, Credit, Home, Takeout, Export, Support };
+// What a button does: the sdk's own work (Press), or a page of this app's. Unlock opens the
+// enclave that a move waits for, by that enclave's own controller. A button whose action isn't
+// known here isn't drawn.
+enum class StorageAct {
+  Unknown,
+  Press,
+  Leave,
+  Plan,
+  Payment,
+  Credit,
+  Home,
+  Takeout,
+  Export,
+  Support,
+  Devices,
+  Copies,
+  Unlock,
+};
 
 constexpr StorageAct StorageActOf(std::string_view id) {
   for (const std::string_view own : {"start", "pause", "resume", "cancel", "refresh", "mobile_data", "pause_session",
@@ -256,6 +287,9 @@ constexpr StorageAct StorageActOf(std::string_view id) {
   if (id == "open_takeout") return StorageAct::Takeout;
   if (id == "open_export") return StorageAct::Export;
   if (id == "open_support") return StorageAct::Support;
+  if (id == "open_devices") return StorageAct::Devices;
+  if (id == "open_copies") return StorageAct::Copies;
+  if (id == "unlock_enclave") return StorageAct::Unlock;
   return StorageAct::Unknown;
 }
 

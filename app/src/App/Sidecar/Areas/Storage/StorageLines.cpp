@@ -50,6 +50,9 @@ static_assert(StorageActOf(urnet::SidecarStorageActionOpenHome) == StorageAct::H
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenTakeout) == StorageAct::Takeout);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenExport) == StorageAct::Export);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenSupport) == StorageAct::Support);
+static_assert(StorageActOf(urnet::SidecarStorageActionOpenDevices) == StorageAct::Devices);
+static_assert(StorageActOf(urnet::SidecarStorageActionOpenCopies) == StorageAct::Copies);
+static_assert(StorageActOf(urnet::SidecarStorageActionUnlockEnclave) == StorageAct::Unlock);
 
 // In whole minutes, and past ninety of them in hours.
 hstring LengthText(int64_t millis) {
@@ -84,7 +87,7 @@ std::wstring PartText(StorageSays says, const SaidLine& line, const SaidPlace& p
     case StorageSays::Button:
       return InSentence(ButtonText(line.button_word_id));
     case StorageSays::Place:
-      return InSentence(place.name.empty() ? Loc("storage_hosted") : place.name);
+      return InSentence(place.name.empty() ? Loc("app_name") : place.name);
   }
   return {};
 }
@@ -202,7 +205,7 @@ void AddLines(std::vector<kit::Item>& items, const std::string& key, const std::
 }
 
 SaidActions ActionsOf(const std::vector<SaidButton>& buttons, const std::string& busyId,
-                      const std::function<void(const SaidButton&)>& press) {
+                      const std::function<void(const SaidButton&)>& press, const UnlockStands& unlock) {
   SaidActions actions;
   for (const SaidButton& button : buttons) {
     const StorageAct act = StorageActOf(button.action_id);
@@ -214,6 +217,10 @@ SaidActions ActionsOf(const std::vector<SaidButton>& buttons, const std::string&
                        .enabled = button.enabled && busyId.empty(),
                        .busy = !busyId.empty() && busyId == button.action_id,
                        .plain = !button.primary};
+    if (act == StorageAct::Unlock) {
+      action.enabled = button.enabled && unlock.can && !unlock.busy;
+      action.busy = unlock.busy;
+    }
     if (button.primary) {
       actions.foot.insert(actions.foot.begin(), std::move(action));
     } else if (act == StorageAct::Leave) {
@@ -235,12 +242,12 @@ SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace
     lines.erase(lines.begin());
   }
   AddLines(parts.items, "question", lines, place);
-  // where something is lost, the yes waits until all of it was in view
+  // the yes waits until all of it was in view
   parts.action = {.label = ButtonText(button.word_id),
                   .run = std::move(run),
                   .danger = button.danger,
                   .enabled = button.enabled,
-                  .agrees = button.danger};
+                  .agrees = true};
   // "" is the sheet's own Cancel
   parts.leave = ButtonText(button.stay_word_id);
   return parts;
@@ -265,11 +272,18 @@ bool OpenPageOf(const ScreenContext& context, const std::string& actionId) {
     case StorageAct::Export:
       context.open({"ST3", kStorageExport});
       return true;
+    case StorageAct::Devices:
+      context.open({"other_devices", ""});
+      return true;
+    case StorageAct::Copies:
+      context.open({kStorageCopies, ""});
+      return true;
     case StorageAct::Unknown:
     case StorageAct::Press:
     case StorageAct::Leave:
     case StorageAct::Payment:
     case StorageAct::Support:
+    case StorageAct::Unlock:
       break;
   }
   return false;

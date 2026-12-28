@@ -84,6 +84,8 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     } else if (0 < now.away_since_millis) {
       items.push_back(
           WordsItem("holder", Say("storage_copy_away", holder, InSentence(bot::ClockText(now.away_since_millis)))));
+      // an enclave that restarted has everything still: using a copy in its place would lose the rest
+      if (now.holder_locked) AddSaid(items, "holder-locked", Say("storage_copy_holder_locked", holder), kit::Tone::Caution);
     }
     const std::wstring next = InSentence(DeviceName(now.take_over_name));
     if (now.take_over_id == urnet::SidecarStorageTakeOverDone) {
@@ -304,6 +306,10 @@ void AddStorageCopies(Areas& areas) {
   away.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
   away.rows->at(0).can_remove = true;
   add("storage-copies-away", away);
+  Snapshot locked = away;
+  locked.holder_locked = true;
+  locked.rows->at(2).state_id = urnet::SidecarStorageCopyLeft;
+  add("storage-copies-locked", locked);
   away.sign_out_hint_id = urnet::SidecarSignOutHintUnless;
   away.take_over_question = Question{.question_version = 1,
                                      .key = "1",

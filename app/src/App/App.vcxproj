@@ -891,6 +891,7 @@
     <ClInclude Include="Sidecar\Core\SearchEngineWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />
+    <ClInclude Include="Sidecar\Core\StorageEnclaveWords.h" />
     <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
     <ClInclude Include="Sidecar\Core\RecordEraseWords.h" />
     <ClInclude Include="Sidecar\Core\TemplateRepositoryWords.h" />
@@ -1354,6 +1355,7 @@
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageEnclave.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
@@ -1373,6 +1375,7 @@
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageEnclave.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
@@ -1411,6 +1414,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\LastingWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SecretSave.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\RemovedDeletions.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirm.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirmScreen.cpp" />
@@ -1439,6 +1443,7 @@
     <!-- header-only and WinRT-free: tools/sidecar-settings-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInputRules.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SecretField.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\SecretSave.h" />
     <ClInclude Include="Sidecar\Areas\Settings\LastingWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">

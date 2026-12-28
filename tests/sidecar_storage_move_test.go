@@ -43,6 +43,14 @@ func TestSidecarStorageMovePressesWhatWasDrawn(t *testing.T) {
 	// the devices to turn on first, and what can't be kept, stand over the button
 	show := memberBody(t, page, "void ShowMove() {")
 	requireInOrder(t, "ShowMove", show, "AddLinesOf(head, *move);", "AddLeft(head, *move);", "AddTurnOn(head, *move);", "actions.quiet")
+	// an offer is read to its end before its yes, and another plan's again; "Not now" never waits
+	requireInOrder(t, "ShowMove", show, "ShowBody(move && !clash && IsOffer(*move));", "asked.request = RequestOf(*move);",
+		"action.agrees = !asked.request.empty() && !action.plain;", "offer_->Show(std::move(head), std::move(asked), std::move(actions.foot));",
+		"ShowQuestion();", "return;", "list().ShowHead(std::move(head));")
+	requireInOrder(t, "RequestOf", DefinitionBody(t, name, page, "std::string RequestOf(const Move& move) {"),
+		"button.primary && button.enabled && button.action_id == urnet::SidecarStorageActionStart", "move.step_id", "move.plan_version")
+	requireInOrder(t, "ShowBody", memberBody(t, page, "void ShowBody(bool offers) {"), "settings::AskedPage::Make(",
+		"SetBody(offer_ ? offer_->root() : list().root());")
 	turnOn := memberBody(t, page, "void AddTurnOn(std::vector<kit::Item>& head, const Move& move) {")
 	ProvideRequire(t, "AddTurnOn", turnOn, `device.phone ? Loc("storage_move_turn_on_phone")`, "HeardText(device.heard_at_millis)",
 		`context().open({"other_devices", ""});`)
@@ -92,14 +100,16 @@ func TestSidecarStorageLinesAreDrawnOneWay(t *testing.T) {
 	// second press
 	ProvideRequireOrder(t, name, lines, "if (act == StorageAct::Unknown || words.empty()) continue;", ".enabled = button.enabled && busyId.empty(),")
 	// the question has the lines and the words of its button, and all of them were in view
-	// before something is lost with the yes
+	// before the yes
 	question := DefinitionBody(t, name, lines, "SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace& place, std::function<void()> run) {")
 	ProvideRequire(t, "QuestionOf", question, "ValuesOf(button.confirm_lines)", "parts.title = LineText(lines.front(), place);",
-		`AddLines(parts.items, "question", lines, place);`, ".danger = button.danger,", ".agrees = button.danger", "parts.leave = ButtonText(button.stay_word_id);")
+		`AddLines(parts.items, "question", lines, place);`, ".danger = button.danger,", ".agrees = true}", "parts.leave = ButtonText(button.stay_word_id);")
 
 	// the card stands on top of both pages, and the bar over the tabs says the same
 	storage := memberBody(t, StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp")), "void DrawHome() {")
 	ProvideRequireOrder(t, "Storage", storage, "AddPlanEnd(items, shown_->plan_end, context());", "AddActNotice(items);")
+	// the enclave that has the storage stands over the read that fails while it is locked
+	ProvideRequireOrder(t, "Storage", storage, "AddEnclave(items, enclave_ ? &*enclave_ : nullptr,", "AddPlanEnd(items,")
 	balance := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/BalanceScreen.cpp"))
 	requireInOrder(t, "Compute balance", memberBody(t, balance, "void DrawPage() {"), "Items items;", "storage::AddPlanEnd(items, planEnd_, context());", "providers_.Add(items);")
 	ProvideRequire(t, "MigrationBar.cpp", StripComments(ReadAppSource(t, "Sidecar/Shell/MigrationBar.cpp")), "ValuesOf(bar.lines)", "storage::LineText(each)")
@@ -152,7 +162,7 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	// what only a phone or a browser gets
 	elsewhere := map[string]bool{"storage_home_offer_browser": true, "storage_move_blocked_reload": true, "storage_move_blocked_session": true,
 		"storage_move_load": true, "storage_move_load_failed": true, "storage_move_use_mobile_data": true, "storage_move_wait_unmetered": true}
-	key := regexp.MustCompile(`"((?:storage|migration)_\w+|account_compute_balance|done|not_now|retry|try_again|templates_resume|takeout_title)"`)
+	key := regexp.MustCompile(`"((?:storage|migration)_\w+|enclave_reopen_unlock|account_compute_balance|done|not_now|retry|try_again|templates_resume|takeout_title)"`)
 	for _, file := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go", "sidecar_storage_stays.go"} {
 		source, err := os.ReadFile(filepath.Join(beside, "sdk", file))
 		if err != nil {
@@ -163,6 +173,63 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 			if _, isLine := rows[word[1]]; !isLine && !elsewhere[word[1]] && !strings.Contains(header, "    \""+word[1]+"\",\n") {
 				t.Errorf("the sdk's %s says %s, which StorageLineWords.h doesn't know", file, word[1])
 			}
+		}
+	}
+}
+
+// A storage in an enclave that is locked, or has to be left by a day (PORTING-F-cloud 7): one line that can't be put
+// away, on the first page, on Storage and under a move that waits for it. Only the sdk says whether Unlock is offered.
+func TestSidecarALockedEnclaveIsUnlockedByItsOwnController(t *testing.T) {
+	const name = "StorageEnclave.cpp"
+	line, _, found := strings.Cut(StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/"+name)), "\nEnclaveSnapshot SampleEnclave(")
+	if !found {
+		t.Fatalf("%s has no sample after its drawing", name)
+	}
+	add := DefinitionBody(t, name, line, "void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const EnclaveActs& acts) {")
+	requireInOrder(t, "AddEnclave", add, "if (!line.key) return;", "if (paged) {", "acts.cancelSignIn", "now->needs_sign_in", "acts.signIn",
+		"acts.unlock && (now->can_unlock || now->is_unlocking)", ".enabled = now->can_unlock && !now->is_unlocking,", ".busy = now->is_unlocking",
+		"if (now->also_move_out) {")
+	for _, not := range []string{"error_text", "dismiss", "system_clock"} {
+		if strings.Contains(line, not) {
+			t.Errorf("%s has %s", name, not)
+		}
+	}
+
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageMoveScreen.cpp"))
+	press := memberBody(t, page, "void Press(const SaidButton& button) {")
+	ProvideRequireOrder(t, "Press", press, "case StorageAct::Unlock:", "enclave_->Act([](const EnclaveController& c) { c.unlock(); });")
+	ProvideRequire(t, "AddEnclaveLine", memberBody(t, page, "void AddEnclaveLine(std::vector<kit::Item>& head) {"), "acts.unlock = {};")
+	// the move's own act says nothing of the button that unlocks
+	lines := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageLines.cpp"))
+	ProvideRequireOrder(t, "ActionsOf", lines, "if (act == StorageAct::Unlock) {", "action.enabled = button.enabled && unlock.can && !unlock.busy;",
+		"action.busy = unlock.busy;")
+
+	head := memberBody(t, StripComments(ReadAppSource(t, "Sidecar/Areas/Bot/RunScreen.cpp")), "void DrawThreadHead() {")
+	ProvideRequireOrder(t, "DrawThreadHead", head, "storage::AddEnclave(items, view_.enclave.get(),", `read("run", state, {}, {});`)
+
+	// out of an enclave the way is to another device: without a look for one that page has nothing to move
+	for _, cloud := range []string{"CloudMachinesScreen.cpp", "CloudSetupScreen.cpp"} {
+		ProvideRequire(t, cloud, StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/"+cloud)), `{{"ST3", ""}, {"ST7", storage::kMoveToDevice}}`)
+	}
+	// a code doesn't open such a storage, a second device does
+	warning := DefinitionBody(t, "ControllerScreen.h", StripComments(ReadAppSource(t, "Sidecar/Shell/ControllerScreen.h")), "inline void AddOnlyDevice(")
+	requireInOrder(t, "AddOnlyDevice", warning, "urnet::SidecarShellWarningOnlyEnclave", ".run = std::move(devices)", "only_device_enclave")
+}
+
+// StorageEnclaveWords.h knows every state and every error of the sdk's line.
+func TestSidecarEnclaveLinesAreTheSdks(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join(filepath.Dir(RepositoryRoot(t)), "sdk", "sidecar_storage_enclave_view_controller.go"))
+	if err != nil {
+		t.Skipf("no sdk beside this repository: %v", err)
+	}
+	header := StripComments(ReadAppSource(t, "Sidecar/Core/StorageEnclaveWords.h"))
+	ids := regexp.MustCompile(`(?m)^\tSidecarStorageEnclave(Error)?\w+ += "(\w+)"$`).FindAllStringSubmatch(Lf(string(source)), -1)
+	if len(ids) < 14 {
+		t.Fatalf("the sdk names %d states and errors", len(ids))
+	}
+	for _, id := range ids {
+		if by := map[bool]string{true: "error", false: "state"}[id[1] != ""]; !strings.Contains(header, by+` == "`+id[2]+`"`) {
+			t.Errorf("StorageEnclaveWords.h has no words for the %s %q", by, id[2])
 		}
 	}
 }

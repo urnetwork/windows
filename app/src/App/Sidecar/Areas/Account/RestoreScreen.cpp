@@ -50,6 +50,8 @@ hstring ErrorWords(std::string_view id) {
   if (id == urnet::SidecarStorageRestoreErrorIndexer) return Loc("storage_restore_indexer_app");
   if (id == urnet::SidecarStorageRestoreErrorKnown) return Loc("storage_restore_known_app");
   if (id == urnet::SidecarStorageRestoreErrorInUse) return Loc("storage_restore_in_use_app");
+  if (id == urnet::SidecarStorageRestoreErrorElsewhere) return Loc("storage_restore_elsewhere_app");
+  if (id == urnet::SidecarStorageRestoreErrorSignedIn) return Loc("storage_restore_signed_in_app");
   if (id == urnet::SidecarStorageRestoreErrorOtherExport) return Loc("storage_restore_other_export");
   if (id == urnet::SidecarStorageRestoreErrorFiles) return Loc("storage_restore_files_app");
   if (id == urnet::SidecarStorageRestoreErrorFolder) return Loc("storage_restore_folder_unread");

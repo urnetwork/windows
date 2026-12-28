@@ -45,9 +45,14 @@ struct SaidActions {
   std::vector<kit::Action> foot;
   std::vector<kit::Action> quiet;
 };
+// How the button that unlocks an enclave stands: its own controller says so, and not the move.
+struct UnlockStands {
+  bool can = false;
+  bool busy = false;
+};
 // `busyId` is the action that is under way: it turns, and none takes a press meanwhile.
 SaidActions ActionsOf(const std::vector<SaidButton>& buttons, const std::string& busyId,
-                      const std::function<void(const SaidButton&)>& press);
+                      const std::function<void(const SaidButton&)>& press, const UnlockStands& unlock = {});
 
 // What a button with confirm_lines asks before it acts. `run` is the yes to exactly these
 // lines, of the plan `version`.

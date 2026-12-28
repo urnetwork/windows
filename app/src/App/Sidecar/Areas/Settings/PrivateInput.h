@@ -14,6 +14,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -27,6 +28,9 @@
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::settings {
+
+// Why to read an address twice, by the sdk's SidecarHumanInputAddress*; "" for no reason.
+kit::hstring AddressWords(std::string_view flag);
 
 // The sdk's snapshot in the shape ControllerHolder reads.
 struct PrivateInputSnapshot {

@@ -17,6 +17,7 @@
 #define far
 #include "Sidecar/Core/KeptChangesWords.h"
 #include "Sidecar/Core/StorageBringWords.h"
+#include "Sidecar/Core/StorageEnclaveWords.h"
 #include "Sidecar/Core/StorageLineWords.h"
 #include "Sidecar/Core/TakeoutWords.h"
 
@@ -105,7 +106,7 @@ void TestStorageBringWords() {
     CHECK(Is(StorageBackErrorKey(id), std::string("storage_back_error_") + id));
   }
   CHECK(!StorageBackErrorKey("") && Is(StorageBackErrorKey(kNew), "storage_back_error_retry"));
-  for (const char* id : {"asked", "copying", "current", "behind", "ahead", "full", "damaged", "leaving"}) {
+  for (const char* id : {"asked", "copying", "current", "behind", "ahead", "full", "damaged", "leaving", "left"}) {
     CHECK(Is(StorageCopyKeyOf(id).key, std::string("storage_copy_") + id));
   }
   CHECK(StorageCopyKeyOf("current").takes == StorageCopyTakes::Until);
@@ -173,7 +174,10 @@ void TestStorageLines() {
     CHECK(words.says[0] != StorageSays::Nothing || words.says[1] == StorageSays::Nothing);
     CHECK(!words.counted || words.says[0] == StorageSays::Count);
   }
+  const StorageLineWords* ends = StorageLineWordsOf("storage_device_offer_enclave_ends");
+  CHECK(ends && ends->says[0] == StorageSays::Name && ends->says[1] == StorageSays::Day);
   CHECK(IsStorageButtonWord("storage_home_row") && IsStorageButtonWord("storage_move_lost_wait"));
+  CHECK(IsStorageButtonWord("enclave_reopen_unlock") && IsStorageButtonWord("storage_copy_title"));
   CHECK(!IsStorageButtonWord(kNew) && !IsStorageButtonWord(""));
   CHECK(StorageToneOf("caution") == StorageTone::Caution && StorageToneOf("progress") == StorageTone::Progress);
   CHECK(StorageToneOf("") == StorageTone::Text && StorageToneOf(kNew) == StorageTone::Text);
@@ -190,7 +194,30 @@ void TestStorageActs() {
   CHECK(StorageActOf("open_credit") == StorageAct::Credit && StorageActOf("open_home") == StorageAct::Home);
   CHECK(StorageActOf("open_takeout") == StorageAct::Takeout && StorageActOf("open_export") == StorageAct::Export);
   CHECK(StorageActOf("open_support") == StorageAct::Support);
+  CHECK(StorageActOf("open_devices") == StorageAct::Devices && StorageActOf("open_copies") == StorageAct::Copies);
+  // no press of the move's: the enclave's own controller unlocks it
+  CHECK(StorageActOf("unlock_enclave") == StorageAct::Unlock);
   CHECK(StorageActOf(kNew) == StorageAct::Unknown && StorageActOf("") == StorageAct::Unknown);
+}
+
+// The line of a storage in an enclave: a state or an error of a later sdk has no words here.
+void TestStorageEnclaveWords() {
+  for (const char* id : {"locked", "locked_elsewhere", "opening", "ready", "silent", "ending", "move_out", "ended"}) {
+    CHECK(Is(StorageEnclaveLineOf(id).key, std::string("enclave_reopen_") + id));
+  }
+  CHECK(!StorageEnclaveLineOf("").key && !StorageEnclaveLineOf(kNew).key);
+  CHECK(StorageEnclaveLineOf("locked").names == EnclaveNames::Cloud);
+  CHECK(StorageEnclaveLineOf("locked_elsewhere").names == EnclaveNames::Nothing);
+  for (const char* id : {"ending", "move_out", "ended"}) {
+    CHECK(StorageEnclaveLineOf(id).names == EnclaveNames::CloudAndDay);
+  }
+  for (const char* id : {"older", "other", "signer", "moved"}) {
+    CHECK(Is(StorageEnclaveErrorKey(std::string("enclave_store_") + id), std::string("enclave_reopen_error_") + id));
+  }
+  CHECK(Is(StorageEnclaveErrorKey("enclave_store_done"), "enclave_reopen_error_again"));
+  CHECK(Is(StorageEnclaveErrorKey("enclave_store_late"), "enclave_reopen_error_again"));
+  CHECK(Is(StorageEnclaveErrorKey("CLOUD_EVIDENCE"), "enclave_reopen_error_evidence"));
+  CHECK(!StorageEnclaveErrorKey("") && !StorageEnclaveErrorKey(kNew));
 }
 
 }  // namespace
@@ -204,6 +231,7 @@ int main() {
   TestTakeoutMissing();
   TestStorageLines();
   TestStorageActs();
+  TestStorageEnclaveWords();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

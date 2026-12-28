@@ -22,13 +22,6 @@ using Asked = urnet::SidecarHumanInputSnapshot;
 using Field = urnet::SidecarHumanInputField;
 using Shows = PrivateInputRules::Shows;
 
-namespace {
-
-constexpr std::chrono::seconds kTryAgainAfter{1};
-// about what the dialog shows of it at once
-constexpr int64_t kLongCall = 600;
-
-// Why to read the address twice, "" for no reason.
 hstring AddressWords(std::string_view flag) {
   if (flag.empty()) return {};
   if (flag == urnet::SidecarHumanInputAddressPlainHttp) return Loc("private_address_http");
@@ -37,6 +30,12 @@ hstring AddressWords(std::string_view flag) {
   if (flag == urnet::SidecarHumanInputAddressIp) return Loc("private_address_number");
   return Loc("private_address_unreadable");
 }
+
+namespace {
+
+constexpr std::chrono::seconds kTryAgainAfter{1};
+// about what the dialog shows of it at once
+constexpr int64_t kLongCall = 600;
 
 // How an enclave reaches the internet, "" where this build has no words that are surely
 // true.

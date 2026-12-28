@@ -66,6 +66,34 @@ func TestSidecarPrivateInputWiring(t *testing.T) {
 		"privateInput_->isOpen()")
 }
 
+// A private value saved in the app (T41): it is in the hidden field until Save, which empties that, then on its way to
+// the sdk and nowhere else, and the window is out of every capture while the sheet is there.
+func TestSidecarASecretIsSavedFromItsFieldAlone(t *testing.T) {
+	const name = "SecretSave.cpp"
+	sheet := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/"+name))
+	save := DefinitionBody(t, name, sheet, "void SecretSave::Save() {")
+	ProvideRequireOrder(t, "Save", save, "if (!CanSave()) return;", "[value = field_->Take()](const Controller& c) { c.save(value->data(), value->size()); }")
+	ProvideRequire(t, "CanSave", sheet, "now_ && now_->can_save && !now_->saving && !field_->empty()")
+	for signature, order := range map[string][2]string{
+		"void SecretSave::Open() {":  {"Begin();", "holder_.Open("},
+		"void SecretSave::Begin() {": {"field_ = std::make_unique<SecretField>(", "acts_.secret(true);"},
+		"void SecretSave::End() {":   {"field_->Clear();", "acts_.secret(false);"},
+	} {
+		ProvideRequireOrder(t, signature, DefinitionBody(t, name, sheet, signature), order[0], order[1])
+	}
+	for _, not := range []string{"Clipboard", "Log.h", ".secret = true", "field_->Read()"} {
+		if strings.Contains(sheet, not) {
+			t.Errorf("%s has %s", name, not)
+		}
+	}
+	if got := strings.Count(sheet, "c.save("); got != 1 {
+		t.Errorf("%s saves in %d places, want 1", name, got)
+	}
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/PrivacyScreen.cpp"))
+	ProvideRequire(t, "PrivacyScreen.cpp", page, "void OnLeavingSidecar() override { save_.Close(); }",
+		".secret = [this](bool shows) { ShowsSecret(shows); }", ".saved = [this] { Refresh(); }")
+}
+
 // What a removed device may still open (PORTING-unbound-c): replacing one and taking it off
 // the list are asked first and are done nowhere else, a list that couldn't be read says so,
 // and an old sign-in is said to have ended only where the service said it.

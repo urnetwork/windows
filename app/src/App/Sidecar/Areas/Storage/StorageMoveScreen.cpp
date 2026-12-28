@@ -13,7 +13,9 @@
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Areas/Support/SupportDraft.h"
 #include "Sidecar/Shell/KeepsAwake.h"
@@ -36,7 +38,8 @@ hstring PlaceName(const std::optional<Place>& place) {
   if (!place) return {};
   if (place->this_device) return Loc("manage_devices_this_device");
   if (!place->name.empty()) return NameText(place->name);
-  if (place->store_id == urnet::SidecarStorageStoreHosted) return Loc("storage_hosted");
+  // our servers, by the name that is on them
+  if (place->store_id == urnet::SidecarStorageStoreHosted) return Loc("app_name");
   if (place->store_id == urnet::SidecarStorageStoreIsland) return Loc("manage_devices_this_device");
   if (place->store_id == urnet::SidecarStorageStoreExport) return Loc("storage_move_from_export");
   return Loc("storage_indexer");
@@ -211,10 +214,34 @@ kit::Row RowOf(const Repo& repo) {
 // "CellPhone" and "DeviceLaptop"
 constexpr const wchar_t* kPhoneGlyph = L"\xE8EA";
 constexpr const wchar_t* kComputerGlyph = L"\xE7F8";
+// "Cloud": URnetwork's own servers, and "Lock": an enclave
+constexpr const wchar_t* kServersGlyph = L"\xE753";
+constexpr const wchar_t* kEnclaveGlyph = L"\xE72E";
+
+const wchar_t* GlyphOf(const Place& place) {
+  if (place.store_id == urnet::SidecarStorageStoreHosted) return kServersGlyph;
+  if (place.enclave) return kEnclaveGlyph;
+  return place.phone ? kPhoneGlyph : kComputerGlyph;
+}
 
 // Steps whose words are this page's: the sdk writes no lines for them.
 bool IsOwnStep(const Move& move) {
   return move.step_id == urnet::SidecarStorageMoveStepClash || move.step_id == urnet::SidecarStorageMoveStepSettings;
+}
+
+// Nothing has moved: the page asks for a yes to all that it says, and has no list of repos.
+bool IsOffer(const Move& move) {
+  return move.step_id == urnet::SidecarStorageMoveStepOffer || move.step_id == urnet::SidecarStorageMoveStepAsk;
+}
+
+// What Start agrees to: another plan is another question. "" where it can't be pressed.
+std::string RequestOf(const Move& move) {
+  for (const SaidButton& button : ValuesOf(move.buttons)) {
+    if (button.primary && button.enabled && button.action_id == urnet::SidecarStorageActionStart) {
+      return move.key + " " + move.step_id + " " + std::to_string(move.plan_version);
+    }
+  }
+  return {};
 }
 
 class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
@@ -233,6 +260,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     });
   }
 
+  // for a preview, before the move's own: what the enclave that it waits for says
+  void SampleOfEnclave(const EnclaveSnapshot& sample) { enclaveSample_ = sample; }
   // for a preview: the person pressed a button that asks once more
   void AskFirst(const std::string& actionId) {
     asks_ = actionId;
@@ -247,6 +276,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
 
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (WaitsForEnclave() && !enclave_ && !enclaveSample_) {
+      enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(OpenEnclave, [this](const EnclaveSnapshot*) { ShowMove(); });
+    }
     ShowMove();
     if (!shown_) return;
     list().Show(shown_->list, shown_->rows);
@@ -269,6 +301,29 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   SaidPlace To() const {
     const Move* move = this->move();
     return move ? SaidPlace{PlaceName(move->to), IsHere(move->to)} : SaidPlace{};
+  }
+
+  // The storage's new computer restarted and is locked. Its own controller opens it.
+  bool WaitsForEnclave() const {
+    const Move* move = this->move();
+    return move && move->waits_for_id == urnet::SidecarStorageMoveWaitsForEnclave;
+  }
+  const EnclaveSnapshot* enclave() const {
+    if (!WaitsForEnclave()) return nullptr;
+    if (enclaveSample_) return &*enclaveSample_;
+    return enclave_ ? enclave_->snapshot().get() : nullptr;
+  }
+  UnlockStands Unlocks() const {
+    const EnclaveSnapshot* now = enclave();
+    return now ? UnlockStands{now->can_unlock, now->is_unlocking} : UnlockStands{};
+  }
+  // Under the move's lines: why it stays locked, and the sign-in to its cloud where this
+  // device needs one first. The button that unlocks it is the move's.
+  void AddEnclaveLine(std::vector<kit::Item>& head) {
+    EnclaveActs acts = EnclaveActsOf(enclave_, [this] { context().open({"ST7", kMoveToDevice}); },
+                                     [this](const std::string& key) { context().open({"CL10", key}); });
+    acts.unlock = {};
+    AddEnclave(head, enclave(), acts);
   }
 
   // Only what this app sends itself needs the computer.
@@ -305,8 +360,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     } else if (move) {
       actions = IsOwnStep(*move) ? OwnActions(*move)
                                  : ActionsOf(ValuesOf(move->buttons), shown_->act_id,
-                                             [this](const SaidButton& button) { Press(button); });
+                                             [this](const SaidButton& button) { Press(button); }, Unlocks());
       AddLinesOf(head, *move);
+      AddEnclaveLine(head);
       AddFacts(head, *move);
       AddPlaces(head, *move);
       if (move->step_id == urnet::SidecarStorageMoveStepLost) {
@@ -317,6 +373,16 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
         head.push_back({.key = "acts", .part = kit::Actions{std::move(actions.quiet)}});
       }
       AddDevices(head, *move);
+    }
+    ShowBody(move && !clash && IsOffer(*move));
+    if (offer_) {
+      settings::Asked asked;
+      asked.request = RequestOf(*move);
+      // only the yes waits: "Not now" never does
+      for (kit::Action& action : actions.foot) action.agrees = !asked.request.empty() && !action.plain;
+      offer_->Show(std::move(head), std::move(asked), std::move(actions.foot));
+      ShowQuestion();
+      return;
     }
     list().ShowHead(std::move(head));
     if (clash) {
@@ -331,6 +397,15 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       page().SetFoot(std::move(actions.foot));
     }
     ShowQuestion();
+  }
+
+  // An offer stands over its buttons and is read to its end before the yes. Each has a page
+  // of its own, which begins at its top; any other step is the list.
+  void ShowBody(bool offers) {
+    if (offers == (offer_ != nullptr)) return;
+    const auto setFoot = [this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); };
+    offer_ = offers ? settings::AskedPage::Make(setFoot) : nullptr;
+    SetBody(offer_ ? offer_->root() : list().root());
   }
 
   void AddMoves(std::vector<kit::Item>& head) {
@@ -392,15 +467,17 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     // of the person's own, where an indexer is among the others
     const bool devices = move.direction_id == urnet::SidecarStorageMoveDirectionDevice ||
                          move.direction_id == urnet::SidecarStorageMoveDirectionEnclave;
+    const auto unnamed = [devices](const Place& place) {
+      return devices && place.name.empty() && !place.this_device && place.store_id != urnet::SidecarStorageStoreHosted;
+    };
     std::vector<kit::Row> rows;
     for (const Place& place : *move.places) {
       rows.push_back({.key = "place-" + place.key,
-                      .title = devices && place.name.empty() && !place.this_device ? Loc("remote_harnesses_unnamed")
-                                                                                   : PlaceName(place),
+                      .title = unnamed(place) ? Loc("remote_harnesses_unnamed") : PlaceName(place),
                       .whole = true,
                       .pill = place.enclave ? kit::Pill{Loc("cloud_machines_title")} : kit::Pill{},
                       .supporting = HeardText(place.heard_at_millis),
-                      .glyph = place.phone ? kPhoneGlyph : kComputerGlyph,
+                      .glyph = GlyphOf(place),
                       .end = kit::End::Choice(move.to && place.key == move.to->key),
                       .enabled = Idle() && place.blocked_id.empty(),
                       .press = [this, key = place.key] {
@@ -453,10 +530,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   // names them in its lines.
   void AddDevices(std::vector<kit::Item>& head, const Move& move) {
     const std::vector<Device> devices = ValuesOf(move.devices);
-    if (move.step_id == urnet::SidecarStorageMoveStepOffer || move.step_id == urnet::SidecarStorageMoveStepAsk ||
-        devices.size() < 2) {
-      return;
-    }
+    if (IsOffer(move) || devices.size() < 2) return;
     std::vector<kit::Row> rows;
     for (const Device& device : devices) rows.push_back(DeviceRowOf(device));
     head.push_back({.key = "devices-title", .part = kit::SectionTitle{Loc("storage_move_devices_title")}});
@@ -519,6 +593,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
         support::ProposedDraft() = SupportText(*move);
         context().follow(Section::Support, {});
         return;
+      case StorageAct::Unlock:
+        if (enclave_) enclave_->Act([](const EnclaveController& c) { c.unlock(); });
+        return;
       default:
         OpenPageOf(context(), button.action_id);
     }
@@ -574,6 +651,11 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   int64_t choiceOf_ = 0;
   // the action whose button asks once more, "" for none
   std::string asks_;
+  // the page's body while it asks for a yes, null at any other step
+  std::shared_ptr<settings::AskedPage> offer_;
+  // from the first time that a move here waits for its enclave
+  EnclaveHolder* enclave_ = nullptr;
+  std::optional<EnclaveSnapshot> enclaveSample_;
   // last, so it closes while what it draws still stands
   SheetSlot question_;
 };
@@ -705,8 +787,8 @@ void AddHomeSamples(const AddSample& add) {
   Place away{"e", urnet::SidecarStorageStoreNetwork, "the-computer-in-the-attic-with-a-long-name"};
   away.blocked_id = urnet::SidecarStorageMoveBlockedAway;
   away.heard_at_millis = 1'765'000'000'000;
-  choice.move->places =
-      urnet::SidecarStorageMovePlaceList{Place{"b", urnet::SidecarStorageStoreNetwork, "nas"}, phone, cloud, away};
+  choice.move->places = urnet::SidecarStorageMovePlaceList{Place{"b", urnet::SidecarStorageStoreNetwork, "nas"}, phone,
+                                                           cloud, away, Place{"f", urnet::SidecarStorageStoreHosted, ""}};
   add("device", choice, nullptr);
   Snapshot chosen = choice;
   chosen.move->to = phone;
@@ -723,11 +805,33 @@ void AddHomeSamples(const AddSample& add) {
   add("device-chosen", chosen, nullptr);
   chosen.move->direction_id = urnet::SidecarStorageMoveDirectionEnclave;
   chosen.move->to = cloud;
+  chosen.move->to->ends_at_millis = 1'768'000'000'000;
   chosen.move->lines = Lines{SampleLine("storage_device_row", kTitle),
                              SampleLine("storage_device_offer_size", "", "cloud-1"),
+                             SampleLine("storage_device_offer_enclave_keep_on"),
+                             SampleLine("storage_device_offer_enclave_restart", "", "cloud-1"),
                              SampleLine("storage_device_offer_enclave", kCaution, "cloud-1"),
+                             SampleLine("storage_device_offer_enclave_locks", kCaution, "cloud-1"),
+                             SampleLine("storage_device_offer_enclave_two_devices", kCaution),
+                             SampleLine("storage_device_offer_enclave_ends", kCaution, "cloud-1"),
                              SampleLine("storage_home_offer_proof")};
+  // its yes names the day once more
+  SaidButton into = start;
+  into.confirm_lines = Lines{SampleLine("storage_device_offer_enclave_ends_title", kTitle),
+                             SampleLine("storage_device_offer_enclave_ends", kCaution, "cloud-1")};
+  chosen.move->buttons =
+      Buttons{into,
+              SampleButton(urnet::SidecarStorageActionOpenDevices, "storage_device_offer_enclave_add_device"),
+              SampleButton(urnet::SidecarStorageActionOpenExport, "storage_home_second_export"), SampleNotNow()};
   add("device-cloud", chosen, nullptr);
+  add("device-cloud-ask", chosen, urnet::SidecarStorageActionStart);
+  add("device-cloud-stopped",
+      SamplePage(urnet::SidecarStorageMoveStepFailed,
+                 {SampleLine("storage_move_enclave_unconfirmed", kTitle, "cloud-1"),
+                  SampleLine("storage_move_place_lost", kQuiet, "cloud-1")},
+                 {SampleButton(urnet::SidecarStorageActionResume, "try_again", true),
+                  SampleButton(urnet::SidecarStorageActionOpenCopies, "storage_copy_title"), SampleCancel()}),
+      nullptr);
 
   const auto runs = [&](const char* name, const char* word, const char* tone, bool cancels) {
     const SaidLine bar = SampleLine("storage_move_device_progress", kBar);
@@ -883,6 +987,26 @@ void AddPlanSamples(const AddSample& add) {
   add("team-lost-left-ask", lost, urnet::SidecarStorageActionGoOnWithout);
 }
 
+// The move waits until its enclave is unlocked, which failed once.
+void AddEnclaveSample(Areas& areas) {
+  Snapshot waits = SamplePage(urnet::SidecarStorageMoveStepMoving,
+                              {SampleLine("storage_move_wait_enclave", kWaiting, "cloud-1"),
+                               SampleLine("storage_move_device_progress", kBar)},
+                              {SampleButton(urnet::SidecarStorageActionUnlockEnclave, "enclave_reopen_unlock", true),
+                               SamplePause()});
+  waits.move->direction_id = urnet::SidecarStorageMoveDirectionEnclave;
+  waits.move->waits_for_id = urnet::SidecarStorageMoveWaitsForEnclave;
+  EnclaveSnapshot enclave = SampleEnclave(urnet::SidecarStorageEnclaveReady);
+  enclave.error_id = urnet::SidecarStorageEnclaveErrorLate;
+  areas.AddPreview("storage-enclave-waits",
+                   {.section = Section::Account, .detail = [waits, enclave](const ScreenContext& context) {
+                      auto screen = std::make_shared<StorageMoveScreen>(context);
+                      screen->SampleOfEnclave(enclave);
+                      screen->ShowSample(waits);
+                      return screen;
+                    }});
+}
+
 void AddSamples(Areas& areas) {
   const AddSample add = [&areas](const std::string& name, Snapshot sample, const char* asks) {
     areas.AddPreview("storage-" + name, {.section = Section::Account,
@@ -894,6 +1018,7 @@ void AddSamples(Areas& areas) {
                                            return screen;
                                          }});
   };
+  AddEnclaveSample(areas);
   SaidButton start = SampleButton(urnet::SidecarStorageActionStart, "storage_move_title", true);
   start.enabled = false;
   Snapshot begin = SamplePage(urnet::SidecarStorageMoveStepNew,

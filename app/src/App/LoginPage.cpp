@@ -2405,6 +2405,8 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   } catch (std::exception const& e) {
     urnw::LogError("network server sheet: {}", e.what());
   }
+  // a switch talks to another api, which lists its own providers
+  const bool switched = networkServerSheet_ && networkServerSheet_->Switched();
   networkServerSheet_.reset();
   if (switched) urnw::App().teamSignIn().Restart();
   // The sheet's VLESS button: the VLESS sheet in its place, for the space that
