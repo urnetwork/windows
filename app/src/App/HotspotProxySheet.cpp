@@ -268,7 +268,6 @@ void HotspotProxySheet::BuildDevices(StackPanel const& form) {
   blockedPanel_ = StackPanel();
   blockedPanel_.Spacing(8);
   TextBlock blockedHeading = MakeText(Loc("hotspot_proxy_blocked_devices"), 14, colors::TextBrush());
-  blockedHeading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   automation::AutomationProperties::SetHeadingLevel(blockedHeading, peers::AutomationHeadingLevel::Level2);
   blockedPanel_.Children().Append(blockedHeading);
   blockedRowsPanel_ = StackPanel();
@@ -499,7 +498,7 @@ void HotspotProxySheet::RenderDeviceRows() {
       grid.ColumnDefinitions().Append(fit);
       grid.ColumnSpacing(12);
       StackPanel lines;
-      lines.Spacing(2);
+      lines.Spacing(4);
       drawn.name = MakeText(hstring{}, 14, colors::TextBrush());
       drawn.name.TextWrapping(TextWrapping::NoWrap);
       drawn.name.TextTrimming(TextTrimming::CharacterEllipsis);
@@ -568,7 +567,7 @@ void HotspotProxySheet::RenderBlockedRows() {
     line.ColumnSpacing(12);
     line.Padding(ThicknessHelper::FromLengths(0, 4, 0, 4));
     StackPanel lines;
-    lines.Spacing(2);
+    lines.Spacing(4);
     const hstring name = H(Display(row.name));
     TextBlock nameText = MakeText(name, 14, colors::TextBrush());
     nameText.TextWrapping(TextWrapping::NoWrap);

@@ -187,15 +187,14 @@ constexpr colors::ThemeColor kBadgeFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0xE9, 0xE
 
 FrameworkElement MakeProtocolChip(std::string const& text, pb::Tone tone) {
   Border chip;
-  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
-  chip.Padding(ThicknessHelper::FromLengths(8, 2, 8, 2));
+  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+  chip.Padding(ThicknessHelper::FromLengths(8, 4, 8, 4));
   chip.BorderThickness(ThicknessHelper::FromUniformLength(1));
   chip.VerticalAlignment(VerticalAlignment::Center);
   chip.HorizontalAlignment(HorizontalAlignment::Left);
   const Brush brush = ToneBrush(tone);
   chip.BorderBrush(tone == pb::Tone::Neutral ? colors::BorderBrush() : brush);
   TextBlock words = MakeText(Utf8(text), 12, brush);
-  words.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   chip.Child(words);
   return chip;
 }
@@ -276,7 +275,7 @@ void ProtocolBoard::Initialize() {
   Border explainerRow;
   explainerRow.BorderBrush(colors::BorderBrush());
   explainerRow.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  explainerRow.Padding(ThicknessHelper::FromLengths(12, 8, 12, 10));
+  explainerRow.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   explainer_ = MakeText(Loc("leaderboard_protocol_explainer"), 12, colors::MutedBrush(), true);
   explainerRow.Child(explainer_);
   host.Children().Append(explainerRow);
@@ -565,7 +564,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   row.Padding(ThicknessHelper::FromLengths(12, 12, 12, 12));
   StackPanel body;
-  body.Spacing(10);
+  body.Spacing(8);
   row.Child(body);
   cardHost_.Children().Append(row);
 
@@ -581,7 +580,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
       {
         Border chart;
         chart.Height(kChartHeight);
-        chart.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
+        chart.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
         // a fill step off the page in both themes
         chart.Background(colors::MakeBrush(colors::kRowFill));
         body.Children().Append(chart);
@@ -617,7 +616,6 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     kit::SetTextOrCollapse(tag, Utf8(card.tag));
     header.Children().Append(tag);
     TextBlock name = MakeText(Utf8(card.name), 16, card.anonymous ? colors::MutedBrush() : colors::TextBrush());
-    name.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     name.TextTrimming(TextTrimming::CharacterEllipsis);
     name.VerticalAlignment(VerticalAlignment::Center);
     Grid::SetColumn(name, 1);
@@ -625,7 +623,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     body.Children().Append(header);
 
     Grid toggleRow;
-    toggleRow.ColumnSpacing(10);
+    toggleRow.ColumnSpacing(8);
     toggleRow.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
     toggleRow.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
     TextBlock label = MakeText(Loc("show_on_points_leaderboard"), 13, colors::MutedBrush(), true);
@@ -660,7 +658,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     position.Children().Append(figure);
     StackPanel caption;
     caption.VerticalAlignment(VerticalAlignment::Bottom);
-    caption.Margin(ThicknessHelper::FromLengths(0, 0, 0, 6));
+    caption.Margin(ThicknessHelper::FromLengths(0, 0, 0, 8));
     caption.Children().Append(MakeText(Utf8(card.projected), 14, colors::MutedBrush()));
     TextBlock of = MakeText(Utf8(card.ofRanked), 12, colors::MutedBrush());
     kit::SetTextOrCollapse(of, Utf8(card.ofRanked));
@@ -816,12 +814,11 @@ FrameworkElement ProtocolBoard::MakeClaimPrompt(pb::ClaimPrompt const& prompt) {
   box.Background(colors::BackgroundBrush());
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromUniformLength(1));
-  box.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
+  box.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
   box.Padding(ThicknessHelper::FromUniformLength(12));
   StackPanel lines;
   lines.Spacing(8);
   TextBlock inside = MakeText(Utf8(prompt.inside), 14, colors::TextBrush(), true);
-  inside.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   lines.Children().Append(inside);
   if (prompt.button) {
     Button claim;
@@ -984,7 +981,7 @@ void ProtocolBoard::RenderFooter(pb::ListView const& view) {
 // a button that opens its detail sheet; the others are plain rows.
 UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::FromPixels(44)));
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
@@ -1000,9 +997,8 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
   identity.VerticalAlignment(VerticalAlignment::Center);
   StackPanel top;
   top.Orientation(Orientation::Horizontal);
-  top.Spacing(6);
+  top.Spacing(8);
   TextBlock name = MakeText(Utf8(row.name), 14, row.anonymous || row.dimmed ? colors::MutedBrush() : text);
-  name.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   name.TextTrimming(TextTrimming::CharacterEllipsis);
   top.Children().Append(name);
   if (row.dimmed) {
@@ -1013,7 +1009,6 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
   }
   if (row.isMe) {
     TextBlock you = MakeText(Utf8(row.you), 12, colors::MakeBrush(colors::kUrGreen));
-    you.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     you.VerticalAlignment(VerticalAlignment::Center);
     top.Children().Append(you);
     if (!row.labelText.empty()) top.Children().Append(MakeProtocolChip(row.labelText, row.tone));
@@ -1032,11 +1027,10 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
     badges.VerticalAlignment(VerticalAlignment::Center);
     for (auto const& uid : row.uids) {
       Border badge;
-      badge.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
-      badge.Padding(ThicknessHelper::FromLengths(6, 1, 6, 1));
+      badge.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+      badge.Padding(ThicknessHelper::FromLengths(8, 1, 8, 1));
       badge.Background(colors::MakeBrush(kBadgeFill));
       TextBlock words = MakeText(Utf8(uid), 11, colors::MakeBrush(colors::kActionText));
-      words.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       badge.Child(words);
       badges.Children().Append(badge);
     }
@@ -1047,7 +1041,7 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
   if (row.trendDirection != 0) {
     StackPanel trend;
     trend.Orientation(Orientation::Horizontal);
-    trend.Spacing(2);
+    trend.Spacing(4);
     trend.HorizontalAlignment(HorizontalAlignment::Right);
     trend.VerticalAlignment(VerticalAlignment::Center);
     const Brush brush = row.trendDirection > 0 ? colors::MakeBrush(colors::kUrGreen)
@@ -1130,7 +1124,6 @@ UIElement ProtocolBoard::MakeLine(pb::ListItem const& item) {
   };
   line.Children().Append(rule(0));
   TextBlock words = MakeText(Utf8(item.lineText), 12, colors::AccentBrush());
-  words.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   words.VerticalAlignment(VerticalAlignment::Center);
   // a screen reader element of its own: "Top 200 line, score 41.2"
   Automation::AutomationProperties::SetName(words, Utf8(item.lineSpoken));
@@ -1173,17 +1166,15 @@ void ProtocolBoard::RenderYouBar() {
   button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
   button.Background(colors::MakeBrush(colors::kRowFill));
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
   grid.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
   TextBlock you = MakeText(Utf8(bar.you), 13, colors::MakeBrush(colors::kUrGreen));
-  you.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   you.VerticalAlignment(VerticalAlignment::Center);
   grid.Children().Append(you);
   TextBlock position = MakeText(Utf8(bar.positionText), 14, colors::TextBrush());
-  position.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   position.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(position, 1);
   grid.Children().Append(position);
@@ -1257,7 +1248,6 @@ winrt::fire_and_forget ProtocolBoard::ShowDetail(int64_t position) {
     head.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
     head.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));
     TextBlock title = MakeText(Utf8(fleet.title), 16, colors::TextBrush());
-    title.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     head.Children().Append(title);
     if (!fleet.selected.empty()) {
       auto chip = MakeProtocolChip(fleet.selected, fleet.isSelected ? pb::Tone::Positive : pb::Tone::Muted);
@@ -1396,7 +1386,7 @@ void ProtocolBoard::BuildIndicator() {
   dragLabel_.BorderBrush(colors::BorderBrush());
   dragLabel_.BorderThickness(ThicknessHelper::FromUniformLength(1));
   dragLabel_.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  dragLabel_.Padding(ThicknessHelper::FromLengths(10, 6, 10, 6));
+  dragLabel_.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   dragLabel_.HorizontalAlignment(HorizontalAlignment::Right);
   dragLabel_.VerticalAlignment(VerticalAlignment::Top);
   dragLabel_.IsHitTestVisible(false);
@@ -1404,7 +1394,6 @@ void ProtocolBoard::BuildIndicator() {
   SetRaw(dragLabel_);
   StackPanel lines;
   dragRank_ = MakeText(hstring{}, 14, colors::TextBrush());
-  dragRank_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   dragRank_.HorizontalAlignment(HorizontalAlignment::Right);
   dragTier_ = MakeText(hstring{}, 11, colors::MutedBrush());
   dragTier_.HorizontalAlignment(HorizontalAlignment::Right);

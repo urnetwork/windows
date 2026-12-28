@@ -208,11 +208,9 @@ SlowInternetPill::DirectionText SlowInternetPill::MakeDirection(wchar_t const* a
   // Centred, the label and the numbers sit within half a pixel of one
   // baseline, and the arrow a pixel above it, where Apple's offset lifts it.
   direction.arrow = MakeText(10, colors::WithAlpha(colors::kText, kArrowAlpha));
-  direction.arrow.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   direction.arrow.VerticalAlignment(VerticalAlignment::Center);
   direction.arrow.Text(arrow);
   direction.number = MakeText(13, colors::kText);
-  direction.number.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   direction.number.VerticalAlignment(VerticalAlignment::Center);
   // tabular digits: a number keeps its width as it changes
   documents::Typography::SetNumeralAlignment(direction.number, FontNumeralAlignment::Tabular);
@@ -251,7 +249,6 @@ SlowInternetPill::SlowInternetPill(std::function<void()> refresh) : refresh_(std
 
   // the label in amber, then the numbers
   label_ = MakeText(14, colors::kUrAmber);
-  label_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   label_.VerticalAlignment(VerticalAlignment::Center);
   up_ = MakeDirection(L"↑");
   down_ = MakeDirection(L"↓");
@@ -263,7 +260,6 @@ SlowInternetPill::SlowInternetPill(std::function<void()> refresh) : refresh_(std
   line_.Children().Append(down_.root);
   // "Internet back to normal" takes the line's place
   recoveredText_ = MakeText(13, colors::kText);
-  recoveredText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   recoveredText_.VerticalAlignment(VerticalAlignment::Center);
   Grid copy;
   copy.VerticalAlignment(VerticalAlignment::Center);

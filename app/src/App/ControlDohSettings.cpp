@@ -78,7 +78,7 @@ std::shared_ptr<ControlDohBlock> ControlDohBlock::Create(SdkHost& sdk) {
 void ControlDohBlock::Build() {
   root_ = StackPanel();
   root_.Spacing(8);
-  root_.Padding(ThicknessHelper::FromLengths(0, 10, 0, 0));
+  root_.Padding(ThicknessHelper::FromLengths(0, 8, 0, 0));
 
   // The privacy disclosure is part of the description, so it is always shown,
   // not only on focus.

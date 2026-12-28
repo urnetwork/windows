@@ -4376,7 +4376,7 @@ void ConnectPage::ApplyInspector() {
       linkContent.Spacing(4);
       Controls::TextBlock linkText;
       linkText.Text(reason);
-      linkText.FontSize(13);
+      linkText.FontSize(14);
       linkText.Foreground(urnw::colors::TextBrush());
       linkText.VerticalAlignment(VerticalAlignment::Center);
       linkContent.Children().Append(linkText);
@@ -5799,9 +5799,9 @@ std::wstring AdvancedChipText(advanced::Chip const& chip) {
 // the mock's chip: 12 px words in light blue on a raised fill, rounded
 Controls::Border AdvancedChip(hstring const& text) {
   Controls::Border chip;
-  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
-  chip.Padding(ThicknessHelper::FromLengths(8, 3, 8, 3));
-  chip.Margin(ThicknessHelper::FromLengths(0, 0, 6, 6));
+  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+  chip.Padding(ThicknessHelper::FromLengths(8, 4, 8, 4));
+  chip.Margin(ThicknessHelper::FromLengths(0, 0, 8, 8));
   // a chip's own fill, never the hover color (the review's chip fill)
   chip.Background(colors::MakeBrush(colors::kChipFill));
   Controls::TextBlock words;

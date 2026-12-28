@@ -75,7 +75,7 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
 
   title_ = MakeLabel(11, mutedBrush_);
   title_.HorizontalAlignment(HorizontalAlignment::Left);
-  title_.Margin(Thickness{0, 0, 0, 2});
+  title_.Margin(Thickness{0, 0, 0, 4});
   root_.Children().Append(title_);
 
   // K4's order is left to right: the rings, then "N of M", then the gossip dot
@@ -106,7 +106,7 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
 
   gossipRow_ = StackPanel();
   gossipRow_.Orientation(Orientation::Horizontal);
-  gossipRow_.Spacing(6);
+  gossipRow_.Spacing(8);
   gossipRow_.HorizontalAlignment(HorizontalAlignment::Right);
   gossipRow_.VerticalAlignment(VerticalAlignment::Center);
   gossipDot_ = ShapeEllipse();
@@ -130,8 +130,8 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
   // the connect options' switch rows are laid out. Unlike the rows above, the
   // switch is pressable; nothing else here is.
   Grid alwaysRow;
-  alwaysRow.Margin(Thickness{0, 6, 0, 0});
-  alwaysRow.ColumnSpacing(10);
+  alwaysRow.Margin(Thickness{0, 8, 0, 0});
+  alwaysRow.ColumnSpacing(8);
   ColumnDefinition a0, a1;
   a0.Width(GridLength{1, GridUnitType::Star});
   a1.Width(GridLength{0, GridUnitType::Auto});
