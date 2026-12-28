@@ -1254,6 +1254,16 @@
                                 <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
                                          Margin="12,8" Severity="Warning" />
+                                <!-- the password from the sign-up ended with its code, which was
+                                     entered on another network: a new one has to be set, or the
+                                     next password sign-in fails without a word. Message, IsOpen
+                                     and Visibility are written by
+                                     MainWindow::SetSignUpPasswordRetired (one writer). It stays
+                                     until its close or a sign-out. -->
+                                <InfoBar x:Name="SignUpPasswordRetiredNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.sign-up-password-retired.notice"
+                                         Margin="12,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by

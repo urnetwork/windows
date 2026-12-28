@@ -115,6 +115,10 @@ struct AuthResult {
   // (urnet::verifyRefusalKindForError), which the verify step words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind;
+  // The code ended the password from the sign-up: it was entered on another
+  // network, and the sdk no longer had the password to send with it (its
+  // AuthVerifyResult.PasswordRetired). The window says so once signed in.
+  bool passwordRetired = false;
   // The call's own failure by the sdk's kind (ApiErrorKind.h), read in its
   // callback (SignInCallFailed): what a step words when the call ended
   // without the server's answer. None for an answer, and for the app's own
@@ -823,8 +827,12 @@ class SdkHost {
   // verify yields the network jwt and registers this device.
   // `newAccount`: the code follows a sign-up, so its network is a new
   // account's (NewAccountSignIn.h SavesOnVerify).
+  // The sdk sends the password from the sign-up with the code, so that it stays
+  // the person's on another network too, and holds it in memory for the code
+  // step alone: leaving the step ends it (DropSignUpPassword).
   void VerifyCode(const std::string& userAuth, const std::string& code,
                   std::function<void(AuthResult)> done, bool newAccount = false);
+  void DropSignUpPassword();
   // The resend asks for result_errors, so a code the server did not send
   // arrives as AuthVerifySendResult.error rather than as a 200 that reads sent.
   void ResendVerifyCode(const std::string& userAuth,

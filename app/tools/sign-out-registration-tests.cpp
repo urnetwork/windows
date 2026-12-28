@@ -93,6 +93,7 @@ struct AuthLoginResult {
   std::optional<std::string> user_auth;
   std::optional<std::vector<std::string>> auth_allowed;
   std::optional<std::string> network_name = {};
+  std::optional<bool> password_retired = {};  // AuthVerifyResult's alone
 };
 struct AuthLoginWithPasswordResult {
   std::optional<Error> error;
@@ -279,6 +280,7 @@ struct AuthResult {
   std::string refusalText = {};
   std::string signInFailureKind = {};
   std::string verifyRefusalKind = {};
+  bool passwordRetired = false;
   urnw::apierror::ApiFailure failure = {};
   bool registrationPending = false;
 };
@@ -1565,6 +1567,26 @@ void TestAFailedClientStepKeepsTheNetworkForItsRetry() {
   Check(host.api.creates.empty(), "nothing creates a network again");
 }
 
+// A code that ended the password from the sign-up says so in its answer, also
+// where this device's client step then failed: the retry's answer doesn't know it.
+void TestACodeThatEndedThePasswordSaysSo() {
+  for (const bool retired : {false, true}) {
+    SdkHost host;
+    host.local.logout();
+    host.loggedIn_ = false;
+    host.authState_ = AuthState::LoggedOut;
+    std::vector<AuthResult> answers;
+    host.VerifyCode("person@example.com", "123456", [&](AuthResult result) { answers.push_back(result); });
+    urnet::AuthVerifyResult verified;
+    verified.network = urnet::Network{"made-network"};
+    if (retired) verified.password_retired = true;
+    host.api.verifies.at(0)(verified, std::nullopt);
+    host.Answer(0, {}, "kind:outcome_unknown");
+    Check(answers.size() == 1 && answers.front().registrationPending && answers.front().passwordRetired == retired,
+          "the code's answer says whether the password ended");
+  }
+}
+
 // The device's client stays on the disk, so it is asked for without the right to
 // administer the account, and one that has it is not kept.
 void TestTheDevicesClientAdministersNothing() {
@@ -1742,6 +1764,7 @@ int main(int argc, char** argv) {
   TestTheStoredSignInIsReadBeforeTheUiIsTold();
   TestARefusedSignInShowsTheServersWords();
   TestAFailedClientStepKeepsTheNetworkForItsRetry();
+  TestACodeThatEndedThePasswordSaysSo();
   TestTheDevicesClientAdministersNothing();
   TestAnAccountSignInLeavesTheDeviceAsItIs();
   TestAnAccountSignInThatWasClosedChangesNothing();

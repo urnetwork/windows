@@ -1548,8 +1548,13 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
       // a new account's token is saved before the client step (owner
       // decision 10)
       if (newaccount::SavesOnVerify(newAccount)) SaveNewAccountSignIn(result->network->by_jwt, false);
-      if (LinkedFirst(result->network->by_jwt, authEpoch, done)) return;
-      RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
+      const bool passwordRetired = result->password_retired.value_or(false);
+      const auto signedIn = [done, passwordRetired](AuthResult r) {
+        r.passwordRetired = passwordRetired;
+        if (done) done(r);
+      };
+      if (LinkedFirst(result->network->by_jwt, authEpoch, signedIn)) return;
+      RegisterNetworkClient(result->network->by_jwt, signedIn, authEpoch);
       return;
     }
     AuthResult r = SignInCallFailed(std::nullopt, "verify returned no network");
@@ -1558,6 +1563,10 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     SetRegistrationAuthState(authEpoch, AuthState::Error, RelayErrorOf(r));
     if (done) done(r);
   });
+}
+
+void SdkHost::DropSignUpPassword() {
+  if (api_) api_->dropSignUpPassword();
 }
 
 void SdkHost::ResendVerifyCode(const std::string& userAuth,
