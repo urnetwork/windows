@@ -102,7 +102,7 @@ func TestSidecarKitHoldsTheGuidesTables(t *testing.T) {
 		want(key, "FontSize", size[0])
 		want(key, "LineHeight", size[1])
 	}
-	want("KitTitleTextStyle", "FontWeight", "SemiBold")
+	want("KitTitleTextStyle", "FontWeight", "Bold")
 	want("KitHeadingTextStyle", "FontFamily", "{StaticResource UrHeadingFontFamily}")
 	want("KitFigureTextStyle", "FontFamily", "{StaticResource UrHeadingCondensedFontFamily}")
 	// code is 13 wherever it is the platform's monospace face
@@ -381,7 +381,6 @@ var guidePalette = strings.Fields(`
 // Tokens of UrColors.h that have a value the guide doesn't: the screens from before
 // the sidecar wear them (plan/finish/style-windows.md).
 var paletteExceptions = map[string]string{
-	"kDangerFill":           "light #C42B1C for #A0221A; the kit's own dangerous fill is the guide's",
 	"kUrMutedCoral":         "blocked packets in the transport bar",
 	"kAccentFill":           "light #E2EE8A, the earnings action's pale lime",
 	"kHairline":             "the connect pills' hairline, opaque",

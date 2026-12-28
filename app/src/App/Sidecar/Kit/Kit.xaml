@@ -220,13 +220,9 @@
     <Style x:Key="KitCaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="FontSize" Value="11" />
     </Style>
-    <Style x:Key="KitTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrSubtitleTextStyle}">
+    <Style x:Key="KitTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrPaneTitleStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="LineHeight" Value="20" />
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style x:Key="KitHeadingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrTitleTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />

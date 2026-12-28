@@ -108,9 +108,6 @@ inline constexpr ThemeColor kScrimWell{{0x59, 0x00, 0x00, 0x00}, {0x59, 0xFF, 0x
 // the dark page; light: the raised surface, with the hairline, since white
 // belongs to other brands (the review)
 inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xE9, 0xEB, 0xEF}};
-// the app's own secondary button: white on the dark page; light: #F1F3F7 with
-// the hairline (provider sign-in buttons stay white: they are other brands')
-inline constexpr ThemeColor kSecondaryFill{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 0xF3, 0xF7}};
 // the snackbar: one floating surface, dark with light words in the light theme
 // too (#101010 under #E9EBEF, 15.9:1); the dark theme's words the primary
 // text's white (17.0:1)
@@ -153,9 +150,9 @@ inline constexpr ThemeColor kOnAction{{255, 0x10, 0x10, 0x10}, {255, 0xFF, 0xFF,
 // amber, coral, the danger fill or a muted grey): the dark ink on the dark
 // theme's bright fills, white on the light theme's deep ones
 inline constexpr ThemeColor kOnStatusFill{{255, 0x10, 0x10, 0x10}, {255, 0xFF, 0xFF, 0xFF}};
-// the coral as a filled destructive action under kOnStatusFill; light: a red
-// white reads on (5.7:1)
-inline constexpr ThemeColor kDangerFill{{255, 0xFF, 0x6C, 0x58}, {255, 0xC4, 0x2B, 0x1C}};
+// the coral as a filled destructive action under kOnStatusFill; light: the
+// danger red, under white
+inline constexpr ThemeColor kDangerFill{{255, 0xFF, 0x6C, 0x58}, {255, 0xA0, 0x22, 0x1A}};
 
 // ---- accents ----
 // pale yellow: highlight marks, strokes and figures. Light: the lime as ink,

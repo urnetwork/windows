@@ -14,6 +14,8 @@
 #include "Strings.h"  // Narrow
 #include "UrColors.h"
 
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+
 namespace urnw {
 
 namespace {
@@ -56,9 +58,7 @@ constexpr XamlBrush kXamlBrushes[] = {
     {L"UrCardPressedBrush", colors::kCardPressed},
     {L"UrRowFillBrush", colors::kRowFill},
     {L"UrBorderBrush", colors::kBorder},
-    {L"UrBorderStrongBrush", colors::kBorderStrong},
     {L"UrControlOutlineBrush", colors::kControlOutline},
-    {L"UrSecondaryFillBrush", colors::kSecondaryFill},
     {L"UrSkeletonBrush", colors::kSkeleton},
     {L"UrScrimBrush", colors::kScrim},
     {L"UrScrimWellBrush", colors::kScrimWell},
@@ -69,7 +69,6 @@ constexpr XamlBrush kXamlBrushes[] = {
     {L"UrInverseTextBrush", colors::kInverseText},
     {L"UrOnActionBrush", colors::kOnAction},
     {L"UrDangerBrush", colors::kDanger},
-    {L"UrAccentBrush", colors::kAccentFill},
     {L"UrGreenBrush", colors::kUrGreen},
     {L"UrPinkBrush", colors::kUrPink},
     {L"UrCoralBrush", colors::kUrCoral},
@@ -332,8 +331,73 @@ void OnSystemColorsChanged() {
   Apply(/*force=*/false);
 }
 
+namespace {
+
+namespace Controls = winrt::Microsoft::UI::Xaml::Controls;
+namespace Automation = winrt::Microsoft::UI::Xaml::Automation;
+namespace Media = winrt::Microsoft::UI::Xaml::Media;
+using winrt::Microsoft::UI::Xaml::Application;
+using winrt::Microsoft::UI::Xaml::CornerRadius;
+using winrt::Microsoft::UI::Xaml::DependencyObject;
+using winrt::Microsoft::UI::Xaml::DependencyProperty;
+using winrt::Microsoft::UI::Xaml::Style;
+using winrt::Microsoft::UI::Xaml::TextWrapping;
+
+winrt::Windows::Foundation::IInspectable AppResource(wchar_t const* key) {
+  return Application::Current().Resources().TryLookup(winrt::box_value(winrt::hstring{key}));
+}
+
+// a dialog's title is a Heading, not the platform's own letters
+void DressTitle(Controls::ContentDialog const& dialog) {
+  const auto words = dialog.Title().try_as<winrt::Windows::Foundation::IReference<winrt::hstring>>();
+  if (!words) return;
+  Controls::TextBlock title;
+  if (auto style = AppResource(L"UrTitleTextStyle")) title.Style(style.try_as<Style>());
+  title.TextWrapping(TextWrapping::Wrap);
+  title.Text(words.Value());
+  Automation::AutomationProperties::SetName(dialog, words.Value());
+  dialog.Title(title);
+}
+
+// Every dialog's shape (DESIGNSTYLE "Surfaces", "Buttons"): the sheet's fill alone,
+// radius 12, 440 wide or 560 where what it holds needs it, 16 from the window's
+// sides, a Heading and the app's buttons. What a dialog set itself stays.
+void DressDialog(Controls::ContentDialog const& dialog) {
+  auto resources = dialog.Resources();
+  const auto put = [&resources](wchar_t const* key, winrt::Windows::Foundation::IInspectable const& value) {
+    const auto boxed = winrt::box_value(winrt::hstring{key});
+    if (!resources.HasKey(boxed)) resources.Insert(boxed, value);
+  };
+  // Windows lays its own layer over the fill
+  put(L"ContentDialogTopOverlay", Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0}));
+  if (auto root = dialog.XamlRoot()) {
+    const double room = static_cast<double>(root.Size().Width) - 32;
+    if (0 < room) {
+      put(L"ContentDialogMinWidth", winrt::box_value(room < 440 ? room : 440.0));
+      put(L"ContentDialogMaxWidth", winrt::box_value(room < 560 ? room : 560.0));
+    }
+  }
+  dialog.CornerRadius(CornerRadius{12, 12, 12, 12});
+  const auto style = [&dialog](DependencyProperty const& property, wchar_t const* key) {
+    if (dialog.ReadLocalValue(property) != DependencyProperty::UnsetValue()) return;
+    if (auto found = AppResource(key)) dialog.SetValue(property, found);
+  };
+  style(Controls::ContentDialog::PrimaryButtonStyleProperty(), L"AccentButtonStyle");
+  style(Controls::ContentDialog::SecondaryButtonStyleProperty(), L"UrDialogSecondaryButtonStyle");
+  style(Controls::ContentDialog::CloseButtonStyleProperty(), L"UrDialogSecondaryButtonStyle");
+  DressTitle(dialog);
+  dialog.RegisterPropertyChangedCallback(Controls::ContentDialog::TitleProperty(),
+                                         [](DependencyObject const& sender, DependencyProperty const&) {
+                                           if (auto changed = sender.try_as<Controls::ContentDialog>())
+                                             DressTitle(changed);
+                                         });
+}
+
+}  // namespace
+
 void Track(FrameworkElement const& element) {
   if (!element) return;
+  if (auto dialog = element.try_as<Controls::ContentDialog>()) DressDialog(dialog);
   element.RequestedTheme(ThemeFor(colors::LightShown()));
   State& state = TheState();
   // a dialog closed for good is let go of here, as at a change

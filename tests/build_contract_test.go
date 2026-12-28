@@ -24,6 +24,7 @@ var fontNames = map[string]bool{
 	"abcgravity_extra_condensed.otf": true,
 	"pp_neue_bit_bold.ttf":           true,
 	"pp_neue_montreal_regular.ttf":   true,
+	"pp_neue_montreal_bold.ttf":      true,
 }
 
 type xmlNode struct {

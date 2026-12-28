@@ -2535,7 +2535,7 @@
                                         BorderThickness="0,0,0,1" Visibility="Collapsed" />
                                 <!-- the pane's primary command: a full-bleed bar -->
                                 <Button x:Name="AccountUpgradeButton"
-                                        Style="{StaticResource UrPaneActionEarningsStyle}"
+                                        Style="{StaticResource UrPaneActionPrimaryStyle}"
                                         Click="OnOpenUpgrade" />
                                 <!-- a guest that can pay first still has its account to
                                      create, under the upgrade -->
@@ -3283,7 +3283,7 @@
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" />
                                             <Button x:Name="ClaimButton"
-                                                    Style="{StaticResource UrPaneActionEarningsStyle}"
+                                                    Style="{StaticResource UrPaneActionPrimaryStyle}"
                                                     HorizontalAlignment="Stretch"
                                                     IsEnabled="False"
                                                     Click="OnClaimAlpha" />
@@ -3327,7 +3327,7 @@
                                                  platform the two Claims are one button, and here
                                                  that is the earnings action -->
                                             <Button x:Name="SettlementV2ClaimButton"
-                                                    Style="{StaticResource UrPaneActionEarningsStyle}"
+                                                    Style="{StaticResource UrPaneActionPrimaryStyle}"
                                                     HorizontalAlignment="Stretch"
                                                     IsEnabled="False" Visibility="Collapsed"
                                                     Click="OnClaimV2" />

@@ -261,7 +261,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     from_.ColumnDefinitions().Append(controls::ColumnDefinition());
     from_.Children().Append(circle_.root());
     controls::StackPanel words;
-    sender_ = kit::MakeText(L"UrBodyStrongTextStyle");
+    sender_ = kit::MakeText(L"UrBodyTextStyle");
     sender_.TextWrapping(xaml::TextWrapping::Wrap);
     address_ = kit::MakeText(L"KitDetailTextStyle");
     landed_ = kit::MakeText(L"KitDetailTextStyle");

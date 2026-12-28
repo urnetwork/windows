@@ -242,6 +242,8 @@
                 CompanionFile="URnetworkExe" />
           <File Source="$(var.BinDir)\Assets\Fonts\pp_neue_bit_bold.ttf"
                 CompanionFile="URnetworkExe" />
+          <File Source="$(var.BinDir)\Assets\Fonts\pp_neue_montreal_bold.ttf"
+                CompanionFile="URnetworkExe" />
           <File Source="$(var.BinDir)\Assets\Fonts\pp_neue_montreal_regular.ttf"
                 CompanionFile="URnetworkExe" />
         </Component>
@@ -438,6 +440,7 @@
         <Exclude Files="$(var.BinDir)\Assets\Fonts\abcgravity_extended.otf" />
         <Exclude Files="$(var.BinDir)\Assets\Fonts\abcgravity_extra_condensed.otf" />
         <Exclude Files="$(var.BinDir)\Assets\Fonts\pp_neue_bit_bold.ttf" />
+        <Exclude Files="$(var.BinDir)\Assets\Fonts\pp_neue_montreal_bold.ttf" />
         <Exclude Files="$(var.BinDir)\Assets\Fonts\pp_neue_montreal_regular.ttf" />
       </Files>
     </ComponentGroup>

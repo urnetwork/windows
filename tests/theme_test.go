@@ -175,7 +175,7 @@ var themeShippedDark = map[string]string{
 	"kUrAmber":      "#F5C242",
 	// roles split off for the light theme, at the dark value they wore
 	"kRowFill":              "#1C1C1C",   // UrPaneRowButtonStyle's hover, UrCardBrush
-	"kBorderStrong":         "#38FFFFFF", // UrBorderStrongBrush
+	"kBorderStrong":         "#38FFFFFF", // the edge a step up
 	"kSkeleton":             "#14FFFFFF", // UrSkeletonStyle, the hero's orbits
 	"kWash":                 "#0AFFFFFF", // the hero's connector wash
 	"kScrim":                "#F5101010", // the referral crowning's cover
@@ -184,7 +184,7 @@ var themeShippedDark = map[string]string{
 	"kOnAction":             "#101010",   // UrPaneActionPrimaryStyle's words
 	"kOnStatusFill":         "#101010",   // kInverseText on a status fill
 	"kDangerFill":           "#FF6C58",   // the filled coral destructive button
-	"kAccentFill":           "#EFF7BB",   // UrAccentBrush, AccentBrush as a fill
+	"kAccentFill":           "#EFF7BB",   // AccentBrush as a fill
 	"kActionText":           "#638BFC",   // kToggleAccent as words
 	"kProGoldFill":          "#FFC400",
 	"kProGoldLightFill":     "#FFE082",
@@ -198,7 +198,6 @@ var themeShippedDark = map[string]string{
 	"kSheetCard":      "#1C1C1C",   // kCard: a card inside a sheet
 	"kChipFill":       "#2B2B2B",   // the dark review's chip fill, off the hover color
 	"kControlOutline": "#59FFFFFF", // the dark review's control outline, white at 35%
-	"kSecondaryFill":  "#FFFFFF",   // UrSecondaryButtonStyle's White
 	"kSnackbarFill":   "#1C1C1C",   // the dark InfoBar's fill
 	"kSnackbarText":   "#FFFFFF",   // the dark theme's primary text
 	"kFocusRing":      "#D6E6F4",   // the review's dark focus ring
@@ -391,9 +390,9 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"TextControlBorderBrushPointerOver":               "#59FFFFFF",
 		"TextControlBorderBrushFocused":                   "#638BFC",
 		"TextControlBorderBrushDisabled":                  "Transparent",
-		"TextControlForeground":                           "#D3D3D3",
-		"TextControlForegroundPointerOver":                "#D3D3D3",
-		"TextControlForegroundFocused":                    "#D3D3D3",
+		"TextControlForeground":                           "#FFFFFF",
+		"TextControlForegroundPointerOver":                "#FFFFFF",
+		"TextControlForegroundFocused":                    "#FFFFFF",
 		"TextControlPlaceholderForeground":                "#989898",
 		"TextControlPlaceholderForegroundPointerOver":     "#989898",
 		"TextControlPlaceholderForegroundFocused":         "#989898",
@@ -583,17 +582,13 @@ func TestAppXamlBrushesAreTokensTheThemeRecolors(t *testing.T) {
 }
 
 // The light theme's words where they sit on a color of their own: the
-// primary action's on the button blue, the earnings action's on the lime.
+// primary action's on the button blue.
 func TestThemeActionWordsReadOnTheirFills(t *testing.T) {
 	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	primary := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionPrimaryStyle".*?</Style>`).FindString(appXaml)
 	ProvideRequire(t, "App.xaml UrPaneActionPrimaryStyle", primary,
 		`<Setter Property="Background" Value="{StaticResource UrBlueMediumBrush}" />`,
 		`<Setter Property="Foreground" Value="{StaticResource UrOnActionBrush}" />`)
-	earnings := regexp.MustCompile(`(?s)<Style x:Key="UrPaneActionEarningsStyle".*?</Style>`).FindString(appXaml)
-	ProvideRequire(t, "App.xaml UrPaneActionEarningsStyle", earnings,
-		`<Setter Property="Background" Value="{StaticResource UrAccentBrush}" />`,
-		`<Setter Property="Foreground" Value="{StaticResource UrInverseTextBrush}" />`)
 	rowButton := regexp.MustCompile(`(?s)<Style x:Key="UrPaneRowButtonStyle".*?</Style>`).FindString(appXaml)
 	ProvideRequire(t, "App.xaml UrPaneRowButtonStyle", rowButton,
 		`<Setter Target="Root.Background" Value="{StaticResource UrRowFillBrush}" />`)

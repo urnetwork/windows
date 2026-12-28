@@ -96,7 +96,7 @@ Border MakeCard(hstring const& heading, StackPanel& body) {
   if (!heading.empty()) {
     TextBlock title;
     title.Text(heading);
-    if (auto style = LookupStyle(L"UrCardLabelStyle")) title.Style(*style);
+    if (auto style = LookupStyle(L"UrSectionHeadingStyle")) title.Style(*style);
     outer.Children().Append(title);
   }
   body = StackPanel();
