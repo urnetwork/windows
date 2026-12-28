@@ -371,6 +371,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     }
     const auto& invite = *now_->invite;
     SheetParts parts{.title = Loc("netshare_code")};
+    parts.givesOnce = true;
     parts.items.push_back({.key = "code",
                            .part = kit::Group{{{.key = "invite-code",
                                                 .title = winrt::to_hstring(invite.code),
@@ -383,7 +384,7 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     parts.items.push_back({.key = "code-acts",
                            .part = kit::Actions{.actions = {{.label = Loc("copy"),
                                                              .run = [this, code = invite.code] {
-                                                               Copy(winrt::to_hstring(code), true);
+                                                               if (Copy(winrt::to_hstring(code), true)) invite_.Taken();
                                                              }},
                                                             {.label = Loc("share"), .run = [code = invite.code] {
                                                                SendText(std::wstring{Loc("netshare_code")},

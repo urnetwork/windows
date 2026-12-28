@@ -21,6 +21,7 @@
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "Sidecar/Core/LeftToRight.h"
@@ -2814,7 +2815,8 @@ namespace {
 
 // Where every dialog of the sidecar's starts: the button that closes it has the kit's
 // shape, as the one beside it does.
-controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title, double width) {
+controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title, double width,
+                                   dismiss::Dismissal dismissal = {}) {
   controls::ContentDialog dialog;
   dialog.Style(StyleOf(L"KitDialogStyle"));
   // Windows lays its own layer under the content; clear, the dialog's fill shows there too
@@ -2836,6 +2838,7 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
   // Windows fills a default button with its own accent, whatever style it was given; and
   // Enter in a field of a sheet must not press Cancel
   dialog.DefaultButton(controls::ContentDialogButton::None);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -2871,7 +2874,10 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
                                    const std::shared_ptr<Column>& column, Action action,
                                    std::function<void()> closed, const FrameworkElement& body) {
   std::shared_ptr<Sheet> sheet(new Sheet());
-  sheet->dialog_ = MakeDialog(root, title, kSheetWidth);
+  sheet->dialog_ = MakeDialog(root, title, kSheetWidth, {.allowed = [weak = std::weak_ptr<Sheet>(sheet)] {
+                                const auto self = weak.lock();
+                                return !self || (self->canLeave_ && !self->givesOnce_);
+                              }});
   sheet->working_ = controls::ProgressBar();
   sheet->working_.IsIndeterminate(true);
   Grid workingPlace;
@@ -2893,7 +2899,7 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
     const std::function<void()> run = self->action_.run;
     if (run) run();
   });
-  // Escape too
+  // whatever asks it to
   sheet->dialog_.Closing([weak = std::weak_ptr<Sheet>(sheet)](const controls::ContentDialog&,
                                                               const controls::ContentDialogClosingEventArgs& args) {
     const auto self = weak.lock();
@@ -2939,6 +2945,8 @@ void Sheet::SetLeave(const hstring& label, bool can) {
   leave_ = label;
   canLeave_ = can;
 }
+
+void Sheet::SetGivesOnce(bool gives) { givesOnce_ = gives; }
 
 void Sheet::Close() {
   canLeave_ = true;

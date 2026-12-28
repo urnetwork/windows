@@ -161,6 +161,7 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
     return;
   }
   left_ = std::move(left);
+  taken_ = false;
   column_ = kit::Column::Make(kit::Surface::Sheet);
   read_ = std::make_unique<ReadThrough>(column_->root().as<controls::ScrollViewer>(), [this] { DrawAction(); },
                                         ReadThrough::On::Sheet);
@@ -196,6 +197,7 @@ void SheetSlot::Draw(SheetParts parts) {
   foot_->Show(std::move(parts.foot));
   sheet_->SetTitle(parts.title);
   sheet_->SetLeave(parts.leave, parts.canLeave);
+  sheet_->SetGivesOnce(parts.givesOnce && !taken_);
   SetAction(std::move(parts.action), parts.asked);
 }
 
@@ -214,6 +216,11 @@ void SheetSlot::DrawAction() {
   std::vector<kit::Action> actions{action_};
   read_->Hold(actions);
   sheet_->SetAction(std::move(actions[0]));
+}
+
+void SheetSlot::Taken() {
+  taken_ = true;
+  if (sheet_) sheet_->SetGivesOnce(false);
 }
 
 void SheetSlot::Close(std::function<void()> then) {
