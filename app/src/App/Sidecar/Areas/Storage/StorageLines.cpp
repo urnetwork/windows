@@ -242,12 +242,12 @@ SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace
     lines.erase(lines.begin());
   }
   AddLines(parts.items, "question", lines, place);
-  // where something is lost, the yes waits until all of it was in view
+  // the yes waits until all of it was in view
   parts.action = {.label = ButtonText(button.word_id),
                   .run = std::move(run),
                   .danger = button.danger,
                   .enabled = button.enabled,
-                  .agrees = button.danger};
+                  .agrees = true};
   // "" is the sheet's own Cancel
   parts.leave = ButtonText(button.stay_word_id);
   return parts;

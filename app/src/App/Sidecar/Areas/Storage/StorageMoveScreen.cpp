@@ -13,6 +13,7 @@
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageLines.h"
@@ -228,6 +229,21 @@ bool IsOwnStep(const Move& move) {
   return move.step_id == urnet::SidecarStorageMoveStepClash || move.step_id == urnet::SidecarStorageMoveStepSettings;
 }
 
+// Nothing has moved: the page asks for a yes to all that it says, and has no list of repos.
+bool IsOffer(const Move& move) {
+  return move.step_id == urnet::SidecarStorageMoveStepOffer || move.step_id == urnet::SidecarStorageMoveStepAsk;
+}
+
+// What Start agrees to: another plan is another question. "" where it can't be pressed.
+std::string RequestOf(const Move& move) {
+  for (const SaidButton& button : ValuesOf(move.buttons)) {
+    if (button.primary && button.enabled && button.action_id == urnet::SidecarStorageActionStart) {
+      return move.key + " " + move.step_id + " " + std::to_string(move.plan_version);
+    }
+  }
+  return {};
+}
+
 class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
  public:
   explicit StorageMoveScreen(const ScreenContext& context)
@@ -358,6 +374,16 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       }
       AddDevices(head, *move);
     }
+    ShowBody(move && !clash && IsOffer(*move));
+    if (offer_) {
+      settings::Asked asked;
+      asked.request = RequestOf(*move);
+      // only the yes waits: "Not now" never does
+      for (kit::Action& action : actions.foot) action.agrees = !asked.request.empty() && !action.plain;
+      offer_->Show(std::move(head), std::move(asked), std::move(actions.foot));
+      ShowQuestion();
+      return;
+    }
     list().ShowHead(std::move(head));
     if (clash) {
       page().SetFoot({{.label = Loc("continue_txt"),
@@ -371,6 +397,15 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       page().SetFoot(std::move(actions.foot));
     }
     ShowQuestion();
+  }
+
+  // An offer stands over its buttons and is read to its end before the yes. Each has a page
+  // of its own, which begins at its top; any other step is the list.
+  void ShowBody(bool offers) {
+    if (offers == (offer_ != nullptr)) return;
+    const auto setFoot = [this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); };
+    offer_ = offers ? settings::AskedPage::Make(setFoot) : nullptr;
+    SetBody(offer_ ? offer_->root() : list().root());
   }
 
   void AddMoves(std::vector<kit::Item>& head) {
@@ -495,10 +530,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   // names them in its lines.
   void AddDevices(std::vector<kit::Item>& head, const Move& move) {
     const std::vector<Device> devices = ValuesOf(move.devices);
-    if (move.step_id == urnet::SidecarStorageMoveStepOffer || move.step_id == urnet::SidecarStorageMoveStepAsk ||
-        devices.size() < 2) {
-      return;
-    }
+    if (IsOffer(move) || devices.size() < 2) return;
     std::vector<kit::Row> rows;
     for (const Device& device : devices) rows.push_back(DeviceRowOf(device));
     head.push_back({.key = "devices-title", .part = kit::SectionTitle{Loc("storage_move_devices_title")}});
@@ -619,6 +651,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   int64_t choiceOf_ = 0;
   // the action whose button asks once more, "" for none
   std::string asks_;
+  // the page's body while it asks for a yes, null at any other step
+  std::shared_ptr<settings::AskedPage> offer_;
   // from the first time that a move here waits for its enclave
   EnclaveHolder* enclave_ = nullptr;
   std::optional<EnclaveSnapshot> enclaveSample_;

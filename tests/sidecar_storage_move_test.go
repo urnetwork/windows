@@ -43,6 +43,14 @@ func TestSidecarStorageMovePressesWhatWasDrawn(t *testing.T) {
 	// the devices to turn on first, and what can't be kept, stand over the button
 	show := memberBody(t, page, "void ShowMove() {")
 	requireInOrder(t, "ShowMove", show, "AddLinesOf(head, *move);", "AddLeft(head, *move);", "AddTurnOn(head, *move);", "actions.quiet")
+	// an offer is read to its end before its yes, and another plan's again; "Not now" never waits
+	requireInOrder(t, "ShowMove", show, "ShowBody(move && !clash && IsOffer(*move));", "asked.request = RequestOf(*move);",
+		"action.agrees = !asked.request.empty() && !action.plain;", "offer_->Show(std::move(head), std::move(asked), std::move(actions.foot));",
+		"ShowQuestion();", "return;", "list().ShowHead(std::move(head));")
+	requireInOrder(t, "RequestOf", DefinitionBody(t, name, page, "std::string RequestOf(const Move& move) {"),
+		"button.primary && button.enabled && button.action_id == urnet::SidecarStorageActionStart", "move.step_id", "move.plan_version")
+	requireInOrder(t, "ShowBody", memberBody(t, page, "void ShowBody(bool offers) {"), "settings::AskedPage::Make(",
+		"SetBody(offer_ ? offer_->root() : list().root());")
 	turnOn := memberBody(t, page, "void AddTurnOn(std::vector<kit::Item>& head, const Move& move) {")
 	ProvideRequire(t, "AddTurnOn", turnOn, `device.phone ? Loc("storage_move_turn_on_phone")`, "HeardText(device.heard_at_millis)",
 		`context().open({"other_devices", ""});`)
@@ -92,10 +100,10 @@ func TestSidecarStorageLinesAreDrawnOneWay(t *testing.T) {
 	// second press
 	ProvideRequireOrder(t, name, lines, "if (act == StorageAct::Unknown || words.empty()) continue;", ".enabled = button.enabled && busyId.empty(),")
 	// the question has the lines and the words of its button, and all of them were in view
-	// before something is lost with the yes
+	// before the yes
 	question := DefinitionBody(t, name, lines, "SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace& place, std::function<void()> run) {")
 	ProvideRequire(t, "QuestionOf", question, "ValuesOf(button.confirm_lines)", "parts.title = LineText(lines.front(), place);",
-		`AddLines(parts.items, "question", lines, place);`, ".danger = button.danger,", ".agrees = button.danger", "parts.leave = ButtonText(button.stay_word_id);")
+		`AddLines(parts.items, "question", lines, place);`, ".danger = button.danger,", ".agrees = true}", "parts.leave = ButtonText(button.stay_word_id);")
 
 	// the card stands on top of both pages, and the bar over the tabs says the same
 	storage := memberBody(t, StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp")), "void DrawHome() {")
