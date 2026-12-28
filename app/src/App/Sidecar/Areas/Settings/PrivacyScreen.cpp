@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/RedactionReach.h"
+#include "Sidecar/Areas/Settings/SecretSave.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
 namespace urnw::sidecar::settings {
@@ -63,12 +64,14 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   // For a preview.
   void OpenSample(const std::string& key) { OpenRow(key); }
   void ShowKeySample(const KeySnapshot& sample) { DrawKey(&sample); }
+  void ShowSaveSample(const SecretSave::Snapshot& sample) { save_.ShowSample(sample); }
   void AskSample(const HarnessFilesAsked& asked) {
     asked_ = asked;
     ShowQuestion();
   }
 
  protected:
+  void OnLeavingSidecar() override { save_.Close(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     ShowList();
@@ -236,6 +239,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       const char* none = 0 < shown_->now.SavedCount ? "private_no_matches" : "private_saved_none";
       items.push_back(
           MessageItem("saved-none", Loc(shown_->now.SavedUnavailable ? "sidecar_state_unavailable" : none)));
+      AddSave(items);
       return;
     }
     std::vector<kit::Row> rows;
@@ -247,6 +251,12 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
                       .press = [this, key = row.Key] { OpenRow(key); }});
     }
     items.push_back({.key = "saved", .part = kit::Group{std::move(rows)}});
+    AddSave(items);
+  }
+  void AddSave(std::vector<kit::Item>& items) {
+    items.push_back(
+        {.key = "save-secret",
+         .part = kit::Actions{{{.label = Loc("private_save_title"), .run = [this] { save_.Open(); }, .plain = true}}}});
   }
 
   // The entries of the Team's record that hold a value which somebody redacted, and that this
@@ -487,6 +497,11 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   int64_t searched_ = -1;
   std::optional<HarnessFilesAsked> asked_;
   SheetSlot question_;
+  SecretSave save_{root(),
+                   context(),
+                   {.secret = [this](bool shows) { ShowsSecret(shows); },
+                    .saved = [this] { Refresh(); },
+                    .services = [this] { context().open({"connected_services", ""}); }}};
   // what is looked for, and a urnet::SidecarPrivacySection* for the found ones alone
   std::string query_;
   std::string section_;
@@ -541,6 +556,54 @@ Snapshot Sample() {
   return snapshot;
 }
 
+// Two places, the second one's address to be read twice, and a name that is taken.
+SecretSave::Snapshot SampleSave() {
+  SecretSave::Snapshot now;
+  now.version = 1;
+  now.read = SampleRead("content");
+  urnet::SidecarSecretPlace first;
+  first.key = "0";
+  first.label = "acme on the registry";
+  first.address = "https://registry.example.com";
+  first.chosen = true;
+  urnet::SidecarSecretPlace second;
+  second.key = "1";
+  second.label = "test server with a long name in the office";
+  second.address = "http://registry.example:8080";
+  second.address_flag = urnet::SidecarHumanInputAddressPlainHttp;
+  now.places = urnet::SidecarSecretPlaceList{first, second};
+  now.name = "Registry password";
+  now.name_character_count = 64;
+  return now;
+}
+
+void AddSaveSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const SecretSave::Snapshot& sample) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = [sample](const ScreenContext& context) {
+                              auto screen = std::make_shared<PrivacyScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->ShowSaveSample(sample);
+                              return screen;
+                            }});
+  };
+  SecretSave::Snapshot now = SampleSave();
+  now.can_save = true;
+  add("privacy-save", now);
+  now.error_id = urnet::SidecarSecretSaveErrorUnsure;
+  add("privacy-save-unsure", now);
+  now.error_id.clear();
+  now.can_save = false;
+  now.name_error_id = urnet::SidecarSecretSaveNameTaken;
+  add("privacy-save-taken", now);
+  now.name_error_id.clear();
+  now.saving = true;
+  add("privacy-save-saving", now);
+  SecretSave::Snapshot none;
+  none.version = 1;
+  none.read = SampleRead("empty");
+  add("privacy-save-no-place", none);
+}
+
 }  // namespace
 
 void AddPrivacy(Areas& areas) {
@@ -556,6 +619,7 @@ void AddPrivacy(Areas& areas) {
   add("privacy", Sample(), "");
   add("privacy-found", Sample(), "f0");
   add("privacy-saved", Sample(), "s0");
+  AddSaveSamples(areas);
   Snapshot none;
   none.version = none.now.Version = 1;
   none.now.SavedUnavailable = true;
