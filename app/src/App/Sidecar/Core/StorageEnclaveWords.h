@@ -39,6 +39,7 @@ constexpr const char* StorageEnclaveErrorKey(std::string_view error) {
   if (error == "enclave_store_signer") return "enclave_reopen_error_signer";
   if (error == "enclave_store_moved") return "enclave_reopen_error_moved";
   if (error == "enclave_store_done" || error == "enclave_store_late") return "enclave_reopen_error_again";
+  if (error == "CLOUD_OTHER_HOLDER") return "storage_other_holder_kept";
   if (error == "CLOUD_EVIDENCE") return "enclave_reopen_error_evidence";
   return nullptr;
 }

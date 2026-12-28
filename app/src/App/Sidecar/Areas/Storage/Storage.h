@@ -69,7 +69,14 @@ inline void AddNotice(std::vector<kit::Item>& items, const std::string& noticeId
   if (noticeId == "refused") words = text.empty() ? Loc("storage_act_refused") : winrt::to_hstring(text);
   // no window of this computer can ask for its password, so nothing was done
   if (noticeId == urnet::SidecarStorageNoticeNoUnlock) words = Loc("approval_unlock_unsupported");
+  if (noticeId == urnet::SidecarStorageNoticeOtherHolder) words = Loc("storage_other_holder_kept");
   items.push_back(MessageItem("notice", words, kit::Action{.label = Loc("dismiss"), .run = std::move(dismiss)}));
+}
+
+// Under an export, a copy or a list that lacks what a disk didn't give any more. The
+// count itself isn't said.
+inline void AddLeftOut(std::vector<kit::Item>& items, int64_t leftOutCount) {
+  if (leftOutCount != 0) AddSaid(items, "left-out", Loc("storage_left_out"), kit::Tone::Caution);
 }
 
 }  // namespace urnw::sidecar::storage

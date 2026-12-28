@@ -69,7 +69,7 @@ var (
 	orderCallee    = regexp.MustCompile(`([\w:.>-]*\w)\s*(?:<[\w:, ]*>)?\s*$`)
 	orderAssigned  = regexp.MustCompile(`(\.?\w+)\s*$`)
 	orderReturned  = regexp.MustCompile(`\breturn\s*$`)
-	orderOwnSetter = regexp.MustCompile(`\.Text\(\) != (\w+)\) \w+\.Text\((\w+)\)`)
+	orderOwnSetter = regexp.MustCompile(`(\w+)\.Text\(\) != (\w+)\) \w+\.Text\((\w+)\)`)
 )
 
 // What a function that makes a text gives back.
@@ -170,6 +170,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				if holder == "kit::Words" && !isDate[what] && !strings.HasPrefix(source[end:], "), kit::WordsUse::Code}") {
 					fault(at, "%s is not shown as a code", what)
 				}
+			// SignsOutWords puts it in its sentence, to which orderOf holds it
+			case holder == ".day =" && strings.HasSuffix(source[:at], "out.day = "):
 			case holder == "if" && !isDate[what]:
 				// a condition shows nothing
 			case orderNamed[name] != "" && strings.HasSuffix(source[:end]+";", orderNamed[name]):
@@ -187,8 +189,12 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				fault(found[0], "%s makes a date in %q, which this test doesn't follow", source[found[2]:found[3]], function)
 			}
 		}
-		if name != "Kit/Kit.cpp" && orderOwnSetter.MatchString(source) {
-			fault(orderOwnSetter.FindStringIndex(source)[0], "a text is set without kit::SetText")
+		for _, found := range orderOwnSetter.FindAllStringSubmatchIndex(source, -1) {
+			// an editable field takes its own text: kit::SetText draws a TextBlock
+			field := regexp.QuoteMeta(source[found[2]:found[3]])
+			if name != "Kit/Kit.cpp" && !regexp.MustCompile(`\bTextBox `+field+`\b|\b`+field+` = TextBox\(\)`).MatchString(source) {
+				fault(found[0], "a text is set without kit::SetText")
+			}
 		}
 	}
 	for _, part := range []struct{ file, holds, means string }{
@@ -203,6 +209,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			"a waiting device's number is shown as a code"},
 		{"Areas/Bot/GitScreen.cpp", "kit::Words{PathText(shown.text), kit::WordsUse::Code}",
 			"a Git host's fingerprint is shown as a code"},
+		{"Areas/Settings/ApprovalWords.cpp", "Say(key, InSentence(out.device), InSentence(out.day));",
+			"the day a signed-out browser was last used goes through the rule"},
 		{"Areas/Bot/BotWords.cpp", "return LeftToRight(std::wstring{NameText(path)});", "a path reads from the left"},
 		{"Areas/Settings/ApprovalParts.cpp", "const bool alone = values.size() == 1 && !field.changes;",
 			"an approval's value goes without the rule only where it is the whole text"},
@@ -288,6 +296,8 @@ func TestSidecarOrderRejects(t *testing.T) {
 			"a Git host's fingerprint is shown as a code"},
 		{"a chip that follows the page", "Areas/Burner/BurnerParts.cpp",
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
+		{"a signed-out browser's day in its sentence as it is", "Areas/Settings/ApprovalWords.cpp",
+			"InSentence(out.day)", "out.day", "the day a signed-out browser was last used"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",
 			"if (block.Text() != text) block.Text(text);", "a text is set without kit::SetText"},
 		{"a message whose blocks are one text each", "Areas/Burner/MessageScreen.cpp",

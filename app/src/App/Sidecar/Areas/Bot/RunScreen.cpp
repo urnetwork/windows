@@ -196,6 +196,8 @@ class RunScreen final : public Screen {
     enclave_ = &Hold<storage::EnclaveController, storage::EnclaveSnapshot>(storage::OpenEnclave, [this](const auto*) {
       view_.enclave = enclave_->snapshot();
       DrawThreadHead();
+      // the line with Unlock is the first page's
+      if (agentId_.empty()) holderAsk_.Draw(root(), context(), view_.enclave.get(), enclave_);
     });
     weekly_ = &Hold<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -1338,6 +1340,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
   storage::EnclaveHolder* enclave_ = nullptr;
+  storage::EnclaveHolderAsk holderAsk_;
   ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;
   Plans::Listening listening_;
   settings::SettingsWaiting::Listening waiting_;

@@ -151,8 +151,8 @@ func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
 			t.Errorf("RunCards.cpp:%d: a warning that isn't the card's own can scroll out of sight", i+1)
 		}
 	}
-	if warnings != 5 {
-		t.Errorf("found %d warnings, want 5: of an approval, one elsewhere, a request, one of another device's run and a question", warnings)
+	if warnings != 6 {
+		t.Errorf("found %d warnings, want 6: of an approval, one elsewhere, a request, a service's request, one of another device's run and a question", warnings)
 	}
 	// the text scrolls in the first row, the warning has the second and the buttons the third
 	if rows := "parts[] = {made->read->root(), made->pinned, acts};"; strings.Count(string(source), rows) != 1 {
