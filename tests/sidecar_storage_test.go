@@ -102,7 +102,9 @@ func TestSidecarRemovedComputerSaysWhatItsSignOutDeletes(t *testing.T) {
 	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.askIfAnythingIsLost();")
 	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.ask();")
 	// Export takes nothing back and nothing further: the question ends, and Storage opens
-	requireInOrder(t, ask, asks, ".storage =", "Stay([follow = context_.follow]", `follow(Section::Account, {{"ST3", ""}});`)
+	if !strings.Contains(sessionsCode(asks), `.storage=[this]{Stay([follow=context_.follow]{follow(Section::Account,{{"ST3",""}});});}`) {
+		t.Error("Export doesn't end the question and open Storage")
+	}
 
 	source := StripComments(ReadAppSource(t, question))
 	requireInOrder(t, "WhoseStorage", DefinitionBody(t, question, source, "hstring WhoseStorage(const Snapshot& now) {"),
