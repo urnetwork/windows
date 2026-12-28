@@ -16,7 +16,7 @@ using controls::TextBlock;
 
 namespace {
 
-constexpr double kLineSpace = 4;
+constexpr double kLineSpace = kit::kSpaceXs;
 
 }  // namespace
 

@@ -16,7 +16,7 @@ using winrt::Windows::Foundation::IInspectable;
 namespace {
 
 // where a window leaves less, the way back would stand over the head
-constexpr double kNewestHeight = 48;
+constexpr double kNewestHeight = kit::kRowHeight;
 
 }  // namespace
 

@@ -36,7 +36,7 @@ using Span = urnet::SidecarMailSpan;
 
 namespace {
 
-constexpr double kQuoteGap = 10;
+constexpr double kQuoteGap = kit::kSpaceM;
 // of a picture whose shape nobody says
 constexpr double kUnknownWidth = 96;
 constexpr double kUnknownHeight = 48;
@@ -119,7 +119,7 @@ class SentPicture {
                              kit::Weight::Text);
     again_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
     // its words stand in line with those over it
-    again_.Margin(xaml::ThicknessHelper::FromLengths(-12, 0, 0, 0));
+    again_.Margin(xaml::ThicknessHelper::FromLengths(-kit::kSpaceS, 0, 0, 0));
     for (const kit::FrameworkElement& part : {shown_, kit::FrameworkElement(words_), kit::FrameworkElement(failed_),
                                               kit::FrameworkElement(again_)}) {
       root_.Children().Append(part);

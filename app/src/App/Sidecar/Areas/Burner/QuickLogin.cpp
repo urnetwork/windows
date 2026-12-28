@@ -45,7 +45,7 @@ using Login = urnet::SidecarQuickLogin;
 
 constexpr double kWidthDips = 520;
 constexpr double kHeightDips = 460;
-constexpr double kEdgeDips = 16;
+constexpr double kEdgeDips = kit::kSpaceL;
 // for as long as the line that says it was copied is read
 constexpr std::chrono::milliseconds kCopiedShown{1600};
 constexpr std::chrono::milliseconds kTypingLook{20};

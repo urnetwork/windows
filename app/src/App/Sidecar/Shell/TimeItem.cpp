@@ -82,7 +82,7 @@ controls::StackPanel PanelOf(const kit::FrameworkElement& element) {
 
 kit::FrameworkElement MakeTime(TimeRange range, const std::function<void(int64_t)>& changed) {
   controls::StackPanel panel;
-  panel.Spacing(8);
+  panel.Spacing(kit::kSpaceS);
   panel.Children().Append(kit::MakeText(L"KitBodyTextStyle"));
   controls::CalendarDatePicker day;
   day.HorizontalAlignment(xaml::HorizontalAlignment::Stretch);
@@ -111,7 +111,7 @@ kit::FrameworkElement MakeTime(TimeRange range, const std::function<void(int64_t
 
   controls::Border card;
   card.Style(kit::StyleOf(L"KitCardStyle"));
-  card.Padding(xaml::ThicknessHelper::FromLengths(16, 12, 16, 12));
+  card.Padding(xaml::ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceM, kit::kSpaceL, kit::kSpaceM));
   card.Child(panel);
   return card;
 }

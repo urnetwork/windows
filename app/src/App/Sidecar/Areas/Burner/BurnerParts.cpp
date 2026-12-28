@@ -34,9 +34,9 @@ using xaml::Visibility;
 
 namespace {
 
-constexpr double kEdge = 16;
-constexpr double kTight = 8;
-constexpr double kReadableWidth = 640;
+constexpr double kEdge = kit::kSpaceL;
+constexpr double kTight = kit::kSpaceS;
+constexpr double kReadableWidth = kit::kReadableWidth;
 constexpr int64_t kSenderFillCount = 8;
 constexpr std::chrono::seconds kNoticeTime{6};
 
@@ -442,7 +442,7 @@ void NoticeBar::Build() {
   card_ = controls::Border();
   card_.Style(kit::StyleOf(L"KitCardStyle"));
   card_.MaxWidth(kReadableWidth);
-  card_.Padding(ThicknessHelper::FromLengths(16, kTight, kTight, kTight));
+  card_.Padding(ThicknessHelper::FromLengths(kit::kSpaceL, kTight, kTight, kTight));
 
   controls::StackPanel lines;
   lines.VerticalAlignment(VerticalAlignment::Center);

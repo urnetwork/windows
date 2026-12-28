@@ -17,7 +17,7 @@ namespace {
 
 // The rest of the warnings is in the page.
 constexpr int kWarningLines = 3;
-constexpr double kOverGap = 8;
+constexpr double kOverGap = kit::kSpaceS;
 
 }  // namespace
 

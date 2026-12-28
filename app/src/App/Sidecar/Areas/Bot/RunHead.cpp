@@ -28,7 +28,7 @@ using xaml::Automation::AutomationProperties;
 namespace {
 
 constexpr const wchar_t* kGlyphOpen = L"\xE70D";
-constexpr double kMarkSize = 16;
+constexpr double kMarkSize = kit::kGlyphSize;
 // from here on the agents are a number with its word
 constexpr double kWideHead = 600;
 // under this, by the text's size too, the session and the pills don't share a line
@@ -56,7 +56,7 @@ struct RunHead::Pill {
     if (std::exchange(tier, now) == now) return;
     const bool has = !tier.text.empty();
     tierPlace.Child(has ? kit::MakePill(tier) : kit::FrameworkElement{nullptr});
-    tierPlace.Margin(xaml::ThicknessHelper::FromLengths(has ? 6 : 0, 0, 0, 0));
+    tierPlace.Margin(xaml::ThicknessHelper::FromLengths(has ? kit::kSpaceS : 0, 0, 0, 0));
   }
   double TierWidth() const {
     constexpr float kAny = std::numeric_limits<float>::infinity();
@@ -89,7 +89,7 @@ std::shared_ptr<RunHead::Pill> RunHead::AddPill(const wchar_t* automationId, std
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   pill->tierPlace.VerticalAlignment(xaml::VerticalAlignment::Center);
-  mark.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 4, 0));
+  mark.Margin(xaml::ThicknessHelper::FromLengths(0, 0, kit::kSpaceXs, 0));
   controls::Grid::SetColumn(pill->words, 1);
   controls::Grid::SetColumn(pill->tierPlace, 2);
   content.Children().Append(mark);
@@ -261,7 +261,7 @@ void RunHead::SetRoom(double width, bool low) {
     row_.Spacing(wide ? kTight : kTight / 2);
     const double side = (wide ? 12 : kTight) - 1;
     for (const auto& pill : {harness_, model_, plan_, agents_, balance_, leftOpen_}) {
-      pill->button.Padding(xaml::ThicknessHelper::FromLengths(side, 4, side, 4));
+      pill->button.Padding(xaml::ThicknessHelper::FromLengths(side, kit::kSpaceXs, side, kit::kSpaceXs));
     }
     ShowAgents();
     ShowLeftOpen();

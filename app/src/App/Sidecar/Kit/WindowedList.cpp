@@ -23,10 +23,9 @@ namespace {
 // Within this of the newest edge, the person is at it: less than a line.
 constexpr double kAtNewest = 16;
 // UI-KIT.md's measures, as Kit.cpp has them
-constexpr double kReadableWidth = 640;
-constexpr double kTight = 8;
-constexpr double kBlock = 16;
-constexpr double kSection = 24;
+constexpr double kTight = kSpaceS;
+constexpr double kBlock = kSpaceL;
+constexpr double kSection = kSpaceXl;
 
 template <class Resource>
 Resource ResourceOf(const wchar_t* key) {
@@ -81,7 +80,7 @@ void CardRow::Show(const RowPlace& at) {
   const bool last = at.onCard == Place::Last || at.onCard == Place::Only;
   const double top = first ? 1 : 0;
   const double bottom = last ? 1 : 0;
-  card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(12 * top, 12 * top, 12 * bottom, 12 * bottom));
+  card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(kRadiusCard * top, kRadiusCard * top, kRadiusCard * bottom, kRadiusCard * bottom));
   card_.BorderThickness(xaml::ThicknessHelper::FromLengths(1, top, 1, bottom));
   const bool titled = first && !at.title.empty();
   if (titled) SetText(title_, at.title);
@@ -112,7 +111,7 @@ void WindowedList::Build(const hstring& name) {
   list_ = controls::ListView();
   list_.SelectionMode(controls::ListViewSelectionMode::None);
   list_.IsItemClickEnabled(false);
-  list_.Padding(xaml::ThicknessHelper::FromUniformLength(16));
+  list_.Padding(xaml::ThicknessHelper::FromUniformLength(kSpaceL));
   // Tab passes the list as one stop, and the arrows go from row to row
   list_.TabFocusNavigation(xaml::Input::KeyboardNavigationMode::Once);
   list_.XYFocusKeyboardNavigation(xaml::Input::XYFocusKeyboardNavigationMode::Enabled);

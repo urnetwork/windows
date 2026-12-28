@@ -22,6 +22,43 @@
 
 namespace urnw::sidecar::kit {
 
+// ---- measures ----------------------------------------------------------------
+// The kit's sizes that code lays out with (DESIGNSTYLE "Type, spacing and shape",
+// the pointer's column); the rest are Kit.xaml's. A screen writes none of its own.
+
+// space: these and nothing between; an outline's own width comes off a padding
+inline constexpr double kHairline = 1;
+inline constexpr double kSpaceXs = 4;
+inline constexpr double kSpaceS = 8;
+inline constexpr double kSpaceM = 12;
+inline constexpr double kSpaceL = 16;
+inline constexpr double kSpaceXl = 24;
+inline constexpr double kSpaceXxl = 32;
+// radii, beside full
+inline constexpr double kRadiusInner = 8;
+inline constexpr double kRadiusCard = 12;
+// the least heights: a row, a button, any other control
+inline constexpr double kRowHeight = 48;
+inline constexpr double kControlHeight = 36;
+inline constexpr double kPointerTarget = 32;
+// the 2 between the segments of a progress bar
+inline constexpr double kSegmentGap = 2;
+// a state's dot; a button's glyph; the ring that turns in a button's place
+inline constexpr double kDotSize = 8;
+inline constexpr double kGlyphSize = 16;
+inline constexpr double kRingSize = 16;
+// the Detail and Body styles' sizes, where code sets a glyph or counts lines
+inline constexpr double kDetailSize = 12;
+inline constexpr double kBodyLine = 20;
+// over and under a field in a frame: 8 less the frame's edge and its own 1
+inline constexpr double kFieldInset = 7;
+// the most a column of words takes, and a note that stands over a page
+inline constexpr double kReadableWidth = 640;
+inline constexpr double kToldWidth = 480;
+// a dialog, and one with a form or a list
+inline constexpr double kQuestionWidth = 440;
+inline constexpr double kSheetWidth = 560;
+
 struct RuleSettings {
   // the most a list shows whole on every device (DESIGN-UI "Size-adaptive display")
   int smallCount = 0;
@@ -46,7 +83,7 @@ inline RuleSettings DefaultRuleSettings() {
   return {.smallCount = 12,
           .mediumCount = 100,
           .segmentCount = 12,
-          .badgeTextSize = 12,
+          .badgeTextSize = 11,
           .largeTextScale = 1.3,
           .endShare = 0.4,
           .actionCount = 2,

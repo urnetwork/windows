@@ -35,7 +35,7 @@ namespace {
 
 constexpr double kPageWidth = 600;
 constexpr double kMostPageWidth = 900;
-constexpr double kPageSide = 12;
+constexpr double kPageSide = kit::kSpaceM;
 constexpr double kFormWidth = 360;
 // with less, the form stands in the place of the pages
 constexpr double kWideFrom = 840;
@@ -113,7 +113,7 @@ void FilePdf::Build() {
     if (at != 3) height.Height(xaml::GridLengthHelper::Auto());
     root_.RowDefinitions().Append(height);
   }
-  root_.RowSpacing(8);
+  root_.RowSpacing(kit::kSpaceS);
   root_.ColumnDefinitions().Append(controls::ColumnDefinition());
   formWidth_ = controls::ColumnDefinition();
   root_.ColumnDefinitions().Append(formWidth_);
@@ -903,7 +903,7 @@ void FilePdf::AskSignature() {
 kit::FrameworkElement FilePdf::MakeSignPaper() {
   const std::weak_ptr<FilePdf> weak = weak_from_this();
   controls::StackPanel stack;
-  stack.Spacing(8);
+  stack.Spacing(kit::kSpaceS);
   signTools_ = std::make_unique<FileTools>(Loc("file_doc_tools"));
   controls::Border paper;
   paper.Style(kit::StyleOf(L"BotPaperStyle"));

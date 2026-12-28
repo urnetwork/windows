@@ -33,7 +33,7 @@ namespace {
 
 constexpr double kRowHeight = 28;
 constexpr double kNumbersWidth = 48;
-constexpr double kCellSide = 8;
+constexpr double kCellSide = kit::kSpaceS;
 constexpr double kLineName = 56;
 // drawn past what is in sight, so that a small step moves and draws nothing
 constexpr int64_t kMoreRows = 12;
@@ -85,18 +85,18 @@ void FileGrid::Build() {
   BuildView();
   sheets_ = std::make_unique<FileTools>(Loc("file_doc_sheet_name"));
   const auto foot = sheets_->root();
-  foot.Margin(xaml::ThicknessHelper::FromLengths(0, 8, 0, 0));
+  foot.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceS, 0, 0));
   controls::Grid::SetRow(foot, 4);
   root_.Children().Append(foot);
   kept_ = kit::MakeText(L"KitDetailTextStyle");
-  kept_.Margin(xaml::ThicknessHelper::FromLengths(0, 8, 0, 0));
+  kept_.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceS, 0, 0));
   controls::Grid::SetRow(kept_, 5);
   root_.Children().Append(kept_);
 }
 
 void FileGrid::BuildLine() {
   controls::Grid line;
-  line.ColumnSpacing(8);
+  line.ColumnSpacing(kit::kSpaceS);
   controls::ColumnDefinition name;
   name.Width(xaml::GridLengthHelper::FromPixels(kLineName * std::max(1.0, scale_)));
   line.ColumnDefinitions().Append(name);
@@ -120,11 +120,11 @@ void FileGrid::BuildLine() {
   result_.FlowDirection(xaml::FlowDirection::LeftToRight);
   result_.TextWrapping(xaml::TextWrapping::NoWrap);
   result_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
-  result_.Margin(xaml::ThicknessHelper::FromLengths(kLineName * std::max(1.0, scale_) + 8, 2, 0, 0));
+  result_.Margin(xaml::ThicknessHelper::FromLengths(kLineName * std::max(1.0, scale_) + kit::kSpaceS, kit::kSpaceXs, 0, 0));
   controls::Grid::SetRow(result_, 1);
   root_.Children().Append(result_);
   old_ = kit::MakeText(L"KitDetailTextStyle", Loc("file_doc_old_results"));
-  old_.Margin(xaml::ThicknessHelper::FromLengths(0, 4, 0, 0));
+  old_.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceXs, 0, 0));
   controls::Grid::SetRow(old_, 2);
   root_.Children().Append(old_);
 }
@@ -150,7 +150,7 @@ void FileGrid::BuildBox(const TextBox& box, bool inCell) {
 }
 
 void FileGrid::BuildView() {
-  view_.Margin(xaml::ThicknessHelper::FromLengths(0, 8, 0, 0));
+  view_.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceS, 0, 0));
   // a sheet lies from the left in every language
   view_.FlowDirection(xaml::FlowDirection::LeftToRight);
   const std::weak_ptr<FileGrid> weak = weak_from_this();

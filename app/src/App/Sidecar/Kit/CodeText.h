@@ -24,7 +24,7 @@
 namespace urnw::sidecar::kit {
 
 // What a caller leaves free at each side, as KitCodeStyle does.
-inline constexpr double kCodeMargin = 12;
+inline constexpr double kCodeMargin = kSpaceM;
 
 class CodeText : public std::enable_shared_from_this<CodeText> {
  public:

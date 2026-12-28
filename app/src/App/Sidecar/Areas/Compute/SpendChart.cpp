@@ -25,8 +25,8 @@ namespace {
 constexpr double kHeight = 80;
 // the bar of a day without spending
 constexpr double kLeast = 2;
-constexpr double kGap = 2;
-constexpr double kWideGap = 6;
+constexpr double kGap = kit::kSegmentGap;
+constexpr double kWideGap = kit::kSpaceS;
 constexpr size_t kWeek = 7;
 
 // One day: its bar on the ground, under a part as high as the chart that takes the pointer
@@ -51,7 +51,8 @@ void DrawDay(const controls::Grid& day, const urnet::SidecarComputeSpendDay& spe
   const bool isSpent = 0 < spent.amount_nano_usd;
   const auto bar = day.Children().GetAt(0).as<controls::Border>();
   bar.Style(kit::StyleOf(isSpent ? L"KitTrackFilledStyle" : L"KitTrackStyle"));
-  bar.CornerRadius(xaml::CornerRadiusHelper::FromRadii(2, 2, 0, 0));
+  // square, as a chart's plot is
+  bar.CornerRadius(xaml::CornerRadiusHelper::FromUniformRadius(0));
   const double share = static_cast<double>(std::max<int64_t>(spent.amount_nano_usd, 0)) / static_cast<double>(largest);
   bar.Height(std::max(kLeast, share * kHeight));
   const hstring words = Say("compute_chart_day", InSentence(bot::ModelDayText(spent.day)),
@@ -70,7 +71,7 @@ kit::Item SpendChart(std::string key, std::vector<urnet::SidecarComputeSpendDay>
     bars.Height(kHeight);
     controls::Border card;
     card.Style(kit::StyleOf(L"KitCardStyle"));
-    card.Padding(xaml::ThicknessHelper::FromLengths(16, 12, 16, 12));
+    card.Padding(xaml::ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceM, kit::kSpaceL, kit::kSpaceM));
     card.Child(bars);
     return card.as<kit::FrameworkElement>();
   };

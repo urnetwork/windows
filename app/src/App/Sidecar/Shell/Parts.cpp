@@ -20,14 +20,14 @@ namespace peers = xaml::Automation::Peers;
 
 namespace {
 
-constexpr double kEdge = 16;
+constexpr double kEdge = kit::kSpaceL;
 // as wide as the kit's lists and pages
-constexpr double kReadableWidth = 640;
-constexpr double kGap = 12;
+constexpr double kReadableWidth = kit::kReadableWidth;
+constexpr double kGap = kit::kSpaceM;
 // how much of the window what stays in view over a sheet's buttons may take
 constexpr double kFootShare = 0.35;
 constexpr double kLeastFoot = 72;
-constexpr double kStepGap = 8;
+constexpr double kStepGap = kit::kSpaceS;
 
 }  // namespace
 

@@ -70,7 +70,7 @@ void UnlockAsk::Add(std::vector<kit::Item>& items, const DaemonView& daemon) {
 
 UnlockBar::UnlockBar(std::function<void(settings::SecretPtr pass)> unlock)
     : unlock_(std::move(unlock)), column_(kit::Column::MakeHead()) {
-  constexpr double kEdge = 16;
+  constexpr double kEdge = kit::kSpaceL;
   root_.Style(kit::StyleOf(L"KitPageStyle"));
   root_.Padding(xaml::ThicknessHelper::FromUniformLength(kEdge));
   root_.Children().Append(column_->root());

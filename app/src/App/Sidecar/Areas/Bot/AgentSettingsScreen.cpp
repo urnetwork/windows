@@ -51,7 +51,7 @@ hstring WeekdayName(int64_t day) {
 kit::Item HourItem(std::string key, const hstring& name, int64_t minutes, std::function<void(int64_t)> changed) {
   const auto make = [changed = std::move(changed)] {
     controls::StackPanel panel;
-    panel.Spacing(8);
+    panel.Spacing(kit::kSpaceS);
     panel.Children().Append(kit::MakeText(L"KitBodyTextStyle"));
     controls::TimePicker clock;
     clock.HorizontalAlignment(winrt::Microsoft::UI::Xaml::HorizontalAlignment::Stretch);
@@ -66,7 +66,7 @@ kit::Item HourItem(std::string key, const hstring& name, int64_t minutes, std::f
     panel.Children().Append(clock);
     controls::Border card;
     card.Style(kit::StyleOf(L"KitCardStyle"));
-    card.Padding(winrt::Microsoft::UI::Xaml::ThicknessHelper::FromLengths(16, 12, 16, 12));
+    card.Padding(winrt::Microsoft::UI::Xaml::ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceM, kit::kSpaceL, kit::kSpaceM));
     card.Child(panel);
     return card.as<kit::FrameworkElement>();
   };

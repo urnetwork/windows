@@ -52,7 +52,7 @@ Restore OpensRestore(const urnet::Sidecar& sidecar, const urnet::Api& api) {
 using SetUp = urnet::SidecarSetUpViewController;
 using SetUpSnapshot = urnet::SidecarSetUpSnapshot;
 
-constexpr double kWordGap = 4;
+constexpr double kWordGap = kit::kSpaceXs;
 
 hstring SetUpErrorWords(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorPresence) return Loc("set_up_error_presence");

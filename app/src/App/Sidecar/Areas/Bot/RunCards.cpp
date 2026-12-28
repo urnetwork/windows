@@ -307,7 +307,7 @@ TypedFields::Fill TypedFields::Of(const std::string& key, const std::string& now
 WorkBar::WorkBar(std::function<void()> open) {
   button_.Style(kit::StyleOf(L"KitRowButtonStyle"));
   button_.CornerRadius(xaml::CornerRadiusHelper::FromUniformRadius(kTight));
-  button_.Padding(xaml::ThicknessHelper::FromLengths(0, 4, 0, 4));
+  button_.Padding(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceXs, 0, kit::kSpaceXs));
   button_.Content(lines_->root());
   xaml::Automation::AutomationProperties::SetAutomationId(button_, L"sidecar.plan");
   button_.Click(Living([open = std::move(open)](const auto&, const auto&) { open(); }));
@@ -394,7 +394,7 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
   }
 }
 
-WaitingCards::WaitingCards(std::function<void()> resized) : resized_(std::move(resized)) { panel_.Spacing(12); }
+WaitingCards::WaitingCards(std::function<void()> resized) : resized_(std::move(resized)) { panel_.Spacing(kit::kSpaceM); }
 
 std::shared_ptr<WaitingCards::Card> WaitingCards::Make() {
   using xaml::Controls::ScrollViewer;
