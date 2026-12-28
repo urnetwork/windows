@@ -100,7 +100,7 @@ Border MakeCard(hstring const& heading, StackPanel& body) {
     outer.Children().Append(title);
   }
   body = StackPanel();
-  body.Spacing(10);
+  body.Spacing(8);
   outer.Children().Append(body);
   card.Child(outer);
   return card;
@@ -117,7 +117,7 @@ Grid MakeSettingRow(hstring const& label, hstring const& detail,
   row.ColumnDefinitions().Append(right);
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.Margin(Thickness{0, 0, 16, 0});
   TextBlock title = MakeText(label, 14, colors::TextBrush(), true);
   text.Children().Append(title);
@@ -690,7 +690,7 @@ void DeveloperPage::Build() {
     head(5, "dev_col_state", L"State");
     body.Children().Append(header);
     exitsBody_ = StackPanel();
-    exitsBody_.Spacing(6);
+    exitsBody_.Spacing(8);
     body.Children().Append(exitsBody_);
   }
 
@@ -715,7 +715,7 @@ void DeveloperPage::Build() {
     head(2, "dev_col_flows", L"Flows");
     body.Children().Append(header);
     destinationsBody_ = StackPanel();
-    destinationsBody_.Spacing(6);
+    destinationsBody_.Spacing(8);
     body.Children().Append(destinationsBody_);
   }
 
