@@ -154,7 +154,16 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     ShowsAfterRemoval();
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    // out of the network there is no sidecar: the daemon gives the page its own
+    signedOut_ = host().daemon().signedOutStorage;
+    if (signedOut_) {
+      OpenFromDaemon([openApi = host().ApiOpener()](const urnet::SidecarDaemon& daemon) {
+        const urnet::Api api = openApi();
+        return api ? daemon.openSignedOutStorageViewController(api) : Controller{};
+      });
+    } else {
+      Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    }
     compiler_.SetHolder(&Hold<bot::GoCompilerRow::Controller, bot::GoCompilerRow::Snapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGoCompilerViewController(api); },
         [this](const bot::GoCompilerRow::Snapshot* snapshot) { compiler_.Draw(snapshot); }));
@@ -210,6 +219,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    // the storage is gone, the person signed out, or this computer is in the network again
+    if (signedOut_ && shown_ && shown_->read && shown_->read->state == urnet::SidecarReadNotAllowed) {
+      signedOut_ = false;
+      context().back();
+      return;
+    }
     if (opensExport_ && shown_ && HasContent(*shown_)) {
       opensExport_ = false;
       page_ = Page::Export;
@@ -340,6 +355,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(Unread("where-unread", Loc("storage_unread")));
     }
     AddApart(items, storage);
+    // out of the network: the export, and no row to another page, which would refuse
+    if (storage.apart_id == urnet::SidecarStorageApartSignedOut) {
+      if (storage.can_export) items.push_back({.key = "export-alone", .part = kit::Group{{ExportRow(storage)}}});
+      Show(std::move(items));
+      return;
+    }
     if (storage.part) {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
@@ -812,6 +833,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   bot::GoCompilerRow compiler_{[this] { DrawHome(); }};
+  // the daemon's page for a computer that is out of the network
+  bool signedOut_ = false;
   std::optional<Snapshot> shown_;
   std::optional<CopySnapshot> copy_;
   std::optional<KeptSnapshot> kept_;

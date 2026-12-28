@@ -381,6 +381,15 @@ std::vector<kit::Item> HostStateItems(const DaemonView& daemon, HostStateActs ac
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
+  // what this computer kept of the storage can still be exported
+  if (daemon.signedOutStorage && (daemon.reasonId == urnet::SidecarDaemonReasonRevoked ||
+                                  daemon.reasonId == urnet::SidecarDaemonReasonNotPaired)) {
+    items.push_back({.key = "storage",
+                     .part = kit::Group{{{.key = "ST3",
+                                          .title = Loc("account_storage"),
+                                          .end = kit::End::Go(),
+                                          .press = [open = acts.open] { open("ST3"); }}}}});
+  }
   if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
     items.push_back({.key = "daemon-error", .part = kit::Note{daemon.actionLimit ? LimitText(daemon.actionLimit) : Loc(error)}});
   }

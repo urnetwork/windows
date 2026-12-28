@@ -93,6 +93,7 @@ HostView DesktopHost::getSnapshot() const {
     view.daemon.actionErrorId = hold.action_error;
     view.daemon.actionLimit = hold.action_limit;
     view.daemon.inApp = hold.in_app;
+    view.daemon.signedOutStorage = hold.signed_out_storage;
     view.daemon.passNeeded = hold.pass_needed;
     if (0 < hold.retry_after_seconds) {
       const auto until = std::chrono::system_clock::now() + std::chrono::seconds(hold.retry_after_seconds);
