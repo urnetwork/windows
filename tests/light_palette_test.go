@@ -34,7 +34,7 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 		"kBorderStrong":      "#3D101010",
 		"kControlOutline":    "#59101010",
 		"kFocusRing":         "#0039DE",
-		"kPillFill":          "#F1F3F7",
+		"kPillFill":          "#E9EBEF",
 		"kSecondaryFill":     "#F1F3F7",
 		"kSnackbarFill":      "#101010",
 		"kSnackbarText":      "#E9EBEF",

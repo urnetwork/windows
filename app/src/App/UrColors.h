@@ -105,9 +105,9 @@ inline constexpr ThemeColor kScrim{{0xF5, 0x10, 0x10, 0x10}, {0xF5, 0xDC, 0xDF, 
 // a well in that cover (the celebration's code box)
 inline constexpr ThemeColor kScrimWell{{0x59, 0x00, 0x00, 0x00}, {0x59, 0xFF, 0xFF, 0xFF}};
 // a readout pill's fill (the slow pill, the kill switch notice): black under
-// the dark page; light: the top of the ladder, with the hairline, since white
+// the dark page; light: the raised surface, with the hairline, since white
 // belongs to other brands (the review)
-inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xF1, 0xF3, 0xF7}};
+inline constexpr ThemeColor kPillFill{{255, 0x00, 0x00, 0x00}, {255, 0xE9, 0xEB, 0xEF}};
 // the app's own secondary button: white on the dark page; light: #F1F3F7 with
 // the hairline (provider sign-in buttons stay white: they are other brands')
 inline constexpr ThemeColor kSecondaryFill{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 0xF3, 0xF7}};
