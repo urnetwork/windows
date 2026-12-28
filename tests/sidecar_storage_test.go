@@ -92,6 +92,27 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 }
 
+// A computer that was removed from its network may hold the only copy of what was saved there. The sdk
+// asks about it only of a page that has the sentences for it, so the page says so first; they say whose
+// word the removal is and who else used the storage, and Export comes before the deletion.
+func TestSidecarRemovedComputerSaysWhatItsSignOutDeletes(t *testing.T) {
+	const ask, question = "Sidecar/Shell/SignOutAsk.cpp", "Sidecar/Areas/Account/SignOutQuestion.cpp"
+	asks := StripComments(ReadAppSource(t, ask))
+	opened := DefinitionBody(t, ask, asks, "void SignOutAsk::Opened(")
+	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.askIfAnythingIsLost();")
+	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.ask();")
+	// Export takes nothing back and nothing further: the question ends, and Storage opens
+	requireInOrder(t, ask, asks, ".storage =", "Stay([follow = context_.follow]", `follow(Section::Account, {{"ST3", ""}});`)
+
+	source := StripComments(ReadAppSource(t, question))
+	requireInOrder(t, "WhoseStorage", DefinitionBody(t, question, source, "hstring WhoseStorage(const Snapshot& now) {"),
+		`if (!now.removed) return Loc("sign_out_storage_own");`,
+		`now.removed_by_servers ? "sign_out_storage_removed_servers" : "sign_out_storage_removed"`)
+	requireInOrder(t, "SignOutSheet", DefinitionBody(t, question, source, "SheetParts SignOutSheet("),
+		"AddLines(parts, {WhoseStorage(now),", "if (now.removed) {", `Say("sign_out_storage_removed_others", others)`,
+		`.label = Loc("storage_export"), .run = acts.storage`, `.label = Loc("sign_out_storage_delete")`)
+}
+
 // Files come into the storage in use only by the person's yes (owner decision 1593): the number is read
 // to its end before it matches, what was deleted for good comes back only by a tick of theirs, the 12
 // words are cleared, and using a copy in the old device's place says first what is lost.
