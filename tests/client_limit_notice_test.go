@@ -170,7 +170,7 @@ func TestClientLimitFeedWiring(t *testing.T) {
 
 	teardown := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::TeardownSessionLocked(")
 	ProvideRequireOrder(t, "TeardownSessionLocked", teardown, "EndClientLimit();",
-		"if (device_) { device_->close(); device_.reset(); }")
+		SessionDeviceCloses)
 	if n := strings.Count(source, "clientLimitReader_.Stop();"); n != 2 {
 		t.Errorf("SdkHost.cpp stops the client limit reader in %d places, want 2 (the destructor and the quit)", n)
 	}
