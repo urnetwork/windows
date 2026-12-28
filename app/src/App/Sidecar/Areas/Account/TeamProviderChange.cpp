@@ -174,6 +174,9 @@ void ProviderChangeSheet::AddAsked(SheetParts& parts, const Change& change, bool
   if (change.ends_required) {
     parts.items.push_back(WordsItem("ends-required", Loc("team_provider_remove_ends_required")));
   }
+  if (change.effect_unknown) {
+    parts.items.push_back(WordsItem("effect-unknown", Loc("team_provider_remove_effect_unknown")));
+  }
   if (change.state_id == urnet::SidecarTeamStepChecking) {
     parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 2}});
   }
