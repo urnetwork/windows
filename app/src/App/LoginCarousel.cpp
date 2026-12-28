@@ -195,7 +195,6 @@ void LoginCarousel::Build() {
   // both re-derived from the globe by ApplyMetrics; these are only a first frame
   headline_.MaxWidth(kGlobeMaxSide * kHeadlineWidthRatio);
   headline_.FontSize(kHeadlineMaxSize);
-  headline_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   headline_.Foreground(colors::MakeBrush(colors::kOnImageText));
   if (auto family = Application::Current()
                         .Resources()
@@ -221,7 +220,6 @@ void LoginCarousel::Build() {
   bottomLine_.TextWrapping(TextWrapping::Wrap);
   bottomLine_.MaxWidth(kGlobeMaxSide * kHeadlineWidthRatio);
   bottomLine_.FontSize(kHeadlineMaxSize);
-  bottomLine_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   bottomLine_.Foreground(colors::MakeBrush(colors::kOnImageText));
   if (auto family = Application::Current()
                         .Resources()
