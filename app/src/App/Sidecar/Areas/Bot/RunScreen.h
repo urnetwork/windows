@@ -30,6 +30,7 @@ struct RunView {
   std::shared_ptr<const settings::PrivacySnapshot> secrets;
   std::shared_ptr<const urnet::SidecarAttachedRunsSnapshot> attached;
   std::shared_ptr<const urnet::SidecarCloudUnfinishedSnapshot> unfinished;
+  std::shared_ptr<const urnet::SidecarStorageEnclaveSnapshot> enclave;
   // the weekly digest, only where Windows shows no notification of it
   std::shared_ptr<const urnet::SidecarLeftOpenNoticeSnapshot> weekly;
 };

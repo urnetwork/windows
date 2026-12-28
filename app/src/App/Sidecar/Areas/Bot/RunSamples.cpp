@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -1037,6 +1038,10 @@ void AddRunSamples(Areas& areas) {
   digest.notice = urnet::SidecarLeftOpenNotice{"week", 4, 2};
   weekly.view.weekly = Said(digest);
   add("bot.run-weekly", weekly);
+  // the storage's enclave restarted: nothing else can be read before it is unlocked
+  RunSample locked;
+  locked.view.enclave = Said(storage::SampleEnclave(urnet::SidecarStorageEnclaveLocked));
+  add("bot.run-enclave-locked", locked);
   add("bot.run-no-model", WithoutModel());
   RunSample next = Empty();
   next.sheet = "details";

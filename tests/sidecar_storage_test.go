@@ -147,6 +147,8 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	// the lost device goes by the button that names it, and only once the storage is with the copy
 	head := memberBody(t, copies, "void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {")
 	requireInOrder(t, "StorageCopiesScreen.cpp", head, "if (now.holder_kind_id != urnet::SidecarStorageHolderHosted) {", `Say("storage_copy_about", holder)`)
+	// an enclave that restarted has everything still, and that is said under "isn't online"
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, `Say("storage_copy_away",`, "if (now.holder_locked)", `Say("storage_copy_holder_locked", holder)`)
 	requireInOrder(t, "StorageCopiesScreen.cpp", head, "take_over_id == urnet::SidecarStorageTakeOverWaits", "AddLost(items, now);",
 		"take_over_id == urnet::SidecarStorageTakeOverRunning")
 	lost := memberBody(t, copies, "void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {")

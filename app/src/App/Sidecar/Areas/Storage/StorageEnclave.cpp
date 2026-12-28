@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
+
+#include <utility>
+
+#include "Sidecar/Areas/Compute/CloudWords.h"
+#include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Core/StorageEnclaveWords.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+
+namespace urnw::sidecar::storage {
+namespace {
+
+using kit::hstring;
+
+// the pure table goes by the sdk's own ids
+static_assert(!StorageEnclaveLineOf(urnet::SidecarStorageEnclaveNone).key);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveLocked).key);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveLockedElsewhere).names == EnclaveNames::Nothing);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveOpening).key);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveReady).key);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveSilent).key);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveEnding).names == EnclaveNames::CloudAndDay);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveMoveOut).key == kStorageEnclaveMoveOut);
+static_assert(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveEnded).names == EnclaveNames::CloudAndDay);
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorOlder));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorOther));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorSigner));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorMoved));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorDone));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorLate));
+static_assert(StorageEnclaveErrorKey(urnet::SidecarCloudErrorEvidence));
+
+hstring LineWords(const StorageEnclaveLine& line, const EnclaveSnapshot& now) {
+  if (line.names == EnclaveNames::Nothing) return Loc(line.key);
+  const std::wstring cloud = InSentence(compute::CloudName(now.cloud_id));
+  if (line.names == EnclaveNames::Cloud) return Say(line.key, cloud);
+  return Say(line.key, cloud, InSentence(DayText(now.ends_at_millis)));
+}
+
+// What was said with the error is never shown.
+hstring ErrorWords(const EnclaveSnapshot& now) {
+  if (now.error_id.empty()) return {};
+  if (const char* const key = StorageEnclaveErrorKey(now.error_id)) return Loc(key);
+  return compute::CloudErrorWords(now.error_id, {}, now.cloud_id);
+}
+
+kit::Action MoveAction(const EnclaveActs& acts) { return {.label = Loc("storage_move_title"), .run = acts.move}; }
+
+}  // namespace
+
+EnclaveController OpenEnclave(const urnet::Sidecar& sidecar, const urnet::Api& api) {
+  return sidecar.openStorageEnclaveViewController(api);
+}
+
+EnclaveActs EnclaveActsOf(EnclaveHolder* holder, std::function<void()> move,
+                          std::function<void(const std::string& key)> machine) {
+  const auto act = [holder](std::function<void(const EnclaveController&)> run) -> std::function<void()> {
+    return [holder, run = std::move(run)] {
+      if (holder) holder->Act(run);
+    };
+  };
+  return {.unlock = act([](const EnclaveController& c) { c.unlock(); }),
+          .signIn = act([](const EnclaveController& c) { c.signIn(); }),
+          .cancelSignIn = act([](const EnclaveController& c) { c.cancelSignIn(); }),
+          .move = std::move(move),
+          .machine = std::move(machine)};
+}
+
+void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const EnclaveActs& acts) {
+  if (!now) return;
+  const StorageEnclaveLine line = StorageEnclaveLineOf(now->state_id);
+  if (!line.key) return;
+  const hstring words = LineWords(line, *now);
+  const bool paged = now->sign_in_page_id != urnet::SidecarSignInPageNone;
+
+  std::vector<kit::Action> actions;
+  if (paged) {
+    actions.push_back({.label = Loc("cancel"), .run = acts.cancelSignIn});
+  } else if (now->needs_sign_in) {
+    actions.push_back({.label = Say("enclave_reopen_sign_in", InSentence(compute::CloudName(now->cloud_id))),
+                       .run = acts.signIn});
+  } else if (acts.unlock && (now->can_unlock || now->is_unlocking)) {
+    const bool updates = now->state_id == urnet::SidecarStorageEnclaveEnding;
+    actions.push_back({.label = Loc(updates ? "enclave_reopen_update" : "enclave_reopen_unlock"),
+                       .run = acts.unlock,
+                       .enabled = now->can_unlock && !now->is_unlocking,
+                       .busy = now->is_unlocking});
+  }
+  if (now->state_id == urnet::SidecarStorageEnclaveMoveOut) actions.push_back(MoveAction(acts));
+  if (!now->machine_key.empty()) {
+    actions.push_back({.label = Loc("cloud_machines_title"),
+                       .run = [open = acts.machine, key = now->machine_key] { open(key); },
+                       .plain = true});
+  }
+
+  if (now->state_id == urnet::SidecarStorageEnclaveOpening) {
+    // it goes on by itself
+    items.push_back({.key = "enclave",
+                     .part = kit::Group{{{.key = "enclave",
+                                          .title = words,
+                                          .whole = true,
+                                          .end = kit::End::Busy(Loc("cloud_state_starting")),
+                                          .says = words}}}});
+    if (!actions.empty()) items.push_back({.key = "enclave-acts", .part = kit::Actions{std::move(actions)}});
+  } else {
+    items.push_back({.key = "enclave", .part = kit::Attention{.title = words, .actions = std::move(actions)}});
+  }
+  if (paged) {
+    const bool opened = now->sign_in_page_id != urnet::SidecarSignInPageNotOpened;
+    AddSaid(items, "enclave-sign-in", Loc(opened ? "sign_in_finish_in_browser" : "cloud_error_no_browser"),
+            kit::Tone::Neutral);
+  }
+  if (const hstring error = ErrorWords(*now); !error.empty()) {
+    AddSaid(items, "enclave-error", error, kit::Tone::Danger);
+  }
+  // the storage is lost with that day, so this stands under whatever else is said of it
+  if (now->also_move_out) {
+    items.push_back({.key = "enclave-move-out",
+                     .part = kit::Attention{.title = LineWords(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveMoveOut), *now),
+                                            .actions = {MoveAction(acts)}}});
+  }
+}
+
+EnclaveSnapshot SampleEnclave(const char* stateId) {
+  EnclaveSnapshot now;
+  now.version = 1;
+  now.state_id = stateId;
+  now.cloud_id = urnet::SidecarCloudAmazon;
+  now.machine_key = "sample";
+  now.ends_at_millis = 1'768'000'000'000;
+  const std::string state = stateId;
+  now.can_unlock = state == urnet::SidecarStorageEnclaveLocked || state == urnet::SidecarStorageEnclaveReady ||
+                   state == urnet::SidecarStorageEnclaveSilent || state == urnet::SidecarStorageEnclaveEnding;
+  return now;
+}
+
+}  // namespace urnw::sidecar::storage

@@ -28,6 +28,8 @@
 #include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -191,6 +193,10 @@ class RunScreen final : public Screen {
           view_.unfinished = unfinished_->snapshot();
           DrawThreadHead();
         });
+    enclave_ = &Hold<storage::EnclaveController, storage::EnclaveSnapshot>(storage::OpenEnclave, [this](const auto*) {
+      view_.enclave = enclave_->snapshot();
+      DrawThreadHead();
+    });
     weekly_ = &Hold<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openLeftOpenNoticeViewController(api);
@@ -619,6 +625,13 @@ class RunScreen final : public Screen {
                                                             Localized("sidecar_state_locked")),
                                          .retry = std::move(retry)}});
     };
+    // the first page's: a storage that is locked is why nothing under it can be read
+    if (agentId_.empty()) {
+      const auto to = [this](Route route) { context().follow(Section::Account, {{"ST3", ""}, std::move(route)}); };
+      storage::AddEnclave(items, view_.enclave.get(),
+                          storage::EnclaveActsOf(enclave_, [to] { to({"ST7", storage::kMoveToDevice}); },
+                                                 [to](const std::string& key) { to({"CL10", key}); }));
+    }
     const std::wstring ask{Loc("bot_run_ask")};
     if (!view_.run) {
       // before its first word it is on its way, and with none to be had it says so
@@ -1324,6 +1337,7 @@ class RunScreen final : public Screen {
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
+  storage::EnclaveHolder* enclave_ = nullptr;
   ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;
   Plans::Listening listening_;
   settings::SettingsWaiting::Listening waiting_;

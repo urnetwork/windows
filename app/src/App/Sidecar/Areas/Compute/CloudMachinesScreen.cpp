@@ -22,6 +22,7 @@
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
@@ -526,7 +527,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
       kit::Row move{.key = "move", .title = Loc("storage_move_title"), .whole = true, .end = kit::End::Go()};
       move.press = [this] {
         ShowSheet("");
-        context().follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
+        context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}});
       };
       kit::Row too = StoreToo();
       too.supporting = Loc("cloud_delete_means");
