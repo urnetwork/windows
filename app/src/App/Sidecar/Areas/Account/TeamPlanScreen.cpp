@@ -504,8 +504,8 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     for (const auto& person : ValuesOf(seats.waiting)) {
       group.rows.push_back({.key = "waits-" + person.member_id,
                             .title = PersonName(person.email),
-                            .supporting = PersonId(person.email, person.member_id),
-                            .end = kit::End::Value(AgoText(person.wait_millis))});
+                            .supporting = FactsLine({Say("team_seat_waiting_since", InSentence(DayText(person.wait_millis))),
+                                                     PersonId(person.email, person.member_id)})});
     }
     if (group.rows.empty()) return;
     items.push_back({.key = "waiting-title", .part = kit::SectionTitle{Loc("team_seat_waiting")}});
