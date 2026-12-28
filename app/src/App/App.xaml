@@ -607,7 +607,7 @@
             <Style x:Key="UrButtonBaseStyle" TargetType="Button">
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="MinHeight" Value="36" />
-                <Setter Property="Padding" Value="16,6" />
+                <Setter Property="Padding" Value="16,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -685,7 +685,7 @@
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="Padding" Value="12,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
 
@@ -854,7 +854,7 @@
                 <Setter Property="Background" Value="{StaticResource UrSheetBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource UrBorderBrush}" />
                 <Setter Property="BorderThickness" Value="0,1,0,0" />
-                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="Padding" Value="16,8" />
             </Style>
 
             <!-- One field of that strip: an 11sp muted caption and a 12sp value
@@ -1009,7 +1009,7 @@
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="Padding" Value="12,8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
 
@@ -1145,7 +1145,7 @@
                  kit begins only while UISettings.AnimationsEnabled. -->
             <Style x:Key="UrSkeletonStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource UrSkeletonBrush}" />
-                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
             </Style>
@@ -1234,7 +1234,7 @@
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="MinHeight" Value="36" />
-                <Setter Property="Padding" Value="12,6,12,6" />
+                <Setter Property="Padding" Value="12,8,12,8" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1512,7 +1512,7 @@
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="MinHeight" Value="36" />
                 <Setter Property="Margin" Value="12,12,12,12" />
-                <Setter Property="Padding" Value="16,6" />
+                <Setter Property="Padding" Value="16,8" />
             </Style>
 
 

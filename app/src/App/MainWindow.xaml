@@ -994,7 +994,7 @@
                                         <StackPanel Grid.Column="1" Spacing="4"
                                                     VerticalAlignment="Center">
                                             <TextBlock x:Name="StatusText"
-                                                       FontFamily="{StaticResource UrBodyFontFamily}"
+                                                       FontFamily="{StaticResource UrHeadingFontFamily}"
                                                        FontSize="20" LineHeight="24"
                                                        TextWrapping="Wrap" />
                                             <!-- #27 soft-kill-switch honesty: while the tunnel
@@ -2486,7 +2486,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock x:Name="AccountPlanValueText"
                                                        VerticalAlignment="Center"
-                                                       FontFamily="{StaticResource UrBodyFontFamily}"
+                                                       FontFamily="{StaticResource UrHeadingFontFamily}"
                                                        FontSize="20" />
                                             <Button x:Name="AccountPlanRetryButton"
                                                     VerticalAlignment="Center"
@@ -2519,7 +2519,7 @@
                                 <!-- the usage bar, full width of the pane, on the
                                      same rhythm as Home's charts -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <Grid x:Name="AccountUsageBarHost" Height="32" />
                                         <StackPanel x:Name="AccountUsageLegend"
@@ -2742,7 +2742,7 @@
                                      exist ONLY here. -->
                                 <Border x:Name="NetworkNameEditPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10"
+                                        BorderThickness="0,0,0,1" Padding="12,8"
                                         Background="{StaticResource UrSheetBrush}">
                                     <StackPanel Spacing="8">
                                         <TextBox x:Name="NetworkNameBox"
@@ -3154,7 +3154,7 @@
                                      (WalletPage::RebuildPayoutLine) -->
                                 <Border x:Name="SnPayoutPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="SnPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3194,7 +3194,7 @@
                                      disconnected (WalletPage::ApplyKeyWalletCard) -->
                                 <Border x:Name="WalletConnectedPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletAddressText"
                                                    Style="{StaticResource UrKeyTextStyle}"
@@ -3223,7 +3223,7 @@
                                      signed) folded under a link -->
                                 <Border x:Name="WalletDisconnectedPanel"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletNoPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3273,7 +3273,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
                                         <StackPanel Spacing="8">
                                             <TextBlock x:Name="UnclaimedValue"
                                                        FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
@@ -3309,7 +3309,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
                                         <StackPanel Spacing="8">
                                             <StackPanel x:Name="SettlementV2AccountsPanel" Spacing="12" />
                                             <TextBlock x:Name="SettlementV2Note" TextWrapping="Wrap"
@@ -3352,7 +3352,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
                                         <StackPanel Spacing="8">
                                             <TextBlock x:Name="PayoutConsentText"
                                                        Style="{StaticResource UrKeyTextStyle}"
@@ -3402,7 +3402,7 @@
                                     </Border>
                                     <Border x:Name="Top200Card"
                                             BorderBrush="{StaticResource UrReferralGoldBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
                                         <StackPanel Spacing="8">
                                             <!-- the projected position, in the display
                                                  face, and the margin beside it -->
@@ -3787,7 +3787,7 @@
                                                    VerticalAlignment="Center" />
                                         <TextBlock x:Name="LeaderboardNetProvidedValue"
                                                    Grid.Column="1"
-                                                   FontFamily="{StaticResource UrBodyFontFamily}"
+                                                   FontFamily="{StaticResource UrHeadingFontFamily}"
                                                    FontSize="20"
                                                    VerticalAlignment="Center" />
                                     </Grid>
@@ -3830,7 +3830,7 @@
                                 </Border>
                                 <Border x:Name="ReliabilityCard" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel x:Name="ReliabilityPanel" Spacing="8" />
                                 </Border>
 
@@ -4154,7 +4154,7 @@
                                 <!-- why this screen exists, in one sentence.
                                      site_app_support_intro already ships. -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <TextBlock x:Name="SupportIntroText"
                                                Style="{StaticResource UrSupportingTextStyle}" />
                                 </Border>
@@ -4619,7 +4619,7 @@
                                Style="{StaticResource UrBodyTextStyle}" />
                     <Border Background="{StaticResource UrScrimWellBrush}"
                             BorderBrush="{StaticResource UrReferralGoldBrush}"
-                            BorderThickness="1" CornerRadius="12" Padding="18,8">
+                            BorderThickness="1" CornerRadius="12" Padding="16,8">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -4628,7 +4628,7 @@
                             <TextBlock x:Name="ReferralCelebrationCode"
  FontSize="20"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       FontFamily="{StaticResource UrBodyFontFamily}"
+                                       FontFamily="{StaticResource UrHeadingFontFamily}"
                                        Foreground="{StaticResource UrReferralGoldLightBrush}" />
                             <Button x:Name="ReferralCelebrationCopy" Grid.Column="1"
                                     Background="Transparent" BorderThickness="0"

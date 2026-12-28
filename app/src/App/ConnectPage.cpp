@@ -2383,9 +2383,9 @@ FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {
   const hstring name = Loc(row.accessibilityKey);
 
   if (row.look == pillstack::Look::Notice) {
-    // the kill switch notice's box: the pill label's face, 14, semibold, in
+    // the kill switch notice's box: the pill label's face, 14, in
     // amber, in the pill's frame
-    TextBlock text = MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber));
+    TextBlock text = MakePillText(words, 14, FontWeights::Normal(), colors::MakeBrush(colors::kUrAmber));
     // a readout: its words are its one element, as the pill's are
     automation::AutomationProperties::SetName(text, name);
     if (row.kind == pillstack::kKindKillSwitch) {
@@ -2415,7 +2415,7 @@ FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {
                                PillIconBrush(row.leading))) {
     line.Children().Append(icon);
   }
-  TextBlock text = control ? MakePillText(words, pillstack::kControlFontSize, FontWeights::SemiBold(),
+  TextBlock text = control ? MakePillText(words, pillstack::kControlFontSize, FontWeights::Normal(),
                                           colors::TextBrush())
                            : MakePillText(words, pillstack::kStatusFontSize, FontWeights::Normal(),
                                           colors::MutedBrush());

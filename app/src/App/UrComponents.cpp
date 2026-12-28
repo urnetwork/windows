@@ -142,7 +142,6 @@ Button MakeHelpButton(winrt::hstring const& title, winrt::hstring const& body) {
   content.MaxWidth(320);
   TextBlock heading;
   heading.Text(title);
-  heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   heading.TextWrapping(TextWrapping::Wrap);
   content.Children().Append(heading);
   TextBlock text;
@@ -173,8 +172,7 @@ FrameworkElement MakeSectionHeader(winrt::hstring const& glyph, winrt::hstring c
 
   TextBlock label;
   label.Text(text);
-  label.FontSize(16);
-  label.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  label.FontSize(14);
   label.Foreground(urnw::colors::TextBrush());
   label.VerticalAlignment(VerticalAlignment::Center);
   row.Children().Append(label);
@@ -200,7 +198,7 @@ StatusField MakeStatusField(winrt::hstring const& label, bool withDot,
                             winrt::hstring const& accessibleName) {
   StackPanel row;
   row.Orientation(Controls::Orientation::Horizontal);
-  row.Spacing(6);
+  row.Spacing(8);
   row.VerticalAlignment(VerticalAlignment::Center);
 
   StatusField field;
@@ -253,7 +251,7 @@ Controls::Border MakeStatusSeparator() {
   Controls::Border rule;
   rule.Width(1);
   rule.Height(14);
-  rule.Margin(ThicknessHelper::FromLengths(14, 0, 14, 0));
+  rule.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
   rule.VerticalAlignment(VerticalAlignment::Center);
   rule.Background(urnw::colors::BorderBrush());
   return rule;
@@ -330,7 +328,7 @@ struct PaneListRowParts {
 PaneListRowParts BuildPaneListRowParts() {
   PaneListRowParts out;
   out.grid = Controls::Grid();
-  out.grid.ColumnSpacing(10);
+  out.grid.ColumnSpacing(8);
   Controls::ColumnDefinition markerColumn, dotColumn, titleColumn, metaColumn;
   markerColumn.Width(GridLengthHelper::Auto());
   dotColumn.Width(GridLengthHelper::Auto());
@@ -344,7 +342,7 @@ PaneListRowParts BuildPaneListRowParts() {
   out.marker = Controls::Border();
   out.marker.Width(2);
   out.marker.VerticalAlignment(VerticalAlignment::Stretch);
-  out.marker.Margin(ThicknessHelper::FromLengths(-10, 0, 0, 0));  // undo ColumnSpacing
+  out.marker.Margin(ThicknessHelper::FromLengths(-12, 0, 0, 0));  // undo ColumnSpacing
   out.marker.Opacity(0);
   Automation::AutomationProperties::SetAccessibilityView(
       out.marker, Automation::Peers::AccessibilityView::Raw);
@@ -597,7 +595,7 @@ PaneTwoLineRow MakePaneTwoLineRow(IconElement const& leading, winrt::hstring con
   out.root = MakePaneRow(height);
 
   Controls::Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   const int32_t first = AddLeadingColumn(grid, leading);
   Controls::ColumnDefinition textColumn, trailingColumn;
   textColumn.Width(GridLengthHelper::FromValueAndType(1, GridUnitType::Star));
@@ -634,7 +632,7 @@ PaneTwoLineRowButton MakePaneTwoLineRowButton(IconElement const& leading,
   out.root.MinHeight(height);
 
   Controls::Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   const int32_t first = AddLeadingColumn(grid, leading);
   Controls::ColumnDefinition textColumn, valueColumn, chevronColumn;
   textColumn.Width(GridLengthHelper::FromValueAndType(1, GridUnitType::Star));
@@ -730,7 +728,7 @@ PaneTableStack MakePaneTableStack(PaneTableRow& row, size_t index) {
 
   Controls::StackPanel stack;
   stack.Orientation(Controls::Orientation::Vertical);
-  stack.Spacing(2);
+  stack.Spacing(4);
   stack.VerticalAlignment(VerticalAlignment::Center);
   auto line = [] {
     TextBlock text;
@@ -1019,7 +1017,7 @@ SettingsCard MakeSettingsCard(winrt::hstring const& glyph, winrt::hstring const&
   row.Children().Append(icon);
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(text, 1);
   card.title = TextBlock();
@@ -1051,7 +1049,7 @@ CopyField MakeCopyField(winrt::hstring const& label, winrt::hstring const& value
                         bool masked) {
   CopyField field;
   StackPanel column;
-  column.Spacing(2);
+  column.Spacing(4);
 
   TextBlock caption;
   caption.Text(label);
@@ -1117,7 +1115,7 @@ PlanUsageCard MakePlanUsageCard(winrt::hstring const& planLabel,
   card.planValue = TextBlock();
   card.planValue.Text(planValue);
   if (auto style = StyleByKey(L"UrStatValueStyle")) card.planValue.Style(style);
-  card.planValue.FontSize(22);
+  card.planValue.FontSize(20);
   column.Children().Append(card.planValue);
 
   // the caller constructs a urnw::UsageBar into this host (the bar is not a XAML
