@@ -164,8 +164,7 @@ void Heading(Panel const& host, hstring const& text, hstring const& glyph) {
   }
   TextBlock block;
   block.Text(text);
-  block.FontSize(18);
-  block.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  block.FontSize(20);
   block.VerticalAlignment(VerticalAlignment::Center);
   auto app = Application::Current();
   if (app) {
@@ -209,7 +208,7 @@ TextBlock Supporting(Panel const& host, hstring const& text) {
     // than 44, but it still carries the row hairline and the pane's 12px inset
     // so it does not read as text floating between two rows.
     Border box;
-    box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
     box.Child(block);
@@ -299,7 +298,7 @@ Grid Row(Panel const& host, IconElement const& leading, hstring const& label,
 
   StackPanel text;
   text.VerticalAlignment(VerticalAlignment::Center);
-  text.Spacing(2);
+  text.Spacing(4);
   TextBlock labelBlock;
   labelBlock.Text(label);
   labelBlock.FontSize(14);
@@ -554,7 +553,6 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   TextBlock title;
   title.Text(Loc("referral_royal_welcome"));
   title.FontSize(24);
-  title.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   title.TextWrapping(TextWrapping::Wrap);
   title.TextAlignment(TextAlignment::Center);
   title.Foreground(colors::ReferralGoldLightBrush());
@@ -1220,7 +1218,6 @@ void AddAuthSheet::Build(XamlRoot const& root) {
     const add_sign_in::WalletChain chain = add_sign_in::kWalletChains[c];
     TextBlock heading;
     heading.Text(Loc(std::string(add_sign_in::WalletChainLabelKey(chain))));
-    heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     walletPanel_.Children().Append(heading);
     Supporting(walletPanel_, Loc(std::string(add_sign_in::WalletChainHintKey(chain))));
     // Solana: the login page's two wallets; Bittensor: the shared chooser's
@@ -2287,7 +2284,7 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
 
   // What it is now, before offering to change it.
   StackPanel currentBlock;
-  currentBlock.Spacing(2);
+  currentBlock.Spacing(4);
   TextBlock currentLabel;
   currentLabel.Text(Loc("current_referral_network"));
   currentLabel.Style(Lookup(L"UrLabelStyle"));
@@ -2571,7 +2568,7 @@ void BlockedLocationsSheet::Build(XamlRoot const& root) {
   scroll.MaxHeight(sheetfit::Height(root, 240));
   scroll.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
   countryPanel_ = StackPanel();
-  countryPanel_.Spacing(2);
+  countryPanel_.Spacing(4);
   scroll.Content(countryPanel_);
   content.Children().Append(scroll);
 
@@ -2775,7 +2772,7 @@ void ExcludedExitLocationsSheet::Build(XamlRoot const& root) {
   scroll.MaxHeight(sheetfit::Height(root, 240));
   scroll.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
   resultPanel_ = StackPanel();
-  resultPanel_.Spacing(2);
+  resultPanel_.Spacing(4);
   scroll.Content(resultPanel_);
   content.Children().Append(scroll);
 
@@ -2955,7 +2952,7 @@ void PostQuantumIdentitySheet::Build(XamlRoot const& root) {
   scroll.MaxHeight(sheetfit::Height(root, 200));
   scroll.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
   providerPanel_ = StackPanel();
-  providerPanel_.Spacing(6);
+  providerPanel_.Spacing(8);
   scroll.Content(providerPanel_);
   content.Children().Append(scroll);
 
@@ -3078,7 +3075,7 @@ void PostQuantumIdentitySheet::ApplyIdentity(bool failed,
   providerPanel_.Children().Clear();
   for (auto const& identity : providers) {
     StackPanel row;
-    row.Spacing(2);
+    row.Spacing(4);
     TextBlock client;
     client.Text(H(identity.clientId));
     client.FontSize(12);
@@ -3237,7 +3234,7 @@ void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snap
   const auto add = [this](hstring const& words) {
     TextBlock line;
     line.Text(words);
-    line.FontSize(13);
+    line.FontSize(14);
     line.TextWrapping(TextWrapping::Wrap);
     storagePanel_.Children().Append(line);
   };
@@ -3273,7 +3270,7 @@ void DeleteAccountSheet::ApplyTeams(urnet::AccountDeletionSnapshot const& snapsh
   const auto add = [this](hstring const& words) {
     TextBlock line;
     line.Text(words);
-    line.FontSize(13);
+    line.FontSize(14);
     line.TextWrapping(TextWrapping::Wrap);
     teamsPanel_.Children().Append(line);
   };
@@ -3312,14 +3309,14 @@ void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const
   if (snapshot.checking) {
     TextBlock line;
     line.Text(Loc("delete_account_subscriptions_checking"));
-    line.FontSize(13);
+    line.FontSize(14);
     line.TextWrapping(TextWrapping::Wrap);
     line.Foreground(colors::MutedBrush());
     subscriptionPanel_.Children().Append(line);
   } else if (snapshot.check_failed) {
     TextBlock caution;
     caution.Text(Loc("delete_account_subscriptions_check_failed"));
-    caution.FontSize(13);
+    caution.FontSize(14);
     caution.TextWrapping(TextWrapping::Wrap);
     caution.Foreground(colors::DangerBrush());
     subscriptionPanel_.Children().Append(caution);
@@ -3330,7 +3327,7 @@ void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const
                                     : std::wstring(L"\u2014");
       TextBlock line;
       line.Text(hstring{DeleteAccountSubscriptionLine(subscription.store, date)});
-      line.FontSize(13);
+      line.FontSize(14);
       line.TextWrapping(TextWrapping::Wrap);
       subscriptionPanel_.Children().Append(line);
       // whether deleting the account cancels it, the sdk's deletion_cancels
@@ -3463,7 +3460,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
 
   TextBlock warning;
   warning.Text(Loc("site_app_delete_warning"));
-  warning.FontSize(13);
+  warning.FontSize(14);
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::DangerBrush());
   content.Children().Append(warning);
@@ -3476,7 +3473,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
 
   // then the Teams that still need the person (ApplyTeams)
   teamsPanel_ = StackPanel();
-  teamsPanel_.Spacing(6);
+  teamsPanel_.Spacing(8);
   teamsPanel_.Visibility(Visibility::Collapsed);
   content.Children().Append(teamsPanel_);
 
@@ -3487,7 +3484,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   // the store subscriptions that will bill the network again, the sdk's
   // (ApplySubscriptions), and a cancel page that did not open
   subscriptionPanel_ = StackPanel();
-  subscriptionPanel_.Spacing(6);
+  subscriptionPanel_.Spacing(8);
   content.Children().Append(subscriptionPanel_);
   pageError_ = TextBlock();
   pageError_.FontSize(12);
@@ -3503,7 +3500,7 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   if (BittensorKeyNeedsBackup(networkId_)) {
     TextBlock keyWarning;
     keyWarning.Text(Loc("bittensor_key_delete_account_message_2"));
-    keyWarning.FontSize(13);
+    keyWarning.FontSize(14);
     keyWarning.TextWrapping(TextWrapping::Wrap);
     content.Children().Append(keyWarning);
     dialog_.SecondaryButtonText(Loc("bittensor_key_back_up_first"));
@@ -3716,8 +3713,7 @@ void ReleaseNotesSheet::Build(XamlRoot const& root, releasenotes::Note const& no
                                                                   : FlowDirection::LeftToRight);
 
   TextBlock title = NoteLine(note.title);
-  title.FontSize(18);
-  title.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  title.FontSize(20);
   Automation::AutomationProperties::SetHeadingLevel(
       title, Automation::Peers::AutomationHeadingLevel::Level2);
   content.Children().Append(title);
@@ -3733,10 +3729,9 @@ void ReleaseNotesSheet::Build(XamlRoot const& root, releasenotes::Note const& no
 
   for (auto const& section : note.sections) {
     StackPanel group;
-    group.Spacing(6);
+    group.Spacing(8);
     if (!section.heading.empty()) {
       TextBlock heading = NoteLine(section.heading);
-      heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       Automation::AutomationProperties::SetHeadingLevel(
           heading, Automation::Peers::AutomationHeadingLevel::Level3);
       group.Children().Append(heading);

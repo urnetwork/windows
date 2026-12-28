@@ -345,7 +345,7 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   grid.ColumnDefinitions().Append(textColumn);
   grid.ColumnDefinitions().Append(actionColumn);
   grid.ColumnSpacing(12);
-  grid.Padding(Thickness{0, 6, 0, 6});
+  grid.Padding(Thickness{0, 8, 0, 8});
   grid.Background(SolidColorBrush(kTransparent));  // hit-testable across the gaps
 
   // the dot column: a fixed-size box so the row never shifts when the selection
@@ -385,7 +385,7 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
 
   // four labels, left aligned flush to the dot column
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.HorizontalAlignment(HorizontalAlignment::Stretch);
 
   // the client id, click to copy (ClientContractsSheet precedent)
@@ -413,7 +413,7 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     badgeCol.Width(GridLength{0, GridUnitType::Auto});
     idRow.ColumnDefinitions().Append(idCol);
     idRow.ColumnDefinitions().Append(badgeCol);
-    idRow.ColumnSpacing(6);
+    idRow.ColumnSpacing(8);
     Grid::SetColumn(idButton, 0);
     idRow.Children().Append(idButton);
     FrameworkElement badge = MakeIdenticonBadge(identiconCache_, *it->second);
@@ -452,8 +452,8 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
     Border tag;
     tag.BorderBrush(colors::MutedBrush());
     tag.BorderThickness(Thickness{1, 1, 1, 1});
-    tag.CornerRadius(CornerRadius{4, 4, 4, 4});
-    tag.Padding(Thickness{5, 1, 5, 1});
+    tag.CornerRadius(CornerRadius{8, 8, 8, 8});
+    tag.Padding(Thickness{4, 1, 4, 1});
     tag.VerticalAlignment(VerticalAlignment::Top);
     TextBlock tagText = MakeText(IpFamilyLabelText(row.ipFamilyLabel), 10, colors::MutedBrush());
     tag.Child(tagText);
@@ -499,7 +499,7 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
       HyperlinkButton stayButton;
       stayButton.Content(winrt::box_value(Loc("stay_on_this_exit")));
       stayButton.FontSize(12);
-      stayButton.Padding(Thickness{0, 2, 0, 2});
+      stayButton.Padding(Thickness{0, 4, 0, 4});
       stayButton.HorizontalAlignment(HorizontalAlignment::Left);
       const std::string stayClientId = row.clientId;
       stayButton.Click([weak, stayClientId](IInspectable const&, RoutedEventArgs const&) {
@@ -529,7 +529,7 @@ Button ProviderLocationsSheet::MakeProviderRow(const ProviderLocationRow& row) {
   Button remove = MakeSubtleButton(L"✕");
   automation::AutomationProperties::SetName(remove, Loc("advanced_remove_provider"));
   remove.FontSize(11);
-  remove.Padding(Thickness{6, 2, 6, 2});
+  remove.Padding(Thickness{8, 4, 8, 4});
   remove.VerticalAlignment(VerticalAlignment::Top);
   {
     const std::string removeId = row.clientId;
@@ -576,7 +576,7 @@ Button ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bo
   addressColumn.Width(GridLength{1, GridUnitType::Star});
   line.ColumnDefinitions().Append(ringColumn);
   line.ColumnDefinitions().Append(addressColumn);
-  line.ColumnSpacing(6);
+  line.ColumnSpacing(8);
 
   // sized as the extender panel sizes its rings: the stroke straddles the
   // geometry, so the ring is kExtenderLineRingDiameter across at K2's stroke
@@ -603,7 +603,7 @@ Button ProviderLocationsSheet::MakeExtenderLine(const ExtenderMark& extender, bo
   const std::wstring spokenAddress = Widen(extender.ip);
   Button lineButton =
       kit::MakeRowLineButton(line, hstring{Format("extender_address_label", spokenAddress)});
-  lineButton.Margin(Thickness{0, 2, 0, 0});
+  lineButton.Margin(Thickness{0, 4, 0, 0});
   automation::AutomationProperties::SetAccessibilityView(ring, peers::AccessibilityView::Raw);
   automation::AutomationProperties::SetAccessibilityView(address, peers::AccessibilityView::Raw);
   // the row has no context menu, so the copy action's name is the line's

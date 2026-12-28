@@ -74,12 +74,20 @@ void FillDanger(Button const& button) {
 
 }  // namespace
 
-TextBlock MakeText(double fontSize, Brush const& brush, bool semibold) {
+TextBlock MakeText(double fontSize, Brush const& brush, bool title) {
   TextBlock block;
   block.FontSize(fontSize);
   block.Foreground(brush);
   block.TextWrapping(TextWrapping::Wrap);
-  if (semibold) block.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+  // a sheet's own title: the Bold face (DESIGNSTYLE Title)
+  auto app = Application::Current();
+  if (title && app) {
+    auto key = winrt::box_value(hstring{L"UrBodyBoldFontFamily"});
+    if (auto family = app.Resources().TryLookup(key).try_as<winrt::Microsoft::UI::Xaml::Media::FontFamily>()) {
+      block.FontFamily(family);
+      block.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
+    }
+  }
   return block;
 }
 

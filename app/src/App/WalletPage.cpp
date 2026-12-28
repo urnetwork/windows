@@ -343,7 +343,7 @@ void PlotExcusedBands(ShapePath const& bands, size_t bucketCount,
 StackPanel LegendItem(colors::ThemeColor color, hstring const& name) {
   StackPanel item;
   item.Orientation(Orientation::Horizontal);
-  item.Spacing(6);
+  item.Spacing(8);
   ShapeEllipse dot;
   dot.Width(8);
   dot.Height(8);
@@ -2438,7 +2438,6 @@ void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
     line.Orientation(Orientation::Horizontal);
     line.Spacing(8);
     TextBlock uid = MakeText(H(fleet.uid), 14, colors::TextBrush());
-    uid.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     uid.VerticalAlignment(VerticalAlignment::Center);
     line.Children().Append(uid);
     if (!fleet.validatorRank.empty()) {
@@ -2742,7 +2741,7 @@ void WalletPage::RebuildV2Section() {
         snpayout::RelayAccountsFrom(*claimStatus_), claimStatus_->coldkey_ss58.value_or(std::string()),
         snpayout::UnavailablePoolsFrom(claimStatus_->unavailable_pools), claimStatus_->transfer_floor_rao);
     StackPanel block;
-    block.Spacing(2);
+    block.Spacing(4);
     // with none of the coldkey's pools read there is no sum, never a zero
     if (tile.showTotal) {
       block.Children().Append(MakeText(Loc("sn_ledger_claimable"), 12, colors::MutedBrush()));
@@ -2784,7 +2783,7 @@ void WalletPage::RebuildV2Section() {
   bool winShown = false;
   for (auto const& account : view.accounts) {
     StackPanel block;
-    block.Spacing(2);
+    block.Spacing(4);
     // Pool {}, or capture the flag's and the provider pool's beside it
     if (!account.titleKey.empty()) {
       block.Children().Append(
@@ -4786,12 +4785,11 @@ void WalletPage::BuildPointsNetworkHost() {
   {
     auto row = PointsPaneRow(10);
     Grid grid;
-    grid.ColumnSpacing(10);
+    grid.ColumnSpacing(8);
     grid.ColumnDefinitions().Append(StarColumn());
     grid.ColumnDefinitions().Append(PointsAutoColumn());
 
     pointsNameText_ = MakeText(hstring{}, 14, colors::TextBrush());
-    pointsNameText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     pointsNameText_.TextTrimming(TextTrimming::CharacterEllipsis);
     pointsNameText_.VerticalAlignment(VerticalAlignment::Center);
     Grid::SetColumn(pointsNameText_, 0);
@@ -4834,18 +4832,17 @@ void WalletPage::BuildPointsNetworkHost() {
     for (int i = 0; i < 3; ++i) {
       grid.ColumnDefinitions().Append(StarColumn());
       StackPanel tile;
-      tile.Spacing(2);
+      tile.Spacing(4);
       tile.Children().Append(MakeText(labels[i], 12, colors::MutedBrush()));
       pointsTiles_[i].value = MakeValue(hstring{L"-"}, 22, colors::FaintBrush());
       tile.Children().Append(pointsTiles_[i].value);
       Border chip;
-      chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
-      chip.Padding(ThicknessHelper::FromLengths(6, 1, 6, 1));
+      chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+      chip.Padding(ThicknessHelper::FromLengths(8, 1, 8, 1));
       chip.HorizontalAlignment(HorizontalAlignment::Left);
       // a fill step off the page in both themes (the light card is the page)
       chip.Background(colors::MakeBrush(colors::kRowFill));
       pointsTiles_[i].rank = MakeText(hstring{L"-"}, 11, colors::MutedBrush());
-      pointsTiles_[i].rank.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
       chip.Child(pointsTiles_[i].rank);
       pointsTiles_[i].chip = chip;
       tile.Children().Append(chip);
@@ -4853,7 +4850,7 @@ void WalletPage::BuildPointsNetworkHost() {
       grid.Children().Append(tile);
     }
     StackPanel column;
-    column.Spacing(6);
+    column.Spacing(8);
     column.Children().Append(grid);
     pointsLongestText_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
     column.Children().Append(pointsLongestText_);
@@ -5205,7 +5202,6 @@ UIElement WalletPage::MakePointsRow(PointsRow const& r, std::string const& ownId
   for (size_t i = 2; i < row.cells.size(); ++i) {
     row.cells[i].Foreground(i == activeColumn ? colors::TextBrush() : colors::MutedBrush());
     if (i == activeColumn) {
-      row.cells[i].FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     }
   }
   if (anon) row.cells[1].Foreground(colors::MutedBrush());
@@ -5435,7 +5431,7 @@ void WalletPage::BuildPointsIndicator() {
   pointsIndicatorLabel_.BorderBrush(colors::BorderBrush());
   pointsIndicatorLabel_.BorderThickness(ThicknessHelper::FromUniformLength(1));
   pointsIndicatorLabel_.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  pointsIndicatorLabel_.Padding(ThicknessHelper::FromLengths(10, 6, 10, 6));
+  pointsIndicatorLabel_.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   pointsIndicatorLabel_.HorizontalAlignment(HorizontalAlignment::Right);
   pointsIndicatorLabel_.VerticalAlignment(VerticalAlignment::Top);
   pointsIndicatorLabel_.IsHitTestVisible(false);
@@ -5445,7 +5441,6 @@ void WalletPage::BuildPointsIndicator() {
   StackPanel lines;
   pointsIndicatorRank_ = TextBlock{};
   pointsIndicatorRank_.FontSize(14);
-  pointsIndicatorRank_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   pointsIndicatorRank_.Foreground(colors::TextBrush());
   pointsIndicatorRank_.HorizontalAlignment(HorizontalAlignment::Right);
   pointsIndicatorTier_ = TextBlock{};
@@ -6311,7 +6306,7 @@ void WalletPage::RebuildProviderWhy() {
   for (auto const& row : providerstatus::WhyRowsFor(*providerStatus_, ProviderStatusText())) {
     const hstring label = Loc(row.labelKey);
     StackPanel entry;
-    entry.Spacing(2);
+    entry.Spacing(4);
     Grid line;
     line.ColumnSpacing(12);
     line.ColumnDefinitions().Append(StarColumn());

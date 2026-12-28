@@ -166,7 +166,7 @@ Grid MakeRowGrid() {
   row.ColumnDefinitions().Append(c1);
   row.ColumnDefinitions().Append(c2);
   row.ColumnSpacing(12);
-  row.Padding(Thickness{0, 6, 0, 6});
+  row.Padding(Thickness{0, 8, 0, 8});
   row.Background(SolidColorBrush(kTransparent));  // hit-testable for Tapped
   return row;
 }
@@ -367,7 +367,7 @@ Button LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locat
   row.Children().Append(dot);
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.VerticalAlignment(VerticalAlignment::Center);
   text.Children().Append(MakeName(LocationName(location)));
   const int providerCount = location.provider_count.value_or(0);
@@ -387,7 +387,7 @@ Button LocationChooserSheet::MakeLocationRow(const urnet::ConnectLocation& locat
 
   StackPanel trailing;
   trailing.Orientation(Orientation::Horizontal);
-  trailing.Spacing(6);
+  trailing.Spacing(8);
   trailing.VerticalAlignment(VerticalAlignment::Center);
   if (!location.stable) trailing.Children().Append(MakeGlyph(kWarningGlyph, kUnstable));
   if (location.strong_privacy) {
@@ -436,7 +436,7 @@ Button LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool se
 
   const hstring displayName = H(PeerDisplayName(peer));
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.VerticalAlignment(VerticalAlignment::Center);
   text.Children().Append(MakeName(displayName));
   // secondary line = the device spec, but only when a distinct name is shown too
@@ -451,7 +451,7 @@ Button LocationChooserSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool se
 
   StackPanel trailing;
   trailing.Orientation(Orientation::Horizontal);
-  trailing.Spacing(6);
+  trailing.Spacing(8);
   trailing.VerticalAlignment(VerticalAlignment::Center);
   // the green "providing to network" glyph, always present on a peer row
   trailing.Children().Append(MakeGlyph(kProvidingGlyph, colors::kUrGreen));
@@ -727,7 +727,7 @@ NetworkPage::LocationRowEntry NetworkPage::MakeRow(
   row.MinHeight(36);
 
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   for (auto width : {GridLengthHelper::Auto(),
                      GridLengthHelper::FromValueAndType(1, GridUnitType::Star),
                      GridLengthHelper::Auto(), GridLengthHelper::Auto()}) {
@@ -742,7 +742,7 @@ NetworkPage::LocationRowEntry NetworkPage::MakeRow(
   grid.Children().Append(entry.dot);
 
   entry.title = MakeName(title);
-  entry.title.FontSize(13);
+  entry.title.FontSize(14);
   entry.title.VerticalAlignment(VerticalAlignment::Center);
   Automation::AutomationProperties::SetAccessibilityView(
       entry.title, Automation::Peers::AccessibilityView::Raw);
@@ -751,7 +751,7 @@ NetworkPage::LocationRowEntry NetworkPage::MakeRow(
 
   entry.glyphs = StackPanel();
   entry.glyphs.Orientation(Orientation::Horizontal);
-  entry.glyphs.Spacing(6);
+  entry.glyphs.Spacing(8);
   entry.glyphs.VerticalAlignment(VerticalAlignment::Center);
   Automation::AutomationProperties::SetAccessibilityView(
       entry.glyphs, Automation::Peers::AccessibilityView::Raw);

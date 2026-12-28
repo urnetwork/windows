@@ -63,7 +63,6 @@ TextBlock Text(hstring const& text, double size, Media::Brush const& brush, bool
 // a section's title
 TextBlock SectionTitle(hstring const& text) {
   TextBlock title = Text(text, 15, colors::TextBrush());
-  title.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   return title;
 }
 
@@ -100,7 +99,7 @@ Button ValueRow(hstring const& label, TextBlock& outValue) {
   if (auto style = rows::Lookup(L"UrPaneRowButtonStyle")) row.Style(style);
   row.MinHeight(40);
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   ColumnDefinition text;
   text.Width(GridLength{1, GridUnitType::Star});
   ColumnDefinition value;
@@ -127,7 +126,7 @@ Button ValueRow(hstring const& label, TextBlock& outValue) {
 Border ProBadge() {
   Border badge;
   badge.CornerRadius(CornerRadius{8, 8, 8, 8});
-  badge.Padding(Thickness{7, 2, 7, 2});
+  badge.Padding(Thickness{8, 4, 8, 4});
   badge.VerticalAlignment(VerticalAlignment::Center);
   badge.BorderThickness(Thickness{1, 1, 1, 1});
   badge.BorderBrush(colors::ProGoldBrush());
@@ -147,7 +146,7 @@ ToggleSwitch SwitchRow(Panel const& host, hstring const& label, hstring const& n
   row.ColumnDefinitions().Append(text);
   row.ColumnDefinitions().Append(control);
   StackPanel words;
-  words.Spacing(2);
+  words.Spacing(4);
   words.VerticalAlignment(VerticalAlignment::Center);
   TextBlock title = Text(label, 14, colors::TextBrush(), true);
   words.Children().Append(title);
@@ -282,7 +281,7 @@ Button ChoiceRow(hstring const& title, hstring const& note, bool chosen) {
   if (auto style = rows::Lookup(L"UrPaneRowButtonStyle")) row.Style(style);
   row.MinHeight(40);
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   grid.ColumnDefinitions().Append(ColumnDefinition());
   ColumnDefinition mark;
   mark.Width(GridLengthHelper::Auto());
@@ -344,7 +343,7 @@ void AdvancedSheet::Build(XamlRoot const& root) {
 
 FrameworkElement AdvancedSheet::BuildEditor() {
   StackPanel content;
-  content.Spacing(20);
+  content.Spacing(16);
   content.Padding(Thickness{0, 0, 12, 0});
   content.Children().Append(BuildProviders());
   content.Children().Append(BuildExitType());
@@ -446,7 +445,7 @@ FrameworkElement AdvancedSheet::BuildExitType() {
   // it can be pressed and what the last press came to. The line keeps the room
   // of its longest words, two lines, so no answer moves the rows below.
   newAddressBox_ = StackPanel();
-  newAddressBox_.Spacing(6);
+  newAddressBox_.Spacing(8);
   newAddress_ = Button();
   newAddress_.Content(box_value(Loc("advanced_new_address")));
   newAddress_.MinHeight(40);
@@ -736,7 +735,7 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(std::string const& clientId)
   // it the metrics line in the secondary text, its figures tabular so a value
   // keeps its width as it changes
   StackPanel words;
-  words.Spacing(2);
+  words.Spacing(4);
   words.VerticalAlignment(VerticalAlignment::Center);
   row.place = Text(hstring{}, 14, colors::TextBrush());
   row.metrics = Text(hstring{}, 12, colors::MutedBrush());
@@ -864,7 +863,7 @@ void AdvancedSheet::ShowEditor() {
 void AdvancedSheet::ShowCarriers() {
   host_.Children().Clear();
   StackPanel page;
-  page.Spacing(10);
+  page.Spacing(8);
   page.Children().Append(PageHeader(Loc("advanced_carrier"), [weak = weak_from_this()] {
     if (auto self = weak.lock()) self->ShowEditor();
   }));
@@ -920,7 +919,7 @@ void AdvancedSheet::RenderCarriers() {
   } else if (snapshot_.CarriersFailed) {
     // the ask failed: Any still applies, and Try again asks again
     StackPanel failed;
-    failed.Spacing(6);
+    failed.Spacing(8);
     failed.Margin(Thickness{12, 8, 0, 0});
     failed.Children().Append(Note(Loc("load_failed")));
     Button retry;
@@ -939,7 +938,7 @@ void AdvancedSheet::RenderCarriers() {
 void AdvancedSheet::ShowBackups() {
   host_.Children().Clear();
   StackPanel page;
-  page.Spacing(10);
+  page.Spacing(8);
   page.Children().Append(PageHeader(Loc("advanced_backup_exit"), [weak = weak_from_this()] {
     if (auto self = weak.lock()) self->ShowEditor();
   }));

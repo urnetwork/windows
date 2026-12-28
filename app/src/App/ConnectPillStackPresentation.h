@@ -199,7 +199,7 @@ inline bool InHeaderSlot(const std::vector<Row>& rows, bool slowPillUp) {
 // The stack's frame (the mock's .stack, .pill and .pq).
 inline constexpr double kGap = 6;
 // the mode pill: at least 44 tall (a touch target), its parts 8 apart in 12
-// from each side; 14 semibold words between an 18 icon and a 14 swap icon, the
+// from each side; 14 words between an 18 icon and a 14 swap icon, the
 // tag 12 medium after a 1 px hairline with 8 before its words
 inline constexpr double kControlMinHeight = 44;
 inline constexpr double kControlPaddingX = 12;

@@ -175,7 +175,7 @@ winrt::Microsoft::UI::Xaml::Controls::Button MakeHelpButton(winrt::hstring const
                                                            winrt::hstring const& body);
 
 // A section header above a card: Segoe Fluent glyph + the display face at 16
-// SemiBold. The glyph is marked Raw so it is not announced beside the label
+// The words are regular. The glyph is marked Raw so it is not announced beside the label
 // that already says the same word.
 winrt::Microsoft::UI::Xaml::FrameworkElement MakeSectionHeader(winrt::hstring const& glyph,
                                                                winrt::hstring const& text);

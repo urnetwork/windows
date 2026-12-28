@@ -109,7 +109,6 @@ TextBlock MakeText(hstring const& text, double size, Brush const& brush = nullpt
 TextBlock MakeTitle(hstring const& text) {
   auto title = MakeText(text, 32, colors::TextBrush(), true);
   title.FontFamily(FontResource(L"UrHeadingFontFamily"));
-  title.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   return title;
 }
 
@@ -132,7 +131,7 @@ StackPanel MakeBullet(hstring const& text) {
   dot.Height(8);
   dot.Fill(colors::MakeBrush(colors::kUrGreen));
   dot.VerticalAlignment(VerticalAlignment::Top);
-  dot.Margin(Thickness{0, 9, 0, 0});
+  dot.Margin(Thickness{0, 8, 0, 0});
   row.Children().Append(dot);
   auto line = MakeLead(text, 20);
   line.MaxWidth(520);
@@ -147,7 +146,7 @@ Button MakeTextButton(hstring const& text, Brush const& foreground) {
   button.BorderThickness(Thickness{0, 0, 0, 0});
   button.Foreground(foreground);
   button.FontSize(14);
-  button.Padding(Thickness{10, 6, 10, 6});
+  button.Padding(Thickness{12, 8, 12, 8});
   return button;
 }
 
@@ -518,7 +517,7 @@ void Onboarding::Build() {
 
   StackPanel middle;
   middle.Orientation(Orientation::Horizontal);
-  middle.Spacing(10);
+  middle.Spacing(8);
   middle.HorizontalAlignment(HorizontalAlignment::Center);
   middle.VerticalAlignment(VerticalAlignment::Center);
   headerSlot_ = Border();
@@ -535,7 +534,7 @@ void Onboarding::Build() {
   middle.Children().Append(headerSlot_);
   bubbles_ = StackPanel();
   bubbles_.Orientation(Orientation::Horizontal);
-  bubbles_.Spacing(6);
+  bubbles_.Spacing(8);
   bubbles_.VerticalAlignment(VerticalAlignment::Center);
   middle.Children().Append(bubbles_);
   Grid::SetColumn(middle, 1);
@@ -835,7 +834,7 @@ FrameworkElement Onboarding::BuildRoute() {
     line.StrokeDashArray(dashes);
     line.VerticalAlignment(VerticalAlignment::Center);
     line.HorizontalAlignment(HorizontalAlignment::Stretch);
-    line.Margin(Thickness{6, 0, 6, 0});
+    line.Margin(Thickness{8, 0, 8, 0});
     Grid::SetColumn(line, column);
     route.Children().Append(line);
   };
@@ -1005,7 +1004,7 @@ StackPanel Onboarding::BuildWelcome() {
   // the plans (the shared picker): room for the halo, and air
   // after the tagline
   auto plans = plans_.Build();
-  plans.Margin(Thickness{0, 52, 0, 0});
+  plans.Margin(Thickness{0, 32, 0, 0});
   page.Children().Append(plans);
   plans_.onSelect = [weak = weak_from_this()](bool yearly) {
     if (auto self = weak.lock()) {
@@ -1019,7 +1018,7 @@ StackPanel Onboarding::BuildWelcome() {
   // the welcome offer under the picker while the network's offer is active:
   // the static deadline, the trial timeline and the terms (OfferLines)
   auto welcomeOffer = welcomeOffer_.Build(/*compact=*/false);
-  welcomeOffer.Margin(Thickness{0, 20, 0, 0});
+  welcomeOffer.Margin(Thickness{0, 16, 0, 0});
   welcomeOffer.Visibility(Visibility::Collapsed);
   page.Children().Append(welcomeOffer);
 
@@ -1027,7 +1026,7 @@ StackPanel Onboarding::BuildWelcome() {
   // skips the upgrade sheet's products page, so the row joins its picker;
   // shown only while the server sells a coin
   auto methods = welcomeMethods_.Build();
-  methods.Margin(Thickness{0, 20, 0, 0});
+  methods.Margin(Thickness{0, 16, 0, 0});
   page.Children().Append(methods);
   welcomeMethods_.onSelect = [weak = weak_from_this()](std::string const& method) {
     if (auto self = weak.lock()) self->ChooseMethod(method);
@@ -1051,7 +1050,7 @@ StackPanel Onboarding::BuildWelcome() {
   StackPanel links;
   links.Spacing(4);
   links.HorizontalAlignment(HorizontalAlignment::Center);
-  links.Margin(Thickness{0, 40, 0, 0});
+  links.Margin(Thickness{0, 32, 0, 0});
   auto community = MakeTextButton(Loc("community_edition"), colors::MutedBrush());
   community.HorizontalAlignment(HorizontalAlignment::Center);
   community.Click([weak = weak_from_this()](auto const&, auto const&) {
@@ -1216,7 +1215,7 @@ StackPanel Onboarding::BuildProviding() {
   int selected = 3;
   for (int i = 0; i < 4; ++i) {
     StackPanel item;
-    item.Spacing(2);
+    item.Spacing(4);
     item.Children().Append(MakeText(Loc(kModes[i].label), 14, colors::TextBrush()));
     if (kModes[i].description) {
       item.Children().Append(MakeText(Loc(kModes[i].description), 12, colors::MutedBrush(), true));
@@ -1302,7 +1301,6 @@ StackPanel Onboarding::BuildOffer() {
   StackPanel page;
   page.Spacing(0);
   offerEyebrow_ = MakeText(hstring{}, 11, colors::MakeBrush(colors::kReferralGold));
-  offerEyebrow_.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   offerEyebrow_.CharacterSpacing(200);
   offerEyebrow_.Margin(Thickness{0, 12, 0, 0});
   page.Children().Append(offerEyebrow_);
@@ -1316,8 +1314,8 @@ StackPanel Onboarding::BuildOffer() {
   card.BorderThickness(Thickness{1, 1, 1, 1});
   card.BorderBrush(colors::ProGoldBrush());
   card.Background(colors::CardBrush());
-  card.Padding(Thickness{20, 20, 20, 20});
-  card.Margin(Thickness{0, 28, 0, 0});
+  card.Padding(Thickness{16, 16, 16, 16});
+  card.Margin(Thickness{0, 24, 0, 0});
   StackPanel lines;
   lines.Spacing(4);
   offerPrice_ = MakeLead(hstring{}, 22);
@@ -1335,7 +1333,7 @@ StackPanel Onboarding::BuildOffer() {
   // the payment method, directly above the CTA (crypto-pay §6.1), one
   // selection with page 1's row
   auto methods = offerMethods_.Build();
-  methods.Margin(Thickness{0, 28, 0, 0});
+  methods.Margin(Thickness{0, 24, 0, 0});
   page.Children().Append(methods);
   offerMethods_.onSelect = [weak = weak_from_this()](std::string const& method) {
     if (auto self = weak.lock()) self->ChooseMethod(method);

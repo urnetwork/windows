@@ -2383,9 +2383,9 @@ FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {
   const hstring name = Loc(row.accessibilityKey);
 
   if (row.look == pillstack::Look::Notice) {
-    // the kill switch notice's box: the pill label's face, 14, semibold, in
+    // the kill switch notice's box: the pill label's face, 14, in
     // amber, in the pill's frame
-    TextBlock text = MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber));
+    TextBlock text = MakePillText(words, 14, FontWeights::Normal(), colors::MakeBrush(colors::kUrAmber));
     // a readout: its words are its one element, as the pill's are
     automation::AutomationProperties::SetName(text, name);
     if (row.kind == pillstack::kKindKillSwitch) {
@@ -2415,7 +2415,7 @@ FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {
                                PillIconBrush(row.leading))) {
     line.Children().Append(icon);
   }
-  TextBlock text = control ? MakePillText(words, pillstack::kControlFontSize, FontWeights::SemiBold(),
+  TextBlock text = control ? MakePillText(words, pillstack::kControlFontSize, FontWeights::Normal(),
                                           colors::TextBrush())
                            : MakePillText(words, pillstack::kStatusFontSize, FontWeights::Normal(),
                                           colors::MutedBrush());
@@ -4376,7 +4376,7 @@ void ConnectPage::ApplyInspector() {
       linkContent.Spacing(4);
       Controls::TextBlock linkText;
       linkText.Text(reason);
-      linkText.FontSize(13);
+      linkText.FontSize(14);
       linkText.Foreground(urnw::colors::TextBrush());
       linkText.VerticalAlignment(VerticalAlignment::Center);
       linkContent.Children().Append(linkText);
@@ -5799,9 +5799,9 @@ std::wstring AdvancedChipText(advanced::Chip const& chip) {
 // the mock's chip: 12 px words in light blue on a raised fill, rounded
 Controls::Border AdvancedChip(hstring const& text) {
   Controls::Border chip;
-  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
-  chip.Padding(ThicknessHelper::FromLengths(8, 3, 8, 3));
-  chip.Margin(ThicknessHelper::FromLengths(0, 0, 6, 6));
+  chip.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+  chip.Padding(ThicknessHelper::FromLengths(8, 4, 8, 4));
+  chip.Margin(ThicknessHelper::FromLengths(0, 0, 8, 8));
   // a chip's own fill, never the hover color (the review's chip fill)
   chip.Background(colors::MakeBrush(colors::kChipFill));
   Controls::TextBlock words;

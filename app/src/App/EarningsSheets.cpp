@@ -276,7 +276,7 @@ void ClaimAlphaSheet::Build(XamlRoot const& root) {
   dialog_ = MakeDialog(root, Loc("claim_alpha_title"));
 
   StackPanel content;
-  content.Spacing(6);
+  content.Spacing(8);
   content.MinWidth(sheetfit::Width(root, 460));
 
   // the figure: what is claimable now, over how many epochs; during a claim
@@ -317,8 +317,8 @@ void ClaimAlphaSheet::Build(XamlRoot const& root) {
   content.Children().Append(balanceRow);
 
   needsGasPanel_ = StackPanel();
-  needsGasPanel_.Spacing(6);
-  needsGasPanel_.Margin(Thickness{0, 6, 0, 0});
+  needsGasPanel_.Spacing(8);
+  needsGasPanel_.Margin(Thickness{0, 8, 0, 0});
   needsGasPanel_.Children().Append(MakeText(Loc("add_tao_for_gas"), 15, colors::TextBrush()));
   // what it asks for follows the epochs still to send (ApplyState)
   gasHint_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
@@ -562,7 +562,7 @@ void ClaimLedgerSheet::Build(XamlRoot const& root) {
   dialog_ = MakeDialog(root, Loc("claim_alpha_title"));
 
   StackPanel content;
-  content.Spacing(6);
+  content.Spacing(8);
   content.MinWidth(sheetfit::Width(root, 460));
 
   // the figure: what is claimable now, and that it is settlement v2's
@@ -599,8 +599,8 @@ void ClaimLedgerSheet::Build(XamlRoot const& root) {
 
   // the v1 dialog's top-up, asking for what the accounts still to claim need
   needsGasPanel_ = StackPanel();
-  needsGasPanel_.Spacing(6);
-  needsGasPanel_.Margin(Thickness{0, 6, 0, 0});
+  needsGasPanel_.Spacing(8);
+  needsGasPanel_.Margin(Thickness{0, 8, 0, 0});
   needsGasPanel_.Children().Append(MakeText(Loc("add_tao_for_gas"), 15, colors::TextBrush()));
   // what it asks for follows the accounts still to claim (ApplyState)
   gasHint_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
@@ -904,7 +904,7 @@ void EmojiTagSheet::Build(XamlRoot const& root) {
 
 UIElement EmojiTagSheet::BuildDraftRow() {
   Grid row;
-  row.ColumnSpacing(6);
+  row.ColumnSpacing(8);
   row.ColumnDefinitions().Append(StarColumn());
   row.ColumnDefinitions().Append(AutoColumn());
   row.ColumnDefinitions().Append(AutoColumn());
@@ -914,7 +914,7 @@ UIElement EmojiTagSheet::BuildDraftRow() {
   // a card inside the sheet
   field.Background(colors::SheetCardBrush());
   field.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  field.Padding(ThicknessHelper::FromLengths(12, 6, 12, 6));
+  field.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   field.MinHeight(52);
   draftText_ = MakeText(hstring{}, 28, colors::TextBrush());
   draftText_.VerticalAlignment(VerticalAlignment::Center);
@@ -956,11 +956,11 @@ UIElement EmojiTagSheet::BuildDraftRow() {
 UIElement EmojiTagSheet::BuildKeyboard() {
   namespace automation = winrt::Microsoft::UI::Xaml::Automation;
   StackPanel keyboard;
-  keyboard.Spacing(6);
+  keyboard.Spacing(8);
 
   groupStrip_ = StackPanel();
   groupStrip_.Orientation(Orientation::Horizontal);
-  groupStrip_.Spacing(2);
+  groupStrip_.Spacing(4);
   groupStrip_.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   groupStrip_.BorderBrush(colors::MakeBrush(colors::kBorderStrong));
   auto const& groups = emoji::Groups();
@@ -971,7 +971,7 @@ UIElement EmojiTagSheet::BuildKeyboard() {
     tab.Width(kEmojiKeySize);
     tab.Height(36);
     tab.Padding(ThicknessHelper::FromUniformLength(0));
-    tab.FontSize(18);
+    tab.FontSize(20);
     automation::AutomationProperties::SetName(tab, EmojiText(emoji::EncodeUtf8(groups[i].icon)));
     tab.Checked([weak = weak_from_this(), i](auto const&, auto const&) {
       auto self = weak.lock();
@@ -987,7 +987,7 @@ UIElement EmojiTagSheet::BuildKeyboard() {
   scroller.HorizontalScrollBarVisibility(ScrollBarVisibility::Disabled);
   scroller.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
   keysPanel_ = StackPanel();
-  keysPanel_.Spacing(2);
+  keysPanel_.Spacing(4);
   scroller.Content(keysPanel_);
   keyboard.Children().Append(scroller);
 
@@ -1010,7 +1010,7 @@ void EmojiTagSheet::ShowGroup(size_t index) {
     if (!row || inRow == kEmojiKeysPerRow) {
       row = StackPanel();
       row.Orientation(Orientation::Horizontal);
-      row.Spacing(2);
+      row.Spacing(4);
       keysPanel_.Children().Append(row);
       inRow = 0;
     }

@@ -422,3 +422,82 @@ func TestSidecarPaletteIsTheGuides(t *testing.T) {
 		}
 	}
 }
+
+// Sizes the screens from before Sidecar keep outside the guide's tables, by
+// "file value": an icon's, a part that is its own drawing, or the window's own.
+var olderSizeExceptions = map[string]string{
+	"App.xaml FontSize 28":                 "the glyph over an empty state: an icon",
+	"AuthSheets.cpp FontSize 13":           "code",
+	"BittensorKeyViews.cpp FontSize 13":    "code",
+	"SettingsSheets.cpp FontSize 13":       "code",
+	"AuthSheets.cpp FontSize 16":           "an icon",
+	"EarningsSheets.cpp FontSize 16":       "an icon",
+	"SettingsSheets.cpp FontSize 16":       "an icon",
+	"UrComponents.cpp FontSize 16":         "an icon",
+	"UrComponents.cpp FontSize 13":         "an icon",
+	"UrComponents.cpp FontSize 28":         "an icon",
+	"SlowInternetPill.cpp FontSize 10":     "an icon",
+	"TransportBar.cpp FontSize 10":         "an icon",
+	"MainWindow.xaml FontSize 22":          "an icon",
+	"MainWindow.xaml FontSize 16":          "an icon",
+	"MainWindow.xaml FontSize 13":          "an icon",
+	"MainWindow.xaml space 150":            "the title bar's own buttons stand there",
+	"MainWindow.xaml space 2":              "the title bar's button",
+	"BittensorKeyViews.cpp radius 9":       "a badge: full",
+	"SessionsPage.cpp radius 9":            "a badge: full",
+	"StatsSheets.cpp radius 9":             "a badge: full",
+	"StatsSheets.cpp radius 4":             "a dot: full",
+	"ReferralCard.cpp radius 3":            "a track: full",
+	"PlanPicker.cpp space 2":               "the chosen plan's edge",
+}
+
+// The screens from before Sidecar take the same type, spaces and corners
+// (DESIGNSTYLE "Type, spacing and shape"): a stray value fails anywhere.
+func TestOlderScreensKeepTheGuidesSizes(t *testing.T) {
+	sizes := []struct {
+		kind    string
+		allowed []string
+		pattern *regexp.Regexp
+	}{
+		{"FontSize", []string{"11", "12", "14", "15", "20", "24", "32"},
+			regexp.MustCompile(`FontSize\(\s*([\d.]+)\s*\)|FontSize="([\d.]+)"|Property="FontSize" Value="([\d.]+)"`)},
+		{"space", []string{"0", "1", "4", "8", "12", "16", "24", "32"},
+			regexp.MustCompile(`\b(?:Spacing|RowSpacing|ColumnSpacing)\(\s*([\d.]+)\s*\)|\b(?:Spacing|RowSpacing|ColumnSpacing|Margin|Padding)="([\d.,\- ]+)"|Property="(?:Margin|Padding|Spacing)" Value="([\d.,\- ]+)"|\bThickness[\s\w]*[\{(]\{?\s*([\d.,\- ]+)\s*\}`)},
+		{"radius", []string{"0", "8", "12"},
+			regexp.MustCompile(`CornerRadius[\s\w]*[\{(]\{?\s*([\d.,\- ]+)\s*\}|CornerRadius="([\d.,]+)"|Property="CornerRadius" Value="([\d.,]+)"|FromUniformRadius\(\s*([\d.]+)`)},
+	}
+	used := map[string]bool{}
+	for _, extension := range []string{".cpp", ".h", ".xaml"} {
+		for name, source := range appSourceFiles(t, extension) {
+			if strings.HasPrefix(name, "Sidecar/") {
+				continue
+			}
+			if extension == ".xaml" {
+				source = stripXamlComments(source)
+			} else {
+				source = StripComments(source)
+			}
+			for _, size := range sizes {
+				for _, match := range size.pattern.FindAllStringSubmatch(source, -1) {
+					for _, value := range strings.Split(strings.Join(match[1:], ""), ",") {
+						value = strings.TrimPrefix(strings.TrimSpace(value), "-")
+						if value == "" || slices.Contains(size.allowed, value) {
+							continue
+						}
+						id := name + " " + size.kind + " " + value
+						if _, named := olderSizeExceptions[id]; named {
+							used[id] = true
+							continue
+						}
+						t.Errorf("%s: %s is not in the guide's tables (%s)", name, match[0], id)
+					}
+				}
+			}
+		}
+	}
+	for id := range olderSizeExceptions {
+		if !used[id] {
+			t.Errorf("the exception %s is not needed", id)
+		}
+	}
+}

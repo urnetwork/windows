@@ -629,7 +629,7 @@ void SettingsPage::ShowSidecarRows(std::vector<urnw::sidecar::SettingsGroup> gro
 // once. A pane row of its own, with the 12px inset and the bottom hairline.
 void SettingsPage::BuildAppearanceRow(Panel const& host) {
   StackPanel column;
-  column.Spacing(6);
+  column.Spacing(8);
 
   TextBlock title;
   title.Style(Lookup(L"UrRowTitleStyle"));
@@ -665,7 +665,7 @@ void SettingsPage::BuildAppearanceRow(Panel const& host) {
   Automation::AutomationProperties::SetFullDescription(appearanceBar_, note.Text());
 
   Border row;
-  row.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  row.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   row.BorderBrush(colors::BorderBrush());
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   row.Child(column);
@@ -710,7 +710,7 @@ void SettingsPage::OnAppearanceChanged() {
 // confirmation waits, and the refusal line.
 void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {
   StackPanel column;
-  column.Spacing(6);
+  column.Spacing(8);
 
   TextBlock caption;
   caption.Text(Loc("site_app_email"));
@@ -778,7 +778,7 @@ void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {
   column.Children().Append(productUpdatesError_);
 
   productUpdatesEmailBlock_ = Border();
-  productUpdatesEmailBlock_.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  productUpdatesEmailBlock_.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   productUpdatesEmailBlock_.BorderBrush(colors::BorderBrush());
   productUpdatesEmailBlock_.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   productUpdatesEmailBlock_.Child(column);
@@ -1106,7 +1106,7 @@ void SettingsPage::BuildStayInTouchSection(Panel const& host) {
     SetMarkdownLinkText(text, markdown, 13);
     text.TextWrapping(TextWrapping::Wrap);
     Border box;
-    box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
     box.Child(text);
@@ -1133,7 +1133,7 @@ void SettingsPage::BuildStayInTouchSection(Panel const& host) {
   HyperlinkButton protocol;
   protocol.Content(winrt::box_value(Loc("uses_ur_protocol")));
   protocol.NavigateUri(winrt::Windows::Foundation::Uri(L"https://ur.xyz"));
-  protocol.FontSize(13);
+  protocol.FontSize(14);
   protocol.Padding(ThicknessHelper::FromLengths(0, 0, 0, 0));
   protocol.VerticalAlignment(VerticalAlignment::Center);
   auto protocolRow = kit::MakePaneRow(40);
@@ -1163,7 +1163,7 @@ void SettingsPage::BuildSupportContactSection(Panel const& host, bool withGroupH
   SetMarkdownLinkText(text, Localized("if_the_problem_persists_contact_us_at_support_ur"), 13);
   text.TextWrapping(TextWrapping::Wrap);
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   box.Child(text);
@@ -1185,7 +1185,7 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   // it won't renew. One line in the sdk's words, in a status row that hides
   // while the line is empty (ApplySubscriptionState).
   trialStatusText_ = TextBlock();
-  trialStatusText_.FontSize(13);
+  trialStatusText_.FontSize(14);
   trialStatusText_.TextWrapping(TextWrapping::Wrap);
   trialStatusText_.Foreground(colors::MutedBrush());
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
