@@ -4864,7 +4864,7 @@
     <comment>A task sent from Bot to an attached session on a device. Switch queue.</comment>
   </data>
   <data name="attached_title" xml:space="preserve">
-    <value>Attached sessions</value>
+    <value>Connected harnesses</value>
     <comment>A task sent from Bot to an attached session on a device. Title.</comment>
   </data>
   <data name="attached_turn" xml:space="preserve">
