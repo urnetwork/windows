@@ -141,8 +141,8 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 	}, "in milliseconds")
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
 		return strings.Replace(source,
-			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"\";",
-			"  if (kind == \"api_key_client\") return \"sessions_kind_api_key_client\";\n  return \"sessions_kind_password\";", 1)
+			"  if (kind == \"terminal\") return \"sessions_kind_terminal\";\n  return \"\";",
+			"  if (kind == \"terminal\") return \"sessions_kind_terminal\";\n  return \"sessions_kind_password\";", 1)
 	}, "kind \"legacy\"")
 	// a session signed in with X names its method, as one with Microsoft does
 	requireSessionsFailure(t, "SessionsPresentation.h", func(source string) string {
