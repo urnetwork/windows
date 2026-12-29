@@ -154,3 +154,21 @@ func TestSidecarMailSentBefore(t *testing.T) {
 		"held_.sent_before_ms", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();", "return;",
 		`Loc("burner_not_sent")`)
 }
+
+// A calendar is reached through the network unless the person chooses the device's own
+// connection, and the review says how the check really went.
+func TestSidecarCalendarOwnConnection(t *testing.T) {
+	const name = "Settings/CalendarsScreen.cpp"
+	page := gapsSource(t, name)
+	choice := MemberBody(t, name, page,
+		"void AddConnectionChoice(std::vector<kit::Item>& items, const Adding& add, bool enabled) {")
+	ProvideRequireOrder(t, "AddConnectionChoice", choice, `Loc("calendar_add_over_title")`,
+		"c.setOwnConnection(own);", `"calendar_add_over_network"`, `"calendar_add_over_network_note"`,
+		`"calendar_add_over_device"`, `"calendar_add_over_device_note"`)
+	if n := strings.Count(page, "c.setOwnConnection("); n != 1 {
+		t.Errorf("setOwnConnection is called %d times, and only the two choices call it", n)
+	}
+	ProvideRequire(t, name, page, "if (add.can_choose_connection) AddConnectionChoice(items, add, enabled);",
+		`"calendar_add_over_is_device"`, `"calendar_add_over_rule_device"`, `"calendar_add_over_rule_network"`,
+		`"calendar_add_over_private"`, `calendar.own_connection ? Loc("calendar_row_own_connection")`)
+}
