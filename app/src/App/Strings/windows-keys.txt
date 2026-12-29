@@ -1134,7 +1134,6 @@ auto_approvals_did_other
 auto_approvals_did_service
 auto_approvals_did_support
 auto_approvals_failed
-auto_approvals_history
 auto_approvals_history_failed
 auto_approvals_history_partial
 auto_approvals_mark
@@ -1142,11 +1141,9 @@ auto_approvals_mark_detail
 auto_approvals_mark_failed
 auto_approvals_marked
 auto_approvals_network_refuses
-auto_approvals_none
 auto_approvals_none_decided
 auto_approvals_not_offered
 auto_approvals_read_first
-auto_approvals_today
 auto_approvals_today_approved
 auto_approvals_today_asked
 auto_approvals_turn_on
@@ -1389,10 +1386,12 @@ bot_deadline_move_up
 bot_deadline_none
 bot_deadline_notify
 bot_deadline_overdue
+bot_deadline_parent
 bot_deadline_processor
 bot_deadline_ready
 bot_deadline_reviewed
 bot_deadline_skeleton
+bot_deadline_spec
 bot_deadline_stop
 bot_deadline_storage
 bot_deadline_tried
@@ -1894,7 +1893,6 @@ bridge_visitor_sign_in
 bridge_visitor_token
 bridge_visitor_writer
 browse_locations
-browser_fill_connect_button
 browsers_allow
 browsers_ask_body
 browsers_ask_title
@@ -1944,7 +1942,6 @@ burner_attach_files
 burner_attach_missing
 burner_attach_missing_help
 burner_attach_not_sent
-burner_attach_other_device
 burner_attach_too_large
 burner_attach_too_many
 burner_attachment
@@ -2005,8 +2002,6 @@ burner_cleanup_both
 burner_cleanup_bulk
 burner_cleanup_capacity
 burner_cleanup_cleaned
-burner_cleanup_contacts
-burner_cleanup_contacts_here
 burner_cleanup_count
 burner_cleanup_delivery
 burner_cleanup_empty
@@ -2095,7 +2090,6 @@ burner_file_save_failed
 burner_file_saved
 burner_file_unmarked
 burner_files_not_copied
-burner_files_stay
 burner_filter_home
 burner_flag
 burner_flagged
@@ -2419,7 +2413,6 @@ burner_reply
 burner_reply_as_category
 burner_reply_category_ended
 burner_reply_category_paused
-burner_reply_from_category
 burner_rotate_address_line
 burner_rotate_another
 burner_rotate_password_line
@@ -2815,7 +2808,6 @@ cloud_resize_ask
 cloud_resize_means
 cloud_sees_enclave
 cloud_sees_vm
-cloud_setup_empty
 cloud_setup_entry
 cloud_setup_entry_line
 cloud_setup_not_here
@@ -3113,7 +3105,6 @@ compute_tier_per_gigabyte
 compute_tier_per_hour
 compute_tier_plans
 compute_tier_prorated
-compute_tier_raise
 compute_tier_renews
 compute_tier_reserve
 compute_tier_reserved
@@ -3977,6 +3968,7 @@ git_refused_address_not_ssh
 git_refused_cant_read
 git_refused_device
 git_refused_host_changed
+git_refused_host_known
 git_refused_host_unknown
 git_refused_key_not_private
 git_refused_key_passphrase
@@ -3992,6 +3984,7 @@ git_refused_not_found
 git_refused_off
 git_refused_own_connection
 git_refused_own_off
+git_refused_own_unneeded
 git_refused_policy_unread
 git_refused_unavailable
 git_refused_unreachable
@@ -5361,7 +5354,6 @@ plans_gateway_row
 plans_gateway_title
 plans_gateway_warning
 plans_grok_notice
-plans_limit_reached
 plans_limit_resets
 plans_limit_unknown
 plans_lost_device
@@ -6945,8 +6937,6 @@ staying_on_this_exit_through_extender
 still_working
 storage_act_check
 storage_act_refused
-storage_apart_keeps_own
-storage_apart_outside
 storage_aside_delete_body
 storage_aside_delete_final
 storage_aside_row
@@ -6975,7 +6965,6 @@ storage_back_let_in
 storage_back_made
 storage_back_made_on
 storage_back_missing
-storage_back_pick
 storage_back_restore
 storage_back_room
 storage_back_same
@@ -7175,7 +7164,6 @@ storage_move_blocked_device_pro
 storage_move_blocked_let_in
 storage_move_blocked_owner
 storage_move_blocked_refused
-storage_move_blocked_repo_admin
 storage_move_blocked_room
 storage_move_blocked_update
 storage_move_cancel
@@ -7236,7 +7224,6 @@ storage_move_offer_keep_on
 storage_move_offer_keep_open
 storage_move_offer_let_in
 storage_move_offer_no_charge
-storage_move_offer_no_way_back
 storage_move_offer_nothing_yet
 storage_move_offer_paired
 storage_move_offer_plan_end

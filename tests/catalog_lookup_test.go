@@ -323,25 +323,9 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
 	"delete_account_save_first": "it stands where the readable copy can't be taken out; this app always can, and says " +
 		"delete_account_take_out_first (SettingsSheets.cpp)",
-	"team_wait_leave":   "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
-	"cloud_setup_empty": "a build that isn't a release says cloud_setup_test_version, and every other one has clouds to offer",
+	"team_wait_leave": "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
 	"compute_storage_move_files": "it named a command that takes the files home; the card of the plan's end has a button " +
 		"for that (Storage/StorageLines.cpp AddPlanEnd)",
-	"storage_move_offer_no_way_back": "a storage in our cloud can come home again, so nothing says that it can't",
-	"storage_apart_keeps_own":        "the first row of the way into the network's storage stands in its place (StorageJoinScreen.cpp)",
-	"storage_apart_outside":          "the first row of the way into the network's storage stands in its place (StorageJoinScreen.cpp)",
-	"storage_back_pick":              "a folder and a file each have a button of their own here (StorageBringBackScreen.cpp)",
-	"burner_cleanup_contacts":        "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",
-	"burner_cleanup_contacts_here":   "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",
-	"burner_files_stay":              "a reply takes the files along",
-	"burner_attach_other_device":     "every device sends files",
-	"burner_reply_from_category":     "a category's address answers",
-	"compute_tier_raise":             "the app raises the cap itself: compute_paygo_raise (Compute)",
-	"plans_limit_reached":            "a plan at its limit says plan_limit_title and when it goes on (RunCards.cpp)",
-	"browser_fill_connect_button":    "a button of the browser's own extension",
-	"auto_approvals_history":         "the list has what the check asked about too (AutoApprovalsScreen.cpp)",
-	"auto_approvals_none":            "the list has what the check asked about too: auto_approvals_none_decided (AutoApprovalsScreen.cpp)",
-	"auto_approvals_today":           "two numbers stand in its place: what was approved today and what was asked (AutoApprovalsScreen.cpp)",
 }
 
 // The words of sidecar screens that are not in the app yet, by the prefix of

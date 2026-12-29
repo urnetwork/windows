@@ -4914,10 +4914,6 @@
     <value>โหลดการอนุมัติอัตโนมัติไม่ได้</value>
     <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
   </data>
-  <data name="auto_approvals_history" xml:space="preserve">
-    <value>อนุมัติโดยอัตโนมัติ</value>
-    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
-  </data>
   <data name="auto_approvals_history_failed" xml:space="preserve">
     <value>โหลดประวัติไม่ได้</value>
     <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
@@ -4946,10 +4942,6 @@
     <value>เครือข่ายของคุณไม่อนุญาตให้อนุมัติอัตโนมัติ ระบบจะถามคุณทุกครั้ง</value>
     <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
   </data>
-  <data name="auto_approvals_none" xml:space="preserve">
-    <value>ยังไม่มีรายการที่อนุมัติโดยอัตโนมัติ</value>
-    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
-  </data>
   <data name="auto_approvals_none_decided" xml:space="preserve">
     <value>การตรวจสอบยังไม่ได้ตัดสินใจอะไร</value>
     <comment>Settings &gt; Automatic approvals. The list is empty: the check has not decided anything</comment>
@@ -4961,10 +4953,6 @@
   <data name="auto_approvals_read_first" xml:space="preserve">
     <value>อ่านและรับทราบเรื่องนี้ในหน้าคำชี้แจงก่อน</value>
     <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
-  </data>
-  <data name="auto_approvals_today" xml:space="preserve">
-    <value>วันนี้: {}</value>
-    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
   </data>
   <data name="auto_approvals_today_approved" xml:space="preserve">
     <value>อนุมัติวันนี้: {}</value>
@@ -6030,6 +6018,10 @@
     <value>เกินกำหนด {}</value>
     <comment>The Bot tab shows the run's deadline. How long the clock has overrun.</comment>
   </data>
+  <data name="bot_deadline_parent" xml:space="preserve">
+    <value>เอเจนต์ที่เริ่มงานนี้</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.</comment>
+  </data>
   <data name="bot_deadline_processor" xml:space="preserve">
     <value>CPU {}%</value>
     <comment>The Bot tab shows the run's deadline. Processor use on one authorized host.</comment>
@@ -6045,6 +6037,10 @@
   <data name="bot_deadline_skeleton" xml:space="preserve">
     <value>โครงสร้างพื้นฐานทำงานได้</value>
     <comment>The Bot tab shows the run's deadline. The smallest working result has passed its checks.</comment>
+  </data>
+  <data name="bot_deadline_spec" xml:space="preserve">
+    <value>กำหนดไว้ตอนเริ่ม</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.</comment>
   </data>
   <data name="bot_deadline_stop" xml:space="preserve">
     <value>หยุดเดี๋ยวนี้</value>
@@ -12196,10 +12192,6 @@
     <value>VM มาตรฐาน เช่นเดียวกับเซิร์ฟเวอร์เช่าทั่วไป {} อ่านหน่วยความจำของเครื่องได้ ซึ่งเป็นที่อยู่ของคีย์สำหรับเมลและการค้นหาของคุณ ดิสก์มีเฉพาะข้อมูลที่ปิดผนึก</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
-  <data name="cloud_setup_empty" xml:space="preserve">
-    <value>ยังไม่สามารถตั้งค่าคลาวด์จากอุปกรณ์นี้ได้</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.</comment>
-  </data>
   <data name="cloud_setup_entry" xml:space="preserve">
     <value>ในคลาวด์ของคุณเอง</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
@@ -13331,10 +13323,6 @@
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>ไฟล์เหล่านี้อ่านได้อย่างเดียว หากต้องการย้ายไปยังพื้นที่เก็บข้อมูลแยกในเครื่อง ให้เรียกใช้คำสั่ง {} บนคอมพิวเตอร์</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
-  </data>
-  <data name="compute_storage_move_home" xml:space="preserve">
-    <value>ไฟล์เหล่านี้อ่านได้อย่างเดียว หากต้องการเก็บไว้ ให้ย้ายไปยังอุปกรณ์ของคุณเอง</value>
-    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>กันไว้สำหรับการเก็บรักษาข้อมูล</value>
@@ -18285,6 +18273,10 @@
     <value>{} แสดงคีย์อื่นที่ไม่ใช่คีย์ที่คุณยืนยันไว้ ถามผู้ดูแลโฮสต์ก่อนนำคีย์เก่าออก</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.</comment>
   </data>
+  <data name="git_refused_host_known" xml:space="preserve">
+    <value>คีย์ของโฮสต์นี้มาพร้อมกับ URnetwork จึงไม่มีอะไรต้องยืนยันหรือลบ</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.</comment>
+  </data>
   <data name="git_refused_host_unknown" xml:space="preserve">
     <value>ยืนยันคีย์ของโฮสต์นี้ก่อน</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
@@ -18344,6 +18336,10 @@
   <data name="git_refused_own_off" xml:space="preserve">
     <value>ทีมของคุณส่ง Git ผ่านทางออกของทีมเอง ซึ่งเข้าถึงโฮสต์นี้ไม่ได้</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
+  </data>
+  <data name="git_refused_own_unneeded" xml:space="preserve">
+    <value>URnetwork เข้าถึงโฮสต์นี้ได้โดยไม่ต้องใช้การเชื่อมต่อของอุปกรณ์นี้เอง</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
     <value>อุปกรณ์นี้ยังไม่ได้อ่านการตั้งค่าของเครือข่าย ลองอีกครั้งในอีกสักครู่</value>
@@ -24746,10 +24742,6 @@
     <value>xAI เป็นผู้ตัดสินว่าแอปอื่นใช้แพ็กเกจของคุณได้หรือไม่ และหยุดเรื่องนี้ได้ทุกเมื่อ</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. On the Grok card, and shown before the person connects Grok. xAI and Grok are names.</comment>
   </data>
-  <data name="plans_limit_reached" xml:space="preserve">
-    <value>ถึงขีดจำกัดแล้ว</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
-  </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>ถึงขีดจำกัดแล้ว รีเซ็ตเวลา {}</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
@@ -25225,10 +25217,6 @@
   <data name="private_flag_entry" xml:space="preserve">
     <value>รายการ {}</value>
     <comment>One flagged entry of the Team’s record, by its id</comment>
-  </data>
-  <data name="private_flag_erase" xml:space="preserve">
-    <value>หากต้องการลบรายการนี้ ให้เรียกใช้คำสั่งนี้ในเทอร์มินัลบนคอมพิวเตอร์ที่มี ur:</value>
-    <comment>One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy</comment>
   </data>
   <data name="private_flag_fields" xml:space="preserve">
     <value>ใน {}</value>
@@ -32227,14 +32215,6 @@
     <value>การเปลี่ยนแปลงนั้นไม่สำเร็จ</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
-  <data name="storage_apart_keeps_own" xml:space="preserve">
-    <value>อุปกรณ์นี้เก็บพื้นที่จัดเก็บของตัวเอง ยังย้ายไฟล์ไปยังพื้นที่จัดเก็บของเครือข่ายคุณไม่ได้ อุปกรณ์อื่นของคุณจึงไม่แสดงไฟล์เหล่านี้</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
-  </data>
-  <data name="storage_apart_outside" xml:space="preserve">
-    <value>อุปกรณ์นี้เก็บพื้นที่จัดเก็บของตัวเอง ยังเข้าร่วมพื้นที่จัดเก็บของเครือข่ายคุณไม่ได้ อุปกรณ์อื่นของคุณจึงไม่แสดงสิ่งที่คุณบันทึกที่นี่</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
-  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>ในนี้มีสิ่งที่อุปกรณ์นี้จัดเก็บไว้จนถึง {} ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -33183,10 +33163,6 @@
     <value>URnetwork รับช่วงพื้นที่จัดเก็บนี้ไม่ได้ ไม่มีอะไรสูญหาย และข้อมูลยังอยู่ที่เดิม</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
-  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>{} ต้องอนุญาตให้อุปกรณ์นี้ย้ายไฟล์บางส่วนของคุณก่อน</value>
-    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
-  </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
     <value>เพิ่มพื้นที่ว่าง {} ในอุปกรณ์นี้ก่อน การย้ายต้องใช้พื้นที่นี้เป็นเวลาสั้นๆ</value>
     <comment>In place of the offer: this device's disk is too full.</comment>
@@ -33434,10 +33410,6 @@
   <data name="storage_move_offer_no_charge" xml:space="preserve">
     <value>ไม่มีสิ่งใดส่งไปที่ URnetwork จนกว่าคุณจะเลือก “{}” และคุณไม่ต้องจ่ายอะไรก่อนที่การตั้งค่าของคุณจะไปถึง หากคุณหยุดแค่นั้น การตั้งค่าจะยังอยู่กับ URnetwork ส่วนอีเมล เซสชัน และไฟล์ของคุณจะยังอยู่ในอุปกรณ์นี้</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
-  </data>
-  <data name="storage_move_offer_no_way_back" xml:space="preserve">
-    <value>แอปยังย้ายกลับมาที่อุปกรณ์ของคุณเองไม่ได้</value>
-    <comment>Line of the offer: the storage can't be moved home.</comment>
   </data>
   <data name="storage_move_offer_nothing_yet" xml:space="preserve">
     <value>ไม่มีสิ่งใดส่งไปที่ URnetwork จนกว่าคุณจะเลือก “{}”</value>
@@ -37190,10 +37162,6 @@
   <data name="team_role_empty" xml:space="preserve">
     <value>ไม่มีใครมีบทบาทนี้</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>กฎ SSH ไปยัง {} ยังไม่ให้ใครเข้า enclave</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>ไม่มีรายการนี้ในนโยบายแล้ว</value>

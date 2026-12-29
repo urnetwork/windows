@@ -4914,10 +4914,6 @@
     <value>Không tải được phê duyệt tự động.</value>
     <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
   </data>
-  <data name="auto_approvals_history" xml:space="preserve">
-    <value>Đã tự động phê duyệt</value>
-    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
-  </data>
   <data name="auto_approvals_history_failed" xml:space="preserve">
     <value>Không tải được lịch sử.</value>
     <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
@@ -4946,10 +4942,6 @@
     <value>Mạng của bạn không cho phép phê duyệt tự động. Bạn sẽ luôn được hỏi.</value>
     <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
   </data>
-  <data name="auto_approvals_none" xml:space="preserve">
-    <value>Chưa có gì được tự động phê duyệt.</value>
-    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
-  </data>
   <data name="auto_approvals_none_decided" xml:space="preserve">
     <value>Trình kiểm tra chưa quyết định gì.</value>
     <comment>Settings &gt; Automatic approvals. The list is empty: the check has not decided anything</comment>
@@ -4961,10 +4953,6 @@
   <data name="auto_approvals_read_first" xml:space="preserve">
     <value>Trước tiên hãy đọc và xác nhận mục này trong Thông báo.</value>
     <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
-  </data>
-  <data name="auto_approvals_today" xml:space="preserve">
-    <value>Hôm nay: {}</value>
-    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
   </data>
   <data name="auto_approvals_today_approved" xml:space="preserve">
     <value>Đã phê duyệt hôm nay: {}</value>
@@ -6030,6 +6018,10 @@
     <value>Quá hạn {}</value>
     <comment>The Bot tab shows the run's deadline. How long the clock has overrun.</comment>
   </data>
+  <data name="bot_deadline_parent" xml:space="preserve">
+    <value>Tác nhân đã bắt đầu</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.</comment>
+  </data>
   <data name="bot_deadline_processor" xml:space="preserve">
     <value>CPU {}%</value>
     <comment>The Bot tab shows the run's deadline. Processor use on one authorized host.</comment>
@@ -6045,6 +6037,10 @@
   <data name="bot_deadline_skeleton" xml:space="preserve">
     <value>Phần cơ bản hoạt động</value>
     <comment>The Bot tab shows the run's deadline. The smallest working result has passed its checks.</comment>
+  </data>
+  <data name="bot_deadline_spec" xml:space="preserve">
+    <value>Đặt khi bắt đầu</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.</comment>
   </data>
   <data name="bot_deadline_stop" xml:space="preserve">
     <value>Dừng ngay</value>
@@ -12196,10 +12192,6 @@ cách đúng đắn</value>
     <value>Một máy ảo tiêu chuẩn. Giống mọi máy chủ bạn thuê, {} có thể đọc bộ nhớ của máy, nơi chứa khóa cho thư và tìm kiếm của bạn. Ổ đĩa chỉ chứa dữ liệu đã niêm phong.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
-  <data name="cloud_setup_empty" xml:space="preserve">
-    <value>Chưa thể thiết lập đám mây nào từ thiết bị này.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.</comment>
-  </data>
   <data name="cloud_setup_entry" xml:space="preserve">
     <value>Trong đám mây của riêng bạn</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
@@ -13331,10 +13323,6 @@ cách đúng đắn</value>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>Các tệp này ở chế độ chỉ đọc. Để chuyển chúng sang vùng lưu trữ cục bộ, hãy chạy lệnh {} trên máy tính.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
-  </data>
-  <data name="compute_storage_move_home" xml:space="preserve">
-    <value>Các tệp này chỉ đọc. Để giữ lại, hãy chuyển chúng sang một thiết bị của chính bạn.</value>
-    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Dành trước cho việc lưu giữ dữ liệu</value>
@@ -18285,6 +18273,10 @@ cách đúng đắn</value>
     <value>{} đưa ra khóa khác với khóa bạn đã xác nhận. Hãy hỏi người vận hành máy chủ trước khi xóa khóa cũ.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.</comment>
   </data>
+  <data name="git_refused_host_known" xml:space="preserve">
+    <value>Khóa của máy chủ này có sẵn trong URnetwork, nên không có gì cần xác nhận hay xóa.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.</comment>
+  </data>
   <data name="git_refused_host_unknown" xml:space="preserve">
     <value>Trước tiên hãy xác nhận khóa của máy chủ này.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
@@ -18344,6 +18336,10 @@ cách đúng đắn</value>
   <data name="git_refused_own_off" xml:space="preserve">
     <value>Nhóm của bạn gửi Git qua điểm thoát riêng của nhóm, và điểm thoát đó không đến được máy chủ này.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
+  </data>
+  <data name="git_refused_own_unneeded" xml:space="preserve">
+    <value>URnetwork đến được máy chủ này mà không cần kết nối của chính thiết bị này.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
     <value>Thiết bị này chưa đọc cài đặt của mạng. Hãy thử lại sau giây lát.</value>
@@ -24746,10 +24742,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>xAI quyết định liệu các ứng dụng khác có được dùng gói của bạn hay không, và có thể dừng việc này bất cứ lúc nào.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. On the Grok card, and shown before the person connects Grok. xAI and Grok are names.</comment>
   </data>
-  <data name="plans_limit_reached" xml:space="preserve">
-    <value>Đã đạt giới hạn</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
-  </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>Đã đạt giới hạn. Đặt lại lúc {}</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
@@ -25225,10 +25217,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="private_flag_entry" xml:space="preserve">
     <value>Mục {}</value>
     <comment>One flagged entry of the Team’s record, by its id</comment>
-  </data>
-  <data name="private_flag_erase" xml:space="preserve">
-    <value>Để xóa mục này, hãy chạy lệnh này trong cửa sổ dòng lệnh trên máy tính có ur:</value>
-    <comment>One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy</comment>
   </data>
   <data name="private_flag_fields" xml:space="preserve">
     <value>Trong {}</value>
@@ -32227,14 +32215,6 @@ như nó vốn phải thế.</value>
     <value>Thay đổi đó chưa được áp dụng.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
-  <data name="storage_apart_keeps_own" xml:space="preserve">
-    <value>Thiết bị này giữ bộ nhớ lưu trữ riêng. Các tệp của nó chưa thể chuyển sang bộ nhớ lưu trữ của mạng bạn nên các thiết bị khác của bạn không hiển thị chúng.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
-  </data>
-  <data name="storage_apart_outside" xml:space="preserve">
-    <value>Thiết bị này giữ bộ nhớ lưu trữ riêng. Nó chưa thể tham gia bộ nhớ lưu trữ của mạng bạn nên các thiết bị khác của bạn không hiển thị những gì bạn lưu ở đây.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
-  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>Bộ nhớ này chứa những gì thiết bị này đã lưu đến {}: tệp, thư, thông tin đăng nhập đã lưu và phiên.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -33183,10 +33163,6 @@ như nó vốn phải thế.</value>
     <value>URnetwork không thể nhận bộ nhớ này. Không mất gì cả, và nó vẫn ở nguyên chỗ cũ.</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
-  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>{} phải cho phép thiết bị này chuyển một số tệp của bạn trước.</value>
-    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
-  </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
     <value>Hãy giải phóng {} trên thiết bị này trước. Việc chuyển cần chỗ trống đó trong thời gian ngắn.</value>
     <comment>In place of the offer: this device's disk is too full.</comment>
@@ -33434,10 +33410,6 @@ như nó vốn phải thế.</value>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
     <value>Không có gì được gửi đến URnetwork cho đến khi bạn chọn “{}”, và bạn không trả gì trước khi các cài đặt đến nơi. Nếu bạn dừng ở đó, các cài đặt sẽ ở lại URnetwork, còn thư, phiên và tệp của bạn ở lại thiết bị này.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
-  </data>
-  <data name="storage_move_offer_no_way_back" xml:space="preserve">
-    <value>Các ứng dụng chưa thể chuyển nó về lại thiết bị của chính bạn.</value>
-    <comment>Line of the offer: the storage can't be moved home.</comment>
   </data>
   <data name="storage_move_offer_nothing_yet" xml:space="preserve">
     <value>Không có gì được gửi đến URnetwork cho đến khi bạn chọn “{}”.</value>
@@ -37190,10 +37162,6 @@ như nó vốn phải thế.</value>
   <data name="team_role_empty" xml:space="preserve">
     <value>Không ai có vai trò này.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>Quy tắc SSH tới {} chưa cho ai vào enclave.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>Chính sách không còn mục này.</value>

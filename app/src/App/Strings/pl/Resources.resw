@@ -5010,10 +5010,6 @@
     <value>Nie udało się wczytać automatycznego zatwierdzania.</value>
     <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
   </data>
-  <data name="auto_approvals_history" xml:space="preserve">
-    <value>Zatwierdzone automatycznie</value>
-    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
-  </data>
   <data name="auto_approvals_history_failed" xml:space="preserve">
     <value>Nie udało się wczytać historii.</value>
     <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
@@ -5042,10 +5038,6 @@
     <value>Twoja sieć nie zezwala na automatyczne zatwierdzanie. Zawsze zobaczysz pytanie.</value>
     <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
   </data>
-  <data name="auto_approvals_none" xml:space="preserve">
-    <value>Nic nie zatwierdzono automatycznie.</value>
-    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
-  </data>
   <data name="auto_approvals_none_decided" xml:space="preserve">
     <value>Kontrola o niczym jeszcze nie zdecydowała.</value>
     <comment>Settings &gt; Automatic approvals. The list is empty: the check has not decided anything</comment>
@@ -5057,10 +5049,6 @@
   <data name="auto_approvals_read_first" xml:space="preserve">
     <value>Najpierw przeczytaj i potwierdź to w sekcji Informacje.</value>
     <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
-  </data>
-  <data name="auto_approvals_today" xml:space="preserve">
-    <value>Dzisiaj: {}</value>
-    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
   </data>
   <data name="auto_approvals_today_approved" xml:space="preserve">
     <value>Zatwierdzone dziś: {}</value>
@@ -6174,6 +6162,10 @@
     <value>Opóźnienie {}</value>
     <comment>The Bot tab shows the run's deadline. How long the clock has overrun.</comment>
   </data>
+  <data name="bot_deadline_parent" xml:space="preserve">
+    <value>Agent, który go uruchomił</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.</comment>
+  </data>
   <data name="bot_deadline_processor" xml:space="preserve">
     <value>Procesor {}%</value>
     <comment>The Bot tab shows the run's deadline. Processor use on one authorized host.</comment>
@@ -6189,6 +6181,10 @@
   <data name="bot_deadline_skeleton" xml:space="preserve">
     <value>Szkielet działa</value>
     <comment>The Bot tab shows the run's deadline. The smallest working result has passed its checks.</comment>
+  </data>
+  <data name="bot_deadline_spec" xml:space="preserve">
+    <value>Ustalono na początku</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.</comment>
   </data>
   <data name="bot_deadline_stop" xml:space="preserve">
     <value>Zatrzymaj teraz</value>
@@ -12712,10 +12708,6 @@ właściwy sposób</value>
     <value>Standardowa maszyna wirtualna. Jak przy każdym wynajętym serwerze, {} może odczytać jej pamięć, w której są klucze do Twojej poczty i wyszukiwania. Na dysku są tylko zapieczętowane dane.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
-  <data name="cloud_setup_empty" xml:space="preserve">
-    <value>Z tego urządzenia nie można jeszcze skonfigurować żadnej chmury.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.</comment>
-  </data>
   <data name="cloud_setup_entry" xml:space="preserve">
     <value>We własnej chmurze</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
@@ -13907,10 +13899,6 @@ właściwy sposób</value>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>Te pliki są tylko do odczytu. Aby przenieść je na lokalne wyspy pamięci, uruchom polecenie {} na komputerze.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
-  </data>
-  <data name="compute_storage_move_home" xml:space="preserve">
-    <value>Te pliki są tylko do odczytu. Aby je zachować, przenieś je na jedno z własnych urządzeń.</value>
-    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Zarezerwowane na przechowanie danych</value>
@@ -19017,6 +19005,10 @@ właściwy sposób</value>
     <value>Serwer {} pokazuje inny klucz niż ten potwierdzony przez Ciebie. Zapytaj osobę, która go prowadzi, zanim usuniesz stary.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.</comment>
   </data>
+  <data name="git_refused_host_known" xml:space="preserve">
+    <value>Klucz tego serwera jest częścią URnetwork, więc nie ma czego potwierdzać ani usuwać.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.</comment>
+  </data>
   <data name="git_refused_host_unknown" xml:space="preserve">
     <value>Najpierw potwierdź klucz tego serwera.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
@@ -19076,6 +19068,10 @@ właściwy sposób</value>
   <data name="git_refused_own_off" xml:space="preserve">
     <value>Twój zespół kieruje Git przez własne wyjście, które nie dociera do tego serwera.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
+  </data>
+  <data name="git_refused_own_unneeded" xml:space="preserve">
+    <value>URnetwork dociera do tego serwera bez własnego połączenia tego urządzenia.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
     <value>To urządzenie nie odczytało jeszcze ustawień sieci. Spróbuj ponownie za chwilę.</value>
@@ -25825,10 +25821,6 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
     <value>xAI decyduje, czy inne aplikacje mogą korzystać z Twojej subskrypcji, i może to w każdej chwili zatrzymać.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. On the Grok card, and shown before the person connects Grok. xAI and Grok are names.</comment>
   </data>
-  <data name="plans_limit_reached" xml:space="preserve">
-    <value>Osiągnięto limit</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
-  </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>Osiągnięto limit. Odnowienie: {}</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
@@ -26400,10 +26392,6 @@ działającym na urządzeniach społeczności w wielu krajach.</value>
   <data name="private_flag_entry" xml:space="preserve">
     <value>Wpis {}</value>
     <comment>One flagged entry of the Team’s record, by its id</comment>
-  </data>
-  <data name="private_flag_erase" xml:space="preserve">
-    <value>Aby wymazać ten wpis, uruchom to polecenie w terminalu na komputerze, który ma ur:</value>
-    <comment>One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy</comment>
   </data>
   <data name="private_flag_fields" xml:space="preserve">
     <value>W {}</value>
@@ -34110,14 +34098,6 @@ takiego, jakim powinien być.</value>
     <value>Ta zmiana nie została wprowadzona.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
-  <data name="storage_apart_keeps_own" xml:space="preserve">
-    <value>To urządzenie ma własną przestrzeń na dane. Jego plików nie można jeszcze przenieść do przestrzeni Twojej sieci, więc inne urządzenia ich nie pokazują.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
-  </data>
-  <data name="storage_apart_outside" xml:space="preserve">
-    <value>To urządzenie ma własną przestrzeń na dane. Nie może jeszcze dołączyć do przestrzeni Twojej sieci, więc inne urządzenia nie pokazują tego, co tu zapisujesz.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
-  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>Zawiera to, co to urządzenie zapisało do {}: pliki, pocztę, zapisane loginy i sesje.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -35174,10 +35154,6 @@ takiego, jakim powinien być.</value>
     <value>URnetwork nie może przejąć tej pamięci. Nic nie zginęło i zostaje tam, gdzie jest.</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
-  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>Urządzenie {} musi najpierw pozwolić temu urządzeniu przenieść część Twoich plików.</value>
-    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
-  </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
     <value>Najpierw zwolnij {} na tym urządzeniu. Przenoszenie potrzebuje tego miejsca przez krótki czas.</value>
     <comment>In place of the offer: this device's disk is too full.</comment>
@@ -35437,10 +35413,6 @@ takiego, jakim powinien być.</value>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
     <value>Nic nie trafi do URnetwork, dopóki nie wybierzesz „{}”, i nic nie płacisz, zanim dotrą Twoje ustawienia. Jeśli wtedy przerwiesz, ustawienia zostaną w URnetwork, a poczta, sesje i pliki na tym urządzeniu.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
-  </data>
-  <data name="storage_move_offer_no_way_back" xml:space="preserve">
-    <value>Aplikacje nie potrafią jeszcze przenieść jej z powrotem na Twoje urządzenia.</value>
-    <comment>Line of the offer: the storage can't be moved home.</comment>
   </data>
   <data name="storage_move_offer_nothing_yet" xml:space="preserve">
     <value>Nic nie trafi do URnetwork, dopóki nie wybierzesz „{}”.</value>
@@ -39565,10 +39537,6 @@ takiego, jakim powinien być.</value>
   <data name="team_role_empty" xml:space="preserve">
     <value>Nikt nie ma tej roli.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>Reguła SSH do {} nie wpuszcza jeszcze nikogo do enklawy.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>Tego nie ma już w zasadach.</value>

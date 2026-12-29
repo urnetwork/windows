@@ -4914,10 +4914,6 @@
     <value>자동 승인을 불러올 수 없습니다.</value>
     <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
   </data>
-  <data name="auto_approvals_history" xml:space="preserve">
-    <value>자동으로 승인됨</value>
-    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
-  </data>
   <data name="auto_approvals_history_failed" xml:space="preserve">
     <value>기록을 불러올 수 없습니다.</value>
     <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
@@ -4946,10 +4942,6 @@
     <value>네트워크에서 자동 승인을 허용하지 않습니다. 항상 직접 확인합니다.</value>
     <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
   </data>
-  <data name="auto_approvals_none" xml:space="preserve">
-    <value>자동으로 승인된 항목이 없습니다.</value>
-    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
-  </data>
   <data name="auto_approvals_none_decided" xml:space="preserve">
     <value>검사가 아직 아무것도 결정하지 않았습니다.</value>
     <comment>Settings &gt; Automatic approvals. The list is empty: the check has not decided anything</comment>
@@ -4961,10 +4953,6 @@
   <data name="auto_approvals_read_first" xml:space="preserve">
     <value>먼저 안내문에서 이 내용을 읽고 확인하세요.</value>
     <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
-  </data>
-  <data name="auto_approvals_today" xml:space="preserve">
-    <value>오늘: {}</value>
-    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
   </data>
   <data name="auto_approvals_today_approved" xml:space="preserve">
     <value>오늘 승인됨: {}</value>
@@ -6030,6 +6018,10 @@
     <value>{} 초과</value>
     <comment>The Bot tab shows the run's deadline. How long the clock has overrun.</comment>
   </data>
+  <data name="bot_deadline_parent" xml:space="preserve">
+    <value>시작한 에이전트</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.</comment>
+  </data>
   <data name="bot_deadline_processor" xml:space="preserve">
     <value>CPU {}%</value>
     <comment>The Bot tab shows the run's deadline. Processor use on one authorized host.</comment>
@@ -6045,6 +6037,10 @@
   <data name="bot_deadline_skeleton" xml:space="preserve">
     <value>기본 구조 작동 중</value>
     <comment>The Bot tab shows the run's deadline. The smallest working result has passed its checks.</comment>
+  </data>
+  <data name="bot_deadline_spec" xml:space="preserve">
+    <value>시작할 때 설정됨</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.</comment>
   </data>
   <data name="bot_deadline_stop" xml:space="preserve">
     <value>지금 중지</value>
@@ -12196,10 +12192,6 @@
     <value>표준 VM입니다. 임대한 서버와 마찬가지로 {}가 메모리를 읽을 수 있으며, 그 메모리에 메일과 검색용 키가 있습니다. 디스크에는 봉인된 데이터만 있습니다.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
-  <data name="cloud_setup_empty" xml:space="preserve">
-    <value>아직 이 기기에서 설정할 수 있는 클라우드가 없습니다.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.</comment>
-  </data>
   <data name="cloud_setup_entry" xml:space="preserve">
     <value>내 클라우드에서</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
@@ -13331,10 +13323,6 @@
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>이 파일은 읽기 전용입니다. 독립 로컬 저장 공간으로 옮기려면 컴퓨터에서 {} 명령을 실행하세요.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
-  </data>
-  <data name="compute_storage_move_home" xml:space="preserve">
-    <value>이 파일은 읽기 전용입니다. 보관하려면 내 기기 중 하나로 옮기세요.</value>
-    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>저장 공간 보존을 위해 예약됨</value>
@@ -18285,6 +18273,10 @@
     <value>{}에서 내가 확인한 키와 다른 키를 보여 줍니다. 이전 키를 제거하기 전에 호스트를 운영하는 사람에게 물어보세요.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.</comment>
   </data>
+  <data name="git_refused_host_known" xml:space="preserve">
+    <value>이 호스트의 키는 URnetwork에 포함되어 있어 확인하거나 삭제할 것이 없습니다.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.</comment>
+  </data>
   <data name="git_refused_host_unknown" xml:space="preserve">
     <value>먼저 이 호스트의 키를 확인하세요.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
@@ -18344,6 +18336,10 @@
   <data name="git_refused_own_off" xml:space="preserve">
     <value>팀에서 Git을 팀 자체 출구로 보내는데, 이 출구에서는 이 호스트에 연결할 수 없습니다.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
+  </data>
+  <data name="git_refused_own_unneeded" xml:space="preserve">
+    <value>URnetwork은 이 기기의 자체 연결 없이도 이 호스트에 연결할 수 있습니다.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
     <value>이 기기가 아직 네트워크 설정을 읽지 않았습니다. 잠시 후 다시 시도하세요.</value>
@@ -24745,10 +24741,6 @@
     <value>다른 앱이 내 요금제를 사용할 수 있는지는 xAI가 결정하며, 언제든지 중단할 수 있습니다.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. On the Grok card, and shown before the person connects Grok. xAI and Grok are names.</comment>
   </data>
-  <data name="plans_limit_reached" xml:space="preserve">
-    <value>한도 도달</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
-  </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>한도 도달. {}에 초기화</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
@@ -25224,10 +25216,6 @@
   <data name="private_flag_entry" xml:space="preserve">
     <value>항목 {}</value>
     <comment>One flagged entry of the Team’s record, by its id</comment>
-  </data>
-  <data name="private_flag_erase" xml:space="preserve">
-    <value>이 항목을 지우려면 ur이 있는 컴퓨터의 터미널에서 이 명령을 실행하세요.</value>
-    <comment>One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy</comment>
   </data>
   <data name="private_flag_fields" xml:space="preserve">
     <value>{}에 있음</value>
@@ -32226,14 +32214,6 @@
     <value>변경 사항이 적용되지 않았습니다.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
-  <data name="storage_apart_keeps_own" xml:space="preserve">
-    <value>이 기기는 자체 저장 공간을 보관합니다. 파일을 아직 네트워크의 저장 공간으로 옮길 수 없어 다른 기기에는 표시되지 않습니다.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
-  </data>
-  <data name="storage_apart_outside" xml:space="preserve">
-    <value>이 기기는 자체 저장 공간을 보관합니다. 아직 네트워크의 저장 공간에 참여할 수 없어 여기에 저장한 것이 다른 기기에는 표시되지 않습니다.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
-  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>이 기기가 {}까지 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -33182,10 +33162,6 @@
     <value>URnetwork가 이 저장 공간을 넘겨받을 수 없습니다. 잃은 것은 없으며 지금 있는 곳에 그대로 남습니다.</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
-  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>먼저 {}에서 이 기기가 일부 파일을 옮기도록 허용해야 합니다.</value>
-    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
-  </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
     <value>먼저 이 기기에서 {}을(를) 비우세요. 옮기는 데 잠시 그 공간이 필요합니다.</value>
     <comment>In place of the offer: this device's disk is too full.</comment>
@@ -33433,10 +33409,6 @@
   <data name="storage_move_offer_no_charge" xml:space="preserve">
     <value>‘{}’을(를) 선택하기 전에는 아무것도 URnetwork로 가지 않으며, 설정이 도착하기 전에는 아무것도 지불하지 않습니다. 거기서 멈추면 설정은 URnetwork에 남고, 메일, 세션, 파일은 이 기기에 남습니다.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
-  </data>
-  <data name="storage_move_offer_no_way_back" xml:space="preserve">
-    <value>아직 앱에서 내 기기로 다시 옮길 수 없습니다.</value>
-    <comment>Line of the offer: the storage can't be moved home.</comment>
   </data>
   <data name="storage_move_offer_nothing_yet" xml:space="preserve">
     <value>‘{}’을(를) 선택하기 전에는 아무것도 URnetwork로 가지 않습니다.</value>
@@ -37189,10 +37161,6 @@
   <data name="team_role_empty" xml:space="preserve">
     <value>이 역할을 가진 사람이 없습니다.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>{}에 대한 SSH 규칙은 아직 아무도 엔클레이브에 들여보내지 않습니다.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>정책에 더 이상 없습니다.</value>

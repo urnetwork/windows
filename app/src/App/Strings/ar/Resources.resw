@@ -1160,7 +1160,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a session of a harness is busy</comment>
   </data>
   <data name="agent_prefs_busy_help" xml:space="preserve">
-    <value>يفتح الوضع التلقائي جلسة جديدة فقط لعمل مستقل في مجلد آخر أو للقراءة فقط، ويضع الباقي في الطابور. جلستان إضافيتان كحد أقصى لكل جهاز.</value>
+    <value>يفتح الوضع التلقائي جلسة جديدة فقط لعمل مستقل في مجلد آخر أو للقراءة فقط، ويضع الباقي في الطابور. الحد الأقصى للجلسات الإضافية على كل جهاز: 2.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.</comment>
   </data>
   <data name="agent_prefs_byte_count" xml:space="preserve">
@@ -1454,7 +1454,7 @@
     <comment>Bot amplifier controls and checked run results. Repair.</comment>
   </data>
   <data name="amp_retries" xml:space="preserve">
-    <value>عند فشل الفحص يحاول الوكيل من جديد مع سبب الفشل، حتى ثلاث مرات.</value>
+    <value>عند فشل الفحص يحاول الوكيل من جديد مع سبب الفشل، حتى 3 مرات.</value>
     <comment>The Bot shows how these amplifiers affect a run. Retries.</comment>
   </data>
   <data name="amp_retry_model" xml:space="preserve">
@@ -5090,10 +5090,6 @@
     <value>تعذر تحميل الموافقات التلقائية.</value>
     <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
   </data>
-  <data name="auto_approvals_history" xml:space="preserve">
-    <value>تمت الموافقة تلقائيًا</value>
-    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
-  </data>
   <data name="auto_approvals_history_failed" xml:space="preserve">
     <value>تعذر تحميل السجل.</value>
     <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
@@ -5122,10 +5118,6 @@
     <value>شبكتك لا تسمح بالموافقات التلقائية، لذا يصلك كل طلب.</value>
     <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
   </data>
-  <data name="auto_approvals_none" xml:space="preserve">
-    <value>لم يُوافق على أي شيء تلقائيًا.</value>
-    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
-  </data>
   <data name="auto_approvals_none_decided" xml:space="preserve">
     <value>لم يقرر التحقق أي شيء بعد.</value>
     <comment>Settings &gt; Automatic approvals. The list is empty: the check has not decided anything</comment>
@@ -5137,10 +5129,6 @@
   <data name="auto_approvals_read_first" xml:space="preserve">
     <value>اقرأ هذا الإفصاح وأقرّ به في صفحة الإفصاحات أولًا.</value>
     <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
-  </data>
-  <data name="auto_approvals_today" xml:space="preserve">
-    <value>اليوم: {}</value>
-    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
   </data>
   <data name="auto_approvals_today_approved" xml:space="preserve">
     <value>تمت الموافقة عليها اليوم: {}</value>
@@ -6354,6 +6342,10 @@
     <value>متأخر {}</value>
     <comment>The Bot tab shows the run's deadline. How long the clock has overrun.</comment>
   </data>
+  <data name="bot_deadline_parent" xml:space="preserve">
+    <value>الوكيل الذي بدأه</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.</comment>
+  </data>
   <data name="bot_deadline_processor" xml:space="preserve">
     <value>المعالج {}%</value>
     <comment>The Bot tab shows the run's deadline. Processor use on one authorized host.</comment>
@@ -6369,6 +6361,10 @@
   <data name="bot_deadline_skeleton" xml:space="preserve">
     <value>الهيكل الأساسي يعمل</value>
     <comment>The Bot tab shows the run's deadline. The smallest working result has passed its checks.</comment>
+  </data>
+  <data name="bot_deadline_spec" xml:space="preserve">
+    <value>حُدّد عند البدء</value>
+    <comment>The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.</comment>
   </data>
   <data name="bot_deadline_stop" xml:space="preserve">
     <value>إيقاف الآن</value>
@@ -9521,7 +9517,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_capacity" xml:space="preserve">
-    <value>تم حظر {} من خمسة آلاف</value>
+    <value>تم حظر {} من 5,000</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_cleaned" xml:space="preserve">
@@ -9637,7 +9633,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_stats" xml:space="preserve">
-    <value>{0} رسالة في ستين يومًا، فُتحت {1} منها</value>
+    <value>{0} رسالة في 60 يومًا، فُتحت {1} منها</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_subscribe" xml:space="preserve">
@@ -10453,7 +10449,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.</comment>
   </data>
   <data name="burner_indexer_unfunded" xml:space="preserve">
-    <value>الرصيد لا يغطي الثلاثين يومًا القادمة.</value>
+    <value>الرصيد لا يغطي الأيام الـ 30 القادمة.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.</comment>
   </data>
   <data name="burner_indexer_unknown" xml:space="preserve">
@@ -11177,7 +11173,7 @@
     <comment>Android mail settings. The administrator can approve copying a suggested DMARC step. DNS remains unchanged.</comment>
   </data>
   <data name="burner_records_history" xml:space="preserve">
-    <value>تغييرات آخر ثلاثين يومًا</value>
+    <value>تغييرات آخر 30 يومًا</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_history_bogus" xml:space="preserve">
@@ -11341,7 +11337,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unsigned" xml:space="preserve">
-    <value>{0} رسالة غير موقعة من {1} في آخر ثلاثين يومًا</value>
+    <value>{0} رسالة غير موقعة من {1} في آخر 30 يومًا</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_wait" xml:space="preserve">
@@ -11381,7 +11377,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.</comment>
   </data>
   <data name="burner_rotate_address_line" xml:space="preserve">
-    <value>يستمر العنوان القديم في الاستقبال ثلاثين يومًا. البريد الموجود هنا يبقى.</value>
+    <value>يستمر العنوان القديم في الاستقبال 30 يومًا. البريد الموجود هنا يبقى.</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.</comment>
   </data>
   <data name="burner_rotate_another" xml:space="preserve">
@@ -13248,10 +13244,6 @@
     <value>جهاز افتراضي عادي. كأي خادم تستأجره، يستطيع {} قراءة ذاكرته، حيث توجد مفاتيح بريدك وبحثك. لا يحتوي قرصه إلا على بيانات مختومة.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
-  <data name="cloud_setup_empty" xml:space="preserve">
-    <value>لا يمكن إعداد أي سحابة من هذا الجهاز بعد.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.</comment>
-  </data>
   <data name="cloud_setup_entry" xml:space="preserve">
     <value>في سحابتك الخاصة</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
@@ -13397,7 +13389,7 @@
     <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
   </data>
   <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>رصيد الحوسبة لديك، وأين أُنفق خلال آخر ثلاثين يومًا ومنذ البداية.</value>
+    <value>رصيد الحوسبة لديك، وأين أُنفق خلال آخر 30 يومًا ومنذ البداية.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
@@ -13493,11 +13485,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.</comment>
   </data>
   <data name="compute_by_agent_month" xml:space="preserve">
-    <value>يظهر إنفاق الوكلاء لآخر ثلاثين يومًا فقط.</value>
+    <value>يظهر إنفاق الوكلاء لآخر 30 يومًا فقط.</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.</comment>
   </data>
   <data name="compute_by_agent_week" xml:space="preserve">
-    <value>يظهر إنفاق الوكلاء لآخر سبعة أيام فقط.</value>
+    <value>يظهر إنفاق الوكلاء لآخر 7 أيام فقط.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.</comment>
   </data>
   <data name="compute_by_model" xml:space="preserve">
@@ -14329,7 +14321,7 @@
     <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.</comment>
   </data>
   <data name="compute_reserve_needs" xml:space="preserve">
-    <value>يلزم {} إضافية للأيام الثلاثين القادمة.</value>
+    <value>يلزم {} إضافية للأيام الـ 30 القادمة.</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.</comment>
   </data>
   <data name="compute_reserved" xml:space="preserve">
@@ -14484,10 +14476,6 @@
     <value>هذه الملفات للقراءة فقط. لنقلها إلى مساحات تخزين محلية معزولة، شغّل {} على جهاز الكمبيوتر.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
-  <data name="compute_storage_move_home" xml:space="preserve">
-    <value>هذه الملفات للقراءة فقط. للاحتفاظ بها، انقلها إلى أحد أجهزتك.</value>
-    <comment>Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.</comment>
-  </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>محجوز للاحتفاظ بالملفات المخزّنة</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
@@ -14601,7 +14589,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Renews the first value</comment>
   </data>
   <data name="compute_tier_reserve" xml:space="preserve">
-    <value>احجز هذا الشهر، {} مقابل ثلاثين يومًا</value>
+    <value>احجز هذا الشهر، {} مقابل 30 يومًا</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days</comment>
   </data>
   <data name="compute_tier_reserved" xml:space="preserve">
@@ -14609,7 +14597,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>قد تبقى الملفات المخزّنة حتى ثلاثين يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل.</value>
+    <value>قد تبقى الملفات المخزّنة حتى 30 يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل.</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
@@ -14649,11 +14637,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The 7 days the spend covers, counted as UTC days: {first} and {last} are the phone's own words for two dates.</comment>
   </data>
   <data name="compute_window_month" xml:space="preserve">
-    <value>آخر ثلاثين يومًا</value>
+    <value>آخر 30 يومًا</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.</comment>
   </data>
   <data name="compute_window_week" xml:space="preserve">
-    <value>آخر سبعة أيام</value>
+    <value>آخر 7 أيام</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
   </data>
   <data name="confirm_private_input" xml:space="preserve">
@@ -19809,6 +19797,10 @@
     <value>يُظهر {} مفتاحًا غير الذي أكّدته. اسأل من يديره قبل إزالة المفتاح القديم.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.</comment>
   </data>
+  <data name="git_refused_host_known" xml:space="preserve">
+    <value>يأتي مفتاح هذا الخادم مع URnetwork، فلا شيء يحتاج إلى تأكيد أو إزالة.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.</comment>
+  </data>
   <data name="git_refused_host_unknown" xml:space="preserve">
     <value>أكّد مفتاح هذا الخادم أولًا.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
@@ -19872,6 +19864,10 @@
   <data name="git_refused_own_off" xml:space="preserve">
     <value>يمرّر فريقك Git عبر مخرجه الخاص، ولا يمكن لهذا المخرج الوصول إلى هذا الخادم.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
+  </data>
+  <data name="git_refused_own_unneeded" xml:space="preserve">
+    <value>يصل URnetwork إلى هذا الخادم من دون اتصال هذا الجهاز نفسه.</value>
+    <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
     <value>لم يقرأ هذا الجهاز إعدادات الشبكة بعد. حاول مرة أخرى بعد قليل.</value>
@@ -22940,7 +22936,7 @@
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_cache_share" xml:space="preserve">
-    <value>المقروء من الذاكرة المؤقتة في آخر ثلاثين يومًا</value>
+    <value>المقروء من الذاكرة المؤقتة في آخر 30 يومًا</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
   </data>
   <data name="models_change_failed" xml:space="preserve">
@@ -25992,7 +25988,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_calls_none" xml:space="preserve">
-    <value>لم يتجاوز أي استدعاء الميزانية في آخر ثلاثين يومًا.</value>
+    <value>لم يتجاوز أي استدعاء الميزانية في آخر 30 يومًا.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
   </data>
   <data name="overrun_calls_unread" xml:space="preserve">
@@ -26124,7 +26120,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>آخر ثلاثين يومًا، التجاوزات {0}، إجمالي التجاوز {1}</value>
+    <value>آخر 30 يومًا، التجاوزات {0}، إجمالي التجاوز {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -26345,7 +26341,7 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_explanation" xml:space="preserve">
-    <value>يقارن N× العمل المكتمل مقابل التكلفة والوقت بأداء Opus 5.5 وحده. تعتمد التقديرات على النتائج المنشورة وأسعار الإصدار. تشمل القياسات ثماني مهام تتكرر كل منها ثلاث مرات. قد يرفع انخفاض السعر التقييم ويخفضه البطء. تحفظ النماذج المحلية البيانات على هذا الجهاز بلا رسوم للرموز، ويُحتسب استهلاك الكهرباء فقط.</value>
+    <value>يقارن N× العمل المكتمل مقابل التكلفة والوقت بأداء Opus 5.5 وحده. تعتمد التقديرات على النتائج المنشورة وأسعار الإصدار. تشمل القياسات 8 مهام تتكرر كل منها 3 مرات. قد يرفع انخفاض السعر التقييم ويخفضه البطء. تحفظ النماذج المحلية البيانات على هذا الجهاز بلا رسوم للرموز، ويُحتسب استهلاك الكهرباء فقط.</value>
     <comment>The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.</comment>
   </data>
   <data name="picker_files" xml:space="preserve">
@@ -26473,7 +26469,7 @@
     <comment>The Bot model picker, T4, T47 to T49. Restore the best eligible choice for every task after asking the member to confirm.</comment>
   </data>
   <data name="picker_rounds" xml:space="preserve">
-    <value>القياس في {}، ثماني مهام، ثلاث جولات لكل مهمة</value>
+    <value>القياس في {}، 8 مهام، 3 جولات لكل مهمة</value>
     <comment>The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.</comment>
   </data>
   <data name="picker_sources" xml:space="preserve">
@@ -26859,10 +26855,6 @@
   <data name="plans_grok_notice" xml:space="preserve">
     <value>تقرر xAI ما إذا كان يجوز للتطبيقات الأخرى استخدام اشتراكك، ويمكنها إيقاف ذلك في أي وقت.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. On the Grok card, and shown before the person connects Grok. xAI and Grok are names.</comment>
-  </data>
-  <data name="plans_limit_reached" xml:space="preserve">
-    <value>تم بلوغ الحد</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.</comment>
   </data>
   <data name="plans_limit_resets" xml:space="preserve">
     <value>تم بلوغ الحد. يُعاد ضبطه في {}</value>
@@ -27499,10 +27491,6 @@
   <data name="private_flag_entry" xml:space="preserve">
     <value>الإدخال {}</value>
     <comment>One flagged entry of the Team’s record, by its id</comment>
-  </data>
-  <data name="private_flag_erase" xml:space="preserve">
-    <value>لمحو هذا الإدخال، شغّل هذا الأمر في نافذة طرفية على كمبيوتر يوجد عليه ur:</value>
-    <comment>One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy</comment>
   </data>
   <data name="private_flag_fields" xml:space="preserve">
     <value>في {}</value>
@@ -36307,7 +36295,7 @@
     <comment>ur.io/authorize and ur.io/authorize/device: above the code that the person compares with the one in their terminal.</comment>
   </data>
   <data name="site_consent_command_device_text" xml:space="preserve">
-    <value>يطلب ur مفتاحًا يسمح بدخول كمبيوتر واحد، مرة واحدة، خلال الدقائق الخمس القادمة. وفي شبكة بها أجهزة أخرى، لا يزال على أحدها أن يسمح بدخوله.</value>
+    <value>يطلب ur مفتاحًا يسمح بدخول كمبيوتر واحد، مرة واحدة، خلال الدقائق الـ 5 القادمة. وفي شبكة بها أجهزة أخرى، لا يزال على أحدها أن يسمح بدخوله.</value>
     <comment>ur.io/authorize and ur.io/authorize/device: what the command of ur login lets in, above the command and its code. ur is the command's name and is never translated.</comment>
   </data>
   <data name="site_consent_command_device_title" xml:space="preserve">
@@ -38594,14 +38582,6 @@
     <value>لم يتم تطبيق هذا التغيير.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
-  <data name="storage_apart_keeps_own" xml:space="preserve">
-    <value>يحتفظ هذا الجهاز بتخزينه الخاص. لا يمكن نقل ملفاته إلى تخزين شبكتك بعد، لذا لا تعرضها أجهزتك الأخرى.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.</comment>
-  </data>
-  <data name="storage_apart_outside" xml:space="preserve">
-    <value>يحتفظ هذا الجهاز بتخزينه الخاص. لا يمكنه الانضمام إلى تخزين شبكتك بعد، لذا لا تعرض أجهزتك الأخرى ما تحفظه هنا.</value>
-    <comment>Account &gt; Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.</comment>
-  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>تحتوي على ما خزّنه هذا الجهاز حتى {}: الملفات والبريد وبيانات الدخول المحفوظة والجلسات.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -39814,10 +39794,6 @@
     <value>يوجد إصدار أحدث من ur.io. أعد تحميل الصفحة، ثم حاول مرة أخرى.</value>
     <comment>ur.io only (ST7 in DESIGN-UI.md). Why the move can't begin or go on now: the page is of an older release than what it would load. The button beside it is 'Reload'.</comment>
   </data>
-  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>يجب أولًا أن يسمح {} لهذا الجهاز بنقل بعض ملفاتك.</value>
-    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
-  </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
     <value>وفّر {} على هذا الجهاز أولًا. يحتاج النقل إلى هذه المساحة لوقت قصير.</value>
     <comment>In place of the offer: this device's disk is too full.</comment>
@@ -40097,10 +40073,6 @@
   <data name="storage_move_offer_no_charge" xml:space="preserve">
     <value>لا يذهب شيء إلى URnetwork حتى تختار «{}»، ولا تدفع شيئًا قبل وصول إعداداتك. إذا توقفت عند ذلك، تبقى الإعدادات لدى URnetwork، ويبقى بريدك وجلساتك وملفاتك على هذا الجهاز.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
-  </data>
-  <data name="storage_move_offer_no_way_back" xml:space="preserve">
-    <value>لا تستطيع التطبيقات بعد إعادتها إلى أجهزتك.</value>
-    <comment>Line of the offer: the storage can't be moved home.</comment>
   </data>
   <data name="storage_move_offer_nothing_yet" xml:space="preserve">
     <value>لا يذهب شيء إلى URnetwork حتى تختار «{}».</value>
@@ -44597,10 +44569,6 @@
   <data name="team_role_empty" xml:space="preserve">
     <value>لا أحد لديه هذا الدور.</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.</comment>
-  </data>
-  <data name="team_role_enclave" xml:space="preserve">
-    <value>قاعدة SSH إلى {} لا تسمح لأحد بعد بدخول إنكليف.</value>
-    <comment>Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.</comment>
   </data>
   <data name="team_role_gone" xml:space="preserve">
     <value>لم يعد هذا موجودًا في السياسة.</value>

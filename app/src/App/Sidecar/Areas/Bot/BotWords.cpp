@@ -465,6 +465,8 @@ hstring DueWords(const urnet::SidecarRunCard& card) {
   if (card.due_from == urnet::SidecarRunDueProposal) from = Loc("plan_agent_proposal");
   if (card.due_from == urnet::SidecarRunDueDefault) from = Loc("bot_deadline_default");
   if (card.due_from == urnet::SidecarRunDueProgram) from = Loc("bot_agent_program");
+  if (card.due_from == urnet::SidecarRunDueParent) from = Loc("bot_deadline_parent");
+  if (card.due_from == urnet::SidecarRunDueSpec) from = Loc("bot_deadline_spec");
   return FactsLine({Say("bot_deadline_due", InSentence(ClockText(card.due_millis))), from});
 }
 
