@@ -6549,6 +6549,30 @@
     <value>{} repos not searched in this browser</value>
     <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
   </data>
+  <data name="bot_file_repos_away_device.zero" xml:space="preserve">
+    <value>{} repos not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.one" xml:space="preserve">
+    <value>{} repo not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.two" xml:space="preserve">
+    <value>{} repos not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.few" xml:space="preserve">
+    <value>{} repos not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.many" xml:space="preserve">
+    <value>{} repos not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.other" xml:space="preserve">
+    <value>{} repos not searched on this device</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
   <data name="bot_file_resolve" xml:space="preserve">
     <value>Resolve here</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
@@ -6567,7 +6591,7 @@
   </data>
   <data name="bot_file_search_more" xml:space="preserve">
     <value>Search more</value>
-    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched in this browser (bot_file_repos_away), since it keeps the names of only some of them: fetches the names of the rest and searches again.</comment>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched on this device (bot_file_repos_away_device on a phone, bot_file_repos_away in a browser), since it keeps the names of only some of them: fetches the names of the rest and searches again.</comment>
   </data>
   <data name="bot_file_share_ready" xml:space="preserve">
     <value>Your file is ready to share.</value>

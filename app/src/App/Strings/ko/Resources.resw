@@ -6170,6 +6170,10 @@
     <value>다시 실행</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
   </data>
+  <data name="bot_file_repos_away_device.other" xml:space="preserve">
+    <value>이 기기에서 리포지토리 {}개를 검색하지 않았습니다</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
   <data name="bot_file_resolve" xml:space="preserve">
     <value>여기에서 해결</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
@@ -6185,6 +6189,10 @@
   <data name="bot_file_save_offline" xml:space="preserve">
     <value>저장되지 않음: 해당 기기에 연결할 수 없습니다. 변경 사항은 여기에 그대로 있습니다.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.</comment>
+  </data>
+  <data name="bot_file_search_more" xml:space="preserve">
+    <value>더 검색</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched on this device (bot_file_repos_away_device on a phone, bot_file_repos_away in a browser), since it keeps the names of only some of them: fetches the names of the rest and searches again.</comment>
   </data>
   <data name="bot_file_take" xml:space="preserve">
     <value>다른 버전 사용</value>
