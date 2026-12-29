@@ -980,8 +980,15 @@ func TestReleaseBuildStampsTheVersion(t *testing.T) {
 		t.Errorf("build.ps1 must build 0.0.0-0 with no Ur* arguments and derive every other version: dev=%d release=%d loop=%d",
 			dev, release, platformLoop)
 	}
-	if count := strings.Count(appBuild, "p:Ur"); count != 0 {
-		t.Errorf(`build.ps1 names a Ur* property itself (%d "p:Ur"), outside the arrays a 0.0.0-0 build empties`, count)
+	// a property of the version, Ur and a capital; UrnIdentityManifest is a file's name,
+	// which -IdentityPublisher alone sets
+	if own := regexp.MustCompile(`p:Ur[A-Z]\w*`).FindAllString(appBuild, -1); len(own) != 0 {
+		t.Errorf("build.ps1 names a Ur* property itself (%q), outside the arrays a 0.0.0-0 build empties", own)
+	}
+	_, identity, _ := strings.Cut(appBuild, "\nif ($IdentityPublisher) {\n")
+	identity, _, _ = strings.Cut(identity, "\n}\n")
+	if all, set := strings.Count(appBuild, "p:Urn"), strings.Count(identity, `"/p:UrnIdentityManifest=`); all != 1 || set != 1 {
+		t.Errorf("build.ps1 names an Urn* property %d times and the identity's manifest %d times where there is a publisher, want 1 and 1", all, set)
 	}
 	for _, caller := range []struct{ name, line string }{
 		{"build.sh", `EXTERNAL_WARP_VERSION="${EXTERNAL_WARP_VERSION:-0.0.0-0}" \`},

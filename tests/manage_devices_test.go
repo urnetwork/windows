@@ -87,7 +87,7 @@ func TestManageDevicesHostWiring(t *testing.T) {
 		"manageDevicesVc_.close();")
 	teardown := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::TeardownSessionLocked(")
 	ProvideRequireOrder(t, "TeardownSessionLocked", teardown, "ReopenManageDevicesOffDeviceLocked();",
-		"if (device_) { device_->close(); device_.reset(); }")
+		TeardownClosesDevice)
 	closeAll := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::CloseManageDevices() {")
 	ProvideRequireOrder(t, "CloseManageDevices", closeAll, "manageDevicesGeneration_.fetch_add(1);",
 		"CloseManageDevicesVcLocked();")
@@ -156,7 +156,7 @@ func TestManageDevicesWindowWiring(t *testing.T) {
 	confirm := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::ConfirmRemove() {")
 	ProvideRequireOrder(t, "ConfirmRemove", confirm, "CancelRemove();", "sdk_.RemoveManagedDevice(clientId);")
 	// a removal is asked for first: the row's Remove only asks
-	ask := clientLimitBlock(t, "Render", sheet, "remove.Click([weak = weak_from_this(), device]", "});")
-	ProvideRequire(t, "the row's Remove", ask, "self->AskRemove(device);")
+	ask := clientLimitBlock(t, "RowOf", sheet, `row.end = sidecar::kit::End::Act({.label = Loc("remove"),`, "});")
+	ProvideRequire(t, "the row's Remove", ask, "[weak = weak_from_this(), device]", "self->AskRemove(device);")
 	requireNone(t, "the row's Remove", ask, "RemoveManagedDevice")
 }

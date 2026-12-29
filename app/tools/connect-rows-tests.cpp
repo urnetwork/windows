@@ -168,8 +168,14 @@ class ConnectPage {
   void ApplySessionRows();
   void AddAdvancedSessionFigures(std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures);
   void ApplyPeersList();
+  // the live list is off, and one line with its way to the whole list
+  bool PeerListOff() const { return listOff_; }
+  xaml::UIElement PeersOffRow(hstring const& sentence) {
+    return urnw::kit::MakePaneKeyValueRow(sentence, Loc("manage_devices")).root;
+  }
 
   Window w_;
+  bool listOff_ = false;
   bool advancedMode_ = true;
   bool statsConnected_ = true;
   int64_t downBitsPerSecond_ = 0;
@@ -292,6 +298,19 @@ void Peers() {
   page.peers_.reset();
   page.ApplyPeersList();
   Expect(Shown(page.w_.peers, L"2 online") != nullptr, "the sentence comes back");
+  // a network with too many devices for the live list says so once, with the way to them
+  page.listOff_ = true;
+  page.ApplyPeersList();
+  const auto manage = Shown(page.w_.peers, L"manage_devices");
+  Expect(manage && page.w_.peers.size() == 1 && Shown(page.w_.peers, L"network_peers_list_off"),
+         "a list that is off says so");
+  urnw::kit::rowsBuilt = 0;
+  for (int push = 1; push <= 60; ++push) page.ApplyPeersList();
+  Expect(urnw::kit::rowsBuilt == 0 && Shown(page.w_.peers, L"manage_devices") == manage,
+         "a stats push leaves the way to the devices alone");
+  page.listOff_ = false;
+  page.ApplyPeersList();
+  Expect(page.w_.peers.size() == 1 && Shown(page.w_.peers, L"2 online"), "the live list is on again");
 }
 
 int main() {
