@@ -1093,6 +1093,7 @@ manage_devices_connecting
 manage_devices_help
 manage_devices_last_seen
 manage_devices_load_failed
+manage_devices_newest_only
 manage_devices_proxy
 manage_devices_remove_failed
 manage_devices_remove_title

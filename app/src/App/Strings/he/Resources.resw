@@ -6276,6 +6276,10 @@
     <value>לא ניתן היה לטעון את המכשירים שלך.</value>
     <comment>Device list: the list could not be loaded. Retry is the button beside it.</comment>
   </data>
+  <data name="manage_devices_newest_only" xml:space="preserve">
+    <value>יש לך יותר מדי מכשירים וספקים מכדי להציג את כולם. אלה המכשירים החדשים ביותר שלך; הספקים אינם מוצגים.</value>
+    <comment>Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.</comment>
+  </data>
   <data name="manage_devices_proxy" xml:space="preserve">
     <value>פרוקסי מתארח</value>
     <comment>The label of a hosted proxy, a proxy the account runs from ur.io, the browser extension or the API. Device list: it takes a slot of the plan while connected, so the user can remove it too. Sessions screen (Account &gt; Sessions): row line 1 and the confirmation's {device} for a session in the hosted proxies section (sessions_group_hosted_proxies), in place of a device name.</comment>
