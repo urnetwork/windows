@@ -69,7 +69,7 @@ func TestSidecarRequestAccess(t *testing.T) {
 	ProvideRequireOrder(t, "AddAccess", access, "AddDeciders(items, access);", "AddAsk(items, access, working);")
 	ProvideRequire(t, name, page, `Loc("bridge_access_deciders")`, `Loc("bridge_access_owner")`,
 		`Loc("bridge_access_sponsor")`, `Say("bridge_access_role"`, `Say("bridge_access_more"`,
-		`Say("bridge_access_count"`, `Loc("bridge_access_admin_too")`, `Loc("bridge_access_for")`,
+		`SayCount("bridge_access_count", access.count, access.count)`, `Loc("bridge_access_admin_too")`, `Loc("bridge_access_for")`,
 		"c.setAccessHours(hours);", `Loc("bridge_access_reason")`, "c.askAccess(reason);",
 		`Loc("bridge_access_ask")`)
 }

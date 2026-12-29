@@ -659,14 +659,15 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
         ++reasonFill_;
       }
     }
+    const bool unread = access.read && access.read->state != urnet::SidecarReadContent;
+    // no title over nothing
+    if (unread && !ruleRead) return;
     items.push_back({.key = "access-title", .part = kit::SectionTitle{Loc("bridge_access_title")}});
-    if (access.read && access.read->state != urnet::SidecarReadContent) {
-      if (ruleRead) {
-        items.push_back(
-            {.key = "access-read",
-             .part = kit::Read{.view = ViewOf(access.read, {.failed = std::wstring(Loc("bridge_rule_unread"))}),
-                               .retry = [this] { Act([](const Controller& c) { c.retryRule(); }); }}});
-      }
+    if (unread) {
+      items.push_back(
+          {.key = "access-read",
+           .part = kit::Read{.view = ViewOf(access.read, {.failed = std::wstring(Loc("bridge_rule_unread"))}),
+                             .retry = [this] { Act([](const Controller& c) { c.retryRule(); }); }}});
       return;
     }
     const std::string& state = access.state_id;
@@ -722,7 +723,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "deciders-title", .part = kit::SectionTitle{Loc("bridge_access_deciders")}});
     items.push_back({.key = "deciders", .part = std::move(group)});
     if (0 < more) items.push_back(NoteItem("deciders-more", Say("bridge_access_more", more)));
-    if (1 < access.count) items.push_back(NoteItem("deciders-count", Say("bridge_access_count", access.count)));
+    if (1 < access.count) items.push_back(NoteItem("deciders-count", SayCount("bridge_access_count", access.count, access.count)));
     if (access.admin_too) items.push_back(NoteItem("deciders-admin", Loc("bridge_access_admin_too")));
   }
 
