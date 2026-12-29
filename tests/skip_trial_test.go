@@ -33,7 +33,7 @@ func TestSkipTrialReachesEveryCheckout(t *testing.T) {
 		"if(skipTrial_)args.skip_trial=true;",
 		"sdk_.api().createStripeCheckoutSession(")
 	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
-	for _, once := range []string{".stripePaymentSheet(", ".createStripeCheckoutSession(", "skipTrial_=skipTrial;", "BeginCheckout(true)"} {
+	for _, once := range []string{".stripePaymentSheet(", ".createStripeCheckoutSession(", "skipTrial_=skipTrial;", "self->BeginCheckout(true);};"} {
 		if count := strings.Count(sheet, once); count != 1 {
 			t.Errorf("BalanceSheets.cpp: %d of %q, want 1", count, once)
 		}
@@ -50,6 +50,51 @@ func TestSkipTrialReachesEveryCheckout(t *testing.T) {
 		"urnw::UpgradeSheet::CreateForCheckout(",
 		"yearly,urnw::cryptopay::kMethodCard,skipTrial);",
 		"self->ShowUpgradeCheckout(yearly,skipTrial);")
+}
+
+// After a free trial that the server refused, the button asks first, with the price
+// that is charged today (owner, 2026-12-29). Before, it charged the year at once, right
+// beside the refusal. Only the question's own button goes on, once, and whether to ask
+// is the sdk's rule (sdk/stripe_refused_start_test.go).
+func TestAfterARefusedTrialPayingWithoutItAsksFirst(t *testing.T) {
+	requireCryptoPayOrder(t, "UpgradeSheet::BeginCheckout", trialCardSheetBody(t, "void UpgradeSheet::BeginCheckout("),
+		"if(skipTrial&&!std::exchange(payNowAgreed_,false)&&AskPayNow())return;",
+		"checkingOut_=true;",
+		`EmitPurchase("started");`,
+		"RequestPaymentSheet();")
+	requireCryptoPayOrder(t, "UpgradeSheet::AskPayNow", trialCardSheetBody(t, "bool UpgradeSheet::AskPayNow("),
+		"OfferPageFor(snapshot.offer,snapshot.tier);",
+		"sdk_.api().stripePayNowQuestion(page.firstCharge,page.offer?page.renewal:page.firstCharge);",
+		"if(!question)returnfalse;",
+		"FormatMoney(page.firstCharge,page.currency)",
+		`Format("trial_refused_pay_title",today)`,
+		`Format("trial_refused_pay_time",Widen(FormatLocalDateTime(question->retry_time_unix_millis)))`,
+		"question->first_year?PaidTodayTerms(page)",
+		`Format("trial_refused_pay_charge",today)`,
+		`Format("trial_refused_pay_now",today)`,
+		"ShowPage(Page::PayNowQuestion);")
+	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
+	yes := "if(!self||self->page_!=Page::PayNowQuestion)return;self->ShowPage(Page::Products);self->payNowAgreed_=true;self->BeginCheckout(true);"
+	if strings.Count(sheet, yes) != 1 || strings.Count(sheet, "payNowAgreed_=true;") != 1 || strings.Count(sheet, "BeginCheckout(true)") != 2 {
+		t.Errorf("BalanceSheets.cpp: another way than the question's button pays without the trial")
+	}
+}
+
+// A trial that was started too often says when it can start again, at the first stage
+// that is refused: every later one would be too.
+func TestATrialStartedTooOftenSaysWhenItCanStartAgain(t *testing.T) {
+	requireCryptoPayOrder(t, "UpgradeSheet::RequestPaymentSheet", trialCardSheetBody(t, "void UpgradeSheet::RequestPaymentSheet("),
+		"TrialLimitLine(urnet::stripePaymentSheetRefusedStart(result->error,trial))",
+		"if(trialLimit){self->ShowCheckoutError(*trialLimit);return;}",
+		"self->RequestSession(true);")
+	requireCryptoPayOrder(t, "UpgradeSheet::RequestSession", trialCardSheetBody(t, "void UpgradeSheet::RequestSession("),
+		"TrialLimitLine(urnet::stripeCheckoutRefusedStart(result->error,trial))",
+		"if(trialLimit){self->ShowCheckoutError(*trialLimit);return;}",
+		"self->RequestSession(false);")
+	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
+	requireCryptoPay(t, "BalanceSheets.cpp TrialLimitLine", sheet,
+		"if(!refused||refused->line!=urnet::StripeRefusedStartLineTrial)returnstd::nullopt;",
+		`Format("trial_refused_try_after",Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))`)
 }
 
 // The button follows the plan, the method and the server's prices on every page.
