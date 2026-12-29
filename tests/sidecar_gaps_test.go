@@ -73,3 +73,17 @@ func TestSidecarRequestAccess(t *testing.T) {
 		"c.setAccessHours(hours);", `Loc("bridge_access_reason")`, "c.askAccess(reason);",
 		`Loc("bridge_access_ask")`)
 }
+
+// What a shortened log decided is a section after the log, with the device, the person and
+// the signer by name, else by the id's start.
+func TestSidecarShortenedLog(t *testing.T) {
+	const name = "Account/TeamAuditScreen.cpp"
+	page := gapsSource(t, name)
+	ProvideRequire(t, name, page, "snapshot->show_decided", "snapshot->decided_read",
+		`list().SetTail(Loc("team_audit_decided_title"), std::move(rows));`, `Loc("team_audit_decided_line")`,
+		`Say("team_audit_decided_add_device"`, `Say("team_audit_decided_confirm_device"`,
+		`Say("team_audit_decided_remove_device"`, `Say("team_audit_decided_remove_person"`,
+		`Loc("team_audit_decided_other")`, `Loc("team_audit_decided_took")`, `Loc("team_audit_decided_not")`,
+		`Say("team_audit_decided_signed"`, `Loc("team_audit_decided_recovery")`,
+		`Say("team_audit_decided_list"`)
+}
