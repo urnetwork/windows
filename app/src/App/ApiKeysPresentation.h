@@ -469,6 +469,9 @@ inline bool ReloadsListAfter(const CreateOutcome& outcome) {
   return outcome.ok || apierror::MayHaveTakenEffect(outcome.failureKind);
 }
 
+// How long a create that doesn't answer holds its sheet open.
+inline constexpr int kCreateHoldMillis = 60 * 1000;
+
 // The create sheet (ApiKeyCreateSheet in ApiKeysPage.cpp) as values: what it
 // shows and offers at each step, and the one copy of the key. UI thread only.
 class CreateFlow {
@@ -487,6 +490,7 @@ class CreateFlow {
     if (!CanCreate(typed)) return std::nullopt;
     step_ = CreateStep::Creating;
     failed_ = false;
+    waited_ = false;
     failureKind_.clear();
     return NameToCreate(typed);
   }
@@ -516,9 +520,18 @@ class CreateFlow {
     Wipe(secret_);
   }
 
-  // A close by Esc is refused while the request is out, so the key it brings
-  // is shown; the sheet's own close button is hidden then.
-  bool HoldsClose() const { return step_ == CreateStep::Creating && !closed_; }
+  // The request has been out for kCreateHoldMillis: the sheet holds no longer.
+  void Waited() { waited_ = true; }
+  // The key is in the clipboard.
+  void Copied() { copied_ = true; }
+
+  // A close by Esc is refused while the request is out, for kCreateHoldMillis at
+  // most, so the key it brings is shown; the sheet's own close button is hidden
+  // then.
+  bool HoldsClose() const { return step_ == CreateStep::Creating && !waited_ && !closed_; }
+  // Esc or a click outside may close it: not while it shows a key that was never
+  // copied either, which is shown this once.
+  bool CanDismiss() const { return !HoldsClose() && (step_ != CreateStep::Created || copied_); }
   // the key, on the Created step only
   const std::string& secret() const { return secret_; }
   CreateStep step() const { return step_; }
@@ -541,6 +554,8 @@ class CreateFlow {
   // the sdk's kind of the failed create's call, "" for an answer or none
   std::string failureKind_;
   bool closed_ = false;
+  bool waited_ = false;  // the create has been out for kCreateHoldMillis
+  bool copied_ = false;
   std::string secret_;
 };
 

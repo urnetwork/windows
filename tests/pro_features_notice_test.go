@@ -64,7 +64,7 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 		`inline constexpr const char* kHostedGraceMessageKey = "hosted_proxies_grace";`,
 		`inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required_message";`,
 		`inline constexpr const char* kHostedProRequiredNoteKey = "hosted_proxies_pro_required";`,
-		`inline constexpr const char* kEmbedPlanKey = "embed_plan_many_proxies";`,
+		`inline constexpr const char* kProxyNeedsKey = "special_proxy_needs";`,
 	} {
 		if !strings.Contains(notice, want) {
 			t.Errorf("ProFeaturesNotice.h: missing %s", want)
@@ -87,7 +87,7 @@ func TestProFeaturesNoticeWordsAreTheHeaders(t *testing.T) {
 			`"pro_features_stopped"`, `"pro_features_stopped_message"`,
 			`"pro_features_stopped_grace_message"`, `"hosted_proxies"`, `"hosted_proxies_grace"`,
 			`"hosted_proxies_pro_required"`, `"hosted_proxies_pro_required_message"`,
-			`"embed_plan_many_proxies"`} {
+			`"special_proxy_needs"`} {
 			if strings.Contains(code, key) {
 				t.Errorf("%s spells %s: the words are ProFeaturesNotice.h's (WordsFor)", name, key)
 			}
@@ -219,7 +219,7 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 		"urnw::profeatures::WordsFor(proFeaturesNotice_.prompt);",
 		"bar.Title(Loc(words->titleKey));",
 		"bar.Message(urnw::profeatures::MessageText(*words, proFeaturesNotice_.endTimeMillis));",
-		"proFeaturesEmbedPlan_.Visibility(words->namesEmbedPlan ? Visibility::Visible",
+		"proFeaturesProxyNeeds_.Visibility(words->asksProxyNeeds ? Visibility::Visible",
 		"bar.IsOpen(true);", "bar.IsOpen(false);",
 		"bar.Visibility(Visibility::Visible);", "bar.Visibility(Visibility::Collapsed);")
 	set := DefinitionBody(t, "MainWindow.xaml.cpp", source, "void MainWindow::SetProFeaturesNotice(urnw::profeatures::Notice const& notice) {")
@@ -241,8 +241,8 @@ func TestProFeaturesNoticeWindowWiring(t *testing.T) {
 		`dismiss.Content(LocBox("close"));`,
 		`L"acceptance.pro-features.close"`,
 		"urnw::App().DismissProFeaturesNotice();",
-		`proFeaturesEmbedPlan_ = urnw::profeatures::MakeEmbedPlanLink(L"acceptance.pro-features.embed-plan");`,
-		"below.Children().Append(proFeaturesEmbedPlan_);", "below.Children().Append(actions);")
+		`proFeaturesProxyNeeds_ = urnw::profeatures::MakeProxyNeedsLink(L"acceptance.pro-features.proxy-needs");`,
+		"below.Children().Append(proFeaturesProxyNeeds_);", "below.Children().Append(actions);")
 	requireNone(t, "the Pro features notice's buttons", block, "Disconnect(", "SetProvideControlMode(")
 	// the client limit notice's Get Pro and this one are the same function
 	limit := source[strings.Index(source, "clientLimitUpgrade_.Click("):]
@@ -289,7 +289,7 @@ func TestProFeaturesDeviceListWiring(t *testing.T) {
 		`proFeaturesUpgrade_.Content(winrt::box_value(Loc("get_pro")));`,
 		"self->RequestUpgrade();",
 		"proFeaturesNotice_.ActionButton(proFeaturesUpgrade_);",
-		"proFeaturesNotice_.Content(proFeaturesEmbedPlan_);")
+		"proFeaturesNotice_.Content(proFeaturesProxyNeeds_);")
 	ProvideRequireOrder(t, "ManageDevicesSheet::Build", build, "listPanel_.Children().Append(proFeaturesNotice_);",
 		"listPanel_.Children().Append(MakeLine(Loc(managedevices::kHelpKey)")
 	render := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::Render() {")
@@ -297,7 +297,7 @@ func TestProFeaturesDeviceListWiring(t *testing.T) {
 		"status.showsRows ? profeatures::ListNoticeFor(snapshot_.proFeaturesPrompt, forSignIn_)",
 		"proFeaturesNotice_.Title(Loc(notice->words.titleKey));",
 		"profeatures::MessageText(notice->words, snapshot_.hostedProxiesEndMillis));",
-		"proFeaturesEmbedPlan_.Visibility(notice->words.namesEmbedPlan ? Visibility::Visible",
+		"proFeaturesProxyNeeds_.Visibility(notice->words.asksProxyNeeds ? Visibility::Visible",
 		"proFeaturesUpgrade_.Visibility(notice->offersUpgrade ? Visibility::Visible",
 		"proFeaturesNotice_.IsOpen(notice.has_value());",
 		"proFeaturesNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);")
@@ -312,19 +312,18 @@ func TestProFeaturesDeviceListWiring(t *testing.T) {
 }
 
 // The date in the words is the app's medium date, filled in only where they
-// name one, and the Embed plan's line is a link to its page. Both notices use
-// the one helper.
-func TestProFeaturesNoticeTextFillsTheDateAndLinksEmbed(t *testing.T) {
+// name one, and the line for special proxy needs is a mail link to the support
+// address. Both notices use the one helper.
+func TestProFeaturesNoticeTextFillsTheDateAndLinksTheMail(t *testing.T) {
 	text := StripComments(ReadAppSource(t, "ProFeaturesNoticeText.cpp"))
 	message := DefinitionBody(t, "ProFeaturesNoticeText.cpp", text, "winrt::hstring MessageText(")
 	ProvideRequireOrder(t, "MessageText", message,
 		"if (!words.dated) return winrt::hstring{Localized(words.messageKey)};",
 		"Format(words.messageKey, substate::TrialEndDateText(endTimeMillis))")
-	link := text[strings.Index(text, "MakeEmbedPlanLink("):]
-	ProvideRequire(t, "MakeEmbedPlanLink", link,
-		"const std::wstring address = Widen(kEmbedAddress);",
-		"Format(kEmbedPlanKey, address)",
-		`link.NavigateUri(winrt::Windows::Foundation::Uri(L"https://" + address));`,
+	link := text[strings.Index(text, "MakeProxyNeedsLink("):]
+	ProvideRequire(t, "MakeProxyNeedsLink", link,
+		"Format(kProxyNeedsKey, std::wstring{support::kSupportEmail})",
+		"link.NavigateUri(winrt::Windows::Foundation::Uri(winrt::hstring{support::kSupportEmailUrl}));",
 		"link.Visibility(Visibility::Collapsed);")
 }
 
@@ -367,11 +366,11 @@ func TestHostedProxiesWordsClaimNoFreeProxy(t *testing.T) {
 	root := RepositoryRoot(t)
 	for key, want := range map[string]string{
 		"hosted_proxies":                      "Hosted proxies",
-		"hosted_proxies_pro_required":         "Hosted proxies are part of Pro.",
-		"hosted_proxies_pro_required_message": "Hosted proxies are part of Pro. Upgrade to use them again.",
-		"hosted_proxies_grace":                "Hosted proxies are moving to Pro. Yours works until {}.",
+		"hosted_proxies_pro_required":         "Get hosted proxies with UR Pro.",
+		"hosted_proxies_pro_required_message": "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.",
+		"hosted_proxies_grace":                "Your hosted proxies work until {}. Keep them with UR Pro.",
 		"opens_ur_io_in_browser":              "Opens ur.io in your browser.",
-		"embed_plan_many_proxies":             "Running many proxies? Ask about the Embed plan: {}",
+		"special_proxy_needs":                 "Special proxy needs? Tell us about your use case: {}",
 	} {
 		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("%s reads %q, want %q", key, got, want)

@@ -8,6 +8,7 @@
 
 #include <stdexcept>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
@@ -107,6 +108,7 @@ void Top200SignSheet::Build(XamlRoot const& root) {
   dialog_.Title(winrt::box_value(Loc("top200_sign_binding")));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   dialog_.PrimaryButtonText(Loc("top200_sign_action"));
   dialog_.CloseButtonText(Loc("close"));
   dialog_.DefaultButton(ContentDialogButton::None);
@@ -191,6 +193,7 @@ void Top200SignSheet::Build(XamlRoot const& root) {
       self->ApplyState();
     }
   });
+  dismiss::KeepDraft(dialog_, "top200-binding", bindingBox_);
   content.Children().Append(bindingBox_);
 
   errorText_ = MakeText(hstring{}, 12, colors::DangerBrush(), true);

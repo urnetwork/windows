@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
@@ -22,6 +23,7 @@
 #include "AuthCodeSheetStatus.h"
 #include "BittensorWalletFlow.h"
 #include "CallFailureWords.h"
+#include "DialogDismiss.h"
 #include "SignInMethodChange.h"  // an added sign-in method that did not go through
 #include "DeleteAccountOutcome.h"
 #include "Localization.h"
@@ -84,6 +86,28 @@ std::string CallFailureMessage(std::optional<Result> const& result,
   if (!words.failed) return std::string();
   if (!words.text.empty()) return words.text;
   return Narrow(Localized(callwords::KeyOr(words, screenKey)));
+}
+
+static_assert(callwords::kVerifyCodeRefused == urnet::VerifyRefusalKindCode &&
+                  callwords::kVerifyTooManyTries == urnet::VerifyRefusalKindTooManyTries &&
+                  callwords::kVerifyUnreachable == urnet::VerifyRefusalKindUnreachable &&
+                  callwords::kVerifyBusy == urnet::VerifyRefusalKindBusy,
+              "the app's verify refusal kinds are the sdk's");
+
+// What a sheet that adds an email or phone to this account says when its code
+// did not verify: a refused code, or why the code was not checked, by the
+// sdk's kind, never the server's words or the call's. "" when it verified.
+// Read on the sdk's thread, as the callback runs.
+std::string AddedSignInVerifyMessage(std::optional<urnet::AuthVerifyResult> const& result,
+                                     std::optional<std::string> const& err) {
+  if (err) LogWarn("settings: a verify failed: {}", *err);
+  const bool refused = result && result->error;
+  if (!err && result && !refused) return std::string();
+  const std::string kind = urnet::verifyRefusalKindForError(
+      err, result.has_value(),
+      refused ? result->error->code.value_or(std::string()) : std::string(),
+      refused ? callwords::MessageOf(result->error->message) : std::string());
+  return Narrow(Localized(callwords::VerifyKeyFor(kind)));
 }
 
 }  // namespace
@@ -547,7 +571,8 @@ StackPanel MakeRoyalWelcomePanel(double minWidth) {
   return panel;
 }
 
-ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {
+ContentDialog MakeSheet(XamlRoot const& root, hstring const& title,
+                        dismiss::Dismissal dismissal) {
   ContentDialog dialog;
   dialog.XamlRoot(root);
   dialog.Title(winrt::box_value(title));
@@ -555,6 +580,7 @@ ContentDialog MakeSheet(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // a dialog is hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -850,7 +876,8 @@ class SdkGuestConversionSession : public GuestConversionSession {
   // this same network, and the session already holds one. The server still
   // mints a session for it, so the account's session cap can refuse it: this
   // signed-in device then says so with its own way to free one
-  // (sessions_limit_reached), not the sdk's English.
+  // (sessions_limit_reached), not the sdk's English. Any other failure has the
+  // verify step's line (AddedSignInVerifyMessage).
   void VerifyCode(std::string const& userAuth, std::string const& code,
                   std::function<void(std::string error)> done) override {
     urnet::AuthVerifyArgs args;
@@ -861,7 +888,7 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                     std::optional<std::string> err) {
       std::string error = result && result->error && urnw::sessionlimit::LimitReached(result->error->code)
                               ? Narrow(Localized("sessions_limit_reached"))
-                              : CallFailureMessage(result, err, "something_went_wrong");
+                              : AddedSignInVerifyMessage(result, err);
       queue.TryEnqueue([alive, done, error] {
         if (*alive) done(error);
       });
@@ -1246,6 +1273,7 @@ void AddAuthSheet::Build(XamlRoot const& root) {
   authBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "add-sign-in", authBox_);
   signInPanel_.Children().Append(authBox_);
   passwordBox_ = PasswordBox();
   passwordBox_.Style(Lookup(L"UrPasswordInputStyle"));
@@ -1618,6 +1646,7 @@ void EmailChangeSheet::Build(XamlRoot const& root) {
   emailBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "email-change", emailBox_);
   newEmailPanel_.Children().Append(emailBox_);
   content.Children().Append(newEmailPanel_);
 
@@ -2132,6 +2161,7 @@ void GuestConversionSheet::Build(XamlRoot const& root, SubscriptionBalanceStore&
   authBox_.TextChanged([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->Render();
   });
+  dismiss::KeepDraft(dialog_, "guest-conversion", authBox_);
   signInPanel_.Children().Append(authBox_);
   passwordBox_ = PasswordBox();
   passwordBox_.Style(Lookup(L"UrPasswordInputStyle"));
@@ -2273,6 +2303,7 @@ void ReferralNetworkSheet::Build(XamlRoot const& root) {
     self->ApplyGate();
     if (self->sdk_.IsLoggedIn()) self->errorText_.Visibility(Visibility::Collapsed);
   });
+  dismiss::KeepDraft(dialog_, "referral-network", codeBox_);
   content.Children().Append(codeBox_);
 
   // Unlink lives below the update field and only appears when there is

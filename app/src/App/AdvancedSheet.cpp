@@ -209,10 +209,13 @@ ProgressRing MakeSpeedRing() {
 // clear: the secondary button's fill
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 
+// the room of two of New address's 12 px lines
+constexpr double kNewAddressNoteHeight = 32;
+
 // The speed check's button in the secondary style while it reads Stop testing:
 // the app's secondary, as Disconnect is to Connect, the same control in the
 // same place at the same size with no fill and the control's outline; the
-// standard button again while it reads Test.
+// standard button again while it reads Test. New address wears it always.
 void ApplySpeedTestStyle(Button const& button, bool secondary) {
   if (secondary) {
     button.Background(colors::MakeBrush(kTransparent));
@@ -349,6 +352,7 @@ FrameworkElement AdvancedSheet::BuildEditor() {
   content.Children().Append(BuildCarrier());
   content.Children().Append(BuildExcluded());
   content.Children().Append(BuildBackup());
+  content.Children().Append(BuildPostQuantum());
 
   HyperlinkButton reset;
   reset.Content(box_value(Loc("advanced_reset_defaults")));
@@ -436,6 +440,31 @@ FrameworkElement AdvancedSheet::BuildExitType() {
     if (!self || self->applying_) return;
     self->OnProSetting(self->uniqueIp_.IsOn(), /*residential=*/false);
   });
+
+  // New address, under Unique IP while it is on: another exit for this device,
+  // as the exit of a hosted proxy is changed on ur.io. The controller says when
+  // it can be pressed and what the last press came to. The line keeps the room
+  // of its longest words, two lines, so no answer moves the rows below.
+  newAddressBox_ = StackPanel();
+  newAddressBox_.Spacing(6);
+  newAddress_ = Button();
+  newAddress_.Content(box_value(Loc("advanced_new_address")));
+  newAddress_.MinHeight(40);
+  ApplySpeedTestStyle(newAddress_, /*secondary=*/true);
+  newAddress_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) {
+      self->sdk_.PostAdvancedAction("ask for a new address",
+                                    [](urnet::AdvancedSettingsViewController const& vc) { vc.requestNewAddress(); });
+    }
+  });
+  newAddressBox_.Children().Append(newAddress_);
+  newAddressNote_ = Note(hstring{});
+  newAddressNote_.MinHeight(kNewAddressNoteHeight);
+  newAddressNote_.VerticalAlignment(VerticalAlignment::Top);
+  AutomationProperties::SetLiveSetting(newAddressNote_, Automation::Peers::AutomationLiveSetting::Polite);
+  newAddressBox_.Children().Append(newAddressNote_);
+  newAddressBox_.Visibility(Visibility::Collapsed);
+  section.Children().Append(newAddressBox_);
 
   // the exit filter status: what the sdk says of the exits these allow
   StackPanel status;
@@ -563,6 +592,21 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   return section;
 }
 
+FrameworkElement AdvancedSheet::BuildPostQuantum() {
+  postQuantumSection_ = StackPanel();
+  postQuantum_ = SwitchRow(postQuantumSection_, Loc("post_quantum_encryption"), hstring{});
+  postQuantum_.Toggled([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->applying_) return;
+    const bool on = self->postQuantum_.IsOn();
+    self->sdk_.PostAdvancedAction("set post-quantum encryption",
+                                  [on](urnet::AdvancedSettingsViewController const& vc) {
+                                    vc.setPostQuantumEncryption(on);
+                                  });
+  });
+  return postQuantumSection_;
+}
+
 void AdvancedSheet::ApplySnapshot(urnet::AdvancedSettingsSnapshot snapshot) {
   snapshot_ = std::move(snapshot);
   Render();
@@ -586,7 +630,21 @@ void AdvancedSheet::Render() {
   uniqueIp_.IsEnabled(read);
   residential_.IsOn(snapshot.ResidentialOnly);
   uniqueIp_.IsOn(snapshot.UniqueIp);
+  // the row is there wherever the sdk says it is
+  postQuantumSection_.Visibility(snapshot.PostQuantumEncryptionAvailable ? Visibility::Visible
+                                                                        : Visibility::Collapsed);
+  postQuantum_.IsEnabled(read);
+  postQuantum_.IsOn(snapshot.PostQuantumEncryption);
   applying_ = false;
+
+  // New address belongs to the switch above it: there while the switch is on
+  const auto newAddressLine = advanced::NewAddressLineFor(snapshot.NewAddressNote);
+  newAddressBox_.Visibility(read && uniqueIp_.IsOn() ? Visibility::Visible : Visibility::Collapsed);
+  newAddress_.IsEnabled(read && snapshot.NewAddressEnabled);
+  newAddressNote_.Text(newAddressLine ? Loc(newAddressLine->key) : hstring{});
+  newAddressNote_.Foreground(newAddressLine && newAddressLine->warning
+                                 ? Media::Brush(colors::MakeBrush(colors::kUrAmber))
+                                 : Media::Brush(colors::MutedBrush()));
 
   // the exit filter status where it is about: the exit type's under the
   // switches; the carrier's is the carrier's note, which says it in amber
@@ -733,7 +791,8 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow 
   const hstring place = result.Place.empty() ? Loc("provider_location_unknown") : H(result.Place);
   row.place.Text(place);
   // the metrics line: each value the sdk measured, with its unit, "—" for one
-  // not measured yet; Speed test not supported in place of a legacy
+  // not measured yet; "10 Mbps or more" when the test could measure no more;
+  // Speed test not supported in place of a legacy
   // provider's speed; Slow after a slow one's values once its test is done,
   // and No answer in their place; in the text role of the sdk's tone
   const advanced::SpeedRowLine line = advanced::SpeedRowLineFor(result.State, result.HasLatency, result.HasSpeed,
@@ -743,7 +802,8 @@ void AdvancedSheet::UpdateSpeedRow(SpeedRow const& row, urnet::AdvancedSpeedRow 
                                                    : urnw::Format("dns_lookup_latency", result.LatencyMillis);
   const std::wstring speed = line.speedKey ? std::wstring{Loc(*line.speedKey)}
                              : line.speedPending ? urnw::Format("provide_share_speed_mbps", dash)
-                                                 : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
+                             : result.SpeedAtLeast ? urnw::Format("advanced_speed_at_least", result.SpeedMbps)
+                                                   : urnw::Format("provide_share_speed_mbps", result.SpeedMbps);
   const std::wstring word = line.wordKey ? std::wstring{Loc(*line.wordKey)} : std::wstring{};
   row.metrics.Text(hstring{advanced::SpeedLineText(line, latency, speed, word)});
   row.metrics.Foreground(SpeedToneBrush(line.tone));

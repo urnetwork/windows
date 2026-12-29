@@ -18,8 +18,7 @@ import (
 // what the app does with it: the spec of App/ReengagePresentation.h (the words
 // and the reminder timer's plan), run with negative controls, the sdk's ids it
 // spells, and the wiring the spec cannot run, read with every comment blanked.
-// The sdk's third part, the auto-connect offer, is not made on Windows
-// (TestReengageMakesNoAutoConnectOffer).
+// The one-time offer to connect automatically is TestReengageAutoConnectOffer.
 
 // Compile the spec (app/tools/reengage-tests.cpp) against
 // App/ReengagePresentation.h. `mutate`, when set, rewrites a copy of the header
@@ -470,23 +469,54 @@ func TestReengageSettingsToggle(t *testing.T) {
 	ProvideRequire(t, "SettingsPage::ApplyLocalDeviceState", local, "ApplyConnectionReminders();")
 }
 
-// The sdk's auto-connect offer is not made on Windows (owner's scope,
-// 2026-11-30): connections here are click-only and a launch never starts one
-// (SdkHost.cpp, D8: "resume" reattaches only), so "Launch URnetwork on system
-// startup" reconnects nothing and the platform has no auto-connect to offer.
-// No app source asks the sdk about the offer, records one or looks up its
-// words, and launch on system startup keeps its one writer, the Settings
-// toggle (launch_at_startup_wiring_test.go).
-func TestReengageMakesNoAutoConnectOffer(t *testing.T) {
-	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := StripComments(source)
-		for _, needle := range []string{
-			"should_offer_auto_connect", "auto_connect_offer", "ShouldOfferAutoConnect", "AutoConnectOffer",
-			"ReengageAutoConnect", "reengage_auto_connect_",
-		} {
-			if strings.Contains(code, needle) {
-				t.Errorf("%s names %q: the auto-connect offer is not made on Windows", name, needle)
-			}
-		}
+// The offer to connect automatically: once, after a connection, when the sdk says
+// so. Its Turn on is Settings' two switches and nothing else turns them on; a
+// dialog that never opened records nothing, so a later connection asks again.
+func TestReengageAutoConnectOffer(t *testing.T) {
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	signOutRequireInOrder(t, "MainWindow::OnStatsChanged",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnStatsChanged(urnw::LiveStats const& stats) {"),
+		regexp.QuoteMeta("if (stats.connected) {"),
+		regexp.QuoteMeta("OfferAutoConnect();"),
+		regexp.QuoteMeta("autoConnectAsked_ = false;"))
+	signOutRequireInOrder(t, "MainWindow::OfferAutoConnect",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OfferAutoConnect() {"),
+		regexp.QuoteMeta("if (autoConnectAsked_ || previewUi_ || !Sdk().IsLoggedIn()) return;"),
+		regexp.QuoteMeta("if (sheetOpen_ ||"),
+		regexp.QuoteMeta("autoConnectAsked_ = true;"),
+		regexp.QuoteMeta("urnw::LaunchAtStartupEnabled() && urnw::pages::ConnectsOnLaunch();"),
+		`reengage->ShouldOfferAutoConnect\(\s*true, alreadyOn\)\) ShowAutoConnectOffer\(\);`)
+	signOutRequireInOrder(t, "MainWindow::ShowAutoConnectOffer",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowAutoConnectOffer() {"),
+		regexp.QuoteMeta("if (sheetOpen_) co_return;"),
+		regexp.QuoteMeta(`Loc("reengage_auto_connect_title")`),
+		regexp.QuoteMeta(`body.Text(Loc("reengage_auto_connect_linux"));`),
+		regexp.QuoteMeta(`dialog.PrimaryButtonText(Loc("reengage_auto_connect_turn_on"));`),
+		regexp.QuoteMeta(`dialog.CloseButtonText(Loc("not_now"));`),
+		regexp.QuoteMeta("reengage->AutoConnectOfferShown();"),
+		regexp.QuoteMeta("turnOn = co_await dialog.ShowAsync() == ContentDialogResult::Primary;"),
+		regexp.QuoteMeta("if (!opened) co_return;"),
+		regexp.QuoteMeta("reengage->AutoConnectOfferDismissed();"),
+		regexp.QuoteMeta("co_return;"),
+		regexp.QuoteMeta("reengage->AutoConnectOfferAccepted();"),
+		regexp.QuoteMeta("settings_->TurnOnAutoConnect();"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	signOutRequireInOrder(t, "SettingsPage::TurnOnAutoConnect",
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::TurnOnAutoConnect() {"),
+		regexp.QuoteMeta("urnw::SetLaunchAtStartup(true);"),
+		regexp.QuoteMeta("urnw::pages::SetConnectsOnLaunch(true);"),
+		regexp.QuoteMeta("ApplyLaunchAtStartup();"),
+		regexp.QuoteMeta("ApplyConnectOnLaunch();"))
+	callers := 0
+	for _, source := range appSourceFiles(t, ".cpp") {
+		callers += strings.Count(StripComments(source), "TurnOnAutoConnect();")
 	}
+	if callers != 1 {
+		t.Errorf("TurnOnAutoConnect is called %d times, want the offer's Turn on alone", callers)
+	}
+	inApp := StripComments(ReadAppSource(t, "ReengageInApp.cpp"))
+	ProvideRequire(t, "ReengageInApp.cpp", inApp,
+		"urnet_reengage_in_app_should_offer_auto_connect(handle_, available, alreadyOn)",
+		"urnet_reengage_in_app_auto_connect_offer_shown(handle_, urnet::ReengageAutoConnectLaunchAtStartup);",
+		"urnet_reengage_in_app_auto_connect_offer_accepted(", "urnet_reengage_in_app_auto_connect_offer_dismissed(")
 }

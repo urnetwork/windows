@@ -903,7 +903,7 @@ class WalletPage {
   std::shared_ptr<urnw::Top200ClaimSheet> top200ClaimSheet_;
   std::optional<top200claim::Snapshot> top200Drawn_;
   bool top200Offered_ = false;  // the tile says Claim your spot
-  bool top200Claimed_ = false;  // the tile shows a claimed fleet
+  bool top200Claimed_ = false;  // the tile shows a claimed fleet, or a claimed spot that hasn't started
   std::string top200TileWarning_;
   // what the screen says of the wallet's part: a signature waited for, or why
   // there is none

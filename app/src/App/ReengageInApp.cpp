@@ -158,6 +158,31 @@ bool ReengageInApp::SubmitStopReason(const std::string& reason) {
   return handle_ ? urnet_reengage_in_app_submit_stop_reason(handle_, reason.c_str()) : false;
 }
 
+bool ReengageInApp::ShouldOfferAutoConnect(bool available, bool alreadyOn) {
+  return handle_ ? urnet_reengage_in_app_should_offer_auto_connect(handle_, available, alreadyOn)
+                 : false;
+}
+
+void ReengageInApp::AutoConnectOfferShown() {
+  if (handle_) {
+    urnet_reengage_in_app_auto_connect_offer_shown(handle_, urnet::ReengageAutoConnectLaunchAtStartup);
+  }
+}
+
+void ReengageInApp::AutoConnectOfferAccepted() {
+  if (handle_) {
+    urnet_reengage_in_app_auto_connect_offer_accepted(handle_,
+                                                      urnet::ReengageAutoConnectLaunchAtStartup);
+  }
+}
+
+void ReengageInApp::AutoConnectOfferDismissed() {
+  if (handle_) {
+    urnet_reengage_in_app_auto_connect_offer_dismissed(handle_,
+                                                       urnet::ReengageAutoConnectLaunchAtStartup);
+  }
+}
+
 bool ReengageInApp::ProductUpdatesPromptDue() {
   return handle_ ? urnet_reengage_in_app_product_updates_prompt_due(handle_) : false;
 }

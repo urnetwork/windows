@@ -32,10 +32,11 @@ func TestNoDeviceLocationListIsTheSdkControllerOnTheApi(t *testing.T) {
 		regexp.QuoteMeta("controller->addFilteredLocationsListener("),
 		regexp.QuoteMeta("controller->setQuery(WantedLocationQuery());"))
 
-	// a change of the drawer's settings arms the list again, which tells it
-	set := functionBody(host, "void SdkHost::SetPerformanceSettings(")
-	quitRequireSequence(t, "SdkHost::SetPerformanceSettings", set,
-		regexp.QuoteMeta("WritePerformanceProfileLocked(settings);"),
+	// a change of the Advanced settings, whose switch it is, arms the list
+	// again, which tells it
+	rebuild := functionBody(host, "void SdkHost::RebuildPerformanceProfile(")
+	quitRequireSequence(t, "SdkHost::RebuildPerformanceProfile", rebuild,
+		regexp.QuoteMeta("WritePerformanceProfileLocked(PerformanceSettingsFrom(stored));"),
 		regexp.QuoteMeta("locationsOpener_.Request();"))
 
 	// a replaced Api takes its controller with it

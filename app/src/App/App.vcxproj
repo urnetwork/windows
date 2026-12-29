@@ -327,6 +327,10 @@
     <ClCompile Include="StatsFormat.cpp" />
     <ClCompile Include="StatsSheets.cpp" />
     <ClCompile Include="Startup.cpp" />
+    <!-- the crash reports kept and their question; the sdk decides all of it -->
+    <ClCompile Include="CrashReports.cpp" />
+    <!-- which sign-in services a sign-in surface offers, and which are off -->
+    <ClCompile Include="SignInMethods.cpp" />
     <ClCompile Include="SubscriptionBalance.cpp" />
     <ClCompile Include="ProFeaturesNoticeText.cpp" />
     <ClCompile Include="SubscriptionStateText.cpp" />
@@ -350,6 +354,9 @@
          what a monthly card plan pays today for a year, and the payment. -->
     <ClCompile Include="PlanChangeSheet.cpp" />
     <ClCompile Include="OfferCard.cpp" />
+    <!-- the connect page's Optimize row; what it draws of the sdk's snapshot is
+         OptimizePresentation.h, which tools/optimize-tests.cpp runs -->
+    <ClCompile Include="OptimizeRow.cpp" />
     <ClCompile Include="TransferChart.cpp" />
     <ClCompile Include="TransportBar.cpp" />
     <!-- The IP-family counting and ranking is WinRT-free (no pch) so
@@ -400,6 +407,10 @@
          are Common/InstanceHandover.h, which tools/instance-handover-tests.cpp
          runs on any host. -->
     <ClCompile Include="SingleInstance.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <!-- The record of a crash, written in the crashed process: plain Win32, no pch.
+         Its text is CrashRecord.h, which tools/crash-record-tests.cpp runs on any
+         host. -->
+    <ClCompile Include="CrashHandler.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <!-- "Launch URnetwork on system startup": the user's Run value (plain Win32,
          no WinRT, so no pch). Its decisions are Common/StartupRegistration.h,
          which tools/startup-registration-tests.cpp runs on any host. -->
@@ -419,6 +430,8 @@
     <ClCompile Include="SsoButton.cpp" />
     <!-- the theme: dark, light, or Windows's mode (Appearance.h) -->
     <ClCompile Include="Theme.cpp" />
+    <!-- how every dialog closes on Escape and on a click outside it -->
+    <ClCompile Include="DialogDismiss.cpp" />
     <!-- the Advanced editor, from the connect pane's Advanced row -->
     <ClCompile Include="AdvancedSheet.cpp" />
     <ClCompile Include="WindowShell.cpp" />
@@ -540,6 +553,7 @@
     <ClInclude Include="ProviderLocationsSheet.h" />
     <ClInclude Include="ConnectCanvas.h" />
     <ClInclude Include="SdkHost.h" />
+    <ClInclude Include="ReportedValue.h" />
     <ClInclude Include="SeedOrder.h" />
     <ClInclude Include="SignOutConnectFence.h" />
     <ClInclude Include="SignOutRun.h" />
@@ -562,6 +576,10 @@
     <!-- header-only and WinRT-free: tools/section-at-top-tests.cpp runs it -->
     <ClInclude Include="SectionAtTop.h" />
     <ClInclude Include="Startup.h" />
+    <ClInclude Include="CrashHandler.h" />
+    <ClInclude Include="CrashRecord.h" />
+    <ClInclude Include="CrashReports.h" />
+    <ClInclude Include="SignInMethods.h" />
     <ClInclude Include="SubscriptionBalance.h" />
     <ClInclude Include="SupportContact.h" />
     <ClInclude Include="CloudProxyLink.h" />
@@ -662,10 +680,16 @@
     <ClInclude Include="UsageBar.h" />
     <ClInclude Include="UrColors.h" />
     <ClInclude Include="Theme.h" />
+    <ClInclude Include="DialogDismiss.h" />
+    <!-- header-only and WinRT-free: tools/dialog-dismiss-tests.cpp runs it -->
+    <ClInclude Include="DialogDismissPolicy.h" />
     <!-- header-only and WinRT-free: tools/appearance-tests.cpp runs it -->
     <ClInclude Include="Appearance.h" />
     <!-- header-only and WinRT-free: tools/data-colors-tests.cpp runs it -->
     <ClInclude Include="DataColors.h" />
+    <ClInclude Include="OptimizeRow.h" />
+    <!-- header-only and WinRT-free: tools/optimize-tests.cpp runs it -->
+    <ClInclude Include="OptimizePresentation.h" />
     <ClInclude Include="AdvancedSheet.h" />
     <!-- header-only and WinRT-free: tools/advanced-tests.cpp runs it -->
     <ClInclude Include="AdvancedPresentation.h" />
@@ -696,6 +720,7 @@
     <ClInclude Include="SystemProxy.h" />
     <ClInclude Include="SingleInstance.h" />
     <ClInclude Include="LaunchAtStartup.h" />
+    <ClInclude Include="ConnectOnLaunch.h" />
     <ClInclude Include="ProtocolHandler.h" />
     <ClInclude Include="ServiceClient.h" />
     <ClInclude Include="ServiceSetup.h" />

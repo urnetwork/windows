@@ -20,6 +20,7 @@ using urnw::advanced::RowReasonKey;
 using urnw::advanced::ChipFor;
 using urnw::advanced::ChipForm;
 using urnw::advanced::kLineSeparator;
+using urnw::advanced::NewAddressLineFor;
 using urnw::advanced::kNotMeasured;
 using urnw::advanced::ProgressPercent;
 using urnw::advanced::SpeedIndicator;
@@ -156,6 +157,7 @@ int main() {
   excluded.count = 2;
   CheckChip(excluded, "advanced_chip_excluded_locations", ChipForm::Count, 2, 0, "", "2 regions excluded");
   CheckChip(Item("fixed_ip_backup"), "advanced_fixed_ip_backup", ChipForm::Plain, 0, 0, "", "fixed ip backup");
+  CheckChip(Item("post_quantum_off"), "advanced_chip_post_quantum_off", ChipForm::Plain, 0, 0, "", "post-quantum off");
   // a kind this build does not know shows nothing
   Check(!ChipFor(Item("")).has_value(), "no chip for an empty kind");
   Check(!ChipFor(Item("speed_limit")).has_value(), "no chip for an unknown kind");
@@ -178,6 +180,22 @@ int main() {
         "unique_rate_limited: its line, no Get Pro");
   Check(!StatusLineFor("").has_value(), "no status: no line");
   Check(!StatusLineFor("speed_limited").has_value(), "an unknown status: no line");
+
+  // the line under New address, by the sdk's note: a change that did not
+  // happen is in amber, a state is not
+  const auto checkNewAddress = [](std::string_view note, std::string_view key, bool warning) {
+    const auto line = NewAddressLineFor(note);
+    Check(line && line->key == key && line->warning == warning, "new address: " + std::string(note));
+  };
+  checkNewAddress("not_connected", "advanced_new_address_not_connected", false);
+  checkNewAddress("changing", "advanced_new_address_changing", false);
+  checkNewAddress("changed", "advanced_new_address_changed", false);
+  checkNewAddress("unconfirmed", "advanced_new_address_unconfirmed", false);
+  checkNewAddress("rate_limited", "advanced_new_address_rate_limited", true);
+  checkNewAddress("no_supply", "advanced_new_address_no_supply", true);
+  checkNewAddress("failed", "advanced_new_address_failed", true);
+  Check(!NewAddressLineFor("").has_value(), "new address: no note, no line");
+  Check(!NewAddressLineFor("queued").has_value(), "new address: an unknown note, no line");
 
   // the speed check's button (owner, 2026-12-08), as the sdk's button value
   // says: Test; Stop testing while a test runs, secondary; Test, off, with

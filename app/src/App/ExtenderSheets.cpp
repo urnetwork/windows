@@ -23,6 +23,7 @@
 #include <qrcodegen.hpp>
 
 #include "ConnectorGlyph.h"
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
@@ -468,6 +469,7 @@ void ExtenderImportSheet::Build(XamlRoot const& root) {
     // that would be the only thing standing between a paste and an answer.
     self->Decode(winrt::to_string(self->pasteBox_.Text()));
   });
+  dismiss::KeepDraft(dialog_, "extender-import", pasteBox_);
   pasteField.Children().Append(pasteBox_);
 
   countText_ = MakeText({}, 13, colors::TextBrush());

@@ -36,7 +36,6 @@ func TestProFeaturesNoticeSpellsTheSdksValues(t *testing.T) {
 		{"HostedProxiesEntryUnchanged", "kEntryUnchanged"},
 		{"HostedProxiesEntrySite", "kEntrySite"},
 		{"HostedProxiesEntryUpgrade", "kEntryUpgrade"},
-		{"HostedProxiesEmbedAddress", "kEmbedAddress"},
 	} {
 		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
 		appValue := constantValue(t, "ProFeaturesNotice.h", notice, pair[1])

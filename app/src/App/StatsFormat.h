@@ -43,6 +43,9 @@ std::string RelativeTime(int64_t thenMillis, int64_t nowMillis);
 // (GetDateFormatEx DATE_SHORTDATE, as the update banner's dates); the UTC
 // YYYY-MM-DD when Windows cannot format it.
 std::string FormatLocalDate(int64_t unixMillis);
+// The same date with the whole year, where the user's short date writes two
+// digits of it: for a date that can be years away.
+std::string FormatLocalDateFullYear(int64_t unixMillis);
 // The same time as the user's long date and time ("Friday, October 9, 2026
 // 6:41 PM"): what a relative time or a short date is read out as.
 std::string FormatLocalDateTime(int64_t unixMillis);

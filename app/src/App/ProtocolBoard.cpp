@@ -235,6 +235,7 @@ pb::Text ProtocolBoard::BoardText() const {
     // noon UTC: the same calendar day in every time zone
     return number ? FormatLocalDate(*number * 86'400'000 + 43'200'000) : std::string(day);
   };
+  text.date = [](int64_t unixMillis) { return FormatLocalDateFullYear(unixMillis); };
   return text;
 }
 
@@ -695,6 +696,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     }
     body.Children().Append(MakeText(Utf8(card.notMeasurable), 13, colors::MakeBrush(colors::kUrAmber), true));
   }
+  if (!card.starts.empty()) body.Children().Append(MakeText(Utf8(card.starts), 13, colors::TextBrush(), true));
   if (card.claim.shown) body.Children().Append(MakeClaimPrompt(card.claim));
 }
 

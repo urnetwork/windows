@@ -10,9 +10,11 @@
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
 #include <chrono>
+#include <utility>
 
 #include "BittensorKeyViews.h"  // the funds disclaimer
 #include "BittensorWalletFlow.h"
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
@@ -75,6 +77,16 @@ void Top200ClaimSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  // Esc goes back from the question first; a click outside closes at once
+  dismiss::Dismissal dismissal;
+  dismissal.close = [weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->CloseNow();
+  };
+  dismissal.stepBack = [weak = weak_from_this()] {
+    auto self = weak.lock();
+    return self && self->StepBack();
+  };
+  dismiss::CloseOnDismiss(dialog_, std::move(dismissal));
   dialog_.Title(LocBox("top200"));
 
   StackPanel content;
@@ -111,10 +123,7 @@ void Top200ClaimSheet::Build(XamlRoot const& root) {
   // Cancel and Esc go back from the question to the claim, and close from it
   dialog_.Closing([weak = weak_from_this()](ContentDialog const&, ContentDialogClosingEventArgs const& args) {
     auto self = weak.lock();
-    if (!self || self->forceClose_ || !self->leaving_) return;
-    args.Cancel(true);
-    self->leaving_ = false;
-    self->Draw();
+    if (self && !self->forceClose_ && self->StepBack()) args.Cancel(true);
   });
   dialog_.Closed([weak = weak_from_this()](ContentDialog const&, ContentDialogClosedEventArgs const&) {
     auto self = weak.lock();
@@ -239,6 +248,13 @@ void Top200ClaimSheet::BuildLeave() {
   sheetparts::SetBusyButton(leaveConfirm_, Loc("top200_claim_leave_confirm"), /*enabled=*/true,
                             /*busy=*/false);
   leave_.Children().Append(leaveConfirm_.button);
+}
+
+bool Top200ClaimSheet::StepBack() {
+  if (!leaving_) return false;
+  leaving_ = false;
+  Draw();
+  return true;
 }
 
 void Top200ClaimSheet::Refresh() {

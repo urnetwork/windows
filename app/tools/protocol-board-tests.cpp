@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "ProtocolBoardPresentation.h"
+#include "RelativeTimeSpan.h"
 
 #if defined(URNW_PROTOCOL_BOARD_TESTS_SDK)
 #include "urnetwork_sdk.hpp"
@@ -135,6 +136,8 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
      "We'll let you know when you can claim your spot. A claimed fleet that ranks 201 or lower earns nothing."},
     {"top200_bound_detail",
      "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."},
+    {"top200_starts_epoch", "Your spot starts with epoch {0}, around {1}."},
+    {"top200_starts_epoch_undated", "Your spot starts with epoch {}."},
     {"top200_demotion_warning", "Your score is close to the eviction floor. Add routable IPs to keep the spot."},
 };
 
@@ -191,6 +194,7 @@ pb::Text EnglishText() {
   text.percent = Percent;
   text.ago = [](int64_t millis) { return "<ago " + std::to_string(millis) + ">"; };
   text.day = [](std::string_view day) { return "<day " + std::string(day) + ">"; };
+  text.date = [](int64_t millis) { return "<date " + std::to_string(millis) + ">"; };
   return text;
 }
 
@@ -235,6 +239,9 @@ struct SnTopRow {
   bool close_to_line{};
   bool is_me{};
   std::optional<SnTopFleetList> fleets;
+  std::optional<int64_t> bound_from_epoch;
+  std::optional<std::string> bound_from_time;
+  std::optional<std::string> starts_text;
 };
 using SnTopRowList = std::vector<SnTopRow>;
 struct SnTopSnapshot {
@@ -332,6 +339,9 @@ struct SnTopRow {
   bool close_to_line{};
   bool is_me{};
   std::optional<SnTopFleetList> fleets;
+  std::optional<int64_t> bound_from_epoch;
+  std::optional<std::string> bound_from_time;
+  std::optional<std::string> starts_text;
 };
 using SnTopRowList = std::vector<SnTopRow>;
 struct SnTopSnapshot {
@@ -732,6 +742,34 @@ void TestReaders(const std::string& which) {
     const pb::MeOutcome claimedRead = pb::MeOutcomeFrom(std::optional<MeResult>{answer}, std::nullopt);
     Check(claimedRead.me && claimedRead.me->tile == pb::SdkTile{pb::TileKind::Claimed, pb::TileAction::Sign, false, true},
           which + ": the sdk's demotion warning");
+
+    // a claimed spot that hasn't started, on a network without a rank: the sdk
+    // names its text, with the epoch and about when it starts
+    MeResult starting{};
+    starting.snapshot = ResultSnapshot<T>("snap-7", true, std::nullopt, std::nullopt);
+    typename T::Me starts{};
+    starts.row = ResultRow<T>(0, "", "not_measurable", false);
+    starts.row->starts_text = std::string("top200_starts_epoch");
+    starts.row->bound_from_epoch = 13;
+    starts.row->bound_from_time = std::string("2027-01-01T18:40:00Z");
+    starting.me = starts;
+    starting.tile = typename T::Tile{};
+    starting.tile->kind = std::string("starts");
+    starting.tile->action = std::string("sign");
+    const pb::MeOutcome readStarts = pb::MeOutcomeFrom(std::optional<MeResult>{starting}, std::nullopt);
+    Check(readStarts.me && readStarts.me->row &&
+              readStarts.me->row->start == std::optional<pb::SpotStart>(pb::SpotStart{13, 1'798'828'800'000}),
+          which + ": when a claimed spot starts");
+    Check(readStarts.me && readStarts.me->tile == pb::SdkTile{pb::TileKind::Starts, pb::TileAction::Sign},
+          which + ": the sdk's starting tile");
+    starting.me->row->starts_text = std::string("top200_starts_epoch_undated");
+    starting.me->row->bound_from_time = std::nullopt;
+    const pb::MeOutcome readUndated = pb::MeOutcomeFrom(std::optional<MeResult>{starting}, std::nullopt);
+    Check(readUndated.me && readUndated.me->row &&
+              readUndated.me->row->start == std::optional<pb::SpotStart>(pb::SpotStart{13, 0}),
+          which + ": its epoch alone, while the server doesn't know the time");
+    Check(claimedRead.me && claimedRead.me->row && !claimedRead.me->row->start,
+          which + ": no start without the sdk's text");
 
     MeResult unranked{};
     typename T::Me away{};
@@ -1350,6 +1388,54 @@ void TestTile() {
             "close to the line without the sdk's word: no warning of the app's own");
 }
 
+// The server ends the claim prompt once a binding is on record, and lists its
+// fleets only from their first epoch on: the tile was gone, and with it the
+// claim it shows, from then until the spot started.
+void TestSpotStart() {
+  const pb::Text text = EnglishText();
+  const std::string dated = "Your spot starts with epoch 13, around <date 1798828800000>.";
+  pb::MeOutcome mine = MeAt(173, 0.12, true);
+  mine.me->row->claimPrompt = false;
+  mine.me->row->start = pb::SpotStart{13, 1'798'828'800'000};
+  mine.me->tile = SdkTileOf(pb::TileKind::Starts, pb::TileAction::Sign);
+  pb::Tile tile = pb::TileFor(mine.me, mine.snapshot, text);
+  Check(tile.body == pb::TileBody::Starting, "a claimed spot that hasn't started has its tile");
+  CheckText(dated, tile.starts, "which says when it does");
+  CheckText("#173", tile.position, "with the network's rank");
+  Check(tile.signButton && !tile.claimButton && tile.nearLine.empty() && tile.warning.empty(),
+        "binding open: sign, not claim, and no warning");
+  Check(!tile.boundDetail.empty(), "and how long a binding lasts");
+  pb::Model board;
+  board.Open();
+  board.ApplyMe(board.BeginMe(), mine);
+  pb::Card card = pb::CardFor(board.state(), true, false, "n", "", text);
+  Check(card.body == pb::CardBody::Ranked && card.starts == dated && !card.claim.shown,
+        "the Protocol card says the same, and prompts no claim");
+
+  // without a rank
+  mine.me->row->position = 0;
+  mine.me->tile.action = pb::TileAction::None;
+  tile = pb::TileFor(mine.me, mine.snapshot, text);
+  Check(tile.body == pb::TileBody::Starting && tile.starts == dated, "without a rank the tile says it too");
+  Check(tile.position.empty() && tile.projected.empty() && tile.labelText.empty(), "and shows no place");
+  Check(!tile.signButton, "binding closed: nothing to sign");
+  board.ApplyMe(board.BeginMe(), mine);
+  card = pb::CardFor(board.state(), true, false, "n", "", text);
+  Check(card.body == pb::CardBody::Unranked && card.starts == dated, "and so does the unranked card");
+
+  mine.me->row->start = pb::SpotStart{13, 0};
+  CheckText("Your spot starts with epoch 13.", pb::TileFor(mine.me, mine.snapshot, text).starts,
+            "no time known: the epoch alone");
+  mine.me->row->start.reset();
+  Check(pb::TileFor(mine.me, mine.snapshot, text).body == pb::TileBody::Hidden,
+        "nothing to say when it starts: hidden");
+
+  using urnw::relativetime::FullYearDateFormat;
+  Check(FullYearDateFormat(L"dd.MM.yy") == L"dd.MM.yyyy", "a short year is written whole");
+  Check(FullYearDateFormat(L"M/d/yyyy") == L"M/d/yyyy", "a whole year stays");
+  Check(FullYearDateFormat(L"d 'day' M y") == L"d 'day' M yyyy", "and so does quoted text");
+}
+
 void TestGeometry() {
   // rows 52 tall from 100, the 34 line after the row at index 199 (position 200)
   CheckNear(100.0, pb::RowTop(0, 100, 52, 34, 199), "the first row at the top of the rows");
@@ -1688,6 +1774,7 @@ int main() {
   TestYouBar();
   TestDetail();
   TestTile();
+  TestSpotStart();
   TestGeometry();
   TestModel();
   std::cout << "protocol board: " << gCases << " cases, " << gFailures << " failures\n";

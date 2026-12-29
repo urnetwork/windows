@@ -6,8 +6,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
 #include "Localization.h"
-#include "Strings.h"
 #include "SubscriptionStateText.h"  // TrialEndDateText, the app's medium date
+#include "SupportContact.h"
 
 namespace urnw::profeatures {
 
@@ -16,16 +16,15 @@ winrt::hstring MessageText(const Words& words, std::int64_t endTimeMillis) {
   return winrt::hstring{Format(words.messageKey, substate::TrialEndDateText(endTimeMillis))};
 }
 
-winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton MakeEmbedPlanLink(
+winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton MakeProxyNeedsLink(
     winrt::hstring const& automationId) {
   using namespace winrt::Microsoft::UI::Xaml;
-  const std::wstring address = Widen(kEmbedAddress);
   Controls::TextBlock text;
-  text.Text(winrt::hstring{Format(kEmbedPlanKey, address)});
+  text.Text(winrt::hstring{Format(kProxyNeedsKey, std::wstring{support::kSupportEmail})});
   text.TextWrapping(TextWrapping::Wrap);
   Controls::HyperlinkButton link;
   link.Content(text);
-  link.NavigateUri(winrt::Windows::Foundation::Uri(L"https://" + address));
+  link.NavigateUri(winrt::Windows::Foundation::Uri(winrt::hstring{support::kSupportEmailUrl}));
   link.Padding(ThicknessHelper::FromLengths(0, 0, 0, 0));
   link.Visibility(Visibility::Collapsed);
   Automation::AutomationProperties::SetAutomationId(link, automationId);
