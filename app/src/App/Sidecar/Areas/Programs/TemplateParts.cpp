@@ -83,6 +83,17 @@ void AddTeach(std::vector<kit::Item>& items, const Plan& plan) {
   tasks += Say("templates_teach_split", CountIn(teach.drafted_from_count), CountIn(teach.measured_on_count));
   kit::Group group{
       {{.key = "library", .title = NameText(teach.library), .whole = true, .supporting = hstring{tasks}}}};
+  // files among them that no count holds, with every plan: a blocked one too
+  std::wstring unread;
+  for (const std::string& name : ValuesOf(teach.unread_tasks)) {
+    unread += NameText(name);
+    unread += L"\n";
+  }
+  if (!unread.empty()) {
+    unread += Loc("templates_teach_unread_how");
+    group.rows.push_back(
+        {.key = "unread", .title = Loc("templates_teach_unread"), .whole = true, .supporting = hstring{unread}});
+  }
   // where it can't teach, nothing runs and nothing is spent
   if (0 < teach.run_count) {
     group.rows.push_back(

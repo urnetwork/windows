@@ -118,3 +118,11 @@ func TestSidecarTuningUpdatedAndUnfinished(t *testing.T) {
 	ProvideRequire(t, name, page, `Loc("tuning_unfinished")`, `Say("tuning_sent", InSentence(TuningDay(unfinished.sent_day)))`,
 		"if (unfinished.can_send) {", "m.openSend(id);", "if (now->unfinished) AddUnfinished(")
 }
+
+// The task files that can't be read are named under the counts, which hold none of them.
+func TestSidecarUnreadTaskFiles(t *testing.T) {
+	const name = "Programs/TemplateParts.cpp"
+	teach := DefinitionBody(t, name, gapsSource(t, name), "void AddTeach(std::vector<kit::Item>& items, const Plan& plan) {")
+	ProvideRequireOrder(t, "AddTeach", teach, `Say("templates_teach_tasks"`, "ValuesOf(teach.unread_tasks)",
+		"NameText(name)", `Loc("templates_teach_unread_how")`, `Loc("templates_teach_unread")`)
+}
