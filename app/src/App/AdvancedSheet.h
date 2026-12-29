@@ -28,7 +28,8 @@
 //   while Unique IP is on." or "Works with Fixed IP on."; the backup's note,
 //   while it picks, is the section's)
 //   Nearby locations   its switch alone, with no title, over what it does; in
-//                      every mode (owner, 2026-12-29)
+//                      every mode (owner, 2026-12-29). Off, the line under it
+//                      says when the chosen place has no provider
 //   Post Quantum       its switch alone, with no title, wherever the sdk says
 //   Encryption         the row is
 //   Reset to defaults, and Done
@@ -183,6 +184,8 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch nearbyLocations_{nullptr};
+  // off, and the chosen place has no provider; collapsed otherwise
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock nearbyStatus_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel postQuantumSection_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch postQuantum_{nullptr};
 

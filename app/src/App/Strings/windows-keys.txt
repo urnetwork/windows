@@ -112,6 +112,7 @@ advanced_carrier_any
 advanced_carrier_note
 advanced_chip_carrier
 advanced_chip_excluded_locations
+advanced_chip_nearby_locations_off
 advanced_chip_post_quantum_off
 advanced_chip_providers
 advanced_chip_residential_only
@@ -133,6 +134,7 @@ advanced_new_address_no_supply
 advanced_new_address_not_connected
 advanced_new_address_rate_limited
 advanced_new_address_unconfirmed
+advanced_no_location_supply
 advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note

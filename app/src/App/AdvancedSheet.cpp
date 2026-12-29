@@ -605,6 +605,9 @@ FrameworkElement AdvancedSheet::BuildNearbyLocations() {
                                     vc.setUseNearbyLocations(on);
                                   });
   });
+  nearbyStatus_ = Text(hstring{}, 12, colors::MakeBrush(colors::kUrAmber), true);
+  AutomationProperties::SetLiveSetting(nearbyStatus_, Automation::Peers::AutomationLiveSetting::Polite);
+  section.Children().Append(nearbyStatus_);
   return section;
 }
 
@@ -665,9 +668,15 @@ void AdvancedSheet::Render() {
                                  : Media::Brush(colors::MutedBrush()));
 
   // the exit filter status where it is about: the exit type's under the
-  // switches; the carrier's is the carrier's note, which says it in amber
+  // switches; the chosen place's under the nearby locations switch; the
+  // carrier's is the carrier's note, which says it in amber
   const bool carrierStatus = snapshot.ExitFilterStatus == advanced::kStatusCarrierUnsupported;
-  const auto line = carrierStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);
+  const bool placeStatus = snapshot.ExitFilterStatus == advanced::kStatusNoLocationSupply;
+  const auto line =
+      carrierStatus || placeStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);
+  const auto placeLine = placeStatus ? advanced::StatusLineFor(snapshot.ExitFilterStatus) : std::nullopt;
+  nearbyStatus_.Text(placeLine ? Loc(placeLine->key) : hstring{});
+  nearbyStatus_.Visibility(placeLine ? Visibility::Visible : Visibility::Collapsed);
   const bool pro = actions_.isPro && actions_.isPro();
   statusText_.Text(line ? Loc(line->key) : hstring{});
   statusText_.Visibility(line ? Visibility::Visible : Visibility::Collapsed);

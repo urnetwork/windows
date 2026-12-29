@@ -599,6 +599,10 @@
     <value>{} vyloučených regionů</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_nearby_locations_off" xml:space="preserve">
+    <value>Místa v okolí vypnuta</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_post_quantum_off" xml:space="preserve">
     <value>Postkvantové vypnuto</value>
     <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
@@ -686,6 +690,10 @@
   <data name="advanced_new_address_unconfirmed" xml:space="preserve">
     <value>Nepodařilo se potvrdit, že se adresa změnila.</value>
     <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
+  <data name="advanced_no_location_supply" xml:space="preserve">
+    <value>Momentálně tu není k dispozici žádný poskytovatel.</value>
+    <comment>Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.</comment>
   </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>Momentálně tu nejsou k dispozici žádné rezidenční výstupy.</value>
