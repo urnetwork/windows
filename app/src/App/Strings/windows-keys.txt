@@ -6780,6 +6780,7 @@ skill_library_coming
 skill_library_delete_body
 skill_library_delete_title
 skill_library_error_agent
+skill_library_failed_download
 skill_library_from
 skill_library_line
 skill_library_line_unknown

@@ -9,9 +9,10 @@
 namespace urnw::sidecar {
 
 // Where the library is, for one that isn't here. Null for one that is, whose date and size are
-// said, and for an id that this app doesn't know.
-inline const char* SkillLibraryStateKey(std::string_view state) {
-  if (state == "coming") return "skill_library_coming";
+// said, and for an id that this app doesn't know. `failed`: the last download came to nothing,
+// and none is under way.
+inline const char* SkillLibraryStateKey(std::string_view state, bool failed) {
+  if (state == "coming") return failed ? "skill_library_failed_download" : "skill_library_coming";
   if (state == "waiting") return "skill_library_waiting";
   if (state == "deleted") return "skill_library_not_here";
   return nullptr;

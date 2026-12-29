@@ -37737,36 +37737,40 @@ world's content</value>
     <value>An agent started this app, so it can’t change this. Close the app and open it yourself, then try again.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Why a change wasn't made: an AI agent started this app, and only a person may change this.</comment>
   </data>
+  <data name="skill_library_failed_download" xml:space="preserve">
+    <value>Couldn’t download</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its last download failed. Over the reason, beside a button that tries again.</comment>
+  </data>
   <data name="skill_library_from" xml:space="preserve">
     <value>From SkillHub, not read by URnetwork</value>
     <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The heading over what was found there.</comment>
   </data>
   <data name="skill_library_line.zero" xml:space="preserve">
-    <value>{} guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line.one" xml:space="preserve">
-    <value>{} guide that agents open when their work needs it, from SkillHub. This device searches it, and nobody at URnetwork read it.</value>
+    <value>New sessions can use {} guide from SkillHub, which agents open when their work needs it. This device searches it, and nobody at URnetwork read it.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line.two" xml:space="preserve">
-    <value>{} guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line.few" xml:space="preserve">
-    <value>{} guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line.many" xml:space="preserve">
-    <value>{} guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line.other" xml:space="preserve">
-    <value>{} guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
   </data>
   <data name="skill_library_line_unknown" xml:space="preserve">
-    <value>Guides that agents open when their work needs one, from SkillHub. This device searches them, and nobody at URnetwork read them.</value>
+    <value>New sessions can use guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them.</value>
     <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title, while it isn't known how many guides there are.</comment>
   </data>
   <data name="skill_library_not_here" xml:space="preserve">

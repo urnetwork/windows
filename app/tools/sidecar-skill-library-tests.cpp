@@ -36,15 +36,19 @@ bool Is(const char* key, std::string_view expected) { return key && key == expec
 constexpr const char* kNew = "a_newer_one";
 
 void TestState() {
-  CHECK(Is(SkillLibraryStateKey("deleted"), "skill_library_not_here"));
-  CHECK(Is(SkillLibraryStateKey("coming"), "skill_library_coming"));
-  CHECK(Is(SkillLibraryStateKey("waiting"), "skill_library_waiting"));
-  // its date and size say that it is here
-  CHECK(!SkillLibraryStateKey("here"));
-  // the card isn't there
-  CHECK(!SkillLibraryStateKey("none"));
-  CHECK(!SkillLibraryStateKey(""));
-  CHECK(!SkillLibraryStateKey(kNew));
+  CHECK(Is(SkillLibraryStateKey("coming", false), "skill_library_coming"));
+  // never that it is on its way, after a download that failed
+  CHECK(Is(SkillLibraryStateKey("coming", true), "skill_library_failed_download"));
+  for (const bool failed : {false, true}) {
+    CHECK(Is(SkillLibraryStateKey("deleted", failed), "skill_library_not_here"));
+    CHECK(Is(SkillLibraryStateKey("waiting", failed), "skill_library_waiting"));
+    // its date and size say that it is here
+    CHECK(!SkillLibraryStateKey("here", failed));
+    // the card isn't there
+    CHECK(!SkillLibraryStateKey("none", failed));
+    CHECK(!SkillLibraryStateKey("", failed));
+    CHECK(!SkillLibraryStateKey(kNew, failed));
+  }
 }
 
 void TestError() {

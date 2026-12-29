@@ -108,9 +108,14 @@ class SkillLibraryScreen final : public ControllerScreen<Controller, Snapshot> {
                       .end = kit::End::Switch(
                           now.library_on, [this](bool on) { Act([on](const Controller& c) { c.setLibraryOn(on); }); }),
                       .enabled = now.can_set_library_on}}};
-    if (const hstring where = WhereWords(now); !where.empty()) {
-      card.rows.push_back(
-          {.key = "library-state", .title = where, .supporting = NameText(now.problem_text), .says = where});
+    // of a download that failed. It is no news while the next try is under way
+    const hstring problem = now.updating ? hstring{} : NameText(now.problem_text);
+    if (const hstring where = WhereWords(now, !problem.empty()); !where.empty()) {
+      card.rows.push_back({.key = "library-state",
+                           .title = where,
+                           .supporting = problem,
+                           .supportingTone = kit::Tone::Danger,
+                           .says = where});
     }
     items.push_back({.key = "library", .part = std::move(card)});
     AddLibraryActs(items, now);
@@ -120,11 +125,11 @@ class SkillLibraryScreen final : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
-  static hstring WhereWords(const Snapshot& now) {
+  static hstring WhereWords(const Snapshot& now, bool failed) {
     if (now.library_state_id == urnet::SidecarSkillLibraryHere) {
       return FactsLine({DayText(now.made_at_millis), SizeText(now.byte_count)});
     }
-    const char* key = SkillLibraryStateKey(now.library_state_id);
+    const char* key = SkillLibraryStateKey(now.library_state_id, failed);
     return key ? Loc(key) : hstring{};
   }
 
@@ -290,7 +295,10 @@ void AddSamples(Areas& areas) {
   Snapshot held = coming;
   held.can_update = true;
   held.problem_text = "no space left on device";
-  add("skills-held-up", held);
+  add("skills-failed-download", held);
+  held.can_update = false;
+  held.updating = true;
+  add("skills-trying-again", held);
   Snapshot waiting = coming;
   waiting.library_state_id = urnet::SidecarSkillLibraryWaiting;
   waiting.can_update = true;

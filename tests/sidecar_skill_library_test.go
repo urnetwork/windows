@@ -75,6 +75,9 @@ func TestSidecarSkillLibraryActsAreTheSdks(t *testing.T) {
 	requireInOrder(t, "AddLibrary", library, "state == urnet::SidecarSkillLibraryNone) return;", `Loc("skill_library_title")`,
 		"now.skill_count == 0", `Loc("skill_library_line_unknown")`, `SayCount("skill_library_line", now.skill_count, now.skill_count)`,
 		".enabled = now.can_set_library_on")
+	// a download that failed isn't said to be on its way, and says why
+	requireInOrder(t, "AddLibrary", library, "now.updating ? hstring{} : NameText(now.problem_text)", "WhereWords(now, !problem.empty())",
+		".supporting = problem")
 }
 
 // The library, the person's own skills and the report fail apart, each on its own card.
