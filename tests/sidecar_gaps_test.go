@@ -40,3 +40,17 @@ func TestSidecarNotChecked(t *testing.T) {
 		`Loc("thread_not_checked_part")`,
 		"SetErases(words, row);")
 }
+
+// Rules that a device took over are a card over the rules, with what they allow more before
+// the button, which changes no rule.
+func TestSidecarRulesTakenOver(t *testing.T) {
+	const name = "Account/TeamRulesScreen.cpp"
+	page := gapsSource(t, name)
+	card := MemberBody(t, name, page, "void AddTaken(std::vector<kit::Item>& items, const urnet::SidecarTeamRulesTaken& taken) {")
+	ProvideRequireOrder(t, "AddTaken", card, `Loc("team_rules_taken_title")`, `Loc("team_rules_taken_body_unknown")`,
+		`Say("team_rules_taken_body"`, `Say("team_rules_taken_signed"`, `Loc("team_rules_taken_unknown")`,
+		`Loc("team_rules_taken_same")`, `Loc("team_rules_taken_more")`, `Say("team_rules_effects_more"`,
+		`Loc("team_rules_taken_failed")`, `Loc("team_rules_taken_seen")`, "c.seeRulesTaken(key);",
+		"urnet::SidecarTeamRulesTakenWorking")
+	ProvideRequire(t, name, page, "if (snapshot->taken) AddTaken(items, *snapshot->taken);")
+}
