@@ -138,7 +138,7 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 		{
 			name: "the mask is left out",
 			old:  "mask(authlink::RedactLogText(log.substr(0, end)))",
-			new:  "authlink::RedactLogText(log.substr(0, end))",
+			new:  "((void)mask, authlink::RedactLogText(log.substr(0, end)))",
 			want: "what the links' redaction leaves goes through the caller's mask",
 		},
 		{
@@ -172,19 +172,20 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 			want: "an earlier export is replaced whole",
 		},
 		{
-			// a source that merely exists is taken for a log: a directory exists, whether this host opens it or not
+			// a source that merely exists is taken for a log: a directory exists, whether this host opens it or not. Its
+			// kind, its size and the read each refuse it, so the three are left out together
 			name: "a directory is copied as a log",
-			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n",
-			new:  "  if (!std::filesystem::exists(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n",
+			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n",
+			new:  "  if (!std::filesystem::exists(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  ReadAll(in, 0, log);\n",
 			want: "directory: a directory is not copied as a log, and nothing is made of the copy",
 		},
 		{
-			// a source taken for a file because it opened, as before the kind was asked: Linux opens a directory for
-			// reading, and the copy has been made by the time the read fails. Windows does not open one, so there the
-			// open refuses it and this cannot show
+			// a source taken for a file because it opened, and what was read of it for the whole: Linux opens a directory
+			// for reading, and only the read fails. Windows does not open one, so there the open refuses it and this
+			// cannot show
 			name: "a source that opens is taken for a file",
-			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n",
-			new:  "",
+			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n",
+			new:  "  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  ReadAll(in, 0, log);\n",
 			want: "directory: a directory is not copied as a log, and nothing is made of the copy",
 			host: "host: a directory opens for reading here",
 		},
