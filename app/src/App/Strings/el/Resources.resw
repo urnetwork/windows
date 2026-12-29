@@ -6222,6 +6222,14 @@
     <value>Επανάληψη</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
   </data>
+  <data name="bot_file_repos_away_device.one" xml:space="preserve">
+    <value>Δεν έγινε αναζήτηση σε {} αποθετήριο σε αυτήν τη συσκευή</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away_device.other" xml:space="preserve">
+    <value>Δεν έγινε αναζήτηση σε {} αποθετήρια σε αυτήν τη συσκευή</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
   <data name="bot_file_resolve" xml:space="preserve">
     <value>Επίλυση εδώ</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
@@ -6237,6 +6245,10 @@
   <data name="bot_file_save_offline" xml:space="preserve">
     <value>Δεν αποθηκεύτηκε: δεν είναι δυνατή η σύνδεση με αυτή τη συσκευή. Οι αλλαγές σας διατηρούνται εδώ.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.</comment>
+  </data>
+  <data name="bot_file_search_more" xml:space="preserve">
+    <value>Αναζήτηση σε περισσότερα</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched on this device (bot_file_repos_away_device on a phone, bot_file_repos_away in a browser), since it keeps the names of only some of them: fetches the names of the rest and searches again.</comment>
   </data>
   <data name="bot_file_take" xml:space="preserve">
     <value>Χρήση της άλλης έκδοσης</value>
