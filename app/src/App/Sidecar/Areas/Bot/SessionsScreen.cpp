@@ -245,6 +245,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                  .supporting = FactsLine(
                      {session.current ? Loc("bot_sessions_current") : hstring{},
                       isUnknown ? Loc("remote_harnesses_state_unknown") : hstring{},
+                      session.not_checked ? Loc("sessions_not_checked") : hstring{},
                       where,
                       // how full it is shows once that is a reason to compact
                       session.context_near_full
@@ -401,6 +402,17 @@ Snapshot SampleSwitch(const char* state) {
   return snapshot;
 }
 
+// A removed device wrote its end, which nobody checked; with a part before it that was
+// checked, or with none.
+Snapshot SampleNotChecked(bool hasLast) {
+  Snapshot snapshot = SampleSwitch(urnet::SidecarSessionSwitchRefused);
+  snapshot.switching->error_id = urnet::SidecarSessionErrorNotChecked;
+  snapshot.switching->not_checked_device_id = "d3";
+  snapshot.switching->not_checked_device_name = "Workstation";
+  if (hasLast) snapshot.switching->last_checked = urnet::SidecarSessionChecked{.time_millis = Ago(900)};
+  return snapshot;
+}
+
 }  // namespace
 
 Areas::Factory MakesSessions(std::shared_ptr<RunLink> link) {
@@ -432,6 +444,11 @@ void AddSessionSamples(Areas& areas) {
   add("bot.sessions-denied", denied);
   add("bot.sessions-switch", SampleSwitch(urnet::SidecarSessionSwitchPlanned));
   add("bot.sessions-refused", SampleSwitch(urnet::SidecarSessionSwitchRefused));
+  add("bot.sessions-not-checked", SampleNotChecked(true));
+  add("bot.sessions-not-checked-none", SampleNotChecked(false));
+  Snapshot marked = Sample();
+  if (marked.rows && !marked.rows->empty()) marked.rows->back().not_checked = true;
+  add("bot.sessions-not-checked-row", marked);
 }
 
 }  // namespace urnw::sidecar::bot

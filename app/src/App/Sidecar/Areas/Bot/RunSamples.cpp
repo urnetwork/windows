@@ -1003,6 +1003,19 @@ void AddRunSamples(Areas& areas) {
   shared.push_back(Answer(9, "No. A phone sets its clock before the token is checked."));
   shared.push_back(Guest(10, "", "And on a tablet?"));
   add("bot.run-shared", Sample(Run(), Thread(std::move(shared))));
+  // a removed device wrote a part that nobody read, and one of its rows was erased there
+  std::vector<RowText> unread = Talk();
+  unread[4].first.not_checked = true;
+  RowText hidden = Gone(8);
+  hidden.first.gone = urnet::SidecarThreadGoneHidden;
+  hidden.first.gone_device = "Workstation";
+  hidden.first.not_checked = true;
+  hidden.first.run_id = kRun;
+  hidden.first.entry_ids = "entry-8";
+  unread.push_back(std::move(hidden));
+  urnet::SidecarThreadSnapshot unchecked = *Thread(std::move(unread));
+  unchecked.not_checked = urnet::SidecarThreadNotCheckedList{{.device_id = "d3", .device_name = "Workstation", .entry_count = 2}};
+  add("bot.run-not-checked", Sample(Run(), Said(std::move(unchecked))));
   add("bot.run-long", Long());
   add("bot.run-files", Files());
   add("bot.run-approval", Approval());

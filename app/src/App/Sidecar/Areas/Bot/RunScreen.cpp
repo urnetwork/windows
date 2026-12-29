@@ -562,6 +562,8 @@ class RunScreen final : public Screen {
     bool running = false;
     bool older_unavailable = false;
     bool incomplete = false;
+    // the removed devices whose part nobody checked
+    std::vector<std::string> notChecked;
     // what the person said that the run has not taken yet, from a core that can't give one back
     std::vector<std::string> waits;
     // the same one by one, from one that can
@@ -587,11 +589,14 @@ class RunScreen final : public Screen {
       output = thread.output->key + "\n" + thread.output->state + "\n" + std::to_string(thread.output->offset) + "\n" +
                std::to_string(thread.output->next_offset);
     }
+    std::vector<std::string> notChecked;
+    for (const auto& one : ValuesOf(thread.not_checked)) notChecked.push_back(one.device_id + "\n" + one.device_name);
     return {.read = thread.read ? thread.read->state + "\n" + thread.read->stale : std::string(),
             .follow = thread.follow,
             .running = thread.running,
             .older_unavailable = thread.older_unavailable,
             .incomplete = thread.incomplete,
+            .notChecked = std::move(notChecked),
             .waits = std::move(waits),
             .queued = QueuedEdition(thread.queued),
             .waiting = std::move(waiting),
@@ -674,6 +679,12 @@ class RunScreen final : public Screen {
       items.push_back({.key = "trimmed", .part = kit::Note{Loc("bot_run_trimmed")}});
     } else if (view_.thread && view_.thread->incomplete) {
       items.push_back({.key = "incomplete", .part = kit::Note{Loc("bot_run_incomplete")}});
+    }
+    if (view_.thread) {
+      for (const auto& one : ValuesOf(view_.thread->not_checked)) {
+        items.push_back({.key = "not-checked-" + one.device_id,
+                         .part = kit::Note{Say("thread_not_checked", InSentence(one.device_name))}});
+      }
     }
     AddWeekly(items);
     thread_.ShowHead(std::move(items));

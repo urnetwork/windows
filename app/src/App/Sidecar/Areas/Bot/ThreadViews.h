@@ -102,6 +102,8 @@ class ThreadRowView final : public kit::WindowRow {
   winrt::Microsoft::UI::Xaml::Controls::Border root_;
   Form form_ = Form::None;
   std::unique_ptr<Part> part_;
+  // the row it shows is from a removed device, unread by any other: said to a screen reader
+  bool notChecked_ = false;
 };
 
 }  // namespace urnw::sidecar::bot

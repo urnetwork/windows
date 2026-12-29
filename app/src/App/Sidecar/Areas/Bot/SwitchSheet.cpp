@@ -19,6 +19,26 @@ hstring RefusedWords(const urnet::SidecarSessionSwitch& switching, const hstring
   return SessionErrorWords(switching.error_id, other);
 }
 
+// The part that was checked is older than what stays behind, and when it is from.
+hstring LastCheckedWords(const urnet::SidecarSessionSwitch& switching) {
+  return Say("sessions_not_checked_last", DateTimeText(switching.last_checked->time_millis));
+}
+
+// A removed device wrote its end, and none of the person's devices had read that. Only a
+// press of the button goes on from the last part that was checked.
+void AddNotChecked(SheetParts& sheet, const urnet::SidecarSessionSwitch& switching, const AsksSessions& ask) {
+  sheet.title = Loc("sessions_not_checked_title");
+  sheet.items.push_back(
+      MessageItem("refused", Say("sessions_not_checked_body", InSentence(switching.not_checked_device_name))));
+  if (!switching.last_checked) {
+    sheet.items.push_back({.key = "none", .part = kit::Note{Loc("sessions_not_checked_none")}});
+    return;
+  }
+  sheet.items.push_back({.key = "last", .part = kit::Note{LastCheckedWords(switching)}});
+  sheet.action = {.label = Say("sessions_not_checked_start", DateTimeText(switching.last_checked->time_millis)),
+                  .run = [ask] { ask([](const urnet::SidecarSessionsViewController& c) { c.planFromLastChecked(); }); }};
+}
+
 // `model` opens the choice of another model.
 SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksSessions& ask,
                        std::function<void()> model) {
@@ -26,6 +46,14 @@ SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksS
   const bool sending = state == urnet::SidecarSessionSwitchSending;
   SheetParts sheet{
       .title = Say("bot_sessions_switch_title", InSentence(SessionName(switching.label, switching.key)))};
+  if (state == urnet::SidecarSessionSwitchRefused && switching.error_id == urnet::SidecarSessionErrorNotChecked) {
+    AddNotChecked(sheet, switching, ask);
+    return sheet;
+  }
+  // over the plan of a new session from that part, however it goes
+  if (switching.from_last_checked && switching.last_checked) {
+    sheet.items.push_back({.key = "from-last", .part = kit::Note{LastCheckedWords(switching)}});
+  }
   if (state == urnet::SidecarSessionSwitchFinding || state == urnet::SidecarSessionSwitchPlanning) {
     sheet.items.push_back({.key = "reading", .part = kit::Read{.view = {.body = ReadBody::Loading}}});
     return sheet;

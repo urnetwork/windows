@@ -194,6 +194,10 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (shown_->incomplete) {
       items.push_back({.key = "incomplete", .part = kit::Note{Loc("bot_run_incomplete")}});
     }
+    for (const auto& one : ValuesOf(shown_->not_checked)) {
+      items.push_back({.key = "not-checked-" + one.device_id,
+                       .part = kit::Note{Say("thread_not_checked", InSentence(one.device_name))}});
+    }
     thread_.ShowHead(std::move(items));
   }
 

@@ -604,6 +604,9 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
 }
 
 std::vector<QuietLine> LinesOf(const ThreadRow& row) {
+  if (row.gone == urnet::SidecarThreadGoneHidden && !row.gone_device.empty()) {
+    return {{Say("thread_gone_hidden", InSentence(row.gone_device))}};
+  }
   if (!row.gone.empty()) return {{GoneWords(row.gone)}};
   if (row.status) return LinesOf(*row.status);
   if (row.approval) return LinesOf(*row.approval);
@@ -779,6 +782,21 @@ class ThreadRowView::LinesPart final : public Part {
   kit::FrameworkElement root() const override { return root_; }
   void Set(const ThreadRow& row, const ListText&, bool) override {
     lines_.Show(LinesOf(row));
+    // a row that another device erased keeps its text until the thread's own Erase
+    const bool hidden = row.gone == urnet::SidecarThreadGoneHidden;
+    if (hidden || erases_) {
+      erases_ = hidden;
+      const auto words = lines_.root().as<controls::Panel>().Children().GetAt(0).as<TextBlock>();
+      words.IsTextSelectionEnabled(hidden);
+      if (hidden) {
+        OfferMenu(words, links_);
+        SetErases(words, row);
+      } else {
+        words.ContextFlyout(nullptr);
+        words.SelectionFlyout(nullptr);
+        words.Tag(nullptr);
+      }
+    }
     // what the run waited for leads to the card of its call, while that is here
     const bool waited = row.gone.empty() && row.line && row.line->what == urnet::SidecarThreadLineWaited;
     callId_ = waited && links_.hasCall && links_.hasCall(row.line->detail) ? row.line->detail : std::string();
@@ -801,6 +819,8 @@ class ThreadRowView::LinesPart final : public Part {
   QuietLines lines_;
   std::string callId_;
   bool leads_ = false;
+  // its words offer Erase
+  bool erases_ = false;
 };
 
 // The line after an answer: its model with the tier that the call had, and what it cost. A
@@ -873,7 +893,11 @@ ThreadRowView::~ThreadRowView() = default;
 
 bool ThreadRowView::Focus() { return part_ && part_->Focus(); }
 
-winrt::hstring ThreadRowView::Name() const { return part_ ? part_->Name() : winrt::hstring{}; }
+winrt::hstring ThreadRowView::Name() const {
+  const winrt::hstring name = part_ ? part_->Name() : winrt::hstring{};
+  // no row is marked for the eye: the line over the thread says it once for all
+  return notChecked_ ? FactsLine({name, Loc("thread_not_checked_part")}) : name;
+}
 
 ThreadRowView::Form ThreadRowView::FormOf(const ThreadRow& row) {
   if (row.gone.empty() && IsCut(row)) return Form::Parts;
@@ -913,6 +937,7 @@ void ThreadRowView::Set(const ThreadRow& row, const ListText& text, bool first, 
                                                                                  : GapOver(row, first);
   root_.Margin(xaml::ThicknessHelper::FromLengths(0, gap, 0, 0));
   part_->Set(row, text, open);
+  notChecked_ = row.not_checked;
 }
 
 }  // namespace urnw::sidecar::bot
