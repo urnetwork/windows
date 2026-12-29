@@ -22,6 +22,7 @@
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Settings/HiddenTexts.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ConnectionsScreen.h"
@@ -89,9 +90,11 @@ class RunScreen final : public Screen {
                        return IsStoppingJob(view_.run->acts, jobId) ? ThreadLinks::JobStop::Asked
                                                                     : ThreadLinks::JobStop::Offered;
                      },
-                 .stopJob = [this](const std::string& jobId) {
-                   OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
-                 }}),
+                 .stopJob =
+                     [this](const std::string& jobId) {
+                       OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
+                     },
+                 .review = [this](const std::string& entryIds) { hidden_.Open(entryIds); }}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
@@ -108,7 +111,14 @@ class RunScreen final : public Screen {
                 if (std::exchange(short_, isShort) != isShort || otherLow) DrawLead();
               }),
         sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
-               [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
+               [this](const std::string& sheet) { OnSheetLeft(sheet); }),
+        hidden_(
+            root(), context,
+            [this](auto open, auto draw) -> settings::HiddenTextsSheet::Holder& {
+              return Hold<settings::HiddenTexts, settings::HiddenTextsSnapshot>(std::move(open), std::move(draw));
+            },
+            [this](kit::Question question) { return Ask(std::move(question)); },
+            [this] { OnThread([](const ThreadController& c) { c.refresh(); }); }) {
     page().SetHead(head_.title());
     talk_.AddOver(head_.line());
     talk_.AddOver(work_.root());
@@ -270,6 +280,12 @@ class RunScreen final : public Screen {
     if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
     Draw();
+    if (sample.sheet == "hidden-text") {
+      urnet::SidecarHiddenTextsSnapshot one = settings::SampleHiddenTexts();
+      one.one_message = true;
+      one.rows = urnet::SidecarHiddenTextsRowList{ValuesOf(one.rows).front()};
+      hidden_.ShowSample(one);
+    }
     if (!sample.writes.empty()) Write(sample.writes);
   }
 
@@ -1357,6 +1373,7 @@ class RunScreen final : public Screen {
   settings::SettingsWaiting::Listening waiting_;
   // last, so they close while what they draw still stands
   OneSheet sheet_;
+  settings::HiddenTextsSheet hidden_;
   TiersOverAct tiers_;
 };
 

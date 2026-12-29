@@ -1015,7 +1015,10 @@ void AddRunSamples(Areas& areas) {
   unread.push_back(std::move(hidden));
   urnet::SidecarThreadSnapshot unchecked = *Thread(std::move(unread));
   unchecked.not_checked = urnet::SidecarThreadNotCheckedList{{.device_id = "d3", .device_name = "Workstation", .entry_count = 2}};
-  add("bot.run-not-checked", Sample(Run(), Said(std::move(unchecked))));
+  RunSample notChecked = Sample(Run(), Said(std::move(unchecked)));
+  add("bot.run-not-checked", notChecked);
+  notChecked.sheet = "hidden-text";
+  add("bot.run-hidden-text", std::move(notChecked));
   add("bot.run-long", Long());
   add("bot.run-files", Files());
   add("bot.run-approval", Approval());

@@ -172,3 +172,34 @@ func TestSidecarCalendarOwnConnection(t *testing.T) {
 		`"calendar_add_over_is_device"`, `"calendar_add_over_rule_device"`, `"calendar_add_over_rule_network"`,
 		`"calendar_add_over_private"`, `calendar.own_connection ? Loc("calendar_row_own_connection")`)
 }
+
+// What a removed device erased is shown again or erased for good only by the person's press,
+// with the list that they had before them; neither answer is pushed on them, and erasing asks
+// first.
+func TestSidecarHiddenTexts(t *testing.T) {
+	const name = "Settings/HiddenTexts.cpp"
+	page := gapsSource(t, name)
+	entry := DefinitionBody(t, name, page, "void AddEntry(")
+	ProvideRequireOrder(t, "AddEntry", entry, `"hidden_texts_keep_erased"`, "if (now.can_show) {",
+		`"hidden_texts_show"`, ".equal = true", `Loc("hidden_texts_other_device")`)
+	if strings.Contains(entry, ".danger = true") || strings.Count(entry, "review = row.review") != 2 {
+		t.Error("one of the two answers is pushed on the person, or answers another list than the shown one")
+	}
+	ProvideRequire(t, name, page, `Loc("hidden_texts_title")`, `Loc("hidden_texts_intro")`,
+		`Loc("hidden_texts_failed")`, `SayCount("hidden_texts_conversations"`, `Loc("hidden_texts_notes")`,
+		`Loc("hidden_texts_erase_title")`, `Loc("hidden_texts_erase_body")`, `Loc("hidden_texts_erase")`,
+		`Loc("hidden_texts_erased")`, `Loc("hidden_texts_shown")`, `Loc("hidden_texts_shown_later")`,
+		`Loc("hidden_texts_changed")`, `Loc("record_erase_error_not_admin")`,
+		`Loc("record_erase_error_not_confirmed")`, `Loc("connections_refused")`, `Loc("connections_check")`,
+		"return now && now->read && now->read->state == urnet::SidecarReadContent;")
+	// keepErased stands behind the question alone, on the page and on the sheet
+	if strings.Count(page, "c.keepErased(key, review)") != 2 || strings.Count(page, "Ask(EraseQuestion(") != 1 ||
+		strings.Count(page, "asks_(EraseQuestion(") != 1 {
+		t.Error("hidden texts are erased without the question")
+	}
+	rows := gapsSource(t, "Bot/ThreadViews.cpp")
+	ProvideRequire(t, "ThreadViews.cpp", rows, `Loc("thread_gone_hidden_review")`, "links_.review(entryIds)")
+	for _, screen := range []string{"Bot/RunScreen.cpp", "Bot/RemoteScreen.cpp"} {
+		ProvideRequire(t, screen, gapsSource(t, screen), "hidden_.Open(entryIds);")
+	}
+}

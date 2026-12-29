@@ -777,7 +777,16 @@ class ThreadRowView::LinesPart final : public Part {
       const std::string callId = callId_;
       if (links_.call) links_.call(callId);
     }));
-    root_.Child(lines_.root());
+    slot_.Child(lines_.root());
+    review_ = kit::MakeButton({.label = Loc("thread_gone_hidden_review")}, kit::Weight::Text);
+    review_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+    review_.Visibility(xaml::Visibility::Collapsed);
+    review_.Click(Living([this](const auto&, const auto&) {
+      const std::string entryIds = entryIds_;
+      if (links_.review) links_.review(entryIds);
+    }));
+    root_.Children().Append(slot_);
+    root_.Children().Append(review_);
   }
   kit::FrameworkElement root() const override { return root_; }
   void Set(const ThreadRow& row, const ListText&, bool) override {
@@ -797,25 +806,33 @@ class ThreadRowView::LinesPart final : public Part {
         words.Tag(nullptr);
       }
     }
+    entryIds_ = hidden ? row.entry_ids : std::string();
+    SetShown(review_, links_.review && !entryIds_.empty());
     // what the run waited for leads to the card of its call, while that is here
     const bool waited = row.gone.empty() && row.line && row.line->what == urnet::SidecarThreadLineWaited;
     callId_ = waited && links_.hasCall && links_.hasCall(row.line->detail) ? row.line->detail : std::string();
     if (const bool leads = !callId_.empty(); leads != leads_) {
       leads_ = leads;
-      root_.Child(nullptr);
+      slot_.Child(nullptr);
       press_.Content(nullptr);
       if (leads_) press_.Content(lines_.root());
-      root_.Child(leads_ ? kit::FrameworkElement{press_} : lines_.root());
+      slot_.Child(leads_ ? kit::FrameworkElement{press_} : lines_.root());
     }
     xaml::Automation::AutomationProperties::SetName(press_, lines_.Name());
   }
   hstring Name() const override { return lines_.Name(); }
-  bool Focus() override { return leads_ && press_.Focus(xaml::FocusState::Programmatic); }
+  bool Focus() override {
+    if (leads_) return press_.Focus(xaml::FocusState::Programmatic);
+    return !entryIds_.empty() && review_.Focus(xaml::FocusState::Programmatic);
+  }
 
  private:
   const ThreadLinks& links_;
-  controls::Border root_;
+  controls::StackPanel root_;
+  controls::Border slot_;
   controls::Button press_;
+  controls::Button review_{nullptr};
+  std::string entryIds_;
   QuietLines lines_;
   std::string callId_;
   bool leads_ = false;

@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Settings/HiddenTexts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -114,6 +115,15 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
           return controller;
         },
         SetDays);
+    hidden_ = &Hold<settings::HiddenTexts, settings::HiddenTextsSnapshot>(
+        settings::OpenHiddenTexts,
+        [this](const settings::HiddenTextsSnapshot* snapshot) { ShowHidden(snapshot); });
+  }
+
+  // What a removed device erased of the conversations, which leads to a page of Settings.
+  void ShowHidden(const settings::HiddenTextsSnapshot* snapshot) {
+    hiddenShown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    list().ShowHead(Head());
   }
 
   bool FocusRow(const Route& closed) override {
@@ -126,7 +136,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
       shown_.reset();
-      ShowList(nullptr, {ReadItem(nullptr, Words({}))});
+      ShowList(nullptr, Head());
       newSession_.Show({});
       switch_.Show({});
       return;
@@ -138,13 +148,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                         link_->StartNew();
                         GoToRun();
                       }});
-    std::vector<kit::Item> head;
-    if (HasContent(*snapshot)) AddSearch(head);
-    if (const hstring denied = DeniedWords(snapshot->join_denied_by); !denied.empty()) {
-      head.push_back({.key = "denied", .part = kit::Note{denied}});
-    }
-    head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
-    ShowList(snapshot, std::move(head));
+    ShowList(snapshot, Head());
     switch_.Show(snapshot->switching);
     if (!snapshot->open_agent_id.empty()) {
       Act([](const Controller& c) { c.openTaken(); });
@@ -153,6 +157,24 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
   }
 
  private:
+  std::vector<kit::Item> Head() {
+    std::vector<kit::Item> head;
+    if (std::optional<kit::Row> row = settings::HiddenTextsRow(
+            hiddenShown_, [this] { context().open({settings::kHiddenTexts, ""}); })) {
+      head.push_back({.key = settings::kHiddenTexts, .part = kit::Group{{std::move(*row)}}});
+    }
+    if (!shown_) {
+      head.push_back(ReadItem(nullptr, Words({})));
+      return head;
+    }
+    if (HasContent(*shown_)) AddSearch(head);
+    if (const hstring denied = DeniedWords(shown_->join_denied_by); !denied.empty()) {
+      head.push_back({.key = "denied", .part = kit::Note{denied}});
+    }
+    head.push_back(ReadItem(&*shown_, Words(shown_->read ? shown_->read->error_id : std::string())));
+    return head;
+  }
+
   static ReadWords Words(const std::string& errorId) {
     return {.empty = std::wstring(Loc("bot_sessions_empty")),
             .failed = std::wstring(Loc("bot_sessions_list_failed")),
@@ -303,6 +325,8 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
   dispatching::DispatcherQueueTimer minute_{nullptr};
   dispatching::DispatcherQueueTimer::Tick_revoker ticked_;
   SwitchSlot switch_;
+  ControllerHolder<settings::HiddenTexts, settings::HiddenTextsSnapshot>* hidden_ = nullptr;
+  std::optional<settings::HiddenTextsSnapshot> hiddenShown_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -449,6 +473,13 @@ void AddSessionSamples(Areas& areas) {
   Snapshot marked = Sample();
   if (marked.rows && !marked.rows->empty()) marked.rows->back().not_checked = true;
   add("bot.sessions-not-checked-row", marked);
+  AddBotPreview(areas, "bot.sessions-hidden-texts", {}, [](const ScreenContext& context) {
+    auto screen = std::make_shared<SessionsScreen>(context);
+    const settings::HiddenTextsSnapshot hidden = settings::SampleHiddenTexts();
+    screen->ShowSample(Sample());
+    screen->ShowHidden(&hidden);
+    return screen;
+  });
 }
 
 }  // namespace urnw::sidecar::bot

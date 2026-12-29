@@ -21,6 +21,7 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Settings/HiddenTexts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 
@@ -73,9 +74,11 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
                        if (shown_ && IsStoppingJob(shown_->acts, jobId)) return ThreadLinks::JobStop::Asked;
                        return Can().stop_job ? ThreadLinks::JobStop::Offered : ThreadLinks::JobStop::No;
                      },
-                 .stopJob = [this](const std::string& jobId) {
-                   Act([jobId](const Controller& c) { c.stopJob(jobId); });
-                 }}),
+                 .stopJob =
+                     [this](const std::string& jobId) {
+                       Act([jobId](const Controller& c) { c.stopJob(jobId); });
+                     },
+                 .review = [this](const std::string& entryIds) { hidden_.Open(entryIds); }}),
         composer_(L"session-message", {.edited = [this](std::string) { DrawComposer(); }, .send = [this] { Send(); }}),
         talk_(page().root(), thread_.root(), composer_.root(), {}),
         output_([this](const std::string&) {
@@ -83,7 +86,14 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
                     ReadOutput(key, offset);
                   });
                 },
-                [this](const std::string&) { Act([](const Controller& c) { c.closeOutput(); }); }) {
+                [this](const std::string&) { Act([](const Controller& c) { c.closeOutput(); }); }),
+        hidden_(
+            root(), context,
+            [this](auto open, auto draw) -> settings::HiddenTextsSheet::Holder& {
+              return Hold<settings::HiddenTexts, settings::HiddenTextsSnapshot>(std::move(open), std::move(draw));
+            },
+            [this](kit::Question question) { return Ask(std::move(question)); },
+            [this] { Act([](const Controller& c) { c.refresh(); }); }) {
     SetTitle(SessionName(session_.label, session_.runId));
     page().SetAction(kit::Action{.label = Loc("bot_sessions_leave"), .run = context.back});
     holder_ = kit::MakeText(L"KitDetailTextStyle");
@@ -342,6 +352,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
   Composer composer_;
   Conversation talk_;
   OneSheet output_;
+  settings::HiddenTextsSheet hidden_;
 };
 
 // ---- previews ------------------------------------------------------------------
