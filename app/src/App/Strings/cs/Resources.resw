@@ -7940,6 +7940,10 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Už to skoro je.</value>
     <comment>Upgrade: the heading of the overlay shown while a store purchase waits for approval (for example a parent's).</comment>
   </data>
+  <data name="purchase_refused_try_after" xml:space="preserve">
+    <value>Příliš mnoho pokusů. Znovu to můžete zkusit po {}. Nic vám nebylo účtováno.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.</comment>
+  </data>
   <data name="qr_code_not_found" xml:space="preserve">
     <value>V obrázku nebyl nalezen žádný QR kód.</value>
     <comment>Error when a chosen photo or image file holds no QR code.</comment>
@@ -10891,6 +10895,10 @@ jaký by měl být.</value>
   <data name="trial_refused_pay_charge" xml:space="preserve">
     <value>Pokud zaplatíte teď, {} se vám naúčtuje dnes a pak každý rok.</value>
     <comment>Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge_offer" xml:space="preserve">
+    <value>Pokud zaplatíte teď, {0} se vám naúčtuje dnes za první rok a pak {1} každý rok.</value>
+    <comment>Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.</comment>
   </data>
   <data name="trial_refused_pay_now" xml:space="preserve">
     <value>Zaplatit {} hned</value>

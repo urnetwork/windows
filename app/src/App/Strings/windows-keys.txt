@@ -1374,6 +1374,7 @@ providing_client_count
 providing_disabled
 providing_paused
 purchase_confirmation_timeout
+purchase_refused_try_after
 qr_code_not_found
 quit_urnetwork
 ranked_networks_count
@@ -1840,6 +1841,7 @@ trial_needs_card_body
 trial_needs_card_title
 trial_question_not_now_notice
 trial_refused_pay_charge
+trial_refused_pay_charge_offer
 trial_refused_pay_now
 trial_refused_pay_time
 trial_refused_pay_title
