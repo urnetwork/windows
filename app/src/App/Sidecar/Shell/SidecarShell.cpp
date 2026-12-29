@@ -213,11 +213,14 @@ void SidecarShell::BuildContent() {
   place(updateLine_->root(), kUpdateRow, 0, 2);
   limitLine_ = std::make_unique<TopLine>();
   place(limitLine_->root(), kLimitRow, 0, 2);
-  migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId, bool ofMove) {
+  migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId, bool ofOffer) {
     const auto self = weak.lock();
     if (!self) return;
-    if (screenId == "storage" && !ofMove) self->Follow(Section::Account, {{"ST3", ""}});
-    if (screenId == "storage" && ofMove) self->Follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
+    if (screenId == "storage") self->Follow(Section::Account, {{"ST3", ""}});
+    // an offer is no move yet: its page looks for it, as from Storage
+    if (screenId == "storage_move") {
+      self->Follow(Section::Account, {{"ST3", ""}, {"ST7", ofOffer ? storage::kMoveForPro : ""}});
+    }
   });
   place(migrationBar_->root(), kMigrationRow, 0, 2);
   unlockBar_ = std::make_unique<UnlockBar>([weak = weak_from_this()](settings::SecretPtr pass) {

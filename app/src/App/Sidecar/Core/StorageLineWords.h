@@ -179,6 +179,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_part_done_urnetwork"},
     {"storage_part_moving", {StorageSays::Name}},
     {"storage_part_moving_urnetwork"},
+    {"storage_ready", {StorageSays::Size, StorageSays::Name}},
     {"storage_stays_devices", {StorageSays::Names}},
     {"storage_stays_devices_device", {StorageSays::Name, StorageSays::Names}},
     {"storage_stays_devices_unnamed"},

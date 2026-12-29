@@ -35857,6 +35857,10 @@ jaký by měl být.</value>
     <value>Část úložiště se nepodařilo načíst.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.</comment>
   </data>
+  <data name="storage_ready" xml:space="preserve">
+    <value>Vaše hostované úložiště je připravené. Přesuňte {0} ze zařízení {1}.</value>
+    <comment>The migration bar (ST13 in DESIGN-UI.md), once the network’s plan keeps storage with our servers and one of the person’s devices still holds what is stored: {size} is how much that is, {device} the device that holds it. Nothing has moved yet. Beside it stands the button Move (migration_bar_move), on that device alone.</comment>
+  </data>
   <data name="storage_repo_checked" xml:space="preserve">
     <value>Ověřeno</value>
     <comment>Moving storage: this item is at its destination, and its old copy is being removed</comment>

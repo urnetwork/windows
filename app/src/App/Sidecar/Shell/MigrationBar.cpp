@@ -39,8 +39,8 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
   if (bar.kind_id == "countdown") {
     return Say("migration_bar_countdown", holder, std::wstring(RelativeDayText(bar.days_left)));
   }
-  if (bar.kind_id == "plan_end") {
-    // that it ended, and what happens to the files
+  if (bar.kind_id == "plan_end" || bar.kind_id == "offer") {
+    // that the plan ended, and what happens to the files; or how much can move to it, and from where
     std::wstring line;
     for (const urnet::SidecarStorageLine& each : ValuesOf(bar.lines)) {
       const kit::hstring words = storage::LineText(each);
@@ -72,11 +72,11 @@ void MigrationBar::Show(const urnet::SidecarShellBar& bar) {
   if (action_ == action) return;
   action_ = action;
   const char* label = ActionKeyOf(bar.action_id);
-  const bool ofMove = bar.kind_id != "plan_end";
+  const bool ofOffer = bar.kind_id == "offer";
   line_.SetAction(label ? std::optional(kit::Action{.label = pages::Loc(label),
                                                     .run =
-                                                        [act = act_, screenId = bar.screen_id, ofMove] {
-                                                          act(screenId, ofMove);
+                                                        [act = act_, screenId = bar.screen_id, ofOffer] {
+                                                          act(screenId, ofOffer);
                                                         }})
                         : std::nullopt);
 }

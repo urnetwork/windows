@@ -111,6 +111,15 @@ var storageSaysOfPlaceholders = map[string]string{
 	"names": "Names", "duration": "Duration", "date": "Day", "when": "Time", "amount": "Amount", "button": "Button", "place": "Place",
 }
 
+// The sdk's sources: URNETWORK_SDK_SOURCE, or the checkout beside this one.
+func sdkSourceDirectory(t *testing.T) string {
+	t.Helper()
+	if directory := os.Getenv("URNETWORK_SDK_SOURCE"); directory != "" {
+		return directory
+	}
+	return filepath.Join(filepath.Dir(RepositoryRoot(t)), "sdk")
+}
+
 // StorageLineWords.h has a row for every line that the sdk writes for a computer, whose
 // numbers and names are in the order of the words. The sdk and the words are read from the
 // checkouts beside this one; without them there is nothing to compare.
@@ -129,6 +138,7 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 		t.Fatalf("StorageLineWords.h has %d lines", len(rows))
 	}
 	beside := filepath.Dir(RepositoryRoot(t))
+	sdk := sdkSourceDirectory(t)
 	placeholder := regexp.MustCompile(`(?m)^  - name: (\w+)$`)
 	for id, said := range rows {
 		words, err := os.ReadFile(filepath.Join(beside, "localizations", "keys", id+".yaml"))
@@ -154,7 +164,7 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 		"storage_move_load": true, "storage_move_load_failed": true, "storage_move_use_mobile_data": true, "storage_move_wait_unmetered": true}
 	key := regexp.MustCompile(`"((?:storage|migration)_\w+|account_compute_balance|done|not_now|retry|try_again|templates_resume|takeout_title)"`)
 	for _, file := range []string{"sidecar_storage_home.go", "sidecar_storage_move_words.go", "sidecar_storage_stays.go"} {
-		source, err := os.ReadFile(filepath.Join(beside, "sdk", file))
+		source, err := os.ReadFile(filepath.Join(sdk, file))
 		if err != nil {
 			t.Logf("no sdk beside this repository: %v", err)
 			return

@@ -16,8 +16,8 @@ namespace urnw::sidecar {
 
 class MigrationBar {
  public:
-  // Opens what the line's button names; `ofMove`: the move's page over it.
-  using Act = std::function<void(const std::string& screenId, bool ofMove)>;
+  // Opens what the line's button names; `ofOffer`: the move's page for what a plan offers.
+  using Act = std::function<void(const std::string& screenId, bool ofOffer)>;
   explicit MigrationBar(Act act);
   kit::FrameworkElement root() const { return line_.root(); }
   void Show(const urnet::SidecarShellBar& bar);
