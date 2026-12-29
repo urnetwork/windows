@@ -107,3 +107,14 @@ func TestSidecarTurnedOffByRemovedDevice(t *testing.T) {
 		`if (program.not_checked) facts.push_back(Loc("programs_not_checked"));`,
 		"if (program.not_checked) row.under = {};")
 }
+
+// A tuning paused by an update says so over Continue, and one without a result offers what it
+// measured.
+func TestSidecarTuningUpdatedAndUnfinished(t *testing.T) {
+	const name = "Bot/TuningScreen.cpp"
+	page := gapsSource(t, name)
+	state := MemberBody(t, name, page, "void AddState(std::vector<kit::Item>& items, const ModelSnapshot& now) {")
+	ProvideRequireOrder(t, "AddState", state, `Loc("tuning_updated_app")`, "AddGoOn(items, now);")
+	ProvideRequire(t, name, page, `Loc("tuning_unfinished")`, `Say("tuning_sent", InSentence(TuningDay(unfinished.sent_day)))`,
+		"if (unfinished.can_send) {", "m.openSend(id);", "if (now->unfinished) AddUnfinished(")
+}
