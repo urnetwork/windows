@@ -260,6 +260,16 @@ func TestSidecarStorageButtonsAreTheSdks(t *testing.T) {
 		"if (button.action_id == kUnlock)", "enclaveNow_->can_unlock;")
 }
 
+// The enclave is read once a minute, so its last reading can be from before it started again, and
+// Unlock stood off for up to a minute after it came (DESIGN-UI ST13). The page has it read when the
+// button comes, and only then.
+func TestSidecarStorageMoveReadsItsEnclaveWhenUnlockComes(t *testing.T) {
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageMoveScreen.cpp"))
+	requireInOrder(t, "ShowMove", memberBody(t, page, "void ShowMove() {"), "ReadEnclave(move && Unlocks(*move));", "std::vector<kit::Item> head;")
+	requireInOrder(t, "ReadEnclave", memberBody(t, page, "void ReadEnclave(bool unlocks) {"),
+		"if (std::exchange(unlocks_, unlocks) || !unlocks) return;", "enclave_->Act([](const EnclaveController& c) { c.refresh(); });")
+}
+
 // What is said of the network's storage in an enclave, and why it stayed closed, wherever the
 // storage is missed.
 func TestSidecarStorageEnclaveIsTheSdks(t *testing.T) {

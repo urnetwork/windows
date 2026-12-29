@@ -11,6 +11,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
@@ -297,6 +298,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       choiceOf_ = clashVersion;
       choice_.clear();
     }
+    ReadEnclave(move && Unlocks(*move));
 
     std::vector<kit::Item> head;
     if (shown_) {
@@ -359,6 +361,13 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     head.push_back({.key = "moves-title", .part = kit::SectionTitle{Loc("storage_move_which")}});
     head.push_back({.key = "moves", .part = kit::Group{std::move(rows)}});
+  }
+
+  // Once more when the move begins to wait for it: its last reading can be a minute old, from
+  // before it started again, and Unlock would stay off until the next one.
+  void ReadEnclave(bool unlocks) {
+    if (std::exchange(unlocks_, unlocks) || !unlocks) return;
+    if (enclave_) enclave_->Act([](const EnclaveController& c) { c.refresh(); });
   }
 
   static bool Unlocks(const Move& move) {
@@ -601,6 +610,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   std::optional<Snapshot> shown_;
   EnclaveHolder* enclave_ = nullptr;
   std::shared_ptr<const EnclaveSnapshot> enclaveNow_;
+  // whether the move offered Unlock when it was drawn last
+  bool unlocks_ = false;
   bool inFront_ = false;
   KeepsAwake awake_;
   // the answer chosen to the clash of that version
