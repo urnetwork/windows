@@ -290,8 +290,8 @@ func TestSidecarShellWarningsAreTheSdks(t *testing.T) {
 	}
 }
 
-// What the sdk says of the storage (ST3), of its full copies and of a device that stays listed, and
-// why a published name's paths aren't this person's to change (BR5): a state or a reason that the
+// What the sdk says of the storage (ST3), of its full copies, of a device that stays listed and of an
+// act on a cloud, and why a published name's paths aren't this person's to change (BR5): a state or a reason that the
 // page doesn't know shows nothing, or another's sentence.
 func TestSidecarPageStatesAreTheSdks(t *testing.T) {
 	for _, page := range []struct {
@@ -313,6 +313,13 @@ func TestSidecarPageStatesAreTheSdks(t *testing.T) {
 			if name != page.other && !regexp.MustCompile(`== urnet::`+name+`\b`).MatchString(words) {
 				t.Errorf("the sdk can say %s, and %s has no words for it", name, page.file)
 			}
+		}
+	}
+	// "refused" and "unavailable" are what the last sentence says
+	cloud := StripComments(ReadAppSource(t, "Sidecar/Areas/Compute/CloudWords.cpp")) + StripComments(ReadAppSource(t, "Sidecar/Core/CloudPartWords.h"))
+	for _, match := range regexp.MustCompile(`(?m)^\s*(SidecarCloudError\w+)\s*=\s*"(\w+)"`).FindAllStringSubmatch(sdkSource(t, "sidecar_cloud_view_rules.go"), -1) {
+		if match[2] != "refused" && match[2] != "unavailable" && !strings.Contains(cloud, "== urnet::"+match[1]+")") && !strings.Contains(cloud, `{"`+match[2]+`", "`) {
+			t.Errorf("an act on a cloud can fail with %s, and CloudWords.cpp has no words for it", match[1])
 		}
 	}
 	// a device with a storage of its own has a row that brings its files in, and no sentence that it can't
