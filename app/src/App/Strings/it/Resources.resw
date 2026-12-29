@@ -8132,6 +8132,10 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <value>Resolver</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>Questo piano è su un account usato negli ultimi 30 giorni. Se è stato usato su un telefono che non hai più, tocca di nuovo “Ripristina acquisti” a partire dal {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Ripristina i trasporti predefiniti</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>

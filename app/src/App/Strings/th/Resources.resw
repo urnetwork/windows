@@ -8004,6 +8004,10 @@
     <value>รีโซลเวอร์</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>แพ็กเกจนี้อยู่ในบัญชีที่มีการใช้งานในช่วง 30 วันที่ผ่านมา หากเป็นการใช้งานบนโทรศัพท์ที่คุณไม่มีแล้ว ให้แตะ “กู้คืนการซื้อ” อีกครั้งตั้งแต่วันที่ {}</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>คืนค่าทรานสปอร์ตเริ่มต้น</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>
