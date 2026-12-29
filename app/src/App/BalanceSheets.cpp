@@ -33,7 +33,6 @@
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
-#include "OfferCard.h"  // PaidTodayTerms
 #include "PageContext.h"  // pages::HostedProxiesPartOfPro
 #include "Paths.h"
 #include "PricePresentation.h"
@@ -217,11 +216,18 @@ TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush = nu
   return tb;
 }
 
-// A free trial that was started too often, by the sdk's reading of a refusal: when it
-// can start again, in the reader's language and time. nullopt for any other refusal.
-std::optional<hstring> TrialLimitLine(std::optional<urnet::StripeRefusedStart> const& refused) {
-  if (!refused || refused->line != urnet::StripeRefusedStartLineTrial) return std::nullopt;
-  return hstring{Format("trial_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
+// A free trial, or any card purchase, that was started too often, by the sdk's reading
+// of a refusal: when it can start again, in the reader's language and time. nullopt for
+// any other refusal.
+std::optional<hstring> StartLimitLine(std::optional<urnet::StripeRefusedStart> const& refused) {
+  if (!refused) return std::nullopt;
+  if (refused->line == urnet::StripeRefusedStartLineTrial) {
+    return hstring{Format("trial_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
+  }
+  if (refused->line == urnet::StripeRefusedStartLineGeneral) {
+    return hstring{Format("purchase_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
+  }
+  return std::nullopt;
 }
 
 ContentDialog MakeDialog(XamlRoot const& root, hstring const& title,
@@ -1414,8 +1420,10 @@ bool UpgradeSheet::AskPayNow() {
   payNowTime_.Text(timed ? hstring{Format("trial_refused_pay_time",
                                           Widen(FormatLocalDateTime(question->retry_time_unix_millis)))}
                          : hstring{});
-  payNowCharge_.Text(question->first_year ? PaidTodayTerms(page)
-                                          : hstring{Format("trial_refused_pay_charge", today)});
+  payNowCharge_.Text(question->first_year
+                         ? hstring{Format("trial_refused_pay_charge_offer", today,
+                                          Widen(FormatMoney(page.renewal, page.currency)))}
+                         : hstring{Format("trial_refused_pay_charge", today)});
   payNowButton_.Content(winrt::box_value(hstring{Format("trial_refused_pay_now", today)}));
   ShowPage(Page::PayNowQuestion);
   return true;
@@ -1496,9 +1504,9 @@ void UpgradeSheet::RequestPaymentSheet() {
                 ? std::optional<PaymentRefusalText>(
                       PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
-        const std::optional<hstring> trialLimit =
+        const std::optional<hstring> startLimit =
             result && result->error
-                ? TrialLimitLine(urnet::stripePaymentSheetRefusedStart(result->error, trial))
+                ? StartLimitLine(urnet::stripePaymentSheetRefusedStart(result->error, trial))
                 : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
@@ -1513,7 +1521,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         }
         if (err) LogWarn("upgrade: payment sheet failed: {}", *err);
         queue.TryEnqueue([weak, clientSecret, publishableKey, payUrl, subscriptionId, refusal,
-                          refusalCode, endsAttempt, trialLimit] {
+                          refusalCode, endsAttempt, startLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1524,9 +1532,9 @@ void UpgradeSheet::RequestPaymentSheet() {
             self->RefuseCardAtStage(refusalCode, *endsAttempt);
             return;
           }
-          if (trialLimit) {
+          if (startLimit) {
             // every later stage would be refused as well
-            self->ShowCheckoutError(*trialLimit);
+            self->ShowCheckoutError(*startLimit);
             return;
           }
           if (clientSecret.empty() || publishableKey.empty() || payUrl.empty()) {
@@ -1702,8 +1710,8 @@ void UpgradeSheet::RequestSession(bool embedded) {
                     : PurchaseRefusal::PaymentError;
         const std::string refusalCode =
             refused ? result->error->code.value_or(std::string()) : std::string();
-        const std::optional<hstring> trialLimit =
-            refused ? TrialLimitLine(urnet::stripeCheckoutRefusedStart(result->error, trial)) : std::nullopt;
+        const std::optional<hstring> startLimit =
+            refused ? StartLimitLine(urnet::stripeCheckoutRefusedStart(result->error, trial)) : std::nullopt;
         const std::string url =
             result && result->checkout_url ? *result->checkout_url : std::string();
         const std::string clientSecret =
@@ -1719,7 +1727,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const callwords::Words callFailure =
             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, callFailed, callFailure, refusal, trialLimit] {
+                          sessionId, callFailed, callFailure, refusal, startLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1733,8 +1741,8 @@ void UpgradeSheet::RequestSession(bool embedded) {
             self->RefuseCardAtStage(refusalCode, refusalText);
             return;
           }
-          if (trialLimit) {
-            self->ShowCheckoutError(*trialLimit);
+          if (startLimit) {
+            self->ShowCheckoutError(*startLimit);
             return;
           }
           // the session this attempt goes on with; a fallback's replaces it

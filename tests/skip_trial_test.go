@@ -68,7 +68,7 @@ func TestAfterARefusedTrialPayingWithoutItAsksFirst(t *testing.T) {
 		"FormatMoney(page.firstCharge,page.currency)",
 		`Format("trial_refused_pay_title",today)`,
 		`Format("trial_refused_pay_time",Widen(FormatLocalDateTime(question->retry_time_unix_millis)))`,
-		"question->first_year?PaidTodayTerms(page)",
+		`question->first_year?hstring{Format("trial_refused_pay_charge_offer",today,Widen(FormatMoney(page.renewal,page.currency)))}`,
 		`Format("trial_refused_pay_charge",today)`,
 		`Format("trial_refused_pay_now",today)`,
 		"ShowPage(Page::PayNowQuestion);")
@@ -79,21 +79,21 @@ func TestAfterARefusedTrialPayingWithoutItAsksFirst(t *testing.T) {
 	}
 }
 
-// A trial that was started too often says when it can start again, at the first stage
-// that is refused: every later one would be too.
+// A trial, or any card purchase, that was started too often says when it can start
+// again, at the first stage that is refused: every later one would be too.
 func TestATrialStartedTooOftenSaysWhenItCanStartAgain(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestPaymentSheet", trialCardSheetBody(t, "void UpgradeSheet::RequestPaymentSheet("),
-		"TrialLimitLine(urnet::stripePaymentSheetRefusedStart(result->error,trial))",
-		"if(trialLimit){self->ShowCheckoutError(*trialLimit);return;}",
+		"StartLimitLine(urnet::stripePaymentSheetRefusedStart(result->error,trial))",
+		"if(startLimit){self->ShowCheckoutError(*startLimit);return;}",
 		"self->RequestSession(true);")
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestSession", trialCardSheetBody(t, "void UpgradeSheet::RequestSession("),
-		"TrialLimitLine(urnet::stripeCheckoutRefusedStart(result->error,trial))",
-		"if(trialLimit){self->ShowCheckoutError(*trialLimit);return;}",
+		"StartLimitLine(urnet::stripeCheckoutRefusedStart(result->error,trial))",
+		"if(startLimit){self->ShowCheckoutError(*startLimit);return;}",
 		"self->RequestSession(false);")
 	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
-	requireCryptoPay(t, "BalanceSheets.cpp TrialLimitLine", sheet,
-		"if(!refused||refused->line!=urnet::StripeRefusedStartLineTrial)returnstd::nullopt;",
-		`Format("trial_refused_try_after",Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))`)
+	requireCryptoPay(t, "BalanceSheets.cpp StartLimitLine", sheet,
+		`if(!refused)returnstd::nullopt;if(refused->line==urnet::StripeRefusedStartLineTrial){returnhstring{Format("trial_refused_try_after",Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};}`,
+		`if(refused->line==urnet::StripeRefusedStartLineGeneral){returnhstring{Format("purchase_refused_try_after",Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};}returnstd::nullopt;`)
 }
 
 // The button follows the plan, the method and the server's prices on every page.
