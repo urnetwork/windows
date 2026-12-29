@@ -126,3 +126,20 @@ func TestSidecarUnreadTaskFiles(t *testing.T) {
 	ProvideRequireOrder(t, "AddTeach", teach, `Say("templates_teach_tasks"`, "ValuesOf(teach.unread_tasks)",
 		"NameText(name)", `Loc("templates_teach_unread_how")`, `Loc("templates_teach_unread")`)
 }
+
+// Each place that keeps the account's sign-in readable is a line above the page, with another
+// look and no way to put it away.
+func TestSidecarReadableSignIns(t *testing.T) {
+	const name = "SidecarShell.cpp"
+	shell := StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	words := DefinitionBody(t, name, shell, "hstring ReadableSignInWords(const urnet::SidecarDaemonReadableSignIn& signIn) {")
+	ProvideRequire(t, "ReadableSignInWords", words, `Loc("readable_sign_in_app")`, `Loc("readable_sign_in_browser")`,
+		`Say("readable_sign_in_extension_off"`, `Say("readable_sign_in_extension",`,
+		`Say("readable_sign_in_extension_version"`)
+	lines := DefinitionBody(t, name, shell, "void SidecarShell::ShowReadableSignIns() {")
+	ProvideRequire(t, "ShowReadableSignIns", lines, `Loc("readable_sign_in_check")`, "self->host_.CheckSignIns();")
+	ProvideRequire(t, "ShowLines", DefinitionBody(t, name, shell, "void SidecarShell::ShowLines() {"), "ShowReadableSignIns();")
+	ProvideRequire(t, name, shell, "place(readableLines_, kReadableRow, 0, 2);")
+	ProvideRequire(t, "SidecarHost.cpp", StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp")),
+		"view.daemon.readableSignIns = *hold.readable_sign_ins;", "daemon->retry();")
+}
