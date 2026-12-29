@@ -52,6 +52,12 @@ hstring FixedWords(const std::string& id) {
   return Loc("bridge_publish_unavailable");
 }
 
+// Why the paths and the invites aren't this person's to change here.
+hstring RulesWords(const std::string& id) {
+  if (id == urnet::SidecarBridgeRulesRole) return Loc("team_reason_role");
+  return Loc("bridge_visitor_writer");
+}
+
 // What is wrong with what was typed, "" for nothing.
 hstring FieldWords(const std::string& id) {
   if (id.empty()) return {};
@@ -150,7 +156,7 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
       AddRoutes(items, now);
       if (now.audience_id == urnet::SidecarBridgeAudienceInvited) AddInvites(items, now);
     }
-    if (!now.can_edit_rules) items.push_back(NoteItem("writer", Loc("bridge_visitor_writer")));
+    if (!now.can_edit_rules) items.push_back(NoteItem("writer", RulesWords(now.rules_reason_id)));
     if (now.sign_in_on) {
       items.push_back({.key = "token",
                        .part = kit::Group{{{.key = "token",

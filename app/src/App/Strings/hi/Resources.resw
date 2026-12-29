@@ -21014,6 +21014,10 @@
     <value>यह डिवाइस हटाएं?</value>
     <comment>Device list: the title of the confirmation before a device or hosted proxy is removed. The body says it will be signed out (sessions_confirm_body_no_place); the buttons are Remove and Cancel.</comment>
   </data>
+  <data name="manage_devices_remove_unsigned" xml:space="preserve">
+    <value>डिवाइस नहीं हटाया गया। वह आपका नहीं है और यह डिवाइस उसे हटाने की पुष्टि नहीं कर सका। फिर से कोशिश करें या किसी मालिक या व्यवस्थापक से कहें।</value>
+    <comment>Device list of a team's network: a person removed a device that isn't their own, and it is still listed. This device has to confirm such a removal for the team, and didn't: their role doesn't let them remove other people's devices, this device isn't let in to the team yet, or they said no when they were asked to confirm. Owner and Admin are roles in the team.</comment>
+  </data>
   <data name="manage_devices_search" xml:space="preserve">
     <value>डिवाइस खोजें</value>
     <comment>Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.</comment>
@@ -33506,6 +33510,10 @@
   <data name="storage_finish_first_device" xml:space="preserve">
     <value>जिस डिवाइस को आपने सबसे पहले सेट अप किया था, उस पर URnetwork खोलें। वह आपके निजी स्टोरेज का सेटअप पूरा करेगा।</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
+  <data name="storage_finishing_writes" xml:space="preserve">
+    <value>आपका स्टोरेज अभी दूसरी जगह ले जाया जा रहा है। आखिरी अपलोड पूरा किया जा रहा है।</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.</comment>
   </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>जगह होने तक नई फ़ाइलें, मेल और इतिहास वहाँ सहेजे नहीं जाते। पढ़ना और मिटाना चलता है, और आने वाला मेल भेजने वालों के पास रुकता है।</value>

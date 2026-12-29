@@ -104,6 +104,10 @@ void TestTheListsState() {
   status = StatusOf(snapshot, true);
   Check(status.lineKey == std::string(kRemoveFailedKey) && status.error && !status.offersRetry,
         "a failed removal says so; Remove tries again");
+  snapshot.errorId = kErrorRemoveUnsigned;
+  status = StatusOf(snapshot, true);
+  Check(status.lineKey == std::string(kRemoveUnsignedKey) && status.error && status.showsRows,
+        "a removal that wasn't signed says why the device is still there");
   snapshot.errorId = kErrorSignInRequired;
   status = StatusOf(snapshot, true);
   Check(status.lineKey == std::string(kSignInRequiredKey) && !status.showsRows,

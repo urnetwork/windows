@@ -170,12 +170,38 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 			t.Logf("no sdk beside this repository: %v", err)
 			return
 		}
-		for _, word := range key.FindAllStringSubmatch(StripComments(Lf(string(source))), -1) {
-			if _, isLine := rows[word[1]]; !isLine && !elsewhere[word[1]] && !strings.Contains(header, "    \""+word[1]+"\",\n") {
-				t.Errorf("the sdk's %s says %s, which StorageLineWords.h doesn't know", file, word[1])
+		text := StripComments(Lf(string(source)))
+		words := composedStorageWords(text)
+		for _, word := range key.FindAllStringSubmatch(text, -1) {
+			words = append(words, word[1])
+		}
+		for _, word := range words {
+			if _, isLine := rows[word]; !isLine && !elsewhere[word] && !strings.Contains(header, "    \""+word+"\",\n") {
+				t.Errorf("the sdk's %s says %s, which StorageLineWords.h doesn't know", file, word)
 			}
 		}
 	}
+}
+
+// The names that the sdk puts together itself: for a person on Pro, for who has no name, and where the storage comes from or
+// goes to.
+func composedStorageWords(source string) []string {
+	names := []string{}
+	for _, put := range []struct {
+		call string
+		ends []string
+	}{
+		{`\bword\("(\w+)"\)`, []string{"_pro"}},
+		{`\bsay\("(\w+)", \w+, `, []string{"_unnamed", "_device", "_unnamed_device"}},
+		{`\bsay\("(\w+)", \w+\)`, []string{"_urnetwork"}},
+	} {
+		for _, match := range regexp.MustCompile(put.call).FindAllStringSubmatch(source, -1) {
+			for _, end := range put.ends {
+				names = append(names, match[1]+end)
+			}
+		}
+	}
+	return names
 }
 
 // A file of the sdk, "" where there is none beside this repository.
@@ -260,6 +286,54 @@ func TestSidecarShellWarningsAreTheSdks(t *testing.T) {
 	for _, name := range eachOf(t, sdkSource(t, "sidecar_shell_rules.go"), `(?m)^\s*(SidecarShellWarning\w+)\s*=\s*"\w+"`) {
 		if !regexp.MustCompile(`warning == urnet::` + name + `\b`).MatchString(warnings) {
 			t.Errorf("the shell can warn of %s, and AddOnlyDevice has no words for it", name)
+		}
+	}
+}
+
+// What the sdk says of the storage (ST3), of its full copies and of a device that stays listed, and
+// why a published name's paths aren't this person's to change (BR5): a state or a reason that the
+// page doesn't know shows nothing, or another's sentence.
+func TestSidecarPageStatesAreTheSdks(t *testing.T) {
+	for _, page := range []struct {
+		file  string
+		words string
+		sdk   string
+		names string
+		// what the page says for any other
+		other string
+	}{
+		{"Sidecar/Areas/Storage/StorageScreen.cpp", "hstring MovingWords(const urnet::SidecarStorageMoving& moving) {", "sidecar_storage_rules.go",
+			"SidecarStorageMoving", "SidecarStorageMovingNow"},
+		{"Sidecar/Areas/Account/BridgeSignInScreen.cpp", "hstring RulesWords(const std::string& id) {", "sidecar_bridge_sign_in_view_controller.go",
+			"SidecarBridgeRules", "SidecarBridgeRulesDevice"},
+	} {
+		_, words, _ := strings.Cut(StripComments(ReadAppSource(t, page.file)), page.words)
+		words, _, _ = strings.Cut(words, "\n}\n")
+		for _, name := range eachOf(t, sdkSource(t, page.sdk), `(?m)^\s*(`+page.names+`\w+)\s*=\s*"\w+"`) {
+			if name != page.other && !regexp.MustCompile(`== urnet::`+name+`\b`).MatchString(words) {
+				t.Errorf("the sdk can say %s, and %s has no words for it", name, page.file)
+			}
+		}
+	}
+	// a device with a storage of its own has a row that brings its files in, and no sentence that it can't
+	if strings.Contains(StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageScreen.cpp")), "storage_apart_") {
+		t.Error("Storage says that this device's own files can't come in, which its row does (owner decision 1593)")
+	}
+	ProvideRequire(t, "BridgeSignInScreen.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Account/BridgeSignInScreen.cpp")), "RulesWords(now.rules_reason_id)")
+	copies := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageCopiesScreen.cpp"))
+	ProvideRequire(t, "StorageCopiesScreen.cpp", copies, `if (now.holder_locked) items.push_back(WordsItem("locked", Say("storage_copy_holder_locked", holder)));`)
+
+	bring := StripComments(ReadAppSource(t, "Sidecar/Core/StorageBringWords.h"))
+	states := DefinitionBody(t, "StorageBringWords.h", bring, "inline StorageCopyKey StorageCopyKeyOf(std::string_view state) {")
+	for _, match := range regexp.MustCompile(`(?m)^\s*SidecarStorageCopy(\w+)\s*=\s*"(\w+)"`).FindAllStringSubmatch(sdkSource(t, "sidecar_storage_copies_view_controller.go"), -1) {
+		if !strings.HasPrefix(match[1], "Action") && !strings.HasPrefix(match[1], "Group") && !strings.Contains(states, `"`+match[2]+`"`) {
+			t.Errorf("a copy can be %q, and StorageCopyKeyOf has no words for it", match[2])
+		}
+	}
+	devices := StripComments(ReadAppSource(t, "ManageDevicesPresentation.h"))
+	for _, id := range eachOf(t, sdkSource(t, "manage_devices_view_controller.go"), `(?m)^\s*ManageDevicesErrorRemove\w+\s*=\s*"(\w+)"`) {
+		if !strings.Contains(devices, `= "`+id+`";`) {
+			t.Errorf("a device can stay listed for %q, and ManageDevicesPresentation.h has no words for it", id)
 		}
 	}
 }

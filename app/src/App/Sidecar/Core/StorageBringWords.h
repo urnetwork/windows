@@ -91,6 +91,8 @@ inline StorageCopyKey StorageCopyKeyOf(std::string_view state) {
   if (state == "full") return {"storage_copy_full", StorageCopyTakes::Device};
   if (state == "damaged") return {"storage_copy_damaged"};
   if (state == "leaving") return {"storage_copy_leaving"};
+  // no copy: what the storage's old device still has
+  if (state == "left") return {"storage_copy_left"};
   return {};
 }
 

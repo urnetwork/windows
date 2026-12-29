@@ -107,7 +107,7 @@ void TestStorageBringWords() {
     CHECK(Is(StorageBackErrorKey(id), std::string("storage_back_error_") + id));
   }
   CHECK(!StorageBackErrorKey("") && Is(StorageBackErrorKey(kNew), "storage_back_error_retry"));
-  for (const char* id : {"asked", "copying", "current", "behind", "ahead", "full", "damaged", "leaving"}) {
+  for (const char* id : {"asked", "copying", "current", "behind", "ahead", "full", "damaged", "leaving", "left"}) {
     CHECK(Is(StorageCopyKeyOf(id).key, std::string("storage_copy_") + id));
   }
   CHECK(StorageCopyKeyOf("current").takes == StorageCopyTakes::Until);

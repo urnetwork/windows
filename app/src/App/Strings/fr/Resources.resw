@@ -21016,6 +21016,10 @@ vous avons envoyé pour vérifier votre identité.</value>
     <value>Retirer cet appareil ?</value>
     <comment>Device list: the title of the confirmation before a device or hosted proxy is removed. The body says it will be signed out (sessions_confirm_body_no_place); the buttons are Remove and Cancel.</comment>
   </data>
+  <data name="manage_devices_remove_unsigned" xml:space="preserve">
+    <value>L’appareil n’a pas été retiré. Ce n’est pas le vôtre et cet appareil-ci n’a pas pu confirmer le retrait. Réessayez ou demandez à un propriétaire ou à un administrateur.</value>
+    <comment>Device list of a team's network: a person removed a device that isn't their own, and it is still listed. This device has to confirm such a removal for the team, and didn't: their role doesn't let them remove other people's devices, this device isn't let in to the team yet, or they said no when they were asked to confirm. Owner and Admin are roles in the team.</comment>
+  </data>
   <data name="manage_devices_search" xml:space="preserve">
     <value>Rechercher des appareils</value>
     <comment>Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.</comment>
@@ -33510,6 +33514,10 @@ comme il devrait être.</value>
   <data name="storage_finish_first_device" xml:space="preserve">
     <value>Ouvrez URnetwork sur l’appareil que vous avez configuré en premier. Il terminera la configuration de votre stockage privé.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
+  <data name="storage_finishing_writes" xml:space="preserve">
+    <value>Votre stockage est en cours de déplacement. Le dernier envoi se termine.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.</comment>
   </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Les nouveaux fichiers, e-mails et historiques n’y sont pas enregistrés tant qu’il n’y a pas de place. Lire et supprimer restent possibles, et le courrier entrant attend chez ses expéditeurs.</value>

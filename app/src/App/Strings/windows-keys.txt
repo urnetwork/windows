@@ -4464,6 +4464,7 @@ manage_devices_none_connected
 manage_devices_proxy
 manage_devices_remove_failed
 manage_devices_remove_title
+manage_devices_remove_unsigned
 manage_devices_search
 manage_devices_sign_in_required
 manage_devices_this_device
@@ -7096,6 +7097,7 @@ storage_export_stopped
 storage_export_waits
 storage_exporting
 storage_finish_first_device
+storage_finishing_writes
 storage_full_body
 storage_full_on_holder
 storage_home_blocked_device

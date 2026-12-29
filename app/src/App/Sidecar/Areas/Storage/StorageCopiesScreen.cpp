@@ -85,6 +85,8 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
       items.push_back(
           WordsItem("holder", Say("storage_copy_away", holder, InSentence(bot::ClockText(now.away_since_millis)))));
     }
+    // an enclave locks itself: no copy takes its place until the person said that it is gone
+    if (now.holder_locked) items.push_back(WordsItem("locked", Say("storage_copy_holder_locked", holder)));
     const std::wstring next = InSentence(DeviceName(now.take_over_name));
     if (now.take_over_id == urnet::SidecarStorageTakeOverDone) {
       items.push_back(WordsItem("take-over", Say("storage_copy_took_over", next)));
