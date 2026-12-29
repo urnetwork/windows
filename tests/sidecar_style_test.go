@@ -501,3 +501,82 @@ func TestOlderScreensKeepTheGuidesSizes(t *testing.T) {
 		}
 	}
 }
+
+// Sides of 12 that are a part's own and not a pane's or card's edge, by
+// "file words": each is found in its line.
+var paneInsetExceptions = map[string]string{
+	"MainWindow.xaml <muxc:SelectorBar x:Name=\"LeaderboardBoardBar\"": "the bar's items have a side of their own",
+	"MainWindow.xaml <muxc:SelectorBar x:Name=\"PointsSortBar\"":       "the bar's items have a side of their own",
+	"MainWindow.xaml <StackPanel x:Name=\"BonusAppliedChip\"":          "a chip",
+	"MainWindow.xaml <Button x:Name=\"ConnectionsClearFilters\"":       "a small button's own sides",
+	"MainWindow.xaml <Button x:Name=\"InspectorBlockButton\"":          "a small button's own sides",
+	"MainWindow.xaml <Button x:Name=\"InspectorRouteButton\"":          "a small button's own sides",
+	"MainWindow.xaml <Button x:Name=\"InspectorCopyButton\"":           "a small button's own sides",
+	"Onboarding.cpp button.Padding(":                                   "a text button's own sides",
+	"Top200SignSheet.cpp button.Padding(":                              "a small button's own sides",
+	"StatsSheets.cpp chip.Padding(":                                    "a chip",
+	"ProtocolBoard.cpp dragLabel_.Padding(":                            "the label under the pointer while dragging",
+	"WalletPage.cpp pointsIndicatorLabel_.Padding(":                    "a floating label",
+	"UrComponents.cpp rule.Margin(":                                    "the gap around a status strip's rule",
+}
+
+// A pane's edge to its content, and a card's edge to its text, is 16
+// (DESIGNSTYLE): headers, plain rows and button rows take the named inset, and a
+// side of 12 written by hand on a row, a header or a box fails.
+func TestPaneEdgesTakeTheNamedInset(t *testing.T) {
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
+	for _, want := range []string{`<Thickness x:Key="UrPaneInset">16,0</Thickness>`, `<Thickness x:Key="UrPaneInsetTall">16,8</Thickness>`} {
+		if !strings.Contains(appXaml, want) {
+			t.Errorf("App.xaml has no %s", want)
+		}
+	}
+	for _, key := range []string{"UrPaneHeaderStyle", "UrGroupHeaderStyle", "UrPaneRowStyle", "UrPaneRowButtonStyle"} {
+		style := regexp.MustCompile(`(?s)<Style x:Key="` + key + `".*?</Style>`).FindString(appXaml)
+		if !strings.Contains(style, `<Setter Property="Padding" Value="{StaticResource UrPaneInset}" />`) {
+			t.Errorf("App.xaml's %s does not take the pane's inset", key)
+		}
+	}
+	if !strings.Contains(ReadAppSource(t, "UrComponents.h"), "inline constexpr double kPaneInset = 16;") {
+		t.Error("UrComponents.h has no kPaneInset of 16")
+	}
+
+	used := map[string]bool{}
+	check := func(name, found string) {
+		for id := range paneInsetExceptions {
+			file, words, _ := strings.Cut(id, " ")
+			if file == name && strings.Contains(found, words) {
+				used[id] = true
+				return
+			}
+		}
+		t.Errorf("%s writes a side of 12 where the pane's inset stands: %s", name, strings.Join(strings.Fields(found), " "))
+	}
+	// in markup, an element's Padding or Margin with 12 at both sides
+	side := regexp.MustCompile(`\b(?:Padding|Margin)="12,[\d]+(?:,12,\d+)?"`)
+	element := regexp.MustCompile(`<[A-Za-z][^<>]*>`)
+	for name, source := range appSourceFiles(t, ".xaml") {
+		if strings.HasPrefix(name, "Sidecar/") || name == "App.xaml" {
+			continue
+		}
+		for _, found := range element.FindAllString(stripXamlComments(source), -1) {
+			if side.MatchString(found) {
+				check(name, found)
+			}
+		}
+	}
+	// in code, a Padding or Margin call with 12 at both sides, or all round
+	call := regexp.MustCompile(`[\w.\[\]]*\b(?:Padding|Margin)\((?:ThicknessHelper::From(?:Lengths\(12, [^,;]+, 12,|UniformLength\(12\))|Thickness\{12, [^,;]+, 12,)[^;]*;`)
+	for name, source := range appSourceFiles(t, ".cpp") {
+		if strings.HasPrefix(name, "Sidecar/") {
+			continue
+		}
+		for _, found := range call.FindAllString(StripComments(source), -1) {
+			check(name, found)
+		}
+	}
+	for id := range paneInsetExceptions {
+		if !used[id] {
+			t.Errorf("the exception %s is not needed", id)
+		}
+	}
+}

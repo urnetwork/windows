@@ -2088,7 +2088,7 @@ constexpr uint8_t kKillSwitchNoticeOutlineAlpha = 0x59;
 // 40, padding 12; App.xaml), so its bottom is (40 - its height) / 2 above the
 // pane's body; while it is down the stack keeps the place it has under it.
 constexpr double kKillSwitchNoticeHeaderHeight = 40;
-constexpr double kKillSwitchNoticeHeaderPadding = 12;
+constexpr double kKillSwitchNoticeHeaderPadding = urnw::kit::kPaneInset;
 
 std::string ConnectPage::RenderedConnectionStatus() const {
   using Health = urnw::health::State;
@@ -4889,7 +4889,7 @@ bool ConnectPage::PeerListOff() const { return peerLine_.remoteConnected && Sdk(
 
 FrameworkElement ConnectPage::PeersOffRow(hstring const& sentence) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   StackPanel parts;
   parts.Spacing(8);
   TextBlock text;

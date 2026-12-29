@@ -106,7 +106,7 @@ Border Notice(colors::ThemeColor tint, wchar_t const* glyph, bool spinner, UIEle
   Border box;
   box.Background(colors::MakeBrush(colors::WithAlpha(tint, 0x1F)));
   box.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  box.Padding(Thickness{12, 12, 12, 12});
+  box.Padding(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12});
   box.Child(grid);
   return box;
 }

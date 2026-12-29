@@ -914,7 +914,7 @@ UIElement EmojiTagSheet::BuildDraftRow() {
   // a card inside the sheet
   field.Background(colors::SheetCardBrush());
   field.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  field.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  field.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   field.MinHeight(52);
   draftText_ = MakeText(hstring{}, 28, colors::TextBrush());
   draftText_.VerticalAlignment(VerticalAlignment::Center);

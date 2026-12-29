@@ -665,7 +665,7 @@ void SettingsPage::BuildAppearanceRow(Panel const& host) {
   Automation::AutomationProperties::SetFullDescription(appearanceBar_, note.Text());
 
   Border row;
-  row.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   row.BorderBrush(colors::BorderBrush());
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   row.Child(column);
@@ -778,7 +778,7 @@ void SettingsPage::BuildProductUpdatesEmail(Panel const& host) {
   column.Children().Append(productUpdatesError_);
 
   productUpdatesEmailBlock_ = Border();
-  productUpdatesEmailBlock_.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  productUpdatesEmailBlock_.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   productUpdatesEmailBlock_.BorderBrush(colors::BorderBrush());
   productUpdatesEmailBlock_.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   productUpdatesEmailBlock_.Child(column);
@@ -1106,7 +1106,7 @@ void SettingsPage::BuildStayInTouchSection(Panel const& host) {
     SetMarkdownLinkText(text, markdown, 13);
     text.TextWrapping(TextWrapping::Wrap);
     Border box;
-    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
     box.Child(text);
@@ -1163,7 +1163,7 @@ void SettingsPage::BuildSupportContactSection(Panel const& host, bool withGroupH
   SetMarkdownLinkText(text, Localized("if_the_problem_persists_contact_us_at_support_ur"), 13);
   text.TextWrapping(TextWrapping::Wrap);
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   box.Child(text);
@@ -1203,7 +1203,7 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   pastDueNotice_.Severity(InfoBarSeverity::Warning);
   pastDueNotice_.IsClosable(false);
   pastDueNotice_.IsOpen(false);
-  pastDueNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  pastDueNotice_.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   pastDueNotice_.Message(Loc("payment_past_due_notice"));
   // The actions in one row, in substate::PaymentFailedActionsFor's order, so
   // the primary leads: Retry payment while the failing invoice's page is on
@@ -1244,7 +1244,7 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   // warning the user cannot, with Cancel the other plan (ApplyOtherPlan).
   otherPlanNotice_ = InfoBar();
   otherPlanNotice_.IsOpen(false);
-  otherPlanNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  otherPlanNotice_.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       otherPlanNotice_, L"acceptance.account.other-plan");
   // Closed by the user (its close button, not ApplyOtherPlan's own closes): the
@@ -1856,7 +1856,7 @@ void SettingsPage::RenderAuthMethods(rows::FieldState state) {
     // else: bare, it read as a caption floating above the row below it, with
     // neither the 12px inset nor the hairline the rows around it carry.
     Border box;
-    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
     box.Child(note);

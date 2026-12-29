@@ -272,7 +272,7 @@ void TransportBar::BuildVisuals(Grid const& host) {
   }
   root_.HorizontalAlignment(HorizontalAlignment::Stretch);
   root_.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  root_.Padding(Thickness{12, 8, 12, 8});
+  root_.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   root_.Click([this](IInspectable const&, RoutedEventArgs const&) {
     if (onOpen_) onOpen_();
   });

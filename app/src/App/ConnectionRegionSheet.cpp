@@ -12,6 +12,7 @@
 #include "SettingsSheets.h"  // the row kit: MakeSheet / Lookup
 #include "Strings.h"         // Widen
 #include "UrColors.h"
+#include "UrComponents.h"  // kit::kPaneInset
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -38,7 +39,7 @@ TextBlock MakeProse(Panel const& host, hstring const& text, double size) {
   prose.FontSize(size);
   prose.TextWrapping(TextWrapping::Wrap);
   prose.Foreground(colors::MutedBrush());
-  prose.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  prose.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   host.Children().Append(prose);
   return prose;
 }
@@ -93,7 +94,7 @@ void ConnectionRegionBlock::Build() {
 
   picker_ = ComboBox();
   picker_.HorizontalAlignment(HorizontalAlignment::Stretch);
-  picker_.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  picker_.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   picker_.IsEnabled(false);
   automation::AutomationProperties::SetName(picker_, Loc(region::kTitleKey));
   picker_.SelectionChanged([weak = weak_from_this()](auto const&, auto const&) {

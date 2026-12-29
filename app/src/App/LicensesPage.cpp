@@ -96,7 +96,7 @@ void LicensesPage::Build() {
   listState_.FontSize(12);
   listState_.TextWrapping(TextWrapping::Wrap);
   Border stateBox;
-  stateBox.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  stateBox.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   stateBox.BorderBrush(colors::BorderBrush());
   stateBox.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   stateBox.Child(listState_);
@@ -248,7 +248,7 @@ void LicensesPage::AppendRow(Panel const& host, std::size_t index) {
   if (notice) {
     // grows with its notice, never shorter than its neighbours
     parts.root.MinHeight(kRowHeight);
-    parts.root.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    parts.root.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   } else {
     // Height, not MinHeight: one row height per list (UrComponents.h)
     parts.root.Height(kRowHeight);
@@ -355,7 +355,7 @@ void LicensesPage::RenderDetail() {
 
   StackPanel body;
   body.Spacing(12);
-  body.Padding(ThicknessHelper::FromLengths(12, 16, 12, 24));
+  body.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 16, urnw::kit::kPaneInset, 24));
 
   // name, then "version · spdx"
   auto heading = Prose(body, name, 18);
@@ -375,7 +375,7 @@ void LicensesPage::RenderDetail() {
     box.Background(colors::CardBrush());
     box.BorderBrush(colors::AccentBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(2, 0, 0, 0));
-    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
     StackPanel inner;
     auto notice = Prose(inner, H(TrimLicenseBlock(entry.notice)), 14);
     notice.Foreground(colors::TextBrush());
@@ -417,7 +417,7 @@ void LicensesPage::RenderDetail() {
     box.Background(colors::SheetBrush());
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromUniformLength(1));
-    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
     TextBlock text;
     text.Text(H(licenseText));
     text.FontFamily(Media::FontFamily(L"Cascadia Mono, Consolas"));

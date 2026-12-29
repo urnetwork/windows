@@ -11,6 +11,7 @@
 #include "PageContext.h"     // pages::Loc
 #include "SettingsSheets.h"  // rows::Lookup
 #include "UrColors.h"
+#include "UrComponents.h"  // kit::kPaneInset
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;
@@ -70,7 +71,7 @@ void ExtenderPanel::BuildVisuals(Grid const& host) {
   // panel, so there must be nothing here that looks pressable.
   root_ = StackPanel();
   root_.Spacing(4);
-  root_.Padding(Thickness{12, 8, 12, 8});
+  root_.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   root_.HorizontalAlignment(HorizontalAlignment::Stretch);
 
   title_ = MakeLabel(11, mutedBrush_);

@@ -266,7 +266,7 @@ Controls::Border MakePaneRow(double height) {
   // always the same height is precisely the defect this layout answers.
   row.Height(height);
   row.HorizontalAlignment(HorizontalAlignment::Stretch);
-  row.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  row.Padding(ThicknessHelper::FromLengths(kPaneInset, 0, kPaneInset, 0));
   row.BorderBrush(urnw::colors::BorderBrush());
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   return row;
@@ -492,7 +492,7 @@ PaneGroupHeader MakePaneGroupHeader(winrt::hstring const& title, winrt::hstring 
   } else {
     out.root.Height(28);
     out.root.Background(urnw::colors::SheetBrush());
-    out.root.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+    out.root.Padding(ThicknessHelper::FromLengths(kPaneInset, 0, kPaneInset, 0));
   }
 
   Controls::Grid grid;
@@ -756,7 +756,7 @@ Controls::Border MakePaneTableHeader(std::vector<double> const& weights,
   } else {
     header.Height(28);
     header.Background(urnw::colors::SheetBrush());
-    header.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+    header.Padding(ThicknessHelper::FromLengths(kPaneInset, 0, kPaneInset, 0));
   }
 
   Controls::Grid grid;
