@@ -27,6 +27,8 @@
 //   FixedIpBackupEnabled, with the note its reason names under it: "Not used
 //   while Unique IP is on." or "Works with Fixed IP on."; the backup's note,
 //   while it picks, is the section's)
+//   Nearby locations   its switch alone, with no title, over what it does; in
+//                      every mode (owner, 2026-12-29)
 //   Post Quantum       its switch alone, with no title, wherever the sdk says
 //   Encryption         the row is
 //   Reset to defaults, and Done
@@ -91,6 +93,7 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildCarrier();
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildExcluded();
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildBackup();
+  winrt::Microsoft::UI::Xaml::FrameworkElement BuildNearbyLocations();
   winrt::Microsoft::UI::Xaml::FrameworkElement BuildPostQuantum();
   // the pages inside the dialog: the editor, the carriers, the backup places
   void ShowEditor();
@@ -179,6 +182,7 @@ class AdvancedSheet : public std::enable_shared_from_this<AdvancedSheet> {
   // the reason the backup row is greyed, or the section's note
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock backupValue_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch nearbyLocations_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel postQuantumSection_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch postQuantum_{nullptr};
 

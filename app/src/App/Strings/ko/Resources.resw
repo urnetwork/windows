@@ -10733,6 +10733,14 @@
     <value>가장 안정적인 제공업체를 사용합니다</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
   </data>
+  <data name="use_nearby_locations" xml:space="preserve">
+    <value>가까운 위치 사용</value>
+    <comment>The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.</comment>
+  </data>
+  <data name="use_nearby_locations_note" xml:space="preserve">
+    <value>선택한 곳에 사용할 수 있는 제공자가 없으면 같은 지역이나 같은 국가의 제공자를 통해 연결합니다.</value>
+    <comment>The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).</comment>
+  </data>
   <data name="use_on_tv_console_router" xml:space="preserve">
     <value>TV, 게임 콘솔 또는 라우터에서 사용</value>
     <comment>Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.</comment>

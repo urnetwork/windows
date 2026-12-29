@@ -372,6 +372,33 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 	}
 }
 
+// Nearby locations is the editor's switch in every mode, before post-quantum
+// encryption, with its note: the snapshot's value, on by default in the sdk, and
+// the controller's action. The host keeps no value of its own.
+func TestAdvancedNearbyLocationsIsTheEditorsSwitch(t *testing.T) {
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	quitRequireSequence(t, "AdvancedSheet::BuildEditor",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {"),
+		regexp.QuoteMeta("content.Children().Append(BuildBackup());"),
+		regexp.QuoteMeta("content.Children().Append(BuildNearbyLocations());"),
+		regexp.QuoteMeta("content.Children().Append(BuildPostQuantum());"))
+	quitRequireSequence(t, "AdvancedSheet::BuildNearbyLocations",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildNearbyLocations() {"),
+		regexp.QuoteMeta(`Loc("use_nearby_locations"), Loc("use_nearby_locations_note")`),
+		regexp.QuoteMeta("if (!self || self->applying_) return;"),
+		regexp.QuoteMeta("vc.setUseNearbyLocations(on);"))
+	quitRequireSequence(t, "AdvancedSheet::Render",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {"),
+		regexp.QuoteMeta("applying_ = true;"),
+		regexp.QuoteMeta("nearbyLocations_.IsEnabled(read);"),
+		regexp.QuoteMeta("nearbyLocations_.IsOn(snapshot.UseNearbyLocations);"),
+		regexp.QuoteMeta("applying_ = false;"))
+	for _, name := range []string{"SdkHost.cpp", "SdkHost.h", "ConnectPage.cpp"} {
+		quitForbid(t, name, StripComments(ReadAppSource(t, name)), "the switch is the controller's",
+			"UseNearbyLocations", "strict_location")
+	}
+}
+
 // Post-quantum encryption is the editor's last row, a switch of the sdk's
 // controller wherever its snapshot has the row, and no longer one of the
 // drawer's: the profile the page writes leaves it to the sdk's build. The

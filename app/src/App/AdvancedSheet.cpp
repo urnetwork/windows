@@ -352,6 +352,7 @@ FrameworkElement AdvancedSheet::BuildEditor() {
   content.Children().Append(BuildCarrier());
   content.Children().Append(BuildExcluded());
   content.Children().Append(BuildBackup());
+  content.Children().Append(BuildNearbyLocations());
   content.Children().Append(BuildPostQuantum());
 
   HyperlinkButton reset;
@@ -592,6 +593,21 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   return section;
 }
 
+FrameworkElement AdvancedSheet::BuildNearbyLocations() {
+  StackPanel section;
+  nearbyLocations_ = SwitchRow(section, Loc("use_nearby_locations"), Loc("use_nearby_locations_note"));
+  nearbyLocations_.Toggled([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->applying_) return;
+    const bool on = self->nearbyLocations_.IsOn();
+    self->sdk_.PostAdvancedAction("set nearby locations",
+                                  [on](urnet::AdvancedSettingsViewController const& vc) {
+                                    vc.setUseNearbyLocations(on);
+                                  });
+  });
+  return section;
+}
+
 FrameworkElement AdvancedSheet::BuildPostQuantum() {
   postQuantumSection_ = StackPanel();
   postQuantum_ = SwitchRow(postQuantumSection_, Loc("post_quantum_encryption"), hstring{});
@@ -630,6 +646,8 @@ void AdvancedSheet::Render() {
   uniqueIp_.IsEnabled(read);
   residential_.IsOn(snapshot.ResidentialOnly);
   uniqueIp_.IsOn(snapshot.UniqueIp);
+  nearbyLocations_.IsEnabled(read);
+  nearbyLocations_.IsOn(snapshot.UseNearbyLocations);
   // the row is there wherever the sdk says it is
   postQuantumSection_.Visibility(snapshot.PostQuantumEncryptionAvailable ? Visibility::Visible
                                                                         : Visibility::Collapsed);
