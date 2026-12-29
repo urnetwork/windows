@@ -143,3 +143,14 @@ func TestSidecarReadableSignIns(t *testing.T) {
 	ProvideRequire(t, "SidecarHost.cpp", StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp")),
 		"view.daemon.readableSignIns = *hold.readable_sign_ins;", "daemon->retry();")
 }
+
+// The same message again is refused with when it went, and one button of its own sends it once
+// more.
+func TestSidecarMailSentBefore(t *testing.T) {
+	const name = "Burner/ComposeScreen.cpp"
+	page := gapsSource(t, name)
+	refused := MemberBody(t, name, page, "void AddRefused(std::vector<kit::Item>& told) {")
+	ProvideRequireOrder(t, "AddRefused", refused, `"MAIL_SENT_BEFORE"`, `Say("mail_sent_before"`,
+		"held_.sent_before_ms", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();", "return;",
+		`Loc("burner_not_sent")`)
+}

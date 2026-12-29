@@ -535,6 +535,18 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       AddSaid(told, "state", Loc("burner_send_busy"), kit::Tone::Caution);
       return;
     }
+    if (held_.error_id == "MAIL_SENT_BEFORE") {
+      // sending it once more is a press of its own, and Send says the same again
+      AddSaid(told, "state", Say("mail_sent_before", InSentence(DateTimeText(held_.sent_before_ms))),
+              kit::Tone::Caution);
+      told.push_back({.key = "state-anyway",
+                      .part = kit::Actions{{{.label = Loc("mail_send_again_anyway"),
+                                             .run = [this] {
+                                               Act([](const Compose& compose) { compose.sendAnyway(); });
+                                             },
+                                             .enabled = !held_.sending}}}});
+      return;
+    }
     AddSaid(told, "state", Loc("burner_not_sent"), kit::Tone::Danger);
     told.push_back({.key = "state-more", .part = kit::Note{SendRefusalText(held_.error_id)}});
   }
