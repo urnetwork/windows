@@ -255,7 +255,7 @@ func TestCommandLineIsNeverLoggedRaw(t *testing.T) {
 // url, the Return, a key of an attempt and the link's query identify one. The Solana error
 // callback is given the bridge page's own English (pageText) next to the message the person
 // sees: SdkHost logs it as one bounded line only when a Solana flow takes the answer, as the
-// sso callback logs its error once it matched (solana_wallet_test.go).
+// sso callback logs its error's code once it matched (solana_wallet_test.go, log_text_test.go).
 var authLinkLogSink = regexp.MustCompile(`\b(?:Log(?:Info|Warn|Error|Debug)|OutputDebugString[AW]?|on_error|on_solana_error)\s*\(`)
 
 // Names that hold a link, or a value taken from one, wherever they stand alone.

@@ -6,6 +6,8 @@
 
 #include <iterator>
 
+#include "LogText.h"
+
 namespace urnw::solana {
 
 FailureText FailureTextFor(std::string_view messageKey, std::string_view walletName) {
@@ -37,11 +39,12 @@ FailureText FailureTextFor(std::string_view messageKey, std::string_view walletN
 }
 
 std::string PageTextLogLine(std::string_view pageText) {
+  const std::string text = LogText(pageText);
   std::string line;
-  for (const char c : pageText.substr(0, kPageTextLogBytes)) {
+  for (const char c : std::string_view(text).substr(0, kPageTextLogBytes)) {
     line.push_back(0x20 <= c && c <= 0x7e ? c : '?');
   }
-  if (pageText.size() > kPageTextLogBytes) line += "...";
+  if (text.size() > kPageTextLogBytes) line += "...";
   return line;
 }
 

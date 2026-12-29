@@ -47,10 +47,10 @@ struct FailureText {
 // none drops a name it got.
 FailureText FailureTextFor(std::string_view messageKey, std::string_view walletName);
 
-// The bridge page's own English as one log line: each byte outside printable
-// ASCII reads as '?', so no line break or control character reaches the log,
-// and text past kPageTextLogBytes is cut, ending in "...". It came off a link
-// any program can fire at the app.
+// The bridge page's own English as one log line: an address in it reads as "..."
+// (LogText.h), each byte outside printable ASCII reads as '?', so no line break or
+// control character reaches the log, and text past kPageTextLogBytes is cut,
+// ending in "...". It came off a link any program can fire at the app.
 std::string PageTextLogLine(std::string_view pageText);
 
 }  // namespace urnw::solana
