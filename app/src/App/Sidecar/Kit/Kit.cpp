@@ -21,6 +21,7 @@
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "Sidecar/Core/LeftToRight.h"
@@ -2814,8 +2815,9 @@ void StreamedText::Show(const std::string& key, const ListText& text) {
 namespace {
 
 // Where every dialog of the sidecar's starts: the button that closes it has the kit's
-// shape, as the one beside it does.
-controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title) {
+// shape, as the one beside it does, and a click outside does what that button does.
+controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title,
+                                   dismiss::Dismissal dismissal = {}) {
   controls::ContentDialog dialog;
   dialog.XamlRoot(root);
   theme::Track(dialog);
@@ -2826,6 +2828,7 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
   // Windows fills a default button with its own accent, whatever style it was given; and
   // Enter in a field of a sheet must not press Cancel
   dialog.DefaultButton(controls::ContentDialogButton::None);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -2861,7 +2864,10 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
                                    const std::shared_ptr<Column>& column, Action action,
                                    std::function<void()> closed, const FrameworkElement& body) {
   std::shared_ptr<Sheet> sheet(new Sheet());
-  sheet->dialog_ = MakeDialog(root, title);
+  sheet->dialog_ = MakeDialog(root, title, {.allowed = [weak = std::weak_ptr<Sheet>(sheet)] {
+                                const auto self = weak.lock();
+                                return !self || self->canLeave_;
+                              }});
   sheet->working_ = controls::ProgressBar();
   sheet->working_.IsIndeterminate(true);
   Grid workingPlace;
