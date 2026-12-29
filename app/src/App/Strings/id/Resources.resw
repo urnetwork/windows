@@ -6931,8 +6931,8 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
   <data name="plan_change_bank_confirm" xml:space="preserve">
-    <value>Bank Anda ingin mengonfirmasi pembayaran ini. Selesaikan di browser, lalu kembali ke sini.</value>
-    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+    <value>Selesaikan pembayaran ini di browser, lalu kembali ke sini.</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.</comment>
   </data>
   <data name="plan_change_credit" xml:space="preserve">
     <value>Kami mengurangi {} untuk hari yang belum terpakai di bulan Anda.</value>
@@ -6969,10 +6969,6 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
   <data name="plan_terms_first_year_billed_today" xml:space="preserve">
     <value>{0} ditagih hari ini untuk tahun pertama Anda, lalu {1}/tahun. Batalkan kapan saja.</value>
     <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
-  </data>
-  <data name="plan_terms_first_year_price" xml:space="preserve">
-    <value>{0} untuk tahun pertama Anda, lalu {1}/tahun. Batalkan kapan saja.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.other" xml:space="preserve">
     <value>{0} hari gratis, lalu {1}/tahun. Batalkan kapan saja.</value>
@@ -10401,6 +10397,30 @@ sebagaimana mestinya.</value>
   <data name="trial_question_not_now_notice" xml:space="preserve">
     <value>Anda tidak ditagih apa pun. Anda memakai paket gratis.</value>
     <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge" xml:space="preserve">
+    <value>Jika Anda membayar sekarang, {} ditagih hari ini, lalu setiap tahun.</value>
+    <comment>Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_now" xml:space="preserve">
+    <value>Bayar {} sekarang</value>
+    <comment>Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_time" xml:space="preserve">
+    <value>Anda dapat memulai uji coba gratis lagi setelah {}.</value>
+    <comment>First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.</comment>
+  </data>
+  <data name="trial_refused_pay_title" xml:space="preserve">
+    <value>Bayar {} hari ini, tanpa uji coba gratis?</value>
+    <comment>Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.</comment>
+  </data>
+  <data name="trial_refused_try_after" xml:space="preserve">
+    <value>Uji coba gratis terlalu sering dimulai dalam 24 jam terakhir. Anda dapat memulainya lagi setelah {}. Anda tidak ditagih apa pun, dan uji coba gratis Anda masih tersedia.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.</comment>
+  </data>
+  <data name="trial_refused_wait" xml:space="preserve">
+    <value>Tunggu uji coba gratis</value>
+    <comment>Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.</comment>
   </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>UR Pro akan diperpanjang pada hari itu. Anda dapat membatalkan kapan saja sebelum itu.</value>
