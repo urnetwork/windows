@@ -250,11 +250,14 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
                                             SdkHost& sdk, SubscriptionBalanceStore& balance,
                                             CryptoInvoiceStore& invoice, bool freeRefresh);
 
-  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
+  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion, PayNowQuestion };
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
   // `skipTrial`: the yearly plan is charged now, without its free trial.
   void BeginCheckout(bool skipTrial = false);
+  // Before a year paid without its free trial, once the server refused to start that
+  // trial: asks with today's price. False when there is nothing to ask.
+  bool AskPayNow();
   // ---- crypto (crypto-pay CONTRACT §6) ----
   // The method row from the balance's coins (cryptopay::PaymentTabsFor),
   // keeping the selection, or the device's remembered method until one is
@@ -396,6 +399,13 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::Button trialPayButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button trialOtherWayButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button trialNotNowButton_{nullptr};
+  // AskPayNow's page, and its yes for the checkout it starts
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel payNowPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock payNowTitle_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock payNowTime_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock payNowCharge_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button payNowButton_{nullptr};
+  bool payNowAgreed_ = false;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock checkoutErrorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button subscribeButton_{nullptr};

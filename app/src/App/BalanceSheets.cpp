@@ -33,6 +33,7 @@
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
+#include "OfferCard.h"  // PaidTodayTerms
 #include "PageContext.h"  // pages::HostedProxiesPartOfPro
 #include "Paths.h"
 #include "PricePresentation.h"
@@ -214,6 +215,13 @@ TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush = nu
   if (brush) tb.Foreground(brush);
   if (wrap) tb.TextWrapping(TextWrapping::Wrap);
   return tb;
+}
+
+// A free trial that was started too often, by the sdk's reading of a refusal: when it
+// can start again, in the reader's language and time. nullopt for any other refusal.
+std::optional<hstring> TrialLimitLine(std::optional<urnet::StripeRefusedStart> const& refused) {
+  if (!refused || refused->line != urnet::StripeRefusedStartLineTrial) return std::nullopt;
+  return hstring{Format("trial_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
 }
 
 ContentDialog MakeDialog(XamlRoot const& root, hstring const& title,
@@ -1154,6 +1162,41 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   trialPanel_.Children().Append(trialNotNowButton_);
   content.Children().Append(trialPanel_);
 
+  // ---- the question before a year paid without its refused trial (AskPayNow) ----
+  payNowPanel_ = StackPanel();
+  payNowPanel_.Spacing(12);
+  payNowPanel_.Visibility(Visibility::Collapsed);
+  payNowTitle_ = MakeText(hstring{}, 22, colors::TextBrush(), true);
+  payNowTitle_.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
+  payNowPanel_.Children().Append(payNowTitle_);
+  payNowTime_ = MakeText(hstring{}, 14, colors::TextBrush(), true);
+  payNowPanel_.Children().Append(payNowTime_);
+  payNowCharge_ = MakeText(hstring{}, 14, colors::TextBrush(), true);
+  automation::AutomationProperties::SetAutomationId(payNowCharge_, L"acceptance.upgrade.pay-now-question");
+  payNowPanel_.Children().Append(payNowCharge_);
+  payNowButton_ = Button();
+  payNowButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  if (auto style = AccentButtonStyle()) payNowButton_.Style(*style);
+  automation::AutomationProperties::SetAutomationId(payNowButton_, L"acceptance.upgrade.pay-now-question.pay");
+  payNowButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->page_ != Page::PayNowQuestion) return;
+    self->ShowPage(Page::Products);
+    self->payNowAgreed_ = true;
+    self->BeginCheckout(/*skipTrial=*/true);
+  });
+  payNowPanel_.Children().Append(payNowButton_);
+  Button payNowWait;
+  payNowWait.Content(winrt::box_value(Loc("trial_refused_wait")));
+  payNowWait.HorizontalAlignment(HorizontalAlignment::Stretch);
+  automation::AutomationProperties::SetAutomationId(payNowWait, L"acceptance.upgrade.pay-now-question.wait");
+  payNowWait.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (self && self->page_ == Page::PayNowQuestion) self->ShowPage(Page::Products);
+  });
+  payNowPanel_.Children().Append(payNowWait);
+  content.Children().Append(payNowPanel_);
+
   // ---- the paid coin invoice's refund code, under the success page (and the
   // timeout page, which a paid invoice can reach while the plan is read
   // again), until the sheet closes: the server keeps the code only as a keyed
@@ -1309,6 +1352,8 @@ void UpgradeSheet::ShowPage(Page page) {
                                                  : Visibility::Collapsed);
   trialPanel_.Visibility(page == Page::TrialQuestion ? Visibility::Visible
                                                      : Visibility::Collapsed);
+  payNowPanel_.Visibility(page == Page::PayNowQuestion ? Visibility::Visible
+                                                       : Visibility::Collapsed);
   // a paid coin invoice's refund code on the page that follows it, the success
   // page (or the timeout page while the plan is read again), until the sheet
   // closes; never on a card's
@@ -1351,8 +1396,35 @@ void UpgradeSheet::RefuseForGuest() {
   dialog_.Hide();
 }
 
+// "Skip the trial and pay now" once the server refused to start the free trial (owner
+// 2026-12-29): the button stays, and first says what is charged today, on a page of this
+// dialog. Whether to ask is the sdk's rule, whose api keeps the refused trial whichever
+// page started it. True while the question is up; its yes starts the checkout, and
+// waiting or closing the sheet buys nothing.
+bool UpgradeSheet::AskPayNow() {
+  const BalanceSnapshot snapshot = balance_.Current();
+  const OfferPage page = OfferPageFor(snapshot.offer, snapshot.tier);
+  const std::optional<urnet::StripePayNowQuestion> question =
+      sdk_.api().stripePayNowQuestion(page.firstCharge, page.offer ? page.renewal : page.firstCharge);
+  if (!question) return false;
+  const std::wstring today = Widen(FormatMoney(page.firstCharge, page.currency));
+  payNowTitle_.Text(hstring{Format("trial_refused_pay_title", today)});
+  const bool timed = question->retry_time_unix_millis != 0;
+  payNowTime_.Visibility(timed ? Visibility::Visible : Visibility::Collapsed);
+  payNowTime_.Text(timed ? hstring{Format("trial_refused_pay_time",
+                                          Widen(FormatLocalDateTime(question->retry_time_unix_millis)))}
+                         : hstring{});
+  payNowCharge_.Text(question->first_year ? PaidTodayTerms(page)
+                                          : hstring{Format("trial_refused_pay_charge", today)});
+  payNowButton_.Content(winrt::box_value(hstring{Format("trial_refused_pay_now", today)}));
+  ShowPage(Page::PayNowQuestion);
+  return true;
+}
+
 void UpgradeSheet::BeginCheckout(bool skipTrial) {
   if (checkingOut_ || !sdk_.IsLoggedIn()) return;
+  // after a refused trial, today's charge gets a yes of its own
+  if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;
   checkingOut_ = true;
   hostedFallbackTried_ = false;
   purchaseEmitted_ = false;
@@ -1400,8 +1472,8 @@ void UpgradeSheet::RequestPaymentSheet() {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().stripePaymentSheet(
-      args, [queue, weak, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
-                                            std::optional<std::string> err) {
+      args, [queue, weak, plan = args.plan, trial = plans_.Yearly() && !skipTrial_](
+                std::optional<urnet::StripePaymentSheetResult> result, std::optional<std::string> err) {
         // the intent to confirm: the SetupIntent for the yearly plan's trial (it
         // defers the charge), the PaymentIntent for a plan charged now
         std::string clientSecret;
@@ -1424,6 +1496,10 @@ void UpgradeSheet::RequestPaymentSheet() {
                 ? std::optional<PaymentRefusalText>(
                       PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
+        const std::optional<hstring> trialLimit =
+            result && result->error
+                ? TrialLimitLine(urnet::stripePaymentSheetRefusedStart(result->error, trial))
+                : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
             clientSecret = *result->setup_intent_client_secret;
@@ -1437,7 +1513,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         }
         if (err) LogWarn("upgrade: payment sheet failed: {}", *err);
         queue.TryEnqueue([weak, clientSecret, publishableKey, payUrl, subscriptionId, refusal,
-                          refusalCode, endsAttempt] {
+                          refusalCode, endsAttempt, trialLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1446,6 +1522,11 @@ void UpgradeSheet::RequestPaymentSheet() {
           }
           if (endsAttempt) {
             self->RefuseCardAtStage(refusalCode, *endsAttempt);
+            return;
+          }
+          if (trialLimit) {
+            // every later stage would be refused as well
+            self->ShowCheckoutError(*trialLimit);
             return;
           }
           if (clientSecret.empty() || publishableKey.empty() || payUrl.empty()) {
@@ -1607,7 +1688,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().createStripeCheckoutSession(
-      args, [queue, weak, embedded](
+      args, [queue, weak, embedded, trial = plans_.Yearly() && !skipTrial_](
                 std::optional<urnet::StripeCreateCheckoutSessionResult> result,
                 std::optional<std::string> err) {
         // the api callback runs on an sdk thread; decide on the ui thread
@@ -1621,6 +1702,8 @@ void UpgradeSheet::RequestSession(bool embedded) {
                     : PurchaseRefusal::PaymentError;
         const std::string refusalCode =
             refused ? result->error->code.value_or(std::string()) : std::string();
+        const std::optional<hstring> trialLimit =
+            refused ? TrialLimitLine(urnet::stripeCheckoutRefusedStart(result->error, trial)) : std::nullopt;
         const std::string url =
             result && result->checkout_url ? *result->checkout_url : std::string();
         const std::string clientSecret =
@@ -1636,7 +1719,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const callwords::Words callFailure =
             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, callFailed, callFailure, refusal] {
+                          sessionId, callFailed, callFailure, refusal, trialLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1648,6 +1731,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             // a refusal of the card itself ends the attempt here: an embedded
             // session's does not fall through to the hosted one
             self->RefuseCardAtStage(refusalCode, refusalText);
+            return;
+          }
+          if (trialLimit) {
+            self->ShowCheckoutError(*trialLimit);
             return;
           }
           // the session this attempt goes on with; a fallback's replaces it
