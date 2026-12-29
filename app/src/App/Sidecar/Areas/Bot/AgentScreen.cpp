@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/SessionAccess.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Settings/SkillLibrary.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -198,11 +199,12 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     return all;
   }
 
-  // Who started it, then a row for each thing it has: how many and the way to them, or
-  // that there are none.
+  // Whether its session uses the skill library, under its model, and who started it. Then a row
+  // for each thing it has: how many and the way to them, or that there are none.
   kit::Group PartsOf(const Snapshot& now) {
     const urnet::SidecarAgentFacts& facts = *now.facts;
     kit::Group group;
+    AddSkillLibrary(group, now);
     AddStarted(group, facts);
 
     const std::vector<urnet::SidecarAgentSummary>& summaries = ValuesOf(now.summaries);
@@ -236,6 +238,20 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
                             .press = [this, id = facts.open_agent_id] { context().open({"T31", id}); }});
     }
     return group;
+  }
+
+  void AddSkillLibrary(kit::Group& group, const Snapshot& now) {
+    if (!now.can_set_skill_library) return;
+    const hstring problem = settings::SkillLibraryProblem(now.skill_library_error_id, now.skill_library_error_text);
+    group.rows.push_back({.key = "skill-library",
+                          .title = Loc("skill_library_title"),
+                          .supporting = problem,
+                          .supportingTone = kit::Tone::Danger,
+                          .end = kit::End::Switch(now.skill_library_on,
+                                                  [this](bool on) {
+                                                    Act([on](const Controller& c) { c.setSkillLibraryOn(on); });
+                                                  }),
+                          .says = problem});
   }
 
   void AddStarted(kit::Group& group, const urnet::SidecarAgentFacts& facts) {
@@ -446,6 +462,7 @@ Snapshot Sample() {
   snapshot.run_count = 2;
   snapshot.can_message = true;
   snapshot.can_end = true;
+  snapshot.can_set_skill_library = true;
   return snapshot;
 }
 
@@ -508,6 +525,12 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   thread.thread_read = SampleRead(urnet::SidecarReadContent);
   thread.thread = SampleThread();
   add("bot.agent-thread", MakesAgent(thread));
+  // its session's skill library
+  Snapshot library = Sample();
+  library.skill_library_on = true;
+  add("bot.agent-library", MakesAgent(library));
+  library.skill_library_error_id = urnet::SidecarStaleOffline;
+  add("bot.agent-library-not-saved", MakesAgent(library));
   // its email address
   const auto addAddress = [&add](const char* name, Snapshot sample, AddressSnapshot address) {
     add(name, MakesAgent(std::move(sample), {}, std::nullopt, std::move(address)));
@@ -522,7 +545,7 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   addAddress("bot.agent-address-refused", Sample(), SampleAgentAddress(urnet::SidecarAgentMailAddressRefused));
   Snapshot retired = Sample();
   retired.facts->retired = true;
-  retired.can_message = retired.can_end = false;
+  retired.can_message = retired.can_end = retired.can_set_skill_library = false;
   addAddress("bot.agent-address-ended", retired, SampleAgentAddress(urnet::SidecarAgentMailAddressOwn));
   // who may use it
   const auto addAccess = [&add](const char* name, AccessSnapshot access) {
@@ -565,7 +588,7 @@ void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedL
   add("bot.agent-ending", MakesAgent(ending));
   // the network couldn't be told yet
   Snapshot ended = Sample();
-  ended.can_end = ended.can_message = false;
+  ended.can_end = ended.can_message = ended.can_set_skill_library = false;
   ended.end_outcome = urnet::SidecarAgentEndDone;
   add("bot.agent-ended", MakesAgent(ended));
   Snapshot unsure = Sample();

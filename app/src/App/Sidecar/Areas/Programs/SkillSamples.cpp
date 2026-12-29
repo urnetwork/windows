@@ -4,6 +4,7 @@
 #include "Sidecar/Areas/Programs/SkillSamples.h"
 
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "Sidecar/Areas/Programs/LeavingSamples.h"
@@ -197,6 +198,37 @@ urnet::SidecarSkillsSnapshot SampleSkillsNotYet() {
   for (auto& category : *snapshot.categories) {
     for (auto& skill : *category.skills) skill.is_imported = skill.has_update = false;
   }
+  return snapshot;
+}
+
+urnet::SidecarSkillsSnapshot SampleSkillSearch(const char* libraryState) {
+  urnet::SidecarSkillsSnapshot snapshot = SampleSkillsNotYet();
+  snapshot.install_state.clear();
+  snapshot.search = "table";
+  snapshot.categories = urnet::SidecarSkillCategoryList{snapshot.categories->at(1)};
+  snapshot.match_count = 1;
+  const bool failed = std::string_view(libraryState) == urnet::SidecarReadFailed;
+  snapshot.library_read = SampleRead(libraryState, urnet::SidecarStaleNone, failed);
+  if (std::string_view(libraryState) != urnet::SidecarReadContent) return snapshot;
+  urnet::SidecarLibrarySkill skill;
+  skill.key = skill.name = "table-to-chart";
+  skill.description = "Draws a chart from a table, and picks its kind by what the columns hold.";
+  skill.repository = "acme/chart-skills";
+  skill.license = "MIT";
+  urnet::SidecarLibrarySkill getting = skill;
+  getting.key = getting.name = "table-merge";
+  getting.description = "Joins two tables whose names for one thing differ.";
+  getting.getting = true;
+  urnet::SidecarLibrarySkill owned = skill;
+  owned.key = owned.name = "table-tidy";
+  owned.description = "One row for each thing, one column for each fact.";
+  owned.license = "Apache-2.0";
+  owned.is_owned = true;
+  urnet::SidecarLibrarySkill refused = skill;
+  refused.key = refused.name = "table-of-contents";
+  refused.description = "Writes the table of contents of a long document.";
+  refused.error_id = urnet::SidecarSkillLibraryErrorNotAllowed;
+  snapshot.library_skills = urnet::SidecarLibrarySkillList{skill, getting, owned, refused};
   return snapshot;
 }
 

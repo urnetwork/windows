@@ -1,5 +1,6 @@
-// The skills: the person's imports, then the release's own by category (T54); one of them
-// or a link's, whole before it is imported (T55, T56).
+// The skills: the person's imports, then the release's own by category, and with a search what
+// SkillHub's library on this device has (T54); one of them or a link's, whole before it is
+// imported (T55, T56).
 //
 // UI thread only.
 //

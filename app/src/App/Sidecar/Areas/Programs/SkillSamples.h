@@ -13,6 +13,8 @@ urnet::SidecarSkillsSnapshot SampleSkills();
 urnet::SidecarSkillsSnapshot SampleFailedSkills();
 // While nobody can get one, and so of a person who has none.
 urnet::SidecarSkillsSnapshot SampleSkillsNotYet();
+// A search, with how it stands in SkillHub's library: a SidecarRead* value.
+urnet::SidecarSkillsSnapshot SampleSkillSearch(const char* libraryState);
 
 urnet::SidecarSkillGetSnapshot SampleSkillGet();
 urnet::SidecarSkillGetSnapshot SampleSkillReview();

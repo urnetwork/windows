@@ -897,6 +897,7 @@
     <ClInclude Include="Sidecar\Core\StorageEnclaveWords.h" />
     <ClInclude Include="Sidecar\Core\AssistantsWords.h" />
     <ClInclude Include="Sidecar\Core\RecordEraseWords.h" />
+    <ClInclude Include="Sidecar\Core\SkillLibraryWords.h" />
     <ClInclude Include="Sidecar\Core\TemplateRepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\FoldersWords.h" />
     <ClInclude Include="Sidecar\Core\StorageLineWords.h" />
@@ -1471,6 +1472,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\RecordEraseScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SkillLibraryScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalFiles.h" />
     <ClInclude Include="Sidecar\Areas\Settings\ConnectionsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Settings\HarnessFiles.h" />
@@ -1487,6 +1489,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\ConnectionReplaces.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\SkillLibrary.h" />
     <ClInclude Include="Sidecar\Areas\Settings\RemovedDeletions.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsToConfirm.h" />
   </ItemGroup>
