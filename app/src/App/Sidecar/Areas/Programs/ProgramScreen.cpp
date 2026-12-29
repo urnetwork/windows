@@ -143,8 +143,11 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     if (now) {
       SetTitle(NameText(ProgramOf(*now).name));
       // the form says why its run didn't start
-      if (!shown_->failed.empty() && (shown_->sheet != urnet::SidecarProgramSheetRun || away_)) items.push_back({.key = "failed", .part = kit::Note{Loc("connected_apps_unconfirmed")}});
+      // one that was not kept is said on its own card
+      if (!shown_->failed.empty() && shown_->failed != urnet::SidecarProgramActKeep &&
+          (shown_->sheet != urnet::SidecarProgramSheetRun || away_)) items.push_back({.key = "failed", .part = kit::Note{Loc("connected_apps_unconfirmed")}});
       if (now->partial || shown_->status_failed) items.push_back({.key = "partial", .part = kit::Note{Loc("programs_partial")}});
+      if (now->not_checked) AddNotChecked(items, *now->not_checked);
       items.push_back({.key = "now", .part = NowOf(*now)});
       if (!now->import_name.empty()) {
         items.push_back({.key = "import-apart", .part = kit::Note{Loc("programs_import_runs_apart")}});
@@ -244,6 +247,61 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     const std::string started = shown_ ? shown_->started_run_id : std::string();
     if (started.empty() || std::exchange(started_, started) == started) return;
     OpenRunOf(started);
+  }
+
+  // ---- a newest text that nobody checked ----
+
+  static std::wstring RemovedDevice(const std::string& name) {
+    return name.empty() ? InSentence(Loc("programs_removed_device")) : InSentence(name);
+  }
+
+  // The program is off until the person keeps a text: the one a removed device wrote,
+  // which they then trust again, or the one before it.
+  void AddNotChecked(std::vector<kit::Item>& items, const urnet::SidecarProgramNotChecked& off) {
+    items.push_back({.key = "off-title", .part = kit::SectionTitle{Loc("programs_not_checked_title")}});
+    items.push_back({.key = "off-body",
+                     .part = kit::Note{Say("programs_not_checked_body", RemovedDevice(off.device_name))}});
+    kit::Group group;
+    for (const auto& text : ValuesOf(off.texts)) {
+      std::vector<hstring> lines;
+      if (!text.description.empty()) lines.push_back(NameText(text.description));
+      lines.push_back(Say("programs_text_saved", InSentence(DateTimeText(text.saved_at_millis)),
+                          RemovedDevice(text.device_name)));
+      if (text.not_checked) lines.push_back(Loc("programs_text_not_checked"));
+      kit::Row row{.key = "text:" + text.version,
+                   .title = NameText(text.name),
+                   .whole = true,
+                   .supporting = RowLines(lines)};
+      if (Makes(urnet::SidecarProgramActKeep) && shown_->making_key == text.version) {
+        row.end = kit::End::Busy(Loc("programs_keep"));
+      } else {
+        row.end = kit::End::Act({.label = Loc("programs_keep"),
+                                 .run = [this, text] { AskKeep(text); },
+                                 .enabled = shown_->making.empty()});
+      }
+      group.rows.push_back(std::move(row));
+    }
+    if (group.rows.empty()) {
+      items.push_back({.key = "off-elsewhere", .part = kit::Note{Loc("programs_not_checked_elsewhere")}});
+    } else {
+      items.push_back({.key = "off-texts", .part = std::move(group)});
+    }
+    if (shown_->failed == urnet::SidecarProgramActKeep) {
+      AddSaid(items, "off-failed", Loc("programs_keep_failed"), kit::Tone::Caution);
+    }
+  }
+
+  // The question says which plans of the person's own are chosen again with it.
+  void AskKeep(const urnet::SidecarProgramText& text) {
+    std::vector<hstring> lines{Loc("programs_keep_body")};
+    for (const auto& plan : ValuesOf(text.plans)) {
+      lines.push_back(Say("programs_keep_plan", InSentence(plan.agent), InSentence(plan.model)));
+    }
+    Ask({.title = Loc("programs_keep_title"),
+         .text = RowLines(lines),
+         .action = {.label = Loc("programs_keep"), .run = [this, version = text.version] {
+                      Act([version](const Controller& c) { c.keepText(version); });
+                    }}});
   }
 
   // ---- what it does now ----
@@ -485,7 +543,11 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     kit::Row row{.key = "T18", .title = Loc("programs_schedule"), .end = kit::End::Go()};
     if (now.times) {
       const int64_t saved = now.times->month_saving_nano_usd;
-      const hstring facts = FactsLine({NextRunWords(now.times->paused, now.times->next_run_at_millis),
+      // one that a removed device set up is off: there is no next run
+      const hstring next = now.times->off_device_id.empty()
+                               ? NextRunWords(now.times->paused, now.times->next_run_at_millis)
+                               : Say("programs_schedule_off_removed", RemovedDevice(now.times->off_device_name));
+      const hstring facts = FactsLine({next,
                                        saved == 0 ? hstring{} : Say("programs_local_month_saving", SpentIn(saved))});
       row.supporting = RowLines({facts, ScheduleOutcomeWords(*now.times)});
     } else {
@@ -549,7 +611,9 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     }
     for (const auto& link : ValuesOf(now.links)) {
       group.rows.push_back(RowOf(link));
-      if (LinkForOf(link.audience) != LinkFor::Unsaid) group.rows.push_back(AudienceRow(link, now.can_share));
+      if (LinkForOf(link.audience) != LinkFor::Unsaid || !link.off_device_id.empty()) {
+        group.rows.push_back(AudienceRow(link, now.can_share));
+      }
     }
     items.push_back({.key = "about-title", .part = kit::SectionTitle{Loc("programs_about")}});
     items.push_back({.key = "about", .part = std::move(group)});
@@ -576,8 +640,11 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   // any account can be left to the network's members only, and never the other way.
   kit::Row AudienceRow(const urnet::SidecarProgramLink& shared, bool canShare) {
     const LinkFor who = LinkForOf(shared.audience);
-    const hstring now = shared.audience_now == shared.audience ? hstring{}
-                        : shared.audience_now.empty()          ? Loc("programs_share_closed")
+    // one that a removed device changed is closed for that reason, and no other
+    const hstring now = !shared.off_device_id.empty()
+                            ? Say("programs_share_off_removed", RemovedDevice(shared.off_device_name))
+                        : shared.audience_now == shared.audience ? hstring{}
+                        : shared.audience_now.empty()            ? Loc("programs_share_closed")
                                                                : Loc("programs_share_held");
     kit::Row row{.key = "audience:" + shared.key,
                  .title = Loc("programs_audience"),
@@ -743,6 +810,33 @@ void AddProgram(Areas& areas, std::shared_ptr<RunLink> link) {
   add("programs.program", SampleProgram(),
       [](ProgramScreen& screen) { screen.ShowMemory(settings::SampleMemory()); });
   add("programs.program-idle", SampleIdleProgram());
+  auto off = SampleIdleProgram();
+  off.page->can_run = false;
+  urnet::SidecarProgramNotChecked unread;
+  unread.device_id = "d3";
+  unread.device_name = "Workstation";
+  urnet::SidecarProgramText newest;
+  newest.version = "8";
+  newest.device_id = "d3";
+  newest.device_name = "Workstation";
+  newest.saved_at_millis = 1'797'000'000'000;
+  newest.not_checked = true;
+  newest.name = "Port the parser";
+  newest.description = "Moves the parser to the new grammar.";
+  urnet::SidecarProgramTextPlan plan;
+  plan.agent = "coder";
+  plan.model = "Qwen3.8 27B";
+  newest.plans = urnet::SidecarProgramTextPlanList{plan};
+  urnet::SidecarProgramText older = newest;
+  older.version = "7";
+  older.device_name = "";
+  older.not_checked = false;
+  older.plans.reset();
+  unread.texts = urnet::SidecarProgramTextList{newest, older};
+  off.page->not_checked = unread;
+  add("programs.program-not-checked", off);
+  off.page->not_checked->texts.reset();
+  add("programs.program-not-checked-elsewhere", std::move(off));
   add("programs.program-runs", SampleProgram(), [](ProgramScreen& screen) { screen.ShowRuns(); });
   add("programs.program-drawing", SampleProgram(), [](ProgramScreen& screen) { screen.ShowDrawing(); });
   add("programs.program-run", SampleRunForm());

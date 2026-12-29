@@ -87,3 +87,23 @@ func TestSidecarShortenedLog(t *testing.T) {
 		`Say("team_audit_decided_signed"`, `Loc("team_audit_decided_recovery")`,
 		`Say("team_audit_decided_list"`)
 }
+
+// What a removed device turned off says so in place of the other reasons, and a text is kept
+// only after a question that names the plans chosen again with it.
+func TestSidecarTurnedOffByRemovedDevice(t *testing.T) {
+	const name = "Programs/ProgramScreen.cpp"
+	page := gapsSource(t, name)
+	ProvideRequire(t, name, page, `Loc("programs_not_checked_title")`, `Say("programs_not_checked_body"`,
+		`Loc("programs_removed_device")`, `Say("programs_text_saved"`, `Loc("programs_text_not_checked")`,
+		`Loc("programs_not_checked_elsewhere")`, `Loc("programs_keep_failed")`,
+		`Say("programs_schedule_off_removed"`, `Say("programs_share_off_removed"`, `Loc("programs_share_closed")`)
+	ask := MemberBody(t, name, page, "void AskKeep(const urnet::SidecarProgramText& text) {")
+	ProvideRequireOrder(t, "AskKeep", ask, `Loc("programs_keep_body")`, `Say("programs_keep_plan"`,
+		`Loc("programs_keep_title")`, "c.keepText(version);")
+	if n := strings.Count(page, "c.keepText("); n != 1 {
+		t.Errorf("keepText is called %d times, and only the question's yes calls it", n)
+	}
+	ProvideRequire(t, "ProgramsScreen.cpp", gapsSource(t, "Programs/ProgramsScreen.cpp"),
+		`if (program.not_checked) facts.push_back(Loc("programs_not_checked"));`,
+		"if (program.not_checked) row.under = {};")
+}
