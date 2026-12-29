@@ -3160,6 +3160,10 @@ std::shared_ptr<DeleteAccountSheet> DeleteAccountSheet::Create(XamlRoot const& r
 
 DeleteAccountSheet::~DeleteAccountSheet() { CloseSubscriptions(); }
 
+void DeleteAccountSheet::Dismiss() {
+  if (dialog_) dialog_.Hide();
+}
+
 // The sdk's AccountDeletionViewController on the session's Api, which checks
 // the network's subscriptions (start). Without a session nothing can be
 // checked, so the sheet shows the general caution, as for a failed check.
