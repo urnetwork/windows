@@ -542,7 +542,7 @@ void DrawHead(const controls::Canvas& grounds, const controls::Canvas& texts, ui
   back.Style(kit::StyleOf(L"BotGridHeadStyle"));
   PlaceAt(back, place.X, place.Y, place.Width - 1, place.Height - 1);
   const auto text = NextOf<controls::TextBlock>(texts, at, [] { return kit::MakeText(L"BotGridNameStyle"); });
-  if (text.Text() != name) text.Text(name);
+  kit::SetText(text, name);
   text.FontWeight(chosen ? winrt::Microsoft::UI::Text::FontWeights::Bold() : winrt::Microsoft::UI::Text::FontWeights::Normal());
   const double inset = std::max(0.0, (place.Height - 18 * scale) / 2);
   PlaceAt(text, place.X, place.Y + inset, place.Width, place.Height - inset);
@@ -671,7 +671,7 @@ void FileGrid::DrawChosen() {
 }
 
 void FileGrid::DrawLine() {
-  name_.Text(winrt::to_hstring(grid_.cell));
+  kit::SetText(name_, winrt::to_hstring(grid_.cell));
   if (!writing_) {
     filling_ = true;
     const kit::hstring input = winrt::to_hstring(grid_.input);

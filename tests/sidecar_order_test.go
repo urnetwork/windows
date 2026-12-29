@@ -21,6 +21,8 @@ var (
 	// The functions that make a day or a time to show, and those that hand one on.
 	orderDates = []string{"DayText", "DateTimeText", "ClockText", "HourText", "MailTime", "MomentText", "MailDayText",
 		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords", "ModelDayText", "TuningDay",
+		// a day to come: a date where Windows has no words for it (Shell/RelativeDay.cpp)
+		"RelativeDayText",
 		// an approval's value, which may be a time (ApprovalParts.cpp)
 		"ValueText"}
 	// The fields of the sdk that hold a code or a number to compare.
@@ -38,6 +40,9 @@ var (
 		"kit::Words":   true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
+		// the day a browser was last used, for the sentence of SignsOutWords, to which orderOf
+		// holds it (ApprovalWords.cpp)
+		".day =": true,
 		// a waiting device's number in lines, a kit::Words in Code (TeamWaitingScreen.cpp),
 		// to which orderOf holds it
 		"NumberLines": true,
@@ -69,7 +74,8 @@ var (
 	orderCallee    = regexp.MustCompile(`([\w:.>-]*\w)\s*(?:<[\w:, ]*>)?\s*$`)
 	orderAssigned  = regexp.MustCompile(`(\.?\w+)\s*$`)
 	orderReturned  = regexp.MustCompile(`\breturn\s*$`)
-	orderOwnSetter = regexp.MustCompile(`\.Text\(\) != (\w+)\) \w+\.Text\((\w+)\)`)
+	orderOwnSetter = regexp.MustCompile(`(\w+)\.Text\(\) != (\w+)\) \w+\.Text\((\w+)\)`)
+	orderField     = regexp.MustCompile(`\bTextBox (\w+)\b`)
 )
 
 // What a function that makes a text gives back.
@@ -139,6 +145,9 @@ func orderOf(sources map[string]string) (places, faults []string) {
 		isDate[name] = true
 	}
 	for _, name := range names {
+		if strings.HasSuffix(name, ".h") {
+			continue // read only for its fields
+		}
 		source := sources[name]
 		line := func(at int) int { return strings.Count(source[:at], "\n") + 1 }
 		inside := func(at int) string {
@@ -187,8 +196,19 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				fault(found[0], "%s makes a date in %q, which this test doesn't follow", source[found[2]:found[3]], function)
 			}
 		}
-		if name != "Kit/Kit.cpp" && orderOwnSetter.MatchString(source) {
-			fault(orderOwnSetter.FindStringIndex(source)[0], "a text is set without kit::SetText")
+		if name != "Kit/Kit.cpp" {
+			// a field holds what the person writes: a mark in it would be theirs
+			fields := map[string]bool{}
+			for _, declared := range []string{source, sources[strings.TrimSuffix(name, ".cpp")+".h"]} {
+				for _, field := range orderField.FindAllStringSubmatch(declared, -1) {
+					fields[field[1]] = true
+				}
+			}
+			for _, found := range orderOwnSetter.FindAllStringSubmatchIndex(source, -1) {
+				if !fields[source[found[2]:found[3]]] {
+					fault(found[0], "a text is set without kit::SetText")
+				}
+			}
 		}
 	}
 	for _, part := range []struct{ file, holds, means string }{
@@ -206,6 +226,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 		{"Areas/Bot/BotWords.cpp", "return LeftToRight(std::wstring{NameText(path)});", "a path reads from the left"},
 		{"Areas/Settings/ApprovalParts.cpp", "const bool alone = values.size() == 1 && !field.changes;",
 			"an approval's value goes without the rule only where it is the whole text"},
+		{"Areas/Settings/ApprovalWords.cpp", "Say(key, InSentence(out.device), InSentence(out.day))",
+			"the day a browser was last used goes through the rule into its sentence"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
 			"and a line of digits in a message"},
 		{"Areas/Burner/MessageScreen.cpp", "for (const TextRun& run : RunsOfBlock(texts)) {",
@@ -227,7 +249,11 @@ func orderSources(t *testing.T) map[string]string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, file := range files {
+		headers, err := filepath.Glob(filepath.Join(root, dir, "*.h"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range append(files, headers...) {
 			name, err := filepath.Rel(filepath.Join(root, "app", "src", "App", "Sidecar"), file)
 			if err != nil {
 				t.Fatal(err)
@@ -270,6 +296,11 @@ func TestSidecarOrderRejects(t *testing.T) {
 	for _, control := range []struct{ name, file, old, replacement, want string }{
 		{"a date in a sentence without the rule", "Areas/Storage/StorageScreen.cpp", "InSentence(DayText(ends))",
 			"std::wstring{DayText(ends)}", "DayText goes to Say without the rule"},
+		{"a day to come in a sentence without the rule", "Shell/MigrationBar.cpp",
+			"holder, InSentence(RelativeDayText(bar.days_left))", "holder, std::wstring(RelativeDayText(bar.days_left))",
+			"RelativeDayText goes to Say without the rule"},
+		{"a browser's last day in a sentence without the rule", "Areas/Settings/ApprovalWords.cpp",
+			"InSentence(out.day)", "std::wstring{out.day}", "the day a browser was last used goes through the rule"},
 		{"a date that a tooltip takes as it is", "Areas/Support/SupportParts.cpp",
 			"InSentence(DateTimeText(message.at_millis))", "DateTimeText(message.at_millis)",
 			"DateTimeText goes to winrt::box_value without the rule"},
@@ -290,6 +321,8 @@ func TestSidecarOrderRejects(t *testing.T) {
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",
 			"if (block.Text() != text) block.Text(text);", "a text is set without kit::SetText"},
+		{"a grid's own way to set a text beside its fields'", "Areas/Bot/FileGrid.cpp", "kit::SetText(text, name);",
+			"if (text.Text() != name) text.Text(name);", "a text is set without kit::SetText"},
 		{"a message whose blocks are one text each", "Areas/Burner/MessageScreen.cpp",
 			"for (const TextRun& run : RunsOfBlock(texts)) {", "for (const TextRun& run : OneRun(texts)) {",
 			"in a message that begins from the right too"},

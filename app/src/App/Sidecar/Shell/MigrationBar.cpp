@@ -37,7 +37,7 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
     return Say("migration_bar_skipped", names, holder);
   }
   if (bar.kind_id == "countdown") {
-    return Say("migration_bar_countdown", holder, std::wstring(RelativeDayText(bar.days_left)));
+    return Say("migration_bar_countdown", holder, InSentence(RelativeDayText(bar.days_left)));
   }
   if (bar.kind_id == "plan_end" || bar.kind_id == "offer") {
     // that the plan ended, and what happens to the files; or how much can move to it, and from where
@@ -50,7 +50,7 @@ kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
     }
     return kit::hstring{line};
   }
-  if (bar.kind_id == "ends") return Say("migration_bar_ends", std::wstring(RelativeDayText(bar.days_left)));
+  if (bar.kind_id == "ends") return Say("migration_bar_ends", InSentence(RelativeDayText(bar.days_left)));
   return {};
 }
 
