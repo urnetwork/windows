@@ -299,9 +299,6 @@ var catalogUnscannedTaggedKeyReasons = map[string]string{
 	"limit_help_verify":             sidecarLimitReason,
 	"limit_help_wait":               sidecarLimitReason,
 	"limit_help_wait_plan":          sidecarLimitReason,
-
-	"unsaved_queue_full": "nothing here writes a file through the storage's queue, and no view controller " +
-		"passes its refusal on (EVS_QUEUE_FULL)",
 }
 
 const sidecarLimitReason = "a limit's sentence or its help, which the sdk hands out by its key " +

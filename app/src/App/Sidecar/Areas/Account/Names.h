@@ -34,9 +34,8 @@ kit::Action ReportNameAction(const ScreenContext& context, const std::string& ne
 // Somebody claims this network's name, over Account's rows, with the way to its page.
 kit::Item NameClaimedItem(const urnet::SidecarNameNotice& notice, const ScreenContext& context);
 
-// "This name changed hands on {date}.", "" where it didn't. `key`: a page's own sentence with
-// the date.
-kit::hstring ChangedHands(int64_t changedAtMillis, const char* key = "name_changed_hands");
+// That a name changed hands, "" where it didn't. `key`: the page's own sentence with the date.
+kit::hstring ChangedHands(int64_t changedAtMillis, const char* key);
 
 // ---- what several of the pages have (NameParts.cpp) ----
 

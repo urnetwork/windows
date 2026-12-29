@@ -183,10 +183,6 @@
     <value>Добавить в избранное</value>
     <comment>Accessible name and tooltip of the star button beside the selected location when it is not a favorite: keeps the location (or the exit the user stays on) in Favorites.</comment>
   </data>
-  <data name="adjust_setting_always_fill_data_faster" xml:space="preserve">
-    <value>Предоставление по умолчанию выключено. Ниже выберите, когда ваше устройство будет предоставлять доступ.</value>
-    <comment>A description of the user's ability to provide bandwidth.</comment>
-  </data>
   <data name="adv_action_id" xml:space="preserve">
     <value>ID действия</value>
     <comment>Connection inspector: label of the action id row.</comment>
@@ -1270,17 +1266,6 @@
   <data name="agent_prefs_update" xml:space="preserve">
     <value>Обновите приложение, чтобы изменить это.</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
-  </data>
-  <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
-    <value>Весь контент мира от URnetwork</value>
-  </data>
-  <data name="allow_local_connections" xml:space="preserve">
-    <value>Разрешить локальные подключения</value>
-    <comment>Settings</comment>
-  </data>
-  <data name="allow_provider_cell_network_unlimited_plan" xml:space="preserve">
-    <value>Вы также можете разрешить провайдеру использовать данные сотовой сети, что отлично работает, если у вас безлимитный тариф.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="allow_providing_cell" xml:space="preserve">
     <value>Разрешить предоставление в сотовой сети</value>
@@ -4866,10 +4851,6 @@
     <value>Не удалось подтвердить вход. Возможно, код уже использован: получите новый код и попробуйте ещё раз.</value>
     <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
-  <data name="authentication" xml:space="preserve">
-    <value>Аутентификация</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="authentication_code" xml:space="preserve">
     <value>Код аутентификации</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -5874,14 +5855,6 @@
     <value>Бонусный реферальный код</value>
     <comment>Call to action</comment>
   </data>
-  <data name="boost_bandwidth_details" xml:space="preserve">
-    <value>Вы получаете бесплатные данные каждый месяц и можете заработать больше, приглашая друзей.</value>
-    <comment>A description of how users can earn more data by referring friends.</comment>
-  </data>
-  <data name="boost_your_bandwidth" xml:space="preserve">
-    <value>Увеличьте пропускную способность</value>
-    <comment>A title for the introductory usage bar.</comment>
-  </data>
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>Адреса</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
@@ -6621,10 +6594,6 @@
   <data name="bot_harnesses_working" xml:space="preserve">
     <value>Работает</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
-  </data>
-  <data name="bot_programs_line" xml:space="preserve">
-    <value>Каждая программа, которую запускают ваши агенты, с её источником, расписанием, ходом выполнения и расходами.</value>
-    <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
     <value>Программы</value>
@@ -11848,10 +11817,6 @@
     <value>Новый год Pro начнётся, когда закончится текущий срок.</value>
     <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
-  <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
-    <value>По умолчанию вы получаете 10 GiB/месяц. Вот как можно заработать дополнительную пропускную способность:</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
   <data name="by_subscribing_you_agree_to_urnetwork_s_terms" xml:space="preserve">
     <value>Подписываясь, вы соглашаетесь с [Условиями обслуживания](https://ur.io/terms) и [Политикой конфиденциальности](https://ur.io/privacy) URnetwork</value>
     <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
@@ -12088,10 +12053,6 @@
     <value>Не удалось загрузить календари</value>
     <comment>Recoverable error shown when Android B18 Calendars cannot read the member’s list.</comment>
   </data>
-  <data name="calendar_links_loading" xml:space="preserve">
-    <value>Загрузка календарей</value>
-    <comment>Accessibility announcement while Android B18 Calendars reads links for the current member.</comment>
-  </data>
   <data name="calendar_links_read_only" xml:space="preserve">
     <value>Только чтение</value>
     <comment>Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.</comment>
@@ -12215,10 +12176,6 @@
   <data name="change_network_api_title" xml:space="preserve">
     <value>Изменить API сети</value>
     <comment>Title of the network API selector dialog.</comment>
-  </data>
-  <data name="change_network_name_hint" xml:space="preserve">
-    <value>Нажмите на значок редактирования, чтобы изменить имя сети</value>
-    <comment>A description of the action to change the user's network name.</comment>
   </data>
   <data name="change_password" xml:space="preserve">
     <value>Изменить пароль</value>
@@ -13016,33 +12973,13 @@
     <value>Свёрнуто</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
-  <data name="coming_bot_line" xml:space="preserve">
-    <value>Приватный ИИ, который запускает локальные модели или модели в защищённых анклавах, — работа каждого агента у вас на виду.</value>
-    <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
-  </data>
-  <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>Ваш баланс вычислений и на что он ушёл за последние 30 дней и за всё время.</value>
-    <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
   <data name="coming_soon" xml:space="preserve">
     <value>Скоро</value>
     <comment>A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.</comment>
   </data>
-  <data name="commitment_issues" xml:space="preserve">
-    <value>Не хотите регистрироваться?</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="community_edition" xml:space="preserve">
     <value>Версия для сообщества</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="community_edition_details" xml:space="preserve">
-    <value>Получите бесплатный доступ к версии для сообщества.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="companion" xml:space="preserve">
-    <value>Партнёр</value>
-    <comment>A label displayed next to a companion contract.</comment>
   </data>
   <data name="compute_activity_unread" xml:space="preserve">
     <value>Не удалось прочитать списания.</value>
@@ -13227,10 +13164,6 @@
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
-  </data>
-  <data name="compute_checkout_threshold" xml:space="preserve">
-    <value>Включить автопополнение с этой покупкой</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
   <data name="compute_cloud_checked" xml:space="preserve">
     <value>Ваши устройства проверяют всё, что она загружает.</value>
@@ -14464,10 +14397,6 @@
     <value>Подключить</value>
     <comment>Button text to connect to URnetwork VPN</comment>
   </data>
-  <data name="connect_a_solana_wallet_phantom_or_solflare" xml:space="preserve">
-    <value>Подключите кошелек Solana (Phantom или Solflare), чтобы добавить его как способ входа.</value>
-    <comment>A description of how to connect a Solana wallet to add it as a sign-in method.</comment>
-  </data>
   <data name="connect_a_wallet" xml:space="preserve">
     <value>Подключите кошелек</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -14844,10 +14773,6 @@
     <value>Использовать на этом устройстве</value>
     <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
   </data>
-  <data name="connectivity_label" xml:space="preserve">
-    <value>Подключение</value>
-    <comment>Settings</comment>
-  </data>
   <data name="contact_support_at_support_ur_io" xml:space="preserve">
     <value>Свяжитесь с поддержкой: [support@ur.io](mailto:support@ur.io)</value>
     <comment>An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.</comment>
@@ -14863,22 +14788,6 @@
   <data name="contract" xml:space="preserve">
     <value>Контракт</value>
     <comment>A label displayed in the center of a contract circle.</comment>
-  </data>
-  <data name="contract_count.one" xml:space="preserve">
-    <value>{} контракт</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.few" xml:space="preserve">
-    <value>{} контракта</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.many" xml:space="preserve">
-    <value>{} контрактов</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.other" xml:space="preserve">
-    <value>Контрактов: {}</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
   </data>
   <data name="contract_stack_max" xml:space="preserve">
     <value>макс. {}</value>
@@ -14987,10 +14896,6 @@
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>Не удалось открыть кошелек. Установите его и попробуйте снова.</value>
     <comment>Solana sign-in failure on every app (sdk SolanaWalletFailureFor wallet_app_not_found): the chosen wallet app (Phantom or Solflare) is not installed, or would not open, so nothing was signed.</comment>
-  </data>
-  <data name="couldnt_parse_public_key" xml:space="preserve">
-    <value>Не удалось обработать открытый ключ, попробуйте позже.</value>
-    <comment>Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.</comment>
   </data>
   <data name="couldnt_update_preferences" xml:space="preserve">
     <value>Не удалось обновить ваши настройки. Попробуйте еще раз.</value>
@@ -15364,10 +15269,6 @@
     <value>Данные</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="data_bar_explanation" xml:space="preserve">
-    <value>Эта шкала в приложении показывает, сколько бесплатных данных вы получаете от своего провайдера. Вы можете проверить это в любое время и настроить параметры для максимизации заработка.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="data_info_available" xml:space="preserve">
     <value>Данные, которые вы ещё можете использовать.</value>
     <comment>"About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.</comment>
@@ -15416,10 +15317,6 @@
     <value>Использование данных</value>
     <comment>Call to action</comment>
   </data>
-  <data name="date_payout" xml:space="preserve">
-    <value>Выплата за {}</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="days_ago_abbrev" xml:space="preserve">
     <value>{} дн. назад</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
@@ -15451,10 +15348,6 @@
   <data name="delete" xml:space="preserve">
     <value>Удалить</value>
     <comment>Delete button label. Apple: Main/Account/BlockedLocations/BlockedLocationsView.swift. Android: the swipe-to-reveal delete button label (SwipeToRevealRow).</comment>
-  </data>
-  <data name="delete_account" xml:space="preserve">
-    <value>Удалить аккаунт</value>
-    <comment>Call to action</comment>
   </data>
   <data name="delete_account_2" xml:space="preserve">
     <value>Удалить аккаунт</value>
@@ -15739,10 +15632,6 @@
   <data name="dev_app_version" xml:space="preserve">
     <value>Версия приложения</value>
     <comment>Developer page: label of the app version row.</comment>
-  </data>
-  <data name="dev_behaviour" xml:space="preserve">
-    <value>Поведение</value>
-    <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Радиус поражения</value>
@@ -16203,10 +16092,6 @@
   <data name="dev_suspends_caught_detail" xml:space="preserve">
     <value>Приостановки хоста, обнаруженные детектором; каждая — это пакет вердиктов, отложенных, а не исполненных на только что проснувшемся компьютере</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
-  </data>
-  <data name="dev_timing" xml:space="preserve">
-    <value>Тайминги</value>
-    <comment>Developer tools screen (reliability surface): timing control label.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Не удалось проверить обновления — подробности в логах приложения.</value>
@@ -17012,10 +16897,6 @@
     <value>Не отправлять</value>
     <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
-  <data name="earn_more_bullet_stay_connected" xml:space="preserve">
-    <value>Оставайтесь на связи ежедневно = Зарабатывайте до {} GiB/день</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="earning_multipliers" xml:space="preserve">
     <value>Множители заработка</value>
     <comment>Call to action</comment>
@@ -17115,10 +16996,6 @@
   <data name="edit_network_name" xml:space="preserve">
     <value>Изменить имя сети</value>
     <comment>Button on the profile screen to edit the network name.</comment>
-  </data>
-  <data name="edit_profile" xml:space="preserve">
-    <value>Редактировать профиль</value>
-    <comment>Profile</comment>
   </data>
   <data name="edit_split_rule" xml:space="preserve">
     <value>Изменить правило разделения</value>
@@ -17432,17 +17309,9 @@
     <value>Введите код баланса</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="enter_network_name" xml:space="preserve">
-    <value>Введите имя сети</value>
-    <comment>A label for a text field where a user can enter a custom network name.</comment>
-  </data>
   <data name="enter_network_referral_code" xml:space="preserve">
     <value>Введите реферальный код сети</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="enter_urnetwork" xml:space="preserve">
-    <value>Войти в URnetwork</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="enter_wallet_address" xml:space="preserve">
     <value>Введите адрес кошелька</value>
@@ -17476,18 +17345,6 @@
     <value>{} блока</value>
     <comment>History row: the network's share of the block.</comment>
   </data>
-  <data name="error_changing_network_name" xml:space="preserve">
-    <value>Ошибка при изменении имени сети</value>
-    <comment>Error message displayed in a snackbar when there was an error changing the network name.</comment>
-  </data>
-  <data name="error_claiming_multiplier" xml:space="preserve">
-    <value>К сожалению, произошла ошибка при получении множителя.</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
-  <data name="error_claiming_multiplier_with_reason" xml:space="preserve">
-    <value>К сожалению, произошла ошибка при получении множителя: {}</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="error_connecting_to_wallet" xml:space="preserve">
     <value>Ошибка подключения к кошельку</value>
     <comment>Add sign-in method sheet (android): the wallet app could not be reached or did not sign.</comment>
@@ -17511,10 +17368,6 @@
   <data name="error_logging_in_please_try_again" xml:space="preserve">
     <value>Ошибка входа, попробуйте еще раз.</value>
     <comment>Sign-in screen (android): a Google or wallet sign-in failed.</comment>
-  </data>
-  <data name="error_redeeming_transfer_balance_code" xml:space="preserve">
-    <value>Ошибка при активации кода перевода баланса.</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="error_sending_feedback" xml:space="preserve">
     <value>Произошла ошибка при отправке отзыва. Пожалуйста, попробуйте позже.</value>
@@ -17582,10 +17435,6 @@
   </data>
   <data name="expires" xml:space="preserve">
     <value>Истекает</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="expiry_time" xml:space="preserve">
-    <value>Время истечения</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="export_logs" xml:space="preserve">
@@ -18916,10 +18765,6 @@
     <value>Сохраняет один выход на всю сессию; меняется, только если этот провайдер отключится.</value>
     <comment>Subtitle under the Fixed IP toggle in the connect options. With Fixed IP on, the connection keeps the same exit (provider) for the whole session, so the egress IP stays the same unless that provider goes offline.</comment>
   </data>
-  <data name="forget_password" xml:space="preserve">
-    <value>Забыли пароль?</value>
-    <comment>Login password</comment>
-  </data>
   <data name="forgot_password" xml:space="preserve">
     <value>Забыли пароль?</value>
     <comment>Forgot your password?</comment>
@@ -18927,10 +18772,6 @@
   <data name="free" xml:space="preserve">
     <value>Бесплатно</value>
     <comment>Name of the free plan: the plan shown when the network has no Pro subscription, on the account, settings and Connect screens of the apps and ur.io. Free as in no cost, not as in freedom.</comment>
-  </data>
-  <data name="friends_save_too" xml:space="preserve">
-    <value>Ваши друзья тоже экономят — выигрывают все.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gas_key" xml:space="preserve">
     <value>Ключ для оплаты газа</value>
@@ -18960,10 +18801,6 @@
   <data name="get_started" xml:space="preserve">
     <value>Начать</value>
     <comment>Button text for beginning the login or create network process used on the Initial Auth screen.</comment>
-  </data>
-  <data name="get_urnetwork_free_for_life_by_participating" xml:space="preserve">
-    <value>Получите URnetwork бесплатно навсегда, участвуя</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gift_does_not_renew" xml:space="preserve">
     <value>Подарок. Не продлевается.</value>
@@ -19661,10 +19498,6 @@
     <value>Программное обеспечение этого устройства слишком старое для приложений Go. Обновите его или используйте другое устройство.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.</comment>
   </data>
-  <data name="go_app_cannot_build_play" xml:space="preserve">
-    <value>Эта версия приложения не может собирать приложения Go. Версия из Google Play может, как и URnetwork на компьютере.</value>
-    <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.</comment>
-  </data>
   <data name="go_app_cannot_build_tools" xml:space="preserve">
     <value>В этом приложении нет компилятора Go. Собрать это можно в URnetwork на другом вашем устройстве.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.</comment>
@@ -20141,10 +19974,6 @@
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
-  <data name="google_auth_btn_text" xml:space="preserve">
-    <value>Войти через Google</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>Способ входа через Google добавлен</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>
@@ -20611,10 +20440,6 @@
     <value>Вы будете переподключены, когда данные снова станут доступны.</value>
     <comment>Out-of-balance notice, while a connect the user asked for is waiting on the balance: the app retries that connect by itself once data is available again (reserved data returned, the free refresh or an upgrade). Shown with a Cancel action when the connect has not started yet.</comment>
   </data>
-  <data name="insufficient_funds" xml:space="preserve">
-    <value>Недостаточно средств</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
   <data name="intro_control_manual_ios" xml:space="preserve">
     <value>Откройте Пункт управления, коснитесь +, затем «Добавить элемент управления» и выберите URnetwork.</value>
     <comment>How to add the quick connect control on iOS (no add-control API).</comment>
@@ -20783,17 +20608,9 @@
     <value>Присоединяйтесь ко мне в URnetwork! Установите приложение и введите мой реферальный код при регистрации.</value>
     <comment>Used in Shared/Views/ReferralShareLink/ReferralShareLink.swift.</comment>
   </data>
-  <data name="join_solana_wallet" xml:space="preserve">
-    <value>Присоединиться через кошелек Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="join_the_community_on_discord_https_discord_com" xml:space="preserve">
     <value>Присоединяйтесь к сообществу в [Discord](https://discord.com/invite/RUNZXMwPRK)</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
-  </data>
-  <data name="join_the_movement" xml:space="preserve">
-    <value>Присоединяйтесь к движению</value>
-    <comment>Upgrade subscription overlay</comment>
   </data>
   <data name="join_urnetwork" xml:space="preserve">
     <value>Присоединяйтесь к URnetwork</value>
@@ -21590,10 +21407,6 @@
     <value>локально</value>
     <comment>Toggle label for the local DNS over HTTPS switch.</comment>
   </data>
-  <data name="local_provider_safety_description" xml:space="preserve">
-    <value>Локальный провайдер будет работать, когда вы подключены к сети. Сегодня существует более 30 тысяч провайдеров, и у нас нет известных инцидентов, связанных с безопасностью или интернет-провайдерами. Мы ценим возможность участия без проблем и создали протокол с приоритетом безопасности.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="local_statistics" xml:space="preserve">
     <value>Локальная статистика</value>
     <comment>Title of a card that shows the local traffic statistics.</comment>
@@ -21771,10 +21584,6 @@
   <data name="low_data_warning_title" xml:space="preserve">
     <value>Данные заканчиваются</value>
     <comment>Title of the low-data warning: an in-app alert and a local notification shown once when the available data falls to 10% of the period's data, and once when it falls to 1 GiB. It only informs; nothing is disconnected. Short.</comment>
-  </data>
-  <data name="low_user_ip_ratio" xml:space="preserve">
-    <value>Самое низкое соотношение пользователей к IP для доступа к контенту</value>
-    <comment>Call to action</comment>
   </data>
   <data name="manage_apps" xml:space="preserve">
     <value>Управление приложениями</value>
@@ -22384,10 +22193,6 @@
     <value>В ваших оболочках</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.</comment>
   </data>
-  <data name="models_harnesses_coming" xml:space="preserve">
-    <value>Модели ваших оболочек появятся здесь, когда приложение сможет их показать.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.</comment>
-  </data>
   <data name="models_holder" xml:space="preserve">
     <value>анонимный держатель</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -22620,17 +22425,9 @@
     <value>Другие параметры</value>
     <comment>Connect page: button that reveals more options.</comment>
   </data>
-  <data name="multiple_ips" xml:space="preserve">
-    <value>Несколько IP</value>
-    <comment>Android app string: multiple ips.</comment>
-  </data>
   <data name="multiplier" xml:space="preserve">
     <value>Множитель</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="n_20" xml:space="preserve">
-    <value>{}/20</value>
-    <comment>A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.</comment>
   </data>
   <data name="n_gib_day" xml:space="preserve">
     <value>+{} GiB/день</value>
@@ -23332,10 +23129,6 @@
     <value>Сменить имя может только владелец или администратор.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For a member of a Team without that role.</comment>
   </data>
-  <data name="name_placeholder" xml:space="preserve">
-    <value>Ваше имя</value>
-    <comment>Create Network Form</comment>
-  </data>
   <data name="name_reason_brand" xml:space="preserve">
     <value>Это имя известного бренда.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.</comment>
@@ -23639,10 +23432,6 @@
   <data name="name_x_title" xml:space="preserve">
     <value>Прежде чем перейти в X</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. Its title.</comment>
-  </data>
-  <data name="need_more_data_faster" xml:space="preserve">
-    <value>Нужно больше данных и выше скорость?</value>
-    <comment>Call to action</comment>
   </data>
   <data name="net_points_earned" xml:space="preserve">
     <value>заработано очков (нетто)</value>
@@ -24044,10 +23833,6 @@
     <value>Введите домен сети</value>
     <comment>Validation message when the network domain field is empty.</comment>
   </data>
-  <data name="network_api_failed" xml:space="preserve">
-    <value>Сбой: {}</value>
-    <comment>Error shown when switching the network API fails. The argument is the error message.</comment>
-  </data>
   <data name="network_api_insecure_warning" xml:space="preserve">
     <value>Внимание: один или несколько пользовательских эндпоинтов не используют HTTPS/WSS. Трафик может быть незашифрованным.</value>
     <comment>Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.</comment>
@@ -24063,11 +23848,6 @@
   <data name="network_api_use_default" xml:space="preserve">
     <value>Использовать сеть по умолчанию</value>
     <comment>Button that resets the network API to the default network.</comment>
-  </data>
-  <data name="network_create_bonus_message" xml:space="preserve">
-    <value>Кто-то пригласил вас присоединиться 🥳 
-Получите свой бонус, создав сеть!</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>Подтвердить от имени этой сети</value>
@@ -24140,10 +23920,6 @@
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>Имя сети изменено на {}</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
-  </data>
-  <data name="network_name_check_error" xml:space="preserve">
-    <value>Недоступно. Имя должно отличаться от существующего как минимум на 3 символа. Сделайте его уникальнее или длиннее.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_name_check_failed" xml:space="preserve">
     <value>Не удалось проверить доступность. Вы всё равно можете продолжить.</value>
@@ -24289,10 +24065,6 @@
     <value>Пока нечего получать. Alpha начисляется со следующей завершённой эпохи.</value>
     <comment>Empty state of the unclaimed tile once a wallet is connected.</comment>
   </data>
-  <data name="no_compatible_wallet_app_found" xml:space="preserve">
-    <value>На этом устройстве не найдено совместимое приложение кошелька.</value>
-    <comment>Add sign-in method sheet (android): no installed wallet app can sign the challenge.</comment>
-  </data>
   <data name="no_email_phone_or_password_needed_your" xml:space="preserve">
     <value>Не нужны электронная почта, телефон или пароль. Ваш аккаунт защищён сид-фразой.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
@@ -24340,10 +24112,6 @@
   <data name="no_redeemed_balance_codes_found" xml:space="preserve">
     <value>Не найдено активированных кодов баланса</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="no_solana_wallet_found" xml:space="preserve">
-    <value>Не найдено приложение кошелька для оплаты через Solana.</value>
-    <comment>Toast on the plan picker when the solana: payment link has no wallet app to open it.</comment>
   </data>
   <data name="no_solana_wallets_found" xml:space="preserve">
     <value>Кошельки Solana не найдены</value>
@@ -24813,10 +24581,6 @@
     <value>Шаг {0} из {1}</value>
     <comment>Accessibility description of the onboarding step bubbles: the current step and the total.</comment>
   </data>
-  <data name="one_gib_per_day" xml:space="preserve">
-    <value>1 GiB/день</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="only_device_enclave" xml:space="preserve">
     <value>Ваше хранилище находится в анклаве, который может разблокировать только это устройство. Если вы потеряете это устройство, всё в нём может быть утрачено, и код восстановления не поможет. Добавьте второе устройство.</value>
     <comment>A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.</comment>
@@ -24839,10 +24603,6 @@
   </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>Подключиться к {0} и открыть ссылку {1}</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="open_source_transparent" xml:space="preserve">
-    <value>Исходный код приложений и сервера на GitHub</value>
     <comment>Call to action</comment>
   </data>
   <data name="open_system_settings" xml:space="preserve">
@@ -25377,19 +25137,6 @@
     <value>Оплата в USDC в сети Solana.</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
   </data>
-  <data name="participate" xml:space="preserve">
-    <value>Участвовать</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro" xml:space="preserve">
-    <value>Участвуйте в сети и получите бесплатный доступ к версии для сообщества.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro_details" xml:space="preserve">
-    <value>В основе URnetwork — децентрализованный протокол входа и выхода трафика,
-работающий на устройствах сообщества в большом выборе стран.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="passkey_system_failed" xml:space="preserve">
     <value>Windows не приняла Burner как менеджер ключей доступа. Установите URnetwork заново и попробуйте ещё раз.</value>
     <comment>Windows, Burner settings, under passkey_system_title.</comment>
@@ -25482,10 +25229,6 @@
     <value>USDC в сети Solana</value>
     <comment>Payment method row: the USDC tab, naming the coin and the network it is paid on, beside Card, Zcash, Monero and More coins. Its words are those of crypto_network_usdc, the USDC invoice's first line: apple shows this tab through that entry (one catalog entry per English text), so this key is not tagged apple, and the two read the same in every language.</comment>
   </data>
-  <data name="pay_with_solana_wallet" xml:space="preserve">
-    <value>Оплатить через кошелек Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="pay_with_stripe" xml:space="preserve">
     <value>Присоединиться через Stripe</value>
     <comment>Call to action</comment>
@@ -25553,10 +25296,6 @@
   <data name="pending_data_key" xml:space="preserve">
     <value>В ожидании</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="pending_mb_provided" xml:space="preserve">
-    <value>В ожидании: предоставлено {} МБ</value>
-    <comment>Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.</comment>
   </data>
   <data name="periodic_product_updates" xml:space="preserve">
     <value>Периодические новости о продукте</value>
@@ -26185,10 +25924,6 @@
   <data name="please_try_again" xml:space="preserve">
     <value>Пожалуйста, попробуйте снова.</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="please_wait" xml:space="preserve">
-    <value>Пожалуйста, подождите несколько минут и попробуйте снова.</value>
-    <comment>Profile</comment>
   </data>
   <data name="plus_n_more.one" xml:space="preserve">
     <value>+ ещё {}</value>
@@ -26889,10 +26624,6 @@
   <data name="private_used_at" xml:space="preserve">
     <value>Последнее использование {}</value>
     <comment>Android privacy settings and secure prompts. The used at text.</comment>
-  </data>
-  <data name="pro_benefits_simple" xml:space="preserve">
-    <value>Лучшая версия URnetwork.</value>
-    <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров, профили WireGuard, OpenVPN и SOCKS и больше размещённых прокси.</value>
@@ -30010,10 +29741,6 @@
     <value>Активировать код</value>
     <comment>Used in Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheet.swift.</comment>
   </data>
-  <data name="redeem_time" xml:space="preserve">
-    <value>Время активации</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
   <data name="redeemed" xml:space="preserve">
     <value>Активирован</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -30090,18 +29817,6 @@
     <value>С возвращением</value>
     <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
-  <data name="refer_a_friend" xml:space="preserve">
-    <value>Пригласить друга</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_30_gib_month" xml:space="preserve">
-    <value>Пригласите друга = +30 GiB/месяц</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_3_gib_day" xml:space="preserve">
-    <value>Пригласите друга = +3 GiB/день</value>
-    <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
-  </data>
   <data name="refer_and_earn" xml:space="preserve">
     <value>Пригласить друзей</value>
     <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
@@ -30117,10 +29832,6 @@
   <data name="refer_friends_header" xml:space="preserve">
     <value>Пригласить друзей</value>
     <comment>Refer overlay</comment>
-  </data>
-  <data name="refer_friends_increase_free_data" xml:space="preserve">
-    <value>Пригласите друзей и наблюдайте, как увеличивается ваш бесплатный трафик.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="refer_friends_perks" xml:space="preserve">
     <value>Вы получаете +{} GiB/день навсегда</value>
@@ -30222,10 +29933,6 @@
     <value>Реферальные очки</value>
     <comment>Referrals screen: label of the points a network earned from its referrals (the payout_linked_account points), shown next to the total referral count.</comment>
   </data>
-  <data name="referral_progress_of_five" xml:space="preserve">
-    <value>{}/5</value>
-    <comment>A label displaying the number of referrals a user has made. The argument is the number of referrals.</comment>
-  </data>
   <data name="referral_royal_welcome" xml:space="preserve">
     <value>Королевский приём!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
@@ -30293,10 +30000,6 @@
     <value>Надежность</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_bonus" xml:space="preserve">
-    <value>+{} GiB/день</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="reliability_network_event_not_counted" xml:space="preserve">
     <value>Событие во всей сети, не учитывается</value>
     <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
@@ -30305,16 +30008,8 @@
     <value>Поделиться пропускной способностью</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_settings_details" xml:space="preserve">
-    <value>Предоставление необязательно. Если включить его, приложение сможет делиться вашим подключением с сетью, работая в фоновом режиме по Wi-Fi.</value>
-    <comment>A description of the benefits of providing.</comment>
-  </data>
   <data name="reliability_weight" xml:space="preserve">
     <value>Вес надёжности</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="reliability_with_value" xml:space="preserve">
-    <value>Надёжность: {}</value>
     <comment>Call to action</comment>
   </data>
   <data name="remote" xml:space="preserve">
@@ -31280,10 +30975,6 @@
     <value>Интернет</value>
     <comment>Right stop label of the onboarding route line the anonymized member travels along.</comment>
   </data>
-  <data name="route_local" xml:space="preserve">
-    <value>Разрешить локальный трафик при отключении</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="route_you" xml:space="preserve">
     <value>Вы</value>
     <comment>Left stop label of the onboarding route line the anonymized member travels along (you -&gt; URnetwork -&gt; internet).</comment>
@@ -31355,10 +31046,6 @@
   <data name="save_logs" xml:space="preserve">
     <value>Сохранить логи</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="save_logs_2" xml:space="preserve">
-    <value>Сохранить логи</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
   </data>
   <data name="saved_as" xml:space="preserve">
     <value>Сохранено как {}</value>
@@ -31945,17 +31632,9 @@
     <value>Добавить плитку быстрого подключения</value>
     <comment>Settings row that asks the system to add the Quick Settings tile (Android 13+).</comment>
   </data>
-  <data name="settings_add_quick_tile_description" xml:space="preserve">
-    <value>Подключайтесь и отключайтесь с панели быстрых настроек и экрана блокировки.</value>
-    <comment>Description under the add-tile settings row.</comment>
-  </data>
   <data name="settings_add_widgets" xml:space="preserve">
     <value>Добавить виджеты на главный экран</value>
     <comment>Settings row that opens the widget picker to pin the app's widgets.</comment>
-  </data>
-  <data name="settings_add_widgets_description" xml:space="preserve">
-    <value>Быстрое подключение, баланс трафика, провайдеры на глобусе и ваши главные контракты.</value>
-    <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
     <value>Впустить устройство</value>
@@ -32000,10 +31679,6 @@
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>Проверьте текущую настройку, чтобы узнать, сохранилось ли изменение.</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_read_only" xml:space="preserve">
-    <value>Эта настройка доступна только для чтения.</value>
-    <comment>Explains that the Android preference is currently read-only.</comment>
   </data>
   <data name="settings_auto_approval_review" xml:space="preserve">
     <value>Просмотреть уведомления</value>
@@ -32292,10 +31967,6 @@
   <data name="share_logs" xml:space="preserve">
     <value>Поделиться логами</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="share_logs_2" xml:space="preserve">
-    <value>Поделиться логами</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
   </data>
   <data name="share_text_copied" xml:space="preserve">
     <value>Текст кода скопирован</value>
@@ -32889,10 +32560,6 @@
     <value>Показать</value>
     <comment>Used in Main/Connect/ConnectView-macOS.swift.</comment>
   </data>
-  <data name="show_icon_when_connected" xml:space="preserve">
-    <value>Показывать значок UR при подключении</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="show_kill_switch_exception" xml:space="preserve">
     <value>Показать исключение для Kill switch</value>
     <comment>Accessibility label for the kill switch exception information button.</comment>
@@ -33240,10 +32907,6 @@
   <data name="sign_in_2" xml:space="preserve">
     <value>Войти</value>
     <comment>Button text for signing in with a seedphrase.</comment>
-  </data>
-  <data name="sign_in_dgen1" xml:space="preserve">
-    <value>Войти с помощью dGEN1</value>
-    <comment>Call to action</comment>
   </data>
   <data name="sign_in_failed" xml:space="preserve">
     <value>Не удалось войти</value>
@@ -37015,10 +36678,6 @@
     <value>Открыта</value>
     <comment>Claim status of an epoch that is still open (not yet finalized on chain).</comment>
   </data>
-  <data name="solana_one_time_payment" xml:space="preserve">
-    <value>Оплата в USDC в сети Solana — это разовый годовой платёж без бесплатного пробного периода.</value>
-    <comment>Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.</comment>
-  </data>
   <data name="solana_payment_still_checking" xml:space="preserve">
     <value>Всё ещё проверяем ваш платёж в Solana. Подтверждение в сети может занять минуту-две.</value>
     <comment>Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.</comment>
@@ -37187,10 +36846,6 @@
     <value>Время на вход истекло. Попробуйте снова.</value>
     <comment>Error when a browser sign-in (Google or Apple through the browser, or a sign-in approved on the web page) took too long and expired.</comment>
   </data>
-  <data name="start_earning_join" xml:space="preserve">
-    <value>Чтобы начать зарабатывать, присоединяйтесь к сети</value>
-    <comment>Guest mode overlay</comment>
-  </data>
   <data name="start_free_trial" xml:space="preserve">
     <value>Начать бесплатный пробный период</value>
     <comment>Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.</comment>
@@ -37246,14 +36901,6 @@
     <value>Войдите в интернет
 таким, каким он должен быть.</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="step_one" xml:space="preserve">
-    <value>Шаг 1</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="step_two" xml:space="preserve">
-    <value>Шаг 2</value>
-    <comment>Call to action</comment>
   </data>
   <data name="still_working" xml:space="preserve">
     <value>Всё ещё выполняется…</value>
@@ -39699,10 +39346,6 @@
     <value>Ваша подписка была оформлена в другом аккаунте. Войдите в этот аккаунт, чтобы пользоваться ею.</value>
     <comment>The store purchase belongs to a different network than the one logged in — crediting must not go to the wrong account, so tell the user which way out exists. Apple: restore-purchases outcome (Shared/ViewModels/AppStoreSubscriptionManager.swift). Android: terminal `wrong_network` answer from the Play purchase report (google/PlanViewModel.kt); the purchase is still acknowledged so Play does not auto-refund it.</comment>
   </data>
-  <data name="successfully_claimed_multiplier" xml:space="preserve">
-    <value>Множитель успешно получен!</value>
-    <comment>Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="suggested_remote_dns_servers" xml:space="preserve">
     <value>Рекомендуемые удалённые DNS-серверы</value>
     <comment>A heading for a list of suggested remote DNS servers.</comment>
@@ -40163,10 +39806,6 @@
     <value>Поддержка URnetwork</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The screen's line under its title, and the name above each of support's replies: who the person is talking with. URnetwork is the product's name and stays as is.</comment>
   </data>
-  <data name="support_us" xml:space="preserve">
-    <value>Поддержите нас в создании нового типа сети, которая дает, а не забирает.</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="support_write" xml:space="preserve">
     <value>Написать в поддержку</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.</comment>
@@ -40250,10 +39889,6 @@
   <data name="symbol_ellipsis" xml:space="preserve">
     <value>...</value>
     <comment>An ellipsis character used to indicate ongoing processing.</comment>
-  </data>
-  <data name="sync_device_location_with_oldest_provider" xml:space="preserve">
-    <value>Синхронизировать местоположение устройства с провайдером, подключенным дольше всего</value>
-    <comment>Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.</comment>
   </data>
   <data name="sync_device_location_with_provider" xml:space="preserve">
     <value>Синхронизировать местоположение устройства с провайдером</value>
@@ -41359,17 +40994,9 @@
     <value>Обновите свою личную сеть. Устройства, адреса и почта останутся в ней, а вы станете её первым владельцем.</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
   </data>
-  <data name="team_create_credit" xml:space="preserve">
-    <value>При обновлении личной сети стоимость неиспользованных дней Pro зачисляется в счёт оплаты.</value>
-    <comment>Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.</comment>
-  </data>
   <data name="team_create_features" xml:space="preserve">
     <value>Добавляйте людей и устройства, задавайте диапазоны адресов для каждой роли и используйте собственную систему входа и домен. Каждое место увеличивает лимиты команды примерно на объём одного тарифа Pro.</value>
     <comment>Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.</comment>
-  </data>
-  <data name="team_create_seats" xml:space="preserve">
-    <value>Подписка в Google Play включает три места. Дополнительные места продаются на ur.io.</value>
-    <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
     <value>На тарифе Community каждое устройство использует своё хранилище до завершения переноса в размещённое на сервере хранилище Team.</value>
@@ -42675,10 +42302,6 @@
     <value>Агенты, которые останутся в команде</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>Агенты этого человека, которые останутся: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
   <data name="team_remove_anyway" xml:space="preserve">
     <value>Я прочитал(а) это. Всё равно удалить.</value>
     <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
@@ -42686,10 +42309,6 @@
   <data name="team_remove_devices" xml:space="preserve">
     <value>Устройства, теряющие доступ</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>Устройства, которые потеряют доступ: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Человек потеряет доступ к этой команде на всех устройствах. Его учётная запись останется.</value>
@@ -44691,10 +44310,6 @@
     <value>Я принимаю {terms_start}Условия обслуживания{terms_end} и {privacy_start}Политику конфиденциальности{privacy_end} URnetwork</value>
     <comment>Label for the terms and conditions acceptance checkbox. It should read like "I agree to URnetwork's &lt;link&gt;Terms and Services&lt;/link&gt; and &lt;link&gt;Privacy Policy&lt;/link&gt;"  The {terms_start} and {terms_end} markers wrap the "Terms and Services" text. The {privacy_start} and {privacy_end} markers wrap the "Privacy Policy" text.  Platform-specific rendering: - Web: Replace {terms_start} with &lt;a href="/terms"&gt;, {terms_end} with &lt;/a&gt;, etc. - iOS: Use these markers to identify ranges for NSAttributedString link attributes - Android: Use these markers to identify ranges for ClickableSpan </comment>
   </data>
-  <data name="test_animation" xml:space="preserve">
-    <value>Проверить анимацию</value>
-    <comment>Get Pro screen: debug button that replays the Pro celebration animation.</comment>
-  </data>
   <data name="test_purchases_in_test_builds_don_t_unlock_pro" xml:space="preserve">
     <value>Тестовые покупки в тестовых сборках не открывают Pro.</value>
     <comment>Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
@@ -44754,9 +44369,6 @@
   <data name="tile_status_disconnected" xml:space="preserve">
     <value>Отключено</value>
     <comment>Subtitle shown under the Quick Settings tile when the VPN is disconnected.</comment>
-  </data>
-  <data name="title_login" xml:space="preserve">
-    <value>Вход</value>
   </data>
   <data name="top200" xml:space="preserve">
     <value>Топ-200</value>
@@ -45178,10 +44790,6 @@
     <value>Лучшие совпадения</value>
     <comment>Locations List</comment>
   </data>
-  <data name="total_account_points" xml:space="preserve">
-    <value>Всего очков аккаунта</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="total_clients" xml:space="preserve">
     <value>Всего клиентов</value>
     <comment>Call to action</comment>
@@ -45217,14 +44825,6 @@
   <data name="transaction" xml:space="preserve">
     <value>Транзакция</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="transfer" xml:space="preserve">
-    <value>Перевести</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
-  <data name="transfer_funds" xml:space="preserve">
-    <value>Перевести средства</value>
-    <comment>Wallet Screen</comment>
   </data>
   <data name="transfer_submitted" xml:space="preserve">
     <value>Перевод отправлен</value>
@@ -45358,21 +44958,9 @@
     <value>Бесплатный пробный период уже использован</value>
     <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
-  <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
-    <value>Доверяют более 100 000 частных сетей</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
-  </data>
   <data name="try_again" xml:space="preserve">
     <value>Попробовать снова</value>
     <comment>Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.</comment>
-  </data>
-  <data name="try_guest_mode" xml:space="preserve">
-    <value>Попробуйте гостевой режим</value>
-    <comment>Login initial</comment>
-  </data>
-  <data name="try_guest_mode_2" xml:space="preserve">
-    <value>Попробовать гостевой режим</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="tuning_about" xml:space="preserve">
     <value>Примерно {}</value>
@@ -45892,7 +45480,7 @@
   </data>
   <data name="unsaved_queue_full" xml:space="preserve">
     <value>На этом устройстве нет места для новых изменений, пока ваше хранилище не примет часть из них. Это изменение не сохранено.</value>
-    <comment>A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.</comment>
+    <comment>Changes that aren’t in your storage (unsent_title, Account &gt; Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.</comment>
   </data>
   <data name="unsaved_waits_full.one" xml:space="preserve">
     <value>{} изменение ждёт, пока в вашем хранилище появится место</value>
@@ -46306,10 +45894,6 @@
     <value>Улучшить сейчас</value>
     <comment>Call to action</comment>
   </data>
-  <data name="upgrade_subscription" xml:space="preserve">
-    <value>Улучшить подписку</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="upgrade_with_stripe" xml:space="preserve">
     <value>Улучшить через Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
@@ -46466,10 +46050,6 @@
     <value>Недоступно на этом компьютере</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.</comment>
   </data>
-  <data name="urnetwork_intro_description" xml:space="preserve">
-    <value>URnetwork — самая локальная и самая приватная сеть на планете.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="urnetwork_is_disconnected" xml:space="preserve">
     <value>URnetwork отключен</value>
     <comment>Used in Shared/Intents/DisconnectIntent.swift.</comment>
@@ -46607,14 +46187,6 @@
   <data name="verify_seeker" xml:space="preserve">
     <value>Подтвердить Seeker</value>
     <comment>Standalone Seeker verification action (points multiplier only).</comment>
-  </data>
-  <data name="verify_seeker_token_btn" xml:space="preserve">
-    <value>Проверить токен Seeker Pre-Order</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="verify_send_error" xml:space="preserve">
-    <value>Ошибка</value>
-    <comment>Call to action</comment>
   </data>
   <data name="verify_send_outcome_unknown" xml:space="preserve">
     <value>Не удалось подтвердить, что код отправлен. Проверьте входящие, прежде чем запрашивать новый.</value>
@@ -47308,14 +46880,6 @@
     <value>Да</value>
     <comment>Call to action</comment>
   </data>
-  <data name="you_get_30_gib_month_for_life" xml:space="preserve">
-    <value>Вы получаете 30 GiB/месяц навсегда</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="you_get_3_gib_day_for_life" xml:space="preserve">
-    <value>Вы получаете 3 GiB/день навсегда</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.</comment>
-  </data>
   <data name="you_get_free_data_every_day" xml:space="preserve">
     <value>Вы получаете бесплатные данные каждый день.</value>
     <comment>Detail line under the onboarding data page title.</comment>
@@ -47356,14 +46920,6 @@
     <value>name@email.com</value>
     <comment>Placeholder text for the email field.</comment>
   </data>
-  <data name="your_friend_gets_30_gib_month_for_life" xml:space="preserve">
-    <value>Ваш друг получает 30 GiB/месяц навсегда</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="your_friend_gets_3_gib_day_for" xml:space="preserve">
-    <value>Ваш друг получает 3 GiB/день навсегда</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.</comment>
-  </data>
   <data name="your_network" xml:space="preserve">
     <value>Ваша сеть</value>
     <comment>Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.</comment>
@@ -47375,10 +46931,6 @@
   <data name="your_referral_code" xml:space="preserve">
     <value>Ваш реферальный код</value>
     <comment>Label above the referral code pill in the gold referral panel.</comment>
-  </data>
-  <data name="your_referral_link" xml:space="preserve">
-    <value>Ваша реферальная ссылка</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
   </data>
   <data name="your_seedphrase" xml:space="preserve">
     <value>Ваша сид-фраза</value>

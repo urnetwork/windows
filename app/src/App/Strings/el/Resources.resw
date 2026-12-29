@@ -183,10 +183,6 @@
     <value>Προσθήκη στα αγαπημένα</value>
     <comment>Accessible name and tooltip of the star button beside the selected location when it is not a favorite: keeps the location (or the exit the user stays on) in Favorites.</comment>
   </data>
-  <data name="adjust_setting_always_fill_data_faster" xml:space="preserve">
-    <value>Μπορείτε να ρυθμίσετε την επιλογή σε «Πάντα» για να γεμίσετε τα δωρεάν δεδομένα πιο γρήγορα.</value>
-    <comment>A description of the user's ability to provide bandwidth.</comment>
-  </data>
   <data name="adv_action_id" xml:space="preserve">
     <value>Αναγνωριστικό ενέργειας</value>
     <comment>Connection inspector: label of the action id row.</comment>
@@ -1246,17 +1242,6 @@
   <data name="agent_prefs_update" xml:space="preserve">
     <value>Ενημερώστε την εφαρμογή για να το αλλάξετε.</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
-  </data>
-  <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
-    <value>Όλο το περιεχόμενο του κόσμου από το URnetwork</value>
-  </data>
-  <data name="allow_local_connections" xml:space="preserve">
-    <value>Να επιτρέπονται οι τοπικές συνδέσεις</value>
-    <comment>Settings</comment>
-  </data>
-  <data name="allow_provider_cell_network_unlimited_plan" xml:space="preserve">
-    <value>Μπορείτε επίσης να επιτρέψετε στον πάροχο να χρησιμοποιεί δεδομένα κινητού δικτύου, κάτι που λειτουργεί τέλεια αν έχετε απεριόριστο πρόγραμμα.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="allow_providing_cell" xml:space="preserve">
     <value>Να επιτρέπεται η παροχή στο κυψελοειδές δίκτυο</value>
@@ -4790,10 +4775,6 @@
     <value>Δεν ήταν δυνατό να επιβεβαιωθεί η σύνδεση. Ο κωδικός μπορεί να έχει χρησιμοποιηθεί: πάρτε νέο κωδικό και δοκιμάστε ξανά.</value>
     <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
-  <data name="authentication" xml:space="preserve">
-    <value>Ταυτοποίηση</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="authentication_code" xml:space="preserve">
     <value>Κωδικός ταυτοποίησης</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -5726,14 +5707,6 @@
     <value>Μπόνους κωδικός παραπομπής</value>
     <comment>Call to action</comment>
   </data>
-  <data name="boost_bandwidth_details" xml:space="preserve">
-    <value>Συμμετέχοντας στο δίκτυο και παρέχοντας εύρος ζώνης μπορείτε να κερδίσετε ανταμοιβές.</value>
-    <comment>A description of how users can earn more data by referring friends.</comment>
-  </data>
-  <data name="boost_your_bandwidth" xml:space="preserve">
-    <value>Ενισχύστε το εύρος ζώνης σας</value>
-    <comment>A title for the introductory usage bar.</comment>
-  </data>
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>Διευθύνσεις</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
@@ -6389,10 +6362,6 @@
   <data name="bot_harnesses_working" xml:space="preserve">
     <value>Εργάζεται</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
-  </data>
-  <data name="bot_programs_line" xml:space="preserve">
-    <value>Κάθε πρόγραμμα που εκτελούν οι πράκτορές σας, με την προέλευσή του, το χρονοδιάγραμμά του, την πρόοδό του και τα έξοδά του.</value>
-    <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
     <value>Προγράμματα</value>
@@ -11348,10 +11317,6 @@
     <value>Το νέο σας έτος Pro ξεκινά όταν λήξει ο τρέχων χρόνος σας.</value>
     <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
-  <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
-    <value>Από προεπιλογή λαμβάνετε 10 GiB/μήνα. Δείτε πώς μπορείτε να κερδίσετε επιπλέον εύρος ζώνης:</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
   <data name="by_subscribing_you_agree_to_urnetwork_s_terms" xml:space="preserve">
     <value>Με την εγγραφή σας, συμφωνείτε με τους [Όρους και τις Υπηρεσίες](https://ur.io/terms) και την [Πολιτική Απορρήτου](https://ur.io/privacy) της URnetwork</value>
     <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
@@ -11588,10 +11553,6 @@
     <value>Δεν ήταν δυνατή η φόρτωση των ημερολογίων</value>
     <comment>Recoverable error shown when Android B18 Calendars cannot read the member’s list.</comment>
   </data>
-  <data name="calendar_links_loading" xml:space="preserve">
-    <value>Φόρτωση ημερολογίων</value>
-    <comment>Accessibility announcement while Android B18 Calendars reads links for the current member.</comment>
-  </data>
   <data name="calendar_links_read_only" xml:space="preserve">
     <value>Μόνο για ανάγνωση</value>
     <comment>Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.</comment>
@@ -11715,10 +11676,6 @@
   <data name="change_network_api_title" xml:space="preserve">
     <value>Αλλαγή API δικτύου</value>
     <comment>Title of the network API selector dialog.</comment>
-  </data>
-  <data name="change_network_name_hint" xml:space="preserve">
-    <value>Πατήστε το εικονίδιο επεξεργασίας για να αλλάξετε το όνομα δικτύου σας</value>
-    <comment>A description of the action to change the user's network name.</comment>
   </data>
   <data name="change_password" xml:space="preserve">
     <value>Αλλαγή κωδικού πρόσβασης</value>
@@ -12504,33 +12461,13 @@
     <value>Συμπτυγμένο</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
-  <data name="coming_bot_line" xml:space="preserve">
-    <value>Μια ιδιωτική AI που εκτελεί τοπικά μοντέλα ή μοντέλα σε ασφαλείς θύλακες, με τη δουλειά κάθε πράκτορα μπροστά στα μάτια σας.</value>
-    <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
-  </data>
-  <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>Το υπόλοιπο υπολογισμού σας και πού ξοδεύτηκε τις τελευταίες 30 ημέρες και συνολικά.</value>
-    <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
   <data name="coming_soon" xml:space="preserve">
     <value>Έρχεται σύντομα</value>
     <comment>A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.</comment>
   </data>
-  <data name="commitment_issues" xml:space="preserve">
-    <value>Προβλήματα δέσμευσης;</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="community_edition" xml:space="preserve">
     <value>Έκδοση κοινότητας</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="community_edition_details" xml:space="preserve">
-    <value>Συμμετέχετε στο δίκτυο και αποκτήστε δωρεάν πρόσβαση στην έκδοση κοινότητας.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="companion" xml:space="preserve">
-    <value>Συμβαλλόμενος</value>
-    <comment>A label displayed next to a companion contract.</comment>
   </data>
   <data name="compute_activity_unread" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ανάγνωση των χρεώσεων.</value>
@@ -12707,10 +12644,6 @@
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
-  </data>
-  <data name="compute_checkout_threshold" xml:space="preserve">
-    <value>Ενεργοποίηση αυτόματης ανανέωσης με αυτή την αγορά</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
   <data name="compute_cloud_checked" xml:space="preserve">
     <value>Οι συσκευές σας ελέγχουν όλα όσα εκκινεί.</value>
@@ -13852,10 +13785,6 @@
     <value>Σύνδεση</value>
     <comment>Button text to connect to URnetwork VPN</comment>
   </data>
-  <data name="connect_a_solana_wallet_phantom_or_solflare" xml:space="preserve">
-    <value>Συνδέστε ένα πορτοφόλι Solana (Phantom ή Solflare) για να το προσθέσετε ως μέθοδο σύνδεσης.</value>
-    <comment>A description of how to connect a Solana wallet to add it as a sign-in method.</comment>
-  </data>
   <data name="connect_a_wallet" xml:space="preserve">
     <value>Συνδέστε ένα πορτοφόλι</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -14208,10 +14137,6 @@
     <value>Χρήση σε αυτή τη συσκευή</value>
     <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
   </data>
-  <data name="connectivity_label" xml:space="preserve">
-    <value>Συνδεσιμότητα</value>
-    <comment>Settings</comment>
-  </data>
   <data name="contact_support_at_support_ur_io" xml:space="preserve">
     <value>Επικοινωνήστε με την υποστήριξη στο [support@ur.io](mailto:support@ur.io)</value>
     <comment>An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.</comment>
@@ -14227,14 +14152,6 @@
   <data name="contract" xml:space="preserve">
     <value>Συμβόλαιο</value>
     <comment>A label displayed in the center of a contract circle.</comment>
-  </data>
-  <data name="contract_count.one" xml:space="preserve">
-    <value>{} συμβόλαιο</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.other" xml:space="preserve">
-    <value>{} συμβόλαια</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
   </data>
   <data name="contract_stack_max" xml:space="preserve">
     <value>μέγ. {}</value>
@@ -14343,10 +14260,6 @@
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>Δεν ήταν δυνατό το άνοιγμα του πορτοφολιού. Εγκαταστήστε το και δοκιμάστε ξανά.</value>
     <comment>Solana sign-in failure on every app (sdk SolanaWalletFailureFor wallet_app_not_found): the chosen wallet app (Phantom or Solflare) is not installed, or would not open, so nothing was signed.</comment>
-  </data>
-  <data name="couldnt_parse_public_key" xml:space="preserve">
-    <value>Δεν ήταν δυνατή η ανάλυση του δημόσιου κλειδιού, δοκιμάστε ξανά αργότερα.</value>
-    <comment>Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.</comment>
   </data>
   <data name="couldnt_update_preferences" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ενημέρωση των προτιμήσεών σας. Δοκιμάστε ξανά.</value>
@@ -14720,10 +14633,6 @@
     <value>Δεδομένα</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="data_bar_explanation" xml:space="preserve">
-    <value>Αυτή η γραμμή στην εφαρμογή σας δείχνει πόσα δωρεάν δεδομένα κερδίζετε από τον πάροχό σας. Μπορείτε να ελέγχετε οποιαδήποτε στιγμή και να προσαρμόζετε τις ρυθμίσεις σας για να μεγιστοποιήσετε τα κέρδη σας.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="data_info_available" xml:space="preserve">
     <value>Δεδομένα που μπορείτε ακόμα να χρησιμοποιήσετε.</value>
     <comment>"About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.</comment>
@@ -14772,10 +14681,6 @@
     <value>Χρήση δεδομένων</value>
     <comment>Call to action</comment>
   </data>
-  <data name="date_payout" xml:space="preserve">
-    <value>Πληρωμή {}</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="days_ago_abbrev" xml:space="preserve">
     <value>πριν από {} ημ.</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
@@ -14799,10 +14704,6 @@
   <data name="delete" xml:space="preserve">
     <value>Διαγραφή</value>
     <comment>Delete button label. Apple: Main/Account/BlockedLocations/BlockedLocationsView.swift. Android: the swipe-to-reveal delete button label (SwipeToRevealRow).</comment>
-  </data>
-  <data name="delete_account" xml:space="preserve">
-    <value>Διαγραφή λογαριασμού</value>
-    <comment>Call to action</comment>
   </data>
   <data name="delete_account_2" xml:space="preserve">
     <value>Διαγραφή λογαριασμού</value>
@@ -15063,10 +14964,6 @@
   <data name="dev_app_version" xml:space="preserve">
     <value>Έκδοση εφαρμογής</value>
     <comment>Developer page: label of the app version row.</comment>
-  </data>
-  <data name="dev_behaviour" xml:space="preserve">
-    <value>Συμπεριφορά</value>
-    <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Ακτίνα επίπτωσης</value>
@@ -15519,10 +15416,6 @@
   <data name="dev_suspends_caught_detail" xml:space="preserve">
     <value>Αναστολές του κεντρικού υπολογιστή που εντόπισε ο ανιχνευτής, καθεμία μια παρτίδα ετυμηγοριών που κρατήθηκαν αντί να εκτελεστούν σε έναν υπολογιστή που μόλις ξύπνησε</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
-  </data>
-  <data name="dev_timing" xml:space="preserve">
-    <value>Χρονισμοί</value>
-    <comment>Developer tools screen (reliability surface): timing control label.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Ο έλεγχος για ενημερώσεις απέτυχε — δείτε το αρχείο καταγραφής της εφαρμογής.</value>
@@ -16320,10 +16213,6 @@
     <value>Μη αποστολή</value>
     <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
-  <data name="earn_more_bullet_stay_connected" xml:space="preserve">
-    <value>Μείνετε συνδεδεμένοι καθημερινά = Κερδίστε έως {} GiB/ημέρα</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="earning_multipliers" xml:space="preserve">
     <value>Πολλαπλασιαστές κερδών</value>
     <comment>Call to action</comment>
@@ -16423,10 +16312,6 @@
   <data name="edit_network_name" xml:space="preserve">
     <value>Επεξεργασία ονόματος δικτύου</value>
     <comment>Button on the profile screen to edit the network name.</comment>
-  </data>
-  <data name="edit_profile" xml:space="preserve">
-    <value>Επεξεργασία προφίλ</value>
-    <comment>Profile</comment>
   </data>
   <data name="edit_split_rule" xml:space="preserve">
     <value>Επεξεργασία κανόνα διαχωρισμού</value>
@@ -16740,17 +16625,9 @@
     <value>Εισαγάγετε τον κωδικό υπολοίπου</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="enter_network_name" xml:space="preserve">
-    <value>Εισαγάγετε το όνομα δικτύου</value>
-    <comment>A label for a text field where a user can enter a custom network name.</comment>
-  </data>
   <data name="enter_network_referral_code" xml:space="preserve">
     <value>Εισαγάγετε τον κωδικό παραπομπής δικτύου</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="enter_urnetwork" xml:space="preserve">
-    <value>Εισαγωγή στο URnetwork</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="enter_wallet_address" xml:space="preserve">
     <value>Εισαγάγετε τη διεύθυνση πορτοφολιού</value>
@@ -16784,18 +16661,6 @@
     <value>{} του μπλοκ</value>
     <comment>History row: the network's share of the block.</comment>
   </data>
-  <data name="error_changing_network_name" xml:space="preserve">
-    <value>Σφάλμα κατά την αλλαγή του ονόματος δικτύου</value>
-    <comment>Error message displayed in a snackbar when there was an error changing the network name.</comment>
-  </data>
-  <data name="error_claiming_multiplier" xml:space="preserve">
-    <value>Λυπούμαστε, παρουσιάστηκε σφάλμα κατά την αξίωση του πολλαπλασιαστή.</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
-  <data name="error_claiming_multiplier_with_reason" xml:space="preserve">
-    <value>Λυπούμαστε, παρουσιάστηκε σφάλμα κατά την αξίωση του πολλαπλασιαστή: {}</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="error_connecting_to_wallet" xml:space="preserve">
     <value>Σφάλμα σύνδεσης με το πορτοφόλι</value>
     <comment>Add sign-in method sheet (android): the wallet app could not be reached or did not sign.</comment>
@@ -16819,10 +16684,6 @@
   <data name="error_logging_in_please_try_again" xml:space="preserve">
     <value>Σφάλμα σύνδεσης, δοκιμάστε ξανά.</value>
     <comment>Sign-in screen (android): a Google or wallet sign-in failed.</comment>
-  </data>
-  <data name="error_redeeming_transfer_balance_code" xml:space="preserve">
-    <value>Σφάλμα κατά την εξαργύρωση του κωδικού μεταφοράς υπολοίπου.</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="error_sending_feedback" xml:space="preserve">
     <value>Παρουσιάστηκε σφάλμα κατά την αποστολή των σχολίων σας. Δοκιμάστε ξανά αργότερα.</value>
@@ -16890,10 +16751,6 @@
   </data>
   <data name="expires" xml:space="preserve">
     <value>Λήγει</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="expiry_time" xml:space="preserve">
-    <value>Χρόνος λήξης</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="export_logs" xml:space="preserve">
@@ -18164,10 +18021,6 @@
     <value>Διατηρεί μία έξοδο για όλη τη συνεδρία· αλλάζει μόνο αν αυτός ο πάροχος αποσυνδεθεί.</value>
     <comment>Subtitle under the Fixed IP toggle in the connect options. With Fixed IP on, the connection keeps the same exit (provider) for the whole session, so the egress IP stays the same unless that provider goes offline.</comment>
   </data>
-  <data name="forget_password" xml:space="preserve">
-    <value>Ξέχασες τον κωδικό σου;</value>
-    <comment>Login password</comment>
-  </data>
   <data name="forgot_password" xml:space="preserve">
     <value>Ξέχασες τον κωδικό σου;</value>
     <comment>Forgot your password?</comment>
@@ -18175,10 +18028,6 @@
   <data name="free" xml:space="preserve">
     <value>Δωρεάν</value>
     <comment>Name of the free plan: the plan shown when the network has no Pro subscription, on the account, settings and Connect screens of the apps and ur.io. Free as in no cost, not as in freedom.</comment>
-  </data>
-  <data name="friends_save_too" xml:space="preserve">
-    <value>Οι φίλοι σου εξοικονομούν επίσης -- όλοι κερδίζουν.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gas_key" xml:space="preserve">
     <value>Κλειδί gas</value>
@@ -18208,10 +18057,6 @@
   <data name="get_started" xml:space="preserve">
     <value>Ξεκίνα</value>
     <comment>Button text for beginning the login or create network process used on the Initial Auth screen.</comment>
-  </data>
-  <data name="get_urnetwork_free_for_life_by_participating" xml:space="preserve">
-    <value>Αποκτήστε το URnetwork δωρεάν για πάντα συμμετέχοντας</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gift_does_not_renew" xml:space="preserve">
     <value>Δώρο. Δεν ανανεώνεται.</value>
@@ -18881,10 +18726,6 @@
     <value>Το λογισμικό αυτής της συσκευής είναι πολύ παλιό για εφαρμογές Go. Ενημερώστε το ή χρησιμοποιήστε άλλη συσκευή.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.</comment>
   </data>
-  <data name="go_app_cannot_build_play" xml:space="preserve">
-    <value>Αυτή η έκδοση της εφαρμογής δεν μπορεί να δημιουργήσει εφαρμογές Go. Η έκδοση από το Google Play μπορεί, όπως και το URnetwork σε υπολογιστή.</value>
-    <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.</comment>
-  </data>
   <data name="go_app_cannot_build_tools" xml:space="preserve">
     <value>Αυτή η εφαρμογή δεν περιλαμβάνει τον μεταγλωττιστή Go. Μπορείτε να το δημιουργήσετε στο URnetwork σε άλλη συσκευή σας.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.</comment>
@@ -19345,10 +19186,6 @@
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
-  <data name="google_auth_btn_text" xml:space="preserve">
-    <value>Συνδέσου με Google</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>Η μέθοδος σύνδεσης Google προστέθηκε</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>
@@ -19791,10 +19628,6 @@
     <value>Θα επανασυνδεθείτε όταν υπάρξουν ξανά διαθέσιμα δεδομένα.</value>
     <comment>Out-of-balance notice, while a connect the user asked for is waiting on the balance: the app retries that connect by itself once data is available again (reserved data returned, the free refresh or an upgrade). Shown with a Cancel action when the connect has not started yet.</comment>
   </data>
-  <data name="insufficient_funds" xml:space="preserve">
-    <value>Ανεπαρκή κεφάλαια</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
   <data name="intro_control_manual_ios" xml:space="preserve">
     <value>Ανοίξτε το Κέντρο ελέγχου, πατήστε +, μετά Προσθήκη χειριστηρίου και επιλέξτε URnetwork.</value>
     <comment>How to add the quick connect control on iOS (no add-control API).</comment>
@@ -19939,17 +19772,9 @@
     <value>Έλα μαζί μου στο URnetwork! Κατέβασε την εφαρμογή και βάλε τον κωδικό παραπομπής μου στην εγγραφή σου.</value>
     <comment>Used in Shared/Views/ReferralShareLink/ReferralShareLink.swift.</comment>
   </data>
-  <data name="join_solana_wallet" xml:space="preserve">
-    <value>Εγγραφείτε με το πορτοφόλι Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="join_the_community_on_discord_https_discord_com" xml:space="preserve">
     <value>Συμμετοχή στην κοινότητα στο [Discord](https://discord.com/invite/RUNZXMwPRK)</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
-  </data>
-  <data name="join_the_movement" xml:space="preserve">
-    <value>Γίνετε μέλος του κινήματος</value>
-    <comment>Upgrade subscription overlay</comment>
   </data>
   <data name="join_urnetwork" xml:space="preserve">
     <value>Συνδεθείτε στο URnetwork</value>
@@ -20730,10 +20555,6 @@
     <value>τοπικό</value>
     <comment>Toggle label for the local DNS over HTTPS switch.</comment>
   </data>
-  <data name="local_provider_safety_description" xml:space="preserve">
-    <value>Ένας τοπικός πάροχος θα λειτουργεί όταν είστε συνδεδεμένοι στο δίκτυο. Υπάρχουν πάνω από 30.000 πάροχοι σήμερα και δεν έχουμε κανένα γνωστό περιστατικό ασφαλείας ή ISP. Εκτιμούμε τη δυνατότητα των ανθρώπων να συμμετέχουν χωρίς προβλήματα και έχουμε σχεδιάσει το πρωτόκολλο με προτεραιότητα την ασφάλεια.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="local_statistics" xml:space="preserve">
     <value>Τοπικά στατιστικά</value>
     <comment>Title of a card that shows the local traffic statistics.</comment>
@@ -20911,10 +20732,6 @@
   <data name="low_data_warning_title" xml:space="preserve">
     <value>Τα δεδομένα σας τελειώνουν</value>
     <comment>Title of the low-data warning: an in-app alert and a local notification shown once when the available data falls to 10% of the period's data, and once when it falls to 1 GiB. It only informs; nothing is disconnected. Short.</comment>
-  </data>
-  <data name="low_user_ip_ratio" xml:space="preserve">
-    <value>Η χαμηλότερη αναλογία χρηστών/IP για πρόσβαση σε περιεχόμενο</value>
-    <comment>Call to action</comment>
   </data>
   <data name="manage_apps" xml:space="preserve">
     <value>Διαχείριση εφαρμογών</value>
@@ -21476,10 +21293,6 @@
     <value>Στα harness σας</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.</comment>
   </data>
-  <data name="models_harnesses_coming" xml:space="preserve">
-    <value>Τα μοντέλα των harness σας θα εμφανιστούν εδώ όταν η εφαρμογή μπορεί να τα παρουσιάσει.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.</comment>
-  </data>
   <data name="models_holder" xml:space="preserve">
     <value>ανώνυμος κάτοχος</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -21696,17 +21509,9 @@
     <value>Περισσότερες επιλογές</value>
     <comment>Connect page: button that reveals more options.</comment>
   </data>
-  <data name="multiple_ips" xml:space="preserve">
-    <value>Πολλαπλές IP</value>
-    <comment>Android app string: multiple ips.</comment>
-  </data>
   <data name="multiplier" xml:space="preserve">
     <value>Πολλαπλασιαστής</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="n_20" xml:space="preserve">
-    <value>{}/20</value>
-    <comment>A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.</comment>
   </data>
   <data name="n_gib_day" xml:space="preserve">
     <value>+{} GiB/ημέρα</value>
@@ -22408,10 +22213,6 @@
     <value>Μόνο ένας ιδιοκτήτης ή διαχειριστής μπορεί να αλλάξει το όνομα.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For a member of a Team without that role.</comment>
   </data>
-  <data name="name_placeholder" xml:space="preserve">
-    <value>Το όνομά σας</value>
-    <comment>Create Network Form</comment>
-  </data>
   <data name="name_reason_brand" xml:space="preserve">
     <value>Είναι το όνομα μιας γνωστής μάρκας.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.</comment>
@@ -22715,10 +22516,6 @@
   <data name="name_x_title" xml:space="preserve">
     <value>Πριν πάτε στο X</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. Its title.</comment>
-  </data>
-  <data name="need_more_data_faster" xml:space="preserve">
-    <value>Χρειάζεστε περισσότερα δεδομένα, πιο γρήγορα;</value>
-    <comment>Call to action</comment>
   </data>
   <data name="net_points_earned" xml:space="preserve">
     <value>Καθαροί πόντοι που κερδήθηκαν</value>
@@ -23120,10 +22917,6 @@
     <value>Εισαγάγετε έναν τομέα δικτύου</value>
     <comment>Validation message when the network domain field is empty.</comment>
   </data>
-  <data name="network_api_failed" xml:space="preserve">
-    <value>Απέτυχε: {}</value>
-    <comment>Error shown when switching the network API fails. The argument is the error message.</comment>
-  </data>
   <data name="network_api_insecure_warning" xml:space="preserve">
     <value>Προειδοποίηση: ένα ή περισσότερα προσαρμοσμένα σημεία δεν χρησιμοποιούν HTTPS/WSS. Η κίνηση μπορεί να μην είναι κρυπτογραφημένη.</value>
     <comment>Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.</comment>
@@ -23139,10 +22932,6 @@
   <data name="network_api_use_default" xml:space="preserve">
     <value>Χρήση προεπιλεγμένου δικτύου</value>
     <comment>Button that resets the network API to the default network.</comment>
-  </data>
-  <data name="network_create_bonus_message" xml:space="preserve">
-    <value>Κάποιος σε προσκάλεσε να συμμετάσχεις 🥳\nΔιεκδίκησε το μπόνους σου δημιουργώντας ένα δίκτυο!</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>Επιβεβαίωση για αυτό το δίκτυο</value>
@@ -23207,10 +22996,6 @@
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>Το όνομα δικτύου άλλαξε σε {}</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
-  </data>
-  <data name="network_name_check_error" xml:space="preserve">
-    <value>Μη διαθέσιμο. Πρέπει να είναι τουλάχιστον 3 χαρακτήρες διαφορετικοί από ένα υπάρχον δίκτυο. Κάντε το μοναδικό ή μεγαλύτερο.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_name_check_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατός ο έλεγχος διαθεσιμότητας. Μπορείτε να συνεχίσετε.</value>
@@ -23340,10 +23125,6 @@
     <value>Δεν υπάρχει ακόμη τίποτα για διεκδίκηση. Το Alpha συσσωρεύεται από την επόμενη οριστικοποιημένη εποχή.</value>
     <comment>Empty state of the unclaimed tile once a wallet is connected.</comment>
   </data>
-  <data name="no_compatible_wallet_app_found" xml:space="preserve">
-    <value>Δεν βρέθηκε συμβατή εφαρμογή πορτοφολιού σε αυτή τη συσκευή.</value>
-    <comment>Add sign-in method sheet (android): no installed wallet app can sign the challenge.</comment>
-  </data>
   <data name="no_email_phone_or_password_needed_your" xml:space="preserve">
     <value>Δεν χρειάζεται email, τηλέφωνο ή κωδικός πρόσβασης. Ο λογαριασμός σας προστατεύεται από μια φράση ανάκτησης.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
@@ -23391,10 +23172,6 @@
   <data name="no_redeemed_balance_codes_found" xml:space="preserve">
     <value>Δεν βρέθηκαν εξαργυρωμένοι κωδικοί υπολοίπου</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="no_solana_wallet_found" xml:space="preserve">
-    <value>Δεν βρέθηκε εφαρμογή πορτοφολιού για την πληρωμή Solana.</value>
-    <comment>Toast on the plan picker when the solana: payment link has no wallet app to open it.</comment>
   </data>
   <data name="no_solana_wallets_found" xml:space="preserve">
     <value>Δεν βρέθηκαν πορτοφόλια Solana</value>
@@ -23820,10 +23597,6 @@
     <value>Βήμα {0} από {1}</value>
     <comment>Accessibility description of the onboarding step bubbles: the current step and the total.</comment>
   </data>
-  <data name="one_gib_per_day" xml:space="preserve">
-    <value>1 GiB/ημέρα</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="only_device_enclave" xml:space="preserve">
     <value>Ο αποθηκευτικός σας χώρος βρίσκεται σε θύλακα που μπορεί να ξεκλειδώσει μόνο αυτή η συσκευή. Αν χάσετε αυτή τη συσκευή, όλα όσα περιέχει μπορεί να χαθούν, και ένας κωδικός ανάκτησης δεν βοηθά. Προσθέστε μια δεύτερη συσκευή.</value>
     <comment>A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.</comment>
@@ -23846,10 +23619,6 @@
   </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>Σύνδεση με {0} και άνοιγμα συνδέσμου {1}</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="open_source_transparent" xml:space="preserve">
-    <value>Πηγαίος κώδικας εφαρμογών και διακομιστή στο GitHub</value>
     <comment>Call to action</comment>
   </data>
   <data name="open_system_settings" xml:space="preserve">
@@ -24380,19 +24149,6 @@
     <value>Πληρωμή σε USDC στο Solana.</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
   </data>
-  <data name="participate" xml:space="preserve">
-    <value>Συμμετοχή</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro" xml:space="preserve">
-    <value>Συμμετέχετε στο δίκτυο και αποκτήστε δωρεάν πρόσβαση στην έκδοση κοινότητας.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro_details" xml:space="preserve">
-    <value>Το URnetwork τροφοδοτείται από ένα αποκεντρωμένο πρωτόκολλο εισόδου και εξόδου
-που τρέχει σε συσκευές της κοινότητας σε μεγάλη επιλογή χωρών.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="passkey_system_failed" xml:space="preserve">
     <value>Τα Windows δεν δέχτηκαν το Burner ως διαχειριστή κλειδιών πρόσβασης. Εγκαταστήστε ξανά το URnetwork και δοκιμάστε άλλη μία φορά.</value>
     <comment>Windows, Burner settings, under passkey_system_title.</comment>
@@ -24485,10 +24241,6 @@
     <value>USDC στο Solana</value>
     <comment>Payment method row: the USDC tab, naming the coin and the network it is paid on, beside Card, Zcash, Monero and More coins. Its words are those of crypto_network_usdc, the USDC invoice's first line: apple shows this tab through that entry (one catalog entry per English text), so this key is not tagged apple, and the two read the same in every language.</comment>
   </data>
-  <data name="pay_with_solana_wallet" xml:space="preserve">
-    <value>Πληρώστε με το πορτοφόλι Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="pay_with_stripe" xml:space="preserve">
     <value>Εγγραφείτε με Stripe</value>
     <comment>Call to action</comment>
@@ -24556,10 +24308,6 @@
   <data name="pending_data_key" xml:space="preserve">
     <value>Σε εκκρεμότητα</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="pending_mb_provided" xml:space="preserve">
-    <value>Σε εκκρεμότητα: παρέχονται {} MB</value>
-    <comment>Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.</comment>
   </data>
   <data name="periodic_product_updates" xml:space="preserve">
     <value>Περιοδικές ενημερώσεις προϊόντος</value>
@@ -25173,10 +24921,6 @@
     <value>Παρακαλώ δοκιμάστε ξανά.</value>
     <comment>Call to action</comment>
   </data>
-  <data name="please_wait" xml:space="preserve">
-    <value>Περιμένετε λίγα λεπτά και προσπαθήστε ξανά.</value>
-    <comment>Profile</comment>
-  </data>
   <data name="plus_n_more.one" xml:space="preserve">
     <value>+ {} ακόμη</value>
     <comment>Suffix appended to a truncated list of host names and addresses ("a, b, …, c + 3 more"). The argument is the number of values omitted from the list.</comment>
@@ -25780,10 +25524,6 @@
   <data name="private_used_at" xml:space="preserve">
     <value>Τελευταία χρήση στις {}</value>
     <comment>Android privacy settings and secure prompts. The used at text.</comment>
-  </data>
-  <data name="pro_benefits_simple" xml:space="preserve">
-    <value>Η καλύτερη έκδοση του URnetwork.</value>
-    <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>Το UR Pro προσθέτει 10 TiB τον μήνα, τη βαθμίδα ποιότητας των παρόχων, προφίλ WireGuard, OpenVPN και SOCKS, και περισσότερους φιλοξενούμενους διακομιστές μεσολάβησης.</value>
@@ -28665,10 +28405,6 @@
     <value>Εξαργύρωση κωδικού</value>
     <comment>Used in Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheet.swift.</comment>
   </data>
-  <data name="redeem_time" xml:space="preserve">
-    <value>Χρόνος εξαργύρωσης</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
   <data name="redeemed" xml:space="preserve">
     <value>Εξαργυρώθηκε</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -28745,18 +28481,6 @@
     <value>Καλώς ήρθες ξανά</value>
     <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
-  <data name="refer_a_friend" xml:space="preserve">
-    <value>Συστήστε έναν φίλο</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_30_gib_month" xml:space="preserve">
-    <value>Συστήστε έναν φίλο = +30 GiB/μήνα</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_3_gib_day" xml:space="preserve">
-    <value>Συστήστε έναν φίλο = +3 GiB/ημέρα</value>
-    <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
-  </data>
   <data name="refer_and_earn" xml:space="preserve">
     <value>Πρόσκληση φίλων</value>
     <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
@@ -28772,10 +28496,6 @@
   <data name="refer_friends_header" xml:space="preserve">
     <value>Προσκαλέστε φίλους</value>
     <comment>Refer overlay</comment>
-  </data>
-  <data name="refer_friends_increase_free_data" xml:space="preserve">
-    <value>Προτείνετε μερικούς φίλους και δείτε τα δωρεάν δεδομένα σας να αυξάνονται.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="refer_friends_perks" xml:space="preserve">
     <value>Παίρνεις +{} GiB/ημέρα για πάντα</value>
@@ -28861,10 +28581,6 @@
     <value>Πόντοι παραπομπών</value>
     <comment>Referrals screen: label of the points a network earned from its referrals (the payout_linked_account points), shown next to the total referral count.</comment>
   </data>
-  <data name="referral_progress_of_five" xml:space="preserve">
-    <value>{}/5</value>
-    <comment>A label displaying the number of referrals a user has made. The argument is the number of referrals.</comment>
-  </data>
   <data name="referral_royal_welcome" xml:space="preserve">
     <value>Βασιλικό καλωσόρισμα!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
@@ -28924,10 +28640,6 @@
     <value>Αξιοπιστία</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_bonus" xml:space="preserve">
-    <value>+{} GiB/ημέρα</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="reliability_network_event_not_counted" xml:space="preserve">
     <value>Συμβάν σε όλο το δίκτυο, δεν προσμετράται</value>
     <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
@@ -28936,16 +28648,8 @@
     <value>Συνεισφορά εύρους ζώνης</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_settings_details" xml:space="preserve">
-    <value>Η παροχή είναι προαιρετική. Όταν την ενεργοποιήσετε, η εφαρμογή μπορεί να μοιράζεται τη σύνδεσή σας με το δίκτυο όσο εκτελείται στο παρασκήνιο σε Wi-Fi.</value>
-    <comment>A description of the benefits of providing.</comment>
-  </data>
   <data name="reliability_weight" xml:space="preserve">
     <value>Βάρος αξιοπιστίας</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="reliability_with_value" xml:space="preserve">
-    <value>Αξιοπιστία: {}</value>
     <comment>Call to action</comment>
   </data>
   <data name="remote" xml:space="preserve">
@@ -29871,10 +29575,6 @@
     <value>Διαδίκτυο</value>
     <comment>Right stop label of the onboarding route line the anonymized member travels along.</comment>
   </data>
-  <data name="route_local" xml:space="preserve">
-    <value>Επιτρέψτε την τοπική κίνηση όταν είστε αποσυνδεδεμένοι</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="route_you" xml:space="preserve">
     <value>Εσείς</value>
     <comment>Left stop label of the onboarding route line the anonymized member travels along (you -&gt; URnetwork -&gt; internet).</comment>
@@ -29946,10 +29646,6 @@
   <data name="save_logs" xml:space="preserve">
     <value>Αποθήκευση αρχείων καταγραφής</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="save_logs_2" xml:space="preserve">
-    <value>Αποθήκευση αρχείων καταγραφής</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
   </data>
   <data name="saved_as" xml:space="preserve">
     <value>Αποθηκεύεται ως {}</value>
@@ -30529,17 +30225,9 @@
     <value>Προσθήκη πλακιδίου γρήγορης σύνδεσης</value>
     <comment>Settings row that asks the system to add the Quick Settings tile (Android 13+).</comment>
   </data>
-  <data name="settings_add_quick_tile_description" xml:space="preserve">
-    <value>Συνδεθείτε και αποσυνδεθείτε από τον πίνακα Γρήγορων ρυθμίσεων και την οθόνη κλειδώματος.</value>
-    <comment>Description under the add-tile settings row.</comment>
-  </data>
   <data name="settings_add_widgets" xml:space="preserve">
     <value>Προσθήκη γραφικών στοιχείων στην αρχική οθόνη</value>
     <comment>Settings row that opens the widget picker to pin the app's widgets.</comment>
-  </data>
-  <data name="settings_add_widgets_description" xml:space="preserve">
-    <value>Γρήγορη σύνδεση, υπόλοιπο δεδομένων, πάροχοι στην υδρόγειο και τα κορυφαία συμβόλαιά σας.</value>
-    <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
     <value>Να μπει μια συσκευή</value>
@@ -30584,10 +30272,6 @@
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>Ελέγξτε την τρέχουσα προτίμηση για να δείτε αν αποθηκεύτηκε η αλλαγή.</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_read_only" xml:space="preserve">
-    <value>Αυτή η προτίμηση είναι μόνο για ανάγνωση.</value>
-    <comment>Explains that the Android preference is currently read-only.</comment>
   </data>
   <data name="settings_auto_approval_review" xml:space="preserve">
     <value>Προβολή ενημερώσεων</value>
@@ -30869,10 +30553,6 @@
     <value>Κοινοποίηση αρχείων καταγραφής</value>
     <comment>Call to action</comment>
   </data>
-  <data name="share_logs_2" xml:space="preserve">
-    <value>Κοινοποίηση αρχείων καταγραφής</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
-  </data>
   <data name="share_text_copied" xml:space="preserve">
     <value>Το κείμενο κοινοποίησης αντιγράφηκε</value>
     <comment>Confirmation after the share text of an extender code was copied to the clipboard.</comment>
@@ -30896,10 +30576,6 @@
   <data name="show" xml:space="preserve">
     <value>Εμφάνιση</value>
     <comment>Used in Main/Connect/ConnectView-macOS.swift.</comment>
-  </data>
-  <data name="show_icon_when_connected" xml:space="preserve">
-    <value>Εμφάνιση του εικονιδίου UR όταν είστε συνδεδεμένοι</value>
-    <comment>Call to action</comment>
   </data>
   <data name="show_kill_switch_exception" xml:space="preserve">
     <value>Εμφάνιση εξαίρεσης Kill switch</value>
@@ -31208,10 +30884,6 @@
   <data name="sign_in_2" xml:space="preserve">
     <value>Είσοδος</value>
     <comment>Button text for signing in with a seedphrase.</comment>
-  </data>
-  <data name="sign_in_dgen1" xml:space="preserve">
-    <value>Σύνδεση με dGEN1</value>
-    <comment>Call to action</comment>
   </data>
   <data name="sign_in_failed" xml:space="preserve">
     <value>Η σύνδεση απέτυχε</value>
@@ -32571,10 +32243,6 @@
     <value>Ανοιχτή</value>
     <comment>Claim status of an epoch that is still open (not yet finalized on chain).</comment>
   </data>
-  <data name="solana_one_time_payment" xml:space="preserve">
-    <value>Η πληρωμή με USDC στο Solana είναι μια εφάπαξ ετήσια πληρωμή, χωρίς δωρεάν δοκιμή.</value>
-    <comment>Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.</comment>
-  </data>
   <data name="solana_payment_still_checking" xml:space="preserve">
     <value>Ελέγχουμε ακόμη την πληρωμή σας στο Solana. Η επιβεβαίωση στο δίκτυο μπορεί να διαρκέσει ένα ή δύο λεπτά.</value>
     <comment>Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.</comment>
@@ -32735,10 +32403,6 @@
     <value>Η σύνδεση έληξε. Δοκιμάστε ξανά.</value>
     <comment>Error when a browser sign-in (Google or Apple through the browser, or a sign-in approved on the web page) took too long and expired.</comment>
   </data>
-  <data name="start_earning_join" xml:space="preserve">
-    <value>Για να ξεκινήσετε να κερδίζετε, γίνετε μέλος του δικτύου</value>
-    <comment>Guest mode overlay</comment>
-  </data>
   <data name="start_free_trial" xml:space="preserve">
     <value>Έναρξη δωρεάν δοκιμής</value>
     <comment>Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.</comment>
@@ -32794,14 +32458,6 @@
     <value>Μπείτε στο διαδίκτυο
 όπως θα έπρεπε να είναι.</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="step_one" xml:space="preserve">
-    <value>Βήμα 1</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="step_two" xml:space="preserve">
-    <value>Βήμα 2</value>
-    <comment>Call to action</comment>
   </data>
   <data name="still_working" xml:space="preserve">
     <value>Ακόμα σε εξέλιξη…</value>
@@ -34983,10 +34639,6 @@
     <value>Η συνδρομή σας αγοράστηκε με άλλον λογαριασμό. Συνδεθείτε σε εκείνον τον λογαριασμό για να τη χρησιμοποιήσετε.</value>
     <comment>The store purchase belongs to a different network than the one logged in — crediting must not go to the wrong account, so tell the user which way out exists. Apple: restore-purchases outcome (Shared/ViewModels/AppStoreSubscriptionManager.swift). Android: terminal `wrong_network` answer from the Play purchase report (google/PlanViewModel.kt); the purchase is still acknowledged so Play does not auto-refund it.</comment>
   </data>
-  <data name="successfully_claimed_multiplier" xml:space="preserve">
-    <value>Η αξίωση του πολλαπλασιαστή ολοκληρώθηκε με επιτυχία!</value>
-    <comment>Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="suggested_remote_dns_servers" xml:space="preserve">
     <value>Προτεινόμενοι απομακρυσμένοι διακομιστές DNS</value>
     <comment>A heading for a list of suggested remote DNS servers.</comment>
@@ -35395,10 +35047,6 @@
     <value>Υποστήριξη URnetwork</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The screen's line under its title, and the name above each of support's replies: who the person is talking with. URnetwork is the product's name and stays as is.</comment>
   </data>
-  <data name="support_us" xml:space="preserve">
-    <value>Υποστηρίξτε μας στην οικοδόμηση ενός νέου τύπου δικτύου που δίνει αντί να παίρνει.</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="support_write" xml:space="preserve">
     <value>Γράψτε στην υποστήριξη</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.</comment>
@@ -35482,10 +35130,6 @@
   <data name="symbol_ellipsis" xml:space="preserve">
     <value>...</value>
     <comment>An ellipsis character used to indicate ongoing processing.</comment>
-  </data>
-  <data name="sync_device_location_with_oldest_provider" xml:space="preserve">
-    <value>Συγχρονισμός τοποθεσίας συσκευής με τον παλαιότερο συνδεδεμένο πάροχο</value>
-    <comment>Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.</comment>
   </data>
   <data name="sync_device_location_with_provider" xml:space="preserve">
     <value>Συγχρονισμός τοποθεσίας συσκευής με τον πάροχο</value>
@@ -36483,17 +36127,9 @@
     <value>Αναβαθμίστε το προσωπικό σας δίκτυο. Οι συσκευές, οι διευθύνσεις και η αλληλογραφία του παραμένουν σε αυτό και γίνεστε ο πρώτος ιδιοκτήτης.</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
   </data>
-  <data name="team_create_credit" xml:space="preserve">
-    <value>Κατά την αναβάθμιση προσωπικού δικτύου, οι αχρησιμοποίητες ημέρες Pro πιστώνονται.</value>
-    <comment>Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.</comment>
-  </data>
   <data name="team_create_features" xml:space="preserve">
     <value>Προσθέστε άτομα και συσκευές, δώστε σε κάθε ρόλο δικό του εύρος διευθύνσεων και χρησιμοποιήστε δική σας σύνδεση και τομέα. Κάθε θέση αυξάνει τα όρια της ομάδας περίπου κατά τα όρια ενός προγράμματος Pro.</value>
     <comment>Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.</comment>
-  </data>
-  <data name="team_create_seats" xml:space="preserve">
-    <value>Η συνδρομή Google Play περιλαμβάνει τρεις θέσεις. Πρόσθετες θέσεις πωλούνται στο ur.io.</value>
-    <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
     <value>Στο πρόγραμμα Community κάθε συσκευή συνεχίζει να χρησιμοποιεί τον δικό της χώρο αποθήκευσης μέχρι να ολοκληρωθεί η μεταφορά της στον φιλοξενούμενο χώρο του Team.</value>
@@ -37675,10 +37311,6 @@
     <value>Πράκτορες που μένουν στην ομάδα</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>Πράκτορες του ατόμου που παραμένουν: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
   <data name="team_remove_anyway" xml:space="preserve">
     <value>Το διάβασα. Αφαίρεση παρ’ όλα αυτά.</value>
     <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
@@ -37686,10 +37318,6 @@
   <data name="team_remove_devices" xml:space="preserve">
     <value>Συσκευές που χάνουν την πρόσβαση</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>Συσκευές που χάνουν την πρόσβαση: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Χάνει την πρόσβαση στην ομάδα σε όλες τις συσκευές. Κρατά τον δικό του λογαριασμό.</value>
@@ -39663,10 +39291,6 @@
     <value>Συμφωνώ με τους {terms_start}Όρους και Υπηρεσίες{terms_end} και την {privacy_start}Πολιτική Απορρήτου{privacy_end} του URnetwork</value>
     <comment>Label for the terms and conditions acceptance checkbox. It should read like "I agree to URnetwork's &lt;link&gt;Terms and Services&lt;/link&gt; and &lt;link&gt;Privacy Policy&lt;/link&gt;"  The {terms_start} and {terms_end} markers wrap the "Terms and Services" text. The {privacy_start} and {privacy_end} markers wrap the "Privacy Policy" text.  Platform-specific rendering: - Web: Replace {terms_start} with &lt;a href="/terms"&gt;, {terms_end} with &lt;/a&gt;, etc. - iOS: Use these markers to identify ranges for NSAttributedString link attributes - Android: Use these markers to identify ranges for ClickableSpan </comment>
   </data>
-  <data name="test_animation" xml:space="preserve">
-    <value>Δοκιμή κινούμενης εικόνας</value>
-    <comment>Get Pro screen: debug button that replays the Pro celebration animation.</comment>
-  </data>
   <data name="test_purchases_in_test_builds_don_t_unlock_pro" xml:space="preserve">
     <value>Οι δοκιμαστικές αγορές σε δοκιμαστικές εκδόσεις δεν ξεκλειδώνουν το Pro.</value>
     <comment>Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
@@ -39726,9 +39350,6 @@
   <data name="tile_status_disconnected" xml:space="preserve">
     <value>Αποσυνδεδεμένο</value>
     <comment>Subtitle shown under the Quick Settings tile when the VPN is disconnected.</comment>
-  </data>
-  <data name="title_login" xml:space="preserve">
-    <value>Σύνδεση</value>
   </data>
   <data name="top200" xml:space="preserve">
     <value>Top 200</value>
@@ -40134,10 +39755,6 @@
     <value>Κορυφαίες αντιστοιχίες</value>
     <comment>Locations List</comment>
   </data>
-  <data name="total_account_points" xml:space="preserve">
-    <value>Σύνολο πόντων λογαριασμού</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="total_clients" xml:space="preserve">
     <value>Συνολικοί πελάτες</value>
     <comment>Call to action</comment>
@@ -40165,14 +39782,6 @@
   <data name="transaction" xml:space="preserve">
     <value>Συναλλαγή</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="transfer" xml:space="preserve">
-    <value>Μεταφορά</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
-  <data name="transfer_funds" xml:space="preserve">
-    <value>Μεταφορά χρημάτων</value>
-    <comment>Wallet Screen</comment>
   </data>
   <data name="transfer_submitted" xml:space="preserve">
     <value>Υποβλήθηκε η μεταφορά</value>
@@ -40306,21 +39915,9 @@
     <value>Η δωρεάν δοκιμή έχει ήδη χρησιμοποιηθεί</value>
     <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
-  <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
-    <value>Εμπιστεύεται από πάνω από 100.000 ιδιωτικά δίκτυα</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
-  </data>
   <data name="try_again" xml:space="preserve">
     <value>Δοκιμάστε ξανά</value>
     <comment>Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.</comment>
-  </data>
-  <data name="try_guest_mode" xml:space="preserve">
-    <value>Δοκιμάστε τη λειτουργία επισκέπτη</value>
-    <comment>Login initial</comment>
-  </data>
-  <data name="try_guest_mode_2" xml:space="preserve">
-    <value>Δοκιμάστε τη λειτουργία επισκέπτη</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="tuning_about" xml:space="preserve">
     <value>Περίπου {}</value>
@@ -40824,7 +40421,7 @@
   </data>
   <data name="unsaved_queue_full" xml:space="preserve">
     <value>Αυτή η συσκευή δεν έχει χώρο για άλλες αλλαγές μέχρι ο χώρος αποθήκευσής σας να δεχτεί μερικές. Αυτή δεν αποθηκεύτηκε.</value>
-    <comment>A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.</comment>
+    <comment>Changes that aren’t in your storage (unsent_title, Account &gt; Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.</comment>
   </data>
   <data name="unsaved_waits_full.one" xml:space="preserve">
     <value>{} αλλαγή περιμένει να υπάρξει χώρος στην αποθήκευσή σας</value>
@@ -41214,10 +40811,6 @@
     <value>Αναβάθμιση τώρα</value>
     <comment>Call to action</comment>
   </data>
-  <data name="upgrade_subscription" xml:space="preserve">
-    <value>Αναβάθμιση Συνδρομής</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="upgrade_with_stripe" xml:space="preserve">
     <value>Αναβάθμιση με Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
@@ -41374,10 +40967,6 @@
     <value>Δεν είναι διαθέσιμο σε αυτόν τον υπολογιστή</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.</comment>
   </data>
-  <data name="urnetwork_intro_description" xml:space="preserve">
-    <value>Το URnetwork είναι το πιο τοπικό και πιο ιδιωτικό δίκτυο στον πλανήτη.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="urnetwork_is_disconnected" xml:space="preserve">
     <value>Το URnetwork είναι αποσυνδεδεμένο</value>
     <comment>Used in Shared/Intents/DisconnectIntent.swift.</comment>
@@ -41507,14 +41096,6 @@
   <data name="verify_seeker" xml:space="preserve">
     <value>Επαλήθευση Seeker</value>
     <comment>Standalone Seeker verification action (points multiplier only).</comment>
-  </data>
-  <data name="verify_seeker_token_btn" xml:space="preserve">
-    <value>Επαληθεύστε το Seeker Pre-Order Token</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="verify_send_error" xml:space="preserve">
-    <value>Σφάλμα</value>
-    <comment>Call to action</comment>
   </data>
   <data name="verify_send_outcome_unknown" xml:space="preserve">
     <value>Δεν ήταν δυνατό να επιβεβαιωθεί ότι στάλθηκε ο κωδικός. Ελέγξτε τα εισερχόμενά σας πριν ζητήσετε άλλον.</value>
@@ -42168,14 +41749,6 @@
     <value>Ναι</value>
     <comment>Call to action</comment>
   </data>
-  <data name="you_get_30_gib_month_for_life" xml:space="preserve">
-    <value>Παίρνεις 30 GiB/μήνα για πάντα</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="you_get_3_gib_day_for_life" xml:space="preserve">
-    <value>Λαμβάνετε 3 GiB/ημέρα εφ’ όρου ζωής</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.</comment>
-  </data>
   <data name="you_get_free_data_every_day" xml:space="preserve">
     <value>Λαμβάνετε δωρεάν δεδομένα κάθε μέρα.</value>
     <comment>Detail line under the onboarding data page title.</comment>
@@ -42210,14 +41783,6 @@
     <value>name@email.com</value>
     <comment>Placeholder text for the email field.</comment>
   </data>
-  <data name="your_friend_gets_30_gib_month_for_life" xml:space="preserve">
-    <value>Ο φίλος σου παίρνει 30 GiB/μήνα για πάντα</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="your_friend_gets_3_gib_day_for" xml:space="preserve">
-    <value>Ο φίλος σας λαμβάνει 3 GiB/ημέρα εφ’ όρου ζωής</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.</comment>
-  </data>
   <data name="your_network" xml:space="preserve">
     <value>Το δίκτυό σας</value>
     <comment>Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.</comment>
@@ -42229,10 +41794,6 @@
   <data name="your_referral_code" xml:space="preserve">
     <value>Ο κωδικός παραπομπής σας</value>
     <comment>Label above the referral code pill in the gold referral panel.</comment>
-  </data>
-  <data name="your_referral_link" xml:space="preserve">
-    <value>Ο σύνδεσμος παραπομπής σας</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
   </data>
   <data name="your_seedphrase" xml:space="preserve">
     <value>Η φράση ανάκτησής σας</value>

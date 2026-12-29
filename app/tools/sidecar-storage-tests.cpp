@@ -51,6 +51,7 @@ void TestKeptChangesWords() {
   for (const char* id : {"moved", "waits", "holder_offline", "folder", "unsure", "failed"}) {
     CHECK(Is(KeptChangeErrorKey(id), std::string("unsent_error_") + id));
   }
+  CHECK(Is(KeptChangeErrorKey("no_room"), "unsaved_queue_full"));
   CHECK(!KeptChangeErrorKey(""));
   CHECK(Is(KeptChangeErrorKey(kNew), "unsent_error_failed"));
   CHECK(Is(KeptChangeErrorKey("update_required"), "ur_older_than_app"));

@@ -183,10 +183,6 @@
     <value>加入收藏</value>
     <comment>Accessible name and tooltip of the star button beside the selected location when it is not a favorite: keeps the location (or the exit the user stays on) in Favorites.</comment>
   </data>
-  <data name="adjust_setting_always_fill_data_faster" xml:space="preserve">
-    <value>提供功能預設關閉。請在下方選擇裝置何時提供。</value>
-    <comment>A description of the user's ability to provide bandwidth.</comment>
-  </data>
   <data name="adv_action_id" xml:space="preserve">
     <value>操作 ID</value>
     <comment>Connection inspector: label of the action id row.</comment>
@@ -1238,17 +1234,6 @@
   <data name="agent_prefs_update" xml:space="preserve">
     <value>請更新應用程式後再更改此項。</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
-  </data>
-  <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
-    <value>來自 URnetwork 的全球內容</value>
-  </data>
-  <data name="allow_local_connections" xml:space="preserve">
-    <value>允許本地連接</value>
-    <comment>Settings</comment>
-  </data>
-  <data name="allow_provider_cell_network_unlimited_plan" xml:space="preserve">
-    <value>你亦可允許供應商使用流動網絡數據，如你有無限數據計劃則非常適合。</value>
-    <comment>Call to action</comment>
   </data>
   <data name="allow_providing_cell" xml:space="preserve">
     <value>允許在蜂窩網絡上提供</value>
@@ -4758,10 +4743,6 @@
     <value>無法確認登入。認證碼可能已被使用：請取得新的認證碼後重試。</value>
     <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
-  <data name="authentication" xml:space="preserve">
-    <value>認證</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="authentication_code" xml:space="preserve">
     <value>認證碼</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -5694,14 +5675,6 @@
     <value>獎勵推薦碼</value>
     <comment>Call to action</comment>
   </data>
-  <data name="boost_bandwidth_details" xml:space="preserve">
-    <value>你每月都能獲得免費數據，推薦朋友還可賺取更多。</value>
-    <comment>A description of how users can earn more data by referring friends.</comment>
-  </data>
-  <data name="boost_your_bandwidth" xml:space="preserve">
-    <value>提升你的頻寬</value>
-    <comment>A title for the introductory usage bar.</comment>
-  </data>
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>地址</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
@@ -6325,10 +6298,6 @@
   <data name="bot_harnesses_working" xml:space="preserve">
     <value>工作中</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
-  </data>
-  <data name="bot_programs_line" xml:space="preserve">
-    <value>你的智能體執行的每個程式，以及它的來源、時間表、進度和花費。</value>
-    <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
     <value>程式</value>
@@ -11180,10 +11149,6 @@
     <value>新的一年 Pro 會在你目前的有效期結束後開始。</value>
     <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
-  <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
-    <value>預設每月獲得10 GiB。以下是賺取額外頻寬的方法：</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
   <data name="by_subscribing_you_agree_to_urnetwork_s_terms" xml:space="preserve">
     <value>訂閱即表示您同意 URnetwork 的[條款和服務](https://ur.io/terms)和[隱私政策](https://ur.io/privacy)</value>
     <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
@@ -11420,10 +11385,6 @@
     <value>無法載入日曆</value>
     <comment>Recoverable error shown when Android B18 Calendars cannot read the member’s list.</comment>
   </data>
-  <data name="calendar_links_loading" xml:space="preserve">
-    <value>正在載入日曆</value>
-    <comment>Accessibility announcement while Android B18 Calendars reads links for the current member.</comment>
-  </data>
   <data name="calendar_links_read_only" xml:space="preserve">
     <value>唯讀</value>
     <comment>Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.</comment>
@@ -11547,10 +11508,6 @@
   <data name="change_network_api_title" xml:space="preserve">
     <value>更改網絡 API</value>
     <comment>Title of the network API selector dialog.</comment>
-  </data>
-  <data name="change_network_name_hint" xml:space="preserve">
-    <value>輕按編輯圖示即可更改網絡名稱</value>
-    <comment>A description of the action to change the user's network name.</comment>
   </data>
   <data name="change_password" xml:space="preserve">
     <value>更改密碼</value>
@@ -12332,33 +12289,13 @@
     <value>已收合</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
-  <data name="coming_bot_line" xml:space="preserve">
-    <value>一個私密的 AI，執行本機模型或安全飛地中的模型，每個智能體的工作都一目了然。</value>
-    <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
-  </data>
-  <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>你的算力餘額，以及過去 30 天和全部時間裡花在了哪裡。</value>
-    <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
   <data name="coming_soon" xml:space="preserve">
     <value>即將推出</value>
     <comment>A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.</comment>
   </data>
-  <data name="commitment_issues" xml:space="preserve">
-    <value>猶豫不決？</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="community_edition" xml:space="preserve">
     <value>社群版</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="community_edition_details" xml:space="preserve">
-    <value>免費獲得社群版存取權限。</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="companion" xml:space="preserve">
-    <value>對端</value>
-    <comment>A label displayed next to a companion contract.</comment>
   </data>
   <data name="compute_activity_unread" xml:space="preserve">
     <value>無法讀取扣費紀錄。</value>
@@ -12531,10 +12468,6 @@
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}：{1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
-  </data>
-  <data name="compute_checkout_threshold" xml:space="preserve">
-    <value>購買時開啟自動增值</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
   <data name="compute_cloud_checked" xml:space="preserve">
     <value>你的裝置會檢查它啟動的一切。</value>
@@ -13660,10 +13593,6 @@
     <value>連接</value>
     <comment>Button text to connect to URnetwork VPN</comment>
   </data>
-  <data name="connect_a_solana_wallet_phantom_or_solflare" xml:space="preserve">
-    <value>連接 Solana 錢包（Phantom 或 Solflare）以將其添加為登入方式。</value>
-    <comment>A description of how to connect a Solana wallet to add it as a sign-in method.</comment>
-  </data>
   <data name="connect_a_wallet" xml:space="preserve">
     <value>連接錢包</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -14008,10 +13937,6 @@
     <value>在此裝置上使用</value>
     <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
   </data>
-  <data name="connectivity_label" xml:space="preserve">
-    <value>連接</value>
-    <comment>Settings</comment>
-  </data>
   <data name="contact_support_at_support_ur_io" xml:space="preserve">
     <value>聯絡支援：[support@ur.io](mailto:support@ur.io)</value>
     <comment>An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.</comment>
@@ -14027,10 +13952,6 @@
   <data name="contract" xml:space="preserve">
     <value>合約</value>
     <comment>A label displayed in the center of a contract circle.</comment>
-  </data>
-  <data name="contract_count.other" xml:space="preserve">
-    <value>{} 個合約</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
   </data>
   <data name="contract_stack_max" xml:space="preserve">
     <value>最大 {}</value>
@@ -14139,10 +14060,6 @@
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>無法開啟錢包。請安裝後再試。</value>
     <comment>Solana sign-in failure on every app (sdk SolanaWalletFailureFor wallet_app_not_found): the chosen wallet app (Phantom or Solflare) is not installed, or would not open, so nothing was signed.</comment>
-  </data>
-  <data name="couldnt_parse_public_key" xml:space="preserve">
-    <value>無法解析公鑰，請稍後再試。</value>
-    <comment>Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.</comment>
   </data>
   <data name="couldnt_update_preferences" xml:space="preserve">
     <value>無法更新您的偏好設定。請重試。</value>
@@ -14516,10 +14433,6 @@
     <value>數據</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="data_bar_explanation" xml:space="preserve">
-    <value>應用程式中的這條狀態列顯示您從供應商賺取了多少免費數據。您可以隨時查看，並調整設定以最大化您的收益。</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="data_info_available" xml:space="preserve">
     <value>你仍可使用的數據。</value>
     <comment>"About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.</comment>
@@ -14568,10 +14481,6 @@
     <value>數據用量</value>
     <comment>Call to action</comment>
   </data>
-  <data name="date_payout" xml:space="preserve">
-    <value>{} 支付</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="days_ago_abbrev" xml:space="preserve">
     <value>{}日前</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
@@ -14591,10 +14500,6 @@
   <data name="delete" xml:space="preserve">
     <value>刪除</value>
     <comment>Delete button label. Apple: Main/Account/BlockedLocations/BlockedLocationsView.swift. Android: the swipe-to-reveal delete button label (SwipeToRevealRow).</comment>
-  </data>
-  <data name="delete_account" xml:space="preserve">
-    <value>刪除帳戶</value>
-    <comment>Call to action</comment>
   </data>
   <data name="delete_account_2" xml:space="preserve">
     <value>刪除帳戶</value>
@@ -14843,10 +14748,6 @@
   <data name="dev_app_version" xml:space="preserve">
     <value>應用程式版本</value>
     <comment>Developer page: label of the app version row.</comment>
-  </data>
-  <data name="dev_behaviour" xml:space="preserve">
-    <value>行為</value>
-    <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>影響範圍</value>
@@ -15295,10 +15196,6 @@
   <data name="dev_suspends_caught_detail" xml:space="preserve">
     <value>偵測器捕獲的主機休眠次數，每次都代表在剛恢復的電腦上暫緩而非執行一批判定</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
-  </data>
-  <data name="dev_timing" xml:space="preserve">
-    <value>時序</value>
-    <comment>Developer tools screen (reliability surface): timing control label.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>檢查更新失敗——請查看應用程式日誌。</value>
@@ -16092,10 +15989,6 @@
     <value>不發送</value>
     <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
-  <data name="earn_more_bullet_stay_connected" xml:space="preserve">
-    <value>每天保持連接 = 每日賺取高達 {} GiB</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="earning_multipliers" xml:space="preserve">
     <value>收益倍增器</value>
     <comment>Call to action</comment>
@@ -16195,10 +16088,6 @@
   <data name="edit_network_name" xml:space="preserve">
     <value>編輯網絡名稱</value>
     <comment>Button on the profile screen to edit the network name.</comment>
-  </data>
-  <data name="edit_profile" xml:space="preserve">
-    <value>編輯個人資料</value>
-    <comment>Profile</comment>
   </data>
   <data name="edit_split_rule" xml:space="preserve">
     <value>編輯分流規則</value>
@@ -16512,17 +16401,9 @@
     <value>輸入餘額碼</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="enter_network_name" xml:space="preserve">
-    <value>請輸入網絡名稱</value>
-    <comment>A label for a text field where a user can enter a custom network name.</comment>
-  </data>
   <data name="enter_network_referral_code" xml:space="preserve">
     <value>輸入網絡推薦碼</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="enter_urnetwork" xml:space="preserve">
-    <value>進入 URnetwork</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="enter_wallet_address" xml:space="preserve">
     <value>輸入錢包地址</value>
@@ -16556,18 +16437,6 @@
     <value>區塊的 {}</value>
     <comment>History row: the network's share of the block.</comment>
   </data>
-  <data name="error_changing_network_name" xml:space="preserve">
-    <value>更改網絡名稱時發生錯誤</value>
-    <comment>Error message displayed in a snackbar when there was an error changing the network name.</comment>
-  </data>
-  <data name="error_claiming_multiplier" xml:space="preserve">
-    <value>抱歉，申領倍數時發生錯誤。</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
-  <data name="error_claiming_multiplier_with_reason" xml:space="preserve">
-    <value>抱歉，申領倍數時發生錯誤：{}</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="error_connecting_to_wallet" xml:space="preserve">
     <value>連接錢包時出錯</value>
     <comment>Add sign-in method sheet (android): the wallet app could not be reached or did not sign.</comment>
@@ -16591,10 +16460,6 @@
   <data name="error_logging_in_please_try_again" xml:space="preserve">
     <value>登入出錯，請重試。</value>
     <comment>Sign-in screen (android): a Google or wallet sign-in failed.</comment>
-  </data>
-  <data name="error_redeeming_transfer_balance_code" xml:space="preserve">
-    <value>兌換轉帳餘額碼時出錯</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="error_sending_feedback" xml:space="preserve">
     <value>發送反饋時發生錯誤。請稍後再試。</value>
@@ -16662,10 +16527,6 @@
   </data>
   <data name="expires" xml:space="preserve">
     <value>到期</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="expiry_time" xml:space="preserve">
-    <value>到期時間</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="export_logs" xml:space="preserve">
@@ -17920,10 +17781,6 @@
     <value>在整個工作階段中保持同一個出口；只有該供應商離線時才會更換。</value>
     <comment>Subtitle under the Fixed IP toggle in the connect options. With Fixed IP on, the connection keeps the same exit (provider) for the whole session, so the egress IP stays the same unless that provider goes offline.</comment>
   </data>
-  <data name="forget_password" xml:space="preserve">
-    <value>忘記密碼？</value>
-    <comment>Login password</comment>
-  </data>
   <data name="forgot_password" xml:space="preserve">
     <value>忘記密碼？</value>
     <comment>Forgot your password?</comment>
@@ -17931,10 +17788,6 @@
   <data name="free" xml:space="preserve">
     <value>免費</value>
     <comment>Name of the free plan: the plan shown when the network has no Pro subscription, on the account, settings and Connect screens of the apps and ur.io. Free as in no cost, not as in freedom.</comment>
-  </data>
-  <data name="friends_save_too" xml:space="preserve">
-    <value>你的朋友也能節省——人人受益。</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gas_key" xml:space="preserve">
     <value>Gas 密鑰</value>
@@ -17964,10 +17817,6 @@
   <data name="get_started" xml:space="preserve">
     <value>開始使用</value>
     <comment>Button text for beginning the login or create network process used on the Initial Auth screen.</comment>
-  </data>
-  <data name="get_urnetwork_free_for_life_by_participating" xml:space="preserve">
-    <value>透過參與，終身免費使用 URnetwork</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gift_does_not_renew" xml:space="preserve">
     <value>獲贈，不會自動續訂。</value>
@@ -18633,10 +18482,6 @@
     <value>此裝置的軟件過舊，無法使用 Go 應用程式。請更新軟件，或使用其他裝置。</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.</comment>
   </data>
-  <data name="go_app_cannot_build_play" xml:space="preserve">
-    <value>此版本的應用程式無法建置 Go 應用程式。Google Play 上的版本可以，電腦上的 URnetwork 也可以。</value>
-    <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.</comment>
-  </data>
   <data name="go_app_cannot_build_tools" xml:space="preserve">
     <value>此應用程式不包含 Go 編譯器。你可以在自己的其他裝置上用 URnetwork 建置。</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.</comment>
@@ -19089,10 +18934,6 @@
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
-  <data name="google_auth_btn_text" xml:space="preserve">
-    <value>使用 Google 登入</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>已添加 Google 登入方式</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>
@@ -19523,10 +19364,6 @@
     <value>數據再次可用時，將為你重新連線。</value>
     <comment>Out-of-balance notice, while a connect the user asked for is waiting on the balance: the app retries that connect by itself once data is available again (reserved data returned, the free refresh or an upgrade). Shown with a Cancel action when the connect has not started yet.</comment>
   </data>
-  <data name="insufficient_funds" xml:space="preserve">
-    <value>資金不足</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
   <data name="intro_control_manual_ios" xml:space="preserve">
     <value>開啟控制中心，點按 +，然後點按「加入控制項目」，並選擇 URnetwork。</value>
     <comment>How to add the quick connect control on iOS (no add-control API).</comment>
@@ -19659,17 +19496,9 @@
     <value>快來 URnetwork 與我一起！下載應用程式，註冊時輸入我的推薦碼。</value>
     <comment>Used in Shared/Views/ReferralShareLink/ReferralShareLink.swift.</comment>
   </data>
-  <data name="join_solana_wallet" xml:space="preserve">
-    <value>使用 Solana 錢包加入</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="join_the_community_on_discord_https_discord_com" xml:space="preserve">
     <value>在 [Discord](https://discord.com/invite/RUNZXMwPRK) 上加入社區</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
-  </data>
-  <data name="join_the_movement" xml:space="preserve">
-    <value>加入運動</value>
-    <comment>Upgrade subscription overlay</comment>
   </data>
   <data name="join_urnetwork" xml:space="preserve">
     <value>加入 URnetwork</value>
@@ -20442,10 +20271,6 @@
     <value>本地</value>
     <comment>Toggle label for the local DNS over HTTPS switch.</comment>
   </data>
-  <data name="local_provider_safety_description" xml:space="preserve">
-    <value>當您連接到網絡時，本地供應商將會運行。目前有超過 3 萬個供應商，我們沒有任何已知的安全或 ISP 事故。我們重視讓人們能夠無障礙地參與，並在建構協議時將安全放在首位。</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="local_statistics" xml:space="preserve">
     <value>本地統計</value>
     <comment>Title of a card that shows the local traffic statistics.</comment>
@@ -20623,10 +20448,6 @@
   <data name="low_data_warning_title" xml:space="preserve">
     <value>數據即將用完</value>
     <comment>Title of the low-data warning: an in-app alert and a local notification shown once when the available data falls to 10% of the period's data, and once when it falls to 1 GiB. It only informs; nothing is disconnected. Short.</comment>
-  </data>
-  <data name="low_user_ip_ratio" xml:space="preserve">
-    <value>最低用戶/IP比率以存取內容</value>
-    <comment>Call to action</comment>
   </data>
   <data name="manage_apps" xml:space="preserve">
     <value>管理應用程式</value>
@@ -21164,10 +20985,6 @@
     <value>在你的 harness 中</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.</comment>
   </data>
-  <data name="models_harnesses_coming" xml:space="preserve">
-    <value>當此應用程式可以列出時，你的 harness 所用的模型會在這裡顯示。</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.</comment>
-  </data>
   <data name="models_holder" xml:space="preserve">
     <value>匿名持有者</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -21376,17 +21193,9 @@
     <value>更多選項</value>
     <comment>Connect page: button that reveals more options.</comment>
   </data>
-  <data name="multiple_ips" xml:space="preserve">
-    <value>多個 IP</value>
-    <comment>Android app string: multiple ips.</comment>
-  </data>
   <data name="multiplier" xml:space="preserve">
     <value>乘數</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="n_20" xml:space="preserve">
-    <value>{}/20</value>
-    <comment>A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.</comment>
   </data>
   <data name="n_gib_day" xml:space="preserve">
     <value>+{} GiB/日</value>
@@ -22088,10 +21897,6 @@
     <value>只有擁有人或管理員可以更改名稱。</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For a member of a Team without that role.</comment>
   </data>
-  <data name="name_placeholder" xml:space="preserve">
-    <value>您的姓名</value>
-    <comment>Create Network Form</comment>
-  </data>
   <data name="name_reason_brand" xml:space="preserve">
     <value>這是一個知名品牌的名稱。</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.</comment>
@@ -22395,10 +22200,6 @@
   <data name="name_x_title" xml:space="preserve">
     <value>前往 X 之前</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. Its title.</comment>
-  </data>
-  <data name="need_more_data_faster" xml:space="preserve">
-    <value>需要更多數據、更快速度？</value>
-    <comment>Call to action</comment>
   </data>
   <data name="net_points_earned" xml:space="preserve">
     <value>淨賺積分</value>
@@ -22800,10 +22601,6 @@
     <value>請輸入網絡網域</value>
     <comment>Validation message when the network domain field is empty.</comment>
   </data>
-  <data name="network_api_failed" xml:space="preserve">
-    <value>失敗：{}</value>
-    <comment>Error shown when switching the network API fails. The argument is the error message.</comment>
-  </data>
   <data name="network_api_insecure_warning" xml:space="preserve">
     <value>警告：一個或多個自訂端點未使用 HTTPS/WSS。流量可能未加密。</value>
     <comment>Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.</comment>
@@ -22819,11 +22616,6 @@
   <data name="network_api_use_default" xml:space="preserve">
     <value>使用預設網絡</value>
     <comment>Button that resets the network API to the default network.</comment>
-  </data>
-  <data name="network_create_bonus_message" xml:space="preserve">
-    <value>有人邀請你加入 🥳 
-創建網絡即可領取你的獎勵！</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>代表此網絡確認</value>
@@ -22884,10 +22676,6 @@
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>網絡名稱已更改為 {}</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
-  </data>
-  <data name="network_name_check_error" xml:space="preserve">
-    <value>不可用。必須與現有網絡至少有 3 個字元不同。請使其更獨特或更長。</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_name_check_failed" xml:space="preserve">
     <value>無法檢查是否可用。你仍可以繼續。</value>
@@ -23009,10 +22797,6 @@
     <value>暫時沒有可領取的內容。Alpha 會由下一個已確認的週期開始累積。</value>
     <comment>Empty state of the unclaimed tile once a wallet is connected.</comment>
   </data>
-  <data name="no_compatible_wallet_app_found" xml:space="preserve">
-    <value>此裝置上找不到相容的錢包應用程式。</value>
-    <comment>Add sign-in method sheet (android): no installed wallet app can sign the challenge.</comment>
-  </data>
   <data name="no_email_phone_or_password_needed_your" xml:space="preserve">
     <value>無需電郵、電話或密碼。你的帳戶由助記詞保護。</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
@@ -23060,10 +22844,6 @@
   <data name="no_redeemed_balance_codes_found" xml:space="preserve">
     <value>找不到已兌換的餘額碼</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="no_solana_wallet_found" xml:space="preserve">
-    <value>找不到可處理 Solana 付款的錢包應用程式。</value>
-    <comment>Toast on the plan picker when the solana: payment link has no wallet app to open it.</comment>
   </data>
   <data name="no_solana_wallets_found" xml:space="preserve">
     <value>找不到 Solana 錢包</value>
@@ -23469,10 +23249,6 @@
     <value>第 {0} 步，共 {1} 步</value>
     <comment>Accessibility description of the onboarding step bubbles: the current step and the total.</comment>
   </data>
-  <data name="one_gib_per_day" xml:space="preserve">
-    <value>1 GiB/天</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="only_device_enclave" xml:space="preserve">
     <value>你的儲存空間位於只有此裝置才能解鎖的安全飛地中。如果你遺失此裝置，其中的所有內容都可能遺失，復原碼也無濟於事。請加入第二部裝置。</value>
     <comment>A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.</comment>
@@ -23495,10 +23271,6 @@
   </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>連接到 {0} 並開啟連結 {1}</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="open_source_transparent" xml:space="preserve">
-    <value>應用程式和伺服器源代碼在 GitHub 上</value>
     <comment>Call to action</comment>
   </data>
   <data name="open_system_settings" xml:space="preserve">
@@ -24029,19 +23801,6 @@
     <value>使用 Solana 上的 USDC 付款。</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
   </data>
-  <data name="participate" xml:space="preserve">
-    <value>參與</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro" xml:space="preserve">
-    <value>參與網絡，免費獲得社群版存取權限。</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro_details" xml:space="preserve">
-    <value>URnetwork 由去中心化的出入口協議驅動，
-運行在眾多國家的社區設備上。</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="passkey_system_failed" xml:space="preserve">
     <value>Windows 未接受 Burner 作為通行密鑰管理器。請重新安裝 URnetwork，然後再試一次。</value>
     <comment>Windows, Burner settings, under passkey_system_title.</comment>
@@ -24134,10 +23893,6 @@
     <value>Solana 上的 USDC</value>
     <comment>Payment method row: the USDC tab, naming the coin and the network it is paid on, beside Card, Zcash, Monero and More coins. Its words are those of crypto_network_usdc, the USDC invoice's first line: apple shows this tab through that entry (one catalog entry per English text), so this key is not tagged apple, and the two read the same in every language.</comment>
   </data>
-  <data name="pay_with_solana_wallet" xml:space="preserve">
-    <value>使用 Solana 錢包付款</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="pay_with_stripe" xml:space="preserve">
     <value>使用 Stripe 加入</value>
     <comment>Call to action</comment>
@@ -24205,10 +23960,6 @@
   <data name="pending_data_key" xml:space="preserve">
     <value>待處理</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="pending_mb_provided" xml:space="preserve">
-    <value>待處理：提供了 {} MB</value>
-    <comment>Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.</comment>
   </data>
   <data name="periodic_product_updates" xml:space="preserve">
     <value>定期產品更新</value>
@@ -24814,10 +24565,6 @@
     <value>請再試一次。</value>
     <comment>Call to action</comment>
   </data>
-  <data name="please_wait" xml:space="preserve">
-    <value>請稍候幾分鐘，然後再試一次。</value>
-    <comment>Profile</comment>
-  </data>
   <data name="plus_n_more.other" xml:space="preserve">
     <value>+ 另外 {} 個</value>
     <comment>Suffix appended to a truncated list of host names and addresses ("a, b, …, c + 3 more"). The argument is the number of values omitted from the list.</comment>
@@ -25373,10 +25120,6 @@
   <data name="private_used_at" xml:space="preserve">
     <value>上次使用於 {}</value>
     <comment>Android privacy settings and secure prompts. The used at text.</comment>
-  </data>
-  <data name="pro_benefits_simple" xml:space="preserve">
-    <value>URnetwork 的最佳版本。</value>
-    <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>UR Pro 額外提供每月 10 TiB、質素層級的供應商、WireGuard、OpenVPN 和 SOCKS 設定檔，以及更多託管代理。</value>
@@ -28142,10 +27885,6 @@
     <value>兌換碼</value>
     <comment>Used in Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheet.swift.</comment>
   </data>
-  <data name="redeem_time" xml:space="preserve">
-    <value>兌換時間</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
   <data name="redeemed" xml:space="preserve">
     <value>已兌換</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -28222,18 +27961,6 @@
     <value>歡迎回來</value>
     <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
-  <data name="refer_a_friend" xml:space="preserve">
-    <value>推薦朋友</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_30_gib_month" xml:space="preserve">
-    <value>推薦朋友 = +30 GiB/月</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_3_gib_day" xml:space="preserve">
-    <value>推薦朋友 = +3 GiB/日</value>
-    <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
-  </data>
   <data name="refer_and_earn" xml:space="preserve">
     <value>邀請朋友</value>
     <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
@@ -28249,10 +27976,6 @@
   <data name="refer_friends_header" xml:space="preserve">
     <value>推薦朋友</value>
     <comment>Refer overlay</comment>
-  </data>
-  <data name="refer_friends_increase_free_data" xml:space="preserve">
-    <value>推薦一些朋友，看看你的免費數據如何增加。</value>
-    <comment>Call to action</comment>
   </data>
   <data name="refer_friends_perks" xml:space="preserve">
     <value>你獲得 +{} GiB/日，永久有效</value>
@@ -28330,10 +28053,6 @@
     <value>推薦積分</value>
     <comment>Referrals screen: label of the points a network earned from its referrals (the payout_linked_account points), shown next to the total referral count.</comment>
   </data>
-  <data name="referral_progress_of_five" xml:space="preserve">
-    <value>{}/5</value>
-    <comment>A label displaying the number of referrals a user has made. The argument is the number of referrals.</comment>
-  </data>
   <data name="referral_royal_welcome" xml:space="preserve">
     <value>王者般的歡迎！</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
@@ -28389,10 +28108,6 @@
     <value>可靠性</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_bonus" xml:space="preserve">
-    <value>+{} GiB/天</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="reliability_network_event_not_counted" xml:space="preserve">
     <value>全網絡事件，不計入</value>
     <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
@@ -28401,16 +28116,8 @@
     <value>貢獻頻寬</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_settings_details" xml:space="preserve">
-    <value>提供功能是可選的。開啟後，應用程式在使用 Wi-Fi 並於背景運行時，可與網絡分享你的連接。</value>
-    <comment>A description of the benefits of providing.</comment>
-  </data>
   <data name="reliability_weight" xml:space="preserve">
     <value>可靠性權重</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="reliability_with_value" xml:space="preserve">
-    <value>可靠性：{}</value>
     <comment>Call to action</comment>
   </data>
   <data name="remote" xml:space="preserve">
@@ -29316,10 +29023,6 @@
     <value>互聯網</value>
     <comment>Right stop label of the onboarding route line the anonymized member travels along.</comment>
   </data>
-  <data name="route_local" xml:space="preserve">
-    <value>斷開連接時允許本地流量</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="route_you" xml:space="preserve">
     <value>你</value>
     <comment>Left stop label of the onboarding route line the anonymized member travels along (you -&gt; URnetwork -&gt; internet).</comment>
@@ -29391,10 +29094,6 @@
   <data name="save_logs" xml:space="preserve">
     <value>儲存日誌</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="save_logs_2" xml:space="preserve">
-    <value>儲存日誌</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
   </data>
   <data name="saved_as" xml:space="preserve">
     <value>已儲存為 {}</value>
@@ -29969,17 +29668,9 @@
     <value>加入快速連接圖塊</value>
     <comment>Settings row that asks the system to add the Quick Settings tile (Android 13+).</comment>
   </data>
-  <data name="settings_add_quick_tile_description" xml:space="preserve">
-    <value>從快速設定面板和鎖定畫面連接或中斷連接。</value>
-    <comment>Description under the add-tile settings row.</comment>
-  </data>
   <data name="settings_add_widgets" xml:space="preserve">
     <value>加入主畫面小工具</value>
     <comment>Settings row that opens the widget picker to pin the app's widgets.</comment>
-  </data>
-  <data name="settings_add_widgets_description" xml:space="preserve">
-    <value>快速連接、流量餘額、地球上的供應商以及你的主要合約。</value>
-    <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
     <value>允許裝置加入</value>
@@ -30024,10 +29715,6 @@
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>請檢查目前的偏好設定，確認變更是否已儲存。</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_read_only" xml:space="preserve">
-    <value>此偏好設定為唯讀。</value>
-    <comment>Explains that the Android preference is currently read-only.</comment>
   </data>
   <data name="settings_auto_approval_review" xml:space="preserve">
     <value>查看披露說明</value>
@@ -30305,10 +29992,6 @@
     <value>分享日誌</value>
     <comment>Call to action</comment>
   </data>
-  <data name="share_logs_2" xml:space="preserve">
-    <value>分享日誌</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
-  </data>
   <data name="share_text_copied" xml:space="preserve">
     <value>已複製分享文字</value>
     <comment>Confirmation after the share text of an extender code was copied to the clipboard.</comment>
@@ -30332,10 +30015,6 @@
   <data name="show" xml:space="preserve">
     <value>顯示</value>
     <comment>Used in Main/Connect/ConnectView-macOS.swift.</comment>
-  </data>
-  <data name="show_icon_when_connected" xml:space="preserve">
-    <value>連接時顯示 UR 圖示</value>
-    <comment>Call to action</comment>
   </data>
   <data name="show_kill_switch_exception" xml:space="preserve">
     <value>顯示斷線開關 (Kill switch) 例外</value>
@@ -30624,10 +30303,6 @@
   <data name="sign_in_2" xml:space="preserve">
     <value>登入</value>
     <comment>Button text for signing in with a seedphrase.</comment>
-  </data>
-  <data name="sign_in_dgen1" xml:space="preserve">
-    <value>使用 dGEN1 登入</value>
-    <comment>Call to action</comment>
   </data>
   <data name="sign_in_failed" xml:space="preserve">
     <value>登入失敗</value>
@@ -31947,10 +31622,6 @@
     <value>進行中</value>
     <comment>Claim status of an epoch that is still open (not yet finalized on chain).</comment>
   </data>
-  <data name="solana_one_time_payment" xml:space="preserve">
-    <value>使用 Solana 上的 USDC 付款為一次性年付，不設免費試用。</value>
-    <comment>Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.</comment>
-  </data>
   <data name="solana_payment_still_checking" xml:space="preserve">
     <value>仍在檢查你的 Solana 付款。網絡確認可能需要一兩分鐘。</value>
     <comment>Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.</comment>
@@ -32107,10 +31778,6 @@
     <value>登入逾時。請再試一次。</value>
     <comment>Error when a browser sign-in (Google or Apple through the browser, or a sign-in approved on the web page) took too long and expired.</comment>
   </data>
-  <data name="start_earning_join" xml:space="preserve">
-    <value>要開始賺取收益，請加入網絡</value>
-    <comment>Guest mode overlay</comment>
-  </data>
   <data name="start_free_trial" xml:space="preserve">
     <value>開始免費試用</value>
     <comment>Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.</comment>
@@ -32166,14 +31833,6 @@
     <value>踏入互聯網
 本應有的模樣。</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="step_one" xml:space="preserve">
-    <value>步驟 1</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="step_two" xml:space="preserve">
-    <value>步驟 2</value>
-    <comment>Call to action</comment>
   </data>
   <data name="still_working" xml:space="preserve">
     <value>仍在處理…</value>
@@ -34307,10 +33966,6 @@
     <value>你的訂閱是透過另一個帳戶購買的。請登入該帳戶以使用訂閱。</value>
     <comment>The store purchase belongs to a different network than the one logged in — crediting must not go to the wrong account, so tell the user which way out exists. Apple: restore-purchases outcome (Shared/ViewModels/AppStoreSubscriptionManager.swift). Android: terminal `wrong_network` answer from the Play purchase report (google/PlanViewModel.kt); the purchase is still acknowledged so Play does not auto-refund it.</comment>
   </data>
-  <data name="successfully_claimed_multiplier" xml:space="preserve">
-    <value>已成功申領倍數！</value>
-    <comment>Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="suggested_remote_dns_servers" xml:space="preserve">
     <value>建議的遠端 DNS 伺服器</value>
     <comment>A heading for a list of suggested remote DNS servers.</comment>
@@ -34695,10 +34350,6 @@
     <value>URnetwork 支援</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The screen's line under its title, and the name above each of support's replies: who the person is talking with. URnetwork is the product's name and stays as is.</comment>
   </data>
-  <data name="support_us" xml:space="preserve">
-    <value>支持我們建立一個不是索取而是給予的新型網絡。</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="support_write" xml:space="preserve">
     <value>寫信給支援團隊</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.</comment>
@@ -34782,10 +34433,6 @@
   <data name="symbol_ellipsis" xml:space="preserve">
     <value>...</value>
     <comment>An ellipsis character used to indicate ongoing processing.</comment>
-  </data>
-  <data name="sync_device_location_with_oldest_provider" xml:space="preserve">
-    <value>將裝置位置與連接時間最長的供應商同步</value>
-    <comment>Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.</comment>
   </data>
   <data name="sync_device_location_with_provider" xml:space="preserve">
     <value>將裝置位置與供應商同步</value>
@@ -35743,17 +35390,9 @@
     <value>就地升級現有的個人網絡。裝置、地址和郵件會保留，你將成為首位擁有人。</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
   </data>
-  <data name="team_create_credit" xml:space="preserve">
-    <value>升級個人網絡時，未使用的 Pro 日數會折算成抵扣額。</value>
-    <comment>Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.</comment>
-  </data>
   <data name="team_create_features" xml:space="preserve">
     <value>加入成員和裝置，為每個角色分配獨立的位址範圍，並使用自己的登入系統和網域。每個名額為團隊增加的限額約相當於一個 Pro 計劃。</value>
     <comment>Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.</comment>
-  </data>
-  <data name="team_create_seats" xml:space="preserve">
-    <value>Google Play 訂閱包括三個名額。可在 ur.io 購買額外名額。</value>
-    <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
     <value>使用 Community 計劃時，每部裝置會繼續使用自己的儲存空間，直至完成遷移至 Team 託管儲存空間。</value>
@@ -36883,10 +36522,6 @@
     <value>留在團隊中的智能體</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>此人保留下來的代理：%1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
   <data name="team_remove_anyway" xml:space="preserve">
     <value>我已閱讀。仍然移除。</value>
     <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
@@ -36894,10 +36529,6 @@
   <data name="team_remove_devices" xml:space="preserve">
     <value>將失去存取權的裝置</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>失去存取權限的裝置：%1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>對方將在所有裝置上失去對此團隊的存取權，但會保留自己的帳戶。</value>
@@ -38859,10 +38490,6 @@
     <value>我同意 URnetwork 的{terms_start}條款和服務{terms_end}以及{privacy_start}私隱政策{privacy_end}</value>
     <comment>Label for the terms and conditions acceptance checkbox. It should read like "I agree to URnetwork's &lt;link&gt;Terms and Services&lt;/link&gt; and &lt;link&gt;Privacy Policy&lt;/link&gt;"  The {terms_start} and {terms_end} markers wrap the "Terms and Services" text. The {privacy_start} and {privacy_end} markers wrap the "Privacy Policy" text.  Platform-specific rendering: - Web: Replace {terms_start} with &lt;a href="/terms"&gt;, {terms_end} with &lt;/a&gt;, etc. - iOS: Use these markers to identify ranges for NSAttributedString link attributes - Android: Use these markers to identify ranges for ClickableSpan </comment>
   </data>
-  <data name="test_animation" xml:space="preserve">
-    <value>測試動畫</value>
-    <comment>Get Pro screen: debug button that replays the Pro celebration animation.</comment>
-  </data>
   <data name="test_purchases_in_test_builds_don_t_unlock_pro" xml:space="preserve">
     <value>測試版本中的測試購買不會解鎖 Pro。</value>
     <comment>Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
@@ -38922,9 +38549,6 @@
   <data name="tile_status_disconnected" xml:space="preserve">
     <value>已斷開連接</value>
     <comment>Subtitle shown under the Quick Settings tile when the VPN is disconnected.</comment>
-  </data>
-  <data name="title_login" xml:space="preserve">
-    <value>登入</value>
   </data>
   <data name="top200" xml:space="preserve">
     <value>前 200 名</value>
@@ -39322,10 +38946,6 @@
     <value>最佳匹配</value>
     <comment>Locations List</comment>
   </data>
-  <data name="total_account_points" xml:space="preserve">
-    <value>帳戶總積分</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="total_clients" xml:space="preserve">
     <value>客戶端總數</value>
     <comment>Call to action</comment>
@@ -39349,14 +38969,6 @@
   <data name="transaction" xml:space="preserve">
     <value>交易</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="transfer" xml:space="preserve">
-    <value>轉帳</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
-  <data name="transfer_funds" xml:space="preserve">
-    <value>轉移資金</value>
-    <comment>Wallet Screen</comment>
   </data>
   <data name="transfer_submitted" xml:space="preserve">
     <value>轉帳已提交</value>
@@ -39490,21 +39102,9 @@
     <value>免費試用已使用過</value>
     <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
-  <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
-    <value>獲超過100,000個私人網絡信任</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
-  </data>
   <data name="try_again" xml:space="preserve">
     <value>再試一次</value>
     <comment>Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.</comment>
-  </data>
-  <data name="try_guest_mode" xml:space="preserve">
-    <value>試用訪客模式</value>
-    <comment>Login initial</comment>
-  </data>
-  <data name="try_guest_mode_2" xml:space="preserve">
-    <value>試用訪客模式</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="tuning_about" xml:space="preserve">
     <value>約 {}</value>
@@ -40008,7 +39608,7 @@
   </data>
   <data name="unsaved_queue_full" xml:space="preserve">
     <value>在你的儲存空間接收部分更改之前，此裝置沒有空間儲存更多更改。此更改未儲存。</value>
-    <comment>A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.</comment>
+    <comment>Changes that aren’t in your storage (unsent_title, Account &gt; Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.</comment>
   </data>
   <data name="unsaved_waits_full.other" xml:space="preserve">
     <value>{} 項變更正在等候你的儲存空間騰出位置</value>
@@ -40386,10 +39986,6 @@
     <value>立即升級</value>
     <comment>Call to action</comment>
   </data>
-  <data name="upgrade_subscription" xml:space="preserve">
-    <value>升級訂閱</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="upgrade_with_stripe" xml:space="preserve">
     <value>使用 Stripe 升級</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
@@ -40546,10 +40142,6 @@
     <value>在此電腦上無法使用</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.</comment>
   </data>
-  <data name="urnetwork_intro_description" xml:space="preserve">
-    <value>URnetwork 是全球最本地化及最私密的網絡。</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="urnetwork_is_disconnected" xml:space="preserve">
     <value>URnetwork 已斷開連接</value>
     <comment>Used in Shared/Intents/DisconnectIntent.swift.</comment>
@@ -40675,14 +40267,6 @@
   <data name="verify_seeker" xml:space="preserve">
     <value>驗證 Seeker</value>
     <comment>Standalone Seeker verification action (points multiplier only).</comment>
-  </data>
-  <data name="verify_seeker_token_btn" xml:space="preserve">
-    <value>驗證 Seeker 預購代幣</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="verify_send_error" xml:space="preserve">
-    <value>錯誤</value>
-    <comment>Call to action</comment>
   </data>
   <data name="verify_send_outcome_unknown" xml:space="preserve">
     <value>無法確認驗證碼是否已發送。請先查看收件匣，再要求新的驗證碼。</value>
@@ -41316,14 +40900,6 @@
     <value>是</value>
     <comment>Call to action</comment>
   </data>
-  <data name="you_get_30_gib_month_for_life" xml:space="preserve">
-    <value>你每月獲得30 GiB，永久有效</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="you_get_3_gib_day_for_life" xml:space="preserve">
-    <value>你終身獲得 3 GiB/日</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.</comment>
-  </data>
   <data name="you_get_free_data_every_day" xml:space="preserve">
     <value>你每天都能獲得免費流量。</value>
     <comment>Detail line under the onboarding data page title.</comment>
@@ -41355,14 +40931,6 @@
     <value>name@email.com</value>
     <comment>Placeholder text for the email field.</comment>
   </data>
-  <data name="your_friend_gets_30_gib_month_for_life" xml:space="preserve">
-    <value>你的朋友每月獲得30 GiB，永久有效</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="your_friend_gets_3_gib_day_for" xml:space="preserve">
-    <value>你的朋友終身獲得 3 GiB/日</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.</comment>
-  </data>
   <data name="your_network" xml:space="preserve">
     <value>你的網絡</value>
     <comment>Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.</comment>
@@ -41374,10 +40942,6 @@
   <data name="your_referral_code" xml:space="preserve">
     <value>你的推薦碼</value>
     <comment>Label above the referral code pill in the gold referral panel.</comment>
-  </data>
-  <data name="your_referral_link" xml:space="preserve">
-    <value>你的推薦連結</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
   </data>
   <data name="your_seedphrase" xml:space="preserve">
     <value>你的助記詞</value>

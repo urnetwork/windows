@@ -183,10 +183,6 @@
     <value>Přidat do oblíbených</value>
     <comment>Accessible name and tooltip of the star button beside the selected location when it is not a favorite: keeps the location (or the exit the user stays on) in Favorites.</comment>
   </data>
-  <data name="adjust_setting_always_fill_data_faster" xml:space="preserve">
-    <value>Nastavením na „Vždy“ můžete rychleji získat bezplatná data.</value>
-    <comment>A description of the user's ability to provide bandwidth.</comment>
-  </data>
   <data name="adv_action_id" xml:space="preserve">
     <value>ID akce</value>
     <comment>Connection inspector: label of the action id row.</comment>
@@ -1262,17 +1258,6 @@
   <data name="agent_prefs_update" xml:space="preserve">
     <value>Chcete-li to změnit, aktualizujte aplikaci.</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
-  </data>
-  <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
-    <value>Veškerý obsah na světě od URnetwork</value>
-  </data>
-  <data name="allow_local_connections" xml:space="preserve">
-    <value>Povolit místní připojení</value>
-    <comment>Settings</comment>
-  </data>
-  <data name="allow_provider_cell_network_unlimited_plan" xml:space="preserve">
-    <value>Poskytovateli můžete také povolit využívat data z mobilní sítě, což je skvělé, pokud máte neomezený tarif.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="allow_providing_cell" xml:space="preserve">
     <value>Povolit poskytování na mobilní síti</value>
@@ -4854,10 +4839,6 @@
     <value>Nepodařilo se ověřit přihlášení. Kód už mohl být použit: získejte nový kód a zkuste to znovu.</value>
     <comment>Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.</comment>
   </data>
-  <data name="authentication" xml:space="preserve">
-    <value>Ověření</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="authentication_code" xml:space="preserve">
     <value>Ověřovací kód</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -5790,14 +5771,6 @@
     <value>Bonusový doporučovací kód</value>
     <comment>Call to action</comment>
   </data>
-  <data name="boost_bandwidth_details" xml:space="preserve">
-    <value>Účastí v síti a poskytováním šířky pásma můžete získat odměny.</value>
-    <comment>A description of how users can earn more data by referring friends.</comment>
-  </data>
-  <data name="boost_your_bandwidth" xml:space="preserve">
-    <value>Zvyšte svou šířku pásma</value>
-    <comment>A title for the introductory usage bar.</comment>
-  </data>
   <data name="bot_agent_addresses" xml:space="preserve">
     <value>Adresy</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).</comment>
@@ -6517,10 +6490,6 @@
   <data name="bot_harnesses_working" xml:space="preserve">
     <value>Pracuje</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness has an agent at work. Also Android Bot Sessions (T9), in place of the action on the current session's row while its agent works. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
-  </data>
-  <data name="bot_programs_line" xml:space="preserve">
-    <value>Každý program, který vaši agenti spouštějí, s jeho původem, plánem, postupem a útratou.</value>
-    <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.</comment>
   </data>
   <data name="bot_programs_title" xml:space="preserve">
     <value>Programy</value>
@@ -11683,10 +11652,6 @@ správným způsobem</value>
     <value>Váš nový rok Pro začne, až skončí vaše současné období.</value>
     <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
-  <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
-    <value>Ve výchozím nastavení získáte 10 GiB/měsíc. Zde je návod, jak můžete získat další šířku pásma:</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
   <data name="by_subscribing_you_agree_to_urnetwork_s_terms" xml:space="preserve">
     <value>Přihlášením k odběru souhlasíte s [Podmínkami a službami](https://ur.io/terms) a [Zásadami ochrany osobních údajů](https://ur.io/privacy) společnosti URnetwork.</value>
     <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
@@ -11923,10 +11888,6 @@ správným způsobem</value>
     <value>Kalendáře se nepodařilo načíst</value>
     <comment>Recoverable error shown when Android B18 Calendars cannot read the member’s list.</comment>
   </data>
-  <data name="calendar_links_loading" xml:space="preserve">
-    <value>Načítají se kalendáře</value>
-    <comment>Accessibility announcement while Android B18 Calendars reads links for the current member.</comment>
-  </data>
   <data name="calendar_links_read_only" xml:space="preserve">
     <value>Pouze pro čtení</value>
     <comment>Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.</comment>
@@ -12050,10 +12011,6 @@ správným způsobem</value>
   <data name="change_network_api_title" xml:space="preserve">
     <value>Změnit síťové API</value>
     <comment>Title of the network API selector dialog.</comment>
-  </data>
-  <data name="change_network_name_hint" xml:space="preserve">
-    <value>Klepnutím na ikonu úprav změníte název sítě</value>
-    <comment>A description of the action to change the user's network name.</comment>
   </data>
   <data name="change_password" xml:space="preserve">
     <value>Změnit heslo</value>
@@ -12847,33 +12804,13 @@ správným způsobem</value>
     <value>Sbaleno</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
-  <data name="coming_bot_line" xml:space="preserve">
-    <value>Soukromá AI, která spouští lokální modely nebo modely v zabezpečených enklávách, s přehledem o práci každého agenta.</value>
-    <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
-  </data>
-  <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>Váš výpočetní zůstatek a na co byl utracen za posledních 30 dní i celkově.</value>
-    <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
   <data name="coming_soon" xml:space="preserve">
     <value>Již brzy</value>
     <comment>A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.</comment>
   </data>
-  <data name="commitment_issues" xml:space="preserve">
-    <value>Problémy s angažovaností?</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="community_edition" xml:space="preserve">
     <value>Komunitní edice</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="community_edition_details" xml:space="preserve">
-    <value>Zapojte se do sítě a získejte bezplatný přístup k komunitní edici.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="companion" xml:space="preserve">
-    <value>Protějšek</value>
-    <comment>A label displayed next to a companion contract.</comment>
   </data>
   <data name="compute_activity_unread" xml:space="preserve">
     <value>Platby se nepodařilo načíst.</value>
@@ -13058,10 +12995,6 @@ správným způsobem</value>
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}: {1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
-  </data>
-  <data name="compute_checkout_threshold" xml:space="preserve">
-    <value>Zapnout s tímto nákupem automatické dobíjení</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
   </data>
   <data name="compute_cloud_checked" xml:space="preserve">
     <value>Vaše zařízení kontrolují vše, co spouští.</value>
@@ -14235,10 +14168,6 @@ správným způsobem</value>
     <value>Připojit</value>
     <comment>Button text to connect to URnetwork VPN</comment>
   </data>
-  <data name="connect_a_solana_wallet_phantom_or_solflare" xml:space="preserve">
-    <value>Připojte peněženku Solana (Phantom nebo Solflare) a přidejte ji jako způsob přihlášení.</value>
-    <comment>A description of how to connect a Solana wallet to add it as a sign-in method.</comment>
-  </data>
   <data name="connect_a_wallet" xml:space="preserve">
     <value>Připojit peněženku</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
@@ -14607,10 +14536,6 @@ správným způsobem</value>
     <value>Používat na tomto zařízení</value>
     <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
   </data>
-  <data name="connectivity_label" xml:space="preserve">
-    <value>Připojení</value>
-    <comment>Settings</comment>
-  </data>
   <data name="contact_support_at_support_ur_io" xml:space="preserve">
     <value>Kontaktujte podporu na [support@ur.io](mailto:support@ur.io)</value>
     <comment>An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.</comment>
@@ -14626,22 +14551,6 @@ správným způsobem</value>
   <data name="contract" xml:space="preserve">
     <value>Kontrakt</value>
     <comment>A label displayed in the center of a contract circle.</comment>
-  </data>
-  <data name="contract_count.one" xml:space="preserve">
-    <value>{} kontrakt</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.few" xml:space="preserve">
-    <value>{} kontrakty</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.many" xml:space="preserve">
-    <value>{} kontraktu</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
-  </data>
-  <data name="contract_count.other" xml:space="preserve">
-    <value>Kontrakty: {}</value>
-    <comment>A label that shows the number of contracts for a given client. The argument is the number of contracts.</comment>
   </data>
   <data name="contract_stack_max" xml:space="preserve">
     <value>max {}</value>
@@ -14750,10 +14659,6 @@ správným způsobem</value>
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>Peněženku se nepodařilo otevřít. Nainstalujte ji prosím a zkuste to znovu.</value>
     <comment>Solana sign-in failure on every app (sdk SolanaWalletFailureFor wallet_app_not_found): the chosen wallet app (Phantom or Solflare) is not installed, or would not open, so nothing was signed.</comment>
-  </data>
-  <data name="couldnt_parse_public_key" xml:space="preserve">
-    <value>Veřejný klíč se nepodařilo zpracovat, zkuste to prosím později.</value>
-    <comment>Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.</comment>
   </data>
   <data name="couldnt_update_preferences" xml:space="preserve">
     <value>Předvolby se nepodařilo aktualizovat. Zkuste to prosím znovu.</value>
@@ -15127,10 +15032,6 @@ správným způsobem</value>
     <value>Data</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="data_bar_explanation" xml:space="preserve">
-    <value>Tento pruh v aplikaci ukazuje, kolik bezplatných dat získáváte od svého poskytovatele. Můžete se kdykoli podívat a upravit nastavení, abyste maximalizovali své výdělky.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="data_info_available" xml:space="preserve">
     <value>Data, která ještě můžete využít.</value>
     <comment>"About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.</comment>
@@ -15179,10 +15080,6 @@ správným způsobem</value>
     <value>Využití dat</value>
     <comment>Call to action</comment>
   </data>
-  <data name="date_payout" xml:space="preserve">
-    <value>Výplata ze dne {}</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="days_ago_abbrev" xml:space="preserve">
     <value>před {} d.</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
@@ -15214,10 +15111,6 @@ správným způsobem</value>
   <data name="delete" xml:space="preserve">
     <value>Odstranit</value>
     <comment>Delete button label. Apple: Main/Account/BlockedLocations/BlockedLocationsView.swift. Android: the swipe-to-reveal delete button label (SwipeToRevealRow).</comment>
-  </data>
-  <data name="delete_account" xml:space="preserve">
-    <value>Odstranit účet</value>
-    <comment>Call to action</comment>
   </data>
   <data name="delete_account_2" xml:space="preserve">
     <value>Vymazat účet</value>
@@ -15502,10 +15395,6 @@ správným způsobem</value>
   <data name="dev_app_version" xml:space="preserve">
     <value>Verze aplikace</value>
     <comment>Developer page: label of the app version row.</comment>
-  </data>
-  <data name="dev_behaviour" xml:space="preserve">
-    <value>Chování</value>
-    <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Rozsah dopadu</value>
@@ -15966,10 +15855,6 @@ správným způsobem</value>
   <data name="dev_suspends_caught_detail" xml:space="preserve">
     <value>Uspání hostitele, která detektor zachytil; každé je dávka verdiktů zadržených místo provedení na právě probuzeném počítači</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
-  </data>
-  <data name="dev_timing" xml:space="preserve">
-    <value>Časování</value>
-    <comment>Developer tools screen (reliability surface): timing control label.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Vyhledání aktualizací selhalo — podrobnosti najdete v protokolu aplikace.</value>
@@ -16775,10 +16660,6 @@ správným způsobem</value>
     <value>Neodesílat</value>
     <comment>Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.</comment>
   </data>
-  <data name="earn_more_bullet_stay_connected" xml:space="preserve">
-    <value>Zůstaňte připojeni denně = Získejte až {} GiB/den</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="earning_multipliers" xml:space="preserve">
     <value>Násobitele výdělku</value>
     <comment>Call to action</comment>
@@ -16878,10 +16759,6 @@ správným způsobem</value>
   <data name="edit_network_name" xml:space="preserve">
     <value>Upravit název sítě</value>
     <comment>Button on the profile screen to edit the network name.</comment>
-  </data>
-  <data name="edit_profile" xml:space="preserve">
-    <value>Upravit profil</value>
-    <comment>Profile</comment>
   </data>
   <data name="edit_split_rule" xml:space="preserve">
     <value>Upravit pravidlo rozdělení</value>
@@ -17195,17 +17072,9 @@ správným způsobem</value>
     <value>Zadejte kód zůstatku</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
-  <data name="enter_network_name" xml:space="preserve">
-    <value>Zadejte název sítě</value>
-    <comment>A label for a text field where a user can enter a custom network name.</comment>
-  </data>
   <data name="enter_network_referral_code" xml:space="preserve">
     <value>Zadejte síťový referenční kód</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="enter_urnetwork" xml:space="preserve">
-    <value>Vkročte do URnetwork</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="enter_wallet_address" xml:space="preserve">
     <value>Vložte adresu peněženky</value>
@@ -17239,18 +17108,6 @@ správným způsobem</value>
     <value>{} bloku</value>
     <comment>History row: the network's share of the block.</comment>
   </data>
-  <data name="error_changing_network_name" xml:space="preserve">
-    <value>Chyba při změně názvu sítě</value>
-    <comment>Error message displayed in a snackbar when there was an error changing the network name.</comment>
-  </data>
-  <data name="error_claiming_multiplier" xml:space="preserve">
-    <value>Omlouváme se, při nárokování násobitele došlo k chybě.</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
-  <data name="error_claiming_multiplier_with_reason" xml:space="preserve">
-    <value>Omlouváme se, při nárokování násobitele došlo k chybě: {}</value>
-    <comment>Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="error_connecting_to_wallet" xml:space="preserve">
     <value>Chyba při připojování k peněžence</value>
     <comment>Add sign-in method sheet (android): the wallet app could not be reached or did not sign.</comment>
@@ -17274,10 +17131,6 @@ správným způsobem</value>
   <data name="error_logging_in_please_try_again" xml:space="preserve">
     <value>Chyba při přihlašování, zkuste to prosím znovu.</value>
     <comment>Sign-in screen (android): a Google or wallet sign-in failed.</comment>
-  </data>
-  <data name="error_redeeming_transfer_balance_code" xml:space="preserve">
-    <value>Chyba při uplatnění kódu převodu zůstatku.</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="error_sending_feedback" xml:space="preserve">
     <value>Při odesílání zpětné vazby došlo k chybě. Zkuste to prosím později.</value>
@@ -17345,10 +17198,6 @@ správným způsobem</value>
   </data>
   <data name="expires" xml:space="preserve">
     <value>Vyprší</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="expiry_time" xml:space="preserve">
-    <value>Čas vypršení</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
   </data>
   <data name="export_logs" xml:space="preserve">
@@ -18651,10 +18500,6 @@ správným způsobem</value>
     <value>Ponechá jeden výstup po celou relaci; změní se, jen když se tento poskytovatel odpojí.</value>
     <comment>Subtitle under the Fixed IP toggle in the connect options. With Fixed IP on, the connection keeps the same exit (provider) for the whole session, so the egress IP stays the same unless that provider goes offline.</comment>
   </data>
-  <data name="forget_password" xml:space="preserve">
-    <value>Zapomněli jste heslo?</value>
-    <comment>Login password</comment>
-  </data>
   <data name="forgot_password" xml:space="preserve">
     <value>Zapomněli jste heslo?</value>
     <comment>Forgot your password?</comment>
@@ -18662,10 +18507,6 @@ správným způsobem</value>
   <data name="free" xml:space="preserve">
     <value>Zdarma</value>
     <comment>Name of the free plan: the plan shown when the network has no Pro subscription, on the account, settings and Connect screens of the apps and ur.io. Free as in no cost, not as in freedom.</comment>
-  </data>
-  <data name="friends_save_too" xml:space="preserve">
-    <value>Vaši přátelé také ušetří – každý vyhrává.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gas_key" xml:space="preserve">
     <value>Klíč pro gas</value>
@@ -18695,10 +18536,6 @@ správným způsobem</value>
   <data name="get_started" xml:space="preserve">
     <value>Začněte</value>
     <comment>Button text for beginning the login or create network process used on the Initial Auth screen.</comment>
-  </data>
-  <data name="get_urnetwork_free_for_life_by_participating" xml:space="preserve">
-    <value>Získejte URnetwork zdarma na celý život účastí</value>
-    <comment>Call to action</comment>
   </data>
   <data name="gift_does_not_renew" xml:space="preserve">
     <value>Dárek. Neobnovuje se.</value>
@@ -19376,10 +19213,6 @@ správným způsobem</value>
     <value>Software tohoto zařízení je na aplikace Go příliš starý. Aktualizujte ho, nebo použijte jiné zařízení.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.</comment>
   </data>
-  <data name="go_app_cannot_build_play" xml:space="preserve">
-    <value>Tato verze aplikace neumí sestavovat aplikace Go. Verze z Google Play to umí a URnetwork na počítači také.</value>
-    <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.</comment>
-  </data>
   <data name="go_app_cannot_build_tools" xml:space="preserve">
     <value>Tato aplikace neobsahuje kompilátor Go. Sestavit to můžete v URnetwork na jiném svém zařízení.</value>
     <comment>Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.</comment>
@@ -19856,10 +19689,6 @@ správným způsobem</value>
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
-  <data name="google_auth_btn_text" xml:space="preserve">
-    <value>Přihlásit se přes Google</value>
-    <comment>Login initial</comment>
-  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>Způsob přihlášení Google byl přidán</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>
@@ -20326,10 +20155,6 @@ správným způsobem</value>
     <value>Až budou data znovu k dispozici, znovu vás připojíme.</value>
     <comment>Out-of-balance notice, while a connect the user asked for is waiting on the balance: the app retries that connect by itself once data is available again (reserved data returned, the free refresh or an upgrade). Shown with a Cancel action when the connect has not started yet.</comment>
   </data>
-  <data name="insufficient_funds" xml:space="preserve">
-    <value>Nedostatek financí</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
   <data name="intro_control_manual_ios" xml:space="preserve">
     <value>Otevřete Ovládací centrum, klepněte na +, potom na Přidat ovládací prvek a vyberte URnetwork.</value>
     <comment>How to add the quick connect control on iOS (no add-control API).</comment>
@@ -20498,17 +20323,9 @@ správným způsobem</value>
     <value>Přidejte se ke mně na URnetwork! Stáhněte si aplikaci a při registraci zadejte můj doporučující kód.</value>
     <comment>Used in Shared/Views/ReferralShareLink/ReferralShareLink.swift.</comment>
   </data>
-  <data name="join_solana_wallet" xml:space="preserve">
-    <value>Připojit se pomocí peněženky Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="join_the_community_on_discord_https_discord_com" xml:space="preserve">
     <value>Připojte se ke komunitě na [Discord](https://discord.com/invite/RUNZXMwPRK)</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
-  </data>
-  <data name="join_the_movement" xml:space="preserve">
-    <value>Připojte se k hnutí</value>
-    <comment>Upgrade subscription overlay</comment>
   </data>
   <data name="join_urnetwork" xml:space="preserve">
     <value>Připojte se k URnetwork</value>
@@ -21305,10 +21122,6 @@ správným způsobem</value>
     <value>lokálně</value>
     <comment>Toggle label for the local DNS over HTTPS switch.</comment>
   </data>
-  <data name="local_provider_safety_description" xml:space="preserve">
-    <value>Po připojení k síti bude spuštěn místní poskytovatel. Dnes je k dispozici přes 30 000 poskytovatelů a nemáme žádné známé bezpečnostní nebo ISP incidenty. Oceňujeme možnost účasti bez problémů a protokol jsme navrhli s důrazem na bezpečnost.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="local_statistics" xml:space="preserve">
     <value>Místní statistiky</value>
     <comment>Title of a card that shows the local traffic statistics.</comment>
@@ -21485,10 +21298,6 @@ správným způsobem</value>
   <data name="low_data_warning_title" xml:space="preserve">
     <value>Docházejí vám data</value>
     <comment>Title of the low-data warning: an in-app alert and a local notification shown once when the available data falls to 10% of the period's data, and once when it falls to 1 GiB. It only informs; nothing is disconnected. Short.</comment>
-  </data>
-  <data name="low_user_ip_ratio" xml:space="preserve">
-    <value>Nejnižší poměr uživatelů na IP pro přístup k obsahu</value>
-    <comment>Call to action</comment>
   </data>
   <data name="manage_apps" xml:space="preserve">
     <value>Správa aplikací</value>
@@ -22098,10 +21907,6 @@ správným způsobem</value>
     <value>Ve vašich harnessech</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.</comment>
   </data>
-  <data name="models_harnesses_coming" xml:space="preserve">
-    <value>Modely, které používají vaše harnessy, se tu zobrazí, až je tato aplikace bude umět vypsat.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.</comment>
-  </data>
   <data name="models_holder" xml:space="preserve">
     <value>anonymní držitel</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -22334,17 +22139,9 @@ správným způsobem</value>
     <value>Další možnosti</value>
     <comment>Connect page: button that reveals more options.</comment>
   </data>
-  <data name="multiple_ips" xml:space="preserve">
-    <value>Více IP adres</value>
-    <comment>Android app string: multiple ips.</comment>
-  </data>
   <data name="multiplier" xml:space="preserve">
     <value>Násobitel</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="n_20" xml:space="preserve">
-    <value>{}/20</value>
-    <comment>A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.</comment>
   </data>
   <data name="n_gib_day" xml:space="preserve">
     <value>+{} GiB/den</value>
@@ -23046,10 +22843,6 @@ správným způsobem</value>
     <value>Název může změnit jen vlastník nebo správce.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For a member of a Team without that role.</comment>
   </data>
-  <data name="name_placeholder" xml:space="preserve">
-    <value>Vaše jméno</value>
-    <comment>Create Network Form</comment>
-  </data>
   <data name="name_reason_brand" xml:space="preserve">
     <value>Je to název známé značky.</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.</comment>
@@ -23353,10 +23146,6 @@ správným způsobem</value>
   <data name="name_x_title" xml:space="preserve">
     <value>Než půjdete na X</value>
     <comment>Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. Its title.</comment>
-  </data>
-  <data name="need_more_data_faster" xml:space="preserve">
-    <value>Potřebujete více dat a rychleji?</value>
-    <comment>Call to action</comment>
   </data>
   <data name="net_points_earned" xml:space="preserve">
     <value>získané net body</value>
@@ -23758,10 +23547,6 @@ správným způsobem</value>
     <value>Zadejte síťovou doménu</value>
     <comment>Validation message when the network domain field is empty.</comment>
   </data>
-  <data name="network_api_failed" xml:space="preserve">
-    <value>Selhalo: {}</value>
-    <comment>Error shown when switching the network API fails. The argument is the error message.</comment>
-  </data>
   <data name="network_api_insecure_warning" xml:space="preserve">
     <value>Upozornění: jeden nebo více vlastních koncových bodů nepoužívá HTTPS/WSS. Provoz může být nešifrovaný.</value>
     <comment>Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.</comment>
@@ -23777,11 +23562,6 @@ správným způsobem</value>
   <data name="network_api_use_default" xml:space="preserve">
     <value>Použít výchozí síť</value>
     <comment>Button that resets the network API to the default network.</comment>
-  </data>
-  <data name="network_create_bonus_message" xml:space="preserve">
-    <value>Někdo vás pozval, abyste se připojili 🥳 
-Získejte svůj bonus vytvořením sítě!</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>Potvrdit za tuto síť</value>
@@ -23854,10 +23634,6 @@ Získejte svůj bonus vytvořením sítě!</value>
   <data name="network_name_changed_to_n" xml:space="preserve">
     <value>Název sítě byl změněn na {}</value>
     <comment>A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.</comment>
-  </data>
-  <data name="network_name_check_error" xml:space="preserve">
-    <value>Není k dispozici. Musí se lišit alespoň o 3 znaky od existující sítě. Vytvořte ji jedinečnou nebo delší.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="network_name_check_failed" xml:space="preserve">
     <value>Dostupnost se nepodařilo ověřit. Přesto můžete pokračovat.</value>
@@ -24003,10 +23779,6 @@ Získejte svůj bonus vytvořením sítě!</value>
     <value>Zatím není co vyzvednout. Alpha se začne připisovat od příští dokončené epochy.</value>
     <comment>Empty state of the unclaimed tile once a wallet is connected.</comment>
   </data>
-  <data name="no_compatible_wallet_app_found" xml:space="preserve">
-    <value>Na tomto zařízení nebyla nalezena žádná kompatibilní aplikace peněženky.</value>
-    <comment>Add sign-in method sheet (android): no installed wallet app can sign the challenge.</comment>
-  </data>
   <data name="no_email_phone_or_password_needed_your" xml:space="preserve">
     <value>Není potřeba e-mail, telefon ani heslo. Váš účet chrání seed fráze.</value>
     <comment>A description of the benefits of creating an Instant Account.</comment>
@@ -24054,10 +23826,6 @@ Získejte svůj bonus vytvořením sítě!</value>
   <data name="no_redeemed_balance_codes_found" xml:space="preserve">
     <value>Nenalezeny žádné uplatněné kódy zůstatku</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="no_solana_wallet_found" xml:space="preserve">
-    <value>Nebyla nalezena žádná aplikace peněženky pro platbu Solana.</value>
-    <comment>Toast on the plan picker when the solana: payment link has no wallet app to open it.</comment>
   </data>
   <data name="no_solana_wallets_found" xml:space="preserve">
     <value>Nebyly nalezeny žádné peněženky Solana</value>
@@ -24523,10 +24291,6 @@ Získejte svůj bonus vytvořením sítě!</value>
     <value>Krok {0} z {1}</value>
     <comment>Accessibility description of the onboarding step bubbles: the current step and the total.</comment>
   </data>
-  <data name="one_gib_per_day" xml:space="preserve">
-    <value>1 GiB/den</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="only_device_enclave" xml:space="preserve">
     <value>Vaše úložiště je v enklávě, kterou může odemknout jen toto zařízení. Pokud toto zařízení ztratíte, může být vše v ní ztraceno a kód pro obnovu nepomůže. Přidejte druhé zařízení.</value>
     <comment>A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.</comment>
@@ -24549,10 +24313,6 @@ Získejte svůj bonus vytvořením sítě!</value>
   </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>Připojit k {0} a otevřít odkaz {1}</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="open_source_transparent" xml:space="preserve">
-    <value>Zdrojový kód aplikací a serveru na GitHubu</value>
     <comment>Call to action</comment>
   </data>
   <data name="open_system_settings" xml:space="preserve">
@@ -25083,19 +24843,6 @@ Získejte svůj bonus vytvořením sítě!</value>
     <value>Platba v USDC na síti Solana.</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
   </data>
-  <data name="participate" xml:space="preserve">
-    <value>Zapojit se</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro" xml:space="preserve">
-    <value>Zapojte se do sítě a získejte bezplatný přístup k komunitní edici.</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="participate_intro_details" xml:space="preserve">
-    <value>URnetwork stojí na decentralizovaném protokolu pro příchozí a odchozí provoz,
-který běží na zařízeních komunity ve velkém výběru zemí.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="passkey_system_failed" xml:space="preserve">
     <value>Systém Windows nepřijal Burner jako správce přístupových klíčů. Nainstalujte URnetwork znovu a zkuste to ještě jednou.</value>
     <comment>Windows, Burner settings, under passkey_system_title.</comment>
@@ -25188,10 +24935,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>USDC v síti Solana</value>
     <comment>Payment method row: the USDC tab, naming the coin and the network it is paid on, beside Card, Zcash, Monero and More coins. Its words are those of crypto_network_usdc, the USDC invoice's first line: apple shows this tab through that entry (one catalog entry per English text), so this key is not tagged apple, and the two read the same in every language.</comment>
   </data>
-  <data name="pay_with_solana_wallet" xml:space="preserve">
-    <value>Zaplaťte pomocí peněženky Solana</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="pay_with_stripe" xml:space="preserve">
     <value>Připojit se pomocí Stripe</value>
     <comment>Call to action</comment>
@@ -25259,10 +25002,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="pending_data_key" xml:space="preserve">
     <value>Čekající</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="pending_mb_provided" xml:space="preserve">
-    <value>Čekající: {} MB poskytnuto</value>
-    <comment>Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.</comment>
   </data>
   <data name="periodic_product_updates" xml:space="preserve">
     <value>Pravidelné novinky o produktu</value>
@@ -25891,10 +25630,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="please_try_again" xml:space="preserve">
     <value>Prosím, zkuste to znovu.</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="please_wait" xml:space="preserve">
-    <value>Prosím, počkejte několik minut a zkuste to znovu.</value>
-    <comment>Profile</comment>
   </data>
   <data name="plus_n_more.one" xml:space="preserve">
     <value>+ {} další</value>
@@ -26595,10 +26330,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="private_used_at" xml:space="preserve">
     <value>Naposledy použito {}</value>
     <comment>Android privacy settings and secure prompts. The used at text.</comment>
-  </data>
-  <data name="pro_benefits_simple" xml:space="preserve">
-    <value>Nejlepší verze URnetwork.</value>
-    <comment>Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.</comment>
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>UR Pro přidává 10 TiB měsíčně, kvalitní úroveň poskytovatelů, profily WireGuard, OpenVPN a SOCKS a více hostovaných proxy.</value>
@@ -29712,10 +29443,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Uplatnit kód</value>
     <comment>Used in Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheet.swift.</comment>
   </data>
-  <data name="redeem_time" xml:space="preserve">
-    <value>Čas uplatnění</value>
-    <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
   <data name="redeemed" xml:space="preserve">
     <value>Uplatněno</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -29792,18 +29519,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Vítejte zpět</value>
     <comment>Title of the sheet the app shows on its first start after 30 or more days without a connection on this device. Gender-neutral where the language allows.</comment>
   </data>
-  <data name="refer_a_friend" xml:space="preserve">
-    <value>Doporučte přítele</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_30_gib_month" xml:space="preserve">
-    <value>Doporučte přítele = +30 GiB/měsíc</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
-  </data>
-  <data name="refer_a_friend_3_gib_day" xml:space="preserve">
-    <value>Doporučte přítele = +3 GiB/den</value>
-    <comment>A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.</comment>
-  </data>
   <data name="refer_and_earn" xml:space="preserve">
     <value>Pozvat přátele</value>
     <comment>Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).</comment>
@@ -29819,10 +29534,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="refer_friends_header" xml:space="preserve">
     <value>Doporučte přátele</value>
     <comment>Refer overlay</comment>
-  </data>
-  <data name="refer_friends_increase_free_data" xml:space="preserve">
-    <value>Doporučte pár přátel a sledujte, jak vaše bezplatná data rostou.</value>
-    <comment>Call to action</comment>
   </data>
   <data name="refer_friends_perks" xml:space="preserve">
     <value>Získáte +{} GiB/den na celý život</value>
@@ -29924,10 +29635,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Body za doporučení</value>
     <comment>Referrals screen: label of the points a network earned from its referrals (the payout_linked_account points), shown next to the total referral count.</comment>
   </data>
-  <data name="referral_progress_of_five" xml:space="preserve">
-    <value>{}/5</value>
-    <comment>A label displaying the number of referrals a user has made. The argument is the number of referrals.</comment>
-  </data>
   <data name="referral_royal_welcome" xml:space="preserve">
     <value>Královské přivítání!</value>
     <comment>Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.</comment>
@@ -29995,10 +29702,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Spolehlivost</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_bonus" xml:space="preserve">
-    <value>+{} GiB/den</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="reliability_network_event_not_counted" xml:space="preserve">
     <value>Událost v celé síti, nezapočítává se</value>
     <comment>Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".</comment>
@@ -30007,16 +29710,8 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Přispět šířkou pásma</value>
     <comment>Call to action</comment>
   </data>
-  <data name="reliability_settings_details" xml:space="preserve">
-    <value>Poskytování je volitelné. Když ho zapnete, může aplikace na pozadí sdílet vaše připojení se sítí, pokud jste na Wi-Fi.</value>
-    <comment>A description of the benefits of providing.</comment>
-  </data>
   <data name="reliability_weight" xml:space="preserve">
     <value>Váha spolehlivosti</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="reliability_with_value" xml:space="preserve">
-    <value>Spolehlivost: {}</value>
     <comment>Call to action</comment>
   </data>
   <data name="remote" xml:space="preserve">
@@ -30982,10 +30677,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <value>Internet</value>
     <comment>Right stop label of the onboarding route line the anonymized member travels along.</comment>
   </data>
-  <data name="route_local" xml:space="preserve">
-    <value>Povolení místní sítě při odpojení</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="route_you" xml:space="preserve">
     <value>Vy</value>
     <comment>Left stop label of the onboarding route line the anonymized member travels along (you -&gt; URnetwork -&gt; internet).</comment>
@@ -31057,10 +30748,6 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
   <data name="save_logs" xml:space="preserve">
     <value>Uložit protokoly</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="save_logs_2" xml:space="preserve">
-    <value>Uložit logy</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
   </data>
   <data name="saved_as" xml:space="preserve">
     <value>Uloženo jako {}</value>
@@ -31647,17 +31334,9 @@ kontent světa</value>
     <value>Přidat dlaždici rychlého připojení</value>
     <comment>Settings row that asks the system to add the Quick Settings tile (Android 13+).</comment>
   </data>
-  <data name="settings_add_quick_tile_description" xml:space="preserve">
-    <value>Připojujte se a odpojujte z panelu Rychlého nastavení a ze zamykací obrazovky.</value>
-    <comment>Description under the add-tile settings row.</comment>
-  </data>
   <data name="settings_add_widgets" xml:space="preserve">
     <value>Přidat widgety na domovskou obrazovku</value>
     <comment>Settings row that opens the widget picker to pin the app's widgets.</comment>
-  </data>
-  <data name="settings_add_widgets_description" xml:space="preserve">
-    <value>Rychlé připojení, zůstatek dat, poskytovatelé na glóbu a vaše hlavní kontrakty.</value>
-    <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
     <value>Vpustit zařízení</value>
@@ -31702,10 +31381,6 @@ kontent světa</value>
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>Zkontrolujte aktuální předvolbu a ověřte, zda byla změna uložena.</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_read_only" xml:space="preserve">
-    <value>Tato předvolba je jen pro čtení.</value>
-    <comment>Explains that the Android preference is currently read-only.</comment>
   </data>
   <data name="settings_auto_approval_review" xml:space="preserve">
     <value>Zobrazit oznámení</value>
@@ -31995,10 +31670,6 @@ kontent světa</value>
     <value>Sdílet protokoly</value>
     <comment>Call to action</comment>
   </data>
-  <data name="share_logs_2" xml:space="preserve">
-    <value>Sdílet logy</value>
-    <comment>Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.</comment>
-  </data>
   <data name="share_text_copied" xml:space="preserve">
     <value>Text ke sdílení zkopírován</value>
     <comment>Confirmation after the share text of an extender code was copied to the clipboard.</comment>
@@ -32022,10 +31693,6 @@ kontent světa</value>
   <data name="show" xml:space="preserve">
     <value>Ukázat</value>
     <comment>Used in Main/Connect/ConnectView-macOS.swift.</comment>
-  </data>
-  <data name="show_icon_when_connected" xml:space="preserve">
-    <value>Zobrazit ikonu UR po připojení</value>
-    <comment>Call to action</comment>
   </data>
   <data name="show_kill_switch_exception" xml:space="preserve">
     <value>Zobrazit výjimku z kill switche</value>
@@ -32374,10 +32041,6 @@ kontent světa</value>
   <data name="sign_in_2" xml:space="preserve">
     <value>Přihlásit se</value>
     <comment>Button text for signing in with a seedphrase.</comment>
-  </data>
-  <data name="sign_in_dgen1" xml:space="preserve">
-    <value>Přihlásit se pomocí dGEN1</value>
-    <comment>Call to action</comment>
   </data>
   <data name="sign_in_failed" xml:space="preserve">
     <value>Přihlášení se nezdařilo</value>
@@ -33817,10 +33480,6 @@ kontent světa</value>
     <value>Otevřeno</value>
     <comment>Claim status of an epoch that is still open (not yet finalized on chain).</comment>
   </data>
-  <data name="solana_one_time_payment" xml:space="preserve">
-    <value>Platba v USDC na síti Solana je jednorázová roční platba bez zkušebního období zdarma.</value>
-    <comment>Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.</comment>
-  </data>
   <data name="solana_payment_still_checking" xml:space="preserve">
     <value>Vaši platbu na síti Solana stále ověřujeme. Potvrzení v síti může trvat minutu nebo dvě.</value>
     <comment>Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.</comment>
@@ -33989,10 +33648,6 @@ kontent světa</value>
     <value>Časový limit přihlášení vypršel. Zkuste to prosím znovu.</value>
     <comment>Error when a browser sign-in (Google or Apple through the browser, or a sign-in approved on the web page) took too long and expired.</comment>
   </data>
-  <data name="start_earning_join" xml:space="preserve">
-    <value>Chcete-li začít vydělávat, připojte se k síti</value>
-    <comment>Guest mode overlay</comment>
-  </data>
   <data name="start_free_trial" xml:space="preserve">
     <value>Zahájit zkušební období zdarma</value>
     <comment>Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.</comment>
@@ -34048,14 +33703,6 @@ anonymní</value>
     <value>Vstupte do internetu
 jaký by měl být.</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
-  </data>
-  <data name="step_one" xml:space="preserve">
-    <value>Krok 1</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="step_two" xml:space="preserve">
-    <value>Krok 2</value>
-    <comment>Call to action</comment>
   </data>
   <data name="still_working" xml:space="preserve">
     <value>Stále pracujeme…</value>
@@ -36333,10 +35980,6 @@ jaký by měl být.</value>
     <value>Vaše předplatné bylo zakoupeno pod jiným účtem. Chcete-li ho používat, přihlaste se k tomuto účtu.</value>
     <comment>The store purchase belongs to a different network than the one logged in — crediting must not go to the wrong account, so tell the user which way out exists. Apple: restore-purchases outcome (Shared/ViewModels/AppStoreSubscriptionManager.swift). Android: terminal `wrong_network` answer from the Play purchase report (google/PlanViewModel.kt); the purchase is still acknowledged so Play does not auto-refund it.</comment>
   </data>
-  <data name="successfully_claimed_multiplier" xml:space="preserve">
-    <value>Násobitel byl úspěšně nárokován!</value>
-    <comment>Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.</comment>
-  </data>
   <data name="suggested_remote_dns_servers" xml:space="preserve">
     <value>Navrhované vzdálené servery DNS</value>
     <comment>A heading for a list of suggested remote DNS servers.</comment>
@@ -36793,10 +36436,6 @@ jaký by měl být.</value>
     <value>Podpora URnetwork</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The screen's line under its title, and the name above each of support's replies: who the person is talking with. URnetwork is the product's name and stays as is.</comment>
   </data>
-  <data name="support_us" xml:space="preserve">
-    <value>Podpořte nás při budování nového druhu sítě, která dává, místo aby brala.</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="support_write" xml:space="preserve">
     <value>Napište podpoře</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.</comment>
@@ -36880,10 +36519,6 @@ jaký by měl být.</value>
   <data name="symbol_ellipsis" xml:space="preserve">
     <value>...</value>
     <comment>An ellipsis character used to indicate ongoing processing.</comment>
-  </data>
-  <data name="sync_device_location_with_oldest_provider" xml:space="preserve">
-    <value>Synchronizovat polohu zařízení s nejdéle připojeným poskytovatelem</value>
-    <comment>Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.</comment>
   </data>
   <data name="sync_device_location_with_provider" xml:space="preserve">
     <value>Synchronizovat polohu zařízení s poskytovatelem</value>
@@ -37961,17 +37596,9 @@ jaký by měl být.</value>
     <value>Upgradujete svou stávající osobní síť. Její zařízení, adresy a pošta zůstanou zachovány a vy se stanete prvním vlastníkem.</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
   </data>
-  <data name="team_create_credit" xml:space="preserve">
-    <value>Při upgradu osobní sítě se nevyužité dny tarifu Pro započtou jako kredit.</value>
-    <comment>Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.</comment>
-  </data>
   <data name="team_create_features" xml:space="preserve">
     <value>Přidejte lidi a zařízení, přidělte každé roli vlastní rozsah adres a použijte vlastní přihlašování a doménu. Každé místo navýší limity týmu přibližně o limity jednoho tarifu Pro.</value>
     <comment>Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.</comment>
-  </data>
-  <data name="team_create_seats" xml:space="preserve">
-    <value>Předplatné Google Play zahrnuje tři místa. Další místa se kupují na ur.io.</value>
-    <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
     <value>V tarifu Community každé zařízení používá vlastní úložiště až do dokončení přesunu do hostovaného úložiště Team.</value>
@@ -39257,10 +38884,6 @@ jaký by měl být.</value>
     <value>Agenti, kteří zůstanou v týmu</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
-  <data name="team_remove_agents_count" xml:space="preserve">
-    <value>Agenti této osoby, kteří zůstávají: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.</comment>
-  </data>
   <data name="team_remove_anyway" xml:space="preserve">
     <value>Četl(a) jsem to. Přesto odebrat.</value>
     <comment>The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.</comment>
@@ -39268,10 +38891,6 @@ jaký by měl být.</value>
   <data name="team_remove_devices" xml:space="preserve">
     <value>Zařízení, která ztratí přístup</value>
     <comment>Team, removing a person. Label of a count.</comment>
-  </data>
-  <data name="team_remove_devices_count" xml:space="preserve">
-    <value>Zařízení, která ztratí přístup: %1$s</value>
-    <comment>Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.</comment>
   </data>
   <data name="team_remove_effect" xml:space="preserve">
     <value>Ztratí přístup k tomuto týmu na všech svých zařízeních. Vlastní účet jim zůstane.</value>
@@ -41269,10 +40888,6 @@ jaký by měl být.</value>
     <value>Souhlasím s {terms_start}Podmínkami a službami{terms_end} a {privacy_start}Zásadami ochrany osobních údajů{privacy_end} URnetwork</value>
     <comment>Label for the terms and conditions acceptance checkbox. It should read like "I agree to URnetwork's &lt;link&gt;Terms and Services&lt;/link&gt; and &lt;link&gt;Privacy Policy&lt;/link&gt;"  The {terms_start} and {terms_end} markers wrap the "Terms and Services" text. The {privacy_start} and {privacy_end} markers wrap the "Privacy Policy" text.  Platform-specific rendering: - Web: Replace {terms_start} with &lt;a href="/terms"&gt;, {terms_end} with &lt;/a&gt;, etc. - iOS: Use these markers to identify ranges for NSAttributedString link attributes - Android: Use these markers to identify ranges for ClickableSpan </comment>
   </data>
-  <data name="test_animation" xml:space="preserve">
-    <value>Otestovat animaci</value>
-    <comment>Get Pro screen: debug button that replays the Pro celebration animation.</comment>
-  </data>
   <data name="test_purchases_in_test_builds_don_t_unlock_pro" xml:space="preserve">
     <value>Testovací nákupy v testovacích verzích neodemykají Pro.</value>
     <comment>Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
@@ -41332,9 +40947,6 @@ jaký by měl být.</value>
   <data name="tile_status_disconnected" xml:space="preserve">
     <value>Odpojeno</value>
     <comment>Subtitle shown under the Quick Settings tile when the VPN is disconnected.</comment>
-  </data>
-  <data name="title_login" xml:space="preserve">
-    <value>Přihlásit se</value>
   </data>
   <data name="top200" xml:space="preserve">
     <value>Top 200</value>
@@ -41756,10 +41368,6 @@ jaký by měl být.</value>
     <value>Nejlepší shody</value>
     <comment>Locations List</comment>
   </data>
-  <data name="total_account_points" xml:space="preserve">
-    <value>Celkový počet bodů na účtu</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="total_clients" xml:space="preserve">
     <value>Celkový počet klientů</value>
     <comment>Call to action</comment>
@@ -41795,14 +41403,6 @@ jaký by měl být.</value>
   <data name="transaction" xml:space="preserve">
     <value>Transakce</value>
     <comment>Call to action</comment>
-  </data>
-  <data name="transfer" xml:space="preserve">
-    <value>Převést</value>
-    <comment>Circle Wallet Transfer Screen</comment>
-  </data>
-  <data name="transfer_funds" xml:space="preserve">
-    <value>Převod finančních prostředků</value>
-    <comment>Wallet Screen</comment>
   </data>
   <data name="transfer_submitted" xml:space="preserve">
     <value>Převod podán</value>
@@ -41936,21 +41536,9 @@ jaký by měl být.</value>
     <value>Zkušební období zdarma už bylo využito</value>
     <comment>Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.</comment>
   </data>
-  <data name="trusted_by_over_100_000_private_networks" xml:space="preserve">
-    <value>Důvěřuje mu více než 100 000 soukromých sítí</value>
-    <comment>Used in Shared/Views/Introduction/IntroductionView.swift.</comment>
-  </data>
   <data name="try_again" xml:space="preserve">
     <value>Zkusit znovu</value>
     <comment>Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.</comment>
-  </data>
-  <data name="try_guest_mode" xml:space="preserve">
-    <value>Zkuste režim hosta</value>
-    <comment>Login initial</comment>
-  </data>
-  <data name="try_guest_mode_2" xml:space="preserve">
-    <value>Vyzkoušejte režim hosta</value>
-    <comment>Used in Authenticate/LoginInitial/GuestModeSheet.swift.</comment>
   </data>
   <data name="tuning_about" xml:space="preserve">
     <value>Přibližně {}</value>
@@ -42454,7 +42042,7 @@ jaký by měl být.</value>
   </data>
   <data name="unsaved_queue_full" xml:space="preserve">
     <value>Toto zařízení nemá místo na další změny, dokud vaše úložiště některé nepřijme. Tato se neuložila.</value>
-    <comment>A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.</comment>
+    <comment>Changes that aren’t in your storage (unsent_title, Account &gt; Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.</comment>
   </data>
   <data name="unsaved_waits_full.one" xml:space="preserve">
     <value>{} změna čeká, až bude ve vašem úložišti místo</value>
@@ -42868,10 +42456,6 @@ jaký by měl být.</value>
     <value>Upgradujte nyní</value>
     <comment>Call to action</comment>
   </data>
-  <data name="upgrade_subscription" xml:space="preserve">
-    <value>Upgradovat předplatné</value>
-    <comment>Upgrade subscription overlay</comment>
-  </data>
   <data name="upgrade_with_stripe" xml:space="preserve">
     <value>Upgradovat přes Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
@@ -43028,10 +42612,6 @@ jaký by měl být.</value>
     <value>V tomto počítači není k dispozici</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.</comment>
   </data>
-  <data name="urnetwork_intro_description" xml:space="preserve">
-    <value>URnetwork je nejlokálnější a nejvíce soukromá síť na světě.</value>
-    <comment>Call to action</comment>
-  </data>
   <data name="urnetwork_is_disconnected" xml:space="preserve">
     <value>URnetwork je odpojen</value>
     <comment>Used in Shared/Intents/DisconnectIntent.swift.</comment>
@@ -43169,14 +42749,6 @@ jaký by měl být.</value>
   <data name="verify_seeker" xml:space="preserve">
     <value>Ověřit Seeker</value>
     <comment>Standalone Seeker verification action (points multiplier only).</comment>
-  </data>
-  <data name="verify_seeker_token_btn" xml:space="preserve">
-    <value>Ověřte si žeton předběžné objednávky Seeker</value>
-    <comment>Call to action</comment>
-  </data>
-  <data name="verify_send_error" xml:space="preserve">
-    <value>Chyba</value>
-    <comment>Call to action</comment>
   </data>
   <data name="verify_send_outcome_unknown" xml:space="preserve">
     <value>Nepodařilo se ověřit, zda byl kód odeslán. Než si vyžádáte další, zkontrolujte doručenou poštu.</value>
@@ -43870,14 +43442,6 @@ jaký by měl být.</value>
     <value>Ano</value>
     <comment>Call to action</comment>
   </data>
-  <data name="you_get_30_gib_month_for_life" xml:space="preserve">
-    <value>Získáte 30 GiB/měsíc na celý život</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="you_get_3_gib_day_for_life" xml:space="preserve">
-    <value>Získáte 3 GiB/den navždy</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.</comment>
-  </data>
   <data name="you_get_free_data_every_day" xml:space="preserve">
     <value>Každý den dostáváte data zdarma.</value>
     <comment>Detail line under the onboarding data page title.</comment>
@@ -43918,14 +43482,6 @@ jaký by měl být.</value>
     <value>vas@email.com</value>
     <comment>Placeholder text for the email field.</comment>
   </data>
-  <data name="your_friend_gets_30_gib_month_for_life" xml:space="preserve">
-    <value>Váš přítel získá 30 GiB/měsíc na celý život</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
-  </data>
-  <data name="your_friend_gets_3_gib_day_for" xml:space="preserve">
-    <value>Váš přítel získá 3 GiB/den navždy</value>
-    <comment>Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.</comment>
-  </data>
   <data name="your_network" xml:space="preserve">
     <value>Vaše síť</value>
     <comment>Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.</comment>
@@ -43937,10 +43493,6 @@ jaký by měl být.</value>
   <data name="your_referral_code" xml:space="preserve">
     <value>Váš doporučující kód</value>
     <comment>Label above the referral code pill in the gold referral panel.</comment>
-  </data>
-  <data name="your_referral_link" xml:space="preserve">
-    <value>Váš doporučovací odkaz</value>
-    <comment>Used in Shared/Views/Introduction/ParticipateReferView.swift.</comment>
   </data>
   <data name="your_seedphrase" xml:space="preserve">
     <value>Vaše seed fráze</value>

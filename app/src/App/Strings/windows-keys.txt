@@ -4668,7 +4668,6 @@ name_case_withdraw
 name_case_withdraw_line
 name_case_withdraw_title
 name_cases
-name_changed_hands
 name_claim_cancel
 name_claim_cancel_line
 name_claim_cancel_title
