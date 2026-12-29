@@ -12700,10 +12700,6 @@
     <value>가격</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
   </data>
-  <data name="compute_launch_read_first" xml:space="preserve">
-    <value>먼저 위의 내용을 읽어 주세요.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
-  </data>
   <data name="compute_launch_reserve" xml:space="preserve">
     <value>이번 달 예약</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
@@ -12791,10 +12787,6 @@
   <data name="compute_other_renews" xml:space="preserve">
     <value>{0}은(는) 여전히 {1}에 갱신됩니다</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
-  </data>
-  <data name="compute_pay_added" xml:space="preserve">
-    <value>결제되었습니다. 크레딧 {}가 추가되었습니다.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
   </data>
   <data name="compute_pay_adding" xml:space="preserve">
     <value>결제되었습니다. 추가하는 데 몇 분이 걸릴 수 있습니다.</value>
@@ -13319,10 +13311,6 @@
   <data name="compute_storage_included" xml:space="preserve">
     <value>포함된 저장 공간</value>
     <comment>The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).</comment>
-  </data>
-  <data name="compute_storage_move_files" xml:space="preserve">
-    <value>이 파일은 읽기 전용입니다. 독립 로컬 저장 공간으로 옮기려면 컴퓨터에서 {} 명령을 실행하세요.</value>
-    <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>저장 공간 보존을 위해 예약됨</value>
@@ -21364,14 +21352,6 @@
     <value>TEE만</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.</comment>
   </data>
-  <data name="models_tee_only_active" xml:space="preserve">
-    <value>TEE만 허용이 켜져 있습니다</value>
-    <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
-  </data>
-  <data name="models_tee_only_scope" xml:space="preserve">
-    <value>내 기기와 검증된 하드웨어의 모델만 URnetwork를 통해 작업 내용을 읽습니다. 개인 요금제는 사용하지 않으며 내 개발 도구에 작업을 보내지 않습니다. 개발 도구는 ur을 통해 모델을 호출할 때만 ur에서 파일과 메일을 받습니다. 에이전트는 지원팀에 글을 보내기 전에 허락을 구합니다.</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
-  </data>
   <data name="models_title" xml:space="preserve">
     <value>모델</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
@@ -23552,10 +23532,6 @@
     <value>다른 관리자의 승인이 필요합니다. 그때까지 기기는 일시 중지되고 새 데이터를 받지 못합니다.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_compromise" xml:space="preserve">
-    <value>다른 사람이 사용했을 수 있어요</value>
-    <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
-  </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
     <value>마지막으로 가지고 있던 때 이후 기기가 한 일은 더 이상 인정되지 않습니다.</value>
     <comment>Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.</comment>
@@ -23695,10 +23671,6 @@
   <data name="other_device_lose" xml:space="preserve">
     <value>이 기기와 함께 손실될 수 있습니다</value>
     <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
-  <data name="other_device_lost" xml:space="preserve">
-    <value>기기를 분실했어요</value>
-    <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
   </data>
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>이 기기는 새 데이터를 받거나 사용자를 대신해 작업할 수 없습니다. 이미 내려받은 데이터는 그대로 남습니다.</value>
@@ -33346,10 +33318,6 @@
     <value>이 기기에서는 이 이동을 실행할 수 없습니다</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
-  <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>이 휴대폰은 아직 저장 공간을 옮길 수 없습니다. 저장 공간은 이 휴대폰에 그대로 있습니다.</value>
-    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
-  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} 옮기는 중</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
@@ -37298,10 +37266,6 @@
     <value>규칙 {}개</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.</comment>
   </data>
-  <data name="team_roles_rules" xml:space="preserve">
-    <value>역할 및 액세스 규칙</value>
-    <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
-  </data>
   <data name="team_roles_search" xml:space="preserve">
     <value>역할, 그룹, 태그 검색</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.</comment>
@@ -38341,10 +38305,6 @@
   <data name="team_wait_gone" xml:space="preserve">
     <value>이 기기는 더 이상 대기 중이 아닙니다.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_leave" xml:space="preserve">
-    <value>아직 기기를 거부할 수 없습니다. 모르는 기기라면 그대로 두세요. 누군가 승인할 때까지 액세스할 수 없습니다.</value>
-    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_matches" xml:space="preserve">
     <value>일치합니다. 승인</value>
@@ -40336,10 +40296,6 @@
   <data name="upd_install" xml:space="preserve">
     <value>설치</value>
     <comment>Linux Settings update notice: button that downloads, verifies and installs the update.</comment>
-  </data>
-  <data name="upd_manual_install_message" xml:space="preserve">
-    <value>설치 프로그램이 시작되지 않았습니다(관리자 승인이 필요합니다). 확인된 다운로드를 파일 탐색기에 표시했습니다 — 앱을 종료한 뒤 실행하세요.</value>
-    <comment>Windows update banner when the installer could not be started: the user runs it by hand. Explorer is the Windows file manager.</comment>
   </data>
   <data name="upd_manual_note" xml:space="preserve">
     <value>지금 새 릴리스를 확인합니다. 결과는 위 행에 표시됩니다.</value>

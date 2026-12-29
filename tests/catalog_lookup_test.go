@@ -315,18 +315,7 @@ const cryptoPaySdkLineReason = "a coin's line the sdk hands out by its key " +
 
 // Keys tagged windows that the app no longer looks up, each with why, until the
 // store moves windows to deprecated for them and the catalogs are regenerated.
-var catalogRetiredTaggedKeyReasons = map[string]string{
-	"upd_manual_install_message": "it calls a download in the user's folder verified and tells the user " +
-		"to run it after a declined elevation; an installed copy now retries through the update helper, " +
-		"and a portable copy's download is described as checked against GitHub's SHA-256",
-	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
-		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
-	"delete_account_save_first": "it stands where the readable copy can't be taken out; this app always can, and says " +
-		"delete_account_take_out_first (SettingsSheets.cpp)",
-	"team_wait_leave": "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
-	"compute_storage_move_files": "it named a command that takes the files home; the card of the plan's end has a button " +
-		"for that (Storage/StorageLines.cpp AddPlanEnd)",
-}
+var catalogRetiredTaggedKeyReasons = map[string]string{}
 
 // The words of sidecar screens that are not in the app yet, by the prefix of
 // their keys, each with the area that adds them. The store has them before the

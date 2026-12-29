@@ -12884,10 +12884,6 @@ bonne manière</value>
     <value>Prix</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
   </data>
-  <data name="compute_launch_read_first" xml:space="preserve">
-    <value>Lisez d’abord le texte ci-dessus.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
-  </data>
   <data name="compute_launch_reserve" xml:space="preserve">
     <value>Réserver ce mois</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
@@ -12975,10 +12971,6 @@ bonne manière</value>
   <data name="compute_other_renews" xml:space="preserve">
     <value>{0} se renouvelle encore le {1}</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
-  </data>
-  <data name="compute_pay_added" xml:space="preserve">
-    <value>Payé. {} de crédit ont été ajoutés.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
   </data>
   <data name="compute_pay_adding" xml:space="preserve">
     <value>Payé. L’ajout peut prendre quelques minutes.</value>
@@ -13511,10 +13503,6 @@ bonne manière</value>
   <data name="compute_storage_included" xml:space="preserve">
     <value>Stockage inclus</value>
     <comment>The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).</comment>
-  </data>
-  <data name="compute_storage_move_files" xml:space="preserve">
-    <value>Ces fichiers sont en lecture seule. Pour les déplacer vers des îlots de stockage locaux, exécutez {} sur votre ordinateur.</value>
-    <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>Réservé à la conservation du stockage</value>
@@ -21684,14 +21672,6 @@ vous avons envoyé pour vérifier votre identité.</value>
     <value>TEE uniquement</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.</comment>
   </data>
-  <data name="models_tee_only_active" xml:space="preserve">
-    <value>Le mode « TEE uniquement » est activé</value>
-    <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
-  </data>
-  <data name="models_tee_only_scope" xml:space="preserve">
-    <value>Seuls les modèles sur vos appareils et dans du matériel vérifié lisent votre travail via URnetwork. Vos abonnements ne sont pas utilisés. Vos outils de programmation ne reçoivent aucune tâche et n’accèdent à vos fichiers et e-mails via ur que si leurs appels aux modèles passent par ur. Vos agents demandent votre accord avant d’écrire à l’assistance.</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
-  </data>
   <data name="models_title" xml:space="preserve">
     <value>Modèles</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
@@ -23904,10 +23884,6 @@ vous avons envoyé pour vérifier votre identité.</value>
     <value>Un autre administrateur doit approuver. En attendant, l’appareil serait en pause et ne recevrait plus rien.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_compromise" xml:space="preserve">
-    <value>Quelqu’un l’a peut-être utilisé</value>
-    <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
-  </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
     <value>Ce qu’il a fait depuis la dernière fois que vous l’aviez en main ne compte plus.</value>
     <comment>Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.</comment>
@@ -24047,10 +24023,6 @@ vous avons envoyé pour vérifier votre identité.</value>
   <data name="other_device_lose" xml:space="preserve">
     <value>Peut être perdu avec cet appareil</value>
     <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
-  <data name="other_device_lost" xml:space="preserve">
-    <value>Je l’ai perdu</value>
-    <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
   </data>
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>L’appareil ne recevra plus rien et ne pourra plus agir en votre nom. Il conserve ce qu’il a déjà téléchargé.</value>
@@ -34015,10 +33987,6 @@ comme il devrait être.</value>
     <value>Ce déplacement ne peut pas être fait depuis cet appareil</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
-  <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>Ce téléphone ne peut pas encore déplacer son stockage. Il reste sur ce téléphone.</value>
-    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
-  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Déplacement de {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
@@ -38099,10 +38067,6 @@ comme il devrait être.</value>
     <value>{} règles</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.</comment>
   </data>
-  <data name="team_roles_rules" xml:space="preserve">
-    <value>Rôles et règles d’accès</value>
-    <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
-  </data>
   <data name="team_roles_search" xml:space="preserve">
     <value>Rechercher des rôles, groupes et étiquettes</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.</comment>
@@ -39142,10 +39106,6 @@ comme il devrait être.</value>
   <data name="team_wait_gone" xml:space="preserve">
     <value>Cet appareil n’est plus en attente.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_leave" xml:space="preserve">
-    <value>Vous ne pouvez pas encore refuser un appareil. Si vous ne connaissez pas celui-ci, laissez-le. Il n’a aucun accès sans approbation.</value>
-    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_matches" xml:space="preserve">
     <value>C’est le même. Approuver</value>
@@ -41165,10 +41125,6 @@ comme il devrait être.</value>
   <data name="upd_install" xml:space="preserve">
     <value>Installer</value>
     <comment>Linux Settings update notice: button that downloads, verifies and installs the update.</comment>
-  </data>
-  <data name="upd_manual_install_message" xml:space="preserve">
-    <value>Le programme d’installation n’a pas démarré (il nécessite l’approbation d’un administrateur). Le téléchargement vérifié a été affiché dans l’Explorateur de fichiers — quittez l’application et lancez-le.</value>
-    <comment>Windows update banner when the installer could not be started: the user runs it by hand. Explorer is the Windows file manager.</comment>
   </data>
   <data name="upd_manual_note" xml:space="preserve">
     <value>Recherche une nouvelle version maintenant ; le résultat s’affiche sur la ligne ci-dessus.</value>

@@ -3078,7 +3078,6 @@ compute_state_suspended
 compute_storage_delete_days
 compute_storage_first
 compute_storage_included
-compute_storage_move_files
 compute_storage_reserve
 compute_storage_used_of
 compute_takes_over_app_store
@@ -3341,7 +3340,6 @@ delete_account_connections_checking
 delete_account_connections_not_ended
 delete_account_connections_page
 delete_account_connections_row
-delete_account_save_first
 delete_account_storage_either
 delete_account_storage_hosted
 delete_account_storage_own_devices
@@ -6925,7 +6923,6 @@ split_rules_activity_hint
 split_rules_hint
 split_rules_info_note_block_cluster
 sso_browser_open_failed
-sso_sign_in_timed_out
 start_free_trial
 stay_in_touch
 stay_on_this_exit
@@ -8406,7 +8403,6 @@ team_wait_compare_person
 team_wait_confirm_own
 team_wait_empty
 team_wait_gone
-team_wait_leave
 team_wait_matches
 team_wait_no_match
 team_wait_no_match_warning
@@ -8862,7 +8858,6 @@ upd_available_title_version
 upd_check_now
 upd_failed_checksum
 upd_failed_download
-upd_manual_install_message
 upd_manual_note
 upd_show_file
 upd_stage_downloading

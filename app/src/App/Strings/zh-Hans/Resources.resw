@@ -12832,10 +12832,6 @@
     <value>价格</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.</comment>
   </data>
-  <data name="compute_launch_read_first" xml:space="preserve">
-    <value>请先阅读上面的内容。</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
-  </data>
   <data name="compute_launch_reserve" xml:space="preserve">
     <value>预留本月</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
@@ -12923,10 +12919,6 @@
   <data name="compute_other_renews" xml:space="preserve">
     <value>{0} 仍会在 {1} 续订</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
-  </data>
-  <data name="compute_pay_added" xml:space="preserve">
-    <value>已付款。已充值 {}。</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
   </data>
   <data name="compute_pay_adding" xml:space="preserve">
     <value>已付款。到账可能需要几分钟。</value>
@@ -13451,10 +13443,6 @@
   <data name="compute_storage_included" xml:space="preserve">
     <value>套餐内存储</value>
     <comment>The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).</comment>
-  </data>
-  <data name="compute_storage_move_files" xml:space="preserve">
-    <value>这些文件是只读的。若要将其移至本地存储孤岛，请在电脑上运行 {}。</value>
-    <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
     <value>为保留存储数据而预留</value>
@@ -21612,14 +21600,6 @@
     <value>仅限 TEE</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.</comment>
   </data>
-  <data name="models_tee_only_active" xml:space="preserve">
-    <value>“仅限 TEE”已开启</value>
-    <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
-  </data>
-  <data name="models_tee_only_scope" xml:space="preserve">
-    <value>只有你的设备和已验证硬件上的模型能通过 URnetwork 读取你的工作内容。系统不会使用你的订阅，也不会向你自己的编程工具发送任务。只有通过 ur 调用模型时，这些工具才能通过 ur 获取你的文件和邮件。智能体在联系支持团队之前会先征求你的同意。</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
-  </data>
   <data name="models_title" xml:space="preserve">
     <value>模型</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.</comment>
@@ -23805,10 +23785,6 @@
     <value>需要其他管理员批准。在此之前，设备将暂停，无法接收新数据。</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_compromise" xml:space="preserve">
-    <value>可能有人用过这台设备</value>
-    <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
-  </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
     <value>自你上次持有它以来，它所做的操作不再算数。</value>
     <comment>Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.</comment>
@@ -23952,10 +23928,6 @@
   <data name="other_device_lose" xml:space="preserve">
     <value>可能会随此设备一起丢失</value>
     <comment>Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.</comment>
-  </data>
-  <data name="other_device_lost" xml:space="preserve">
-    <value>设备已丢失</value>
-    <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
   </data>
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>设备将无法接收新数据，也无法代你操作。已下载的数据仍会保留。</value>
@@ -36591,10 +36563,6 @@
     <value>无法从此设备执行这次移动</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
-  <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>此手机暂时无法移动其存储。存储会留在此手机上。</value>
-    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
-  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>正在移动 {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
@@ -40667,10 +40635,6 @@
     <value>{} 条规则</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.</comment>
   </data>
-  <data name="team_roles_rules" xml:space="preserve">
-    <value>角色和访问规则</value>
-    <comment>Android Account and Team: Roles and access rules section; status appears on the next line.</comment>
-  </data>
   <data name="team_roles_search" xml:space="preserve">
     <value>搜索角色、群组和标签</value>
     <comment>Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.</comment>
@@ -41714,10 +41678,6 @@
   <data name="team_wait_gone" xml:space="preserve">
     <value>此设备已不在等待中。</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
-  </data>
-  <data name="team_wait_leave" xml:space="preserve">
-    <value>目前还不能拒绝设备。如果不认识这台设备，留着即可。获得批准前，它没有访问权限。</value>
-    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_matches" xml:space="preserve">
     <value>一致，批准</value>
@@ -43725,10 +43685,6 @@
   <data name="upd_install" xml:space="preserve">
     <value>安装</value>
     <comment>Linux Settings update notice: button that downloads, verifies and installs the update.</comment>
-  </data>
-  <data name="upd_manual_install_message" xml:space="preserve">
-    <value>安装程序未能启动（需要管理员批准）。已在文件资源管理器中显示验证过的下载文件 — 请退出应用后运行它。</value>
-    <comment>Windows update banner when the installer could not be started: the user runs it by hand. Explorer is the Windows file manager.</comment>
   </data>
   <data name="upd_manual_note" xml:space="preserve">
     <value>立即检查新版本；结果会显示在上方一行。</value>
