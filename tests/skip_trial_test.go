@@ -53,9 +53,8 @@ func TestSkipTrialReachesEveryCheckout(t *testing.T) {
 }
 
 // After a free trial that the server refused, the button asks first, with the price
-// that is charged today (owner, 2026-12-29). Before, it charged the year at once, right
-// beside the refusal. Only the question's own button goes on, once, and whether to ask
-// is the sdk's rule (sdk/stripe_refused_start_test.go).
+// that is charged today (owner, 2026-12-29). Only the question's own button goes on,
+// once, and whether to ask is the sdk's rule (sdk/stripe_refused_start_test.go).
 func TestAfterARefusedTrialPayingWithoutItAsksFirst(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::BeginCheckout", trialCardSheetBody(t, "void UpgradeSheet::BeginCheckout("),
 		"if(skipTrial&&!std::exchange(payNowAgreed_,false)&&AskPayNow())return;",
