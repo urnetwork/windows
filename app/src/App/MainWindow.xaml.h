@@ -625,7 +625,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the flow built (not shown): its offer page can open alone
   void EnsureOnboarding();
   void HideOnboarding();
-  winrt::fire_and_forget ShowUpgradeCheckout(bool yearly);
+  winrt::fire_and_forget ShowUpgradeCheckout(bool yearly, bool skipTrial = false);
   // An onboarding page's coin (crypto-pay §6.3): the upgrade sheet opened on
   // that coin's invoice instead of the card checkout.
   winrt::fire_and_forget ShowCryptoCheckout(std::string method);

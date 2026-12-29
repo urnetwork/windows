@@ -20,8 +20,10 @@
 #include "BalanceCodeRedeem.h"
 #include "SdkHost.h"
 #include "PlanPicker.h"
+#include "SkipTrialButton.h"
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
+#include "TrialQuestion.h"
 #include "FreeRefreshTicker.h"
 #include "StillWorkingLine.h"  // "Still working" under the code while a redeem runs long
 #include "CryptoInvoice.h"
@@ -130,7 +132,11 @@ class DataInfoSheet {
 // timeout page the sheet goes back to the products with the refusal and Try
 // again, which starts a new payment sheet or checkout (RefuseCard). The balance
 // store makes the report and keeps the refusal (CardPaymentReport.h), so one
-// that lands after the sheet closed shows the next time Get Pro opens.
+// that lands after the sheet closed shows the next time Get Pro opens. One whose
+// free trial didn't start (its card or its account already had one, or the way
+// to pay is no card) asks on a page of its own whether to subscribe now
+// (TrialQuestion.h): only its button pays, the amount in its words, and a yes
+// that is paid takes the success path of any card payment.
 // macOS UpgradeSubscriptionSheet parity, with the checkout leg swapped from
 // StoreKit to a Stripe session (linux UpgradeSheet parity):
 //   - embedded first: the ur.io/checkout bridge page in a WebView2, which
@@ -155,14 +161,15 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
  public:
   // The sheet with the purchase already started for the plan and the payment
   // method an onboarding page picked (the sheet's own products page would only
-  // ask again): Card starts the checkout for `yearly`; a coin the server lists
+  // ask again): Card starts the checkout for `yearly` (with `skipTrial`, charged
+  // now, without the year's free trial); a coin the server lists
   // opens its invoice instead (crypto-pay §6.3), for the yearly plan, or the
   // welcome offer while it is active. The products page stands behind either
   // for a refusal or Pay another way.
   static std::shared_ptr<UpgradeSheet> CreateForCheckout(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice, bool yearly,
-      std::string const& method = cryptopay::kMethodCard);
+      std::string const& method = cryptopay::kMethodCard, bool skipTrial = false);
 
   // The sheet on the crypto invoice the store holds (the Account page's
   // "Payment in progress" row, after a resume), its products page behind it.
@@ -243,10 +250,11 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
                                             SdkHost& sdk, SubscriptionBalanceStore& balance,
                                             CryptoInvoiceStore& invoice, bool freeRefresh);
 
-  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice };
+  enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  void BeginCheckout();
+  // `skipTrial`: the yearly plan is charged now, without its free trial.
+  void BeginCheckout(bool skipTrial = false);
   // ---- crypto (crypto-pay CONTRACT §6) ----
   // The method row from the balance's coins (cryptopay::PaymentTabsFor),
   // keeping the selection, or the device's remembered method until one is
@@ -258,6 +266,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // The line under the button for the chosen plan and method: it starts when
   // the time already paid for ends (SubscriptionBalanceStore::PlanNote).
   void ApplyPlanNote();
+  // The second button, for the chosen plan and method.
+  void ApplySkipTrial();
   // The button's words for the method and plan: Card's trial or subscribe
   // (Try again after the card was refused), a coin's "Pay with {method}".
   winrt::hstring CtaLabel() const;
@@ -346,6 +356,21 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   void RefuseCard(CardRefusal const& refusal);
   // The error line, to a screen reader (a live region, Build).
   void AnnounceCheckoutError();
+  // ---- a free trial that didn't start (TrialQuestion.h) ----
+  // Asks whether to subscribe now, from the refused attempt's report, on the
+  // TrialQuestion page. False, and nothing changed, when the report has no
+  // question the sdk can ask: RefuseCard's line says why then.
+  bool AskTrialQuestion(uint64_t attempt);
+  // The controller's state: the page, or what follows when the question ends. A
+  // yes that is paid waits for its plan like a finished checkout.
+  void ApplyTrialQuestion(trialquestion::TrialQuestionView view);
+  void RenderTrialQuestion();
+  void RunTrialCommand();
+  winrt::fire_and_forget OpenTrialConfirmation();
+  // The controller goes, its listener first. The sheet's closing says no before
+  // it (LeaveTrialQuestion): no answer is a no, and one on its way stays sent.
+  void EndTrialQuestion();
+  void LeaveTrialQuestion();
   void TeardownWebView();
   void ShowPage(Page page);
   void ShowCheckoutError(winrt::hstring const& message);
@@ -362,6 +387,15 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel waitingPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel successPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel timeoutPanel_{nullptr};
+  // the question after a free trial that didn't start
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel trialPanel_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialTitle_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialText_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock trialTerms_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ProgressRing trialRing_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialPayButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialOtherWayButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialNotNowButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock checkoutErrorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button subscribeButton_{nullptr};
@@ -414,6 +448,18 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // the kept refusal this sheet dealt with (ApplyCardRefusal), so a balance
   // push that carries it again shows nothing new
   uint64_t refusalAttemptShown_ = 0;
+  // the sdk's question, while one is asked; the listener goes before its
+  // controller
+  std::optional<urnet::TrialQuestionViewController> trialQuestion_;
+  std::optional<urnet::Sub> trialQuestionSub_;
+  trialquestion::TrialQuestionView trialView_;
+  // the answer on its way: since when, and "Still working" under its ring while
+  // it runs long (owner decision 8)
+  std::chrono::steady_clock::time_point answeringSince_;
+  StillWorkingLine trialStillWorking_;
+  std::string trialSubscriptionId_;  // the question's, for the purchase event
+  bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
+  bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
   bool opened_ = false;          // the dialog is open (Opened)
   bool announceAtOpen_ = false;  // a refusal shown before the dialog opened
 
@@ -423,6 +469,7 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // then, when the row starts on the device's remembered method
   std::string wantedMethod_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock planNote_{nullptr};
+  SkipTrialButton skipTrialButton_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock cryptoFinePrint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel invoicePanel_{nullptr};
   CryptoInvoicePanel invoiceView_;  // the Invoice page's content

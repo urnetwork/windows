@@ -177,7 +177,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 	window := read("MainWindow.xaml.cpp")
 	for _, signature := range []string{
 		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)",
-		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly)",
+		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly, bool skipTrial)",
 		"void MainWindow::OnOpenUpgrade(",
 	} {
 		body := functionBody(window, signature)
@@ -281,7 +281,7 @@ func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
 	window := read("MainWindow.xaml.cpp")
 	for _, signature := range []string{
 		"winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)",
-		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly)",
+		"winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly, bool skipTrial)",
 	} {
 		if !strings.Contains(functionBody(window, signature), "DivertGuestToConversion(") {
 			t.Errorf("%s: a converted guest does not continue to its checkout", signature)

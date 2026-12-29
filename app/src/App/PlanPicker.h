@@ -6,7 +6,10 @@
 // ONE implementation, so the two surfaces cannot drift in order, default,
 // copy or the CTA label rule (yearly -> "Start free
 // trial", monthly -> "Subscribe": only the yearly plan carries the trial, and
-// only while the server states one, PriceTierView::yearlyTrialDays).
+// only while the server states one, PriceTierView::yearlyTrialDays). Under the
+// cards, while the yearly plan is selected, the line about that trial: one per
+// account and per card, or that this account already had its one
+// (PriceTierView::trialNoteKey).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -92,6 +95,7 @@ class PlanPicker {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock yearlyTrial{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock monthlyPrice{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::TextBlock monthlyLine{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock trialNote{nullptr};
     std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> reserved;
     std::function<void(bool yearly)>* onSelect = nullptr;
     // the texts SetTexts last printed, printed again when the method changes
@@ -106,6 +110,8 @@ class PlanPicker {
   static void Apply(State const& state);
   // the cards' lines from state.texts, with the coin's overrides
   static void Print(State const& state);
+  // the line about the yearly plan's trial: not beside the monthly plan or a coin
+  static void ApplyTrialNote(State const& state);
   // the cards take taps while enabled, and the monthly one only for Card
   static void ApplyHitTest(State const& state);
 

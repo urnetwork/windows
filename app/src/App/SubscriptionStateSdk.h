@@ -28,6 +28,7 @@
 
 #include "PlanChange.h"
 #include "SubscriptionState.h"
+#include "TrialQuestion.h"
 
 namespace urnw::substate {
 
@@ -132,6 +133,23 @@ inline planchange::PlanChangeView PlanChangeFromSdk(const std::optional<urnet::P
   view.renewPrice = PlanChangeAmountFromSdk(state->renew_price);
   view.confirmUrl = state->confirm_url;
   view.messageKey = state->message_key;
+  return view;
+}
+
+// The question after a free trial that didn't start
+// (TrialQuestionViewController::getState), as its page draws it (TrialQuestion.h).
+inline trialquestion::TrialQuestionView TrialQuestionFromSdk(const std::optional<urnet::TrialQuestionState>& state) {
+  trialquestion::TrialQuestionView view;
+  if (!state) return view;
+  view.phase = state->phase;
+  view.titleKey = state->title_key;
+  view.textKey = state->text_key;
+  view.termsKey = state->terms_key;
+  view.amountDue = PlanChangeAmountFromSdk(state->amount_due);
+  view.renewPrice = PlanChangeAmountFromSdk(state->renew_price);
+  view.otherWayKey = state->other_way_key;
+  view.confirmUrl = state->confirm_url;
+  view.skipTrial = state->skip_trial;
   return view;
 }
 

@@ -41,8 +41,8 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		`sdk_.api().stripePrices(""`,
 		"if(generation!=generation_||read!=trialSerial_)return;",
 		"trialRead_=true;",
-		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
-		"snapshot_.tier.yearlyTrialDays=trialDays;",
+		"snapshot_.tier.yearlyTrialDays=urnet::stripeYearlyTrialDays(result);",
+		"snapshot_.tier.trialNoteKey=urnet::stripeTrialNoteKey(result);",
 		"Publish();")
 	// A payment changes the server's answer: a card year bought while time
 	// already paid for runs is charged today. The balance's paid_time_end says
@@ -55,7 +55,8 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		body("void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment("),
 		"constboolchanged=paidTimeEnd_&&*paidTimeEnd_!=end;",
 		"paidTimeEnd_=end;",
-		"if(!changed)return;",
+		"if(changed)ReadTrialAgain();")
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::ReadTrialAgain", body("void SubscriptionBalanceStore::ReadTrialAgain("),
 		"++trialSerial_;",
 		"trialLoading_=false;",
 		"trialRead_=false;",
@@ -68,7 +69,7 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
-		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;paidTimeEnd_.reset();")
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;stripePrices_.reset();paidTimeEnd_.reset();")
 	}
 }
 
@@ -89,7 +90,7 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 		"constint64_ttrialDays=tier.yearlyTrialDays;trialDays_=trialDays;",
 		`reminderDay_.Text(hstring{Format("offer_timeline_day",trialDays-kReminderDaysBeforeCharge)});`,
 		`chargeDay_.Text(hstring{Format("offer_timeline_day",trialDays)});`,
-		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:hstring{Format("plan_terms_first_year_price",first,regular)});`,
+		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:PaidTodayTerms(page));`,
 		"SetCardTermsShown(cardTermsShown_);")
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;")
@@ -112,9 +113,9 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 		"offerLine_.Update(snapshot.offer,snapshot.tier);")
 }
 
-// With no trial the offer keeps its terms line: the first year, then the
-// renewal (plan_terms_first_year_price, as the mobile apps' plan picker says
-// it), without the trial's timeline; a coin's card still shows neither.
+// With no trial the offer keeps its terms line: the first year, billed today,
+// then the renewal (plan_terms_first_year_billed_today, as the mobile apps' plan
+// picker says it), without the trial's timeline; a coin's card still shows neither.
 // Before, the line was emptied and hidden whenever the trial was 0, so a
 // card offer stated no renewal price at all.
 func TestOfferTermsWithoutATrial(t *testing.T) {
@@ -123,7 +124,9 @@ func TestOfferTermsWithoutATrial(t *testing.T) {
 		return cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, signature))
 	}
 	requireCryptoPay(t, "OfferLines::Update", cardBody("void OfferLines::Update("),
-		`:hstring{Format("plan_terms_first_year_price",first,regular)});`)
+		`trialDays,trialDays,first,regular)}:PaidTodayTerms(page));`)
+	requireCryptoPay(t, "PaidTodayTerms", cardBody("hstring PaidTodayTerms("),
+		`returnhstring{Format("plan_terms_first_year_billed_today",first,std::wstring{Money(page.renewal,page.currency)})};`)
 	requireCryptoPayOrder(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"constVisibilityvisibility=cardTermsShown_?Visibility::Visible:Visibility::Collapsed;",
 		"constVisibilitytimelineVisibility=cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;",
@@ -135,11 +138,11 @@ func TestOfferTermsWithoutATrial(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !readCatalogTaggedKeys(string(tagged))["plan_terms_first_year_price"] {
-		t.Error("plan_terms_first_year_price is not tagged windows")
+	if !readCatalogTaggedKeys(string(tagged))["plan_terms_first_year_billed_today"] {
+		t.Error("plan_terms_first_year_billed_today is not tagged windows")
 	}
 	// two prices, in the order the line formats them
-	if value := ReswValue(t, root, "en", "plan_terms_first_year_price"); !strings.Contains(value, "{0}") || !strings.Contains(value, "{1}") {
-		t.Errorf("en plan_terms_first_year_price = %q, want {0} and {1}", value)
+	if value := ReswValue(t, root, "en", "plan_terms_first_year_billed_today"); !strings.Contains(value, "{0}") || !strings.Contains(value, "{1}") {
+		t.Errorf("en plan_terms_first_year_billed_today = %q, want {0} and {1}", value)
 	}
 }
