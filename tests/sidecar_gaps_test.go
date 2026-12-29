@@ -54,3 +54,22 @@ func TestSidecarRulesTakenOver(t *testing.T) {
 		"urnet::SidecarTeamRulesTakenWorking")
 	ProvideRequire(t, name, page, "if (snapshot->taken) AddTaken(items, *snapshot->taken);")
 }
+
+// At a blocked endpoint, who decides stands before the button that asks, and every state of
+// the request has its words.
+func TestSidecarRequestAccess(t *testing.T) {
+	const name = "Account/BridgeScreen.cpp"
+	page := gapsSource(t, name)
+	access := MemberBody(t, name, page, "void AddAccess(std::vector<kit::Item>& items, const Access& access, const Entry& entry, bool ruleRead) {")
+	ProvideRequire(t, "AddAccess", access, `Loc("bridge_access_title")`, "c.retryRule();",
+		`Say("bridge_access_waiting"`, `Loc("bridge_access_approved")`, `Say("bridge_access_granted"`,
+		`Loc("bridge_access_refused_plain")`, `Say("bridge_access_refused",`, `Loc("bridge_access_no_rule")`,
+		`Loc("bridge_access_cancel")`, "c.cancelAccess();", `Loc("bridge_access_changed")`,
+		`Loc("bridge_access_too_many")`, `Loc("bridge_access_failed")`)
+	ProvideRequireOrder(t, "AddAccess", access, "AddDeciders(items, access);", "AddAsk(items, access, working);")
+	ProvideRequire(t, name, page, `Loc("bridge_access_deciders")`, `Loc("bridge_access_owner")`,
+		`Loc("bridge_access_sponsor")`, `Say("bridge_access_role"`, `Say("bridge_access_more"`,
+		`Say("bridge_access_count"`, `Loc("bridge_access_admin_too")`, `Loc("bridge_access_for")`,
+		"c.setAccessHours(hours);", `Loc("bridge_access_reason")`, "c.askAccess(reason);",
+		`Loc("bridge_access_ask")`)
+}

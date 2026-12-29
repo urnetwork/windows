@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/BridgeEnclave.h"
 #include "Sidecar/Areas/Account/DirectLinks.h"
+#include "Sidecar/Areas/Account/TeamRepositoryWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
@@ -35,6 +36,7 @@ using Live = urnet::SidecarBridgeLive;
 using Local = urnet::SidecarBridgeLocal;
 using Port = urnet::SidecarBridgeLocalPort;
 using Rule = urnet::SidecarBridgeRule;
+using Access = urnet::SidecarBridgeAccess;
 using Use = urnet::SidecarBridgeUse;
 using Change = urnet::SidecarBridgeLocalChange;
 using DirectLinks = urnet::SidecarDirectLinksViewController;
@@ -523,7 +525,11 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                                   context().open({kPublicNames, bot::ArgumentOf({device, port})});
                                 }}}}});
     }
-    if (snapshot.rule) AddRule(items, *snapshot.rule, entry);
+    if (snapshot.rule) AddRule(items, *snapshot.rule, entry, snapshot.access.has_value());
+    if (snapshot.access) {
+      const bool ruleRead = !snapshot.rule || !snapshot.rule->read || snapshot.rule->read->state == urnet::SidecarReadContent;
+      AddAccess(items, *snapshot.access, entry, ruleRead);
+    }
     if (entry.section_id == urnet::SidecarBridgeSectionServices || entry.section_id == urnet::SidecarBridgeSectionRoutes) {
       AddShareThis(items, entry.key);
     }
@@ -605,7 +611,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // The one rule that would open a blocked endpoint, and whom else it lets in. Adding it
   // is at the foot.
-  void AddRule(std::vector<kit::Item>& items, const Rule& rule, const Entry& entry) {
+  void AddRule(std::vector<kit::Item>& items, const Rule& rule, const Entry& entry, bool asks) {
     items.push_back({.key = "rule-title", .part = kit::SectionTitle{Loc("bridge_rule_title")}});
     const bool shown = !rule.read || rule.read->state == urnet::SidecarReadContent;
     if (rule.read) {
@@ -627,17 +633,129 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                                            {Loc("bridge_member_device"), CountText(rule.member_count)},
                                            {Loc("bridge_tagged_device"), CountText(rule.tagged_count)}}}});
     }
-    AddSaid(items, "rule-said", RuleSaid(rule, entry, shown), kit::Tone::Neutral);
+    AddSaid(items, "rule-said", RuleSaid(rule, entry, shown, asks), kit::Tone::Neutral);
   }
 
-  static hstring RuleSaid(const Rule& rule, const Entry& entry, bool shown) {
+  static hstring RuleSaid(const Rule& rule, const Entry& entry, bool shown, bool asks) {
     if (rule.step_id == urnet::SidecarBridgeRuleAdded) return Loc("bridge_rule_added");
     if (rule.step_id == urnet::SidecarBridgeRuleChanged) return RefusalText(urnet::SidecarTeamErrorChanged, {});
     if (rule.step_id == urnet::SidecarBridgeStepFailed) return RefusalText(urnet::SidecarTeamErrorUnknown, {});
     const bool stands = shown && !rule.id.empty() && !rule.can_add && rule.step_id.empty();
-    if (stands && entry.can_ask_access) return Loc("bridge_request_unavailable");
+    // the way on for who may ask stands under it
+    if (stands && entry.can_ask_access) return asks ? hstring{} : Loc("bridge_request_unavailable");
     if (stands || rule.step_id == urnet::SidecarBridgeRuleMayNotEdit) return TeamReason(urnet::SidecarTeamNotRole);
     return {};
+  }
+
+  // Asking for access to a blocked endpoint, for who may not add the rule: who decides
+  // stands before the button. `ruleRead` is false while the rule's own read says why
+  // nothing is here, with its Retry, which reads both again.
+  void AddAccess(std::vector<kit::Item>& items, const Access& access, const Entry& entry, bool ruleRead) {
+    // what was typed is for one endpoint, and is gone once it was asked
+    if (reasonFor_ != entry.key || access.state_id == urnet::SidecarBridgeAccessWaiting) {
+      reasonFor_ = entry.key;
+      if (!reason_.empty()) {
+        reason_.clear();
+        ++reasonFill_;
+      }
+    }
+    items.push_back({.key = "access-title", .part = kit::SectionTitle{Loc("bridge_access_title")}});
+    if (access.read && access.read->state != urnet::SidecarReadContent) {
+      if (ruleRead) {
+        items.push_back(
+            {.key = "access-read",
+             .part = kit::Read{.view = ViewOf(access.read, {.failed = std::wstring(Loc("bridge_rule_unread"))}),
+                               .retry = [this] { Act([](const Controller& c) { c.retryRule(); }); }}});
+      }
+      return;
+    }
+    const std::string& state = access.state_id;
+    const bool working = access.step_id == urnet::SidecarBridgeStepWorking;
+    hstring said;
+    if (state == urnet::SidecarBridgeAccessWaiting) {
+      said = Say("bridge_access_waiting", InSentence(DateTimeText(access.asked_millis)));
+    } else if (state == urnet::SidecarBridgeAccessApproved) {
+      said = Loc("bridge_access_approved");
+    } else if (state == urnet::SidecarBridgeAccessGranted) {
+      said = Say("bridge_access_granted", InSentence(DateTimeText(access.until_millis)));
+    } else if (state == urnet::SidecarBridgeAccessRefused) {
+      said = access.again_millis == 0 ? Loc("bridge_access_refused_plain")
+                                      : Say("bridge_access_refused", InSentence(DateTimeText(access.again_millis)));
+    } else if (state == urnet::SidecarBridgeAccessNoRule) {
+      said = Loc("bridge_access_no_rule");
+    }
+    if (!said.empty()) items.push_back(NoteItem("access-state", said));
+    AddDeciders(items, access);
+    const bool open = state == urnet::SidecarBridgeAccessNone || state == urnet::SidecarBridgeAccessRefused;
+    // the form stays while what it asked is on its way
+    if (access.can_ask || (working && open)) AddAsk(items, access, working);
+    if (access.can_cancel || (working && state == urnet::SidecarBridgeAccessWaiting)) {
+      items.push_back({.key = "access-cancel",
+                       .part = kit::Actions{{{.label = Loc("bridge_access_cancel"),
+                                              .run = [this] { Act([](const Controller& c) { c.cancelAccess(); }); },
+                                              .busy = working}}}});
+    }
+    hstring failed;
+    if (access.step_id == urnet::SidecarBridgeAccessChanged) failed = Loc("bridge_access_changed");
+    if (access.step_id == urnet::SidecarBridgeAccessTooMany) failed = Loc("bridge_access_too_many");
+    if (access.step_id == urnet::SidecarBridgeStepFailed) failed = Loc("bridge_access_failed");
+    AddSaid(items, "access-failed", failed, kit::Tone::Caution);
+  }
+
+  static void AddDeciders(std::vector<kit::Item>& items, const Access& access) {
+    kit::Group group;
+    for (const auto& decider : ValuesOf(access.deciders)) {
+      hstring why;
+      if (decider.for_id == urnet::SidecarBridgeAccessForOwner) why = Loc("bridge_access_owner");
+      if (decider.for_id == urnet::SidecarBridgeAccessForSponsor) why = Loc("bridge_access_sponsor");
+      group.rows.push_back({.key = "decider-" + decider.member_id,
+                            .title = PersonName(decider.name),
+                            .whole = true,
+                            .supporting = FactsLine({decider.you ? Loc("team_people_you") : hstring{}, why})});
+    }
+    const int64_t more = access.decider_count - static_cast<int64_t>(group.rows.size());
+    for (const std::string& role : ValuesOf(access.role_ids)) {
+      group.rows.push_back(
+          {.key = "role-" + role, .title = Say("bridge_access_role", InSentence(TeamRole(role))), .whole = true});
+    }
+    if (group.rows.empty()) return;
+    items.push_back({.key = "deciders-title", .part = kit::SectionTitle{Loc("bridge_access_deciders")}});
+    items.push_back({.key = "deciders", .part = std::move(group)});
+    if (0 < more) items.push_back(NoteItem("deciders-more", Say("bridge_access_more", more)));
+    if (1 < access.count) items.push_back(NoteItem("deciders-count", Say("bridge_access_count", access.count)));
+    if (access.admin_too) items.push_back(NoteItem("deciders-admin", Loc("bridge_access_admin_too")));
+  }
+
+  // For how long, why, and the button.
+  void AddAsk(std::vector<kit::Item>& items, const Access& access, bool working) {
+    items.push_back({.key = "access-for-title", .part = kit::SectionTitle{Loc("bridge_access_for")}});
+    const auto& choices = ValuesOf(access.hour_choices);
+    if (choices.empty()) {
+      items.push_back(NoteItem("access-for", bot::DurationText(access.for_millis / 1000)));
+    } else {
+      kit::Choice choice{.name = Loc("bridge_access_for"),
+                         .chosenKey = std::to_string(access.hours),
+                         .chosen = [this](const std::string& key) {
+                           Act([hours = WholeNumber(key)](const Controller& c) { c.setAccessHours(hours); });
+                         }};
+      for (const int64_t hours : choices) {
+        choice.options.push_back({std::to_string(hours), AccessHoursText(hours), {}});
+      }
+      items.push_back({.key = "access-for", .part = std::move(choice)});
+    }
+    items.push_back({.key = "access-reason",
+                     .part = kit::Field{.label = Loc("bridge_access_reason"),
+                                        .text = winrt::to_hstring(reason_),
+                                        .fill = reasonFill_,
+                                        .lines = 3,
+                                        .enabled = !working,
+                                        .edited = [this](std::string typed) { reason_ = std::move(typed); }}});
+    items.push_back({.key = "access-ask",
+                     .part = kit::Actions{{{.label = Loc("bridge_access_ask"),
+                                            .run = [this] {
+                                              Act([reason = reason_](const Controller& c) { c.askAccess(reason); });
+                                            },
+                                            .busy = working}}}});
   }
 
   // Copy and Open, or for a blocked one that this person may open up, Copy and the rule
@@ -981,6 +1099,10 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   bool disclosing_ = false;
   std::shared_ptr<settings::AskedPage> disclosure_;
   LabelEdit edit_;
+  // what the person types to those who decide, and the endpoint it is for
+  std::string reason_;
+  std::string reasonFor_;
+  int64_t reasonFill_ = 0;
   // the last that was copied or opened
   int64_t used_ = 0;
   // the device and its harness whose sessions are open in the sheet
@@ -1156,6 +1278,35 @@ void AddBridge(Areas& areas) {
   blocked.rule->own_count = 2;
   blocked.rule->member_count = 11;
   blocked.rule->can_add = true;
+  Snapshot asks = blocked;
+  asks.rule->can_add = false;
+  asks.entry->can_ask_access = true;
+  asks.access = Access{};
+  asks.access->read = SampleRead("content");
+  asks.access->state_id = urnet::SidecarBridgeAccessNone;
+  urnet::SidecarBridgeAccessDecider decider;
+  decider.member_id = "m1";
+  decider.name = "dana@northwind.example";
+  decider.for_id = urnet::SidecarBridgeAccessForOwner;
+  asks.access->deciders = urnet::SidecarBridgeAccessDeciderList{decider};
+  asks.access->decider_count = 3;
+  asks.access->role_ids = urnet::StringList{urnet::SidecarTeamRoleAdmin};
+  asks.access->count = 2;
+  asks.access->admin_too = true;
+  asks.access->hour_choices = urnet::Int64List{1, 24, 168, 720};
+  asks.access->hours = 24;
+  asks.access->can_ask = true;
+  add("bridge-ask", asks);
+  asks.access->can_ask = false;
+  asks.access->can_cancel = true;
+  asks.access->state_id = urnet::SidecarBridgeAccessWaiting;
+  asks.access->asked_millis = 1'797'000'000'000;
+  add("bridge-ask-waiting", asks);
+  asks.access->can_cancel = false;
+  asks.access->state_id = urnet::SidecarBridgeAccessRefused;
+  add("bridge-ask-refused", asks);
+  asks.access->read = SampleRead("failed", "none", true);
+  add("bridge-ask-failed", std::move(asks));
   add("bridge-blocked", std::move(blocked));
   Snapshot shows = SampleEndpoints(false);
   shows.change = Change{};
