@@ -6525,6 +6525,30 @@
     <value>Redo</value>
     <comment>Bot file editor (T43–T46). Redo</comment>
   </data>
+  <data name="bot_file_repos_away.zero" xml:space="preserve">
+    <value>{} repos not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away.one" xml:space="preserve">
+    <value>{} repo not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away.two" xml:space="preserve">
+    <value>{} repos not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away.few" xml:space="preserve">
+    <value>{} repos not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away.many" xml:space="preserve">
+    <value>{} repos not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
+  <data name="bot_file_repos_away.other" xml:space="preserve">
+    <value>{} repos not searched in this browser</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).</comment>
+  </data>
   <data name="bot_file_resolve" xml:space="preserve">
     <value>Resolve here</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
@@ -6540,6 +6564,14 @@
   <data name="bot_file_save_offline" xml:space="preserve">
     <value>Not saved: that device can’t be reached. Your changes are kept here.</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.</comment>
+  </data>
+  <data name="bot_file_search_more" xml:space="preserve">
+    <value>Search more</value>
+    <comment>The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched in this browser (bot_file_repos_away), since it keeps the names of only some of them: fetches the names of the rest and searches again.</comment>
+  </data>
+  <data name="bot_file_share_ready" xml:space="preserve">
+    <value>Your file is ready to share.</value>
+    <comment>The dialog "Share" of a file on ur.io (T44 in DESIGN-UI.md; DESIGN-COMPUTE.md 39.19). A browser opens its share sheet only right after a press, and reading the file took longer than that: the person presses Share once more. The dialog's title and its button are "Share".</comment>
   </data>
   <data name="bot_file_take" xml:space="preserve">
     <value>Take theirs</value>
