@@ -22,7 +22,8 @@ func TestSidecarStorageMovePressesWhatWasDrawn(t *testing.T) {
 	}
 	ProvideRequire(t, name, page, "if (of == kMoveForTeam) controller.lookForTeam();", "if (of == kMoveForPro) controller.lookForPro();",
 		"if (of == kMoveHome) controller.lookForHome();", "if (of == kMoveToDevice) controller.lookForDevice();",
-		"AddLines(head, \"line\", lines, To());", "ActionsOf(ValuesOf(move->buttons), shown_->act_id,")
+		"AddLines(head, \"line\", lines, To());", "ActionsOf(ButtonsOf(*move), Unlocking(*move) ? kUnlock : shown_->act_id,",
+		"return Unlocks(move) && enclaveNow_ && enclaveNow_->is_unlocking;")
 
 	// one way to the sdk, and no act beside it
 	for call, want := range map[string]int{"c.press(version, key, actionId)": 1, "Send(": 3, "c.startMove(": 0, "c.goOnWithout(": 0,
@@ -173,6 +174,92 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 			if _, isLine := rows[word[1]]; !isLine && !elsewhere[word[1]] && !strings.Contains(header, "    \""+word[1]+"\",\n") {
 				t.Errorf("the sdk's %s says %s, which StorageLineWords.h doesn't know", file, word[1])
 			}
+		}
+	}
+}
+
+// A file of the sdk, "" where there is none beside this repository.
+func sdkSource(t *testing.T, file string) string {
+	t.Helper()
+	source, err := os.ReadFile(filepath.Join(sdkSourceDirectory(t), file))
+	if err != nil {
+		t.Skipf("no sdk beside this repository: %v", err)
+	}
+	return StripComments(Lf(string(source)))
+}
+
+// What the expression catches in a text, each once: never nothing.
+func eachOf(t *testing.T, text string, expression string) []string {
+	t.Helper()
+	found := []string{}
+	for _, match := range regexp.MustCompile(expression).FindAllStringSubmatch(text, -1) {
+		if !slices.Contains(found, match[1]) {
+			found = append(found, match[1])
+		}
+	}
+	if len(found) == 0 {
+		t.Fatalf("nothing in the text is like %s", expression)
+	}
+	return found
+}
+
+// Every button that the sdk puts on a move's page or a plan's end does something here, and has
+// its words. A button that isn't known is left out: the way out of a restarted enclave was, and
+// those to a second device and to the full copies (DESIGN-UI ST13, ST15).
+func TestSidecarStorageButtonsAreTheSdks(t *testing.T) {
+	header := StripComments(ReadAppSource(t, "Sidecar/Core/StorageLineWords.h"))
+	acts := DefinitionBody(t, "StorageLineWords.h", header, "constexpr StorageAct StorageActOf(std::string_view id) {")
+	for _, id := range eachOf(t, sdkSource(t, "sidecar_storage_home.go"), `(?m)^\s*SidecarStorageAction\w+\s*=\s*"(\w+)"`) {
+		if !strings.Contains(acts, `"`+id+`"`) {
+			t.Errorf("a button of the storage's pages can be %q, which StorageActOf doesn't know", id)
+		}
+	}
+	for _, word := range eachOf(t, sdkSource(t, "sidecar_storage_move_words.go"), `\.button\(\w+, "(\w+)"`) {
+		// a phone's
+		if word == "storage_move_use_mobile_data" {
+			continue
+		}
+		if !strings.Contains(header, "    \""+word+"\",\n") {
+			t.Errorf("a button of the storage's pages says %s, which kStorageButtonWords doesn't have", word)
+		}
+	}
+	lines := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageLines.cpp"))
+	open := DefinitionBody(t, "StorageLines.cpp", lines, "bool OpenPageOf(const ScreenContext& context, const std::string& actionId) {")
+	requireInOrder(t, "OpenPageOf", open, "case StorageAct::Devices:", `context.open({"other_devices", ""});`,
+		"case StorageAct::Copies:", `context.open({kStorageCopies, ""});`)
+	// Unlock is the enclave's own: only it knows when it can be pressed
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Storage/StorageMoveScreen.cpp"))
+	requireInOrder(t, "Press", memberBody(t, page, "void Press(const SaidButton& button) {"), "case StorageAct::Unlock:", "c.unlock();")
+	requireInOrder(t, "ButtonsOf", memberBody(t, page, "std::vector<SaidButton> ButtonsOf(const Move& move) const {"),
+		"if (button.action_id == kUnlock)", "enclaveNow_->can_unlock;")
+}
+
+// What is said of the network's storage in an enclave, and why it stayed closed, wherever the
+// storage is missed.
+func TestSidecarStorageEnclaveIsTheSdks(t *testing.T) {
+	controller := sdkSource(t, "sidecar_storage_enclave_view_controller.go")
+	header := StripComments(ReadAppSource(t, "Sidecar/Core/StorageEnclaveWords.h"))
+	for _, id := range eachOf(t, controller, `(?m)^\s*SidecarStorageEnclave\w+\s*=\s*"(\w+)"`) {
+		if !regexp.MustCompile(`(?m)^    \{"` + id + `", "enclave_reopen_\w+"`).MatchString(header) {
+			t.Errorf("a storage in an enclave can be %q, and StorageEnclaveWords.h has no sentence for it", id)
+		}
+	}
+	for file, first := range map[string]string{"Areas/Storage/StorageScreen.cpp": "void DrawHome() {", "Areas/Storage/StorageMoveScreen.cpp": "void ShowMove() {",
+		"Areas/Bot/RunScreen.cpp": "void DrawThreadHead() {"} {
+		if !strings.Contains(memberBody(t, StripComments(ReadAppSource(t, "Sidecar/"+file)), first), "AddEnclave(") {
+			t.Errorf("%s doesn't say that the storage's enclave waits", file)
+		}
+	}
+}
+
+// What the shell warns of on top of Storage: what is lost with this device alone.
+func TestSidecarShellWarningsAreTheSdks(t *testing.T) {
+	screen := StripComments(ReadAppSource(t, "Sidecar/Shell/ControllerScreen.h"))
+	_, warnings, _ := strings.Cut(screen, "inline void AddOnlyDevice(")
+	warnings, _, _ = strings.Cut(warnings, "\n}\n")
+	for _, name := range eachOf(t, sdkSource(t, "sidecar_shell_rules.go"), `(?m)^\s*(SidecarShellWarning\w+)\s*=\s*"\w+"`) {
+		if !regexp.MustCompile(`warning == urnet::` + name + `\b`).MatchString(warnings) {
+			t.Errorf("the shell can warn of %s, and AddOnlyDevice has no words for it", name)
 		}
 	}
 }

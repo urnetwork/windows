@@ -1,7 +1,8 @@
 // Executable spec for what the pages over Storage work out for themselves: what the ids of the
 // changes that aren't in the storage say, and what a choice there asks first
 // (App/Sidecar/Core/KeptChangesWords.h), and how the sdk's lines and buttons of a move are
-// drawn (StorageLineWords.h).
+// drawn (StorageLineWords.h), and what is said and offered of a storage in an enclave
+// (StorageEnclaveWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-storage-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -17,6 +18,7 @@
 #define far
 #include "Sidecar/Core/KeptChangesWords.h"
 #include "Sidecar/Core/StorageBringWords.h"
+#include "Sidecar/Core/StorageEnclaveWords.h"
 #include "Sidecar/Core/StorageLineWords.h"
 #include "Sidecar/Core/TakeoutWords.h"
 
@@ -190,7 +192,37 @@ void TestStorageActs() {
   CHECK(StorageActOf("open_credit") == StorageAct::Credit && StorageActOf("open_home") == StorageAct::Home);
   CHECK(StorageActOf("open_takeout") == StorageAct::Takeout && StorageActOf("open_export") == StorageAct::Export);
   CHECK(StorageActOf("open_support") == StorageAct::Support);
+  CHECK(StorageActOf("unlock_enclave") == StorageAct::Unlock && IsStorageButtonWord("enclave_reopen_unlock"));
+  CHECK(StorageActOf("open_devices") == StorageAct::Devices && StorageActOf("open_copies") == StorageAct::Copies);
   CHECK(StorageActOf(kNew) == StorageAct::Unknown && StorageActOf("") == StorageAct::Unknown);
+}
+
+void TestStorageEnclave() {
+  const auto word = [](const char* id) -> const char* {
+    const EnclaveLineWords* const words = EnclaveLineWordsOf(id);
+    return words ? words->word : nullptr;
+  };
+  CHECK(Is(word("locked"), "enclave_reopen_locked") && Is(word("ended"), "enclave_reopen_ended"));
+  // no cloud of this computer's is named, and a day only where one is said
+  CHECK(EnclaveLineWordsOf("locked_elsewhere")->names == EnclaveNames::Nothing);
+  CHECK(EnclaveLineWordsOf("ending")->names == EnclaveNames::CloudAndDay);
+  CHECK(!word("") && !word(kNew));
+  CHECK(Is(EnclaveErrorWordOf("enclave_store_late"), "enclave_reopen_error_again"));
+  CHECK(!EnclaveErrorWordOf("CLOUD_DENIED") && !EnclaveErrorWordOf(kNew));
+
+  CHECK(EnclaveActOf({.canUnlock = true}) == EnclaveAct::None);
+  CHECK(EnclaveActOf({.stateId = "locked"}) == EnclaveAct::None);
+  CHECK(EnclaveActOf({.stateId = "locked", .canUnlock = true}) == EnclaveAct::Unlock);
+  // it stays while the press is on its way
+  CHECK(EnclaveActOf({.stateId = "opening", .isUnlocking = true}) == EnclaveAct::Unlock);
+  CHECK(EnclaveActOf({.stateId = "ending", .canUnlock = true}) == EnclaveAct::Update);
+  CHECK(EnclaveActOf({.stateId = "locked", .canUnlock = true, .needsSignIn = true}) == EnclaveAct::SignIn);
+  CHECK(EnclaveActOf({.stateId = "locked", .needsSignIn = true, .isSigningIn = true}) == EnclaveAct::CancelSignIn);
+  CHECK(EnclaveActOf({.stateId = "move_out"}) == EnclaveAct::Move);
+  // what opens it goes before what moves it
+  CHECK(EnclaveActOf({.stateId = "locked", .canUnlock = true, .alsoMoveOut = true}) == EnclaveAct::Unlock);
+  CHECK(EnclaveActOf({.stateId = "silent", .alsoMoveOut = true}) == EnclaveAct::Move);
+  CHECK(EnclaveActOf({.stateId = "ended"}) == EnclaveAct::None);
 }
 
 }  // namespace
@@ -204,6 +236,7 @@ int main() {
   TestTakeoutMissing();
   TestStorageLines();
   TestStorageActs();
+  TestStorageEnclave();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

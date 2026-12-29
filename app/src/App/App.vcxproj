@@ -895,6 +895,7 @@
     <ClInclude Include="Sidecar\Core\RecordEraseWords.h" />
     <ClInclude Include="Sidecar\Core\TemplateRepositoryWords.h" />
     <ClInclude Include="Sidecar\Core\FoldersWords.h" />
+    <ClInclude Include="Sidecar\Core\StorageEnclaveWords.h" />
     <ClInclude Include="Sidecar\Core\StorageLineWords.h" />
     <ClInclude Include="Sidecar\Core\TakeoutWords.h" />
     <ClInclude Include="Sidecar\Core\TeamChangeKeys.h" />
@@ -1353,6 +1354,7 @@
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageEnclave.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
@@ -1372,6 +1374,7 @@
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageEnclave.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>

@@ -54,7 +54,7 @@ SaidActions ActionsOf(const std::vector<SaidButton>& buttons, const std::string&
 SheetParts QuestionOf(const SaidButton& button, int64_t version, const SaidPlace& place, std::function<void()> run);
 
 // Opens the page of an action that is this app's. False for one that isn't, or that only
-// the move's own page can open: a payment, Support, and what leaves it.
+// the move's own page can do: a payment, Support, an enclave's unlock, and what leaves it.
 bool OpenPageOf(const ScreenContext& context, const std::string& actionId);
 // Account, Plan.
 void OpenPlan(const ScreenContext& context);

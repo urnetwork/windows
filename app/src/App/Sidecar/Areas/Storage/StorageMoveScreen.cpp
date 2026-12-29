@@ -9,11 +9,13 @@
 
 #include <algorithm>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Areas/Support/SupportDraft.h"
 #include "Sidecar/Shell/KeepsAwake.h"
@@ -231,6 +233,14 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       if (of == kMoveToDevice) controller.lookForDevice();
       return controller;
     });
+    enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(
+        OpenEnclave, [this](const auto*) { ShowEnclave(enclave_->snapshot()); });
+  }
+
+  // How the enclave stands that the storage moves into or out of.
+  void ShowEnclave(std::shared_ptr<const EnclaveSnapshot> now) {
+    enclaveNow_ = std::move(now);
+    ShowMove();
   }
 
   // for a preview: the person pressed a button that asks once more
@@ -304,9 +314,12 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       AddChoices(head, *clash, *move);
     } else if (move) {
       actions = IsOwnStep(*move) ? OwnActions(*move)
-                                 : ActionsOf(ValuesOf(move->buttons), shown_->act_id,
+                                 : ActionsOf(ButtonsOf(*move), Unlocking(*move) ? kUnlock : shown_->act_id,
                                              [this](const SaidButton& button) { Press(button); });
       AddLinesOf(head, *move);
+      EnclaveActs acts = ActsOf(enclave_);
+      acts.offersUnlock = !Unlocks(*move);
+      AddEnclave(head, context(), enclaveNow_.get(), std::move(acts));
       AddFacts(head, *move);
       AddPlaces(head, *move);
       if (move->step_id == urnet::SidecarStorageMoveStepLost) {
@@ -346,6 +359,20 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     head.push_back({.key = "moves-title", .part = kit::SectionTitle{Loc("storage_move_which")}});
     head.push_back({.key = "moves", .part = kit::Group{std::move(rows)}});
+  }
+
+  static bool Unlocks(const Move& move) {
+    const std::vector<SaidButton> buttons = ValuesOf(move.buttons);
+    return std::any_of(buttons.begin(), buttons.end(), [](const SaidButton& each) { return each.action_id == kUnlock; });
+  }
+  bool Unlocking(const Move& move) const { return Unlocks(move) && enclaveNow_ && enclaveNow_->is_unlocking; }
+  // The enclave alone knows when it can be unlocked.
+  std::vector<SaidButton> ButtonsOf(const Move& move) const {
+    std::vector<SaidButton> buttons = ValuesOf(move.buttons);
+    for (SaidButton& button : buttons) {
+      if (button.action_id == kUnlock) button.enabled = button.enabled && enclaveNow_ && enclaveNow_->can_unlock;
+    }
+    return buttons;
   }
 
   void AddLinesOf(std::vector<kit::Item>& head, const Move& move) {
@@ -508,6 +535,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
           Send(move->plan_version, move->key, button.action_id);
         }
         return;
+      case StorageAct::Unlock:
+        if (enclave_) enclave_->Act([](const EnclaveController& c) { c.unlock(); });
+        return;
       case StorageAct::Leave:
         if (canGoBack()) context().back();
         return;
@@ -566,7 +596,11 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
   }
 
+  static constexpr const char* kUnlock = urnet::SidecarStorageActionUnlockEnclave;
+
   std::optional<Snapshot> shown_;
+  EnclaveHolder* enclave_ = nullptr;
+  std::shared_ptr<const EnclaveSnapshot> enclaveNow_;
   bool inFront_ = false;
   KeepsAwake awake_;
   // the answer chosen to the clash of that version

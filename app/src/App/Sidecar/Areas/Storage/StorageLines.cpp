@@ -42,6 +42,7 @@ static_assert(StorageActOf(urnet::SidecarStorageActionPauseSession) == StorageAc
 static_assert(StorageActOf(urnet::SidecarStorageActionRemoveDevice) == StorageAct::Press);
 static_assert(StorageActOf(urnet::SidecarStorageActionKeepDevice) == StorageAct::Press);
 static_assert(StorageActOf(urnet::SidecarStorageActionGoOnWithout) == StorageAct::Press);
+static_assert(StorageActOf(urnet::SidecarStorageActionUnlockEnclave) == StorageAct::Unlock);
 static_assert(StorageActOf(urnet::SidecarStorageActionLeave) == StorageAct::Leave);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenPlan) == StorageAct::Plan);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenPayment) == StorageAct::Payment);
@@ -49,6 +50,8 @@ static_assert(StorageActOf(urnet::SidecarStorageActionOpenCredit) == StorageAct:
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenHome) == StorageAct::Home);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenTakeout) == StorageAct::Takeout);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenExport) == StorageAct::Export);
+static_assert(StorageActOf(urnet::SidecarStorageActionOpenDevices) == StorageAct::Devices);
+static_assert(StorageActOf(urnet::SidecarStorageActionOpenCopies) == StorageAct::Copies);
 static_assert(StorageActOf(urnet::SidecarStorageActionOpenSupport) == StorageAct::Support);
 
 // In whole minutes, and past ninety of them in hours.
@@ -265,8 +268,15 @@ bool OpenPageOf(const ScreenContext& context, const std::string& actionId) {
     case StorageAct::Export:
       context.open({"ST3", kStorageExport});
       return true;
+    case StorageAct::Devices:
+      context.open({"other_devices", ""});
+      return true;
+    case StorageAct::Copies:
+      context.open({kStorageCopies, ""});
+      return true;
     case StorageAct::Unknown:
     case StorageAct::Press:
+    case StorageAct::Unlock:
     case StorageAct::Leave:
     case StorageAct::Payment:
     case StorageAct::Support:

@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Storage/RepositoryAccess.h"
 #include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageBrought.h"
 #include "Sidecar/Areas/Storage/StorageLines.h"
 #include "Sidecar/Core/RepositoryWords.h"
@@ -161,6 +162,14 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     left_ = &HoldFromDaemon<KeptController, KeptSnapshot>(
         [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
+    enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(
+        OpenEnclave, [this](const auto*) { ShowEnclave(enclave_->snapshot()); });
+  }
+
+  // How the enclave stands that holds the storage.
+  void ShowEnclave(std::shared_ptr<const EnclaveSnapshot> now) {
+    enclaveNow_ = std::move(now);
+    DrawHome();
   }
 
   // How the readable copy stands, for its row.
@@ -255,7 +264,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_) AddPlanEnd(items, shown_->plan_end, context());
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
-    AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
+    // over the read, which fails while the enclave is locked
+    EnclaveActs acts = ActsOf(enclave_);
+    acts.move = [this] { context().open({"ST7", ""}); };
+    AddEnclave(items, context(), enclaveNow_.get(), std::move(acts));
+    AddOnlyDevice(
+        items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); },
+        [this] { context().open({"other_devices", ""}); });
     // it is tried again by itself
     if (shown_ && !shown_->not_open_id.empty()) {
       items.push_back(MessageItem("not-open", NotOpenWords(shown_->not_open_id)));
@@ -770,6 +785,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<CopySnapshot> copy_;
   std::optional<KeptSnapshot> kept_;
   ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
+  EnclaveHolder* enclave_ = nullptr;
+  std::shared_ptr<const EnclaveSnapshot> enclaveNow_;
   Page page_ = Page::Home;
   // opened for the export (kStorageExport): once, as soon as it is known whether there is one
   bool opensExport_ = route().argument == kStorageExport;
@@ -896,6 +913,21 @@ void AddSamples(Areas& areas) {
     auto screen = std::make_shared<StorageScreen>(context);
     screen->ShowSample(island);
     screen->ShowLeft(SampleLeftStorage());
+    return screen;
+  });
+
+  // a restarted enclave of the person's own cloud: nothing opens before their yes
+  add("storage-enclave-locked", [](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    Snapshot unread;
+    unread.read = SampleRead("failed", "none", true);
+    screen->ShowSample(unread);
+    EnclaveSnapshot locked;
+    locked.state_id = urnet::SidecarStorageEnclaveLocked;
+    locked.cloud_id = urnet::SidecarStorageCloudGoogle;
+    locked.machine_key = "sample";
+    locked.can_unlock = true;
+    screen->ShowEnclave(std::make_shared<const EnclaveSnapshot>(std::move(locked)));
     return screen;
   });
 

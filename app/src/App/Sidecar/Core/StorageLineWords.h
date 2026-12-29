@@ -209,6 +209,7 @@ inline constexpr std::string_view kStorageButtonWords[] = {
     "account_compute_balance",
     "cancel",
     "done",
+    "enclave_reopen_unlock",
     "not_now",
     "retry",
     "storage_copy_title",
@@ -257,13 +258,15 @@ constexpr StorageTone StorageToneOf(std::string_view id) {
 
 // What a button does: the sdk's own work (Press), or a page of this app's. A button whose
 // action isn't known here isn't drawn.
-enum class StorageAct { Unknown, Press, Leave, Plan, Payment, Credit, Home, Takeout, Export, Support };
+// Unlock is a press of the storage's enclave (Core/StorageEnclaveWords.h).
+enum class StorageAct { Unknown, Press, Unlock, Leave, Plan, Payment, Credit, Home, Takeout, Export, Devices, Copies, Support };
 
 constexpr StorageAct StorageActOf(std::string_view id) {
   for (const std::string_view own : {"start", "pause", "resume", "cancel", "refresh", "mobile_data", "pause_session",
                                      "remove_device", "keep_device", "go_on_without"}) {
     if (id == own) return StorageAct::Press;
   }
+  if (id == "unlock_enclave") return StorageAct::Unlock;
   if (id == "leave") return StorageAct::Leave;
   if (id == "open_plan") return StorageAct::Plan;
   if (id == "open_payment") return StorageAct::Payment;
@@ -271,6 +274,8 @@ constexpr StorageAct StorageActOf(std::string_view id) {
   if (id == "open_home") return StorageAct::Home;
   if (id == "open_takeout") return StorageAct::Takeout;
   if (id == "open_export") return StorageAct::Export;
+  if (id == "open_devices") return StorageAct::Devices;
+  if (id == "open_copies") return StorageAct::Copies;
   if (id == "open_support") return StorageAct::Support;
   return StorageAct::Unknown;
 }

@@ -28,6 +28,7 @@
 #include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -191,6 +192,10 @@ class RunScreen final : public Screen {
           view_.unfinished = unfinished_->snapshot();
           DrawThreadHead();
         });
+    enclave_ = &Hold<storage::EnclaveController, storage::EnclaveSnapshot>(storage::OpenEnclave, [this](const auto*) {
+      view_.enclave = enclave_->snapshot();
+      DrawThreadHead();
+    });
     weekly_ = &Hold<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openLeftOpenNoticeViewController(api);
@@ -632,6 +637,10 @@ class RunScreen final : public Screen {
            [this] { OnRun([](const RunController& c) { c.retry(); }); });
     } else if (agentId_.empty()) {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
+      // nothing that was kept opens before the person's yes
+      storage::EnclaveActs acts = storage::ActsOf(enclave_);
+      acts.move = [this] { context().follow(Section::Account, {{"ST3", ""}, {"ST7", ""}}); };
+      storage::AddEnclave(items, context(), view_.enclave.get(), std::move(acts));
       // it may cost money until the person deletes it, so it stands here until it is gone
       if (view_.unfinished && 0 < view_.unfinished->unfinished_count) {
         items.push_back({.key = "unfinished",
@@ -1322,6 +1331,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
+  storage::EnclaveHolder* enclave_ = nullptr;
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
   ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;

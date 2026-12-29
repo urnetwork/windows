@@ -60,13 +60,18 @@ inline kit::Item MessageItem(std::string key, const kit::hstring& text, std::opt
 }
 
 // On top of Storage while nothing brings back what is on the person's only device, and of
-// Burner where a recovery code would. `warning` is the sdk's SidecarShellWarning*.
-inline void AddOnlyDevice(std::vector<kit::Item>& items, const std::string& warning, std::function<void()> createCode) {
+// Burner where a recovery code would. `warning` is the sdk's SidecarShellWarning*, and
+// `devices` opens the page of the person's devices, where a second one is added.
+inline void AddOnlyDevice(std::vector<kit::Item>& items, const std::string& warning, std::function<void()> createCode,
+                          std::function<void()> devices) {
   if (warning == urnet::SidecarShellWarningOnlyDevice) {
     kit::Action create{.label = pages::Loc("recovery_code_create"), .run = std::move(createCode)};
     items.push_back(MessageItem("only-device", pages::Loc("only_device_hosted"), std::move(create)));
   } else if (warning == urnet::SidecarShellWarningOnlyStore) {
     items.push_back(MessageItem("only-device", pages::Loc("only_device_store_computer")));
+  } else if (warning == urnet::SidecarShellWarningOnlyEnclave) {
+    kit::Action open{.label = pages::Loc("other_device_title"), .run = std::move(devices)};
+    items.push_back(MessageItem("only-device", pages::Loc("only_device_enclave"), std::move(open)));
   }
 }
 
