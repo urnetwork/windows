@@ -341,6 +341,7 @@ using winrt::Microsoft::UI::Xaml::Application;
 using winrt::Microsoft::UI::Xaml::CornerRadius;
 using winrt::Microsoft::UI::Xaml::DependencyObject;
 using winrt::Microsoft::UI::Xaml::DependencyProperty;
+using winrt::Microsoft::UI::Xaml::FocusState;
 using winrt::Microsoft::UI::Xaml::HorizontalAlignment;
 using winrt::Microsoft::UI::Xaml::VerticalAlignment;
 using winrt::Microsoft::UI::Xaml::Visibility;
@@ -392,6 +393,9 @@ void FitButtons(Controls::ContentDialog const& dialog) {
     buttons.push_back(button);
   }
   if (!cut || buttons.size() < 2) return;
+  // a button that leaves the tree loses the focus, and with it Enter and Escape
+  const auto focused =
+      winrt::Microsoft::UI::Xaml::Input::FocusManager::GetFocusedElement(dialog.XamlRoot()).try_as<Controls::Button>();
   // out of the template's columns: its states set each button's column
   Controls::StackPanel stack;
   stack.Spacing(8);
@@ -403,6 +407,9 @@ void FitButtons(Controls::ContentDialog const& dialog) {
   }
   Controls::Grid::SetColumnSpan(stack, 5);
   space.Children().Append(stack);
+  for (auto const& button : buttons) {
+    if (button == focused) button.Focus(FocusState::Programmatic);
+  }
 }
 
 // Every dialog's shape (DESIGNSTYLE "Surfaces", "Buttons"): the sheet's fill alone,
