@@ -966,6 +966,8 @@ class SdkHost {
   // account whose phrase was never confirmed as saved offers Show recovery
   // phrase once signed in.
   //
+  // The network signed in to, "" for none.
+  std::string SignedInNetworkId();
   // Signed in to the account whose phrase is unconfirmed.
   bool RecoveryPhraseUnconfirmed();
   // Show recovery phrase's call: the sdk's keyed regenerateSeedphrase, which

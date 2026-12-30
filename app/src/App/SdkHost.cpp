@@ -2035,10 +2035,14 @@ void SdkHost::LoadNewAccountSignInLocked(const std::string& hostName, bool clien
   }
 }
 
+std::string SdkHost::SignedInNetworkId() {
+  if (!IsLoggedIn()) return std::string();
+  return JwtClaimString(StoredClaimsJwt(), "network_id").value_or(std::string());
+}
+
 bool SdkHost::RecoveryPhraseUnconfirmed() {
-  if (!IsLoggedIn()) return false;
-  const std::string networkId =
-      JwtClaimString(StoredClaimsJwt(), "network_id").value_or(std::string());
+  const std::string networkId = SignedInNetworkId();
+  if (networkId.empty()) return false;
   std::scoped_lock lock(newAccountMutex_);
   return newaccount::OfferFor(newAccount_, newAccountHostName_, true, networkId).showPhrase;
 }

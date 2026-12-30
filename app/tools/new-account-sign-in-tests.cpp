@@ -139,6 +139,15 @@ void TestARecordOfAnotherSpaceOrAccountOffersNothing() {
   Check(!OfferFor(std::nullopt, kHost, false, "").finishSigningIn, "no record: nothing");
 }
 
+// The server ended the old phrase as it made the new one, so the answer is the
+// only copy of the way back in.
+void TestANewPhraseIsShownAfterASignOutToo() {
+  Check(ShowsNewPhrase(kNetwork, kNetwork), "the network that asked for a new phrase is shown it");
+  Check(ShowsNewPhrase(kNetwork, ""), "signed out before it came: it is the only way back in");
+  Check(!ShowsNewPhrase(kNetwork, "another-network"),
+        "another network signed in since: it would take the phrase for its own");
+}
+
 void TestFinishSigningInIsOfferedWhileATokenWaitsSignedOut() {
   Check(OffersFinishSigningIn(true, false), "a kept token while signed out: Finish signing in");
   Check(!OffersFinishSigningIn(true, true) && !OffersFinishSigningIn(false, false),
@@ -192,6 +201,7 @@ int main() {
   TestAConfirmedPhraseKeepsOnlyTheToken();
   TestAnEmailSignUpKeepsItsTokenUntilItsClientStep();
   TestARecordOfAnotherSpaceOrAccountOffersNothing();
+  TestANewPhraseIsShownAfterASignOutToo();
   TestFinishSigningInIsOfferedWhileATokenWaitsSignedOut();
   TestTheLinesGoByKind();
   TestTheFollowUps();

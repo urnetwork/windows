@@ -130,7 +130,7 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 		{"winrt::fire_and_forget MainWindow::ShowRecoveryPhrase(", "Loc(urnw::newaccount::RegenerateLineKey(failure.kind))"},
 		{"winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(", "urnw::SeedphraseDisplaySheet::Create("},
 		{"winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(", "Sdk().ConfirmRegeneratedPhrase();"},
-		{"winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(", "phrase.assign(phrase.size(), '\\0');"},
+		{"void MainWindow::EndNewPhrase(", "newPhrase_.assign(newPhrase_.size(), '\\0');"},
 		{"void MainWindow::OnFinishSignIn(", "login_->OnFinishSignIn(s, e);"},
 	} {
 		if !strings.Contains(functionBody(window, check.signature), check.want) {
@@ -149,6 +149,41 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 	}
 	if !strings.Contains(markup, `<InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"`) {
 		t.Error("MainWindow.xaml: no PhraseUnconfirmedNotice in the home column")
+	}
+}
+
+// The server ends the old phrase as it makes the new one, so Show recovery
+// phrase's answer is the only copy of the way back in. While another sheet
+// holds the window it waits, and Show recovery phrase with it; it goes when the
+// person says that it is saved, or another network has signed in. It was wiped
+// under another sheet, and the notice offered to make one more.
+func TestANewRecoveryPhraseWaitsForTheWindow(t *testing.T) {
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	ask := functionBody(window, "winrt::fire_and_forget MainWindow::ShowRecoveryPhrase()")
+	ProvideRequireOrder(t, "MainWindow::ShowRecoveryPhrase", ask,
+		"if (regeneratingPhrase_) co_return;",
+		"asked = Sdk().SignedInNetworkId()",
+		"self->newPhrase_ = std::move(phrase);",
+		"self->newPhraseNetworkId_ = asked;",
+		"self->ShowPendingNewPhrase();")
+	pending := functionBody(window, "void MainWindow::ShowPendingNewPhrase()")
+	ProvideRequireOrder(t, "MainWindow::ShowPendingNewPhrase", pending,
+		"if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().SignedInNetworkId())) {",
+		"if (sheetOpen_ || !content || !content.XamlRoot()) {",
+		"RetryNewPhrase();",
+		"ShowRegeneratedPhrase();")
+	if !strings.Contains(functionBody(window, "void MainWindow::RetryNewPhrase()"), "self->ShowPendingNewPhrase();") {
+		t.Error("MainWindow::RetryNewPhrase does not show the phrase that waits")
+	}
+	show := functionBody(window, "winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase()")
+	ProvideRequireOrder(t, "MainWindow::ShowRegeneratedPhrase", show,
+		"urnw::SeedphraseDisplaySheet::Create(",
+		"if (*confirmed) {",
+		"EndNewPhrase();",
+		"} else {",
+		"RetryNewPhrase();")
+	if got := strings.Count(window, "EndNewPhrase();"); got != 2 {
+		t.Errorf("MainWindow.xaml.cpp wipes a new phrase in %d places, want 2: saved, and another network signed in", got)
 	}
 }
 

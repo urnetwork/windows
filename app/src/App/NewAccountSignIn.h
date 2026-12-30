@@ -207,6 +207,15 @@ inline const char* RegenerateLineKey(std::string_view kind) {
   return kRegenerateFailedKey;
 }
 
+// Where Show recovery phrase's new phrase is shown when it comes. The server
+// ended the old phrase as it made this one, so nobody else has it, and a
+// sign-out in between leaves it as the only way back in: it is shown on the
+// sign-in page too. It isn't shown to the network signed in since, which would
+// take it for its own.
+inline bool ShowsNewPhrase(std::string_view askedNetworkId, std::string_view signedInNetworkId) {
+  return signedInNetworkId.empty() || signedInNetworkId == askedNetworkId;
+}
+
 // After Show recovery phrase's regenerate failed with `kind`: whether the
 // account is read again before Show recovery phrase is offered again. An
 // unknown outcome may have made a new phrase that was never shown, so the

@@ -5154,16 +5154,17 @@ winrt::fire_and_forget MainWindow::ShowRecoveryPhrase() {
   auto queue = DispatcherQueue();
   // a keyed call: no app timer cuts it, and leaving the screen does not
   // cancel it (owner decision 8)
-  Sdk().RegenerateSeedphrase([queue, weak](std::string phrase, urnw::apierror::ApiFailure failure) {
+  Sdk().RegenerateSeedphrase([queue, weak, asked = Sdk().SignedInNetworkId()](
+                                 std::string phrase, urnw::apierror::ApiFailure failure) {
     // `mutable`: the phrase is wiped where it is not handed on
-    queue.TryEnqueue([weak, phrase = std::move(phrase), failure]() mutable {
+    queue.TryEnqueue([weak, asked, phrase = std::move(phrase), failure]() mutable {
       auto self = weak.get();
       if (!self) {
         phrase.assign(phrase.size(), '\0');
         return;
       }
-      self->regeneratingPhrase_ = false;
       if (phrase.empty()) {
+        self->regeneratingPhrase_ = false;
         // by the sdk's kind, never the call's text: an unknown outcome may
         // have ended the old phrase, so a new one is offered again, once the
         // account was read again (NewAccountSignIn.h)
@@ -5172,8 +5173,9 @@ winrt::fire_and_forget MainWindow::ShowRecoveryPhrase() {
         self->ApplyPhraseUnconfirmedNotice();
         return;
       }
-      self->ShowRegeneratedPhrase(std::move(phrase));
-      self->ApplyPhraseUnconfirmedNotice();
+      self->newPhrase_ = std::move(phrase);
+      self->newPhraseNetworkId_ = asked;
+      self->ShowPendingNewPhrase();
     });
   });
 }
@@ -5196,24 +5198,51 @@ void MainWindow::RereadAccountForPhrase() {
   });
 }
 
-winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(std::string phrase) {
-  auto strong = get_strong();
-  if (sheetOpen_) {
-    // Another sheet holds the window: the new phrase can't be shown, and the
-    // old one no longer works. The notice offers to make another.
-    phrase.assign(phrase.size(), '\0');
-    phrase.clear();
-    phraseNoticeLine_ = Loc(urnw::newaccount::kRegenerateOutcomeUnknownKey);
-    ApplyPhraseUnconfirmedNotice();
-    co_return;
+void MainWindow::ShowPendingNewPhrase() {
+  if (newPhrase_.empty()) return;
+  if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().SignedInNetworkId())) {
+    EndNewPhrase();
+    return;
   }
+  const auto content = Content();
+  if (sheetOpen_ || !content || !content.XamlRoot()) {
+    RetryNewPhrase();
+    return;
+  }
+  ShowRegeneratedPhrase();
+}
+
+void MainWindow::RetryNewPhrase() {
+  if (!newPhraseRetry_) {
+    newPhraseRetry_ = DispatcherQueue().CreateTimer();
+    newPhraseRetry_.Interval(std::chrono::seconds(1));
+    newPhraseRetry_.IsRepeating(false);
+    newPhraseRetry_.Tick([weak = get_weak()](auto const&, auto const&) {
+      if (auto self = weak.get()) self->ShowPendingNewPhrase();
+    });
+  }
+  newPhraseRetry_.Stop();
+  newPhraseRetry_.Start();
+}
+
+void MainWindow::EndNewPhrase() {
+  newPhrase_.assign(newPhrase_.size(), '\0');
+  newPhrase_.clear();
+  newPhraseNetworkId_.clear();
+  regeneratingPhrase_ = false;
+  ApplyPhraseUnconfirmedNotice();
+}
+
+winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase() {
+  if (sheetOpen_) co_return;  // ShowPendingNewPhrase waits for the window
+  auto strong = get_strong();
   sheetOpen_ = true;
   // shared, not a captured local: the confirm runs while this frame waits in
   // ShowAsync (LoginPage::ShowSeedphraseSheet)
   auto confirmed = std::make_shared<bool>(false);
   try {
     auto sheet = urnw::SeedphraseDisplaySheet::Create(
-        Content().XamlRoot(), phrase, [] {},
+        Content().XamlRoot(), newPhrase_, [] {},
         [confirmed] {
           *confirmed = true;
           // saved: its mark goes (owner decision 10)
@@ -5227,13 +5256,13 @@ winrt::fire_and_forget MainWindow::ShowRegeneratedPhrase(std::string phrase) {
     urnw::LogError("recovery phrase sheet: {}", e.what());
   }
   sheetOpen_ = false;
-  // this frame's copy of the phrase, now the sheet is gone
-  phrase.assign(phrase.size(), '\0');
-  phrase.clear();
-  // a sheet that went away unconfirmed: the phrase it showed is the live one,
-  // unsaved, so the notice offers a new one
-  if (!*confirmed) phraseNoticeLine_ = Loc(urnw::newaccount::kRegenerateOutcomeUnknownKey);
-  ApplyPhraseUnconfirmedNotice();
+  // a sheet that didn't open, or went away unconfirmed: its phrase is the live
+  // one, unsaved
+  if (*confirmed) {
+    EndNewPhrase();
+  } else {
+    RetryNewPhrase();
+  }
 }
 
 // The identity ApplyAuthState read, onto Connect, the status strip, the

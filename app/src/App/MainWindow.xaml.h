@@ -824,14 +824,23 @@ struct MainWindow : MainWindowT<MainWindow> {
   // notice's own.
   void ApplyPhraseUnconfirmedNotice();
   // Show recovery phrase: the warning (seedphrase_show_warning), then the sdk's
-  // regenerate, its phrase shown once (ShowRegeneratedPhrase). The phrase is
-  // never kept: it lives in the sheet and the frames that hand it there, each
-  // wiped when it is done.
+  // regenerate. The server ends the old phrase as it makes the new one, so its
+  // answer is the only copy: it waits in newPhrase_ while another sheet holds
+  // the window, until the person says that it is saved. It is never written,
+  // and each copy is wiped when it is done.
   winrt::fire_and_forget ShowRecoveryPhrase();
-  winrt::fire_and_forget ShowRegeneratedPhrase(std::string phrase);
+  void ShowPendingNewPhrase();
+  winrt::fire_and_forget ShowRegeneratedPhrase();
+  void RetryNewPhrase();
+  void EndNewPhrase();
   winrt::Microsoft::UI::Xaml::Controls::Button phraseShowButton_{nullptr};
-  // Show recovery phrase's call runs
+  // Show recovery phrase's call runs, or its phrase isn't saved yet: one at a
+  // time
   bool regeneratingPhrase_ = false;
+  std::string newPhrase_;
+  // the network that newPhrase_ signs in to
+  std::string newPhraseNetworkId_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer newPhraseRetry_{nullptr};
   // the account read again after a regenerate whose outcome was unknown,
   // before Show recovery phrase is offered again
   bool phraseRereading_ = false;
