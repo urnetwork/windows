@@ -97,6 +97,9 @@ void SetName(const xaml::DependencyObject& element, const hstring& name) {
 void HideFromReader(const UIElement& element) {
   automation::AutomationProperties::SetAccessibilityView(element, peers::AccessibilityView::Raw);
 }
+void ShowToReader(const UIElement& element) {
+  automation::AutomationProperties::SetAccessibilityView(element, peers::AccessibilityView::Content);
+}
 
 // The words are there, in place of others: said once, when the reader is free.
 void Announce(const FrameworkElement& element) {
@@ -1689,29 +1692,36 @@ class ProgressView final : public ItemView {
     spoken_.Opacity(0);
     spoken_.IsHitTestVisible(false);
     spoken_.Maximum(1);
-    Grid stack;
-    stack.Children().Append(bar_);
-    stack.Children().Append(spoken_);
+    track_.Children().Append(bar_);
+    track_.Children().Append(spoken_);
     words_ = MakeText(L"KitDetailTextStyle");
     activity_ = MakeText(L"KitDetailTextStyle");
     activityLine_ = MakeStatus(Dot::Working, activity_);
-    root_.Children().Append(stack);
+    root_.Children().Append(track_);
     root_.Children().Append(words_);
     root_.Children().Append(activityLine_);
   }
   FrameworkElement root() const override { return root_; }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<ProgressLines>(item.part);
+    SetShown(track_, !part.bare);
     Draw(part.progress);
     const std::optional<double> share = part.progress.Share();
     spoken_.IsIndeterminate(!share);
     if (share) spoken_.Value(*share);
     SetName(spoken_, JoinSpoken({part.words, part.activity}));
-    SetText(words_, part.words);
-    HideFromReader(words_);
+    // the bar says both, and where there is none each line says itself
+    const auto show = [&part](const TextBlock& line, const hstring& text) {
+      SetText(line, text);
+      if (part.bare) {
+        ShowToReader(line);
+      } else {
+        HideFromReader(line);
+      }
+    };
+    show(words_, part.words);
     SetShown(words_, !part.words.empty());
-    SetText(activity_, part.activity);
-    HideFromReader(activity_);
+    show(activity_, part.activity);
     SetShown(activityLine_, !part.activity.empty());
   }
 
@@ -1733,6 +1743,8 @@ class ProgressView final : public ItemView {
   }
 
   StackPanel root_;
+  // the bar, with the platform's own over it
+  Grid track_;
   Grid bar_;
   controls::ProgressBar spoken_;
   TextBlock words_{nullptr};

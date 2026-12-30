@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/SessionAccess.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Settings/SkillLibrary.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -188,7 +189,9 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     const auto add = [&all](std::string_view label, const hstring& value) {
       if (!value.empty()) all.facts.push_back({Loc(label), value});
     };
-    add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired, facts.stopped), UnverifiedWords(facts.trusted)}));
+    // what its run did so far, where that reports no plan
+    add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired, facts.stopped), CountsWords(facts.counts),
+                                       UnverifiedWords(facts.trusted)}));
     add("bot_agent_task", FactsLine({NameText(facts.task), NameText(facts.activity)}));
     add("bot_agent_runs_on", NameText(facts.host_name));
     add("bot_agent_model", ModelName(facts.model_name, facts.model));
@@ -422,6 +425,11 @@ Snapshot Sample() {
   facts.open_agent_id = "a1";
   facts.state = urnet::SidecarAgentStateWorking;
   facts.activity = "running go test ./...";
+  facts.counts = urnet::SidecarWorkCounts{};
+  facts.counts->has_files = true;
+  facts.counts->files_read = 12;
+  facts.counts->files_written = 3;
+  facts.counts->tool_calls = 41;
   facts.task = "Fix the login test that fails when a device wakes from sleep, and prove it with a run of the whole package";
   facts.trusted = true;
   facts.started_at_millis = Ago(130);

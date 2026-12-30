@@ -5622,7 +5622,6 @@ program_status_idle
 program_status_loading
 program_status_needs_you
 program_status_no_end
-program_status_no_goal
 program_status_no_runs
 program_status_offline
 program_status_open_steps
@@ -6545,6 +6544,15 @@ run_act_queued_steer
 run_act_stop_job
 run_act_stopping
 run_act_take_back
+run_counts_approvals_given
+run_counts_approvals_refused
+run_counts_approvals_waiting
+run_counts_files_open
+run_counts_files_read
+run_counts_files_written
+run_counts_open
+run_counts_tool_calls
+run_counts_written
 safety_rule
 safety_rule_detail
 save

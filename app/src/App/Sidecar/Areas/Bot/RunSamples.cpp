@@ -319,6 +319,26 @@ std::shared_ptr<const urnet::SidecarPlanSnapshot> WorkOf(const std::string& wait
   return Said(std::move(plan));
 }
 
+// A run that reports no plan: what it did so far.
+std::shared_ptr<const urnet::SidecarPlanSnapshot> WorkWithoutPlan() {
+  urnet::SidecarPlanSnapshot plan = *WorkOf();
+  urnet::SidecarWorkStatus status;
+  status.state = urnet::SidecarWorkRun;
+  status.kind = urnet::SidecarWorkKindNoGoal;
+  status.bar = urnet::SidecarWorkBarStriped;
+  status.activity = urnet::SidecarWorkActivityWorking;
+  status.activity_text = "Running go test";
+  status.counts = urnet::SidecarWorkCounts{};
+  status.counts->has_files = true;
+  status.counts->files_read = 12;
+  status.counts->files_written = 3;
+  status.counts->files_open = 1;
+  status.counts->tool_calls = 41;
+  status.counts->approvals_waiting = 1;
+  plan.status = status;
+  return Said(std::move(plan));
+}
+
 urnet::SidecarRunIntent Understood() {
   urnet::SidecarRunIntent intent;
   intent.goal = "Laptops stay signed in overnight, and the token lives no longer than it does now.";
@@ -984,6 +1004,9 @@ void AddRunSamples(Areas& areas) {
   working.view.deadline = Deadline();
   working.view.leftOpen = LeftOpen(true);
   add("bot.run", working);
+  RunSample planless = working;
+  planless.view.plan = WorkWithoutPlan();
+  add("bot.run-no-plan", planless);
   urnet::SidecarBotRunSnapshot onPlan = Working();
   onPlan.model->plan_name = "ChatGPT";
   add("bot.run-plan", Sample(std::move(onPlan), Thread(Talk(), true)));

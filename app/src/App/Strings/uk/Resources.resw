@@ -7908,8 +7908,8 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when the agent sets out a new goal; the goal follows in the agent's words.</comment>
   </data>
   <data name="bot_work_no_goal_reported" xml:space="preserve">
-    <value>Мету не вказано</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
+    <value>Цей запуск не повідомив про план</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no plan; under it stands what the run did so far, in numbers (run_counts_files_read and the others).</comment>
   </data>
   <data name="bot_work_not_here" xml:space="preserve">
     <value>Цього запуску немає на цьому пристрої, або він завершився. Відкрийте тут його сеанс, щоб стежити за планом.</value>
@@ -26857,10 +26857,6 @@
     <value>кінець не визначено</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Spoken detail of an indefinite progress bar. The current plan has no defined end.</comment>
   </data>
-  <data name="program_status_no_goal" xml:space="preserve">
-    <value>Без цілі</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). The selected run explicitly has no goal.</comment>
-  </data>
   <data name="program_status_no_runs" xml:space="preserve">
     <value>Запусків ще не було</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). The owner confirms the program has never run.</comment>
@@ -31166,6 +31162,150 @@
   <data name="run_act_take_back" xml:space="preserve">
     <value>Відкликати</value>
     <comment>A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Button on a message of the person's own that the agent hasn't been given: it leaves the queue and its text is in the message field again.</comment>
+  </data>
+  <data name="run_counts_approvals_given.one" xml:space="preserve">
+    <value>{} запит схвалено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person approved. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_given.few" xml:space="preserve">
+    <value>{} запити схвалено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person approved. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_given.many" xml:space="preserve">
+    <value>{} запитів схвалено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person approved. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_given.other" xml:space="preserve">
+    <value>{} запиту схвалено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person approved. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_refused.one" xml:space="preserve">
+    <value>{} запит відхилено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person refused. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_refused.few" xml:space="preserve">
+    <value>{} запити відхилено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person refused. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_refused.many" xml:space="preserve">
+    <value>{} запитів відхилено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person refused. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_refused.other" xml:space="preserve">
+    <value>{} запиту відхилено</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wanted to do the person refused. Shown only on the run's own page.</comment>
+  </data>
+  <data name="run_counts_approvals_waiting.one" xml:space="preserve">
+    <value>{} запит чекає на схвалення</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wants to do wait for the person's approval now.</comment>
+  </data>
+  <data name="run_counts_approvals_waiting.few" xml:space="preserve">
+    <value>{} запити чекають на схвалення</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wants to do wait for the person's approval now.</comment>
+  </data>
+  <data name="run_counts_approvals_waiting.many" xml:space="preserve">
+    <value>{} запитів чекають на схвалення</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wants to do wait for the person's approval now.</comment>
+  </data>
+  <data name="run_counts_approvals_waiting.other" xml:space="preserve">
+    <value>{} запиту чекає на схвалення</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many things the agent wants to do wait for the person's approval now.</comment>
+  </data>
+  <data name="run_counts_files_open.one" xml:space="preserve">
+    <value>{} файл зараз відкрито</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. Shown where no other count of files stands before it on the line; after one the shorter run_counts_open stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_open.few" xml:space="preserve">
+    <value>{} файли зараз відкрито</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. Shown where no other count of files stands before it on the line; after one the shorter run_counts_open stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_open.many" xml:space="preserve">
+    <value>{} файлів зараз відкрито</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. Shown where no other count of files stands before it on the line; after one the shorter run_counts_open stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_open.other" xml:space="preserve">
+    <value>{} файлу зараз відкрито</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. Shown where no other count of files stands before it on the line; after one the shorter run_counts_open stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_read.one" xml:space="preserve">
+    <value>{} файл прочитано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent read, each counted once.</comment>
+  </data>
+  <data name="run_counts_files_read.few" xml:space="preserve">
+    <value>{} файли прочитано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent read, each counted once.</comment>
+  </data>
+  <data name="run_counts_files_read.many" xml:space="preserve">
+    <value>{} файлів прочитано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent read, each counted once.</comment>
+  </data>
+  <data name="run_counts_files_read.other" xml:space="preserve">
+    <value>{} файлу прочитано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent read, each counted once.</comment>
+  </data>
+  <data name="run_counts_files_written.one" xml:space="preserve">
+    <value>{} файл записано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote, each counted once. Shown where no other count of files stands before it on the line; after "12 files read" the shorter run_counts_written stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_written.few" xml:space="preserve">
+    <value>{} файли записано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote, each counted once. Shown where no other count of files stands before it on the line; after "12 files read" the shorter run_counts_written stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_written.many" xml:space="preserve">
+    <value>{} файлів записано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote, each counted once. Shown where no other count of files stands before it on the line; after "12 files read" the shorter run_counts_written stands in its place.</comment>
+  </data>
+  <data name="run_counts_files_written.other" xml:space="preserve">
+    <value>{} файлу записано</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote, each counted once. Shown where no other count of files stands before it on the line; after "12 files read" the shorter run_counts_written stands in its place.</comment>
+  </data>
+  <data name="run_counts_open.one" xml:space="preserve">
+    <value>зараз відкрито: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. It means files, and takes their gender and number: another count of files always stands right before it, as in "12 files read · 1 open now". Where none does, run_counts_files_open is shown.</comment>
+  </data>
+  <data name="run_counts_open.few" xml:space="preserve">
+    <value>зараз відкрито: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. It means files, and takes their gender and number: another count of files always stands right before it, as in "12 files read · 1 open now". Where none does, run_counts_files_open is shown.</comment>
+  </data>
+  <data name="run_counts_open.many" xml:space="preserve">
+    <value>зараз відкрито: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. It means files, and takes their gender and number: another count of files always stands right before it, as in "12 files read · 1 open now". Where none does, run_counts_files_open is shown.</comment>
+  </data>
+  <data name="run_counts_open.other" xml:space="preserve">
+    <value>зараз відкрито: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many files a command of the agent has open at this moment. It means files, and takes their gender and number: another count of files always stands right before it, as in "12 files read · 1 open now". Where none does, run_counts_files_open is shown.</comment>
+  </data>
+  <data name="run_counts_tool_calls.one" xml:space="preserve">
+    <value>{} виклик інструмента</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many calls of tools the agent made, refused ones too. A tool call is one use of a tool by an agent, as a command that it ran. The words are those of record_erase_goes_tools.</comment>
+  </data>
+  <data name="run_counts_tool_calls.few" xml:space="preserve">
+    <value>{} виклики інструментів</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many calls of tools the agent made, refused ones too. A tool call is one use of a tool by an agent, as a command that it ran. The words are those of record_erase_goes_tools.</comment>
+  </data>
+  <data name="run_counts_tool_calls.many" xml:space="preserve">
+    <value>{} викликів інструментів</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many calls of tools the agent made, refused ones too. A tool call is one use of a tool by an agent, as a command that it ran. The words are those of record_erase_goes_tools.</comment>
+  </data>
+  <data name="run_counts_tool_calls.other" xml:space="preserve">
+    <value>{} виклику інструментів</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many calls of tools the agent made, refused ones too. A tool call is one use of a tool by an agent, as a command that it ran. The words are those of record_erase_goes_tools.</comment>
+  </data>
+  <data name="run_counts_written.one" xml:space="preserve">
+    <value>записано: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote. It means files, and takes their gender and number: the count of files read always stands right before it, as in "12 files read · 3 written". Where none does, run_counts_files_written is shown.</comment>
+  </data>
+  <data name="run_counts_written.few" xml:space="preserve">
+    <value>записано: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote. It means files, and takes their gender and number: the count of files read always stands right before it, as in "12 files read · 3 written". Where none does, run_counts_files_written is shown.</comment>
+  </data>
+  <data name="run_counts_written.many" xml:space="preserve">
+    <value>записано: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote. It means files, and takes their gender and number: the count of files read always stands right before it, as in "12 files read · 3 written". Where none does, run_counts_files_written is shown.</comment>
+  </data>
+  <data name="run_counts_written.other" xml:space="preserve">
+    <value>записано: {}</value>
+    <comment>What an AI agent's run did so far, in plain numbers, shown on one line where the run reported no plan ("What a run did" in DESIGN-UI.md): on the Bot tab above the run (T1), on an agent's card (T8), in the list of programs (T13), on a program's page (T14) and in the desktop menu (D4). The parts of the line are joined by a dot, as in "Working · 12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting", and a count of zero is left out. How many different files the agent wrote. It means files, and takes their gender and number: the count of files read always stands right before it, as in "12 files read · 3 written". Where none does, run_counts_files_written is shown.</comment>
   </data>
   <data name="safety_rule" xml:space="preserve">
     <value>Правило безпеки</value>

@@ -649,6 +649,13 @@ urnet::SidecarPlanSnapshot SamplePlanWithoutGoal() {
   status.kind = urnet::SidecarWorkKindNoGoal;
   status.has_agents_running = true;
   status.agents_running = 1;
+  status.bar = urnet::SidecarWorkBarStriped;
+  status.counts = urnet::SidecarWorkCounts{};
+  status.counts->has_files = true;
+  status.counts->files_read = 12;
+  status.counts->files_written = 3;
+  status.counts->tool_calls = 41;
+  status.counts->approvals_given = 2;
   status.activity = urnet::SidecarWorkActivityOffline;
   status.last_active_at_millis = Ago(9);
   snapshot.status = status;

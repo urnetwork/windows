@@ -133,11 +133,15 @@ class PlanScreen final : public ControllerScreen<Controller, Snapshot> {
     const hstring activity = status.outcome.empty() ? ActivityWords(status) : hstring{};
     const std::optional<kit::Progress> progress = ProgressOf(status);
     const bool dotted = progress && status.activity == urnet::SidecarWorkActivityWorking;
-    const hstring words = dotted ? ProgressWords(status) : FactsLine({ProgressWords(status), activity});
+    const hstring words = dotted ? ProgressWords(status, true) : WorkLine(status, ProgressWords(status, true), activity);
     if (progress) {
       items.push_back({.key = "bar", .part = kit::ProgressLines{*progress, words, dotted ? activity : hstring{}}});
     } else {
       items.push_back({.key = "words", .part = kit::Note{words}});
+    }
+    // what it did stands beside a plan too
+    if (const hstring counts = HasNoPlan(status) ? hstring{} : CountsWords(status.counts, true); !counts.empty()) {
+      items.push_back({.key = "counts", .part = kit::Note{counts}});
     }
     if (shown_->end_unknown) items.push_back({.key = "end", .part = kit::Note{Loc("bot_work_final_unknown")}});
     for (const auto& wait : ValuesOf(status.waits)) {

@@ -891,6 +891,7 @@
     <ClInclude Include="Sidecar\Core\RemovalWords.h" />
     <ClInclude Include="Sidecar\Core\KeptChangesWords.h" />
     <ClInclude Include="Sidecar\Core\RunActWords.h" />
+    <ClInclude Include="Sidecar\Core\RunCountWords.h" />
     <ClInclude Include="Sidecar\Core\SearchEngineWords.h" />
     <ClInclude Include="Sidecar\Core\SettingToConfirmWords.h" />
     <ClInclude Include="Sidecar\Core\StorageBringWords.h" />

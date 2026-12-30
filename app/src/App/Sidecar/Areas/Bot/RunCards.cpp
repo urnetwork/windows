@@ -315,8 +315,7 @@ WorkBar::WorkBar(std::function<void()> open) {
 }
 
 void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
-  const bool shows =
-      status && status->state == urnet::SidecarWorkRun && status->kind != urnet::SidecarWorkKindNoGoal;
+  const bool shows = status && ShowsOverRun(*status);
   SetShown(button_, shows);
   if (!shows) return;
   // how it ended says no more of what works on it
@@ -324,7 +323,14 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
   const bool works = status->activity == urnet::SidecarWorkActivityWorking;
   const hstring progress = ProgressWords(*status);
   std::vector<kit::Item> lines;
-  if (const std::optional<kit::Progress> bar = ProgressOf(*status)) {
+  if (HasNoPlan(*status)) {
+    const hstring line = WorkLine(*status, progress, activity);
+    if (works) {
+      lines.push_back({.key = "work", .part = kit::ProgressLines{.activity = line, .bare = true}});
+    } else {
+      AddNote(lines, "work-words", line);
+    }
+  } else if (const std::optional<kit::Progress> bar = ProgressOf(*status)) {
     const hstring words = works ? progress : FactsLine({progress, activity});
     lines.push_back({.key = "work",
                      .part = kit::ProgressLines{*bar, works && low ? hstring{} : words,
@@ -333,7 +339,7 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
     AddNote(lines, "work-words", FactsLine({progress, activity}));
   }
   // what it waits for, and for how long already
-  std::vector<hstring> spoken{progress, activity};
+  std::vector<hstring> spoken{WorkLine(*status, progress, activity)};
   for (const auto& wait : ValuesOf(status->waits)) {
     spoken.push_back(WaitedSinceWords(wait.cause, wait.started_at_millis));
     AddNote(lines, "wait-" + wait.key, spoken.back());

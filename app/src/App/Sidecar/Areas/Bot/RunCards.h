@@ -76,8 +76,9 @@ class WorkBar : private Lives {
  public:
   explicit WorkBar(std::function<void()> open);
   kit::FrameworkElement root() const { return button_; }
-  // Nothing for none, and for a run without a goal. In a low window only one line stands
-  // under the bar: what it does now, or else how far it is.
+  // Nothing for none. A run without a plan has one line and no bar, "Working · 12 files
+  // read · 3 written", and nothing where it did nothing and does nothing. In a low window
+  // only one line stands under the bar: what it does now, or else how far it is.
   void Show(const urnet::SidecarWorkStatus* status, bool low);
 
  private:

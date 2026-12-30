@@ -422,7 +422,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     return {.key = "run:" + run.key,
             .title = FactsLine({NameText(run.entry), ClockText(run.started_at_millis)}),
             .supporting = FactsLine(
-                {ProgressWords(status),
+                {ProgressWords(status, true),
                  run.has_spend ? kit::MoneyText(run.spend_nano_usd, kit::MoneyForm::Balance) : hstring{},
                  run.has_refined ? amount(Loc("programs_refine_runs"), run.refined_nano_usd) : hstring{},
                  run.plain_nano_usd == 0 ? hstring{} : amount(Loc("programs_refine_previous_plain"), run.plain_nano_usd)}),

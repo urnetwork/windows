@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Core/RunCountWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -18,7 +19,25 @@ hstring OutcomeWord(const std::string& outcome) {
   return {};
 }
 
-hstring ProgressWords(const urnet::SidecarWorkStatus& status) {
+hstring CountsWords(const std::optional<urnet::SidecarWorkCounts>& counts, bool page) {
+  std::vector<hstring> facts;
+  if (counts) {
+    for (const RunCount& part : RunCountsOf(*counts, page)) facts.push_back(CountOf(part.key, part.count));
+  }
+  return FactsLine(facts);
+}
+
+bool HasNoPlan(const urnet::SidecarWorkStatus& status) {
+  return status.state == urnet::SidecarWorkRun && status.kind == urnet::SidecarWorkKindNoGoal;
+}
+
+bool ShowsOverRun(const urnet::SidecarWorkStatus& status) {
+  if (!HasNoPlan(status)) return status.state == urnet::SidecarWorkRun;
+  return status.activity == urnet::SidecarWorkActivityWorking || status.activity == urnet::SidecarWorkActivityWaiting ||
+         (status.counts && !RunCountsOf(*status.counts).empty());
+}
+
+hstring ProgressWords(const urnet::SidecarWorkStatus& status, bool page) {
   if (status.state == urnet::SidecarWorkLoading) return Loc("program_status_loading");
   if (status.state == urnet::SidecarWorkNoRuns) return Loc("program_status_no_runs");
   if (status.state != urnet::SidecarWorkRun) return Loc("program_status_unavailable");
@@ -40,13 +59,14 @@ hstring ProgressWords(const urnet::SidecarWorkStatus& status) {
              ? Say("program_status_time_left", InSentence(DurationText(status.time_left_seconds)))
              : hstring{}});
   }
-  if (!outcome.empty()) return outcome;
   if (status.kind == urnet::SidecarWorkKindNoGoal) {
-    return FactsLine({Loc("program_status_no_goal"),
-                      status.has_agents_running
-                          ? SayCount("program_status_agents_running", status.agents_running, CountIn(status.agents_running))
+    // how it ended comes first, and no agent of it runs any more
+    return FactsLine({outcome, CountsWords(status.counts, page),
+                      status.has_agents_running && outcome.empty()
+                          ? CountOf("program_status_agents_running", status.agents_running)
                           : hstring{}});
   }
+  if (!outcome.empty()) return outcome;
   if (status.kind != urnet::SidecarWorkKindOpenEnded) return Loc("program_status_progress_unavailable");
   const hstring words = FactsLine(
       {status.has_open ? Say("program_status_open_steps", CountIn(status.open)) : hstring{},
@@ -71,6 +91,10 @@ hstring ActivityWords(const urnet::SidecarWorkStatus& status) {
     if (status.activity == urnet::SidecarWorkActivityOffline) since = Say("bot_work_seen_ago", InSentence(last));
   }
   return FactsLine({word, NameText(status.activity_text), since, CountOf("program_status_extra_runs", status.extra_runs)});
+}
+
+hstring WorkLine(const urnet::SidecarWorkStatus& status, const hstring& progress, const hstring& activity) {
+  return HasNoPlan(status) ? FactsLine({activity, progress}) : FactsLine({progress, activity});
 }
 
 kit::End ActivityEnd(const std::string& activity) {
@@ -104,14 +128,16 @@ std::optional<kit::Under> WorkUnder(const urnet::SidecarWorkStatus& status, cons
   // how it ended says no more of what works on it
   const hstring activity = status.outcome.empty() ? ActivityWords(status) : hstring{};
   const bool works = status.activity == urnet::SidecarWorkActivityWorking;
-  const hstring progress = ProgressWords(status);
+  const hstring progress = ProgressWords(status, whole);
   kit::Under under{.progress = ProgressOf(status), .press = std::move(openPlan)};
   // only the bar has the busy dot
   const bool dotted = under.progress && works;
-  under.words = dotted ? progress : FactsLine({progress, activity});
+  under.words = dotted ? progress : WorkLine(status, progress, activity);
   if (dotted) under.activity = activity;
-  std::vector<hstring> spoken{progress, activity};
+  std::vector<hstring> spoken{WorkLine(status, progress, activity)};
   if (whole) {
+    // what it did stands beside a plan too
+    if (!HasNoPlan(status)) under.notes.push_back(CountsWords(status.counts, true));
     for (const auto& wait : ValuesOf(status.waits)) {
       under.notes.push_back(WaitedSinceWords(wait.cause, wait.started_at_millis));
     }

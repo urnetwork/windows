@@ -263,6 +263,8 @@ struct ProgressLines {
   hstring words;
   // what it does now, with the busy dot; "" for none
   hstring activity;
+  // there is no bar, only the words: the thing says nothing of how far it is
+  bool bare = false;
 };
 
 struct StripState {
