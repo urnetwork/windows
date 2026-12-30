@@ -84,6 +84,10 @@ inline constexpr const char* kConfirmOutcomeUnknownKey = "email_change_confirm_o
 // a confirmation whose answer was lost, and the change still waits for codes
 inline constexpr const char* kConfirmAgainKey = "email_change_confirm_again";
 
+// The server's refusal of a confirmation where no change waits, pinned to the
+// sdk's in SettingsSheets.cpp.
+inline constexpr const char* kNoChangeCode = "no_change";
+
 // The line for a call that failed and changed nothing: sign in again, busy, or
 // the generic line.
 constexpr const char* FailureKeyFor(std::string_view kind) {
@@ -140,6 +144,8 @@ class EmailChangeSession {
   // already confirmed); `newEmail` is where the change goes
   virtual void Confirm(std::string const& currentCode, std::string const& newCode,
                        std::string const& newEmail, std::function<void(ConfirmAnswer)> done) = 0;
+  // the account's email now, "" when it couldn't be read
+  virtual void ReadEmail(std::function<void(std::string)> done) = 0;
   // POST /auth/email-change/cancel; nothing waits on its answer
   virtual void Cancel() = 0;
 };
@@ -282,14 +288,48 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
     newEmail_ = answer.newEmail.empty() ? typedEmail_ : answer.newEmail;
     currentConfirmed_ = false;
     newConfirmed_ = false;
+    mayBeChanged_ = false;
     line_ = Line{};
     ++codesGeneration_;
     Update();
   }
 
+  // The server says that no change waits, after a confirmation whose outcome
+  // was unknown: `email`, the account's now, tells whether that one changed it.
+  void ApplyEmail(ConfirmAnswer answer, std::string const& email) {
+    mayBeChanged_ = email.empty();
+    if (mayBeChanged_) {
+      answer = ConfirmAnswer{};
+      answer.outcome = apierror::kRecheckUnknown;
+    } else if (Lower(email) == Lower(newEmail_)) {
+      answer = ConfirmAnswer{};
+      answer.outcome = apierror::kRecheckDone;
+      answer.hasResult = true;
+      answer.complete = true;
+      answer.email = email;
+    }
+    ApplyConfirm(answer);
+  }
+
+  // As the server normalizes an address.
+  static std::string Lower(std::string text) {
+    for (char& c : text) {
+      if ('A' <= c && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return text;
+  }
+
   void ApplyConfirm(ConfirmAnswer const& answer) {
+    if (mayBeChanged_ && answer.errorCode == kNoChangeCode && !answer.failure.Failed()) {
+      // the sheet stays busy until the email is read
+      session_->ReadEmail([self = shared_from_this(), answer](std::string email) {
+        self->ApplyEmail(answer, email);
+      });
+      return;
+    }
     busy_ = false;
     gate_.Note(answer.failure, now_());
+    if (answer.outcome == apierror::kRecheckUnknown) mayBeChanged_ = true;
     // done: the server answered the change complete, or the re-check found it
     const bool done =
         answer.outcome == apierror::kRecheckDone && answer.hasResult && answer.complete;
@@ -376,6 +416,8 @@ class EmailChangeFlow : public std::enable_shared_from_this<EmailChangeFlow> {
   // a request's outcome was unknown: a change may wait for codes that were
   // mailed
   bool sendUnknown_ = false;
+  // a confirmation's outcome was unknown: the email may be changed
+  bool mayBeChanged_ = false;
   // the address the last request was for, as typed
   std::string typedEmail_;
   std::string currentEmail_;

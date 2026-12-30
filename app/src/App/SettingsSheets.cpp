@@ -1494,6 +1494,8 @@ void AddAuthSheet::Render() {
 
 namespace {
 
+static_assert(std::string_view(urnet::AuthEmailChangeErrorCodeNoChange) == emailchange::kNoChangeCode);
+
 // The email change's calls for its flow (EmailChangeFlow.h). Both keyed calls
 // go through the sdk's re-check helpers, which read the change's state when
 // the answer was lost and always answer a re-check, with the call's own
@@ -1580,6 +1582,29 @@ class SdkEmailChangeSession : public emailchange::EmailChangeSession {
           }
           queue.TryEnqueue([done, answer] { done(answer); });
         });
+  }
+
+  void ReadEmail(std::function<void(std::string)> done) override {
+    if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
+      queue_.TryEnqueue([done = std::move(done)] { done(std::string()); });
+      return;
+    }
+    sdk_.api().getNetworkUser([queue = queue_, done = std::move(done)](
+                                  std::optional<urnet::GetNetworkUserResult> result,
+                                  std::optional<std::string> err) {
+      std::string email;
+      if (err || !result || result->error || !result->network_user) {
+        LogWarn("email change: the account's email could not be read");
+      } else {
+        // a throw must not leave the sdk's callback
+        try {
+          email = urnet::networkUserEmailSignIn(result->network_user);
+        } catch (const std::exception& e) {
+          LogWarn("email change: the account's email could not be read: {}", e.what());
+        }
+      }
+      queue.TryEnqueue([done, email] { done(email); });
+    });
   }
 
   void Cancel() override {
