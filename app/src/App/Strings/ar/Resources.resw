@@ -37611,7 +37611,7 @@
     <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
   </data>
   <data name="site_checkout_price_changed" xml:space="preserve">
-    <value>بطاقتك أو عنوان الفوترة الخاص بك في بلد يسري فيه السعر القياسي، وهو {} سنويًا. لم تبدأ التجربة المجانية ولم يُخصم أي مبلغ. حاول مرة أخرى للمتابعة بسعر {} سنويًا.</value>
+    <value>بطاقتك أو عنوان الفوترة الخاص بك في بلد يسري فيه السعر القياسي، وهو {0} سنويًا. لم تبدأ التجربة المجانية ولم يُخصم أي مبلغ. حاول مرة أخرى للمتابعة بسعر {0} سنويًا.</value>
     <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">

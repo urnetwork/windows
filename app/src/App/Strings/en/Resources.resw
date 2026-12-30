@@ -37693,7 +37693,7 @@ world's content</value>
     <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
   </data>
   <data name="site_checkout_price_changed" xml:space="preserve">
-    <value>Your card or billing address is in a country with the standard price, {} a year. The free trial didn't start and nothing was charged. Try again to continue at {} a year.</value>
+    <value>Your card or billing address is in a country with the standard price, {0} a year. The free trial didn't start and nothing was charged. Try again to continue at {0} a year.</value>
     <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">

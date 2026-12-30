@@ -36355,7 +36355,7 @@
     <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
   </data>
   <data name="site_checkout_price_changed" xml:space="preserve">
-    <value>Ваша карта или платёжный адрес относится к стране со стандартной ценой: {} в год. Бесплатный пробный период не начался, и ничего не списано. Попробуйте ещё раз, чтобы продолжить за {} в год.</value>
+    <value>Ваша карта или платёжный адрес относится к стране со стандартной ценой: {0} в год. Бесплатный пробный период не начался, и ничего не списано. Попробуйте ещё раз, чтобы продолжить за {0} в год.</value>
     <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">

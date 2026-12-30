@@ -34471,7 +34471,7 @@
     <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
   </data>
   <data name="site_checkout_price_changed" xml:space="preserve">
-    <value>您的银行卡或账单地址所在的国家或地区适用标准价格，每年 {}。免费试用未开始，也未产生任何扣款。请重试，以每年 {} 的价格继续。</value>
+    <value>您的银行卡或账单地址所在的国家或地区适用标准价格，每年 {0}。免费试用未开始，也未产生任何扣款。请重试，以每年 {0} 的价格继续。</value>
     <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">

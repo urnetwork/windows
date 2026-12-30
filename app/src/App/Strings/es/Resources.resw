@@ -35100,7 +35100,7 @@ del mundo</value>
     <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
   </data>
   <data name="site_checkout_price_changed" xml:space="preserve">
-    <value>Tu tarjeta o tu dirección de facturación es de un país con el precio estándar, {} al año. La prueba gratuita no ha empezado y no se te ha cobrado nada. Inténtalo de nuevo para continuar por {} al año.</value>
+    <value>Tu tarjeta o tu dirección de facturación es de un país con el precio estándar, {0} al año. La prueba gratuita no ha empezado y no se te ha cobrado nada. Inténtalo de nuevo para continuar por {0} al año.</value>
     <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
