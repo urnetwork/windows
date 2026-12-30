@@ -72,11 +72,13 @@ func TestNewAccountSignInSdkHostWiring(t *testing.T) {
 			"offer = newaccount::OfferFor(newAccount_, hostName, clientStored, std::string_view());",
 			"unregisteredSignIn_ = UnregisteredSignIn{byJwt, signOutRun_.Epoch()};",
 		}},
+		{"void SdkHost::SaveNewAccountSignIn(", []string{"NoteSignIn(byJwt);"}},
+		{"bool SdkHost::ApplyNetworkServer(", []string{"if (loggedIn) NoteSignIn(stored.claimsJwt());"}},
 		{"void SdkHost::StoreNewAccountLocked(", []string{"RemoveNewAccountFile();", "WriteNewAccountFile(*newAccount_)"}},
 		{"bool WriteNewAccountFile(", []string{"::CryptProtectData(", "std::string bytes(newaccount::kFileMagic);", "MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH"}},
 		{"std::optional<newaccount::Record> ReadNewAccountFile(", []string{"::CryptUnprotectData(", "newaccount::Parse(plaintext)"}},
 		{"bool SdkHost::RecoveryPhraseUnconfirmed(", []string{"newaccount::OfferFor(newAccount_, newAccountHostName_, true, networkId).showPhrase"}},
-		{"void SdkHost::RegenerateSeedphrase(", []string{"api_->regenerateSeedphrase(", "done(std::string(), apierror::FailureOf(err));"}},
+		{"void SdkHost::RegenerateSeedphrase(", []string{"NoteSignIn(StoredClaimsJwt());", "api_->regenerateSeedphrase(", "done(std::string(), apierror::FailureOf(err));"}},
 		{"void SdkHost::ConfirmRegeneratedPhrase(", []string{"NoteRecoveryPhraseConfirmed(StoredClaimsJwt());"}},
 	} {
 		body := functionBody(host, check.signature)
@@ -168,7 +170,7 @@ func TestANewRecoveryPhraseWaitsForTheWindow(t *testing.T) {
 		"self->ShowPendingNewPhrase();")
 	pending := functionBody(window, "void MainWindow::ShowPendingNewPhrase()")
 	ProvideRequireOrder(t, "MainWindow::ShowPendingNewPhrase", pending,
-		"if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().SignedInNetworkId())) {",
+		"if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().LastSignInNetworkId())) {",
 		"if (sheetOpen_ || !content || !content.XamlRoot()) {",
 		"RetryNewPhrase();",
 		"ShowRegeneratedPhrase();")

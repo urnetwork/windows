@@ -56,6 +56,9 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::BeginAccountSignIn(",
 		"void SdkHost::KeepAccountSignIn(",
 		"void SdkHost::RegisterNetworkClient(",
+		"void SdkHost::NoteSignIn(",
+		"std::string SdkHost::LastSignInNetworkId(",
+		"std::string SdkHost::SignedInNetworkId(",
 		"void SdkHost::ServerSignOutLocked(",
 		"void SdkHost::RemoveAbandonedClientLocked(",
 		"void SdkHost::Logout(",
@@ -235,6 +238,16 @@ func TestSignOutRegistrationRejectsAnAuthResponseThatBorrowsTheNextEpoch(t *test
 		"const std::uint64_t signOutEpoch = authEpoch;",
 		"(void)authEpoch; const std::uint64_t signOutEpoch = signOutRun_.Epoch();",
 		"passes its original epoch through registration, even after its earlier check passed")
+}
+
+// A sign-in noted only once it went through left the asking network's new
+// recovery phrase to the person whose own sign-in had just failed.
+func TestSignOutRegistrationRejectsASignInThatIsNotNoted(t *testing.T) {
+	t.Parallel()
+	requireSignOutRegistrationFailure(t,
+		"if (signOutRun_.Epoch() == authEpoch) NoteSignIn(byJwt);",
+		"",
+		"nor on the sign-in page after that sign-in failed")
 }
 
 func TestSignOutRegistrationRejectsAnOutstandingCredentialDelete(t *testing.T) {
