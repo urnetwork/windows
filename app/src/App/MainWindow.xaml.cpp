@@ -5200,7 +5200,7 @@ void MainWindow::RereadAccountForPhrase() {
 
 void MainWindow::ShowPendingNewPhrase() {
   if (newPhrase_.empty()) return;
-  if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().SignedInNetworkId())) {
+  if (!urnw::newaccount::ShowsNewPhrase(newPhraseNetworkId_, Sdk().LastSignInNetworkId())) {
     EndNewPhrase();
     return;
   }

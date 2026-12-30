@@ -210,10 +210,13 @@ inline const char* RegenerateLineKey(std::string_view kind) {
 // Where Show recovery phrase's new phrase is shown when it comes. The server
 // ended the old phrase as it made this one, so nobody else has it, and a
 // sign-out in between leaves it as the only way back in: it is shown on the
-// sign-in page too. It isn't shown to the network signed in since, which would
-// take it for its own.
-inline bool ShowsNewPhrase(std::string_view askedNetworkId, std::string_view signedInNetworkId) {
-  return signedInNetworkId.empty() || signedInNetworkId == askedNetworkId;
+// sign-in page too. It isn't shown once another network has signed in, whose
+// person would take it for their own and could read another account's: not while
+// that one is signed in, nor on the sign-in page after its own sign-out or a
+// sign-in of it that failed. So `lastNetworkId` is the network that signed in
+// last (SdkHost::LastSignInNetworkId), "" for one whose token doesn't say.
+inline bool ShowsNewPhrase(std::string_view askedNetworkId, std::string_view lastNetworkId) {
+  return lastNetworkId == askedNetworkId;
 }
 
 // After Show recovery phrase's regenerate failed with `kind`: whether the

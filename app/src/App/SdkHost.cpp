@@ -1964,6 +1964,8 @@ void SdkHost::RetryRegistration(std::function<void(AuthResult)> done) {
 // ---- a new account's saved sign-in (NewAccountSignIn.h, owner decision 10) ----
 
 void SdkHost::SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed) {
+  // its own phrase shows before it registers this device
+  NoteSignIn(byJwt);
   const std::string networkId = JwtClaimString(byJwt, "network_id").value_or(std::string());
   std::scoped_lock lock(newAccountMutex_);
   newAccount_ =
@@ -2040,6 +2042,19 @@ std::string SdkHost::SignedInNetworkId() {
   return JwtClaimString(StoredClaimsJwt(), "network_id").value_or(std::string());
 }
 
+void SdkHost::NoteSignIn(const std::string& byJwt) {
+  std::string networkId = JwtClaimString(byJwt, "network_id").value_or(std::string());
+  std::scoped_lock lock(newAccountMutex_);
+  lastSignInNetworkId_ = std::move(networkId);
+}
+
+std::string SdkHost::LastSignInNetworkId() {
+  const std::string networkId = SignedInNetworkId();
+  if (!networkId.empty()) return networkId;
+  std::scoped_lock lock(newAccountMutex_);
+  return lastSignInNetworkId_;
+}
+
 bool SdkHost::RecoveryPhraseUnconfirmed() {
   const std::string networkId = SignedInNetworkId();
   if (networkId.empty()) return false;
@@ -2053,6 +2068,8 @@ void SdkHost::RegenerateSeedphrase(
     if (done) done(std::string(), apierror::ApiFailure{});
     return;
   }
+  // whose the answer is, until another network signs in
+  NoteSignIn(StoredClaimsJwt());
   // NOTE: nothing below may log the answer: it is the account's new phrase,
   // its only copy outside the sheet that shows it once
   api_->regenerateSeedphrase(
@@ -2209,6 +2226,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       loggedIn_.store(loggedIn, std::memory_order_release);
       // the new space's name for a new account's saved sign-in
       LoadNewAccountSignInLocked(networkSpace_->getHostName(), loggedIn, stored.claimsJwt());
+      if (loggedIn) NoteSignIn(stored.claimsJwt());
       // the new space's Api needs the new space's jwt, for the same reason
       // Initialize() does (see the note there)
       networkSpace_->restoreApiAuthorization();
@@ -3047,6 +3065,9 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
     KeepAccountSignIn(byJwt, done, authEpoch);
     return;
   }
+  // before anything of it can fail: the sign-in page shows no other network's
+  // new recovery phrase from here on
+  if (signOutRun_.Epoch() == authEpoch) NoteSignIn(byJwt);
   // A sign-out still running: this sign-in waits for its tail and runs after it
   // (SignOutRun.h), so the tail never logs out, or clears the credential of, an
   // account that signed in after it began. An older one waiting is told.
