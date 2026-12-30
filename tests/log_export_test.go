@@ -12,7 +12,7 @@ import (
 )
 
 // Export logs (App/LogExport.h) as a C++ spec that writes real files in a scratch directory: the copy is the log with every
-// urnetwork: link in it reduced, and nothing about it can empty, change or lose the log itself or an export that was
+// urnetwork: link in it reduced and the rest through the caller's mask, and nothing about it can empty, change or lose the log itself or an export that was
 // already there. The picker suggests the log's own name, so saving over the log has to be refused before anything is
 // opened for writing. Each negative control puts one defect back into a copy of the header. How the settings page calls it is
 // auth_link_wiring_test.go (TestExportedLogsHaveNoLinks).
@@ -77,7 +77,7 @@ func TestLogExport(t *testing.T) {
 func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 	source := Lf(ReadAppSource(t, "LogExport.h"))
 	allowed := map[string]bool{
-		"<filesystem>": true, "<fstream>": true, "<string>": true, "<system_error>": true, `"AuthLink.h"`: true,
+		"<cstdint>": true, "<filesystem>": true, "<fstream>": true, "<istream>": true, "<string>": true, "<string_view>": true, "<system_error>": true, `"AuthLink.h"`: true,
 	}
 	for _, include := range regexp.MustCompile(`(?m)^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])`).FindAllStringSubmatch(source, -1) {
 		if !allowed[include[1]] {
@@ -88,17 +88,20 @@ func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 	quitForbid(t, "LogExport.h", code, "the log itself is read and never written, renamed, resized or removed",
 		"std::ofstream out(source", "std::filesystem::remove(", "resize_file(", "rename(", "copy_file(", "winrt::", "windows.h", "std::ios::app", "std::fstream")
 	// the destination is opened for writing once, after the source has been found to be a file, opened and found not to be it
-	copyBody := DefinitionBody(t, "LogExport.h", code, "inline bool CopyWithoutLinks(const std::filesystem::path& source, const std::filesystem::path& destination) {")
-	signOutRequireInOrder(t, "CopyWithoutLinks", copyBody,
+	copyBody := DefinitionBody(t, "LogExport.h", code, "bool CopyMasked(const std::filesystem::path& source, const std::filesystem::path& destination, const Mask& mask) {")
+	signOutRequireInOrder(t, "CopyMasked", copyBody,
 		regexp.QuoteMeta("if (!std::filesystem::is_regular_file(source, unknown)) return false;"),
 		regexp.QuoteMeta("std::ifstream in(source, std::ios::binary);"),
 		regexp.QuoteMeta("if (!in) return false;"),
 		regexp.QuoteMeta("std::filesystem::equivalent(source, destination, unknown)"),
+		regexp.QuoteMeta("const std::uintmax_t size = std::filesystem::file_size(source, unknown);"),
+		regexp.QuoteMeta("if (unknown) return false;"),
+		regexp.QuoteMeta("if (!ReadAll(in, size, log)) return false;"),
+		regexp.QuoteMeta("const std::string masked = MaskedLog(log, mask);"),
 		regexp.QuoteMeta("std::ofstream out(destination, std::ios::binary | std::ios::trunc);"),
-		regexp.QuoteMeta("while (std::getline(in, line)) {"),
-		regexp.QuoteMeta("out << authlink::RedactLogText(line);"))
+		regexp.QuoteMeta("out.write(masked.data(), static_cast<std::streamsize>(masked.size()));"))
 	if strings.Count(copyBody, "std::ofstream") != 1 {
-		t.Error("CopyWithoutLinks opens a file for writing more than once")
+		t.Error("CopyMasked opens a file for writing more than once")
 	}
 }
 
@@ -122,27 +125,45 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 		},
 		{
 			name: "the destination is opened before the source",
-			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
-			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n",
+			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
+			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n",
 			want: "an export that was already there is as it was",
 		},
 		{
 			name: "the links are copied as they are",
-			old:  "    out << authlink::RedactLogText(line);\n",
-			new:  "    out << line;\n",
+			old:  "mask(authlink::RedactLogText(log.substr(0, end)))",
+			new:  "mask(std::string(log.substr(0, end)))",
 			want: "no value survives",
 		},
 		{
-			name: "a last line gets a line break it did not have",
-			old:  "    if (!in.eof()) out << '\\n';  // the last line of a log may end without one\n",
-			new:  "    out << '\\n';\n",
-			want: "a last line that ends without a line break is not given one",
+			name: "the mask is left out",
+			old:  "mask(authlink::RedactLogText(log.substr(0, end)))",
+			new:  "((void)mask, authlink::RedactLogText(log.substr(0, end)))",
+			want: "what the links' redaction leaves goes through the caller's mask",
 		},
 		{
-			name: "a line break is lost",
-			old:  "    if (!in.eof()) out << '\\n';  // the last line of a log may end without one\n",
-			new:  "",
-			want: "every link of every line is its host and a length",
+			name: "the mask is given the whole log, which ends at its first NUL",
+			old:  "    if (end != 0 && !log.empty()) masked += mask(authlink::RedactLogText(log.substr(0, end)));\n    if (end == std::string_view::npos) return masked;\n",
+			new:  "    (void)end;\n    return mask(authlink::RedactLogText(log));\n",
+			want: "a NUL in a line is kept",
+		},
+		{
+			name: "a read that broke off is taken for the whole log",
+			old:  "  return !in.bad() && bytes.size() >= size;\n",
+			new:  "  return bytes.size() >= size;\n",
+			want: "a read that broke off is not the whole log",
+		},
+		{
+			name: "a read that ends early is taken for the whole log",
+			old:  "  return !in.bad() && bytes.size() >= size;\n",
+			new:  "  (void)size;\n  return !in.bad();\n",
+			want: "fewer bytes than the log has are not the whole log",
+		},
+		{
+			name: "the destination is opened before the mask has been through the log",
+			old:  "  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
+			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n  const std::string masked = MaskedLog(log, mask);\n",
+			want: "a mask that throws leaves an earlier export as it was",
 		},
 		{
 			name: "an earlier export is appended to",
@@ -151,19 +172,20 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 			want: "an earlier export is replaced whole",
 		},
 		{
-			// a source that merely exists is taken for a log: a directory exists, whether this host opens it or not
+			// a source that merely exists is taken for a log: a directory exists, whether this host opens it or not. Its
+			// kind, its size and the read each refuse it, so the three are left out together
 			name: "a directory is copied as a log",
-			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n",
-			new:  "  if (!std::filesystem::exists(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n",
+			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n",
+			new:  "  if (!std::filesystem::exists(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  ReadAll(in, 0, log);\n",
 			want: "directory: a directory is not copied as a log, and nothing is made of the copy",
 		},
 		{
-			// a source taken for a file because it opened, as before the kind was asked: Linux opens a directory for
-			// reading, and the copy has been made by the time the read fails. Windows does not open one, so there the
-			// open refuses it and this cannot show
+			// a source taken for a file because it opened, and what was read of it for the whole: Linux opens a directory
+			// for reading, and only the read fails. Windows does not open one, so there the open refuses it and this
+			// cannot show
 			name: "a source that opens is taken for a file",
-			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n",
-			new:  "",
+			old:  "  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n",
+			new:  "  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  ReadAll(in, 0, log);\n",
 			want: "directory: a directory is not copied as a log, and nothing is made of the copy",
 			host: "host: a directory opens for reading here",
 		},

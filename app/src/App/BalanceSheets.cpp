@@ -40,6 +40,8 @@
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
+#include "SubscriptionStateSdk.h"
+#include "SubscriptionStateText.h"  // the price in the reader's locale
 #include "Theme.h"
 #include "UrColors.h"
 #include "UrComponents.h"  // kit::kIconFontFamily
@@ -69,6 +71,16 @@ static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere)
 // ...and PaymentRefusal.h the refused trial card's codes
 static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorCodeIncorrectCvc);
 static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCodeCardDeclined);
+// ...and a free trial's that didn't start, with the question's phases
+static_assert(std::string_view(urnet::PurchaseErrorCodeTrialUsed) == kPurchaseErrorCodeTrialUsed);
+static_assert(std::string_view(urnet::PurchaseErrorCodeTrialNeedsCard) == kPurchaseErrorCodeTrialNeedsCard);
+static_assert(std::string_view(urnet::TrialQuestionPhaseAsking) == trialquestion::kPhaseAsking);
+static_assert(std::string_view(urnet::TrialQuestionPhaseAnswering) == trialquestion::kPhaseAnswering);
+static_assert(std::string_view(urnet::TrialQuestionPhaseConfirm) == trialquestion::kPhaseConfirm);
+static_assert(std::string_view(urnet::TrialQuestionPhaseSubscribed) == trialquestion::kPhaseSubscribed);
+static_assert(std::string_view(urnet::TrialQuestionPhaseOtherPlan) == trialquestion::kPhaseOtherPlan);
+static_assert(std::string_view(urnet::TrialQuestionPhaseClosed) == trialquestion::kPhaseClosed);
+static_assert(std::string_view(urnet::TrialQuestionPhaseCheckout) == trialquestion::kPhaseCheckout);
 
 namespace {
 
@@ -202,6 +214,20 @@ TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush = nu
   if (brush) tb.Foreground(brush);
   if (wrap) tb.TextWrapping(TextWrapping::Wrap);
   return tb;
+}
+
+// A free trial, or any card purchase, that was started too often, by the sdk's reading
+// of a refusal: when it can start again, in the reader's language and time. nullopt for
+// any other refusal.
+std::optional<hstring> StartLimitLine(std::optional<urnet::StripeRefusedStart> const& refused) {
+  if (!refused) return std::nullopt;
+  if (refused->line == urnet::StripeRefusedStartLineTrial) {
+    return hstring{Format("trial_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
+  }
+  if (refused->line == urnet::StripeRefusedStartLineGeneral) {
+    return hstring{Format("purchase_refused_try_after", Widen(FormatLocalDateTime(refused->retry_time_unix_millis)))};
+  }
+  return std::nullopt;
 }
 
 ContentDialog MakeDialog(XamlRoot const& root, hstring const& title,
@@ -679,12 +705,14 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::Create(XamlRoot const& root, SdkHost
 UpgradeSheet::~UpgradeSheet() {
   // no invoice polls on for a sheet that is gone
   invoice_.SetShowing(false);
+  EndTrialQuestion();
 }
 
 std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& root, SdkHost& sdk,
                                                               SubscriptionBalanceStore& balance,
                                                               CryptoInvoiceStore& invoice,
-                                                              bool yearly, std::string const& method) {
+                                                              bool yearly, std::string const& method,
+                                                              bool skipTrial) {
   auto sheet = Make(root, sdk, balance, invoice, /*freeRefresh=*/false);
   // the page started a purchase: an earlier card payment's refusal is not the
   // one to show (Card starts a new attempt, and a coin is another method)
@@ -709,7 +737,8 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCheckout(XamlRoot const& ro
   sheet->plans_.Select(yearly);
   sheet->subscribeButton_.Content(
       winrt::box_value(PlanPicker::CtaLabel(yearly, sheet->plans_.TrialDays())));
-  sheet->BeginCheckout();
+  sheet->ApplySkipTrial();
+  sheet->BeginCheckout(skipTrial);
   return sheet;
 }
 
@@ -779,11 +808,14 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root
 void UpgradeSheet::Build(XamlRoot const& root) {
   // Escape and a click outside leave two pages, and their button closes them:
   // the card page (the typed card would be lost, or the bank's check broken
-  // off) and a refund code not copied or saved yet, which is shown this once
+  // off) and a refund code not copied or saved yet, which is shown this once.
+  // And they wait for the answer to a yes to the trial question, a minute at most.
   dismiss::Dismissal dismissal;
   dismissal.allowed = [weak = weak_from_this()] {
     auto self = weak.lock();
-    return !self || (self->page_ != Page::Checkout && !self->paidRefund_.Unsaved());
+    return !self || (self->page_ != Page::Checkout && !self->paidRefund_.Unsaved() &&
+                     !trialquestion::HoldsSheet(self->trialView_,
+                                                std::chrono::steady_clock::now() - self->answeringSince_));
   };
   dialog_ = MakeDialog(root, hstring{L""}, std::move(dismissal));
 
@@ -871,6 +903,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->balance_.ClearCardRefusal();
       self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
       self->ApplyPlanNote();
+      self->ApplySkipTrial();
     }
   };
 
@@ -952,6 +985,12 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   cryptoFinePrint_ = MakeText(Loc("crypto_fine_print_yearly"), 12, colors::MutedBrush(), true);
   cryptoFinePrint_.Visibility(Visibility::Collapsed);
   productsPanel_.Children().Append(cryptoFinePrint_);
+
+  // the year paid at once, without its trial
+  productsPanel_.Children().Append(skipTrialButton_.Build());
+  skipTrialButton_.onClick = [weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->BeginCheckout(/*skipTrial=*/true);
+  };
 
   auto terms = TextBlock();
   terms.Foreground(colors::MutedBrush());
@@ -1085,6 +1124,87 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   timeoutPanel_.Children().Append(timeoutBody);
   content.Children().Append(timeoutPanel_);
 
+  // ---- the question after a free trial that didn't start (TrialQuestion.h) ----
+  namespace automation = winrt::Microsoft::UI::Xaml::Automation;
+  trialPanel_ = StackPanel();
+  trialPanel_.Spacing(12);
+  trialPanel_.Visibility(Visibility::Collapsed);
+  trialTitle_ = MakeText(hstring{}, 22, colors::TextBrush(), true);
+  trialTitle_.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
+  trialPanel_.Children().Append(trialTitle_);
+  trialText_ = MakeText(hstring{}, 14, colors::TextBrush(), true);
+  automation::AutomationProperties::SetAutomationId(trialText_, L"acceptance.upgrade.trial-question");
+  // it comes long after the click, and what happened to the payment is read out
+  automation::AutomationProperties::SetLiveSetting(trialText_, automation::Peers::AutomationLiveSetting::Polite);
+  trialPanel_.Children().Append(trialText_);
+  trialTerms_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  trialPanel_.Children().Append(trialTerms_);
+  trialRing_ = ProgressRing();
+  trialRing_.Width(24);
+  trialRing_.Height(24);
+  trialPanel_.Children().Append(trialRing_);
+  trialPanel_.Children().Append(trialStillWorking_.Line());
+  trialPayButton_ = Button();
+  trialPayButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  if (auto style = AccentButtonStyle()) trialPayButton_.Style(*style);
+  automation::AutomationProperties::SetAutomationId(trialPayButton_, L"acceptance.upgrade.trial-question.pay");
+  trialPayButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->RunTrialCommand();
+  });
+  trialPanel_.Children().Append(trialPayButton_);
+  // a new purchase by card instead (the sdk's OtherWayKey)
+  trialOtherWayButton_ = Button();
+  trialOtherWayButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  automation::AutomationProperties::SetAutomationId(trialOtherWayButton_, L"acceptance.upgrade.trial-question.other-way");
+  trialOtherWayButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (self && self->trialQuestion_ && !trialquestion::OtherWayKeyFor(self->trialView_).empty()) {
+      self->trialQuestion_->takeOtherWay();
+    }
+  });
+  trialPanel_.Children().Append(trialOtherWayButton_);
+  trialNotNowButton_ = Button();
+  trialNotNowButton_.Content(winrt::box_value(Loc(trialquestion::kNotNowKey)));
+  trialNotNowButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  automation::AutomationProperties::SetAutomationId(trialNotNowButton_, L"acceptance.upgrade.trial-question.not-now");
+  trialNotNowButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (self && self->trialQuestion_ && trialquestion::ButtonsEnabled(self->trialView_)) self->trialQuestion_->notNow();
+  });
+  trialPanel_.Children().Append(trialNotNowButton_);
+  content.Children().Append(trialPanel_);
+
+  // ---- the question before a year paid without its refused trial (AskPayNow) ----
+  payNowPanel_ = StackPanel();
+  payNowPanel_.Spacing(12);
+  payNowPanel_.Visibility(Visibility::Collapsed);
+  payNowTitle_ = MakeText(hstring{}, 22, colors::TextBrush(), true);
+  payNowTitle_.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
+  payNowPanel_.Children().Append(payNowTitle_);
+  payNowTime_ = MakeText(hstring{}, 14, colors::TextBrush(), true);
+  payNowPanel_.Children().Append(payNowTime_);
+  payNowCharge_ = MakeText(hstring{}, 14, colors::TextBrush(), true);
+  automation::AutomationProperties::SetAutomationId(payNowCharge_, L"acceptance.upgrade.pay-now-question");
+  payNowPanel_.Children().Append(payNowCharge_);
+  payNowButton_ = Button();
+  payNowButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
+  if (auto style = AccentButtonStyle()) payNowButton_.Style(*style);
+  automation::AutomationProperties::SetAutomationId(payNowButton_, L"acceptance.upgrade.pay-now-question.pay");
+  payNowButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
+    if (auto self = weak.lock()) self->AnswerPayNow();
+  });
+  payNowPanel_.Children().Append(payNowButton_);
+  Button payNowWait;
+  payNowWait.Content(winrt::box_value(Loc("trial_refused_wait")));
+  payNowWait.HorizontalAlignment(HorizontalAlignment::Stretch);
+  automation::AutomationProperties::SetAutomationId(payNowWait, L"acceptance.upgrade.pay-now-question.wait");
+  payNowWait.Click([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (self && self->page_ == Page::PayNowQuestion) self->ShowPage(Page::Products);
+  });
+  payNowPanel_.Children().Append(payNowWait);
+  content.Children().Append(payNowPanel_);
+
   // ---- the paid coin invoice's refund code, under the success page (and the
   // timeout page, which a paid invoice can reach while the plan is read
   // again), until the sheet closes: the server keeps the code only as a keyed
@@ -1149,6 +1269,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       if (self->haloStoryboard_) self->haloStoryboard_.Stop();
       self->freeRefreshTicker_.Stop();
       self->TeardownWebView();
+      self->LeaveTrialQuestion();
     }
   });
 }
@@ -1182,7 +1303,7 @@ void UpgradeSheet::EmitPurchase(const char* outcome, std::string const& errorCla
   const std::string store = cryptopay::MethodEventStore(purchaseMethod_);
   const std::string coinProduct = cryptopay::MethodEventProduct(purchaseMethod_);
   const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
-  const bool trial = cryptopay::PurchaseHasTrial(purchaseMethod_, yearly);
+  const bool trial = !withoutTrial_ && cryptopay::PurchaseHasTrial(purchaseMethod_, yearly);
   const std::string out(outcome);
   // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
   // end carry its purchase_id. A card purchase's end names its Stripe
@@ -1237,6 +1358,10 @@ void UpgradeSheet::ShowPage(Page page) {
                                                   : Visibility::Collapsed);
   invoicePanel_.Visibility(page == Page::Invoice ? Visibility::Visible
                                                  : Visibility::Collapsed);
+  trialPanel_.Visibility(page == Page::TrialQuestion ? Visibility::Visible
+                                                     : Visibility::Collapsed);
+  payNowPanel_.Visibility(page == Page::PayNowQuestion ? Visibility::Visible
+                                                       : Visibility::Collapsed);
   // a paid coin invoice's refund code on the page that follows it, the success
   // page (or the timeout page while the plan is read again), until the sheet
   // closes; never on a card's
@@ -1257,6 +1382,7 @@ void UpgradeSheet::ShowCheckoutError(hstring const& message) {
   subscribeButton_.IsEnabled(true);
   plans_.SetEnabled(true);
   methods_.SetEnabled(true);
+  skipTrialButton_.SetHeld(false);
   checkoutErrorText_.Text(message);
   checkoutErrorText_.Visibility(Visibility::Visible);
 }
@@ -1271,14 +1397,64 @@ void UpgradeSheet::RefuseForGuest() {
   subscribeButton_.IsEnabled(true);
   plans_.SetEnabled(true);
   methods_.SetEnabled(true);
+  skipTrialButton_.SetHeld(false);
   guestSignInRequired_ = true;
   // only one ContentDialog can show at a time: the opener starts the
   // conversion once this one is gone (MainWindow::ShowUpgradeSheet)
   dialog_.Hide();
 }
 
-void UpgradeSheet::BeginCheckout() {
+// "Skip the trial and pay now" once the server refused to start the free trial (owner
+// 2026-12-29): the button stays, and first says what is charged today, on a page of this
+// dialog. Whether to ask is the sdk's rule, whose api keeps the refused trial whichever
+// page started it. True while the question is up; its yes (AnswerPayNow) starts the
+// checkout, and waiting or closing the sheet buys nothing.
+bool UpgradeSheet::AskPayNow() {
+  const BalanceSnapshot snapshot = balance_.Current();
+  const OfferPage page = OfferPageFor(snapshot.offer, snapshot.tier);
+  const std::optional<urnet::StripePayNowQuestion> question = PayNowQuestionNow();
+  if (!question) return false;
+  payNowAsked_ = question;
+  const std::wstring today = Widen(FormatMoney(question->price_usd, page.currency));
+  payNowTitle_.Text(hstring{Format("trial_refused_pay_title", today)});
+  const bool timed = question->retry_time_unix_millis != 0;
+  payNowTime_.Visibility(timed ? Visibility::Visible : Visibility::Collapsed);
+  payNowTime_.Text(timed ? hstring{Format("trial_refused_pay_time",
+                                          Widen(FormatLocalDateTime(question->retry_time_unix_millis)))}
+                         : hstring{});
+  payNowCharge_.Text(question->first_year
+                         ? hstring{Format("trial_refused_pay_charge_offer", today,
+                                          Widen(FormatMoney(question->renewal_usd, page.currency)))}
+                         : hstring{Format("trial_refused_pay_charge", today)});
+  payNowButton_.Content(winrt::box_value(hstring{Format("trial_refused_pay_now", today)}));
+  ShowPage(Page::PayNowQuestion);
+  return true;
+}
+
+std::optional<urnet::StripePayNowQuestion> UpgradeSheet::PayNowQuestionNow() {
+  const BalanceSnapshot snapshot = balance_.Current();
+  const OfferPage page = OfferPageFor(snapshot.offer, snapshot.tier);
+  return sdk_.api().stripePayNowQuestion(page.firstCharge, page.offer ? page.renewal : page.firstCharge);
+}
+
+// The yes counts for this one start, and for the price and the offer it named: with
+// others by now it is asked anew, and with nothing to ask any more (another account, or a
+// trial that started since) nothing is bought. It is kept nowhere, so a start that doesn't
+// happen leaves none for the next press.
+void UpgradeSheet::AnswerPayNow() {
+  if (closed_ || page_ != Page::PayNowQuestion) return;
+  if (PayNowYesCounts(payNowAsked_, PayNowQuestionNow())) {
+    ShowPage(Page::Products);
+    BeginCheckout(/*skipTrial=*/true, /*payNowAgreed=*/true);
+  } else if (!AskPayNow()) {
+    ShowPage(Page::Products);
+  }
+}
+
+void UpgradeSheet::BeginCheckout(bool skipTrial, bool payNowAgreed) {
   if (checkingOut_ || !sdk_.IsLoggedIn()) return;
+  // after a refused trial, today's charge gets a yes of its own
+  if (skipTrial && !payNowAgreed && AskPayNow()) return;
   checkingOut_ = true;
   hostedFallbackTried_ = false;
   purchaseEmitted_ = false;
@@ -1291,12 +1467,15 @@ void UpgradeSheet::BeginCheckout() {
   // a refused card's Try again is this (the store drops the kept refusal)
   cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly(), /*card=*/true);
   cardRefused_ = false;
+  skipTrial_ = skipTrial;
+  withoutTrial_ = skipTrial;
   // the card's purchase, whatever an earlier invoice of this sheet was
   purchaseMethod_ = cryptopay::kMethodCard;
   purchasePriceUsd_ = 0;
   subscribeButton_.IsEnabled(false);
   plans_.SetEnabled(false);
   methods_.SetEnabled(false);
+  skipTrialButton_.SetHeld(true);
   subscribeRing_.IsActive(true);
   checkoutErrorText_.Visibility(Visibility::Collapsed);
   EmitPurchase("started");
@@ -1319,13 +1498,14 @@ void UpgradeSheet::BeginCheckout() {
 void UpgradeSheet::RequestPaymentSheet() {
   urnet::StripePaymentSheetArgs args;
   args.plan = PlanName(plans_.Yearly());
+  if (skipTrial_) args.skip_trial = true;
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().stripePaymentSheet(
-      args, [queue, weak, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
-                                            std::optional<std::string> err) {
-        // the intent to confirm: the SetupIntent for the yearly plan (the
-        // trial defers the charge), the PaymentIntent for monthly
+      args, [queue, weak, plan = args.plan, trial = plans_.Yearly() && !skipTrial_](
+                std::optional<urnet::StripePaymentSheetResult> result, std::optional<std::string> err) {
+        // the intent to confirm: the SetupIntent for the yearly plan's trial (it
+        // defers the charge), the PaymentIntent for a plan charged now
         std::string clientSecret;
         std::string publishableKey;
         // the pay page for that intent, saying the first charge and (a
@@ -1346,6 +1526,10 @@ void UpgradeSheet::RequestPaymentSheet() {
                 ? std::optional<PaymentRefusalText>(
                       PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
+        const std::optional<hstring> startLimit =
+            result && result->error
+                ? StartLimitLine(urnet::stripePaymentSheetRefusedStart(result->error, trial))
+                : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
             clientSecret = *result->setup_intent_client_secret;
@@ -1359,7 +1543,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         }
         if (err) LogWarn("upgrade: payment sheet failed: {}", *err);
         queue.TryEnqueue([weak, clientSecret, publishableKey, payUrl, subscriptionId, refusal,
-                          refusalCode, endsAttempt] {
+                          refusalCode, endsAttempt, startLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1368,6 +1552,11 @@ void UpgradeSheet::RequestPaymentSheet() {
           }
           if (endsAttempt) {
             self->RefuseCardAtStage(refusalCode, *endsAttempt);
+            return;
+          }
+          if (startLimit) {
+            // every later stage would be refused as well
+            self->ShowCheckoutError(*startLimit);
             return;
           }
           if (clientSecret.empty() || publishableKey.empty() || payUrl.empty()) {
@@ -1391,6 +1580,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
   subscribeButton_.IsEnabled(true);
   plans_.SetEnabled(true);
   methods_.SetEnabled(true);
+  skipTrialButton_.SetHeld(false);
 
   TeardownWebView();
   const uint32_t generation = ++webviewGeneration_;
@@ -1518,6 +1708,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
   }
   urnet::StripeCreateCheckoutSessionArgs args;
   args.item_id = plans_.Yearly() ? "pro_yearly" : "pro_monthly";
+  if (skipTrial_) args.skip_trial = true;
   const CheckoutSessionMode mode = CheckoutSessionModeFor(embedded);
   args.ui_mode = mode.uiMode;
   if (!mode.redirectOnCompletion.empty()) {
@@ -1527,7 +1718,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
   auto queue = dialog_.DispatcherQueue();
   auto weak = weak_from_this();
   sdk_.api().createStripeCheckoutSession(
-      args, [queue, weak, embedded](
+      args, [queue, weak, embedded, trial = plans_.Yearly() && !skipTrial_](
                 std::optional<urnet::StripeCreateCheckoutSessionResult> result,
                 std::optional<std::string> err) {
         // the api callback runs on an sdk thread; decide on the ui thread
@@ -1541,6 +1732,8 @@ void UpgradeSheet::RequestSession(bool embedded) {
                     : PurchaseRefusal::PaymentError;
         const std::string refusalCode =
             refused ? result->error->code.value_or(std::string()) : std::string();
+        const std::optional<hstring> startLimit =
+            refused ? StartLimitLine(urnet::stripeCheckoutRefusedStart(result->error, trial)) : std::nullopt;
         const std::string url =
             result && result->checkout_url ? *result->checkout_url : std::string();
         const std::string clientSecret =
@@ -1556,7 +1749,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const callwords::Words callFailure =
             callwords::WordsFor(callwords::AnswerOf(result, err, apierror::FailureOf(err)));
         queue.TryEnqueue([weak, embedded, refused, refusalText, refusalCode, url, clientSecret,
-                          sessionId, callFailed, callFailure, refusal] {
+                          sessionId, callFailed, callFailure, refusal, startLimit] {
           auto self = weak.lock();
           if (!self || self->closed_) return;
           if (refusal == PurchaseRefusal::AddSignIn) {
@@ -1568,6 +1761,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             // a refusal of the card itself ends the attempt here: an embedded
             // session's does not fall through to the hosted one
             self->RefuseCardAtStage(refusalCode, refusalText);
+            return;
+          }
+          if (startLimit) {
+            self->ShowCheckoutError(*startLimit);
             return;
           }
           // the session this attempt goes on with; a fallback's replaces it
@@ -1629,6 +1826,7 @@ winrt::fire_and_forget UpgradeSheet::LaunchHosted(std::string url) {
   self->subscribeButton_.IsEnabled(true);
   self->plans_.SetEnabled(true);
   self->methods_.SetEnabled(true);
+  self->skipTrialButton_.SetHeld(false);
   // bridge the webhook gap: report the session now (the sdk asks again while
   // the browser payment is pending) and poll until the server confirms Pro
   self->waitingBodyText_.Text(Loc("checkout_opened_in_browser"));
@@ -1649,6 +1847,7 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
   subscribeButton_.IsEnabled(true);
   plans_.SetEnabled(true);
   methods_.SetEnabled(true);
+  skipTrialButton_.SetHeld(false);
 
   // fresh control per attempt (a closed WebView2 cannot be revived); the old
   // one, if any, is torn down first
@@ -1898,6 +2097,9 @@ void UpgradeSheet::RefuseCard(CardRefusal const& refusal) {
   // the products as they are now, and the button's Try again (CtaLabel)
   ApplyPrices();
   subscribeButton_.Content(winrt::box_value(CtaLabel()));
+  // a free trial that didn't start asks whether to subscribe now, in place of
+  // the products with their line
+  if (AskTrialQuestion(refusal.attempt)) return;
   // the line arrives long after the click, or with a sheet opening: a screen
   // reader hears it now, or once the dialog is up (Opened)
   if (opened_) {
@@ -1913,6 +2115,193 @@ void UpgradeSheet::AnnounceCheckoutError() {
   if (auto peer = peers::FrameworkElementAutomationPeer::FromElement(checkoutErrorText_)) {
     peer.RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);
   }
+}
+
+bool UpgradeSheet::AskTrialQuestion(uint64_t attempt) {
+  const std::optional<urnet::VerifyStorePurchaseResult> report = balance_.CardRefusalReport(attempt);
+  if (!report || !sdk_.apiReady() || !sdk_.IsLoggedIn()) return false;
+  EndTrialQuestion();
+  auto queue = dialog_.DispatcherQueue();
+  trialQuestion_.emplace(urnet::newTrialQuestionViewController(sdk_.api()));
+  trialQuestionSub_.emplace(trialQuestion_->addTrialQuestionListener([queue, weak = weak_from_this()] {
+    // any thread, the one of the call that changed it included: only marshal
+    queue.TryEnqueue([weak] {
+      auto self = weak.lock();
+      if (!self || !self->trialQuestion_) return;
+      try {
+        self->ApplyTrialQuestion(substate::TrialQuestionFromSdk(self->trialQuestion_->getState()));
+      } catch (std::exception const& e) {
+        LogWarn("trial question: the state did not read: {}", e.what());
+      }
+    });
+  }));
+  // the sdk's rule: false for a report without a question it can ask
+  if (!trialQuestion_->open(report)) {
+    EndTrialQuestion();
+    return false;
+  }
+  trialSubscriptionId_ = report->trial_question ? report->trial_question->subscription_id : std::string();
+  ApplyTrialQuestion(substate::TrialQuestionFromSdk(trialQuestion_->getState()));
+  return true;
+}
+
+void UpgradeSheet::ApplyTrialQuestion(trialquestion::TrialQuestionView view) {
+  if (closed_ || !trialQuestion_) return;
+  const bool confirm = trialquestion::OpensConfirmation(trialView_, view);
+  if (view.phase != trialView_.phase) LogInfo("trial question: {}", view.phase);
+  if (!trialquestion::Answering(view)) {
+    trialStillWorking_.Stop();
+  } else if (!trialquestion::Answering(trialView_)) {
+    answeringSince_ = std::chrono::steady_clock::now();
+    trialStillWorking_.Start();
+  }
+  trialView_ = std::move(view);
+  switch (trialquestion::EndFor(trialView_)) {
+    case trialquestion::End::Subscribed:
+      // paid: a purchase of its own, without free days, confirmed as a finished
+      // checkout's (its credit is the server's answer already)
+      EndTrialQuestion();
+      cardAttempt_ = balance_.BeginPaidAttempt(plans_.Yearly(), trialSubscriptionId_);
+      cardRefused_ = false;
+      withoutTrial_ = true;
+      purchaseEmitted_ = false;
+      EmitPurchase("started");
+      checkoutErrorText_.Visibility(Visibility::Collapsed);
+      waitingBodyText_.Text(Loc("processing_payment"));
+      balance_.StartConfirmationPolling(/*card=*/true);
+      ShowPage(Page::Waiting);
+      balance_.Refresh();
+      return;
+    case trialquestion::End::OtherPlan:
+      // another plan pays for the account by now, and nothing was charged
+      EndTrialQuestion();
+      cardRefused_ = false;
+      balance_.ClearCardRefusal();
+      ShowPage(Page::Products);
+      ShowCheckoutError(Loc("site_payment_error_already_subscribed"));
+      subscribeButton_.Content(winrt::box_value(CtaLabel()));
+      AnnounceCheckoutError();
+      balance_.Refresh();
+      return;
+    case trialquestion::End::Checkout: {
+      // the way to pay is chosen anew: the yearly plan by card, with its trial
+      // or, after a payment that couldn't be charged, at once (neither Select
+      // fires onSelect)
+      const bool skipTrial = trialView_.skipTrial;
+      EndTrialQuestion();
+      ShowPage(Page::Products);
+      plans_.Select(true);
+      wantedMethod_ = cryptopay::kMethodCard;
+      methods_.Select(cryptopay::kMethodCard);
+      ApplyMethod(cryptopay::kMethodCard);
+      BeginCheckout(skipTrial);
+      return;
+    }
+    case trialquestion::End::Stay:
+      break;
+  }
+  ShowPage(Page::TrialQuestion);
+  RenderTrialQuestion();
+  // answered: the next Get Pro opens on its products
+  if (!trialquestion::Open(trialView_)) balance_.ClearCardRefusal();
+  // the bank's page, once; the button opens it again
+  if (confirm) OpenTrialConfirmation();
+}
+
+void UpgradeSheet::RenderTrialQuestion() {
+  // a line with its amounts, each as the plan card's trial line writes a price
+  auto line = [](trialquestion::Terms const& terms) {
+    std::vector<std::wstring> prices;
+    for (trialquestion::Amount const& amount : terms.amounts) {
+      prices.push_back(substate::TrialPriceText(substate::TrialStatusView{
+          .hasPrice = true, .priceAmountMicros = amount.amountMicros, .priceCurrency = amount.currency}));
+    }
+    prices.resize(2);
+    try {
+      return hstring{Format(terms.key, prices[0], prices[1])};
+    } catch (...) {
+      // a translation whose placeholders do not parse
+      return Loc(terms.key);
+    }
+  };
+  auto set = [](TextBlock const& block, hstring const& text) {
+    block.Text(text);
+    block.Visibility(text.empty() ? Visibility::Collapsed : Visibility::Visible);
+  };
+  const std::string titleKey = trialquestion::TitleKeyFor(trialView_);
+  set(trialTitle_, titleKey.empty() ? hstring{} : Loc(titleKey));
+  set(trialText_, Loc(trialquestion::TextKeyFor(trialView_)));
+  const std::optional<trialquestion::Terms> terms = trialquestion::TermsFor(trialView_);
+  set(trialTerms_, terms ? line(*terms) : hstring{});
+
+  const bool answering = trialquestion::Answering(trialView_);
+  trialRing_.IsActive(answering);
+  trialRing_.Visibility(answering ? Visibility::Visible : Visibility::Collapsed);
+
+  // the amount in the button is what it charges
+  const bool pays = trialquestion::CommandFor(trialView_) != trialquestion::Command::None;
+  if (pays) trialPayButton_.Content(winrt::box_value(line(trialquestion::Terms{planchange::kPayKey, {*trialView_.amountDue}})));
+  const bool enabled = trialquestion::ButtonsEnabled(trialView_);
+  trialPayButton_.IsEnabled(enabled);
+  trialPayButton_.Visibility(pays ? Visibility::Visible : Visibility::Collapsed);
+  const std::string otherWay = trialquestion::OtherWayKeyFor(trialView_);
+  if (!otherWay.empty()) trialOtherWayButton_.Content(winrt::box_value(Loc(otherWay)));
+  trialOtherWayButton_.Visibility(otherWay.empty() ? Visibility::Collapsed : Visibility::Visible);
+  trialNotNowButton_.IsEnabled(enabled);
+  trialNotNowButton_.Visibility(trialquestion::Open(trialView_) ? Visibility::Visible : Visibility::Collapsed);
+  // Not now is the way out of the question; the dialog's Close comes after it
+  dialog_.CloseButtonText(trialquestion::ShowsClose(trialView_) ? Loc("close") : hstring{});
+}
+
+void UpgradeSheet::RunTrialCommand() {
+  if (!trialQuestion_ || !trialquestion::ButtonsEnabled(trialView_)) return;
+  switch (trialquestion::CommandFor(trialView_)) {
+    case trialquestion::Command::Subscribe:
+      trialQuestion_->subscribe();
+      return;
+    case trialquestion::Command::Confirm:
+      OpenTrialConfirmation();
+      return;
+    case trialquestion::Command::None:
+      return;
+  }
+}
+
+winrt::fire_and_forget UpgradeSheet::OpenTrialConfirmation() {
+  const std::string url = trialView_.confirmUrl;
+  if (url.empty()) co_return;
+  bool launched = false;
+  try {
+    launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(Uri(winrt::to_hstring(url)));
+  } catch (...) {
+    launched = false;
+  }
+  // the button opens it again
+  if (!launched) LogWarn("trial question: the bank's page did not open");
+}
+
+void UpgradeSheet::EndTrialQuestion() {
+  // the listener goes first; then the controller drops an answer in flight
+  trialQuestionSub_.reset();
+  if (trialQuestion_) {
+    try {
+      trialQuestion_->close();
+    } catch (std::exception const& e) {
+      LogWarn("trial question: the controller did not close: {}", e.what());
+    }
+  }
+  trialQuestion_.reset();
+}
+
+void UpgradeSheet::LeaveTrialQuestion() {
+  if (!trialQuestion_) return;
+  if (trialquestion::ClosingSaysNo(trialView_)) trialQuestion_->notNow();
+  trialStillWorking_.Stop();
+  EndTrialQuestion();
+  // asked once: the next Get Pro opens on its products, with whatever plan the
+  // answer on its way brings
+  balance_.ClearCardRefusal();
+  balance_.Refresh();
 }
 
 void UpgradeSheet::TeardownWebView() {
@@ -2001,6 +2390,13 @@ void UpgradeSheet::ApplyMethod(std::string const& method) {
   subscribeButton_.Content(winrt::box_value(CtaLabel()));
   cryptoFinePrint_.Visibility(coin ? Visibility::Visible : Visibility::Collapsed);
   ApplyPlanNote();
+  ApplySkipTrial();
+}
+
+void UpgradeSheet::ApplySkipTrial() {
+  const BalanceSnapshot snapshot = balance_.Current();
+  skipTrialButton_.Update(balance_.SkipTrialButtonFor(plans_.Yearly(), !cryptopay::IsCoin(methods_.Method())),
+                          snapshot.tier, snapshot.offer);
 }
 
 void UpgradeSheet::ApplyPlanNote() {
@@ -2016,6 +2412,7 @@ void UpgradeSheet::ResetPurchaseAffordances() {
   subscribeButton_.IsEnabled(true);
   plans_.SetEnabled(true);
   methods_.SetEnabled(true);
+  skipTrialButton_.SetHeld(false);
 }
 
 bool UpgradeSheet::ShowInvoiceInProgress() {
@@ -2055,6 +2452,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   subscribeButton_.IsEnabled(false);
   plans_.SetEnabled(false);
   methods_.SetEnabled(false);
+  skipTrialButton_.SetHeld(true);
   subscribeRing_.IsActive(true);
   checkoutErrorText_.Visibility(Visibility::Collapsed);
   methods_.SetUnavailable(std::string());  // a retry

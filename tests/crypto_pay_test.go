@@ -253,7 +253,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 		// a coin's product is the sdk's (pro_yearly_<ticker>), Card's its plan's
 		"conststd::stringcoinProduct=cryptopay::MethodEventProduct(purchaseMethod_);",
 		"conststd::stringproduct=coinProduct.empty()?std::string(PlanProduct(yearly)):coinProduct;",
-		"constbooltrial=cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
+		"constbooltrial=!withoutTrial_&&cryptopay::PurchaseHasTrial(purchaseMethod_,yearly);",
 		"if(coin&&0<purchasePriceUsd_)price=purchasePriceUsd_;",
 		"events.StartPurchase(store,product,", "events.SetPurchaseTerms(trial,price,currency);",
 		"events.CompletePurchase(storeId);", "events.CancelPurchase();",
@@ -271,7 +271,7 @@ func TestCryptoPayUpgradeSheetWiring(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForCheckout", create,
 		"sheet->methods_.Select(method);",
 		"if(cryptopay::IsCoin(method)){if(cryptopay::IsCoin(sheet->methods_.Method())){sheet->BeginCryptoInvoice();}else{sheet->ShowInvoiceInProgress();}returnsheet;}",
-		"sheet->BeginCheckout();")
+		"sheet->BeginCheckout(skipTrial);")
 }
 
 // The sheet's views: the QR drawn only for a uri the gate passed, at level M,
@@ -724,7 +724,7 @@ func TestCryptoPayAppAndWindowWiring(t *testing.T) {
 	requireCryptoPay(t, "MainWindow.xaml.cpp", cryptoPayCode(window),
 		"AccountPlanExtraHost().Children().InsertAt(0,cryptoAccount_->Build());",
 		"if(autoself=weak.get())self->ShowCryptoInvoice();",
-		"if(urnw::cryptopay::IsCoin(method)){self->ShowCryptoCheckout(method);}else{self->ShowUpgradeCheckout(yearly);}")
+		"if(urnw::cryptopay::IsCoin(method)){self->ShowCryptoCheckout(method);}else{self->ShowUpgradeCheckout(yearly,skipTrial);}")
 	changed := body("void MainWindow::OnCryptoInvoiceChanged(")
 	requireCryptoPay(t, "MainWindow::OnCryptoInvoiceChanged", changed,
 		"if(cryptoAccount_)cryptoAccount_->ApplyInvoice(view);",
@@ -772,7 +772,7 @@ func TestCryptoPayOnboardingWiring(t *testing.T) {
 		`offerFinePrint_=MakeText(Loc("crypto_fine_print_yearly")`)
 	requireCryptoPay(t, "Onboarding::StartCheckout", body("void Onboarding::StartCheckout("),
 		"Sdk().events().OfferCtaTapped(PlanName(true),cryptopay::MethodEventStore(method));",
-		"actions_.startCheckout(yearly||coin,method);")
+		"actions_.startCheckout(yearly||coin,method,skipTrial&&!coin);")
 	requireCryptoPay(t, "Onboarding::ChooseMethod", body("void Onboarding::ChooseMethod("),
 		"CryptoInvoice().SetPaymentMethod(method);",
 		"welcomeMethods_.Select(method);offerMethods_.Select(method);")
@@ -862,13 +862,14 @@ func TestCryptoPayHidesTrialAndRenewalWordingForACoin(t *testing.T) {
 
 	// the trial and renewal lines are printed only on the cards the rule reaches
 	printedAt := map[string][]string{
-		`"offer_then_regular_price"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_terms_first_year"`:         {"App/OfferCard.cpp"},
-		`"includes_free_trial_days"`:       {"App/OfferCard.cpp", "App/Onboarding.cpp"},
-		`"offer_timeline_`:                 {"App/OfferCard.cpp"},
-		`"plan_terms_yearly"`:              {"App/OfferCard.cpp"},
-		`"plan_terms_yearly_billed_today"`: {"App/OfferCard.cpp"},
-		`"plan_terms_first_year_price"`:    {"App/OfferCard.cpp"},
+		`"offer_then_regular_price"`: {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_terms_first_year"`:   {"App/OfferCard.cpp"},
+		`"includes_free_trial_days"`: {"App/OfferCard.cpp", "App/Onboarding.cpp"},
+		`"offer_timeline_`:           {"App/OfferCard.cpp"},
+		`"plan_terms_yearly"`:        {"App/OfferCard.cpp"},
+		// and in the question after a free trial that didn't start, a card's alone
+		`"plan_terms_yearly_billed_today"`:     {"App/OfferCard.cpp", "App/TrialQuestion.h"},
+		`"plan_terms_first_year_billed_today"`: {"App/OfferCard.cpp", "App/TrialQuestion.h"},
 	}
 	for name, code := range authLinkSourceFiles(t) {
 		code = StripComments(code)

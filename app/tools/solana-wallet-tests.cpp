@@ -146,14 +146,24 @@ void PageTextLogLineTests() {
     CheckEq("?x", PageTextLogLine(std::string("\0x", 2)), "a NUL");
   }
   {
+    TEST_CASE("anAddressIsNotLogged");
+    CheckEq("no account ... in this wallet",
+            PageTextLogLine("no account " + std::string(44, 'S') + " in this wallet"),
+            "the address in the page's text");
+  }
+  {
     TEST_CASE("aLongTextIsCut");
-    const std::string exact(kPageTextLogBytes, 'a');
+    // words: a run of this length would read as an address
+    const auto words = [](std::size_t length) {
+      std::string text;
+      while (text.size() < length) text += "word ";
+      return text.substr(0, length);
+    };
+    const std::string exact = words(kPageTextLogBytes);
     CheckEq(exact, PageTextLogLine(exact), "text of the cap's length");
-    const std::string longer(kPageTextLogBytes + 1, 'b');
-    CheckEq(std::string(kPageTextLogBytes, 'b') + "...", PageTextLogLine(longer),
-            "text past the cap");
+    CheckEq(exact + "...", PageTextLogLine(words(kPageTextLogBytes + 1)), "text past the cap");
     CheckEq(static_cast<long long>(kPageTextLogBytes + 3),
-            static_cast<long long>(PageTextLogLine(std::string(100000, 'c')).size()),
+            static_cast<long long>(PageTextLogLine(words(100000)).size()),
             "a link written to fill the log");
   }
 }

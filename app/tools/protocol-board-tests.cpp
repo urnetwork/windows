@@ -1638,6 +1638,9 @@ extern "C" {
 
 void urnet_free_string(char* s) { std::free(s); }
 
+// no words of the sdk's for an answer that can't be read: the wrapper keeps its own
+char* urnet_unreadable_answer_error(const char*) { return nullptr; }
+
 bool urnet_release(uint64_t) { return true; }
 
 void urnet_api_sn_top(uint64_t self, const char* args_json, urnet_sn_top_cb callback_result,

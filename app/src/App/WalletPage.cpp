@@ -37,6 +37,7 @@
 #include "EmojiKeyboard.h"
 #include "LeaderboardIndicator.h"
 #include "Log.h"
+#include "LogText.h"
 #include "MainWindow.xaml.h"
 #include "PageContext.h"
 #include "SettingsSheets.h"
@@ -1138,7 +1139,7 @@ void WalletPage::LoadReliability() {
         const bool ok = result && error.empty();
         std::optional<urnet::ReliabilityWindow> window;
         if (ok && result->reliability_window) window = *result->reliability_window;
-        if (!ok) urnw::LogError("earnings: getNetworkReliability failed: {}", error);
+        if (!ok) urnw::LogError("earnings: getNetworkReliability failed: {}", urnw::LogText(error));
         queue.TryEnqueue([weak, window, ok] {
           if (auto self = weak.get())
             self->wallet().ApplyReliability(window, ok ? Fetch::Ready : Fetch::Failed);
@@ -1171,7 +1172,7 @@ void WalletPage::LoadEpochs() {
         rows.push_back(row);
       }
     }
-    if (!ok) urnw::LogError("earnings: accountEpochs failed: {}", error);
+    if (!ok) urnw::LogError("earnings: accountEpochs failed: {}", urnw::LogText(error));
     queue.TryEnqueue([weak, rows = std::move(rows), ok] {
       if (auto self = weak.get())
         self->wallet().ApplyEpochs(rows, ok ? Fetch::Ready : Fetch::Failed);
@@ -1234,8 +1235,9 @@ void WalletPage::LoadSnWallet() {
       const bool ok = result && !err && !result->error;
       if (!ok) {
         urnw::LogError("earnings: syncSnWallet failed: {}",
-                       err ? *err : (result && result->error ? result->error->message
-                                                             : std::string("no result")));
+                       urnw::LogText(err ? *err
+                                         : (result && result->error ? result->error->message
+                                                                    : std::string("no result"))));
       }
       const Payout payout = judge(result, ok);
       queue.TryEnqueue([weak, ok, payout, deviceWallet] {
@@ -1265,7 +1267,7 @@ void WalletPage::LoadSnWallet() {
                           result->wallet->client_id.value_or(std::string()),
                           result->wallet->set_at_millis};
     }
-    if (!ok) urnw::LogError("earnings: snGetWallet failed: {}", error);
+    if (!ok) urnw::LogError("earnings: snGetWallet failed: {}", urnw::LogText(error));
     const Payout payout = judge(result, ok);
     queue.TryEnqueue([weak, info, ok, payout] {
       if (auto self = weak.get()) {
@@ -1339,7 +1341,7 @@ void WalletPage::LoadClaims() {
     }
     if (!ok) {
       urnw::LogError("earnings: snClaims failed: {} {}", error->code.value_or(std::string()),
-                     error->message);
+                     urnw::LogText(error->message));
     }
     queue.TryEnqueue([weak, read, claims = std::move(claims), total, ok, error, schedule] {
       if (auto self = weak.get())
@@ -1382,7 +1384,7 @@ void WalletPage::EnsureChainSettings(std::function<void()> then) {
         const bool ok = result && !err;
         if (!ok) {
           urnw::LogError("earnings: syncSnChainSettings failed{}",
-                         err ? (": " + *err) : std::string());
+                         err ? (": " + urnw::LogText(*err)) : std::string());
         }
         queue.TryEnqueue([weak, then, ok] {
           if (auto self = weak.get()) {
@@ -1426,7 +1428,7 @@ void WalletPage::LoadGas() {
     if (result && error.empty()) {
       info.tao = result->tao;
     } else {
-      urnw::LogError("earnings: snGasBalance failed: {}", error);
+      urnw::LogError("earnings: snGasBalance failed: {}", urnw::LogText(error));
     }
     queue.TryEnqueue([weak, read, info] {
       if (auto self = weak.get()) self->wallet().ApplyGas(read, info);
@@ -1471,7 +1473,7 @@ void WalletPage::LoadV2Accounts() {
     }
     if (!ok) {
       urnw::LogError("earnings: snLedgerAccounts failed: {} {}",
-                     error->code.value_or(std::string()), error->message);
+                     error->code.value_or(std::string()), urnw::LogText(error->message));
     } else if (!unavailable.empty()) {
       urnw::LogWarn("earnings: snLedgerAccounts left out {} unavailable pool(s)", unavailable.size());
     }
@@ -1506,9 +1508,9 @@ void WalletPage::LoadCtfClient() {
     std::optional<std::vector<snpayout::CtfWin>> wins;
     snpayout::CtfAnswer answer = snpayout::CtfAnswer::Network;
     if (err) {
-      urnw::LogWarn("earnings: snCtfClient failed: {}", *err);
+      urnw::LogWarn("earnings: snCtfClient failed: {}", urnw::LogText(*err));
     } else if (result && result->error) {
-      urnw::LogWarn("earnings: snCtfClient failed: {}", result->error->message);
+      urnw::LogWarn("earnings: snCtfClient failed: {}", urnw::LogText(result->error->message));
     } else if (result) {
       wins = snpayout::CtfWinsReadFrom(*result);
       answer = snpayout::CtfAnswerOf(*result);
@@ -1827,10 +1829,11 @@ void WalletPage::ApplyWalletSigned(uint32_t generation, bool ok, std::string con
       // the user started another wallet flow (adding a sign-in method in
       // Settings, for one): this attempt ended by their choice, and the block
       // is simply ready again
-      urnw::LogInfo("earnings: the Bittensor wallet connect was superseded ({})", error);
+      urnw::LogInfo("earnings: the Bittensor wallet connect was superseded ({})",
+                    urnw::LogText(error));
       return;
     }
-    urnw::LogError("earnings: wallet signature failed: {}", error);
+    urnw::LogError("earnings: wallet signature failed: {}", urnw::LogText(error));
     Notify(error.empty() ? Loc("wallet_connect_failed") : H(error), InfoBarSeverity::Error);
     return;
   }
@@ -1927,7 +1930,7 @@ void WalletPage::SubmitWalletConnect(uint32_t generation, std::string const& add
           else if (!result) error = TransportError("connectSnWallet returned no result");
           if (error) {
             urnw::LogError("earnings: connectSnWallet failed: {} {}",
-                           error->code.value_or(std::string()), error->message);
+                           error->code.value_or(std::string()), urnw::LogText(error->message));
           }
           deliver(error, (result && !error) ? result->warning.value_or(std::string())
                                             : std::string());
@@ -1946,7 +1949,7 @@ void WalletPage::SubmitWalletConnect(uint32_t generation, std::string const& add
     else if (!result) error = TransportError("snSetWallet returned no result");
     if (error) {
       urnw::LogError("earnings: snSetWallet failed: {} {}", error->code.value_or(std::string()),
-                     error->message);
+                     urnw::LogText(error->message));
     }
     deliver(error, std::string());
   });
@@ -2046,7 +2049,7 @@ void WalletPage::ValidateAddressRemote(std::string const& address,
           v.message = result->message.value_or(std::string());
           verdict = v;
         } else {
-          urnw::LogError("earnings: snValidateWallet failed: {}", error);
+          urnw::LogError("earnings: snValidateWallet failed: {}", urnw::LogText(error));
         }
         queue.TryEnqueue([done, verdict] { done(verdict); });
       });
@@ -2575,7 +2578,7 @@ bool WalletPage::StartV1Claim(std::shared_ptr<ClaimAlphaProgress> progress) {
     });
   };
   events.failed = [queue, weak, claim](int64_t epoch, std::string message) {
-    urnw::LogError("earnings: claim of epoch {} failed: {}", epoch, message);
+    urnw::LogError("earnings: claim of epoch {} failed: {}", epoch, urnw::LogText(message));
     queue.TryEnqueue([weak, claim, epoch, message] {
       if (auto self = weak.get()) {
         self->wallet().OnV1ClaimEvent(claim, [&](ClaimAlphaProgress& rows) { rows.Failed(epoch, message); });
@@ -2932,7 +2935,8 @@ bool WalletPage::StartV2Claim(std::shared_ptr<snpayout::LedgerClaimProgress> pro
     });
   };
   events.failed = [queue, weak, claim](int64_t noId, int64_t index, std::string message) {
-    urnw::LogError("earnings: v2 claim for pool {} account {} failed: {}", noId, index, message);
+    urnw::LogError("earnings: v2 claim for pool {} account {} failed: {}", noId, index,
+                   urnw::LogText(message));
     queue.TryEnqueue([weak, claim, noId, index, message] {
       if (auto self = weak.get()) {
         self->wallet().OnV2ClaimEvent(
@@ -3076,7 +3080,7 @@ void WalletPage::LoadConsentStatus() {
         if (ok) status = snconsent::StatusFrom(*result);
         if (!ok) {
           urnw::LogError("earnings: snNetworkConsentStatus failed{}",
-                         err ? (": " + *err) : std::string());
+                         err ? (": " + urnw::LogText(*err)) : std::string());
         }
         queue.TryEnqueue([weak, read, status, ok] {
           if (auto self = weak.get())
@@ -3202,7 +3206,7 @@ void WalletPage::ApplyConsentChallenge(
   if (err || !result) {
     const std::string error =
         err ? *err : std::string("snNetworkConsentChallenge returned no result");
-    urnw::LogError("earnings: snNetworkConsentChallenge failed: {}", error);
+    urnw::LogError("earnings: snNetworkConsentChallenge failed: {}", urnw::LogText(error));
     FailConsent(error, SnErrorText(TransportError(error)));
     return;
   }
@@ -3245,11 +3249,13 @@ void WalletPage::ApplyConsentSigned(uint32_t generation, snconsent::Challenge co
   if (!ok) {
     if (bridge::IsSuperseded(error)) {
       // another wallet flow started: the panel is simply ready again
-      urnw::LogInfo("earnings: the payout consent signature was superseded ({})", error);
+      urnw::LogInfo("earnings: the payout consent signature was superseded ({})",
+                    urnw::LogText(error));
       EndConsent();
       return;
     }
-    urnw::LogError("earnings: the payout consent signature failed: {} {}", code, error);
+    urnw::LogError("earnings: the payout consent signature failed: {} {}", code,
+                   urnw::LogText(error));
     FailConsent(code, error.empty() ? Loc("wallet_connect_failed") : H(error));
     return;
   }
@@ -3290,13 +3296,14 @@ void WalletPage::ApplyConsentSubmitted(uint32_t generation,
   }
   if (err || !result) {
     const std::string error = err ? *err : std::string("snNetworkConsentSubmit returned no result");
-    urnw::LogError("earnings: snNetworkConsentSubmit failed: {}", error);
+    urnw::LogError("earnings: snNetworkConsentSubmit failed: {}", urnw::LogText(error));
     FailConsent(error, SnErrorText(TransportError(error)));
     return;
   }
   if (result->error) {
     urnw::LogError("earnings: the payout consent was refused: {} {}",
-                   result->error->code.value_or(std::string()), result->error->message);
+                   result->error->code.value_or(std::string()),
+                   urnw::LogText(result->error->message));
     FailConsent(result->error->code.value_or(std::string()),
                 SnErrorText(SetWalletError(*result->error)));
     return;
@@ -4048,7 +4055,7 @@ void WalletPage::LoadClaimStatus() {
   auto weak = w_.get_weak();
   Sdk().device().snClaimStatus([queue, weak, read](std::optional<urnet::SnClaimStatusResult> result,
                                                    std::optional<std::string> err) {
-    if (err) urnw::LogWarn("earnings: snClaimStatus failed: {}", *err);
+    if (err) urnw::LogWarn("earnings: snClaimStatus failed: {}", urnw::LogText(*err));
     std::optional<urnet::SnClaimStatusResult> status;
     if (!err) status = result;
     queue.TryEnqueue([weak, read, status] {
@@ -4133,12 +4140,12 @@ winrt::fire_and_forget WalletPage::OpenClaimRelaySheet() {
     }
     Sdk().device().snClaimNow(coldkey, [queue, done](std::optional<urnet::SnClaimNowResult> result,
                                                       std::optional<std::string> err) {
-      if (err) urnw::LogWarn("earnings: snClaimNow failed: {}", *err);
+      if (err) urnw::LogWarn("earnings: snClaimNow failed: {}", urnw::LogText(*err));
       // the sdk's message is Go's text or its English: the log's, never the
       // sheet's (owner decision 5)
       if (result && result->error) {
         urnw::LogWarn("earnings: Claim now failed ({}): {}", result->error->code.value_or(std::string()),
-                      result->error->message);
+                      urnw::LogText(result->error->message));
       }
       // a call to the device that failed reads by its kind, read here as the
       // callback runs; its text is the log's
@@ -4156,7 +4163,7 @@ winrt::fire_and_forget WalletPage::OpenClaimRelaySheet() {
     }
     Sdk().device().snClaimStatus([queue, done](std::optional<urnet::SnClaimStatusResult> result,
                                                std::optional<std::string> err) {
-      if (err) urnw::LogWarn("earnings: snClaimStatus failed: {}", *err);
+      if (err) urnw::LogWarn("earnings: snClaimStatus failed: {}", urnw::LogText(*err));
       std::optional<urnet::SnClaimStatusResult> status;
       if (!err) status = result;
       queue.TryEnqueue([done, status] { done(status); });
@@ -4530,7 +4537,7 @@ void WalletPage::LoadLeaderboard() {
         const bool ok = result && result->network_ranking && error.empty();
         urnet::NetworkRanking ranking;
         if (ok) ranking = *result->network_ranking;
-        if (!ok) urnw::LogError("leaderboard: ranking fetch failed: {}", error);
+        if (!ok) urnw::LogError("leaderboard: ranking fetch failed: {}", urnw::LogText(error));
         queue.TryEnqueue([weak, ranking, ok] {
           if (auto self = weak.get()) self->wallet().ApplyRanking(ranking, ok);
         });
@@ -4545,7 +4552,7 @@ void WalletPage::LoadLeaderboard() {
         if (ok) earners = *result->earners;
         if (!ok) {
           urnw::LogError("leaderboard: fetch failed{}",
-                         err ? (": " + *err) : std::string());
+                         err ? (": " + urnw::LogText(*err)) : std::string());
         }
         queue.TryEnqueue([weak, earners = std::move(earners), ok] {
           if (auto self = weak.get())
@@ -4593,7 +4600,9 @@ void WalletPage::OnLeaderboardPublicToggled(IInspectable const&, RoutedEventArgs
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         const bool ok = result && error.empty();
-        if (!ok) urnw::LogError("leaderboard: setNetworkLeaderboardPublic failed: {}", error);
+        if (!ok) {
+          urnw::LogError("leaderboard: setNetworkLeaderboardPublic failed: {}", urnw::LogText(error));
+        }
         queue.TryEnqueue([weak, ok, requested, error, generation] {
           if (auto self = weak.get())
             self->wallet().ApplyRankingPublicResult(generation, ok, requested, error);
@@ -5788,7 +5797,7 @@ void WalletPage::RequestNamePublic(bool requested) {
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         const bool ok = result && error.empty();
-        if (!ok) urnw::LogError("points board: setPublic failed: {}", error);
+        if (!ok) urnw::LogError("points board: setPublic failed: {}", urnw::LogText(error));
         queue.TryEnqueue([weak, alive, ok, error] {
           if (!*alive) return;
           if (auto self = weak.get()) self->wallet().ApplyPointsPublicResult(ok, error);
@@ -5835,7 +5844,9 @@ void WalletPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> 
         std::string error = err ? *err : std::string();
         if (error.empty() && result && result->error) error = result->error->message;
         if (error.empty() && !result) error = "set emoji tag: no result";
-        if (!error.empty()) urnw::LogError("points board: setEmojiTag failed: {}", error);
+        if (!error.empty()) {
+          urnw::LogError("points board: setEmojiTag failed: {}", urnw::LogText(error));
+        }
         queue.TryEnqueue([alive, done, error] {
           if (!*alive) return;
           if (done) done(error);
@@ -6188,7 +6199,7 @@ void WalletPage::ReadProviderStatus() {
     std::string error = providerStatusVc_->getLastFetchError();
     // once per new error: until the route is deployed every poll answers 404
     if (!error.empty() && error != providerStatusError_) {
-      urnw::LogWarn("provider status: a poll failed: {}", error);
+      urnw::LogWarn("provider status: a poll failed: {}", urnw::LogText(error));
     }
     providerStatusError_ = std::move(error);
     providerStatus_ = providerStatusVc_->getProviderStatus();
@@ -6216,7 +6227,8 @@ void WalletPage::ApplyProviderOnlyStatus(urnw::ProviderOnlyStatus const& status)
 void WalletPage::TakeProviderOnlyReadings(urnw::ProviderOnlyStatus const& status) {
   // once per new error, as ReadProviderStatus logs the controller's
   if (!status.error.empty() && status.error != providerStatusError_) {
-    urnw::LogWarn("provider status: no status for the provider-only device: {}", status.error);
+    urnw::LogWarn("provider status: no status for the provider-only device: {}",
+                  urnw::LogText(status.error));
   }
   providerStatusLoaded_ = status.loaded;
   providerStatusError_ = status.error;

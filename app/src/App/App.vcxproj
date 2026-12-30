@@ -278,6 +278,9 @@
     <ClCompile Include="SettingsPage.cpp" />
     <ClCompile Include="Onboarding.cpp" />
     <ClCompile Include="PlanPicker.cpp" />
+    <!-- Skip the trial and pay now (owner, 2026-12-23): the second button of the
+         upgrade sheet and of both first-run pages. -->
+    <ClCompile Include="SkipTrialButton.cpp" />
     <ClCompile Include="ProCelebration.cpp" />
     <ClCompile Include="SettingsSheets.cpp" />
     <ClCompile Include="WalletPage.cpp" />
@@ -481,6 +484,7 @@
     <ClInclude Include="SettingsPage.h" />
     <ClInclude Include="Onboarding.h" />
     <ClInclude Include="PlanPicker.h" />
+    <ClInclude Include="SkipTrialButton.h" />
     <!-- header-only and WinRT-free: tools/language-tag-tests.cpp runs it -->
     <ClInclude Include="LanguageTag.h" />
     <ClInclude Include="PluralCategory.h" />
@@ -513,6 +517,8 @@
     <ClInclude Include="AppController.h" />
     <!-- header-only and WinRT-free: tools/auth-link-tests.cpp runs it -->
     <ClInclude Include="AuthLink.h" />
+    <!-- header-only and WinRT-free: tools/log-text-tests.cpp runs it -->
+    <ClInclude Include="LogText.h" />
     <!-- header-only and WinRT-free: tools/log-export-tests.cpp runs it -->
     <ClInclude Include="LogExport.h" />
     <ClInclude Include="AuthSheets.h" />
@@ -627,6 +633,8 @@
     <ClInclude Include="ProductUpdatesPromptSheet.h" />
     <!-- header-only, WinRT-free: tools/plan-change-tests.cpp runs it -->
     <ClInclude Include="PlanChange.h" />
+    <!-- header-only, WinRT-free: tools/trial-question-tests.cpp runs it -->
+    <ClInclude Include="TrialQuestion.h" />
     <ClInclude Include="PlanChangeSheet.h" />
     <!-- header-only, WinRT-free: tools/client-limit-notice-tests.cpp runs it -->
     <ClInclude Include="ClientLimitNotice.h" />

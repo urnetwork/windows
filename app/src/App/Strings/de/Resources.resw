@@ -25122,8 +25122,8 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
   <data name="plan_change_bank_confirm" xml:space="preserve">
-    <value>Deine Bank möchte diese Zahlung bestätigen. Schließe das im Browser ab und komm dann hierher zurück.</value>
-    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+    <value>Schließe diese Zahlung im Browser ab und komm dann hierher zurück.</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.</comment>
   </data>
   <data name="plan_change_credit" xml:space="preserve">
     <value>Wir haben {} für die ungenutzten Tage deines Monats abgezogen.</value>
@@ -25252,10 +25252,6 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="plan_terms_first_year_billed_today" xml:space="preserve">
     <value>{0} werden heute für dein erstes Jahr abgerechnet, danach {1}/Jahr. Jederzeit kündbar.</value>
     <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
-  </data>
-  <data name="plan_terms_first_year_price" xml:space="preserve">
-    <value>{0} im ersten Jahr, danach {1}/Jahr. Jederzeit kündbar.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.one" xml:space="preserve">
     <value>{0} Tag gratis, danach {1}/Jahr. Jederzeit kündbar.</value>
@@ -28544,6 +28540,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="purchase_pending_title" xml:space="preserve">
     <value>Fast geschafft.</value>
     <comment>Upgrade: the heading of the overlay shown while a store purchase waits for approval (for example a parent's).</comment>
+  </data>
+  <data name="purchase_refused_try_after" xml:space="preserve">
+    <value>Zu viele Versuche. Du kannst es ab {} wieder versuchen. Es wurde nichts berechnet.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.</comment>
   </data>
   <data name="qr_code_not_found" xml:space="preserve">
     <value>Im Bild wurde kein QR-Code gefunden.</value>
@@ -34090,6 +34090,30 @@ der Welt</value>
   <data name="site_bot_page_skill_git_end" xml:space="preserve">
     <value>Fertig. Das Buch und seine 41 Versionen sind in deinem Repository.</value>
     <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git end.</comment>
+  </data>
+  <data name="site_bot_page_skill_go" xml:space="preserve">
+    <value>Go-Apps</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_1" xml:space="preserve">
+    <value>Schreibt die App in Go, in den Dateien deines Netzwerks</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_2" xml:space="preserve">
+    <value>Baut sie und probiert sie aus</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_3" xml:space="preserve">
+    <value>Sagt dir, wofür sie um Erlaubnis bitten wird</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_ask" xml:space="preserve">
+    <value>Bau mir eine kleine App für meine Notizen.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_end" xml:space="preserve">
+    <value>Sie ist fertig. Du startest sie, und du bestimmst, wer sie öffnen darf.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go end.</comment>
   </data>
   <data name="site_bot_page_skill_mail" xml:space="preserve">
     <value>E-Mail</value>
@@ -45362,6 +45386,34 @@ wie es sein sollte.</value>
   <data name="trial_question_not_now_notice" xml:space="preserve">
     <value>Es wurde nichts berechnet. Du nutzt den kostenlosen Plan.</value>
     <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge" xml:space="preserve">
+    <value>Wenn du jetzt bezahlst, werden {} heute abgebucht, danach jedes Jahr.</value>
+    <comment>Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge_offer" xml:space="preserve">
+    <value>Wenn du jetzt bezahlst, werden {0} heute für das erste Jahr abgebucht, danach {1} jedes Jahr.</value>
+    <comment>Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.</comment>
+  </data>
+  <data name="trial_refused_pay_now" xml:space="preserve">
+    <value>{} jetzt bezahlen</value>
+    <comment>Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_time" xml:space="preserve">
+    <value>Du kannst die kostenlose Testphase ab {} wieder starten.</value>
+    <comment>First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.</comment>
+  </data>
+  <data name="trial_refused_pay_title" xml:space="preserve">
+    <value>Heute {} bezahlen, ohne die kostenlose Testphase?</value>
+    <comment>Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.</comment>
+  </data>
+  <data name="trial_refused_try_after" xml:space="preserve">
+    <value>Die kostenlose Testphase wurde in den letzten 24 Stunden zu oft gestartet. Du kannst sie ab {} wieder starten. Es wurde nichts berechnet, und du hast deine kostenlose Testphase noch.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.</comment>
+  </data>
+  <data name="trial_refused_wait" xml:space="preserve">
+    <value>Auf die kostenlose Testphase warten</value>
+    <comment>Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.</comment>
   </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>Dann verlängert sich UR Pro. Bis dahin kannst du jederzeit kündigen.</value>

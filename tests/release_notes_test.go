@@ -90,6 +90,27 @@ func TestReleaseNotesTheSheetShowsTheNote(t *testing.T) {
 		`catch \(\.\.\.\)`)
 }
 
+// The version a report has to name can be copied as it is shown, in both version
+// sections: the App version row's press opens the note, so Copy sits on the row
+// above it.
+func TestReleaseNotesTheVersionShownIsTheVersionCopied(t *testing.T) {
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	for signature, value := range map[string]string{
+		"void SettingsPage::BuildVersionSection(Panel const& host) {":     "versionValue_",
+		"void SettingsPage::BuildVersionFoldSection(Panel const& host) {": "versionValueFold_",
+	} {
+		body := DefinitionBody(t, "SettingsPage.cpp", settings, signature)
+		ProvideRequire(t, signature, body, value+" = CopyVersionRow(card);")
+	}
+	row := DefinitionBody(t, "SettingsPage.cpp", settings, "TextBlock SettingsPage::CopyVersionRow(Panel const& card) {")
+	signOutRequireInOrder(t, "SettingsPage::CopyVersionRow", row,
+		`ValueActionRow\(card, Loc\("version_info"\), Loc\("copy"\), copy\);`,
+		`copy\.Click\(`,
+		`CopyToClipboard\(winrt::to_string\(value\.Text\(\)\)\);`,
+		`snackbar_\.Show\(Loc\("copied"\), InfoBarSeverity::Success\);`,
+		`return value;`)
+}
+
 // Both version sections (About's, and its fold copy at the foot of General)
 // build the App version row in one place, which opens the note and is the
 // plain value row when there is none. The sheet names the running build by the

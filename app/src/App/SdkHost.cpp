@@ -34,6 +34,7 @@
 #include "Ids.h"
 #include "Localization.h"
 #include "Log.h"
+#include "LogText.h"
 #include "LogUpload.h"
 #include "NetworkSpaceStartup.h"
 #include "Paths.h"
@@ -3382,9 +3383,9 @@ void SdkHost::SetupWalletCallbacks() {
     ssoAttempt_.reset();
     // Matched: say so. The drops above warn and the flow's own answer is
     // silent, so without this line a CONSUMED attempt reads in the log as if
-    // it had died silently (the error value is a bridge token, not a secret).
+    // it had died silently (the error's code alone: a sentence can name the account).
     LogInfo("sdkhost: an sso callback matched the {} sign-in in flight{}", provider,
-            error.empty() ? "" : "; it carried an error: " + error);
+            error.empty() ? "" : "; it carried an error: " + LogCode(error));
     if (!error.empty() || authJwt.empty()) {
       // The api's callback refused: its words, else the provider's own line
       // (SignInRefusalWords). not_configured stays the code, which the sign-in

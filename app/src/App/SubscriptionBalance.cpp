@@ -116,6 +116,7 @@ void SubscriptionBalanceStore::Start() {
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
@@ -159,6 +160,7 @@ void SubscriptionBalanceStore::Stop() {
   if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
@@ -260,6 +262,14 @@ uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt(bool yearly, bool card) 
   return attempt;
 }
 
+uint64_t SubscriptionBalanceStore::BeginPaidAttempt(bool yearly, std::string const& storeId) {
+  const uint64_t attempt = BeginPurchaseAttempt(yearly, /*card=*/true);
+  cardRefusals_.Credit(attempt);
+  cardReportAttempt_ = attempt;
+  cardReportStoreId_ = storeId;
+  return attempt;
+}
+
 void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string const& subscriptionId,
                                                  std::string const& sessionId) {
   if (!sdk_.IsLoggedIn()) return;
@@ -288,9 +298,12 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
                               status == urnet::PurchaseReportStatusAlreadyCredited;
         // a refusal says why: the server's code, and the words for it
         // (incorrect_cvc: the trial's card failed its CVC check; card_declined:
-        // the bank declined the trial's card check)
+        // the bank declined the trial's card check; trial_used and
+        // trial_needs_card: the free trial didn't start)
         const std::optional<PaymentRefusalText> text =
-            result ? PurchaseReportRefusalFor(*result, kPaymentOutcomeUnknownKey) : std::nullopt;
+            result ? PurchaseReportRefusalFor(*result, kPaymentOutcomeUnknownKey,
+                                              urnet::stripeTrialRefusalKey(result))
+                   : std::nullopt;
         const std::string code = text ? result->error->code.value_or(std::string()) : std::string();
         if (text) {
           LogInfo("balance: card payment report: {}, refused: {}", status, code);
@@ -301,7 +314,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
         // names (the server's ledgers key the credit on it), else reportedId
         const std::string storeId =
             result ? urnet::purchaseReportStoreId(result, reportedId) : std::string();
-        queue.TryEnqueue([this, generation, attempt, credited, text, code, storeId] {
+        queue.TryEnqueue([this, generation, attempt, credited, text, code, storeId, result] {
           if (generation != generation_) return;  // a sign-out superseded the attempt
           if (!storeId.empty()) {
             cardReportAttempt_ = attempt;
@@ -316,7 +329,11 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
               Fetch();
               return;
             case CardReportOutcome::Refused:
+              // a free trial that didn't start brings its question along
+              cardRefusalReportAttempt_ = attempt;
+              cardRefusalReport_ = result;
               KeepCardRefusal(attempt, code, *text);
+              ReadTrialAgain();
               return;
             case CardReportOutcome::Confirming:
               return;  // the confirmation poll decides
@@ -492,7 +509,7 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
       "", [this, queue, generation, read](std::optional<urnet::StripePricesResult> result,
                                           std::optional<std::string> err) {
         // sdk callback thread: only marshal
-        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)] {
+        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)]() mutable {
           // a logout superseded this read, or a payment came after it
           if (generation != generation_ || read != trialSerial_) return;
           trialLoading_ = false;
@@ -502,9 +519,9 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
           }
           trialRead_ = true;
           // the sdk's reading: 0 (no trial words) for refused prices or none
-          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
-          if (trialDays == snapshot_.tier.yearlyTrialDays) return;
-          snapshot_.tier.yearlyTrialDays = trialDays;
+          snapshot_.tier.yearlyTrialDays = urnet::stripeYearlyTrialDays(result);
+          snapshot_.tier.trialNoteKey = urnet::stripeTrialNoteKey(result);
+          stripePrices_ = std::move(result);
           Publish();
         });
       });
@@ -515,8 +532,11 @@ void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment(std::optional<std::st
   // the first balance is as old as the first prices
   const bool changed = paidTimeEnd_ && *paidTimeEnd_ != end;
   paidTimeEnd_ = end;
-  if (!changed) return;
-  ++trialSerial_;  // an answer from before the payment is dropped
+  if (changed) ReadTrialAgain();
+}
+
+void SubscriptionBalanceStore::ReadTrialAgain() {
+  ++trialSerial_;  // an answer from before is dropped
   trialLoading_ = false;
   trialRead_ = false;
   FetchStripeTrial();
@@ -732,6 +752,10 @@ std::string SubscriptionBalanceStore::PlanNote(bool yearly, bool card) const {
     LogWarn("balance: the plan's line did not read: {}", e.what());
     return std::string();
   }
+}
+
+std::string SubscriptionBalanceStore::SkipTrialButtonFor(bool yearly, bool card) const {
+  return urnet::stripeSkipTrialButton(stripePrices_, PlanName(yearly), card);
 }
 
 bool SubscriptionBalanceStore::AsksBeforeSignOut() const {

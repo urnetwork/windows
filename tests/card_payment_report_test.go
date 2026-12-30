@@ -84,14 +84,14 @@ func TestBalanceStoreKeepsTheCardRefusalPastTheSheet(t *testing.T) {
 		"if(!subscriptionId.empty()){args.subscription_id=subscriptionId;}elseif(!sessionId.empty()){args.session_id=sessionId;}else{return;}",
 		"constuint32_tgeneration=generation_;",
 		"sdk_.api().reportStripePurchase(",
-		`result?PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey):std::nullopt;`,
+		`result?PurchaseReportRefusalFor(*result,kPaymentOutcomeUnknownKey,urnet::stripeTrialRefusalKey(result)):std::nullopt;`,
 		"conststd::stringstoreId=result?urnet::purchaseReportStoreId(result,reportedId):std::string();",
-		"queue.TryEnqueue([this,generation,attempt,credited,text,code,storeId]{",
+		"queue.TryEnqueue([this,generation,attempt,credited,text,code,storeId,result]{",
 		"if(generation!=generation_)return;",
 		"if(!storeId.empty()){cardReportAttempt_=attempt;cardReportStoreId_=storeId;}",
 		"switch(CardReportOutcomeFor(credited,text.has_value())){",
 		"caseCardReportOutcome::Credited:cardRefusals_.Credit(attempt);ClearCardRefusal();Fetch();return;",
-		"caseCardReportOutcome::Refused:KeepCardRefusal(attempt,code,*text);return;",
+		"caseCardReportOutcome::Refused:cardRefusalReportAttempt_=attempt;cardRefusalReport_=result;KeepCardRefusal(attempt,code,*text);ReadTrialAgain();return;",
 		"caseCardReportOutcome::Confirming:return;")
 	if strings.Contains(report, "error->message") {
 		t.Error("SubscriptionBalanceStore::ReportCardPayment reads the refusal's message itself")
@@ -144,8 +144,8 @@ func TestACardPaymentBesideAPlanWaitsForItsCredit(t *testing.T) {
 		trialCardSheetBody(t, "void UpgradeSheet::BeginCheckout("),
 		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly(),true);")
 	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
-	if card := strings.Count(sheet, "StartConfirmationPolling(true);"); card != 4 {
-		t.Errorf("BalanceSheets.cpp: %d waits for a card payment say so, not 4", card)
+	if card := strings.Count(sheet, "StartConfirmationPolling(true);"); card != 5 {
+		t.Errorf("BalanceSheets.cpp: %d waits for a card payment say so, not 5", card)
 	}
 	if coin := strings.Count(sheet, "StartConfirmationPolling();"); coin != 1 {
 		t.Errorf("BalanceSheets.cpp: %d other waits, not the paid invoice's 1", coin)
@@ -175,7 +175,7 @@ func TestUpgradeSheetShowsAKeptRefusalWhenGetProOpens(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForCheckout", checkout,
 		"autosheet=Make(root,sdk,balance,invoice,false);",
 		"balance.ClearCardRefusal();",
-		"sheet->BeginCheckout();")
+		"sheet->BeginCheckout(skipTrial);")
 	invoice := trialCardSheetBody(t, "std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(")
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForInvoice", invoice,
 		"autosheet=Make(root,sdk,balance,invoice,false);",
