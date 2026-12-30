@@ -151,7 +151,8 @@ func TestSidecarMailSentBefore(t *testing.T) {
 	page := gapsSource(t, name)
 	refused := MemberBody(t, name, page, "void AddRefused(std::vector<kit::Item>& told) {")
 	ProvideRequireOrder(t, "AddRefused", refused, `"MAIL_SENT_BEFORE"`, `Say("mail_sent_before"`,
-		"held_.sent_before_ms", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();", "return;",
+		"held_.sent_before_ms", "kit::Tone::Danger", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();",
+		".text = true", "return;",
 		`Loc("burner_not_sent")`)
 }
 
@@ -202,4 +203,13 @@ func TestSidecarHiddenTexts(t *testing.T) {
 	for _, screen := range []string{"Bot/RunScreen.cpp", "Bot/RemoteScreen.cpp"} {
 		ProvideRequire(t, screen, gapsSource(t, screen), "hidden_.Open(entryIds);")
 	}
+}
+
+// A service that may not get what a session read ends the run in the app's words, and the id of
+// that yes is on no screen.
+func TestSidecarServiceModelRefused(t *testing.T) {
+	ProvideRequire(t, "BotWords.cpp", gapsSource(t, "Bot/BotWords.cpp"),
+		`failedId == urnet::SidecarThreadFailedServiceModel) return Loc("bot_run_failed_limited");`)
+	ProvideRequire(t, "DisclosureText.cpp", gapsSource(t, "Settings/DisclosureText.cpp"),
+		`text.id.starts_with("limited:")`)
 }
