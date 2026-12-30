@@ -2573,6 +2573,7 @@ winrt::fire_and_forget SettingsPage::SaveLogsToFile() {
     snackbar_.Show(Loc("no_log_files_found"), InfoBarSeverity::Warning);
     co_return;
   }
+  std::filesystem::path destination;
   try {
     winrt::Windows::Storage::Pickers::FileSavePicker picker;
     // A WinUI 3 desktop picker has no implicit owner window; without this it
@@ -2586,18 +2587,38 @@ winrt::fire_and_forget SettingsPage::SaveLogsToFile() {
 
     auto file = co_await picker.PickSaveFileAsync();
     if (!file) co_return;  // cancelled; not a failure
-    // the log with every link in it reduced (LogExport.h); saving over the log itself is refused
-    if (!logexport::CopyWithoutLinks(source, std::filesystem::path{std::wstring{file.Path()}})) {
-      throw std::runtime_error("the log could not be copied");
-    }
-    snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);
+    destination = std::filesystem::path{std::wstring{file.Path()}};
   } catch (const std::exception& e) {
     LogWarn("settings: save logs failed: {}", e.what());
     snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+    co_return;
   } catch (...) {
     LogWarn("settings: save logs failed");
     snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+    co_return;
   }
+
+  // nothing rotates the log, so it can be long: read and masked off the ui thread, and the
+  // window is not held there
+  auto weak = w_.get_weak();
+  auto queue = w_.DispatcherQueue();
+  self = nullptr;
+  co_await winrt::resume_background();
+  bool saved = false;
+  try {
+    // masked as every platform's export is (LogExport.h); saving over the log itself is refused
+    saved = logexport::CopyMasked(source, destination,
+                                  [](const std::string& text) { return urnet::maskLogText(text); });
+    if (!saved) LogWarn("settings: save logs failed: the log could not be copied");
+  } catch (const std::exception& e) {
+    LogWarn("settings: save logs failed: {}", e.what());
+  }
+  queue.TryEnqueue([weak, saved] {
+    auto window = weak.get();
+    if (!window) return;
+    window->settings().snackbar_.Show(Loc(saved ? "save_logs" : "something_went_wrong"),
+                                      saved ? InfoBarSeverity::Success : InfoBarSeverity::Error);
+  });
 }
 
 // Attach the service's logs to a feedback report the server has already
