@@ -459,6 +459,7 @@ void AddPreviews(Areas& areas) {
            {"agents", "agents"},
            {"agents", "models"},
            {"agents", "memory"},
+           {"agents", "skills"},
            {"agents", "default_mentor"}}) {
     urnet::SidecarShellRow row;
     row.id = id;

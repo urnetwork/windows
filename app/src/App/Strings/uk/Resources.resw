@@ -21757,6 +21757,30 @@
     <value>{} хв тому</value>
     <comment>Compact relative-time label with an abbreviated minutes unit ("7m ago"), shown by the windows and linux stats formatters for events 1-59 minutes old. The argument is the elapsed minutes. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
   </data>
+  <data name="missing_commands" xml:space="preserve">
+    <value>Відсутні команди</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The name of the switch that turns the report on. It is off at first.</comment>
+  </data>
+  <data name="missing_commands_failed" xml:space="preserve">
+    <value>Не вдалося прочитати звіт про відсутні команди.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. In place of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_line" xml:space="preserve">
+    <value>Якщо скрипт просить команду, якої в нас немає, повідомляти URnetwork її назву й кількість таких випадків. Сам скрипт не надсилається ніколи.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The line of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_other" xml:space="preserve">
+    <value>Інші, без назв</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Last in a list of names, before a number: how often a command was missing whose name isn't public. Its name isn't sent.</comment>
+  </data>
+  <data name="missing_commands_sent" xml:space="preserve">
+    <value>Надіслано {}</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that a report said. {date} is a day, such as Dec 22, 2026.</comment>
+  </data>
+  <data name="missing_commands_waiting" xml:space="preserve">
+    <value>Очікує надсилання</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that the next report will say.</comment>
+  </data>
   <data name="mock_location_active" xml:space="preserve">
     <value>Синхронізація: {}</value>
     <comment>Status shown while the device location is being synced with a provider. The argument is the provider's city or country.</comment>
@@ -33338,6 +33362,70 @@
     <value>З поверненням: знижка {0}% на перший місяць до {1}</value>
     <comment>Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.</comment>
   </data>
+  <data name="skill_library_alone_unread" xml:space="preserve">
+    <value>Не вдалося прочитати бібліотеку навичок.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. In place of the library's switch, or of what a search finds in it.</comment>
+  </data>
+  <data name="skill_library_coming" xml:space="preserve">
+    <value>Завантаження</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: on its way to this device.</comment>
+  </data>
+  <data name="skill_library_delete_body" xml:space="preserve">
+    <value>Нові сеанси не використовуватимуть її, і ви зможете завантажити її знову. Ваші власні навички залишаться.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Under the question skill_library_delete_title.</comment>
+  </data>
+  <data name="skill_library_delete_title" xml:space="preserve">
+    <value>Видалити бібліотеку навичок?</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The question before the library is deleted from this device.</comment>
+  </data>
+  <data name="skill_library_error_agent" xml:space="preserve">
+    <value>Цей застосунок запустив агент, тому змінити це тут не можна. Закрийте застосунок, відкрийте його самі та спробуйте ще раз.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Why a change wasn't made: an AI agent started this app, and only a person may change this.</comment>
+  </data>
+  <data name="skill_library_failed_download" xml:space="preserve">
+    <value>Не вдалося завантажити</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its last download failed. Over the reason, beside a button that tries again.</comment>
+  </data>
+  <data name="skill_library_from" xml:space="preserve">
+    <value>Зі SkillHub, URnetwork їх не читала</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The heading over what was found there.</comment>
+  </data>
+  <data name="skill_library_line.one" xml:space="preserve">
+    <value>Нові сеанси можуть використовувати {} посібник зі SkillHub: агенти відкривають його, коли він потрібен для роботи. Пошук відбувається на цьому пристрої, і ніхто в URnetwork його не читав.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line.few" xml:space="preserve">
+    <value>Нові сеанси можуть використовувати {} посібники зі SkillHub: агенти відкривають їх, коли вони потрібні для роботи. Пошук у них відбувається на цьому пристрої, і ніхто в URnetwork їх не читав.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line.many" xml:space="preserve">
+    <value>Нові сеанси можуть використовувати {} посібників зі SkillHub: агенти відкривають їх, коли вони потрібні для роботи. Пошук у них відбувається на цьому пристрої, і ніхто в URnetwork їх не читав.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line.other" xml:space="preserve">
+    <value>Нові сеанси можуть використовувати {} посібника зі SkillHub: агенти відкривають їх, коли вони потрібні для роботи. Пошук у них відбувається на цьому пристрої, і ніхто в URnetwork їх не читав.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line_unknown" xml:space="preserve">
+    <value>Нові сеанси можуть використовувати посібники зі SkillHub: агенти відкривають їх, коли вони потрібні для роботи. Пошук у них відбувається на цьому пристрої, і ніхто в URnetwork їх не читав.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title, while it isn't known how many guides there are.</comment>
+  </data>
+  <data name="skill_library_not_here" xml:space="preserve">
+    <value>Немає на цьому пристрої</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: nobody wanted it on this device yet, or the person deleted it. Beside a button that downloads it.</comment>
+  </data>
+  <data name="skill_library_owned" xml:space="preserve">
+    <value>Уже є</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. At the end of a found skill's row, in place of the button Get: the person has a skill of this name.</comment>
+  </data>
+  <data name="skill_library_title" xml:space="preserve">
+    <value>Бібліотека навичок</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The name of the switch that lets the agents of new sessions use the library, and of the same switch of one session on its agent's page (T8).</comment>
+  </data>
+  <data name="skill_library_waiting" xml:space="preserve">
+    <value>Очікування Wi-Fi</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its download waits for a connection that costs nothing by the byte.</comment>
+  </data>
   <data name="skills_an_hour" xml:space="preserve">
     <value>{} за годину</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".</comment>
@@ -33510,9 +33598,33 @@
     <value>У цьому випуску немає рекомендованих навичок</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.</comment>
   </data>
+  <data name="skills_none_found" xml:space="preserve">
+    <value>Серед рекомендованих навичок за запитом «{}» нічого не знайдено.</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Over what is found there: none of the skills that URnetwork chose for this release matches. {query} is what was searched for.</comment>
+  </data>
   <data name="skills_open" xml:space="preserve">
     <value>Відкрити імпорт</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
+  </data>
+  <data name="skills_own" xml:space="preserve">
+    <value>Ваші навички</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. The heading over the person's own skills, which their agents find on every device of theirs.</comment>
+  </data>
+  <data name="skills_own_failed" xml:space="preserve">
+    <value>Не вдалося прочитати ваші навички.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, or over what was read before.</comment>
+  </data>
+  <data name="skills_own_none" xml:space="preserve">
+    <value>Власних навичок ще немає</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, where the person has none.</comment>
+  </data>
+  <data name="skills_own_remove_body" xml:space="preserve">
+    <value>Навичка зникне з усіх ваших пристроїв, і ваші агенти більше її не знайдуть. Це не можна скасувати.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the question models_remove_title, before one of the person's own skills is removed.</comment>
+  </data>
+  <data name="skills_own_remove_failed" xml:space="preserve">
+    <value>Навичку не видалено. Спробуйте ще раз.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the name of a skill that is still there.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
     <value>Вставте репозиторій, посилання чи архів</value>
