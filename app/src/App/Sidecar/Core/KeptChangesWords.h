@@ -27,6 +27,7 @@ inline const char* KeptChangeErrorKey(std::string_view error) {
   if (error == "moved") return "unsent_error_moved";
   if (error == "waits") return "unsent_error_waits";
   if (error == "holder_offline") return "unsent_error_holder_offline";
+  if (error == "no_room") return "unsaved_queue_full";
   if (error == "folder") return "unsent_error_folder";
   if (error == "unsure") return "unsent_error_unsure";
   if (error == "update_required") return "ur_older_than_app";

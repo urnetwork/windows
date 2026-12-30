@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Programs/SkillParts.h"
 #include "Sidecar/Areas/Programs/SkillSamples.h"
 #include "Sidecar/Areas/Programs/TimeParts.h"
+#include "Sidecar/Areas/Settings/SkillLibrary.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -73,7 +74,10 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
                                         .failed = failed,
                                         .unavailable = {},
                                         .notAllowed = std::wstring{Loc("models_not_allowed")}}));
-    if (snapshot && HasContent(*snapshot)) AddRelease(items, *snapshot);
+    if (snapshot && HasContent(*snapshot)) {
+      AddRelease(items, *snapshot);
+      AddLibrary(items, *snapshot);
+    }
     Show(std::move(items));
   }
 
@@ -110,7 +114,9 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
                                            Act([query](const Controller& c) { c.setSearch(query); });
                                          }}});
     if (now.match_count == 0) {
-      items.push_back({.key = "none", .part = kit::Note{Say("search_none_found", InSentence(now.search))}});
+      // where SkillHub's stand under it, it speaks of the release's alone
+      const char* none = ShowsLibrary(now) ? "skills_none_found" : "search_none_found";
+      items.push_back({.key = "none", .part = kit::Note{Say(none, InSentence(now.search))}});
     }
     kit::Sections sections{.totalCount = now.skill_count};
     for (const auto& category : ValuesOf(now.categories)) {
@@ -127,9 +133,43 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
             .supporting = NameText(skill.summary),
             .end = skill.has_update    ? kit::End::Chip(Loc("skills_update_available"), kit::Tone::Info)
                    : skill.is_imported ? kit::End::Go(Loc("programs_imported"))
-                   : notYet            ? kit::End::Go()
-                                       : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
+                   : notYet || skill.price_per_hour_nano_usd == 0
+                       // 0 is no price to tell, not one of nothing
+                       ? kit::End::Go()
+                       : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
             .press = [this, key = skill.key] { context().open({"T55", key}); }};
+  }
+
+  // Not without a search, nor where the library isn't on this device.
+  static bool ShowsLibrary(const Snapshot& now) {
+    return now.library_read && now.library_read->state != urnet::SidecarReadUnavailable;
+  }
+  // What the search finds in SkillHub's library. Every word of a skill is its author's.
+  void AddLibrary(std::vector<kit::Item>& items, const Snapshot& now) {
+    if (!ShowsLibrary(now)) return;
+    items.push_back({.key = "library-title", .part = kit::SectionTitle{Loc("skill_library_from")}});
+    kit::Item read = PartReadItem("library-read", now.library_read,
+                                  {.empty = std::wstring{Say("search_none_found", InSentence(now.search))},
+                                   .failed = std::wstring{Loc("skill_library_alone_unread")}});
+    std::get<kit::Read>(read.part).inCard = true;
+    items.push_back(std::move(read));
+    kit::Group group;
+    for (const auto& skill : ValuesOf(now.library_skills)) group.rows.push_back(RowOf(skill));
+    if (!group.rows.empty()) items.push_back({.key = "library", .part = std::move(group)});
+  }
+  kit::Row RowOf(const urnet::SidecarLibrarySkill& skill) {
+    const hstring problem = settings::SkillLibraryProblem(skill.error_id, skill.error_text);
+    kit::End end = kit::End::Act({.label = Loc("skills_get"), .run = [this, key = skill.key] {
+                                    Act([key](const Controller& c) { c.copyLibrarySkill(key); });
+                                  }});
+    if (skill.getting) end = kit::End::Busy(Loc("skills_get"));
+    if (skill.is_owned) end = kit::End::Value(Loc("skill_library_owned"));
+    return {.key = "library-" + skill.key,
+            .title = NameText(skill.name),
+            .supporting = RowLines({NameText(skill.description),
+                                    FactsLine({PathText(skill.repository), NameText(skill.license)}), problem}),
+            .end = std::move(end),
+            .says = skill.is_owned ? Loc("skill_library_owned") : problem};
   }
 
   const std::shared_ptr<KeptText> search_ = std::make_shared<KeptText>();
@@ -264,7 +304,8 @@ class SkillGetScreen final
                        .code = true,
                        .whole = true,
                        .supporting = FactsLine({winrt::to_hstring(skill.commit), DateWords(skill.date)})}}};
-    if (gets) {
+    // 0 is no price to tell, not one of nothing: a review tells it, or says what is wrong
+    if (gets && skill.price_per_hour_nano_usd != 0) {
       group.rows.push_back({.key = "price",
                             .title = PerHourText(skill.price_per_hour_nano_usd),
                             .whole = true,
@@ -390,6 +431,14 @@ void AddSkills(Areas& areas) {
   AddBotPreview(areas, "programs.skills", {}, MakesSample<SkillsScreen>(SampleSkills()));
   AddBotPreview(areas, "programs.skills-failed", {}, MakesSample<SkillsScreen>(SampleFailedSkills()));
   AddBotPreview(areas, "programs.skills-not-yet", {}, MakesSample<SkillsScreen>(SampleSkillsNotYet()));
+  const auto addSearch = [&areas](const char* name, const char* state) {
+    AddBotPreview(areas, name, {}, MakesSample<SkillsScreen>(SampleSkillSearch(state)));
+  };
+  addSearch("programs.skills-library", urnet::SidecarReadContent);
+  addSearch("programs.skills-library-loading", urnet::SidecarReadLoading);
+  addSearch("programs.skills-library-none", urnet::SidecarReadEmpty);
+  addSearch("programs.skills-library-failed", urnet::SidecarReadFailed);
+  addSearch("programs.skills-library-away", urnet::SidecarReadUnavailable);
   const auto add = [&areas](const char* name, urnet::SidecarSkillGetSnapshot sample, bool edits = false) {
     AddBotPreview(areas, name, {}, [sample = std::move(sample), edits](const ScreenContext& context) {
       auto screen = std::make_shared<SkillGetScreen>(context, sample.skill.has_value());

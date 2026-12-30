@@ -82,6 +82,9 @@ func TestEmailChangeSheetRunsTheFlow(t *testing.T) {
 			"renderedCodes_ = flow_->CodesGeneration();",
 		}},
 		{"class SdkEmailChangeSession", []string{
+			"void ReadEmail(std::function<void(std::string)> done) override {",
+			"sdk_.api().getNetworkUser(",
+			"email = urnet::networkUserEmailSignIn(result->network_user);",
 			"void Cancel() override {",
 			"authEmailChangeCancel(",
 			"sdk_.api().authEmailChangeAndRecheck(args,",

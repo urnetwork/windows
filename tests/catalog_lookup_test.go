@@ -300,9 +300,6 @@ var catalogUnscannedTaggedKeyReasons = map[string]string{
 	"limit_help_verify":             sidecarLimitReason,
 	"limit_help_wait":               sidecarLimitReason,
 	"limit_help_wait_plan":          sidecarLimitReason,
-
-	"unsaved_queue_full": "nothing here writes a file through the storage's queue, and no view controller " +
-		"passes its refusal on (EVS_QUEUE_FULL)",
 }
 
 const sidecarLimitReason = "a limit's sentence or its help, which the sdk hands out by its key " +
@@ -316,34 +313,7 @@ const cryptoPaySdkLineReason = "a coin's line the sdk hands out by its key " +
 
 // Keys tagged windows that the app no longer looks up, each with why, until the
 // store moves windows to deprecated for them and the catalogs are regenerated.
-var catalogRetiredTaggedKeyReasons = map[string]string{
-	"upd_manual_install_message": "it calls a download in the user's folder verified and tells the user " +
-		"to run it after a declined elevation; an installed copy now retries through the update helper, " +
-		"and a portable copy's download is described as checked against GitHub's SHA-256",
-	"sso_sign_in_timed_out": "the browser sign-in sheet said it when the browser approval's five minutes " +
-		"were up; the approval was removed (owner, 2026-12-09) and the sheet keeps only its paste flow",
-	"delete_account_save_first": "it stands where the readable copy can't be taken out; this app always can, and says " +
-		"delete_account_take_out_first (SettingsSheets.cpp)",
-	"team_wait_leave":   "it said that a waiting device can't be refused yet; it can now (TeamWaitingScreen.cpp)",
-	"cloud_setup_empty": "a build that isn't a release says cloud_setup_test_version, and every other one has clouds to offer",
-	"compute_storage_move_files": "it named a command that takes the files home; the card of the plan's end has a button " +
-		"for that (Storage/StorageLines.cpp AddPlanEnd)",
-	"storage_move_offer_no_way_back": "a storage in our cloud can come home again, so nothing says that it can't",
-	"storage_move_blocked_repo_admin": "the sdk no longer writes it: the way out of a holder makes the device that takes the " +
-		"storage an admin, and storage_home_offer_admin says so before the yes",
-	"storage_back_pick":            "a folder and a file each have a button of their own here (StorageBringBackScreen.cpp)",
-	"burner_cleanup_contacts":      "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",
-	"burner_cleanup_contacts_here": "Windows gives a desktop app no address book to read (MailToolsScreen.cpp)",
-	"burner_files_stay":            "a reply takes the files along",
-	"burner_attach_other_device":   "every device sends files",
-	"burner_reply_from_category":   "a category's address answers",
-	"compute_tier_raise":           "the app raises the cap itself: compute_paygo_raise (Compute)",
-	"plans_limit_reached":          "a plan at its limit says plan_limit_title and when it goes on (RunCards.cpp)",
-	"browser_fill_connect_button":  "a button of the browser's own extension",
-	"auto_approvals_history":       "the list has what the check asked about too (AutoApprovalsScreen.cpp)",
-	"auto_approvals_none":          "the list has what the check asked about too: auto_approvals_none_decided (AutoApprovalsScreen.cpp)",
-	"auto_approvals_today":         "two numbers stand in its place: what was approved today and what was asked (AutoApprovalsScreen.cpp)",
-}
+var catalogRetiredTaggedKeyReasons = map[string]string{}
 
 // The words of sidecar screens that are not in the app yet, by the prefix of
 // their keys, each with the area that adds them. The store has them before the

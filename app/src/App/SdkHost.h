@@ -974,6 +974,12 @@ class SdkHost {
   // account whose phrase was never confirmed as saved offers Show recovery
   // phrase once signed in.
   //
+  // The network signed in to, "" for none.
+  std::string SignedInNetworkId();
+  // The network signed in now, else the one that signed in last: whose new
+  // recovery phrase the window shows (newaccount::ShowsNewPhrase). "" for none,
+  // and for a token that doesn't say. In memory only. Any thread.
+  std::string LastSignInNetworkId();
   // Signed in to the account whose phrase is unconfirmed.
   bool RecoveryPhraseUnconfirmed();
   // Show recovery phrase's call: the sdk's keyed regenerateSeedphrase, which
@@ -4327,6 +4333,12 @@ class SdkHost {
   mutable std::mutex newAccountMutex_;
   std::optional<newaccount::Record> newAccount_;
   std::string newAccountHostName_;
+  // A sign-in was let in with the network token `byJwt`: its network is the one
+  // that signed in last from here on, though the client step may still fail and
+  // leave its person on the sign-in page (LastSignInNetworkId).
+  void NoteSignIn(const std::string& byJwt);
+  // behind newAccountMutex_
+  std::string lastSignInNetworkId_;
   // A sign-up answered the network token `byJwt`: saved at once, a
   // recovery-phrase account's phrase marked unconfirmed.
   void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed);

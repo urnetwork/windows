@@ -478,6 +478,12 @@ class LoginPage {
   std::unique_ptr<urnw::LoginCarousel> carousel_;
   bool presentationActive_ = false;
   std::shared_ptr<urnw::SeedphraseDisplaySheet> seedphraseSheet_;
+  // a new account's phrase while another sheet holds the window (the crash
+  // question's, say): ShowSeedphraseSheet again in a moment
+  void WaitForSheet(std::string seedphrase);
+  void DropWaitingSeedphrase();
+  std::string waitingSeedphrase_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer seedphraseRetry_{nullptr};
   std::shared_ptr<urnw::BrowserSignInSheet> browserSignInSheet_;
   std::shared_ptr<urnw::NetworkServerSheet> networkServerSheet_;
   std::shared_ptr<urnw::VlessSheet> vlessSheet_;

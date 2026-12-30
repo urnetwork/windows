@@ -88,6 +88,8 @@ std::wstring PartText(StorageSays says, const SaidLine& line, const SaidPlace& p
       return InSentence(ButtonText(line.button_word_id));
     case StorageSays::Place:
       return InSentence(place.name.empty() ? Loc("app_name") : place.name);
+    case StorageSays::From:
+      return InSentence(place.from.empty() ? Loc("app_name") : place.from);
   }
   return {};
 }

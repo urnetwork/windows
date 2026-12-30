@@ -5,6 +5,7 @@
 
 #include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/SkillLibrary.h"
 
 namespace urnw::sidecar {
 
@@ -20,6 +21,7 @@ void AddSettings(Areas& areas) {
   settings::AddConnections(areas);
   settings::AddCalendars(areas);
   settings::AddMemory(areas);
+  settings::AddSkillLibrary(areas);
   settings::AddAssistants(areas);
   settings::AddRecordErase(areas);
   settings::AddPrivacy(areas);

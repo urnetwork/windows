@@ -67,6 +67,14 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	if !strings.Contains(page, "(!compared && version->text_state_id == urnet::SidecarStorageConflictTextNone)") {
 		t.Error("a text that can't be read is offered again without a word")
 	}
+	// each reason why nothing was done has its own words: a full device's was told as "That didn't
+	// work", which the person can only try again
+	words := DefinitionBody(t, "KeptChangesWords.h", StripComments(ReadAppSource(t, "Sidecar/Core/KeptChangesWords.h")), "inline const char* KeptChangeErrorKey(")
+	for _, id := range eachOf(t, sdkSource(t, "sidecar_storage_conflicts.go"), `(?m)^\s*SidecarStorageConflictError\w+\s*=\s*"(\w+)"`) {
+		if id != "failed" && !strings.Contains(words, `if (error == "`+id+`") return "`) {
+			t.Errorf("a choice can end with %q, which KeptChangeErrorKey doesn't know", id)
+		}
+	}
 	// the text of a file is text
 	if !strings.Contains(page, ".title = winrt::to_hstring(version.text), .code = true") {
 		t.Error("a version's text isn't drawn as it is")

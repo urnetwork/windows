@@ -137,6 +137,7 @@ func TestTheServerIsAskedOnlyWhenTheSignInScreenShows(t *testing.T) {
 	signOutRequireInOrder(t, "MainWindow::ApplyAuthState",
 		functionBody(window, "void MainWindow::ApplyAuthState("),
 		regexp.QuoteMeta("HomeNav().Visibility(showHome && !accountSignInOpen_ ? Visibility::Visible : Visibility::Collapsed);"),
+		regexp.QuoteMeta("ApplyDeletedNetwork(!showHome);"),
 		regexp.QuoteMeta("ApplyLoginRoot();"))
 }
 

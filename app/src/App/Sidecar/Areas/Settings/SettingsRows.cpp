@@ -37,6 +37,7 @@ hstring RowTitle(const std::string& id) {
   if (id == "assistants") return Loc("assistants_title");
   if (id == "models") return Loc("models_title");
   if (id == "memory") return Loc("amp_memory");
+  if (id == "skills") return Loc("skills_kind_skills");
   if (id == "default_mentor") return Loc("amp_default");
   return {};
 }

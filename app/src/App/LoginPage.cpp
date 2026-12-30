@@ -158,6 +158,7 @@ LoginPage::~LoginPage() {
   if (rateLimitTimer_) rateLimitTimer_.Stop();
   if (finishSignInTimer_) finishSignInTimer_.Stop();
   if (signUpTimer_) signUpTimer_.Stop();
+  if (seedphraseRetry_) seedphraseRetry_.Stop();
   // the create form's referral code field goes with the page
   try {
     CloseBonusEntry();
@@ -506,6 +507,7 @@ void LoginPage::ResetToInitialStep() {
   createFlow_->Reset();
   verifyFlow_->Reset();
   instantFlow_->Reset();
+  DropWaitingSeedphrase();
   ShowLoginStep(LoginStep::Initial);
   // a server switch is another space, with its own connection region
   RefreshConnectingFrom();
@@ -2206,6 +2208,7 @@ void LoginPage::OnSeedphraseSubmit(IInspectable const&, RoutedEventArgs const&) 
 // dismissed sheet cannot leave a signed-in account nobody can ever recover.
 
 void LoginPage::OnCreateInstantAccount(IInspectable const&, RoutedEventArgs const&) {
+  if (!waitingSeedphrase_.empty()) return;  // the last account's shows first
   SetInitialLoginError(hstring());
   w_.InstantTermsCheck().IsChecked(false);
   w_.InstantTermsCheck().IsEnabled(true);
@@ -2324,14 +2327,34 @@ void LoginPage::ShowPreviewSeedphraseSheet() {
   ShowSeedphraseSheet(kTestVector);
 }
 
+void LoginPage::WaitForSheet(std::string seedphrase) {
+  waitingSeedphrase_ = std::move(seedphrase);
+  if (!seedphraseRetry_) {
+    seedphraseRetry_ = w_.DispatcherQueue().CreateTimer();
+    seedphraseRetry_.Interval(std::chrono::seconds(1));
+    seedphraseRetry_.IsRepeating(false);
+    seedphraseRetry_.Tick([weak = w_.get_weak()](auto const&, auto const&) {
+      auto self = weak.get();
+      if (!self) return;
+      auto& page = self->login();
+      if (page.waitingSeedphrase_.empty()) return;
+      page.ShowSeedphraseSheet(std::exchange(page.waitingSeedphrase_, std::string()));
+    });
+  }
+  seedphraseRetry_.Stop();
+  seedphraseRetry_.Start();
+}
+
+void LoginPage::DropWaitingSeedphrase() {
+  if (seedphraseRetry_) seedphraseRetry_.Stop();
+  waitingSeedphrase_.assign(waitingSeedphrase_.size(), '\0');
+  waitingSeedphrase_.clear();
+}
+
 winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(std::string seedphrase) {
   if (w_.sheetOpen()) {
-    // Nothing else can be open on this screen, but if it somehow is, the
-    // account must not be silently abandoned with its phrase unread.
-    Sdk().DiscardInstantAccount();
-    instantFlow_->PhraseLost();
-    RenderInstantStep();
-    ShowLoginErrorFor(LoginStep::Instant, Loc("something_went_wrong"));
+    // the account exists, and this is its only sign-in
+    WaitForSheet(std::move(seedphrase));
     co_return;
   }
   auto self = w_.get_strong();
@@ -2450,8 +2473,10 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   // A switch re-derives the Api and the LocalState, so the flow starts over on
   // whatever the new server says about this client, with that server's sign-in
   // services: the screen shows them, so that server is asked which are off.
+  // Without a switch nothing starts over: an account that is being made goes on,
+  // and its phrase, which waits for this sheet to go, shows next.
   ShowSignInMethods(signInShows_);
-  ResetToInitialStep();
+  if (switched) ResetToInitialStep();
 }
 
 // ---- Account menu (iOS Shared/Views/AccountMenu.swift) ----------------------

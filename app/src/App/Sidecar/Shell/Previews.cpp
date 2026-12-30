@@ -432,7 +432,7 @@ void AddPreviews(Areas& areas) {
   bar.holder_name = "laptop";
   bar.destination_name = "desktop";
   bar.action_id = "move";
-  bar.screen_id = "storage";
+  bar.screen_id = "storage_move";
   shell.shell.bar = std::move(bar);
   Areas::Preview needsYou = shell;
   needsYou.shell.bar.reset();
@@ -459,6 +459,7 @@ void AddPreviews(Areas& areas) {
            {"agents", "agents"},
            {"agents", "models"},
            {"agents", "memory"},
+           {"agents", "skills"},
            {"agents", "default_mentor"}}) {
     urnet::SidecarShellRow row;
     row.id = id;

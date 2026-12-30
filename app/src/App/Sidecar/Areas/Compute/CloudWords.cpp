@@ -101,6 +101,8 @@ hstring CloudErrorWords(const std::string& errorId, const std::string& text, con
   if (errorId == urnet::SidecarCloudErrorSignIn) return Loc("cloud_error_sign_in");
   if (errorId == urnet::SidecarCloudErrorSignInEnded) return Loc("cloud_error_sign_in_ended");
   if (errorId == urnet::SidecarCloudErrorOtherAccount) return Loc("cloud_error_other_account");
+  if (errorId == urnet::SidecarCloudErrorUnchecked) return Loc("cloud_unchecked_title");
+  if (errorId == urnet::SidecarCloudErrorOtherMember) return Loc("ur_other_sign_in");
   if (errorId == urnet::SidecarCloudErrorHoldsStore) return Loc("cloud_error_holds_store");
   if (errorId == urnet::SidecarCloudErrorReplaced) return Loc("sign_in_replaced");
   if (errorId == urnet::SidecarCloudErrorEnroll) return Loc("cloud_error_enroll");

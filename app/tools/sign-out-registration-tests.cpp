@@ -480,6 +480,13 @@ struct SdkHost {
   struct SavedNewAccount { std::string byJwt; bool phraseUnconfirmed = false; };
   std::vector<SavedNewAccount> savedNewAccounts;
   std::vector<std::string> newAccountEvents;
+  // the network that signed in last (NewAccountSignIn.h ShowsNewPhrase)
+  std::mutex newAccountMutex_;
+  std::string lastSignInNetworkId_;
+  void NoteSignIn(const std::string&);
+  std::string LastSignInNetworkId();
+  std::string SignedInNetworkId();
+  std::string StoredClaimsJwt() const { return local.networkJwt.empty() ? local.clientJwt : local.networkJwt; }
   void SaveNewAccountSignIn(const std::string& byJwt, bool phraseUnconfirmed) {
     savedNewAccounts.push_back({byJwt, phraseUnconfirmed});
     newAccountEvents.push_back("saved " + byJwt);
@@ -724,6 +731,12 @@ struct AppController {
     for (auto& callback : pending) callback();
   }
 };
+
+// a token here is its network's name
+std::optional<std::string> JwtClaimString(const std::string& jwt, const char* claim) {
+  if (jwt.empty() || std::string_view(claim) != "network_id") return std::nullopt;
+  return jwt;
+}
 
 // Exact current production bodies, supplied by the Go test driver.
 #include "sign-out-registration-source.inc"
@@ -1587,6 +1600,51 @@ void TestACodeThatEndedThePasswordSaysSo() {
   }
 }
 
+// A network asks for a new recovery phrase and signs out before its answer. The
+// sign-in page shows it until another network signs in, also where that one's
+// sign-in then fails or it signs out again: its person would read another
+// account's phrase.
+void TestANewPhraseIsNotShownAfterAnotherNetworksSignIn() {
+  for (int since = 0; since < 5; ++since) {
+    SdkHost host;
+    host.SignIn("asking");
+    host.NoteSignIn(host.StoredClaimsJwt());  // RegenerateSeedphrase
+    const auto shown = [&] {
+      return urnw::newaccount::ShowsNewPhrase("asking", host.LastSignInNetworkId());
+    };
+    Check(shown(), "a new phrase is shown to the network that asked for it");
+    const auto before = host.signOutRun_.Epoch();
+    host.Logout();
+    if (since == 0) {
+      host.Start("other");
+      Check(host.requests.size() == 1 && !shown(),
+            "not from the moment another network's sign-in is let in, though it waits for the sign-out");
+    }
+    host.SignOutTail();
+    if (since != 0) Check(!host.IsLoggedIn() && shown(), "it is shown on the sign-in page after its sign-out");
+    if (since == 0) {
+      host.Answer(1, {}, "kind:outcome_unknown");
+      Check(!host.IsLoggedIn() && !shown(), "nor on the sign-in page after that sign-in failed");
+    } else if (since == 1) {
+      host.SignIn("other");
+      Check(host.IsLoggedIn() && !shown(), "not while another network is signed in");
+      host.Logout();
+      host.SignOutTail();
+      Check(!host.IsLoggedIn() && !shown(), "nor on the sign-in page after that one's sign-out");
+    } else if (since == 2) {
+      host.Start("");
+      Check(!shown(), "not after a sign-in whose token doesn't say who it is");
+    } else if (since == 3) {
+      host.Start("asking");
+      host.Answer(1, {}, "kind:outcome_unknown");
+      Check(shown(), "the same network's failed sign-in ends nothing");
+    } else {
+      host.RegisterNetworkClient("other", [](AuthResult) {}, before);
+      Check(shown(), "a sign-in that a sign-out retired is no sign-in");
+    }
+  }
+}
+
 // The device's client stays on the disk, so it is asked for without the right to
 // administer the account, and one that has it is not kept.
 void TestTheDevicesClientAdministersNothing() {
@@ -1765,6 +1823,7 @@ int main(int argc, char** argv) {
   TestARefusedSignInShowsTheServersWords();
   TestAFailedClientStepKeepsTheNetworkForItsRetry();
   TestACodeThatEndedThePasswordSaysSo();
+  TestANewPhraseIsNotShownAfterAnotherNetworksSignIn();
   TestTheDevicesClientAdministersNothing();
   TestAnAccountSignInLeavesTheDeviceAsItIs();
   TestAnAccountSignInThatWasClosedChangesNothing();

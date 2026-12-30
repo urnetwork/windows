@@ -22,6 +22,7 @@ hstring GitRefusalWords(const std::string& id, const std::string& hostName,
   if (id == urnet::SidecarGitRefusedAddressNotSsh) return Loc("git_refused_address_not_ssh");
   if (id == urnet::SidecarGitRefusedCantRead) return Loc("git_refused_cant_read");
   if (id == urnet::SidecarGitRefusedDevice) return Loc("git_refused_device");
+  if (id == urnet::SidecarGitRefusedHostKnown) return Loc("git_refused_host_known");
   if (id == urnet::SidecarGitRefusedHostUnknown) return Loc("git_refused_host_unknown");
   if (id == urnet::SidecarGitRefusedKeyNotPrivate) return Loc("git_refused_key_not_private");
   if (id == urnet::SidecarGitRefusedKeyPassphrase) return Loc("git_refused_key_passphrase");
@@ -37,6 +38,7 @@ hstring GitRefusalWords(const std::string& id, const std::string& hostName,
   if (id == urnet::SidecarGitRefusedOff) return Loc("git_refused_off");
   if (id == urnet::SidecarGitRefusedOwnConnection) return Loc("git_refused_own_connection");
   if (id == urnet::SidecarGitRefusedOwnOff) return Loc("git_refused_own_off");
+  if (id == urnet::SidecarGitRefusedOwnUnneeded) return Loc("git_refused_own_unneeded");
   if (id == urnet::SidecarGitRefusedPolicyUnread) return Loc("git_refused_policy_unread");
   if (id == urnet::SidecarGitRefusedUnavailable) return Loc("git_refused_unavailable");
   if (id == urnet::SidecarGitRefusedUnreachable) return Loc("git_refused_unreachable");

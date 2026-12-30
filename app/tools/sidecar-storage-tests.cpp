@@ -1,7 +1,8 @@
 // Executable spec for what the pages over Storage work out for themselves: what the ids of the
 // changes that aren't in the storage say, and what a choice there asks first
 // (App/Sidecar/Core/KeptChangesWords.h), and how the sdk's lines and buttons of a move are
-// drawn (StorageLineWords.h).
+// drawn (StorageLineWords.h), and what is said and offered of a storage in an enclave
+// (StorageEnclaveWords.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-storage-tests.cpp -o /tmp/t
 //   /tmp/t
@@ -50,6 +51,7 @@ void TestKeptChangesWords() {
   for (const char* id : {"moved", "waits", "holder_offline", "folder", "unsure", "failed"}) {
     CHECK(Is(KeptChangeErrorKey(id), std::string("unsent_error_") + id));
   }
+  CHECK(Is(KeptChangeErrorKey("no_room"), "unsaved_queue_full"));
   CHECK(!KeptChangeErrorKey(""));
   CHECK(Is(KeptChangeErrorKey(kNew), "unsent_error_failed"));
   CHECK(Is(KeptChangeErrorKey("update_required"), "ur_older_than_app"));
@@ -167,6 +169,9 @@ void TestStorageLines() {
   CHECK(size && size->says[0] == StorageSays::Name && size->says[1] == StorageSays::Size && !size->counted);
   const StorageLineWords* days = StorageLineWordsOf("storage_end_days");
   CHECK(days && days->counted && days->says[0] == StorageSays::Count && days->says[1] == StorageSays::Nothing);
+  // what was moved is freed where it comes from
+  const StorageLineWords* freeing = StorageLineWordsOf("storage_move_freeing");
+  CHECK(freeing && freeing->says[0] == StorageSays::Name && freeing->says[1] == StorageSays::From);
   CHECK(!StorageLineWordsOf(kNew) && !StorageLineWordsOf(""));
   for (const StorageLineWords& words : kStorageLineWords) {
     CHECK(StorageLineWordsOf(words.id) == &words);
@@ -217,7 +222,9 @@ void TestStorageEnclaveWords() {
   CHECK(Is(StorageEnclaveErrorKey("enclave_store_done"), "enclave_reopen_error_again"));
   CHECK(Is(StorageEnclaveErrorKey("enclave_store_late"), "enclave_reopen_error_again"));
   CHECK(Is(StorageEnclaveErrorKey("CLOUD_EVIDENCE"), "enclave_reopen_error_evidence"));
-  CHECK(!StorageEnclaveErrorKey("") && !StorageEnclaveErrorKey(kNew));
+  CHECK(Is(StorageEnclaveErrorKey("CLOUD_OTHER_HOLDER"), "storage_other_holder_kept"));
+  // the machines' page has the words for the cloud's own refusals
+  CHECK(!StorageEnclaveErrorKey("") && !StorageEnclaveErrorKey("CLOUD_DENIED") && !StorageEnclaveErrorKey(kNew));
 }
 
 }  // namespace

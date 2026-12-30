@@ -24,6 +24,7 @@ enum class StorageSays {
   Amount,    // nano_usd
   Button,    // the words of button_word_id
   Place,     // where the storage goes to
+  From,      // where it comes from
 };
 
 struct StorageLineWords {
@@ -99,7 +100,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_closed", {StorageSays::Name}},
     {"storage_move_copying"},
     {"storage_move_depositing", {StorageSays::Names}},
-    {"storage_move_freeing", {StorageSays::Name, StorageSays::Place}},
+    {"storage_move_freeing", {StorageSays::Name, StorageSays::From}},
     {"storage_move_freeing_here", {StorageSays::Name}},
     {"storage_move_device_progress", {StorageSays::Size, StorageSays::Total}},
     {"storage_move_done", {StorageSays::Size, StorageSays::Place}},
@@ -179,6 +180,7 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_part_done_urnetwork"},
     {"storage_part_moving", {StorageSays::Name}},
     {"storage_part_moving_urnetwork"},
+    {"storage_ready", {StorageSays::Size, StorageSays::Name}},
     {"storage_stays_devices", {StorageSays::Names}},
     {"storage_stays_devices_device", {StorageSays::Name, StorageSays::Names}},
     {"storage_stays_devices_unnamed"},

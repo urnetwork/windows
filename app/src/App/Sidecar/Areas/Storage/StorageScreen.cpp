@@ -115,6 +115,7 @@ hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
     return Say("storage_moving_waits", InSentence(moving.holder_name));
   }
   if (moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed) return Loc("storage_moving_waits_unnamed");
+  if (moving.state_id == urnet::SidecarStorageMovingFinishes) return Loc("storage_finishing_writes");
   return Loc("storage_moving");
 }
 
