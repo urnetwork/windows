@@ -28,6 +28,7 @@
 #include "Sidecar/Areas/Settings/HarnessFiles.h"
 #include "Sidecar/Areas/Settings/RecordErase.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -639,7 +640,7 @@ class RunScreen final : public Screen {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
       // nothing that was kept opens before the person's yes
       storage::EnclaveActs acts = storage::ActsOf(enclave_);
-      acts.move = [this] { context().follow(Section::Account, {{"ST3", ""}, {"ST7", ""}}); };
+      acts.move = [this] { context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}}); };
       storage::AddEnclave(items, context(), view_.enclave.get(), std::move(acts));
       // it may cost money until the person deletes it, so it stands here until it is gone
       if (view_.unfinished && 0 < view_.unfinished->unfinished_count) {

@@ -267,7 +267,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     if (page_ == Page::Home) AddActNotice(items);
     // over the read, which fails while the enclave is locked
     EnclaveActs acts = ActsOf(enclave_);
-    acts.move = [this] { context().open({"ST7", ""}); };
+    acts.move = [this] { context().open({"ST7", kMoveToDevice}); };
     AddEnclave(items, context(), enclaveNow_.get(), std::move(acts));
     AddOnlyDevice(
         items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); },
