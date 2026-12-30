@@ -124,7 +124,8 @@ func TestDialogDismissHoldsWhatWouldBeLost(t *testing.T) {
 		{"Top200ClaimSheet.cpp", "void Top200ClaimSheet::Build(", "self->CloseNow();"},
 		{"Top200ClaimSheet.cpp", "void Top200ClaimSheet::Build(", "returnself&&self->StepBack();"},
 		{"BalanceSheets.cpp", "void UpgradeSheet::Build(",
-			"return!self||(self->page_!=Page::Checkout&&!self->paidRefund_.Unsaved());"},
+			"return!self||(self->page_!=Page::Checkout&&!self->paidRefund_.Unsaved()&&" +
+				"!trialquestion::HoldsSheet(self->trialView_,std::chrono::steady_clock::now()-self->answeringSince_));"},
 	} {
 		body := DefinitionBody(t, held.file, StripComments(ReadAppSource(t, held.file)), held.function)
 		if !strings.Contains(sessionsCode(body), held.want) {

@@ -100,6 +100,16 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 			"redeeming_ = true;", "stillWorking_.Start();", "sdk_.api().redeemBalanceCodeAndClassify("}},
 		{"BalanceSheets.cpp", "void RedeemCodeSheet::ApplyResult(", []string{
 			"redeeming_ = false;", "stillWorking_.Stop();"}},
+		// the answer to the trial question, which holds the upgrade sheet: under
+		// its ring
+		{"BalanceSheets.cpp", "void UpgradeSheet::Build(", []string{
+			"trialPanel_.Children().Append(trialRing_);", "trialPanel_.Children().Append(trialStillWorking_.Line());"}},
+		{"BalanceSheets.cpp", "void UpgradeSheet::ApplyTrialQuestion(", []string{
+			"if (!trialquestion::Answering(view)) {", "trialStillWorking_.Stop();",
+			"} else if (!trialquestion::Answering(trialView_)) {", "trialStillWorking_.Start();",
+			"trialView_ = std::move(view);"}},
+		{"BalanceSheets.cpp", "void UpgradeSheet::LeaveTrialQuestion(", []string{
+			"trialStillWorking_.Stop();", "EndTrialQuestion();"}},
 	} {
 		body := functionBody(sources[c.file], c.signature)
 		if body == "" {
@@ -128,6 +138,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 		{"ApiKeysPage.h", "StillWorkingLine stillWorking_;", 1},
 		{"BittensorKeySheets.h", "StillWorkingLine stillWorking_;", 2},
 		{"BalanceSheets.h", "StillWorkingLine stillWorking_;", 1},
+		{"BalanceSheets.h", "StillWorkingLine trialStillWorking_;", 1},
 		{"SettingsPage.h", "urnw::StillWorkingLine feedbackStillWorking_;", 1},
 	} {
 		header := StripComments(ReadAppSource(t, c.file))

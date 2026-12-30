@@ -2575,14 +2575,14 @@ void MainWindow::EnsureOnboarding() {
     actions.finish = [weak] {
       if (auto self = weak.get()) self->HideOnboarding();
     };
-    actions.startCheckout = [weak](bool yearly, std::string const& method) {
+    actions.startCheckout = [weak](bool yearly, std::string const& method, bool skipTrial) {
       auto self = weak.get();
       if (!self) return;
       // a coin opens its invoice instead of the card checkout (crypto-pay §6.3)
       if (urnw::cryptopay::IsCoin(method)) {
         self->ShowCryptoCheckout(method);
       } else {
-        self->ShowUpgradeCheckout(yearly);
+        self->ShowUpgradeCheckout(yearly, skipTrial);
       }
     };
     actions.redeemCode = [weak] {
@@ -2797,10 +2797,10 @@ void MainWindow::NoteConnected() {
 
 // The upgrade sheet opened straight on the checkout for the plan the
 // onboarding page picked (its own products page would only ask again).
-winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
+winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly, bool skipTrial) {
   if (SignsInFirst()) {  // the server refuses this guest's payment (ShowUpgradeSheet)
-    DivertGuestToConversion([weak = get_weak(), yearly] {
-      if (auto self = weak.get()) self->ShowUpgradeCheckout(yearly);
+    DivertGuestToConversion([weak = get_weak(), yearly, skipTrial] {
+      if (auto self = weak.get()) self->ShowUpgradeCheckout(yearly, skipTrial);
     });
     co_return;
   }
@@ -2810,7 +2810,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
   bool guestSignInRequired = false;
   try {
     self->upgradeSheet_ = urnw::UpgradeSheet::CreateForCheckout(
-        Content().XamlRoot(), Sdk(), Balance(), urnw::pages::CryptoInvoice(), yearly);
+        Content().XamlRoot(), Sdk(), Balance(), urnw::pages::CryptoInvoice(), yearly,
+        urnw::cryptopay::kMethodCard, skipTrial);
     co_await self->upgradeSheet_->Dialog().ShowAsync();
     guestSignInRequired = self->upgradeSheet_->GuestSignInRequired();
   } catch (...) {
@@ -2822,8 +2823,8 @@ winrt::fire_and_forget MainWindow::ShowUpgradeCheckout(bool yearly) {
   // the server refused the checkout for a guest network the balance had not
   // reported yet: the conversion, then this checkout once it is done
   if (guestSignInRequired) {
-    self->DivertGuestToConversion([weak = self->get_weak(), yearly] {
-      if (auto self = weak.get()) self->ShowUpgradeCheckout(yearly);
+    self->DivertGuestToConversion([weak = self->get_weak(), yearly, skipTrial] {
+      if (auto self = weak.get()) self->ShowUpgradeCheckout(yearly, skipTrial);
     });
   }
 }

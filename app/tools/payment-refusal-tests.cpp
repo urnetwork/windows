@@ -229,6 +229,20 @@ int main() {
                    PurchaseReportRefusalFor(Report(status, "incorrect_cvc", words), screenKey),
                    std::string("a \"") + status + "\" answer with an error");
     }
+    // a free trial that didn't start took no money: its own line, else the
+    // server's words alone, never under the line that doesn't know
+    for (const char* key : {"checkout_error_trial_used_card", "checkout_error_trial_used_account"}) {
+      CheckRefusal({key, ""}, PurchaseReportRefusalFor(Report("invalid", "trial_used", words), screenKey, key),
+                   std::string("the report's trial_used, ") + key);
+    }
+    for (const char* code : {"trial_used", "trial_needs_card"}) {
+      const auto alone = PurchaseReportRefusalFor(Report("invalid", code, words), screenKey);
+      CheckRefusal({"", words}, alone, std::string("the report's ") + code + " without a line of its own");
+      CheckEq(words, alone ? Narrow(PaymentRefusalMessage(L"", std::wstring(alone->detail.begin(), alone->detail.end()))) : "",
+              std::string(code) + ": the server's words are the line");
+      CheckRefusal({urnw::kPaymentNotChargedKey, ""}, PurchaseReportRefusalFor(Report("invalid", code, ""), screenKey),
+                   std::string("the report's ") + code + " without words");
+    }
     // without an error the confirmation poll decides, as before: an older
     // server's invalid among them
     for (const char* status : {"invalid", "pending", "credited", "already_credited", "wrong_network", ""}) {
@@ -354,6 +368,10 @@ int main() {
     Check(!PurchaseReportRefusalFor(credited, screenKey), "the card payment report's credit is not a refusal");
   }
   // the codes PaymentRefusal.h compares are the sdk's
+  CheckEq(urnet::PurchaseErrorCodeTrialUsed, std::string(urnw::kPurchaseErrorCodeTrialUsed),
+          "trial_used is the sdk's code");
+  CheckEq(urnet::PurchaseErrorCodeTrialNeedsCard, std::string(urnw::kPurchaseErrorCodeTrialNeedsCard),
+          "trial_needs_card is the sdk's code");
   CheckEq(urnet::PurchaseErrorCodeIncorrectCvc, std::string(urnw::kPurchaseErrorCodeIncorrectCvc),
           "incorrect_cvc is the sdk's code");
   CheckEq(urnet::PurchaseErrorCodeCardDeclined, std::string(urnw::kPurchaseErrorCodeCardDeclined),

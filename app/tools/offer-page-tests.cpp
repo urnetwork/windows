@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <format>
 #include <iostream>
+#include <optional>
 #include <string>
 
 #include "PricePresentation.h"
@@ -58,6 +59,13 @@ urnw::OfferView ActiveOffer() {
   offer.expiresAt = "2026-12-24T12:00:00Z";
   return offer;
 }
+
+// urnet::StripePayNowQuestion's price
+struct PayNowQuestion {
+  double price_usd = 0;
+  double renewal_usd = 0;
+  bool first_year = false;
+};
 
 }  // namespace
 
@@ -126,6 +134,28 @@ int main() {
   if (urnw::FormatMoney(OfferPageFor(OfferView{}, standard).firstCharge, "USD") != "$40" ||
       urnw::FormatMoney(OfferPageFor(OfferView{}, regional).firstCharge, "USD") != "$4") {
     Fail("the regular year does not print as $40 and $4");
+  }
+
+  Case("a yes to the question before a year paid without its trial: for its own price and offer alone");
+  {
+    const auto asked = [](const OfferPage& page) {
+      const double renewal = page.offer ? page.renewal : page.firstCharge;
+      return std::optional(PayNowQuestion{page.firstCharge, renewal, page.firstCharge < renewal});
+    };
+    const std::optional<PayNowQuestion> none;
+    const auto regular = asked(OfferPageFor(OfferView{}, standard));
+    const auto offered = asked(OfferPageFor(ActiveOffer(), standard));
+    OfferView dearer = ActiveOffer();
+    dearer.regularYear = 45;
+    if (!urnw::PayNowYesCounts(regular, regular) || !urnw::PayNowYesCounts(offered, offered)) {
+      Fail("the price the question named is not agreed");
+    }
+    if (urnw::PayNowYesCounts(offered, regular)) Fail("$30 with the offer is a yes to $40 without it");
+    if (urnw::PayNowYesCounts(regular, offered)) Fail("$40 without the offer is a yes to the offer");
+    if (urnw::PayNowYesCounts(regular, asked(OfferPageFor(OfferView{}, regional)))) Fail("$40 is a yes to $4");
+    if (urnw::PayNowYesCounts(offered, asked(OfferPageFor(dearer, standard)))) Fail("the later years' price is not in the yes");
+    if (urnw::PayNowYesCounts(regular, none)) Fail("a yes counts with nothing to ask any more");
+    if (urnw::PayNowYesCounts(none, regular)) Fail("a yes counts without a question");
   }
 
   std::cout << gCases << " cases, " << gFailures << " failures\n";

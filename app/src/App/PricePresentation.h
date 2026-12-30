@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 namespace urnw {
@@ -40,6 +41,9 @@ struct PriceTierView {
   // 0, no trial and no trial words, until they answer and when they state
   // none: the app keeps no trial number of its own.
   int64_t yearlyTrialDays = 0;
+  // The line about that trial, a store key (urnet::stripeTrialNoteKey): one per
+  // account and per card, or that this account already had its one. "" for none.
+  std::string trialNoteKey;
 };
 
 // urnet_compute_price_equivalent's answer, as the cards need it (its saving
@@ -129,6 +133,16 @@ inline OfferPage OfferPageFor(const OfferView& offer, const PriceTierView& tier)
   page.renewal = 0 < offer.regularYear ? offer.regularYear : tier.yearly;
   if (!offer.currency.empty()) page.currency = offer.currency;
   return page;
+}
+
+// Whether the yes to the question before a year paid without its refused trial
+// (urnet::StripePayNowQuestion) still counts: `asked` is the question it was given to,
+// `now` the same one at the price the page has by then. No yes to one price, or to one
+// offer, is a yes to another.
+template <typename Question>
+bool PayNowYesCounts(const std::optional<Question>& asked, const std::optional<Question>& now) {
+  return asked && now && asked->price_usd == now->price_usd && asked->renewal_usd == now->renewal_usd &&
+         asked->first_year == now->first_year;
 }
 
 // The store's plan ids and the event vocabulary for a picker selection.
