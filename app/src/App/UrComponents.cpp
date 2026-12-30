@@ -2,6 +2,7 @@
 #include "pch.h"
 
 #include "UrComponents.h"
+#include "Localization.h"  // Localized
 
 #include <chrono>
 #include <string>
@@ -873,6 +874,80 @@ FrameworkElement MakePaneEmptyLine(winrt::hstring const& text) {
   return line;
 }
 
+void TurnByWords(Controls::Border const& words, Controls::ToggleSwitch const& toggle) {
+  words.Tapped([toggle](auto const&, auto const&) {
+    if (toggle.IsEnabled()) toggle.IsOn(!toggle.IsOn());
+  });
+}
+
+void MakeSegmented(Controls::SelectorBar const& bar) {
+  // a contrast theme keeps the system's colours
+  if (!winrt::Windows::UI::ViewManagement::AccessibilitySettings().HighContrast()) {
+    bar.Resources().Insert(winrt::box_value(L"SelectorBarItemBackgroundSelected"),
+                           urnw::colors::MakeBrush(urnw::colors::kChosenSegment));
+    bar.Resources().Insert(winrt::box_value(L"SelectorBarItemPillFill"),
+                           urnw::colors::MakeBrush(winrt::Windows::UI::Color{0, 0, 0, 0}));
+  }
+  bar.SelectionChanged([](Controls::SelectorBar const& sender, auto const&) {
+    const auto chosen = sender.SelectedItem();
+    for (auto const& item : sender.Items()) {
+      if (item != chosen) {
+        item.Icon(nullptr);
+        continue;
+      }
+      Controls::FontIcon check;
+      check.FontFamily(IconFont());
+      check.Glyph(L"\xE73E");
+      check.FontSize(12);
+      item.Icon(check);
+    }
+  });
+}
+
+void SwitchWait::Set(Controls::ToggleSwitch const& toggle, bool working) {
+  if (working && toggle_ == toggle && timer_) return;
+  Stop();
+  if (!toggle || !working) return;
+  toggle_ = toggle;
+  Automation::AutomationProperties::SetHelpText(toggle_, winrt::hstring{urnw::Localized("loading")});
+  timer_ = winrt::Microsoft::UI::Xaml::DispatcherTimer();
+  timer_.Interval(std::chrono::seconds(1));
+  timer_.Tick([this](auto const&, auto const&) {
+    timer_.Stop();
+    const auto cell = toggle_.Parent().try_as<Controls::Grid>();
+    if (!cell) return;
+    ring_ = Controls::ProgressRing();
+    ring_.Width(16);
+    ring_.Height(16);
+    ring_.IsActive(true);
+    ring_.HorizontalAlignment(toggle_.HorizontalAlignment());
+    ring_.VerticalAlignment(VerticalAlignment::Center);
+    Controls::Grid::SetColumn(ring_, Controls::Grid::GetColumn(toggle_));
+    Controls::Grid::SetRow(ring_, Controls::Grid::GetRow(toggle_));
+    Automation::AutomationProperties::SetAccessibilityView(ring_, Automation::Peers::AccessibilityView::Raw);
+    toggle_.Opacity(0);
+    cell.Children().Append(ring_);
+  });
+  timer_.Start();
+}
+
+void SwitchWait::Stop() {
+  if (timer_) timer_.Stop();
+  timer_ = nullptr;
+  if (ring_ && toggle_) {
+    if (const auto cell = toggle_.Parent().try_as<Controls::Grid>()) {
+      uint32_t at = 0;
+      if (cell.Children().IndexOf(ring_, at)) cell.Children().RemoveAt(at);
+    }
+  }
+  ring_ = nullptr;
+  if (toggle_) {
+    toggle_.Opacity(1);
+    Automation::AutomationProperties::SetHelpText(toggle_, {});
+  }
+  toggle_ = nullptr;
+}
+
 PaneSearchRow MakePaneSearchRow(winrt::hstring const& placeholder) {
   PaneSearchRow out;
   out.root = MakePaneRow(MetricByKey(L"UrPaneHeaderHeight", 40));
@@ -905,7 +980,22 @@ PaneSearchRow MakePaneSearchRow(winrt::hstring const& placeholder) {
   Controls::Grid::SetColumn(out.box, 1);
   grid.Children().Append(out.box);
 
-  out.root.Child(grid);
+  // the one search field: full radius, a control's outline, blue while typed in
+  Controls::Border field;
+  field.BorderThickness(ThicknessHelper::FromUniformLength(1));
+  field.CornerRadius(CornerRadiusHelper::FromUniformRadius(16));
+  field.Padding(ThicknessHelper::FromLengths(8, 0, 8, 0));
+  field.Height(32);
+  field.VerticalAlignment(VerticalAlignment::Center);
+  field.BorderBrush(urnw::colors::MakeBrush(urnw::colors::kControlOutline));
+  out.box.GotFocus([field](auto const&, auto const&) {
+    field.BorderBrush(urnw::colors::MakeBrush(urnw::colors::kToggleAccent));
+  });
+  out.box.LostFocus([field](auto const&, auto const&) {
+    field.BorderBrush(urnw::colors::MakeBrush(urnw::colors::kControlOutline));
+  });
+  field.Child(grid);
+  out.root.Child(field);
   return out;
 }
 

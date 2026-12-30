@@ -4561,7 +4561,7 @@ void WalletPage::OnLeaderboardPublicToggled(IInspectable const&, RoutedEventArgs
   const bool requested = w_.LeaderboardPublicToggle().IsOn();
   if (requested == rankingPublic_) return;
   if (settingRankingPublic_) {
-    SetRankingToggle(rankingPublic_);  // one in flight: snap back
+    SetRankingToggle(!rankingPublic_);  // one in flight: it stays where it was put
     return;
   }
   if (!CanCallApi()) {
@@ -4570,13 +4570,13 @@ void WalletPage::OnLeaderboardPublicToggled(IInspectable const&, RoutedEventArgs
     return;
   }
   settingRankingPublic_ = true;
-  w_.LeaderboardPublicToggle().IsEnabled(false);
+  rankingWait_.Set(w_.LeaderboardPublicToggle(), true);
 
   const uint32_t generation =
       BeginFlow(rankingFlow_, kApiTimeoutMs, [weak = w_.get_weak()] {
         if (auto self = weak.get()) {
           self->wallet().settingRankingPublic_ = false;
-          self->LeaderboardPublicToggle().IsEnabled(true);
+          self->wallet().rankingWait_.Set(self->LeaderboardPublicToggle(), false);
           self->wallet().SetRankingToggle(self->wallet().rankingPublic_);
           self->wallet().Notify(Loc("something_went_wrong"), InfoBarSeverity::Error);
         }
@@ -4609,7 +4609,7 @@ void WalletPage::ApplyRankingPublicResult(uint32_t generation, bool ok, bool req
     return;
   }
   settingRankingPublic_ = false;
-  w_.LeaderboardPublicToggle().IsEnabled(true);
+  rankingWait_.Set(w_.LeaderboardPublicToggle(), false);
   if (!ok) {
     // The switch must not keep showing a state the server refused - and the
     // message has to land on the LEADERBOARD's bar, which is the one on screen.
@@ -4697,6 +4697,7 @@ void WalletPage::InitializePointsBoard() {
                                                                    : Board::Protocol);
         }
       });
+  urnw::kit::MakeSegmented(w_.PointsSortBar());
   w_.PointsSortBar().SelectionChanged(
       [weak, alive](SelectorBar const& bar, SelectorBarSelectionChangedEventArgs const&) {
         if (!*alive) return;
@@ -4871,7 +4872,10 @@ void WalletPage::BuildPointsNetworkHost() {
       if (!*alive) return;
       if (auto self = weak.get()) self->wallet().OnPointsPublicToggled();
     });
-    row.trailing.Children().Append(pointsPublicToggle_);
+    // a cell of its own, where the spinner of a slow change stands
+    Grid cell;
+    cell.Children().Append(pointsPublicToggle_);
+    row.trailing.Children().Append(cell);
     host.Children().Append(row.root);
   }
   {
@@ -5270,7 +5274,7 @@ void WalletPage::RenderPointsHeader() {
                                : hstring{});
 
   SetPointsToggle(pointsPublic_);
-  pointsPublicToggle_.IsEnabled(!settingPointsPublic_);
+  pointsPublicWait_.Set(pointsPublicToggle_, settingPointsPublic_);
   pointsPrivateHint_.Visibility(pointsPublic_ ? Visibility::Collapsed : Visibility::Visible);
   // the same switch on the Protocol card
   protocol_->ApplyNamePublic(pointsPublic_, settingPointsPublic_);
@@ -5740,6 +5744,11 @@ void WalletPage::OnPointsPublicToggled() {
   // the handler cannot tell a user flip from the programmatic write that
   // renders the answer, so the write sets a flag and this returns
   if (applyingPointsToggle_) return;
+  // while a change is on its way the switch stands where the person put it
+  if (settingPointsPublic_) {
+    SetPointsToggle(pointsPublic_);
+    return;
+  }
   RequestNamePublic(pointsPublicToggle_.IsOn());
 }
 
@@ -5747,7 +5756,7 @@ void WalletPage::OnPointsPublicToggled() {
 // it is out.
 void WalletPage::SyncNameSwitches() {
   SetPointsToggle(pointsPublic_);
-  if (pointsPublicToggle_) pointsPublicToggle_.IsEnabled(!settingPointsPublic_);
+  pointsPublicWait_.Set(pointsPublicToggle_, settingPointsPublic_);
   protocol_->ApplyNamePublic(pointsPublic_, settingPointsPublic_);
 }
 

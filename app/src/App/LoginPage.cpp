@@ -167,6 +167,8 @@ LoginPage::~LoginPage() {
 }
 
 void LoginPage::Initialize() {
+  urnw::kit::TurnByWords(w_.ProductUpdatesWords(), w_.ProductUpdatesCheck());
+  urnw::kit::TurnByWords(w_.InstantProductUpdatesWords(), w_.InstantProductUpdatesCheck());
   auto queue = w_.DispatcherQueue();
   RefreshConnectingFrom();
 
@@ -418,7 +420,7 @@ void LoginPage::ApplyStrings() {
   w_.InstantHeading().Text(Loc("create_instant_account"));
   w_.InstantExplanationText().Text(Loc("instant_account_explainer"));
   urnw::SetTermsMarkerText(w_.InstantTermsText(), urnw::Localized("terms_checkbox"), 12);
-  w_.InstantProductUpdatesCheck().Content(LocBox("periodic_product_updates"));
+  w_.InstantProductUpdatesLabel().Text(Loc("periodic_product_updates"));
   // after SetTermsMarkerText: it is the inlines that call built which get put
   // back into the content view (see PairTermsLabel)
   urnw::PairTermsLabel(w_.InstantTermsCheck(), w_.InstantTermsText());
@@ -443,7 +445,7 @@ void LoginPage::ApplyStrings() {
   w_.CreatePasswordHint().Text(Loc("password_must_be_at_least_12_characters_long"));
   // tappable terms / privacy links inside the checkbox label
   urnw::SetTermsMarkerText(w_.TermsText(), urnw::Localized("terms_checkbox"), 12);
-  w_.ProductUpdatesCheck().Content(LocBox("periodic_product_updates"));
+  w_.ProductUpdatesLabel().Text(Loc("periodic_product_updates"));
   urnw::PairTermsLabel(w_.TermsCheck(), w_.TermsText());
   w_.BonusCodeBox().Header(LocBox("bonus_referral_code_label"));
   w_.BonusCodeBox().PlaceholderText(Loc("enter_a_bonus_referral_code"));
@@ -1243,8 +1245,7 @@ void LoginPage::SubmitCreate(std::function<void(signup::Answer)> done) {
   };
 
   // the marketing opt-out rides on the create call (absent = opted in)
-  const bool productUpdates = w_.ProductUpdatesCheck().IsChecked() &&
-                              w_.ProductUpdatesCheck().IsChecked().Value();
+  const bool productUpdates = w_.ProductUpdatesCheck().IsOn();
   Sdk().SetProductUpdatesOptOut(!productUpdates);
 
   urnw::CreateNetworkParams params;
@@ -1429,7 +1430,7 @@ void LoginPage::ShowWaitingCreateForm() {
   // itself, whatever the fields show
   w_.CreateNameBox().Text(H(waiting->networkName));
   w_.TermsCheck().IsChecked(true);
-  w_.ProductUpdatesCheck().IsChecked(waiting->productUpdates);
+  w_.ProductUpdatesCheck().IsOn(waiting->productUpdates);
   w_.BonusCodeBox().Text(H(waiting->referralCode));
 }
 
@@ -1439,7 +1440,7 @@ void LoginPage::ShowWaitingInstantForm() {
   // the tick it was sent with: another would be another sign-up, and another
   // account (owner decision 7)
   w_.InstantTermsCheck().IsChecked(true);
-  w_.InstantProductUpdatesCheck().IsChecked(waiting->productUpdates);
+  w_.InstantProductUpdatesCheck().IsOn(waiting->productUpdates);
 }
 
 void LoginPage::RefreshSignUpControls() {
@@ -2232,8 +2233,7 @@ void LoginPage::OnCreateInstantSubmit(IInspectable const&, RoutedEventArgs const
 
 void LoginPage::SubmitInstant(std::function<void(signup::Answer)> done) {
   // the marketing opt-out rides on the create call (absent = opted in)
-  const bool productUpdates = w_.InstantProductUpdatesCheck().IsChecked() &&
-                              w_.InstantProductUpdatesCheck().IsChecked().Value();
+  const bool productUpdates = w_.InstantProductUpdatesCheck().IsOn();
   Sdk().SetProductUpdatesOptOut(!productUpdates);
 
   auto queue = w_.DispatcherQueue();

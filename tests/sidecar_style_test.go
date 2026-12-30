@@ -376,6 +376,7 @@ var guidePalette = strings.Fields(`
 	DCDFE4 E4E7EB E9EBEF F1F3F7 C9CCD1 A9AEB6 4A4D52 5C6066 C8C8C8
 	A0221A 245785 F5C242 734A00 FFC400 6A5100 4F5C00 9C7000 2152E6 1A47CC
 	FFE082 F5B93C FFD76A 6B7280
+	7A7F87 33384A C9D5F2
 	FFFFFF 000000`)
 
 // Tokens of UrColors.h that have a value the guide doesn't: the screens from before
@@ -449,6 +450,9 @@ var olderSizeExceptions = map[string]string{
 	"StatsSheets.cpp radius 4":             "a dot: full",
 	"ReferralCard.cpp radius 3":            "a track: full",
 	"PlanPicker.cpp space 2":               "the chosen plan's edge",
+	"UrComponents.cpp radius 16":           "a search field: full, half of its 32",
+	"App.xaml FontSize 16":                 "the check of a chosen row: an icon",
+	"App.xaml radius 4":                    "a segment, inside its track's 8",
 }
 
 // The screens from before Sidecar take the same type, spaces and corners
@@ -506,7 +510,7 @@ func TestOlderScreensKeepTheGuidesSizes(t *testing.T) {
 // "file words": each is found in its line.
 var paneInsetExceptions = map[string]string{
 	"MainWindow.xaml <muxc:SelectorBar x:Name=\"LeaderboardBoardBar\"": "the bar's items have a side of their own",
-	"MainWindow.xaml <muxc:SelectorBar x:Name=\"PointsSortBar\"":       "the bar's items have a side of their own",
+	"MainWindow.xaml <Border Style=\"{StaticResource UrSegmentTrackStyle}\" Margin=\"12,8,12,0\">": "the points sort's track, in from the pane's edge",
 	"MainWindow.xaml <StackPanel x:Name=\"BonusAppliedChip\"":          "a chip",
 	"MainWindow.xaml <Button x:Name=\"ConnectionsClearFilters\"":       "a small button's own sides",
 	"MainWindow.xaml <Button x:Name=\"InspectorBlockButton\"":          "a small button's own sides",

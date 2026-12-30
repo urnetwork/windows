@@ -121,6 +121,8 @@ struct End {
   hstring spoken;
   // Status: the row opens a page
   bool goes = false;
+  // Switch: its change is on its way. The kit sets it (a row whose switch turns Busy)
+  bool working = false;
 
   // The row opens a page, with what it holds in short where that helps to decide.
   static End Go(hstring value = {}) { return {.kind = Kind::Go, .text = std::move(value)}; }

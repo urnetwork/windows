@@ -925,6 +925,8 @@ class WalletPage {
   PointsStatTile pointsTiles_[3];
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pointsLongestText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch pointsPublicToggle_{nullptr};
+  urnw::kit::SwitchWait pointsPublicWait_;
+  urnw::kit::SwitchWait rankingWait_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pointsPrivateHint_{nullptr};
 };
 

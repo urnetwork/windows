@@ -86,6 +86,7 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"ShowLine":      catalogLookupPlain,
 	"AddMissing":    catalogLookupPlain, // what a takeout lacks, now or once it's done (Sidecar/Areas/Storage/TakeoutScreen.cpp)
 	"metric":        catalogLookupPlain,
+	"choice":        catalogLookupPlain, // a calendar's two connections (Sidecar/Areas/Settings/CalendarsScreen.cpp)
 	"door":          catalogLookupPlain, // the Connect page's fold doors (ConnectPage.cpp)
 	"boolRow":       catalogLookupPlain,
 	"numRow":        catalogLookupPlain,

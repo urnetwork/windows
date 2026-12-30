@@ -14,6 +14,7 @@
 #include "Localization.h"
 #include "Log.h"
 #include "ProFeaturesNoticeText.h"
+#include "SettingsSheets.h"  // rows::Lookup
 #include "Sidecar/Shell/Words.h"  // CountText
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"  // RelativeTime, the sessions screen's "Last used" words; FormatLocalDateTime
@@ -222,12 +223,15 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
   searchPanel_.Children().Append(search_);
   StackPanel filters;
   filters.Orientation(Orientation::Horizontal);
-  filters.Spacing(16);
+  filters.Spacing(4);
   filterAll_ = MakeFilter(managedevices::kFilterAll);
   filterConnected_ = MakeFilter(managedevices::kFilterConnected);
   filters.Children().Append(filterAll_);
   filters.Children().Append(filterConnected_);
-  searchPanel_.Children().Append(filters);
+  Border filterTrack;
+  filterTrack.Style(rows::Lookup(L"UrSegmentTrackStyle"));
+  filterTrack.Child(filters);
+  searchPanel_.Children().Append(filterTrack);
   matchText_ = MakeLine(hstring{}, 12, colors::MutedBrush());
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
       matchText_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
@@ -410,6 +414,7 @@ void ManageDevicesSheet::RenderSearch(managedevices::Status const& status) {
 RadioButton ManageDevicesSheet::MakeFilter(const char* filter) {
   RadioButton button;
   button.GroupName(L"manage-devices-filter");
+  button.Style(rows::Lookup(L"UrSegmentStyle"));
   button.Checked([weak = weak_from_this(), filter](auto const&, auto const&) {
     if (auto self = weak.lock(); self && !self->closed_ && !self->drawing_) {
       self->sdk_.FilterManagedDevices(filter);

@@ -220,6 +220,7 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
   // Send follows the sdk's rule for the form (ApplyFeedbackSendButton), so each
   // edit of the text or the rating reads it again
   window.FeedbackText().TextChanged([this](auto const&, auto const&) { ApplyFeedbackSendButton(); });
+  urnw::kit::TurnByWords(window.FeedbackIncludeLogsWords(), window.FeedbackIncludeLogs());
   window.FeedbackRating().ValueChanged(
       [this](auto const&, auto const&) { ApplyFeedbackSendButton(); });
 }
@@ -237,9 +238,9 @@ void SettingsPage::ApplyStrings() {
   w_.SupportIntroText().Text(Loc("site_app_support_intro"));
   w_.FeedbackRating().Caption(Loc("how_are_we_doing"));
   w_.FeedbackText().Header(LocBox("anything_else"));
-  // The box shipped with no content whatsoever - an unlabelled tick offering to
+  // The control shipped with no words whatsoever - an unlabelled tick offering to
   // upload the user's logs. The string existed the whole time.
-  w_.FeedbackIncludeLogs().Content(LocBox("feedback_include_logs"));
+  w_.FeedbackIncludeLogsLabel().Text(Loc("feedback_include_logs"));
   // The primary action's label ("Send", or "Sending…" while the request is out;
   // ApplyFeedbackSendButton owns both): the one way to submit this form is
   // never nameless to a screen reader.
@@ -652,9 +653,13 @@ void SettingsPage::BuildAppearanceRow(Panel const& host) {
   appearanceBar_.Items().Append(appearanceDark_);
   appearanceBar_.Items().Append(appearanceLight_);
   appearanceBar_.Items().Append(appearanceAuto_);
+  kit::MakeSegmented(appearanceBar_);
   appearanceBar_.SelectionChanged(
       [this](SelectorBar const&, SelectorBarSelectionChangedEventArgs const&) { OnAppearanceChanged(); });
-  column.Children().Append(appearanceBar_);
+  Border appearanceTrack;
+  appearanceTrack.Style(Lookup(L"UrSegmentTrackStyle"));
+  appearanceTrack.Child(appearanceBar_);
+  column.Children().Append(appearanceTrack);
 
   TextBlock note;
   note.Style(Lookup(L"UrRowNoteStyle"));
@@ -3014,7 +3019,7 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
       urnet::feedbackSendArgsForForm(text, FeedbackRatingValue(w_), sentEmailReason);
   if (!args) return;
   const bool attachLogs =
-      w_.FeedbackIncludeLogs().IsChecked() && w_.FeedbackIncludeLogs().IsChecked().Value();
+      w_.FeedbackIncludeLogs().IsOn();
   const int64_t sentRating = args->star_count;  // for feedback.submitted
   const std::string sentText = text;
 
@@ -3070,7 +3075,7 @@ void SettingsPage::OnSendFeedback(IInspectable const&, RoutedEventArgs const&) {
           page.settingsSnackbar().Show(Loc("thanks_for_the_feedback"),
                                        InfoBarSeverity::Success);
           self->FeedbackText().Text(L"");
-          self->FeedbackIncludeLogs().IsChecked(false);
+          self->FeedbackIncludeLogs().IsOn(false);
           if (attachLogs && !feedbackId.empty()) page.UploadLogs(feedbackId);
         });
       });

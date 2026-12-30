@@ -33,6 +33,9 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 		"kBorder":            "#29101010",
 		"kBorderStrong":      "#3D101010",
 		"kControlOutline":    "#59101010",
+		"kControlOff":        "#7A7F87",
+		"kSwitchThumb":       "#F1F3F7",
+		"kChosenSegment":     "#C9D5F2",
 		"kFocusRing":         "#0039DE",
 		"kPillFill":          "#E9EBEF",
 		"kSnackbarFill":      "#101010",
@@ -103,6 +106,10 @@ func TestLightPaletteAsReviewed(t *testing.T) {
 	light := map[string]string{}
 	for _, match := range themeBrushPattern.FindAllStringSubmatch(themeDictionary(t, appXaml, "Light"), -1) {
 		light[match[1]] = match[2]
+	}
+	// and the controls' own keys (TestControlsHaveOneLook)
+	for key, value := range controlsDictionary(t, appXaml, "Light") {
+		light[key] = value
 	}
 	for key, want := range map[string]string{
 		"AccentButtonBackground":                  "#2A60FF",

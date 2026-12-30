@@ -162,6 +162,9 @@ ConnectPage::~ConnectPage() {
 }
 
 void ConnectPage::Initialize() {
+  urnw::kit::MakeSegmented(w_.ProvideModeBar());
+  urnw::kit::MakeSegmented(w_.ConnectionModeBar());
+  urnw::kit::MakeSegmented(w_.ConnectionsVerdictBar());
   BuildCharts();
   BuildHero();
   WireDrawerFeeds();

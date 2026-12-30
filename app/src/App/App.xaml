@@ -51,14 +51,6 @@
                             <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
-                            <!-- brand blue switch on-state, darkening as the buttons do -->
-                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#638BFC" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#5C81E9" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#597CE0" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#33638BFC" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#638BFC" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#5C81E9" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#597CE0" />
                             <!-- the primary text, white (the dark theme review): the
                                  default foreground every unstyled TextBlock and
                                  control text in the app picks up -->
@@ -70,33 +62,6 @@
                                  this key is what that setter reads. -->
                             <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_regular.ttf#PP Neue Montreal</FontFamily>
 
-                            <!-- URTextInput (android ui/components/URTextInput.kt) is not
-                                 a filled box: it is a transparent field over a 1dp
-                                 HorizontalDivider, at rest the control outline (white
-                                 at 35%, 3.2:1; the dark theme review), BlueMedium while
-                                 focused and Transparent when disabled, with the
-                                 placeholder in the faint text (#989898) and the text
-                                 itself LightGray. Every text field in the app is that
-                                 component, so these go on the theme resources rather
-                                 than a single style. -->
-                            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59FFFFFF" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59FFFFFF" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#638BFC" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
-                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
-                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#989898" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#989898" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#989898" />
-                            <!-- WinUI thickens the underline to 2px on focus; android
-                                 keeps 1dp and only changes its colour -->
-                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
-                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
 
                             <!-- NavigationView paints its own content-area layer
                                  OVER the root grid's brand background, and in
@@ -192,34 +157,8 @@
                             <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#1C1C1C" />
                             <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#F5C242" />
 
-                            <!-- SelectorBar selection, two channels in one hue. The
-                                 stock selected state is ONE channel: a 3px underline
-                                 (PART_SelectionVisual, styled by SelectorBarItemPill)
-                                 filled from SelectorBarItemPillFill, which defaults to
-                                 AccentFillColorDefaultBrush - the SYSTEM accent,
-                                 #4CC2FF in dark, off-palette (the same key that
-                                 painted the Get started button). The underline stays
-                                 but moves to the brand action blue #638BFC - the one
-                                 action colour here (URButton PRIMARY, the toggle
-                                 on-state, the focused field underline) - and the
-                                 selected item gains a 15% wash of the same blue, so
-                                 the active segment of the verdict filter and the
-                                 ledger tabs reads at a glance: shape + fill, the
-                                 two-channel selection rule kit::SetPaneListRowSelected
-                                 documents for pane rows. WinUI 2.2 template facts
-                                 (generic.xaml): the SelectedNormal state sets
-                                 PART_ContainerRoot's Background from
-                                 SelectorBarItemBackgroundSelected and the root carries
-                                 ControlCornerRadius, so the wash is a 4px pill;
-                                 SelectedPointerOver and SelectedPressed touch only the
-                                 text, so the wash survives hover and press. Colour
-                                 keys only - the template, its keyboard navigation and
-                                 its automation peers stay stock, so the 44px row
-                                 metrics and the UIA tree are unchanged. The wash
-                                 literal must stay byte-identical to
-                                 UrBlueMediumSubtleBrush in the palette block: theme
-                                 dictionaries are parsed before that block, so the
-                                 brush cannot be referenced from here. -->
+                            <!-- tabs: the chosen one's line and wash (a segmented bar
+                                 has its own, urnw::kit::MakeSegmented) -->
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#638BFC" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#26638BFC" />
                             <!-- the action blue's hover and press (UrActionButtonTemplate):
@@ -268,31 +207,8 @@
                             <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
                             <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2A60FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#2152E6" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1A47CC" />
-                            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#332A60FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2A60FF" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#2152E6" />
-                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#1A47CC" />
                             <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#101010" />
                             <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/pp_neue_montreal_regular.ttf#PP Neue Montreal</FontFamily>
-                            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59101010" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59101010" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2A60FF" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlForeground" Color="#101010" />
-                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#101010" />
-                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#101010" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5C6066" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5C6066" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5C6066" />
-                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
-                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
                             <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
                             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
                             <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
@@ -323,6 +239,8 @@
                             <SolidColorBrush x:Key="InfoBarErrorSeverityIconBackground" Color="#E5351D" />
                             <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#E9EBEF" />
                             <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#734A00" />
+                            <!-- tabs: the chosen one's line and wash (a segmented bar
+                                 has its own, urnw::kit::MakeSegmented) -->
                             <SolidColorBrush x:Key="SelectorBarItemPillFill" Color="#2A60FF" />
                             <SolidColorBrush x:Key="SelectorBarItemBackgroundSelected" Color="#262A60FF" />
                             <!-- the action blue darkens under the pointer and the press,
@@ -340,6 +258,205 @@
                             <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#29101010" />
                             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#29101010" />
                             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#29101010" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+                <!-- ===== the controls (mmm/DESIGNSTYLE.md "Controls") =====
+                     One look for each kind, given to the platform's own controls
+                     through their theme keys, so they keep their keyboard,
+                     automation and high contrast. Off is a filled track
+                     ("Control off") without an edge; the thumb is the same on and
+                     off; a blue part darkens under the pointer and the press, a
+                     part that is off takes the words' colour at 8% and 12%; what
+                     isn't available is the same at 38%. A contrast theme gets
+                     none of these keys, so each control keeps the system's colours:
+                     its dictionary has only the brushes this app's own templates
+                     name. -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#67FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#6DFFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffDisabled" Color="#22FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#638BFC" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#61638BFC" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#638BFC" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#61FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#61FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobStrokeOn" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#67FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#6DFFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#22FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#638BFC" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" Color="#61638BFC" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#638BFC" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#101010" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#101010" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" Color="#61101010" />
+                            <SolidColorBrush x:Key="SliderTrackFill" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#67FFFFFF" />
+                            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#6DFFFFFF" />
+                            <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#22FFFFFF" />
+                            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#638BFC" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#61638BFC" />
+                            <SolidColorBrush x:Key="SliderThumbBackground" Color="#638BFC" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#5C81E9" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#597CE0" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#61638BFC" />
+                            <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="#638BFC" />
+                            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#638BFC" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#22FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#61FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#989898" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#989898" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#989898" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="#61989898" />
+                            <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#989898" />
+                            <SolidColorBrush x:Key="UrControlWordsBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="UrControlEdgeBrush" Color="#59FFFFFF" />
+                            <SolidColorBrush x:Key="UrChoiceCheckBrush" Color="#638BFC" />
+                            <SolidColorBrush x:Key="UrChoiceHoverBrush" Color="#242424" />
+                            <SolidColorBrush x:Key="UrChosenSegmentBrush" Color="#33384A" />
+                            <SolidColorBrush x:Key="UrOnChosenBrush" Color="#FFFFFF" />
+                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+                            <x:Double x:Key="CheckBoxBorderThickness">2</x:Double>
+                            <x:Double x:Key="SliderHorizontalThumbWidth">16</x:Double>
+                            <x:Double x:Key="SliderHorizontalThumbHeight">16</x:Double>
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#7A7F87" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#72767D" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#6D7279" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOffDisabled" Color="#617A7F87" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#612A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#61F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#61F1F3F7" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobStrokeOn" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#7A7F87" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#72767D" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#6D7279" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#617A7F87" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" Color="#612A60FF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" Color="#61FFFFFF" />
+                            <SolidColorBrush x:Key="SliderTrackFill" Color="#7A7F87" />
+                            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#72767D" />
+                            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#6D7279" />
+                            <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#617A7F87" />
+                            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#612A60FF" />
+                            <SolidColorBrush x:Key="SliderThumbBackground" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#2152E6" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#1A47CC" />
+                            <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#612A60FF" />
+                            <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#59101010" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#59101010" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2A60FF" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#22101010" />
+                            <SolidColorBrush x:Key="TextControlForeground" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#101010" />
+                            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#61101010" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5C6066" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="#615C6066" />
+                            <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#4A4D52" />
+                            <SolidColorBrush x:Key="UrControlWordsBrush" Color="#101010" />
+                            <SolidColorBrush x:Key="UrControlEdgeBrush" Color="#59101010" />
+                            <SolidColorBrush x:Key="UrChoiceCheckBrush" Color="#0039DE" />
+                            <SolidColorBrush x:Key="UrChoiceHoverBrush" Color="#F1F3F7" />
+                            <SolidColorBrush x:Key="UrChosenSegmentBrush" Color="#C9D5F2" />
+                            <SolidColorBrush x:Key="UrOnChosenBrush" Color="#101010" />
+                            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+                            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+                            <x:Double x:Key="CheckBoxBorderThickness">2</x:Double>
+                            <x:Double x:Key="SliderHorizontalThumbWidth">16</x:Double>
+                            <x:Double x:Key="SliderHorizontalThumbHeight">16</x:Double>
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <SolidColorBrush x:Key="UrControlWordsBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                            <SolidColorBrush x:Key="UrControlEdgeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                            <SolidColorBrush x:Key="UrChoiceCheckBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                            <SolidColorBrush x:Key="UrChoiceHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                            <SolidColorBrush x:Key="UrChosenSegmentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                            <SolidColorBrush x:Key="UrOnChosenBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
                         </ResourceDictionary>
                     </ResourceDictionary.ThemeDictionaries>
                 </ResourceDictionary>
@@ -983,9 +1100,9 @@
             <!-- ==== UrSwitchToggle (Components/UrSwitchToggle.swift) ==========
                  iOS hand-draws a 40x22 track. Windows does NOT: the platform
                  ToggleSwitch already has the right metrics, the right pointer and
-                 focus states and a real automation peer, and its on-state fill is
-                 already the brand blue through the ToggleSwitchFillOn* theme keys
-                 above. All this style does is drop the On/Off word labels (the
+                 focus states and a real automation peer, and it takes the one
+                 switch's look, off and on, through the ToggleSwitch* theme keys of
+                 "the controls" above. All this style does is drop the On/Off word labels (the
                  row's own TextBlock is the label) and stop the control reserving
                  WinUI's default 154px minimum width for them.
 
@@ -1002,8 +1119,8 @@
             <!-- ==== UrTextField, secure variant ===============================
                  UrTextInputStyle above is the TextBox half; a PasswordBox is a
                  different TargetType and so needs its own, with the same
-                 underline treatment (the colours come from the TextControl*
-                 theme keys, which both controls read). -->
+                 field look (the colours come from the TextControl* theme keys, which
+                 both controls read). -->
             <Style x:Key="UrPasswordInputStyle" TargetType="PasswordBox">
                 <Setter Property="MinHeight" Value="32" />
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
@@ -1298,6 +1415,154 @@
                 </Setter>
             </Style>
 
+            <!-- one choice of several, in a list: the row, with a check on the chosen
+                 one (DESIGNSTYLE "Controls"). Every RadioButton that names no style
+                 is this, the ones a RadioButtons makes too. -->
+            <Style x:Key="UrChoiceRowStyle" TargetType="RadioButton">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{ThemeResource UrControlWordsBrush}" />
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Padding" Value="8,8" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid x:Name="Root" Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  FontFamily="{TemplateBinding FontFamily}"
+                                                  FontSize="{TemplateBinding FontSize}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <FontIcon x:Name="Check" Grid.Column="1" Glyph="&#xE73E;"
+                                          FontFamily="{StaticResource UrIconFontFamily}" FontSize="16"
+                                          Foreground="{ThemeResource UrChoiceCheckBrush}" Margin="0,0,8,0"
+                                          Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{ThemeResource UrChoiceHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{ThemeResource UrChoiceHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.38" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="Check.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="RadioButton" BasedOn="{StaticResource UrChoiceRowStyle}" />
+
+            <!-- the segmented control: a track with a control's outline, and in it
+                 the segments, the chosen one filled with a check before its words -->
+            <Style x:Key="UrSegmentTrackStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource UrControlEdgeBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="4" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style x:Key="UrSegmentStyle" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{ThemeResource UrControlWordsBrush}" />
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Padding" Value="12,4" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="FocusVisualMargin" Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                                <Border x:Name="ChosenFill" Background="{ThemeResource UrChosenSegmentBrush}"
+                                        CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" Padding="{TemplateBinding Padding}"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <FontIcon x:Name="Check" Glyph="&#xE73E;" FontFamily="{StaticResource UrIconFontFamily}"
+                                              FontSize="12" Foreground="{ThemeResource UrOnChosenBrush}"
+                                              Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                                    <ContentPresenter x:Name="Words"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      Foreground="{TemplateBinding Foreground}"
+                                                      FontFamily="{TemplateBinding FontFamily}"
+                                                      FontSize="{TemplateBinding FontSize}" />
+                                </StackPanel>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{ThemeResource UrChoiceHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{ThemeResource UrChoiceHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.38" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="ChosenFill.Opacity" Value="1" />
+                                                <Setter Target="Check.Visibility" Value="Visible" />
+                                                <Setter Target="Words.Foreground" Value="{ThemeResource UrOnChosenBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- a SelectorBar in a pane row: a bar cannot wrap and drops the items
                  past its edge, so where its words are wider than the row it
                  scrolls, and the item at the edge shows that it goes on. -->
@@ -1437,9 +1702,9 @@
 
             <!-- The search field that rides at the top of a list pane, under its
                  header strip. A TextBox is a rounded, bordered, padded island by
-                 default - i.e. a card - so this squares it off and gives it the
-                 pane row's exact metrics, and the row's bottom hairline comes
-                 from the Border it sits in. -->
+                 default - i.e. a card - so this takes those off: the frame it
+                 sits in is the search field's one look (full radius, a control's
+                 outline; MakePaneSearchRow, KitSearchFrameStyle). -->
             <Style x:Key="UrPaneSearchStyle" TargetType="TextBox">
                 <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
                 <Setter Property="FontSize" Value="14" />

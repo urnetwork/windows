@@ -50,6 +50,9 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		"kChipFill":          "#2B2B2B",
 		"kBorder":            "#1FFFFFFF",
 		"kControlOutline":    "#59FFFFFF",
+		"kControlOff":        "#59FFFFFF",
+		"kSwitchThumb":       "#FFFFFF",
+		"kChosenSegment":     "#33384A",
 		"kFocusRing":         "#D6E6F4",
 		"kPillFill":          "#000000",
 		"kSnackbarFill":      "#1C1C1C",
@@ -160,6 +163,10 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 	brushes := map[string]string{}
 	for _, match := range themeBrushPattern.FindAllStringSubmatch(dictionary, -1) {
 		brushes[match[1]] = match[2]
+	}
+	// and the controls' own keys (TestControlsHaveOneLook)
+	for key, value := range controlsDictionary(t, appXaml, "Default") {
+		brushes[key] = value
 	}
 	for key, want := range map[string]string{
 		"AccentButtonBackground":                      "#638BFC",

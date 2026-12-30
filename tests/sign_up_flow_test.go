@@ -169,7 +169,7 @@ func TestSignUpPageUsesSdkHostsResume(t *testing.T) {
 		{"void LoginPage::RegisterDevice(", "Sdk().RetryRegistration(std::move(answered));"},
 		{"void LoginPage::DiscoverSignUp(", "Sdk().DiscoverKeptSignUp("},
 		{"void LoginPage::ShowWaitingCreateForm(", "Sdk().WaitingSignUpOf(false)"},
-		{"void LoginPage::ShowWaitingInstantForm(", "w_.InstantProductUpdatesCheck().IsChecked(waiting->productUpdates);"},
+		{"void LoginPage::ShowWaitingInstantForm(", "w_.InstantProductUpdatesCheck().IsOn(waiting->productUpdates);"},
 		{"void LoginPage::RefreshSignUpControls(", "w_.ProductUpdatesCheck().IsEnabled(!createHeld);"},
 		{"void LoginPage::RenderInstantControls(", "w_.InstantProductUpdatesCheck().IsEnabled(!held && !flow.Running());"},
 		{"void LoginPage::EnterCreateStep(", "if (createFlow_->FormHeld()) ShowWaitingCreateForm();"},

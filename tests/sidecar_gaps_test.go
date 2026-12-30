@@ -152,7 +152,7 @@ func TestSidecarMailSentBefore(t *testing.T) {
 	refused := MemberBody(t, name, page, "void AddRefused(std::vector<kit::Item>& told) {")
 	ProvideRequireOrder(t, "AddRefused", refused, `"MAIL_SENT_BEFORE"`, `Say("mail_sent_before"`,
 		"held_.sent_before_ms", "kit::Tone::Danger", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();",
-		".text = true", "return;",
+		".text = true}});\n      return;",
 		`Loc("burner_not_sent")`)
 }
 

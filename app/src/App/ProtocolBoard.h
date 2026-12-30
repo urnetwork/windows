@@ -46,6 +46,7 @@
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 #include "ProtocolBoardPresentation.h"
+#include "UrComponents.h"  // kit::SwitchWait
 
 namespace winrt::URnetwork::implementation {
 struct MainWindow;
@@ -176,6 +177,7 @@ class ProtocolBoard {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock groupTitle_{nullptr};
   // the card's live parts, rebuilt by RenderCard
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch nameToggle_{nullptr};
+  urnw::kit::SwitchWait nameWait_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock chartLabel_{nullptr};
   // the last failed refresh the notice was raised for, so it is raised once
   bool refreshNoticeShown_ = false;

@@ -452,8 +452,11 @@ void ProtocolBoard::ApplyNamePublic(bool isPublic, bool writing) {
   const bool changed = namePublic_ != isPublic || nameWriting_ != writing;
   namePublic_ = isPublic;
   nameWriting_ = writing;
-  // the card's header follows the switch: the name, or Anonymous
+  // the card's header follows the switch: the name, or Anonymous. The card is
+  // drawn again, so the switch that had the focus gets it back.
+  const bool focused = nameToggle_ && nameToggle_.FocusState() != FocusState::Unfocused;
   if (initialized_ && changed) RenderCard(model_.state());
+  if (focused && nameToggle_) nameToggle_.Focus(FocusState::Programmatic);
 }
 
 void ProtocolBoard::ReloadAfterNameChange() {
@@ -637,7 +640,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     applyingNameToggle_ = true;
     nameToggle_.IsOn(namePublic_);
     applyingNameToggle_ = false;
-    nameToggle_.IsEnabled(!nameWriting_ && HasSession());
+    nameToggle_.IsEnabled(HasSession());
     auto weak = w_.get_weak();
     auto alive = alive_;
     nameToggle_.Toggled([weak, alive](IInspectable const&, RoutedEventArgs const&) {
@@ -646,6 +649,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     });
     Grid::SetColumn(nameToggle_, 1);
     toggleRow.Children().Append(nameToggle_);
+    nameWait_.Set(nameToggle_, nameWriting_);
     body.Children().Append(toggleRow);
   }
 
@@ -869,6 +873,13 @@ void ProtocolBoard::OnNamePublicToggled() {
   // the handler cannot tell a flip from the write that renders WalletPage's
   // answer, so the write sets a flag and this returns
   if (applyingNameToggle_ || !nameToggle_) return;
+  // while a change is on its way the switch stands where the person put it
+  if (nameWriting_) {
+    applyingNameToggle_ = true;
+    nameToggle_.IsOn(namePublic_);
+    applyingNameToggle_ = false;
+    return;
+  }
   const bool requested = nameToggle_.IsOn();
   if (requested == namePublic_) return;
   w_.wallet().RequestNamePublic(requested);

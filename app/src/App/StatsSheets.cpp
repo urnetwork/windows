@@ -1676,7 +1676,7 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
     StackPanel facts;
     facts.Orientation(Orientation::Horizontal);
     facts.Spacing(12);
-    facts.Margin(Thickness{24, 0, 0, 0});
+    facts.Margin(Thickness{8, 0, 0, 0});
     if (!pick.Preset->Jurisdiction.empty()) {
       auto jurisdiction = MakeText(
           hstring{Format("dns_preset_jurisdiction", Widen(pick.Preset->Jurisdiction))}, 11,
@@ -1694,14 +1694,14 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
   // under the pick, what the selected pick shows (RenderDetails)
   StackPanel details;
   details.Spacing(8);
-  details.Margin(Thickness{24, 4, 0, 4});
+  details.Margin(Thickness{8, 4, 0, 4});
   details.Visibility(Visibility::Collapsed);
   block.Children().Append(details);
   // under Custom, today's editor of servers, always offered (O1), built once
   if (pick.Kind == urnet::DnsPickKindCustom && !customPanel_) {
     customPanel_ = StackPanel();
     customPanel_.Spacing(12);
-    customPanel_.Margin(Thickness{24, 4, 0, 4});
+    customPanel_.Margin(Thickness{8, 4, 0, 4});
     customPanel_.Visibility(Visibility::Collapsed);
     BuildCustomSection(customPanel_);
     block.Children().Append(customPanel_);

@@ -24,11 +24,41 @@
 #include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Microsoft.UI.Xaml.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 namespace urnw::kit {
+
+// A press on a switch's words turns it, as one on the switch does.
+void TurnByWords(winrt::Microsoft::UI::Xaml::Controls::Border const& words,
+                 winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch const& toggle);
+
+// Makes a SelectorBar a segmented control (DESIGNSTYLE "Controls"): the chosen
+// item filled, with a check before its words, and no line under it. Its track is
+// the UrSegmentTrackStyle border its owner puts around it. A bar that is tabs
+// stays as it is.
+void MakeSegmented(winrt::Microsoft::UI::Xaml::Controls::SelectorBar const& bar);
+
+// A switch outside the sidecar's kit whose change is on its way (DESIGNSTYLE
+// "Controls"): it stays the same element, with the focus and its name, and says
+// "loading"; after a second its drawing gives way to a spinner. Its owner ignores
+// a press meanwhile.
+class SwitchWait {
+ public:
+  SwitchWait() = default;
+  SwitchWait(SwitchWait const&) = delete;
+  SwitchWait& operator=(SwitchWait const&) = delete;
+  ~SwitchWait() { Stop(); }
+  void Set(winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch const& toggle, bool working);
+
+ private:
+  void Stop();
+  winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch toggle_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ProgressRing ring_{nullptr};
+  winrt::Microsoft::UI::Xaml::DispatcherTimer timer_{nullptr};
+};
 
 // ---- the one icon font -----------------------------------------------------
 //

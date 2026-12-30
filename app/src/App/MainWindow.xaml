@@ -524,8 +524,19 @@
                         </Grid>
                         <!-- the marketing opt-out at collection, on by default
                              (mmm/onboarding/PLAN.md); rides on the create call -->
-                        <CheckBox x:Name="ProductUpdatesCheck" MinWidth="0" IsChecked="True"
-                                  Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Grid ColumnSpacing="12" MinHeight="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <!-- a press on the words turns the switch too: the whole row does -->
+                            <Border x:Name="ProductUpdatesWords" Background="Transparent">
+                                <TextBlock x:Name="ProductUpdatesLabel" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource UrTextMutedBrush}" />
+                            </Border>
+                            <ToggleSwitch x:Name="ProductUpdatesCheck" Grid.Column="1" Width="44" IsOn="True"
+                                          Style="{StaticResource UrSwitchToggleStyle}"
+                                          AutomationProperties.LabeledBy="{Binding ElementName=ProductUpdatesLabel}" />
+                        </Grid>
                         <TextBox x:Name="BonusCodeBox" Style="{StaticResource UrTextInputStyle}"
                                  TextChanged="OnBonusCodeChanged"
                                  KeyDown="OnBonusCodeKeyDown" />
@@ -679,8 +690,19 @@
                                        Foreground="{StaticResource UrTextMutedBrush}" />
                         </Grid>
                         <!-- the marketing opt-out at collection, on by default -->
-                        <CheckBox x:Name="InstantProductUpdatesCheck" MinWidth="0" IsChecked="True"
-                                  Foreground="{StaticResource UrTextMutedBrush}" />
+                        <Grid ColumnSpacing="12" MinHeight="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <!-- a press on the words turns the switch too: the whole row does -->
+                            <Border x:Name="InstantProductUpdatesWords" Background="Transparent">
+                                <TextBlock x:Name="InstantProductUpdatesLabel" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource UrTextMutedBrush}" />
+                            </Border>
+                            <ToggleSwitch x:Name="InstantProductUpdatesCheck" Grid.Column="1" Width="44" IsOn="True"
+                                          Style="{StaticResource UrSwitchToggleStyle}"
+                                          AutomationProperties.LabeledBy="{Binding ElementName=InstantProductUpdatesLabel}" />
+                        </Grid>
                         <Button x:Name="InstantCreateButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnCreateInstantSubmit" />
@@ -1294,16 +1316,18 @@
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}"
                                         MinHeight="44" Padding="8,4">
-                                    <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
-                                        <muxc:SelectorBar x:Name="ProvideModeBar"
-                                                          VerticalAlignment="Center"
-                                                          SelectionChanged="OnProvideModeChanged">
-                                            <muxc:SelectorBarItem x:Name="ProvideAutoItem" />
-                                            <muxc:SelectorBarItem x:Name="ProvideAlwaysItem" />
-                                            <muxc:SelectorBarItem x:Name="ProvideNetworkItem" />
-                                            <muxc:SelectorBarItem x:Name="ProvideNeverItem" />
-                                        </muxc:SelectorBar>
-                                    </ScrollViewer>
+                                    <Border Style="{StaticResource UrSegmentTrackStyle}">
+                                        <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
+                                            <muxc:SelectorBar x:Name="ProvideModeBar"
+                                                              VerticalAlignment="Center"
+                                                              SelectionChanged="OnProvideModeChanged">
+                                                <muxc:SelectorBarItem x:Name="ProvideAutoItem" />
+                                                <muxc:SelectorBarItem x:Name="ProvideAlwaysItem" />
+                                                <muxc:SelectorBarItem x:Name="ProvideNetworkItem" />
+                                                <muxc:SelectorBarItem x:Name="ProvideNeverItem" />
+                                            </muxc:SelectorBar>
+                                        </ScrollViewer>
+                                    </Border>
                                 </Border>
                                 <Border x:Name="DiscoverableRow"
                                         Style="{StaticResource UrPaneRowStyle}" MinHeight="36">
@@ -1502,15 +1526,17 @@
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}"
                                         MinHeight="44" Padding="8,4">
-                                    <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
-                                        <muxc:SelectorBar x:Name="ConnectionModeBar"
-                                                          VerticalAlignment="Center"
-                                                          SelectionChanged="OnConnectionModeChanged">
-                                            <muxc:SelectorBarItem x:Name="ModeAutoItem" />
-                                            <muxc:SelectorBarItem x:Name="ModeWebItem" />
-                                            <muxc:SelectorBarItem x:Name="ModeStreamingItem" />
-                                        </muxc:SelectorBar>
-                                    </ScrollViewer>
+                                    <Border Style="{StaticResource UrSegmentTrackStyle}">
+                                        <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
+                                            <muxc:SelectorBar x:Name="ConnectionModeBar"
+                                                              VerticalAlignment="Center"
+                                                              SelectionChanged="OnConnectionModeChanged">
+                                                <muxc:SelectorBarItem x:Name="ModeAutoItem" />
+                                                <muxc:SelectorBarItem x:Name="ModeWebItem" />
+                                                <muxc:SelectorBarItem x:Name="ModeStreamingItem" />
+                                            </muxc:SelectorBar>
+                                        </ScrollViewer>
+                                    </Border>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}">
                                     <Grid ColumnSpacing="8">
@@ -1737,15 +1763,17 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
-                                    <muxc:SelectorBar x:Name="ConnectionsVerdictBar"
-                                                      VerticalAlignment="Center">
-                                        <muxc:SelectorBarItem x:Name="VerdictAllItem" />
-                                        <muxc:SelectorBarItem x:Name="VerdictBlockedItem" />
-                                        <muxc:SelectorBarItem x:Name="VerdictTunnelledItem" />
-                                        <muxc:SelectorBarItem x:Name="VerdictBypassedItem" />
-                                    </muxc:SelectorBar>
-                                </ScrollViewer>
+                                <Border Style="{StaticResource UrSegmentTrackStyle}">
+                                    <ScrollViewer Style="{StaticResource UrSelectorScrollStyle}">
+                                        <muxc:SelectorBar x:Name="ConnectionsVerdictBar"
+                                                          VerticalAlignment="Center">
+                                            <muxc:SelectorBarItem x:Name="VerdictAllItem" />
+                                            <muxc:SelectorBarItem x:Name="VerdictBlockedItem" />
+                                            <muxc:SelectorBarItem x:Name="VerdictTunnelledItem" />
+                                            <muxc:SelectorBarItem x:Name="VerdictBypassedItem" />
+                                        </muxc:SelectorBar>
+                                    </ScrollViewer>
+                                </Border>
                                 <!-- One-click reset for the whole filter strip (verdict,
                                      search text and the group fold), shown only while any
                                      of the three is off its default. A text button, not an
@@ -3676,11 +3704,13 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <muxc:SelectorBar x:Name="PointsSortBar" Margin="12,8,12,0">
-                                        <muxc:SelectorBarItem x:Name="PointsSortPointsItem" />
-                                        <muxc:SelectorBarItem x:Name="PointsSortBlocksItem" />
-                                        <muxc:SelectorBarItem x:Name="PointsSortStreakItem" />
-                                    </muxc:SelectorBar>
+                                    <Border Style="{StaticResource UrSegmentTrackStyle}" Margin="12,8,12,0">
+                                        <muxc:SelectorBar x:Name="PointsSortBar">
+                                            <muxc:SelectorBarItem x:Name="PointsSortPointsItem" />
+                                            <muxc:SelectorBarItem x:Name="PointsSortBlocksItem" />
+                                            <muxc:SelectorBarItem x:Name="PointsSortStreakItem" />
+                                        </muxc:SelectorBar>
+                                    </Border>
                                     <ScrollViewer x:Name="PointsScroll" Grid.Row="1"
                                                   HorizontalScrollBarVisibility="Disabled"
                                                   VerticalScrollBarVisibility="Auto">
@@ -4203,26 +4233,28 @@
                                                  share one right edge. -->
                                             <ColumnDefinition Width="*" MaxWidth="616" />
                                         </Grid.ColumnDefinitions>
-                                        <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                                BorderThickness="1" CornerRadius="8" Padding="8">
-                                            <TextBox x:Name="FeedbackText" AcceptsReturn="True" TextWrapping="Wrap"
-                                                     Style="{StaticResource UrTextInputStyle}"
-                                                     BorderThickness="0" MinHeight="96">
-                                                <TextBox.Resources>
-                                                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
-                                                </TextBox.Resources>
-                                            </TextBox>
-                                        </Border>
+                                        <TextBox x:Name="FeedbackText" AcceptsReturn="True" TextWrapping="Wrap"
+                                                 Style="{StaticResource UrTextInputStyle}" MinHeight="112" />
                                     </Grid>
                                 </Border>
                                 <!-- apple FeedbackView: logs go to the server ONLY
-                                     from here, only when this is ticked, and only
+                                     from here, only when this is on, and only
                                      with the server-issued feedback id
                                      (SettingsPage). -->
                                 <Border Style="{StaticResource UrPaneRowStyle}">
-                                    <CheckBox x:Name="FeedbackIncludeLogs"
-                                              MaxWidth="640" HorizontalAlignment="Left"
-                                              VerticalAlignment="Center" />
+                                    <Grid ColumnSpacing="12" MinHeight="36">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- a press on the words turns the switch too: the whole row does -->
+                                        <Border x:Name="FeedbackIncludeLogsWords" Background="Transparent">
+                                            <TextBlock x:Name="FeedbackIncludeLogsLabel" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ToggleSwitch x:Name="FeedbackIncludeLogs" Grid.Column="1" Width="44"
+                                                      Style="{StaticResource UrSwitchToggleStyle}"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=FeedbackIncludeLogsLabel}" />
+                                    </Grid>
                                 </Border>
                                 <!-- bare like the Connect pane's primary action:
                                      UrPaneActionPrimaryStyle already carries the

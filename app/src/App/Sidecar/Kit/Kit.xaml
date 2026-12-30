@@ -62,6 +62,8 @@
             <SolidColorBrush x:Key="KitGoodTintBrush" Color="#2487FB67" />
             <SolidColorBrush x:Key="KitCautionTintBrush" Color="#24F5C242" />
             <SolidColorBrush x:Key="KitDangerTintBrush" Color="#24FF6C58" />
+            <SolidColorBrush x:Key="KitChosenBrush" Color="#33384A" />
+            <SolidColorBrush x:Key="KitOnChosenBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="KitFillBrush" Color="#638BFC" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitDangerFillBrush" Color="#FF6C58" />
@@ -128,6 +130,8 @@
             <SolidColorBrush x:Key="KitGoodTintBrush" Color="#24185710" />
             <SolidColorBrush x:Key="KitCautionTintBrush" Color="#24734A00" />
             <SolidColorBrush x:Key="KitDangerTintBrush" Color="#24A0221A" />
+            <SolidColorBrush x:Key="KitChosenBrush" Color="#C9D5F2" />
+            <SolidColorBrush x:Key="KitOnChosenBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitFillBrush" Color="#2A60FF" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="KitDangerFillBrush" Color="#A0221A" />
@@ -184,6 +188,8 @@
             <SolidColorBrush x:Key="KitGoodTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCautionTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitDangerTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="KitChosenBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="KitOnChosenBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="KitFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="KitDangerFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
@@ -1058,7 +1064,68 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
-    <!-- a filter over a list: any number on -->
+    <ControlTemplate x:Key="KitFieldShowTemplate" TargetType="ToggleButton">
+        <Grid x:Name="Root"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Padding="{TemplateBinding Padding}"
+                              Foreground="{TemplateBinding Foreground}"
+                              FontFamily="{TemplateBinding FontFamily}"
+                              FontSize="{TemplateBinding FontSize}"
+                              FontWeight="{TemplateBinding FontWeight}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              AutomationProperties.AccessibilityView="Raw" />
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Background" Value="{ThemeResource KitRowHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Background" Value="{ThemeResource KitRowPressedBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Opacity" Value="0.38" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Checked">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
+                            <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedPointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
+                            <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedPressed">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
+                            <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedDisabled">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Opacity" Value="0.38" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+    </ControlTemplate>
+    <!-- a filter over a list: any number on, each chosen one filled, with a check -->
     <Style x:Key="KitFilterStyle" TargetType="ToggleButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
@@ -1082,16 +1149,20 @@
                           BorderBrush="{TemplateBinding BorderBrush}"
                           BorderThickness="{TemplateBinding BorderThickness}"
                           CornerRadius="{TemplateBinding CornerRadius}">
-                        <ContentPresenter Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                                          Padding="{TemplateBinding Padding}"
-                                          Foreground="{TemplateBinding Foreground}"
-                                          FontFamily="{TemplateBinding FontFamily}"
-                                          FontSize="{TemplateBinding FontSize}"
-                                          FontWeight="{TemplateBinding FontWeight}"
-                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          AutomationProperties.AccessibilityView="Raw" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" Padding="{TemplateBinding Padding}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <FontIcon x:Name="Check" Glyph="&#xE73E;" FontFamily="{StaticResource UrIconFontFamily}"
+                                      FontSize="12" Foreground="{ThemeResource KitOnChosenBrush}" Visibility="Collapsed"
+                                      AutomationProperties.AccessibilityView="Raw" />
+                            <ContentPresenter x:Name="Words"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              FontFamily="{TemplateBinding FontFamily}"
+                                              FontSize="{TemplateBinding FontSize}"
+                                              FontWeight="{TemplateBinding FontWeight}"
+                                              AutomationProperties.AccessibilityView="Raw" />
+                        </StackPanel>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
@@ -1112,25 +1183,35 @@
                                 </VisualState>
                                 <VisualState x:Name="Checked">
                                     <VisualState.Setters>
-                                        <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
-                                        <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource KitChosenBrush}" />
+                                        <Setter Target="Root.BorderBrush" Value="Transparent" />
+                                        <Setter Target="Check.Visibility" Value="Visible" />
+                                        <Setter Target="Words.Foreground" Value="{ThemeResource KitOnChosenBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedPointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
-                                        <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource KitChosenBrush}" />
+                                        <Setter Target="Root.BorderBrush" Value="Transparent" />
+                                        <Setter Target="Check.Visibility" Value="Visible" />
+                                        <Setter Target="Words.Foreground" Value="{ThemeResource KitOnChosenBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedPressed">
                                     <VisualState.Setters>
-                                        <Setter Target="Root.Background" Value="{ThemeResource KitInfoTintBrush}" />
-                                        <Setter Target="Root.BorderBrush" Value="{ThemeResource KitActionBrush}" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource KitChosenBrush}" />
+                                        <Setter Target="Root.BorderBrush" Value="Transparent" />
+                                        <Setter Target="Check.Visibility" Value="Visible" />
+                                        <Setter Target="Words.Foreground" Value="{ThemeResource KitOnChosenBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedDisabled">
                                     <VisualState.Setters>
                                         <Setter Target="Root.Opacity" Value="0.38" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource KitChosenBrush}" />
+                                        <Setter Target="Root.BorderBrush" Value="Transparent" />
+                                        <Setter Target="Check.Visibility" Value="Visible" />
+                                        <Setter Target="Words.Foreground" Value="{ThemeResource KitOnChosenBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -1150,6 +1231,7 @@
         <Setter Property="Width" Value="32" />
         <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
         <Setter Property="FontSize" Value="16" />
+        <Setter Property="Template" Value="{StaticResource KitFieldShowTemplate}" />
     </Style>
     <!-- a menu's action that deletes, stops or signs out -->
     <Style x:Key="KitMenuDangerItemStyle" TargetType="MenuFlyoutItem">

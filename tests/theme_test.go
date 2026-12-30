@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"os"
 	"fmt"
 	"math"
 	"os/exec"
@@ -198,6 +199,9 @@ var themeShippedDark = map[string]string{
 	"kSheetCard":      "#1C1C1C",   // kCard: a card inside a sheet
 	"kChipFill":       "#2B2B2B",   // the dark review's chip fill, off the hover color
 	"kControlOutline": "#59FFFFFF", // the dark review's control outline, white at 35%
+	"kControlOff":     "#59FFFFFF", // DESIGNSTYLE "Controls": a part that is off
+	"kSwitchThumb":    "#FFFFFF",   // the switch's thumb, on and off
+	"kChosenSegment":  "#33384A",   // a chosen segment or chip
 	"kSnackbarFill":   "#1C1C1C",   // the dark InfoBar's fill
 	"kSnackbarText":   "#FFFFFF",   // the dark theme's primary text
 	"kFocusRing":      "#D6E6F4",   // the review's dark focus ring
@@ -374,28 +378,7 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"AccentButtonBorderBrush":                         "Transparent",
 		"AccentButtonBorderBrushPointerOver":              "Transparent",
 		"AccentButtonBorderBrushPressed":                  "Transparent",
-		"ToggleSwitchFillOn":                              "#638BFC",
-		"ToggleSwitchFillOnPointerOver":                   "#5C81E9",
-		"ToggleSwitchFillOnPressed":                       "#597CE0",
-		"ToggleSwitchFillOnDisabled":                      "#33638BFC",
-		"ToggleSwitchStrokeOn":                            "#638BFC",
-		"ToggleSwitchStrokeOnPointerOver":                 "#5C81E9",
-		"ToggleSwitchStrokeOnPressed":                     "#597CE0",
 		"TextFillColorPrimaryBrush":                       "#FFFFFF",
-		"TextControlBackground":                           "Transparent",
-		"TextControlBackgroundPointerOver":                "Transparent",
-		"TextControlBackgroundFocused":                    "Transparent",
-		"TextControlBackgroundDisabled":                   "Transparent",
-		"TextControlBorderBrush":                          "#59FFFFFF",
-		"TextControlBorderBrushPointerOver":               "#59FFFFFF",
-		"TextControlBorderBrushFocused":                   "#638BFC",
-		"TextControlBorderBrushDisabled":                  "Transparent",
-		"TextControlForeground":                           "#FFFFFF",
-		"TextControlForegroundPointerOver":                "#FFFFFF",
-		"TextControlForegroundFocused":                    "#FFFFFF",
-		"TextControlPlaceholderForeground":                "#989898",
-		"TextControlPlaceholderForegroundPointerOver":     "#989898",
-		"TextControlPlaceholderForegroundFocused":         "#989898",
 		"NavigationViewContentBackground":                 "Transparent",
 		"NavigationViewContentGridBorderBrush":            "#1FFFFFFF",
 		"NavigationViewDefaultPaneBackground":             "#101010",
@@ -474,9 +457,6 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		"NavigationViewSelectionIndicatorForeground": "#C320D9",
 		"NavigationViewItemForegroundSelected":       "#101010",
 		"TextFillColorPrimaryBrush":                  "#101010",
-		"TextControlForeground":                      "#101010",
-		"ToggleSwitchFillOn":                         "#2A60FF",
-		"TextControlBorderBrushFocused":              "#2A60FF",
 		"SelectorBarItemPillFill":                    "#2A60FF",
 		"InfoBarWarningSeverityBackgroundBrush":      "#E9EBEF",
 	} {
@@ -485,7 +465,7 @@ func TestThemeDictionariesAreTheDarkOneAndItsLightTwin(t *testing.T) {
 		}
 	}
 	// what a light control's text reads on: the light page
-	for _, key := range []string{"TextFillColorPrimaryBrush", "TextControlForeground", "TextControlPlaceholderForeground",
+	for _, key := range []string{"TextFillColorPrimaryBrush",
 		"NavigationViewItemForeground", "NavigationViewItemForegroundSelected"} {
 		if ratio := themeContrast(parseHexColor(t, lightBrushes[key]), themeLightPage); ratio < 4.5 {
 			t.Errorf("App.xaml's light %s is %.2f:1 on the light page, text needs 4.5:1", key, ratio)
@@ -1112,5 +1092,171 @@ func TestUiColorsAreThemeTokens(t *testing.T) {
 	}
 	if blacks := strings.Count(window, `Fill="Black"`); blacks != 2 {
 		t.Errorf("MainWindow.xaml fills %d marks black, the two sign-in tiles' marks on their white", blacks)
+	}
+}
+
+// The ResourceDictionary at `key` of App.xaml's controls block: the second of that
+// name, after the theme's.
+func controlsDictionary(t *testing.T, appXaml, key string) map[string]string {
+	t.Helper()
+	open := `<ResourceDictionary x:Key="` + key + `">`
+	at := strings.LastIndex(appXaml, open)
+	if at < 0 {
+		t.Fatalf("App.xaml has no %s theme dictionary", key)
+	}
+	body, _, _ := strings.Cut(appXaml[at+len(open):], "</ResourceDictionary>")
+	out := map[string]string{}
+	for _, match := range themeBrushPattern.FindAllStringSubmatch(body, -1) {
+		out[match[1]] = match[2]
+	}
+	return out
+}
+
+// mmm DESIGNSTYLE.md "Controls": one look for each kind. The platform's switch,
+// check box, slider and field take it through their theme keys, in every state and
+// both themes; a contrast theme gets none of those keys, only system colours.
+func TestControlsHaveOneLook(t *testing.T) {
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
+	dark := controlsDictionary(t, appXaml, "Default")
+	light := controlsDictionary(t, appXaml, "Light")
+	contrast := controlsDictionary(t, appXaml, "HighContrast")
+	if len(dark) == 0 || len(dark) != len(light) {
+		t.Fatalf("the controls' dictionaries differ: %d dark, %d light", len(dark), len(light))
+	}
+	for key := range dark {
+		if light[key] == "" {
+			t.Errorf("%s has no light value", key)
+		}
+	}
+	for key, value := range contrast {
+		if !strings.HasPrefix(key, "Ur") || !strings.HasPrefix(value, "{ThemeResource SystemColor") {
+			t.Errorf("the contrast theme's %s is %s: a control keeps the system's colours", key, value)
+		}
+	}
+	// rest, under the pointer, pressed, not available (38%)
+	off := [2][4]string{{"#59FFFFFF", "#67FFFFFF", "#6DFFFFFF", "#22FFFFFF"}, {"#7A7F87", "#72767D", "#6D7279", "#617A7F87"}}
+	blue := [2][4]string{{"#638BFC", "#5C81E9", "#597CE0", "#61638BFC"}, {"#2A60FF", "#2152E6", "#1A47CC", "#612A60FF"}}
+	thumb := [2][4]string{{"#FFFFFF", "#FFFFFF", "#FFFFFF", "#61FFFFFF"}, {"#F1F3F7", "#F1F3F7", "#F1F3F7", "#61F1F3F7"}}
+	none := [2][4]string{{"Transparent", "Transparent", "Transparent", "Transparent"}, {"Transparent", "Transparent", "Transparent", "Transparent"}}
+	for key, values := range map[string][2][4]string{
+		"ToggleSwitchFillOff": off, "ToggleSwitchStrokeOff": none, "ToggleSwitchFillOn": blue,
+		"ToggleSwitchKnobFillOff": thumb, "ToggleSwitchKnobFillOn": thumb,
+		"CheckBoxCheckBackgroundStrokeUnchecked": off, "CheckBoxCheckBackgroundFillUnchecked": none,
+		"CheckBoxCheckBackgroundFillChecked": blue,
+		"SliderTrackFill": off, "SliderTrackValueFill": blue, "SliderThumbBackground": blue,
+	} {
+		for theme, brushes := range []map[string]string{dark, light} {
+			for state, suffix := range []string{"", "PointerOver", "Pressed", "Disabled"} {
+				if got := brushes[key+suffix]; got != values[theme][state] {
+					t.Errorf("%s%s is %q in theme %d, the guide says %s", key, suffix, got, theme, values[theme][state])
+				}
+			}
+		}
+	}
+	for theme, brushes := range []map[string]string{dark, light} {
+		for key, want := range map[string][2]string{
+			"TextControlBorderBrush":        {"#59FFFFFF", "#59101010"},
+			"TextControlBorderBrushFocused": {"#638BFC", "#2A60FF"},
+			"TextControlBackground":         {"Transparent", "Transparent"},
+			"TextControlForeground":         {"#FFFFFF", "#101010"},
+			"TextControlPlaceholderForeground": {"#989898", "#5C6066"},
+		} {
+			if brushes[key] != want[theme] {
+				t.Errorf("%s is %q in theme %d, not %s", key, brushes[key], theme, want[theme])
+			}
+		}
+	}
+	// the choice rows and the segments are the app's own templates
+	for _, want := range []string{
+		`<Style TargetType="RadioButton" BasedOn="{StaticResource UrChoiceRowStyle}" />`,
+		`<Setter Target="Check.Opacity" Value="1" />`,
+		`<Setter Target="ChosenFill.Opacity" Value="1" />`,
+		`<x:Double x:Key="CheckBoxBorderThickness">2</x:Double>`,
+	} {
+		if !strings.Contains(appXaml, want) {
+			t.Errorf("App.xaml is missing %s", want)
+		}
+	}
+}
+
+// No screen gives a platform control a look of its own: a choice's look is the
+// app's or the kit's, and what stands here says why it is otherwise.
+func TestNoScreenDrawsItsOwnControl(t *testing.T) {
+	exceptions := map[string]string{
+		`CryptoPayViews.cpp UrTabStyle`:    "tabs: their words with a line (owner, 2026-12-23)",
+		`EarningsSheets.cpp UrTabStyle`:    "the emoji groups' tabs",
+		`Sidecar/Shell/MessageField.cpp TextControl`: "a message field inside its own frame",
+		`Sidecar/Kit/Kit.cpp TextControl`:  "the kit's field, inside its frame",
+		`Sidecar/Areas/Bot/FilePageField.cpp TextControl`: "a document's own form field, a rich text box",
+	}
+	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
+	look := regexp.MustCompile(`L"(UrTabStyle)"|L"(TextControl|ToggleSwitch|CheckBox|RadioButton|Slider)[A-Za-z]*(?:Brush|Fill|Stroke|Background|Thickness|ThicknessFocused)\w*"|<x?:?\w+ x:Key="(?:TextControl|ToggleSwitch|CheckBox|RadioButton|Slider)`)
+	used := map[string]bool{}
+	err := filepath.WalkDir(app, func(path string, entry os.DirEntry, err error) error {
+		extension := filepath.Ext(path)
+		if err != nil || entry.IsDir() || extension != ".cpp" && extension != ".h" && extension != ".xaml" {
+			return err
+		}
+		name, err := filepath.Rel(app, path)
+		if err != nil {
+			return err
+		}
+		name = filepath.ToSlash(name)
+		if name == "App.xaml" {
+			return nil
+		}
+		source := ReadAppSource(t, name)
+		if extension == ".xaml" {
+			source = stripXamlComments(source)
+		} else {
+			source = StripComments(source)
+		}
+		for _, match := range look.FindAllStringSubmatch(source, -1) {
+			kind := match[1] + match[2]
+			if exceptions[name+" "+kind] == "" {
+				t.Errorf("%s gives a control a look of its own: %s", name, match[0])
+			}
+			used[name+" "+kind] = true
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id := range exceptions {
+		if !used[id] {
+			t.Errorf("the exception %s is not needed", id)
+		}
+	}
+}
+
+// On or off is always a switch, also in a form that a button saves: a check box
+// only marks lines of a list, or the yes to a text.
+func TestOnOrOffIsASwitch(t *testing.T) {
+	markup := stripXamlComments(ReadAppSource(t, "MainWindow.xaml"))
+	var boxes []string
+	for _, match := range regexp.MustCompile(`<CheckBox x:Name="(\w+)"`).FindAllStringSubmatch(markup, -1) {
+		boxes = append(boxes, match[1])
+	}
+	if got := strings.Join(boxes, " "); got != "TermsCheck InstantTermsCheck" {
+		t.Errorf("MainWindow.xaml's check boxes are %s: only the yes to the terms is one", got)
+	}
+}
+
+// A switch whose change is on its way stays the same element, and only its
+// drawing gives way to a spinner after a second (DESIGNSTYLE "Controls").
+func TestSwitchOnItsWayStays(t *testing.T) {
+	kit := StripComments(ReadAppSource(t, "Sidecar/Kit/Kit.cpp"))
+	ProvideRequire(t, "Kit.cpp's row", kit,
+		"if (row.end.kind == End::Kind::Busy && kind_ == Touch::Toggle && row.key == row_.key) {",
+		"if (row.end.working) return;",
+		"if (row_.end.working) name_ = JoinSpoken({name_, Loc(\"loading\")});",
+		"wait_.Interval(std::chrono::seconds(1));",
+		"shownSwitch_.Opacity(0);")
+	for _, name := range []string{"WalletPage.cpp", "ProtocolBoard.cpp"} {
+		source := StripComments(ReadAppSource(t, name))
+		if strings.Contains(source, "Toggle_.IsEnabled(!") {
+			t.Errorf("%s turns a switch off while its change is on its way: the focus leaves it", name)
+		}
 	}
 }

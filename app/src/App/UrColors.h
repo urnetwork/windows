@@ -93,6 +93,13 @@ inline constexpr ThemeColor kBorderStrong{{0x38, 0xFF, 0xFF, 0xFF}, {0x3D, 0x10,
 // white at 35% (3.2:1 on the page; the dark review, where it had been the
 // hovered hairline at 22%); light: ink at 35%
 inline constexpr ThemeColor kControlOutline{{0x59, 0xFF, 0xFF, 0xFF}, {0x59, 0x10, 0x10, 0x10}};
+// "Control off" (DESIGNSTYLE "Controls"): a switch's track, a check box's edge,
+// the rest of a slider
+inline constexpr ThemeColor kControlOff{{0x59, 0xFF, 0xFF, 0xFF}, {255, 0x7A, 0x7F, 0x87}};
+// "Switch thumb": the same on and off
+inline constexpr ThemeColor kSwitchThumb{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 0xF3, 0xF7}};
+// the chosen segment of a segmented control, and a chosen filter chip
+inline constexpr ThemeColor kChosenSegment{{255, 0x33, 0x38, 0x4A}, {255, 0xC9, 0xD5, 0xF2}};
 // the keyboard focus ring: 2 px with a gap (the review: #0039DE in light,
 // #D6E6F4 in dark)
 inline constexpr ThemeColor kFocusRing{{255, 0xD6, 0xE6, 0xF4}, {255, 0x00, 0x39, 0xDE}};

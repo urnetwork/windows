@@ -137,6 +137,7 @@ func TestSidecarKitColors(t *testing.T) {
 		"KitTextBrush": "kText", "KitMutedBrush": "kTextMuted", "KitFaintBrush": "kTextFaint", "KitActionBrush": "kActionText",
 		"KitDangerBrush": "kDanger", "KitFillBrush": "kToggleAccent", "KitOnFillBrush": "kOnAction",
 		"KitOnDangerFillBrush": "kOnStatusFill", "KitTrackBrush": "kBorder",
+		"KitChosenBrush": "kChosenSegment", "KitOnChosenBrush": "kText",
 		"KitSkeletonBrush": "kSkeleton", "KitFilledStateBrush": "kInverseText",
 	} {
 		value := kitThemeToken(t, colors, token)

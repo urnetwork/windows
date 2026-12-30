@@ -31,6 +31,7 @@
 #include "StatsFormat.h"
 #include "Strings.h"
 #include "Theme.h"
+#include "UrComponents.h"  // urnw::kit::MakeSegmented
 
 namespace urnw::sidecar::kit {
 
@@ -327,7 +328,7 @@ bool LooksSame(const Row& a, const Row& b) {
          a.selected == b.selected && a.enabled == b.enabled && a.says == b.says &&
          static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
-         a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
+         a.end.on == b.end.on && a.end.working == b.end.working && a.end.spoken == b.end.spoken &&
          std::equal(a.end.actions.begin(), a.end.actions.end(), b.end.actions.begin(), b.end.actions.end(),
                     [](const Action& x, const Action& y) { return LooksSame(x, y); });
 }
@@ -863,7 +864,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   const Grid& root() const { return root_; }
   const hstring& name() const { return name_; }
 
-  void Show(const Row& row, kit::Place place, int index, int count) {
+  void Show(const Row& given, kit::Place place, int index, int count) {
+    const Row row = Steady(given);
     // most rows of a snapshot are as they were
     const bool counted = row.end.kind == End::Kind::Choice;
     const Drawn drawn{place, counted ? index : 0, counted ? count : 0, TextScale()};
@@ -889,6 +891,60 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
  private:
+  // A switch whose change is on its way (DESIGNSTYLE "Controls") is the same control
+  // still, where the person put it: the focus stays on it, and its name and state are
+  // still spoken, with "loading". It takes no second press.
+  Row Steady(const Row& given) {
+    Row row = given;
+    if (row.end.kind == End::Kind::Busy && kind_ == Touch::Toggle && row.key == row_.key) {
+      row.end = End{.kind = End::Kind::Switch,
+                    .on = asked_.value_or(row_.end.on),
+                    .toggled = row_.end.toggled,
+                    .working = true};
+      row.enabled = true;
+    } else {
+      asked_.reset();
+    }
+    return row;
+  }
+
+  // Its drawing gives way to a spinner after a second.
+  void ShowWorking(bool working) {
+    if (!working || !shownSwitch_) {
+      StopWaiting();
+      return;
+    }
+    if (wait_) return;
+    wait_ = xaml::DispatcherTimer();
+    wait_.Interval(std::chrono::seconds(1));
+    wait_.Tick([weak = weak_from_this()](const IInspectable&, const IInspectable&) {
+      if (const auto self = weak.lock()) self->ShowRing();
+    });
+    wait_.Start();
+  }
+
+  void ShowRing() {
+    if (!wait_) return;
+    wait_.Stop();
+    if (ring_ || !shownSwitch_) return;
+    ring_ = controls::ProgressRing();
+    ring_.Width(kRingSize);
+    ring_.Height(kRingSize);
+    ring_.IsActive(true);
+    HideFromReader(ring_);
+    shownSwitch_.Opacity(0);
+    mark_.Children().Append(ring_);
+  }
+
+  void StopWaiting() {
+    if (wait_) wait_.Stop();
+    wait_ = nullptr;
+    uint32_t at = 0;
+    if (ring_ && mark_.Children().IndexOf(ring_, at)) mark_.Children().RemoveAt(at);
+    ring_ = nullptr;
+    if (shownSwitch_) shownSwitch_.Opacity(1);
+  }
+
   enum class Touch { Unset, None, Press, Toggle, Radio };
   // what an end is made of again for, beside its words
   struct EndForm {
@@ -988,7 +1044,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
     if (row_.end.kind == End::Kind::Busy) return;
     // its own copy: what it runs may change this row
     const Row row = row_;
+    if (row.end.working) return;
     if (row.end.kind == End::Kind::Switch) {
+      asked_ = !row.end.on;
       if (row.end.toggled) row.end.toggled(!row.end.on);
     } else if (row.press) {
       row.press();
@@ -1047,6 +1105,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const bool named = !row_.spoken.empty();
     name_ = JoinSpoken({named ? row_.spoken : row_.title, named ? hstring{} : row_.pill.text,
                          row_.describes ? hstring{} : row_.supporting, row_.ifRoom, end});
+    if (row_.end.working) name_ = JoinSpoken({name_, Loc("loading")});
     const FrameworkElement title = row_.code ? code_->words() : FrameworkElement(title_);
     if (kind_ == Touch::None) {
       SetName(touch_, {});
@@ -1101,6 +1160,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       }
     } else {
       endForm_ = form;
+      StopWaiting();
       beside_.Children().Clear();
       under_.Children().Clear();
       mark_.Children().Clear();
@@ -1112,6 +1172,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       toggle.IsOn(end.on);
       toggle.IsEnabled(row_.enabled);
     }
+    ShowWorking(end.working);
     if (check_) check_.Opacity(end.on ? 1 : 0);
     ShowAside(end);
   }
@@ -1386,6 +1447,10 @@ class RowView : public std::enable_shared_from_this<RowView> {
   TextBlock words_{nullptr};
   FrameworkElement endWords_{nullptr};
   controls::ToggleSwitch shownSwitch_{nullptr};
+  // a switch on its way: what the person asked for, and the second before its spinner
+  std::optional<bool> asked_;
+  xaml::DispatcherTimer wait_{nullptr};
+  controls::ProgressRing ring_{nullptr};
   FontIcon check_{nullptr};
   std::optional<EndForm> endForm_;
   bool isUnder_ = false;
@@ -2109,6 +2174,9 @@ class ChoiceView final : public ItemView {
  public:
   explicit ChoiceView(Surface surface) : rows_(surface) {
     bar_.HorizontalAlignment(HorizontalAlignment::Left);
+    urnw::kit::MakeSegmented(bar_);
+    track_.Style(StyleOf(L"UrSegmentTrackStyle"));
+    track_.Child(bar_);
     bar_.SelectionChanged(Living([this](const controls::SelectorBar& sender,
                                         const controls::SelectorBarSelectionChangedEventArgs&) {
       if (writing_) return;
@@ -2119,7 +2187,7 @@ class ChoiceView final : public ItemView {
       const std::function<void(const std::string&)> chosen = choice_.chosen;
       if (key != choice_.chosenKey && chosen) chosen(key);
     }));
-    root_.Children().Append(bar_);
+    root_.Children().Append(track_);
     root_.Children().Append(rows_.root());
     root_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
       if (args.PreviousSize().Width != args.NewSize().Width) Draw();
@@ -2140,11 +2208,13 @@ class ChoiceView final : public ItemView {
     for (const Option& option : choice_.options) {
       // a segment's own sides
       widths.push_back(WidthOfText(L"KitBodyTextStyle", option.label) + 2 * 12);
+      // and the check before the chosen one's words
+      if (option.key == choice_.chosenKey) widths.back() += 24;
       explained = explained || !option.supporting.empty();
     }
     const double width = root_.ActualWidth();
     const bool inOneRow = !explained && choice_.options.size() <= 4 && (width <= 0 || ChoiceFits(widths, width));
-    SetShown(bar_, inOneRow);
+    SetShown(track_, inOneRow);
     SetShown(rows_.root(), !inOneRow);
     if (inOneRow) {
       DrawBar();
@@ -2180,6 +2250,7 @@ class ChoiceView final : public ItemView {
   }
 
   StackPanel root_;
+  Border track_;
   controls::SelectorBar bar_;
   GroupView rows_;
   Choice choice_;
