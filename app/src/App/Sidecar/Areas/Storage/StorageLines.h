@@ -29,6 +29,8 @@ struct SaidPlace {
   kit::hstring name;
   // it is this computer, which has words of its own in a sentence
   bool here = false;
+  // where it comes from
+  kit::hstring from;
 };
 
 // "" for a line or a button that this version has no words for.

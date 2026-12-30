@@ -32,6 +32,8 @@ func TestSidecarStorageMovePressesWhatWasDrawn(t *testing.T) {
 			t.Errorf("%s has %q in %d places, want %d", name, call, got, want)
 		}
 	}
+	// a line about files that are freed names the place they come from
+	ProvideRequire(t, name, page, "SaidPlace{PlaceName(move->to), IsHere(move->to), PlaceName(move->from)}")
 	press := memberBody(t, page, "void Press(const SaidButton& button) {")
 	requireInOrder(t, "Press", press, "case StorageAct::Press:", "if (!ValuesOf(button.confirm_lines).empty()) {",
 		"AskFirst(button.action_id);", "} else {", "Send(move->plan_version, move->key, button.action_id);")
@@ -154,6 +156,10 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 		// a device was paired on a day, not at a time
 		if id == "storage_move_offer_paired" {
 			want = []string{"Day"}
+		}
+		// what was moved is freed where it comes from, not where it goes to
+		if id == "storage_move_freeing" {
+			want = []string{"Name", "From"}
 		}
 		if !slices.Equal(said, want) {
 			t.Errorf("%s says %v, and its words name %v", id, said, want)

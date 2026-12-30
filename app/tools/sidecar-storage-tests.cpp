@@ -169,6 +169,9 @@ void TestStorageLines() {
   CHECK(size && size->says[0] == StorageSays::Name && size->says[1] == StorageSays::Size && !size->counted);
   const StorageLineWords* days = StorageLineWordsOf("storage_end_days");
   CHECK(days && days->counted && days->says[0] == StorageSays::Count && days->says[1] == StorageSays::Nothing);
+  // what was moved is freed where it comes from
+  const StorageLineWords* freeing = StorageLineWordsOf("storage_move_freeing");
+  CHECK(freeing && freeing->says[0] == StorageSays::Name && freeing->says[1] == StorageSays::From);
   CHECK(!StorageLineWordsOf(kNew) && !StorageLineWordsOf(""));
   for (const StorageLineWords& words : kStorageLineWords) {
     CHECK(StorageLineWordsOf(words.id) == &words);

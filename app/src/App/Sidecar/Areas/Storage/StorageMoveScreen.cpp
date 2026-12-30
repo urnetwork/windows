@@ -279,7 +279,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   bool Idle() const { return shown_ && shown_->act_id.empty(); }
   SaidPlace To() const {
     const Move* move = this->move();
-    return move ? SaidPlace{PlaceName(move->to), IsHere(move->to)} : SaidPlace{};
+    return move ? SaidPlace{PlaceName(move->to), IsHere(move->to), PlaceName(move->from)} : SaidPlace{};
   }
 
   // Only what this app sends itself needs the computer.
