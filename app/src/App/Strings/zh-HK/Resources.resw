@@ -20845,6 +20845,30 @@
     <value>{}分鐘前</value>
     <comment>Compact relative-time label with an abbreviated minutes unit ("7m ago"), shown by the windows and linux stats formatters for events 1-59 minutes old. The argument is the elapsed minutes. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
   </data>
+  <data name="missing_commands" xml:space="preserve">
+    <value>缺少的指令</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The name of the switch that turns the report on. It is off at first.</comment>
+  </data>
+  <data name="missing_commands_failed" xml:space="preserve">
+    <value>無法讀取缺少的指令報告。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. In place of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_line" xml:space="preserve">
+    <value>當指令碼需要我們沒有的指令時，將該指令的名稱和次數告知 URnetwork。絕不傳送指令碼。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The line of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_other" xml:space="preserve">
+    <value>其他，不含名稱</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Last in a list of names, before a number: how often a command was missing whose name isn't public. Its name isn't sent.</comment>
+  </data>
+  <data name="missing_commands_sent" xml:space="preserve">
+    <value>已於 {} 傳送</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that a report said. {date} is a day, such as Dec 22, 2026.</comment>
+  </data>
+  <data name="missing_commands_waiting" xml:space="preserve">
+    <value>等待傳送</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that the next report will say.</comment>
+  </data>
   <data name="mock_location_active" xml:space="preserve">
     <value>正在與 {} 同步</value>
     <comment>Status shown while the device location is being synced with a provider. The argument is the provider's city or country.</comment>
@@ -31490,6 +31514,58 @@
     <value>歡迎回來：首月減 {0}%，有效期至 {1}</value>
     <comment>Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.</comment>
   </data>
+  <data name="skill_library_alone_unread" xml:space="preserve">
+    <value>無法讀取技能庫。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. In place of the library's switch, or of what a search finds in it.</comment>
+  </data>
+  <data name="skill_library_coming" xml:space="preserve">
+    <value>正在下載</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: on its way to this device.</comment>
+  </data>
+  <data name="skill_library_delete_body" xml:space="preserve">
+    <value>新的工作階段將不再使用它，你可以重新下載。你自己的技能會保留。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Under the question skill_library_delete_title.</comment>
+  </data>
+  <data name="skill_library_delete_title" xml:space="preserve">
+    <value>刪除技能庫？</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The question before the library is deleted from this device.</comment>
+  </data>
+  <data name="skill_library_error_agent" xml:space="preserve">
+    <value>此應用程式由智能體啟動，因此無法在此處更改。請關閉應用程式並自行開啟，然後再試一次。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Why a change wasn't made: an AI agent started this app, and only a person may change this.</comment>
+  </data>
+  <data name="skill_library_failed_download" xml:space="preserve">
+    <value>無法下載</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its last download failed. Over the reason, beside a button that tries again.</comment>
+  </data>
+  <data name="skill_library_from" xml:space="preserve">
+    <value>來自 SkillHub，URnetwork 未閱讀</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The heading over what was found there.</comment>
+  </data>
+  <data name="skill_library_line.other" xml:space="preserve">
+    <value>新的工作階段可以使用 SkillHub 的 {} 份指南，智能體會在工作需要時開啟。搜尋在此裝置上進行，URnetwork 沒有任何人閱讀過這些指南。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line_unknown" xml:space="preserve">
+    <value>新的工作階段可以使用 SkillHub 的指南，智能體會在工作需要時開啟。搜尋在此裝置上進行，URnetwork 沒有任何人閱讀過這些指南。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title, while it isn't known how many guides there are.</comment>
+  </data>
+  <data name="skill_library_not_here" xml:space="preserve">
+    <value>不在此裝置上</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: nobody wanted it on this device yet, or the person deleted it. Beside a button that downloads it.</comment>
+  </data>
+  <data name="skill_library_owned" xml:space="preserve">
+    <value>你已擁有</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. At the end of a found skill's row, in place of the button Get: the person has a skill of this name.</comment>
+  </data>
+  <data name="skill_library_title" xml:space="preserve">
+    <value>技能庫</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The name of the switch that lets the agents of new sessions use the library, and of the same switch of one session on its agent's page (T8).</comment>
+  </data>
+  <data name="skill_library_waiting" xml:space="preserve">
+    <value>正在等待 Wi-Fi</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its download waits for a connection that costs nothing by the byte.</comment>
+  </data>
   <data name="skills_an_hour" xml:space="preserve">
     <value>每小時 {}</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".</comment>
@@ -31662,9 +31738,33 @@
     <value>此版本沒有精選技能</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.</comment>
   </data>
+  <data name="skills_none_found" xml:space="preserve">
+    <value>沒有符合「{}」的精選技能。</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Over what is found there: none of the skills that URnetwork chose for this release matches. {query} is what was searched for.</comment>
+  </data>
   <data name="skills_open" xml:space="preserve">
     <value>開啟匯入的項目</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
+  </data>
+  <data name="skills_own" xml:space="preserve">
+    <value>你的技能</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. The heading over the person's own skills, which their agents find on every device of theirs.</comment>
+  </data>
+  <data name="skills_own_failed" xml:space="preserve">
+    <value>無法讀取你的技能。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, or over what was read before.</comment>
+  </data>
+  <data name="skills_own_none" xml:space="preserve">
+    <value>你還沒有自己的技能</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, where the person has none.</comment>
+  </data>
+  <data name="skills_own_remove_body" xml:space="preserve">
+    <value>它將從你的所有裝置上移除，你的智能體也無法再找到它。此操作無法復原。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the question models_remove_title, before one of the person's own skills is removed.</comment>
+  </data>
+  <data name="skills_own_remove_failed" xml:space="preserve">
+    <value>未能移除技能。請再試一次。</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the name of a skill that is still there.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
     <value>貼上程式碼庫、連結或封存檔</value>

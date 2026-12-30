@@ -21441,6 +21441,30 @@ enviamos para verificar tu identidad.</value>
     <value>hace {} min</value>
     <comment>Compact relative-time label with an abbreviated minutes unit ("7m ago"), shown by the windows and linux stats formatters for events 1-59 minutes old. The argument is the elapsed minutes. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
   </data>
+  <data name="missing_commands" xml:space="preserve">
+    <value>Comandos que faltan</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The name of the switch that turns the report on. It is off at first.</comment>
+  </data>
+  <data name="missing_commands_failed" xml:space="preserve">
+    <value>No se pudo leer el informe de comandos que faltan.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. In place of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_line" xml:space="preserve">
+    <value>Cuando un script pida un comando que no tenemos, decir a URnetwork su nombre y cuántas veces. Nunca el script.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The line of the switch missing_commands.</comment>
+  </data>
+  <data name="missing_commands_other" xml:space="preserve">
+    <value>Otros, sin sus nombres</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Last in a list of names, before a number: how often a command was missing whose name isn't public. Its name isn't sent.</comment>
+  </data>
+  <data name="missing_commands_sent" xml:space="preserve">
+    <value>Enviado el {}</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that a report said. {date} is a day, such as Dec 22, 2026.</comment>
+  </data>
+  <data name="missing_commands_waiting" xml:space="preserve">
+    <value>Pendiente de envío</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that the next report will say.</comment>
+  </data>
   <data name="mock_location_active" xml:space="preserve">
     <value>Sincronizando con {}</value>
     <comment>Status shown while the device location is being synced with a provider. The argument is the provider's city or country.</comment>
@@ -36619,6 +36643,62 @@ del mundo</value>
     <value>WireGuard no tiene sesión sellada: la conexión termina en nuestros servidores. Si un dispositivo puede ejecutar la app de URnetwork, la app es la ruta más privada.</value>
     <comment>Create proxy and proxies list: under the WireGuard choice and every new WireGuard config; the proxy's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
+  <data name="skill_library_alone_unread" xml:space="preserve">
+    <value>No se pudo leer la biblioteca de habilidades.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. In place of the library's switch, or of what a search finds in it.</comment>
+  </data>
+  <data name="skill_library_coming" xml:space="preserve">
+    <value>Descargando</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: on its way to this device.</comment>
+  </data>
+  <data name="skill_library_delete_body" xml:space="preserve">
+    <value>Las sesiones nuevas no la usarán y puedes volver a descargarla. Tus propias habilidades se quedan.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Under the question skill_library_delete_title.</comment>
+  </data>
+  <data name="skill_library_delete_title" xml:space="preserve">
+    <value>¿Eliminar la biblioteca de habilidades?</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The question before the library is deleted from this device.</comment>
+  </data>
+  <data name="skill_library_error_agent" xml:space="preserve">
+    <value>Un agente ha iniciado esta app, así que esto no se puede cambiar aquí. Ciérrala, ábrela tú y vuelve a intentarlo.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Why a change wasn't made: an AI agent started this app, and only a person may change this.</comment>
+  </data>
+  <data name="skill_library_failed_download" xml:space="preserve">
+    <value>No se pudo descargar</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its last download failed. Over the reason, beside a button that tries again.</comment>
+  </data>
+  <data name="skill_library_from" xml:space="preserve">
+    <value>De SkillHub, sin leer por URnetwork</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The heading over what was found there.</comment>
+  </data>
+  <data name="skill_library_line.one" xml:space="preserve">
+    <value>Las sesiones nuevas pueden usar {} guía de SkillHub, que los agentes abren cuando su trabajo la necesita. La búsqueda se hace en este dispositivo y nadie en URnetwork la ha leído.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line.other" xml:space="preserve">
+    <value>Las sesiones nuevas pueden usar {} guías de SkillHub, que los agentes abren cuando su trabajo necesita una. La búsqueda se hace en este dispositivo y nadie en URnetwork las ha leído.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.</comment>
+  </data>
+  <data name="skill_library_line_unknown" xml:space="preserve">
+    <value>Las sesiones nuevas pueden usar guías de SkillHub, que los agentes abren cuando su trabajo necesita una. La búsqueda se hace en este dispositivo y nadie en URnetwork las ha leído.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title, while it isn't known how many guides there are.</comment>
+  </data>
+  <data name="skill_library_not_here" xml:space="preserve">
+    <value>No está en este dispositivo</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: nobody wanted it on this device yet, or the person deleted it. Beside a button that downloads it.</comment>
+  </data>
+  <data name="skill_library_owned" xml:space="preserve">
+    <value>Ya la tienes</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. At the end of a found skill's row, in place of the button Get: the person has a skill of this name.</comment>
+  </data>
+  <data name="skill_library_title" xml:space="preserve">
+    <value>Biblioteca de habilidades</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The name of the switch that lets the agents of new sessions use the library, and of the same switch of one session on its agent's page (T8).</comment>
+  </data>
+  <data name="skill_library_waiting" xml:space="preserve">
+    <value>Esperando una red Wi-Fi</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its download waits for a connection that costs nothing by the byte.</comment>
+  </data>
   <data name="skills_an_hour" xml:space="preserve">
     <value>{} por hora</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".</comment>
@@ -36791,9 +36871,33 @@ del mundo</value>
     <value>No hay habilidades destacadas en esta versión</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.</comment>
   </data>
+  <data name="skills_none_found" xml:space="preserve">
+    <value>Ninguna habilidad destacada coincide con «{}».</value>
+    <comment>The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Over what is found there: none of the skills that URnetwork chose for this release matches. {query} is what was searched for.</comment>
+  </data>
   <data name="skills_open" xml:space="preserve">
     <value>Abrir la importación</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
+  </data>
+  <data name="skills_own" xml:space="preserve">
+    <value>Tus habilidades</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. The heading over the person's own skills, which their agents find on every device of theirs.</comment>
+  </data>
+  <data name="skills_own_failed" xml:space="preserve">
+    <value>No se pudieron leer tus habilidades.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, or over what was read before.</comment>
+  </data>
+  <data name="skills_own_none" xml:space="preserve">
+    <value>Aún no tienes habilidades propias</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, where the person has none.</comment>
+  </data>
+  <data name="skills_own_remove_body" xml:space="preserve">
+    <value>Se quita de todos tus dispositivos y tus agentes ya no la encuentran. Esto no se puede deshacer.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the question models_remove_title, before one of the person's own skills is removed.</comment>
+  </data>
+  <data name="skills_own_remove_failed" xml:space="preserve">
+    <value>No se quitó la habilidad. Inténtalo de nuevo.</value>
+    <comment>Settings &gt; Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the name of a skill that is still there.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
     <value>Pega un repositorio, enlace o archivo</value>
