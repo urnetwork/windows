@@ -35898,6 +35898,38 @@
     <value>كل وكيل أمام عينيك</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
   </data>
+  <data name="site_bot_page_apps_agents" xml:space="preserve">
+    <value>افتحها للجميع، فيستطيع أي وكيل استدعاءها كأي خدمة ويب. ويمكن للأداة أن تطلب من كل وكيل مفتاحًا.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps agents.</comment>
+  </data>
+  <data name="site_bot_page_apps_agents_title" xml:space="preserve">
+    <value>للوكلاء</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps agents title.</comment>
+  </data>
+  <data name="site_bot_page_apps_file" xml:space="preserve">
+    <value>‏{}، ملف واحد لكل أجهزتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps file.</comment>
+  </data>
+  <data name="site_bot_page_apps_first" xml:space="preserve">
+    <value>ينجز Bot العمل الذي تحتاج إليه، ويبني الأدوات اللازمة له: أدوات تستخدمها أنت والآخرون ووكلاؤهم.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps first.</comment>
+  </data>
+  <data name="site_bot_page_apps_lead" xml:space="preserve">
+    <value>اطلب أداة، ويبنيها Bot بالنموذج الخاص المناسب للمهمة. وهي خاصة بك تمامًا: يعمل التطبيق على أجهزتك، وتشاركه مع من تريد، ولا يرى النشاط أحد سواك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps lead.</comment>
+  </data>
+  <data name="site_bot_page_apps_people" xml:space="preserve">
+    <value>امنحها عنوانًا مثل {}، لشبكتك أو لمن تدعوهم أو للجميع.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps people.</comment>
+  </data>
+  <data name="site_bot_page_apps_people_title" xml:space="preserve">
+    <value>للأشخاص</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps people title.</comment>
+  </data>
+  <data name="site_bot_page_apps_title" xml:space="preserve">
+    <value>ينجز عملك تلقائيًا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps title.</comment>
+  </data>
   <data name="site_bot_page_art_agents" xml:space="preserve">
     <value>الجلسات النشطة</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the screen's title.</comment>
@@ -35930,9 +35962,49 @@
     <value>5 نشطون، 1 يحتاج إليك</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: under the title, how many agents are working and how many wait for the person. The figures belong to the illustration.</comment>
   </data>
+  <data name="site_bot_page_checked" xml:space="preserve">
+    <value>تُشغَّل الاختبارات وتُعاد قراءة الملفات. إذا فشل فحص، يحاول من جديد مستفيدًا مما حدث، حتى 3 مرات.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked.</comment>
+  </data>
+  <data name="site_bot_page_checked_again" xml:space="preserve">
+    <value>محاولة جديدة بعد معرفة الخطأ</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked again.</comment>
+  </data>
+  <data name="site_bot_page_checked_failed" xml:space="preserve">
+    <value>فشل الفحص: اختبار واحد</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked failed.</comment>
+  </data>
+  <data name="site_bot_page_checked_passed" xml:space="preserve">
+    <value>فُحص: نجحت الاختبارات</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked passed.</comment>
+  </data>
+  <data name="site_bot_page_checked_title" xml:space="preserve">
+    <value>«تم» تعني أنه فُحص</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked title.</comment>
+  </data>
+  <data name="site_bot_page_date_session" xml:space="preserve">
+    <value>ضمان الغلاية</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: date session.</comment>
+  </data>
   <data name="site_bot_page_does_title" xml:space="preserve">
     <value>ما يفعله Bot</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the features section.</comment>
+  </data>
+  <data name="site_bot_page_early" xml:space="preserve">
+    <value>حدد متى تحتاج إليه. تصلك نسخة أولى تعمل قبل الموعد بوقت كافٍ، ثم تتحسن حتى ينتهي الوقت.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early.</comment>
+  </data>
+  <data name="site_bot_page_early_show" xml:space="preserve">
+    <value>اكتمل 2 من 5 بنود لاحقة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early show.</comment>
+  </data>
+  <data name="site_bot_page_early_time" xml:space="preserve">
+    <value>15:12</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early time.</comment>
+  </data>
+  <data name="site_bot_page_early_title" xml:space="preserve">
+    <value>شيء مبكر دائمًا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early title.</comment>
   </data>
   <data name="site_bot_page_enclaves_body" xml:space="preserve">
     <value>ابدأ أداة تشغيل بعيدة في جهاز افتراضي سري. تُنشأ مفاتيحها داخله، وتواصل العمل بينما هاتفك في وضع السكون، وتتصل بها من أي جهاز.</value>
@@ -35942,9 +36014,81 @@
     <value>بيئات معزولة مشفّرة</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
   </data>
+  <data name="site_bot_page_finish_lead" xml:space="preserve">
+    <value>تتعثر المهام الطويلة أو تفقد مسارها أو تعود بأخطاء. صُمم Bot كي لا يحدث ذلك لمهامك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: finish lead.</comment>
+  </data>
+  <data name="site_bot_page_finish_title" xml:space="preserve">
+    <value>ويُنهي ما بدأه</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: finish title.</comment>
+  </data>
+  <data name="site_bot_page_hub_ask" xml:space="preserve">
+    <value>اكتب طلب المنحة لحديقتنا المجتمعية.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub ask.</comment>
+  </data>
+  <data name="site_bot_page_hub_device" xml:space="preserve">
+    <value>المكتبة كلها على جهازك، فلا نعرف نحن ولا مؤلفو المهارات عمّا تبحث.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub device.</comment>
+  </data>
+  <data name="site_bot_page_hub_device_title" xml:space="preserve">
+    <value>البحث على جهازك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub device title.</comment>
+  </data>
+  <data name="site_bot_page_hub_does" xml:space="preserve">
+    <value>يستخدم {}: يطلب نموذج الجهة المانحة، ثم يكتب مسودة الإجابات الست كلها.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub does.</comment>
+  </data>
+  <data name="site_bot_page_hub_first" xml:space="preserve">
+    <value>تخطط للطلب وتكتبه، من أسئلة الجهة المانحة إلى الميزانية.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub first.</comment>
+  </data>
+  <data name="site_bot_page_hub_from" xml:space="preserve">
+    <value>تذكر كل مهارة مؤلفها ورخصتها. وما تشير إليه أدوات الفحص لدينا يبقى خارج المكتبة حتى يجيزه إنسان.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub from.</comment>
+  </data>
+  <data name="site_bot_page_hub_from_title" xml:space="preserve">
+    <value>ترى من أين جاءت</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub from title.</comment>
+  </data>
+  <data name="site_bot_page_hub_off" xml:space="preserve">
+    <value>شغّلها لجلسة واحدة أو لكل الجلسات الجديدة. احتفظ بمهارة تعجبك، فتكون لدى كل جلساتك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub off.</comment>
+  </data>
+  <data name="site_bot_page_hub_off_title" xml:space="preserve">
+    <value>متوقفة حتى تريدها</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub off title.</comment>
+  </data>
+  <data name="site_bot_page_hub_search" xml:space="preserve">
+    <value>لا توجد مهارة مدمجة لهذا. يجري البحث في SkillHub على هذا الجهاز.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub search.</comment>
+  </data>
+  <data name="site_bot_page_hub_second" xml:space="preserve">
+    <value>تُعدّ ميزانية يسهل على الجهة المانحة فهمها.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub second.</comment>
+  </data>
+  <data name="site_bot_page_hub_title" xml:space="preserve">
+    <value>‏SkillHub: لكل ما عدا ذلك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub title.</comment>
+  </data>
+  <data name="site_bot_page_hub_unread" xml:space="preserve">
+    <value>لم تقرأها URnetwork</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub unread.</comment>
+  </data>
   <data name="site_bot_page_install_cli" xml:space="preserve">
     <value>تثبيت أداة CLI</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A link to ur.io/cli, the page of URnetwork's command-line tool, which runs Bot's agents in a terminal.</comment>
+  </data>
+  <data name="site_bot_page_last" xml:space="preserve">
+    <value>كل أمر يشغّله Bot وكل ملف يغيّره يُسجَّل في سجلك، فترى دائمًا ما فعله.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last.</comment>
+  </data>
+  <data name="site_bot_page_last_terminal" xml:space="preserve">
+    <value>تفضّل الطرفية؟ {}</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last terminal.</comment>
+  </data>
+  <data name="site_bot_page_last_title" xml:space="preserve">
+    <value>سلّم مهمة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last title.</comment>
   </data>
   <data name="site_bot_page_local_body" xml:space="preserve">
     <value>تعمل النماذج الصغيرة على هاتفك أو حاسوبك أو في متصفح على حاسوب يدعم ذلك، مجانًا، ولا يغادر الجهاز أي شيء.</value>
@@ -35953,6 +36097,130 @@
   <data name="site_bot_page_local_title" xml:space="preserve">
     <value>النماذج المحلية</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
+  </data>
+  <data name="site_bot_page_mentor" xml:space="preserve">
+    <value>دع نموذجًا أرخص ينجز العمل. يتدخل المرشد الذي تختاره حين يتعثر، ويفحص العمل قبل أن تستلمه.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor.</comment>
+  </data>
+  <data name="site_bot_page_mentor_show" xml:space="preserve">
+    <value>تعثّر في تنسيق التاريخ، فسأل المرشد.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor show.</comment>
+  </data>
+  <data name="site_bot_page_mentor_title" xml:space="preserve">
+    <value>نموذج أقوى يساعد</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor title.</comment>
+  </data>
+  <data name="site_bot_page_night_3am" xml:space="preserve">
+    <value>3:00</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 3am.</comment>
+  </data>
+  <data name="site_bot_page_night_6am" xml:space="preserve">
+    <value>6:00</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 6am.</comment>
+  </data>
+  <data name="site_bot_page_night_6pm" xml:space="preserve">
+    <value>18:00</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 6pm.</comment>
+  </data>
+  <data name="site_bot_page_night_9pm" xml:space="preserve">
+    <value>21:00</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 9pm.</comment>
+  </data>
+  <data name="site_bot_page_night_balance" xml:space="preserve">
+    <value>تُخصم البيئات المعزولة من رصيد حوسبة تشحنه أنت. {}</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night balance.</comment>
+  </data>
+  <data name="site_bot_page_night_closed" xml:space="preserve">
+    <value>مغلق</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night closed.</comment>
+  </data>
+  <data name="site_bot_page_night_enclave" xml:space="preserve">
+    <value>بيئتك المعزولة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night enclave.</comment>
+  </data>
+  <data name="site_bot_page_night_fail" xml:space="preserve">
+    <value>يفشل فحص، محاولة ثانية</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night fail.</comment>
+  </data>
+  <data name="site_bot_page_night_first" xml:space="preserve">
+    <value>المرحلة الأولى جاهزة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night first.</comment>
+  </data>
+  <data name="site_bot_page_night_give" xml:space="preserve">
+    <value>تعطي المهمة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night give.</comment>
+  </data>
+  <data name="site_bot_page_night_label" xml:space="preserve">
+    <value>ليلة واحدة: تعطي المهمة وتغلق حاسوبك المحمول نحو الثامنة مساءً. يواصل وكيلان العمل في بيئتك المعزولة. يخبرك هاتفك حين تجهز المرحلة الأولى. يفشل فحص، وتنجح المحاولة الثانية، ويسألك هاتفك هل تُرسل النتيجة. وفي الصباح تفتح حاسوبك من جديد.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night label.</comment>
+  </data>
+  <data name="site_bot_page_night_laptop" xml:space="preserve">
+    <value>حاسوبك المحمول</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night laptop.</comment>
+  </data>
+  <data name="site_bot_page_night_lead" xml:space="preserve">
+    <value>البيئة المعزولة حاسوب خاص بك في السحابة. يواصل الوكلاء العمل هناك وحاسوبك مغلق وهاتفك في وضع السكون.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night lead.</comment>
+  </data>
+  <data name="site_bot_page_night_midnight" xml:space="preserve">
+    <value>منتصف الليل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night midnight.</comment>
+  </data>
+  <data name="site_bot_page_night_open" xml:space="preserve">
+    <value>مفتوح</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night open.</comment>
+  </data>
+  <data name="site_bot_page_night_pass" xml:space="preserve">
+    <value>نجحت الفحوص</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night pass.</comment>
+  </data>
+  <data name="site_bot_page_night_phone" xml:space="preserve">
+    <value>هاتفك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night phone.</comment>
+  </data>
+  <data name="site_bot_page_night_prices" xml:space="preserve">
+    <value>الخطط والأسعار</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night prices.</comment>
+  </data>
+  <data name="site_bot_page_night_send" xml:space="preserve">
+    <value>«هل أرسلها؟» نعم</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night send.</comment>
+  </data>
+  <data name="site_bot_page_night_start" xml:space="preserve">
+    <value>يبدأ وكيلان</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night start.</comment>
+  </data>
+  <data name="site_bot_page_night_title" xml:space="preserve">
+    <value>أغلق حاسوبك المحمول</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night title.</comment>
+  </data>
+  <data name="site_bot_page_night_told" xml:space="preserve">
+    <value>«المرحلة الأولى جاهزة»</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night told.</comment>
+  </data>
+  <data name="site_bot_page_open" xml:space="preserve">
+    <value>تبقى الأسئلة المفتوحة والتغييرات غير المكتملة في قائمة واحدة حتى تنهيها أو تتركها.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open.</comment>
+  </data>
+  <data name="site_bot_page_open_change" xml:space="preserve">
+    <value>تغييرات في قائمة الأسعار</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open change.</comment>
+  </data>
+  <data name="site_bot_page_open_change_age" xml:space="preserve">
+    <value>لم تُدمج منذ 3 أيام</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open change age.</comment>
+  </data>
+  <data name="site_bot_page_open_question" xml:space="preserve">
+    <value>ما تاريخ الورشة؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open question.</comment>
+  </data>
+  <data name="site_bot_page_open_question_age" xml:space="preserve">
+    <value>سُئل قبل ساعتين</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open question age.</comment>
+  </data>
+  <data name="site_bot_page_open_title" xml:space="preserve">
+    <value>لا شيء يُنسى</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open title.</comment>
   </data>
   <data name="site_bot_page_own_data_device" xml:space="preserve">
     <value>هذا الهاتف</value>
@@ -36002,6 +36270,130 @@
     <value>بياناتك أنت، منظّمة على جهازك</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.</comment>
   </data>
+  <data name="site_bot_page_page_ask" xml:space="preserve">
+    <value>أنشئ صفحة تسجيل لورشة المصابيح، قبل 15:40.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ask.</comment>
+  </data>
+  <data name="site_bot_page_page_built" xml:space="preserve">
+    <value>‏{}، لكل أجهزتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page built.</comment>
+  </data>
+  <data name="site_bot_page_page_checks" xml:space="preserve">
+    <value>اجتاز 4 من 5 فحوص</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page checks.</comment>
+  </data>
+  <data name="site_bot_page_page_due" xml:space="preserve">
+    <value>الموعد 15:40</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page due.</comment>
+  </data>
+  <data name="site_bot_page_page_online" xml:space="preserve">
+    <value>هل تُنشر على {}؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page online.</comment>
+  </data>
+  <data name="site_bot_page_page_ran" xml:space="preserve">
+    <value>يوجد تسجيل تجريبي في {}.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ran.</comment>
+  </data>
+  <data name="site_bot_page_page_ready" xml:space="preserve">
+    <value>جاهزة خلال نحو 4 دقائق</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ready.</comment>
+  </data>
+  <data name="site_bot_page_page_reply" xml:space="preserve">
+    <value>الرد على {}</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page reply.</comment>
+  </data>
+  <data name="site_bot_page_page_say" xml:space="preserve">
+    <value>صفحة واحدة بنموذج. تُحفظ التسجيلات في قائمة ضمن ملفاتك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page say.</comment>
+  </data>
+  <data name="site_bot_page_page_session" xml:space="preserve">
+    <value>صفحة التسجيل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page session.</comment>
+  </data>
+  <data name="site_bot_page_page_state_built" xml:space="preserve">
+    <value>اكتمل البناء</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page state built.</comment>
+  </data>
+  <data name="site_bot_page_phone_label" xml:space="preserve">
+    <value>‏Bot على هاتف: مهمة، وما فعله Bot من أجلها، وسؤال ينتظرك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: phone label.</comment>
+  </data>
+  <data name="site_bot_page_private_cloud" xml:space="preserve">
+    <value>في {} الخاص بك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private cloud.</comment>
+  </data>
+  <data name="site_bot_page_private_enclave" xml:space="preserve">
+    <value>بيئة معزولة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private enclave.</comment>
+  </data>
+  <data name="site_bot_page_private_enterprise" xml:space="preserve">
+    <value>يعمل على جهازك أنت، أو على جهاز فحصه جهازك فحصًا كاملًا وتحتفظ به شركة نذكر اسمها. لا يمكن لأحد غيرك قراءة عملك، إلا إذا اخترقت تلك الشركة جهازها نفسه.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private enterprise.</comment>
+  </data>
+  <data name="site_bot_page_private_free" xml:space="preserve">
+    <value>النماذج على جهازك مجانية وتعمل دون اتصال.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private free.</comment>
+  </data>
+  <data name="site_bot_page_private_laptop" xml:space="preserve">
+    <value>على حاسوبك المحمول</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private laptop.</comment>
+  </data>
+  <data name="site_bot_page_private_larger" xml:space="preserve">
+    <value>نماذج أكبر</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private larger.</comment>
+  </data>
+  <data name="site_bot_page_private_lead" xml:space="preserve">
+    <value>شغّل نموذجًا على جهازك أنت، أو نموذجًا أكبر في مكان آخر. يحمل كل منها واحدة من ثلاث علامات. أوقف علامة، فلا تستخدمها أي جلسة من جلساتك على أي جهاز.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private lead.</comment>
+  </data>
+  <data name="site_bot_page_private_light" xml:space="preserve">
+    <value>خصوصية جزئية فقط: يمكن لبعض هذه الشركات قراءة ما ترسله، ولا نستطيع إثبات كل شيء.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private light.</comment>
+  </data>
+  <data name="site_bot_page_private_more" xml:space="preserve">
+    <value>ما يمكن لكل شركة قراءته</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private more.</comment>
+  </data>
+  <data name="site_bot_page_private_not" xml:space="preserve">
+    <value>يقرأ المزوّد ما ترسله.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private not.</comment>
+  </data>
+  <data name="site_bot_page_private_off" xml:space="preserve">
+    <value>متوقفة. لا تستخدمها أي جلسة.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private off.</comment>
+  </data>
+  <data name="site_bot_page_private_phone" xml:space="preserve">
+    <value>على هاتفك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private phone.</comment>
+  </data>
+  <data name="site_bot_page_private_title" xml:space="preserve">
+    <value>اختر درجة الخصوصية</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private title.</comment>
+  </data>
+  <data name="site_bot_page_row_about" xml:space="preserve">
+    <value>إعادة كتابة صفحة «من نحن»</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row about.</comment>
+  </data>
+  <data name="site_bot_page_row_bills" xml:space="preserve">
+    <value>مراجعة فواتير مايو</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row bills.</comment>
+  </data>
+  <data name="site_bot_page_row_lease" xml:space="preserve">
+    <value>تلخيص عقد الإيجار</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row lease.</comment>
+  </data>
+  <data name="site_bot_page_row_map" xml:space="preserve">
+    <value>خريطة لصفحة الزيارة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row map.</comment>
+  </data>
+  <data name="site_bot_page_row_photos" xml:space="preserve">
+    <value>تسريع الصور</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row photos.</comment>
+  </data>
+  <data name="site_bot_page_row_prices" xml:space="preserve">
+    <value>ترتيب قائمة الأسعار</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row prices.</comment>
+  </data>
   <data name="site_bot_page_search_body" xml:space="preserve">
     <value>تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها وكان المستوى «غير خاص» مفعّلًا، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك.</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.</comment>
@@ -36010,9 +36402,465 @@
     <value>بحث على الويب بلا حساب</value>
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).</comment>
   </data>
+  <data name="site_bot_page_sessions_agents" xml:space="preserve">
+    <value>{0} و{1} و{2} و{3}</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions agents.</comment>
+  </data>
+  <data name="site_bot_page_sessions_carry" xml:space="preserve">
+    <value>استأنف جلسة على جهاز آخر من حيث توقفت.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions carry.</comment>
+  </data>
+  <data name="site_bot_page_sessions_carry_title" xml:space="preserve">
+    <value>تابع في مكان آخر</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions carry title.</comment>
+  </data>
+  <data name="site_bot_page_sessions_label" xml:space="preserve">
+    <value>جلسات Bot على هاتف، من كل الأجهزة في قائمة واحدة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions label.</comment>
+  </data>
+  <data name="site_bot_page_sessions_lead" xml:space="preserve">
+    <value>ابدأ على حاسوبك المحمول وتابع على هاتفك. جلسات كل أجهزتك في قائمة واحدة.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions lead.</comment>
+  </data>
+  <data name="site_bot_page_sessions_others" xml:space="preserve">
+    <value>{}: أرسل مهمة من هاتفك إلى جلسة مفتوحة، واستلم النتيجة هناك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions others.</comment>
+  </data>
+  <data name="site_bot_page_sessions_others_title" xml:space="preserve">
+    <value>ووكلاؤك الآخرون أيضًا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions others title.</comment>
+  </data>
+  <data name="site_bot_page_sessions_steer" xml:space="preserve">
+    <value>أجب عن سؤال أو غيّر المسار أو أوقفه، من أي جهاز من أجهزتك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions steer.</comment>
+  </data>
+  <data name="site_bot_page_sessions_steer_title" xml:space="preserve">
+    <value>وجّهه</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions steer title.</comment>
+  </data>
+  <data name="site_bot_page_sessions_title" xml:space="preserve">
+    <value>كل الجلسات من هنا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions title.</comment>
+  </data>
+  <data name="site_bot_page_sessions_watch" xml:space="preserve">
+    <value>اطّلع على كل خطوة فور حدوثها، وعلى ما ينتظرك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions watch.</comment>
+  </data>
+  <data name="site_bot_page_sessions_watch_title" xml:space="preserve">
+    <value>شاهده يعمل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions watch title.</comment>
+  </data>
+  <data name="site_bot_page_skill_approvals" xml:space="preserve">
+    <value>الموافقات</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals.</comment>
+  </data>
+  <data name="site_bot_page_skill_approvals_1" xml:space="preserve">
+    <value>يجهّز الرد ويتوقف عنده</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_approvals_2" xml:space="preserve">
+    <value>يعرض عليك بالضبط ما سيُرسل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_approvals_ask" xml:space="preserve">
+    <value>اكتب الرد، لكن دعني أقرأه أولًا.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_approvals_end" xml:space="preserve">
+    <value>هل يُرسل هذا الرد؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals end.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar" xml:space="preserve">
+    <value>التقويم</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar_1" xml:space="preserve">
+    <value>يجد الرسالة الخاصة بضمان الغلاية</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar_2" xml:space="preserve">
+    <value>يقرأ تاريخ الانتهاء، 14 مارس 2028</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar_3" xml:space="preserve">
+    <value>يجهّز الحدث، مع تذكير قبله بشهر</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar_ask" xml:space="preserve">
+    <value>أضف تاريخ انتهاء الضمان إلى تقويمي.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_calendar_end" xml:space="preserve">
+    <value>هل يُضاف «انتهاء ضمان الغلاية»؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar end.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections" xml:space="preserve">
+    <value>الحسابات</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections_1" xml:space="preserve">
+    <value>يطلب منك ربط حساب المتجر، مرة واحدة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections_2" xml:space="preserve">
+    <value>يسجّل الدخول عن الوكيل، الذي لا يرى كلمة المرور أبدًا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections_3" xml:space="preserve">
+    <value>يقرأ الطلبات المفتوحة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections_ask" xml:space="preserve">
+    <value>أي طلبات المتجر لم تُشحن بعد؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_connections_end" xml:space="preserve">
+    <value>أربعة طلبات تنتظر، أقدمها منذ الثلاثاء.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections end.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves" xml:space="preserve">
+    <value>البيئات المعزولة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves_1" xml:space="preserve">
+    <value>يختار جهازًا ويعرض سعره</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves_2" xml:space="preserve">
+    <value>يشغّله بعد موافقتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves_3" xml:space="preserve">
+    <value>ينفّذ النص البرمجي هناك، بعيدًا عن ملفاتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves_ask" xml:space="preserve">
+    <value>شغّل هذا النص البرمجي، لكن ليس على حاسوبي.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_enclaves_end" xml:space="preserve">
+    <value>هل يُشغَّل الجهاز بهذا السعر؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves end.</comment>
+  </data>
+  <data name="site_bot_page_skill_git" xml:space="preserve">
+    <value>Git</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git.</comment>
+  </data>
+  <data name="site_bot_page_skill_git_1" xml:space="preserve">
+    <value>يسأل إلى أي مستودع من مستودعاتك ينتمي</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_git_2" xml:space="preserve">
+    <value>ينسخ الكتاب مع سجله</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_git_3" xml:space="preserve">
+    <value>يحفظ كل تغيير كنسخة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_git_ask" xml:space="preserve">
+    <value>احفظ كتابي بخصوصية، مع كل نسخة.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_git_end" xml:space="preserve">
+    <value>تم. الكتاب ونسخه الـ41 في مستودعك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git end.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail" xml:space="preserve">
+    <value>البريد</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail_1" xml:space="preserve">
+    <value>يراجع بريدك الوارد ولا يفتح إلا ما يلزم</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail_2" xml:space="preserve">
+    <value>يعرض ثلاث رسائل، مع المرسل والوقت</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail_3" xml:space="preserve">
+    <value>يكتب مسودة الرد على Ines Alder</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail_ask" xml:space="preserve">
+    <value>ما الذي وصل ولا يزال ينتظر ردًا؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_mail_end" xml:space="preserve">
+    <value>هل يُرسل هذا الرد إلى Ines Alder؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail end.</comment>
+  </data>
+  <data name="site_bot_page_skill_models" xml:space="preserve">
+    <value>النماذج</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models.</comment>
+  </data>
+  <data name="site_bot_page_skill_models_1" xml:space="preserve">
+    <value>يختار نموذجًا يعمل على هذا الحاسوب</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_models_2" xml:space="preserve">
+    <value>يسلّمه الرسائل دون أن يقرأها هو</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_models_ask" xml:space="preserve">
+    <value>لخّص رسائلي الطبية على هذا الحاسوب.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_models_end" xml:space="preserve">
+    <value>الملخص في ‎letters.txt. لم يغادر حاسوبك شيء.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models end.</comment>
+  </data>
+  <data name="site_bot_page_skill_network" xml:space="preserve">
+    <value>أجهزتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network.</comment>
+  </data>
+  <data name="site_bot_page_skill_network_1" xml:space="preserve">
+    <value>ينظر في الأجهزة والخدمات الموجودة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_network_2" xml:space="preserve">
+    <value>يتحقق مما يمكن لحاسوبك الوصول إليه</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_network_3" xml:space="preserve">
+    <value>يجد المنفذ غير المفتوح له</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_network_ask" xml:space="preserve">
+    <value>لماذا لا يفتح حاسوبي خادم الصور؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_network_end" xml:space="preserve">
+    <value>هل يُفتح خادم الصور لأجهزتك؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network end.</comment>
+  </data>
+  <data name="site_bot_page_skill_programs" xml:space="preserve">
+    <value>البرامج</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs.</comment>
+  </data>
+  <data name="site_bot_page_skill_programs_1" xml:space="preserve">
+    <value>يعرض ما يعمل وما هو مجدول</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_programs_2" xml:space="preserve">
+    <value>يضع ما ينتظرك أولًا</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_programs_ask" xml:space="preserve">
+    <value>ما الذي يعمل، وما الذي ينتظرني؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_programs_end" xml:space="preserve">
+    <value>ثلاثة تعمل. وواحد ينتظر إجابتك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs end.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish" xml:space="preserve">
+    <value>النشر</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish_1" xml:space="preserve">
+    <value>يجد الصفحة التي تعمل على هذا الحاسوب</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish_2" xml:space="preserve">
+    <value>يجهّز عنوان ويب آمنًا، مخصصًا لـ Dana</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish_3" xml:space="preserve">
+    <value>يضبطه لينتهي يوم الجمعة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish_ask" xml:space="preserve">
+    <value>دع Dana تصل إلى صفحتي حتى الجمعة.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_publish_end" xml:space="preserve">
+    <value>هل يُنشر من أجل Dana حتى الجمعة؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish end.</comment>
+  </data>
+  <data name="site_bot_page_skill_search" xml:space="preserve">
+    <value>البحث</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search.</comment>
+  </data>
+  <data name="site_bot_page_skill_search_1" xml:space="preserve">
+    <value>يبحث في ملفاتك وبريدك وجلساتك السابقة، على جهازك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_search_2" xml:space="preserve">
+    <value>يفتح ‎house/paint.md</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_search_ask" xml:space="preserve">
+    <value>أي لون أزرق اخترنا للشرفة؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_search_end" xml:space="preserve">
+    <value>‏Harbour Blue، طبقتان. تجده في ‎house/paint.md.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search end.</comment>
+  </data>
+  <data name="site_bot_page_skill_sharing" xml:space="preserve">
+    <value>المشاركة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing.</comment>
+  </data>
+  <data name="site_bot_page_skill_sharing_1" xml:space="preserve">
+    <value>ينشئ رابطًا لعضو في شبكتك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_sharing_2" xml:space="preserve">
+    <value>يسمح بتنزيل واحد، لمدة 24 ساعة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_sharing_ask" xml:space="preserve">
+    <value>أعطِ Ines مخطط الطابق. تنزيل واحد.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_sharing_end" xml:space="preserve">
+    <value>هذا هو الرابط لـ Ines. يعمل مرة واحدة.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing end.</comment>
+  </data>
+  <data name="site_bot_page_skill_support" xml:space="preserve">
+    <value>الدعم</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support.</comment>
+  </data>
+  <data name="site_bot_page_skill_support_1" xml:space="preserve">
+    <value>يكتب ما حدث، مع رقم الإصدار</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_support_2" xml:space="preserve">
+    <value>يرفق السجل، وليس فيه شيء من محتواك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_support_ask" xml:space="preserve">
+    <value>أُغلق التطبيق مرتين اليوم. أخبر صانعيه.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_support_end" xml:space="preserve">
+    <value>أُرسل. يظهر ردهم في تبويب الدعم.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support end.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork" xml:space="preserve">
+    <value>العمل الجماعي</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork_1" xml:space="preserve">
+    <value>يجد الوكيل الذي لديه المهمة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork_2" xml:space="preserve">
+    <value>يقرأ أحدث ملخص له</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork_3" xml:space="preserve">
+    <value>يسأله عن الجزء الناقص</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork_ask" xml:space="preserve">
+    <value>من يعمل على صفحة المتجر، وماذا بقي؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_teamwork_end" xml:space="preserve">
+    <value>اكتمل التصميم. وبقي الدفع.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork end.</comment>
+  </data>
+  <data name="site_bot_page_skills_built" xml:space="preserve">
+    <value>كتبناها نحن، وهي جاهزة من الدقيقة الأولى.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills built.</comment>
+  </data>
+  <data name="site_bot_page_skills_built_title" xml:space="preserve">
+    <value>مدمجة</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills built title.</comment>
+  </data>
+  <data name="site_bot_page_skills_every_day" xml:space="preserve">
+    <value>كل يوم</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills every day.</comment>
+  </data>
+  <data name="site_bot_page_skills_hub" xml:space="preserve">
+    <value>كتبها آخرون وجمعها باحثون في NVIDIA، لكل أنواع العمل تقريبًا.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills hub.</comment>
+  </data>
+  <data name="site_bot_page_skills_hub_title" xml:space="preserve">
+    <value>من SkillHub</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills hub title.</comment>
+  </data>
+  <data name="site_bot_page_skills_lead" xml:space="preserve">
+    <value>المهارة مجموعة تعليمات تعلّم Bot نوعًا من العمل. وتأتي من ثلاثة مصادر.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills lead.</comment>
+  </data>
+  <data name="site_bot_page_skills_own" xml:space="preserve">
+    <value>اكتب الطريقة التي تفضلها، فيستخدمها كل وكلائك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills own.</comment>
+  </data>
+  <data name="site_bot_page_skills_own_title" xml:space="preserve">
+    <value>مهاراتك أنت</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills own title.</comment>
+  </data>
+  <data name="site_bot_page_skills_pick" xml:space="preserve">
+    <value>المدمجة: اختر واحدة وشاهد</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills pick.</comment>
+  </data>
+  <data name="site_bot_page_skills_projects" xml:space="preserve">
+    <value>مشاريعك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills projects.</comment>
+  </data>
+  <data name="site_bot_page_skills_title" xml:space="preserve">
+    <value>يعرف العمل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills title.</comment>
+  </data>
+  <data name="site_bot_page_skills_uses" xml:space="preserve">
+    <value>يستخدم مهارة {}</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills uses.</comment>
+  </data>
+  <data name="site_bot_page_skills_yours" xml:space="preserve">
+    <value>لك</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills yours.</comment>
+  </data>
+  <data name="site_bot_page_starts" xml:space="preserve">
+    <value>احفظ مهمة كبرنامج، وحدد متى يعمل، ووافق مرة واحدة على ما يجوز له فعله.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts.</comment>
+  </data>
+  <data name="site_bot_page_starts_inbox" xml:space="preserve">
+    <value>فرز البريد الوارد</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts inbox.</comment>
+  </data>
+  <data name="site_bot_page_starts_inbox_time" xml:space="preserve">
+    <value>أيام العمل، 7:30</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts inbox time.</comment>
+  </data>
+  <data name="site_bot_page_starts_numbers" xml:space="preserve">
+    <value>أرقام الأسبوع</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts numbers.</comment>
+  </data>
+  <data name="site_bot_page_starts_numbers_time" xml:space="preserve">
+    <value>أيام الجمعة، 16:00</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts numbers time.</comment>
+  </data>
+  <data name="site_bot_page_starts_once" xml:space="preserve">
+    <value>موافقة واحدة، لهذين العنوانين فقط.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts once.</comment>
+  </data>
+  <data name="site_bot_page_starts_title" xml:space="preserve">
+    <value>عمل يبدأ من تلقاء نفسه</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts title.</comment>
+  </data>
   <data name="site_bot_page_sub" xml:space="preserve">
-    <value>تنتقل محادثاتك وعمل وكلائك معك من جهاز إلى آخر، مع خطة حوسبة، أو ضمن فريق، أو بعد اقتران أجهزتك، وتُخزَّن بحيث لا تستطيع قراءتها إلا أجهزتك. شغّل النماذج على جهازك مجانًا، أو نماذج أكبر على عتاد TEE لدى مزوّد، وابحث في الويب، وامنح وكلاءك بيئات معزولة مشفّرة خاصة بهم.</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading. A compute plan is one of URnetwork's paid plans. With it, or in a team, URnetwork's servers store the person's content, encrypted, so every device of theirs can read it.</comment>
+    <value>كلّف Bot بمهمة على هاتفك أو حاسوبك. يخطط وكلاؤه للعمل وينجزونه ويتحققون منه، ويسألونك حين يكون القرار لك.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sub.</comment>
+  </data>
+  <data name="site_bot_page_talk" xml:space="preserve">
+    <value>يسأل الوكلاء بعضهم بعضًا ويجيبون، فلا تنقل الرسائل بينهم. اكتب إلى واحد أو إلى الجميع معًا.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk.</comment>
+  </data>
+  <data name="site_bot_page_talk_answer" xml:space="preserve">
+    <value>هو في {}.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk answer.</comment>
+  </data>
+  <data name="site_bot_page_talk_ask" xml:space="preserve">
+    <value>النموذج جاهز. ماذا يقول البريد؟</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk ask.</comment>
+  </data>
+  <data name="site_bot_page_talk_title" xml:space="preserve">
+    <value>جلسات تتحدث</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk title.</comment>
   </data>
   <data name="site_bot_page_tee_body" xml:space="preserve">
     <value>تعمل النماذج الأكبر على عتاد TEE لدى مزوّد، وهو يُثبت هوية الجهاز، لا الشيفرة التي تقرأ كلماتك.</value>
@@ -36023,8 +36871,8 @@
     <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title. A TEE is a trusted execution environment, hardware that proves which machine runs.</comment>
   </data>
   <data name="site_bot_page_title" xml:space="preserve">
-    <value>بوت خاص يتذكّر</value>
-    <comment>ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading (the outbound plan's Q-OB-17).</comment>
+    <value>ذكاء اصطناعي يُنهي العمل</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: title.</comment>
   </data>
   <data name="site_bot_page_words_device" xml:space="preserve">
     <value>على جهازك</value>
@@ -36130,6 +36978,62 @@
     <value>عناوينك</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over two example addresses on the person's network name.</comment>
   </data>
+  <data name="site_burner_page_alias_again" xml:space="preserve">
+    <value>ابدأ من جديد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias again.</comment>
+  </data>
+  <data name="site_burner_page_alias_burn" xml:space="preserve">
+    <value>احرق</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias burn.</comment>
+  </data>
+  <data name="site_burner_page_alias_burned" xml:space="preserve">
+    <value>احترق. البريد المرسل إليه يرتدّ.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias burned.</comment>
+  </data>
+  <data name="site_burner_page_alias_code" xml:space="preserve">
+    <value>رمز تسجيل الدخول</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias code.</comment>
+  </data>
+  <data name="site_burner_page_alias_label" xml:space="preserve">
+    <value>أربعة عناوين، واحد لكل متجر. احرق العنوان الذي يصله البريد المزعج.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias label.</comment>
+  </data>
+  <data name="site_burner_page_alias_lead" xml:space="preserve">
+    <value>عناوين بديلة بلا حدود: عنوان جديد لكل متجر وتطبيق ونشرة. ولا يحمل أي منها اسمك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias lead.</comment>
+  </data>
+  <data name="site_burner_page_alias_lead_some" xml:space="preserve">
+    <value>امنح متجرًا أو تطبيقًا أو نشرة عنوانًا خاصًا. ولا يحمل أي منها اسمك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias lead some.</comment>
+  </data>
+  <data name="site_burner_page_alias_leak" xml:space="preserve">
+    <value>هذا المتجر وحده لديه العنوان. إذا راسلك غرباء عليه، تعرف من أين حصلوا عليه.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias leak.</comment>
+  </data>
+  <data name="site_burner_page_alias_leak_title" xml:space="preserve">
+    <value>اعرف من سرّبه</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias leak title.</comment>
+  </data>
+  <data name="site_burner_page_alias_news" xml:space="preserve">
+    <value>الثلاثاء: ماذا تزرع الآن</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias news.</comment>
+  </data>
+  <data name="site_burner_page_alias_off" xml:space="preserve">
+    <value>احرق العنوان فيرتدّ كل ما يُرسل إليه. وتبقى عناوينك الأخرى كما هي.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias off.</comment>
+  </data>
+  <data name="site_burner_page_alias_off_title" xml:space="preserve">
+    <value>أوقفه نهائيًا</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias off title.</comment>
+  </data>
+  <data name="site_burner_page_alias_strangers" xml:space="preserve">
+    <value>14 رسالة اليوم، ولا واحدة من {}</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias strangers.</comment>
+  </data>
+  <data name="site_burner_page_alias_title" xml:space="preserve">
+    <value>عنوان لكل متجر</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias title.</comment>
+  </data>
   <data name="site_burner_page_art_all_inboxes" xml:space="preserve">
     <value>كل صناديق الوارد</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the row that opens every inbox at once.</comment>
@@ -36165,6 +37069,50 @@
   <data name="site_burner_page_art_shopping" xml:space="preserve">
     <value>التسوق</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a category's name, for the sites a person shops at.</comment>
+  </data>
+  <data name="site_burner_page_date_date" xml:space="preserve">
+    <value>يوم الخميس 14 يناير، من 6 إلى 8 مساءً</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date date.</comment>
+  </data>
+  <data name="site_burner_page_date_day" xml:space="preserve">
+    <value>الخميس</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date day.</comment>
+  </data>
+  <data name="site_burner_page_date_event" xml:space="preserve">
+    <value>أمسية المتطوعين</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date event.</comment>
+  </data>
+  <data name="site_burner_page_date_label" xml:space="preserve">
+    <value>رسالة فيها موعد، والحدث الذي يطلب Bot إضافته</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date label.</comment>
+  </data>
+  <data name="site_burner_page_date_lead" xml:space="preserve">
+    <value>دعوة أو حجز أو موعد طبيب الأسنان. يعثر Bot على التاريخ في بريدك، وبكلمة نعم واحدة يضعه في التقويم الذي تستخدمه من قبل.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date lead.</comment>
+  </data>
+  <data name="site_burner_page_date_lead_any" xml:space="preserve">
+    <value>دعوة أو حجز أو موعد طبيب الأسنان. يعثر Bot على التاريخ في بريدك، وبكلمة نعم واحدة يضعه في تقويمك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date lead any.</comment>
+  </data>
+  <data name="site_burner_page_date_place" xml:space="preserve">
+    <value>قاعة التعاونية</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date place.</comment>
+  </data>
+  <data name="site_burner_page_date_subject" xml:space="preserve">
+    <value>عادت أمسية المتطوعين</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date subject.</comment>
+  </data>
+  <data name="site_burner_page_date_text" xml:space="preserve">
+    <value>انضم إلينا {0} في {1} لفرز التبرعات. المأكولات الخفيفة علينا.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date text.</comment>
+  </data>
+  <data name="site_burner_page_date_title" xml:space="preserve">
+    <value>المواعيد تجد تقويمك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date title.</comment>
+  </data>
+  <data name="site_burner_page_date_when" xml:space="preserve">
+    <value>6:00 إلى 8:00 مساءً · قاعة التعاونية</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date when.</comment>
   </data>
   <data name="site_burner_page_encrypted_body" xml:space="preserve">
     <value>تُختم كل رسالة على جهازك قبل تخزينها، وتبقى مختومة أينما حُفظت. لا تحمل خوادمنا أبدًا مفتاحًا يفتحها.</value>
@@ -36226,6 +37174,190 @@
     <value>أنت</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A small label over the third and fourth steps of the mail's path: the person's own side.</comment>
   </data>
+  <data name="site_burner_page_home_computer" xml:space="preserve">
+    <value>حاسوبك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home computer.</comment>
+  </data>
+  <data name="site_burner_page_home_label" xml:space="preserve">
+    <value>رحلة ليلية: هاتفك مغلق من 9 مساءً إلى 7 صباحًا. يستقبل حاسوبك في المنزل حجز فندق وسؤالًا من العمل.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home label.</comment>
+  </data>
+  <data name="site_burner_page_home_lead" xml:space="preserve">
+    <value>حاسوب لك يبقى قيد التشغيل يستقبل بريدك في أي ساعة. وتجد كل شيء في هاتفك عند الهبوط.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home lead.</comment>
+  </data>
+  <data name="site_burner_page_home_title" xml:space="preserve">
+    <value>الهاتف مغلق؟ البريد يصل</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home title.</comment>
+  </data>
+  <data name="site_burner_page_kept" xml:space="preserve">
+    <value>يوجد على أجهزتك أنت، أو مختومًا في مساحة التخزين لدينا حيث لا يمكننا فتحه.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept.</comment>
+  </data>
+  <data name="site_burner_page_kept_take" xml:space="preserve">
+    <value>يوجد على أجهزتك أنت، أو مختومًا في مساحة التخزين لدينا حيث لا يمكننا فتحه. خذه كله معك كملفات عادية في أي وقت.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept take.</comment>
+  </data>
+  <data name="site_burner_page_kept_title" xml:space="preserve">
+    <value>والبريد أيضًا</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept title.</comment>
+  </data>
+  <data name="site_burner_page_last" xml:space="preserve">
+    <value>ابدأ بعنوان واحد، للمتجر التالي الذي يطلبه. ويمكن لبريدك القديم أن يبقى كما هو.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: last.</comment>
+  </data>
+  <data name="site_burner_page_last_title" xml:space="preserve">
+    <value>خذ بريدك إلى بيتك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: last title.</comment>
+  </data>
+  <data name="site_burner_page_mail_now" xml:space="preserve">
+    <value>الآن</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: mail now.</comment>
+  </data>
+  <data name="site_burner_page_mail_shipped" xml:space="preserve">
+    <value>تم شحن طلبك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: mail shipped.</comment>
+  </data>
+  <data name="site_burner_page_night_9am" xml:space="preserve">
+    <value>9 صباحًا</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night 9am.</comment>
+  </data>
+  <data name="site_burner_page_night_board" xml:space="preserve">
+    <value>الصعود</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night board.</comment>
+  </data>
+  <data name="site_burner_page_night_booking" xml:space="preserve">
+    <value>حجز فندقك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night booking.</comment>
+  </data>
+  <data name="site_burner_page_night_bot" xml:space="preserve">
+    <value>بيئة Bot</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night bot.</comment>
+  </data>
+  <data name="site_burner_page_night_draft" xml:space="preserve">
+    <value>يكتب مسودة رد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night draft.</comment>
+  </data>
+  <data name="site_burner_page_night_label" xml:space="preserve">
+    <value>رحلة ليلية: هاتفك مغلق من 9 مساءً إلى 7 صباحًا. تستقبل بيئتك المعزولة حجز فندق وسؤالًا من العمل.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night label.</comment>
+  </data>
+  <data name="site_burner_page_night_label_bot" xml:space="preserve">
+    <value>رحلة ليلية: هاتفك مغلق من 9 مساءً إلى 7 صباحًا. تستقبل بيئة معزولة حجز فندق وسؤالًا من العمل. وفي أخرى يضيف Bot الحجز إلى ملاحظاتك ويكتب مسودة رد، ويسألك قبل إرسالها.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night label bot.</comment>
+  </data>
+  <data name="site_burner_page_night_land" xml:space="preserve">
+    <value>رسالتان جديدتان</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night land.</comment>
+  </data>
+  <data name="site_burner_page_night_lead" xml:space="preserve">
+    <value>البيئة المعزولة حاسوب خاص بك في السحابة. تستقبل بريدك بينما أجهزتك مغلقة.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night lead.</comment>
+  </data>
+  <data name="site_burner_page_night_lead_bot" xml:space="preserve">
+    <value>البيئة المعزولة حاسوب خاص بك في السحابة. تستقبل إحداها بريدك بينما أجهزتك مغلقة. وفي أخرى يبدأ وكلاؤك العمل عليه.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night lead bot.</comment>
+  </data>
+  <data name="site_burner_page_night_mail" xml:space="preserve">
+    <value>بيئة البريد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night mail.</comment>
+  </data>
+  <data name="site_burner_page_night_notes" xml:space="preserve">
+    <value>يضيفه إلى ملاحظات رحلتك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night notes.</comment>
+  </data>
+  <data name="site_burner_page_night_off" xml:space="preserve">
+    <value>مغلق، في الطائرة</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night off.</comment>
+  </data>
+  <data name="site_burner_page_night_plan" xml:space="preserve">
+    <value>تأتي بيئة معزولة للبريد مع كل خطة حوسبة. من يستضيفها قد يقرأ ذلك البريد، ويخبرك التطبيق من هو قبل أن تبدأ. {}</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night plan.</comment>
+  </data>
+  <data name="site_burner_page_night_question" xml:space="preserve">
+    <value>سؤال من العمل</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night question.</comment>
+  </data>
+  <data name="site_burner_page_night_title" xml:space="preserve">
+    <value>كل شيء مغلق؟ البريد يصل</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night title.</comment>
+  </data>
+  <data name="site_burner_page_own" xml:space="preserve">
+    <value>اختر اسمًا، مثل {}، أو استخدم نطاقًا تملكه من قبل.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: own.</comment>
+  </data>
+  <data name="site_burner_page_own_title" xml:space="preserve">
+    <value>العنوان ملكك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: own title.</comment>
+  </data>
+  <data name="site_burner_page_pass_android" xml:space="preserve">
+    <value>يملأ وحده على Android. وعلى أجهزتك الأخرى تنسخ من Burner.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass android.</comment>
+  </data>
+  <data name="site_burner_page_pass_apple" xml:space="preserve">
+    <value>يملأ على Android وiPhone وiPad وMac.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass apple.</comment>
+  </data>
+  <data name="site_burner_page_pass_browser" xml:space="preserve">
+    <value>يملأ على Android، وفي متصفح حاسوبك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass browser.</comment>
+  </data>
+  <data name="site_burner_page_pass_code" xml:space="preserve">
+    <value>رمز الدخول الذي يصل بالبريد يظهر بجانب بيانات الدخول، جاهزًا للنسخ.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass code.</comment>
+  </data>
+  <data name="site_burner_page_pass_code_title" xml:space="preserve">
+    <value>الرمز أمامك مباشرة</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass code title.</comment>
+  </data>
+  <data name="site_burner_page_pass_email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass email.</comment>
+  </data>
+  <data name="site_burner_page_pass_label" xml:space="preserve">
+    <value>التسجيل في متجر: ينشئ Burner عنوانًا وكلمة مرور ويملؤهما</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass label.</comment>
+  </data>
+  <data name="site_burner_page_pass_lead" xml:space="preserve">
+    <value>Burner مدير كلمات مرورك أيضًا. في متجر جديد ينشئ العنوان وكلمة مرور قوية، ويملؤهما ويتذكرهما.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass lead.</comment>
+  </data>
+  <data name="site_burner_page_pass_own" xml:space="preserve">
+    <value>لكل موقع كلمة مروره أو مفتاح مرور. إذا تسرّبت واحدة فلن تفتح شيئًا آخر.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass own.</comment>
+  </data>
+  <data name="site_burner_page_pass_own_title" xml:space="preserve">
+    <value>لا كلمة مرور تتكرر</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass own title.</comment>
+  </data>
+  <data name="site_burner_page_pass_page" xml:space="preserve">
+    <value>أنشئ حسابك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass page.</comment>
+  </data>
+  <data name="site_burner_page_pass_password" xml:space="preserve">
+    <value>كلمة المرور</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass password.</comment>
+  </data>
+  <data name="site_burner_page_pass_phone_title" xml:space="preserve">
+    <value>على هاتفك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass phone title.</comment>
+  </data>
+  <data name="site_burner_page_pass_shopping" xml:space="preserve">
+    <value>التسوق</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass shopping.</comment>
+  </data>
+  <data name="site_burner_page_pass_title" xml:space="preserve">
+    <value>كلمات مرور تُملأ وحدها</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass title.</comment>
+  </data>
+  <data name="site_burner_page_pass_where" xml:space="preserve">
+    <value>يملأ على Android وiPhone وiPad وMac، وفي متصفح حاسوبك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass where.</comment>
+  </data>
+  <data name="site_burner_page_pass_where_title" xml:space="preserve">
+    <value>على هاتفك وفي متصفحك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass where title.</comment>
+  </data>
   <data name="site_burner_page_passwords_body" xml:space="preserve">
     <value>لكل فئة عنوانها وصندوق واردها، وتحفظ كلمة مرور ومفتاح مرور ورمزًا لمرة واحدة لكل موقع يستخدمها. على Android، يملؤها Burner بعد أن تشغّل ذلك. على iPhone وiPad، تنسخ كلمات المرور والرموز من التطبيق. إذا غيّرت كلمة مرور، تبقى القديمة في الملاحظات مع تاريخها. وإذا استبدلت العنوان، يحل محله عنوان جديد، بينما يواصل القديم الاستقبال حتى ينتهي.</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'A password manager, built in' card's text.</comment>
@@ -36242,6 +37374,10 @@
     <value>عناوين لكل استخدام</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over an example address made for one site.</comment>
   </data>
+  <data name="site_burner_page_phone_label" xml:space="preserve">
+    <value>Burner على هاتف: صناديق بريدك وعنوان لكل متجر. وصلت للتو رسالة من متجر.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: phone label.</comment>
+  </data>
   <data name="site_burner_page_private_lead" xml:space="preserve">
     <value>ليس هذا وعدًا بألا ننظر: أجزاء URnetwork التي تنقل بريدك لا تحمل أبدًا مفتاحًا يفتحه.</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Private by construction'.</comment>
@@ -36249,6 +37385,10 @@
   <data name="site_burner_page_private_title" xml:space="preserve">
     <value>خاص بحكم بنيته</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on why Burner is private.</comment>
+  </data>
+  <data name="site_burner_page_receipts" xml:space="preserve">
+    <value>الإيصالات</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: receipts.</comment>
   </data>
   <data name="site_burner_page_search_body" xml:space="preserve">
     <value>ابحث في كل صناديق الوارد والفئات دفعة واحدة، حتى مع الأخطاء الإملائية وأجزاء الكلمات. البريد الحديث يجيب عنه هاتفك؛ أما البريد الأقدم فيُبحث فيه على المُفهرِس ويعود الجواب مختومًا لك.</value>
@@ -36266,13 +37406,153 @@
     <value>جهازك هو خادم البريد</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.</comment>
   </data>
+  <data name="site_burner_page_spam_ask" xml:space="preserve">
+    <value>هل هذا بريد مزعج؟</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam ask.</comment>
+  </data>
+  <data name="site_burner_page_spam_clear" xml:space="preserve">
+    <value>راجعهم واحدًا تلو الآخر: احتفظ أو ألغِ الاشتراك أو احظر. بريد المرسل المحظور يرتدّ.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam clear.</comment>
+  </data>
+  <data name="site_burner_page_spam_clear_title" xml:space="preserve">
+    <value>نظّف قائمة المرسلين</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam clear title.</comment>
+  </data>
+  <data name="site_burner_page_spam_filter_lead" xml:space="preserve">
+    <value>فرز البريد المزعج يعني عادة أن حواسيب شركة تقرأ بريدك. يعمل مرشّح Burner على جهازك أنت ويتعلم مما تحدده.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam filter lead.</comment>
+  </data>
+  <data name="site_burner_page_spam_filter_title" xml:space="preserve">
+    <value>بريد مزعج يُفرز على جهازك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam filter title.</comment>
+  </data>
+  <data name="site_burner_page_spam_holds" xml:space="preserve">
+    <value>حجوزاتك جاهزة</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam holds.</comment>
+  </data>
+  <data name="site_burner_page_spam_label" xml:space="preserve">
+    <value>رسالتان جديدتان وسؤال واحد على جهازك: المزعج يذهب إلى «غير مرغوب فيه»، والباقي يبقى في بريدك الوارد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam label.</comment>
+  </data>
+  <data name="site_burner_page_spam_larger" xml:space="preserve">
+    <value>تريد نموذجًا أكبر؟ ترى من قد يقرأ البريد قبل أن تختاره. {}</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam larger.</comment>
+  </data>
+  <data name="site_burner_page_spam_lead" xml:space="preserve">
+    <value>فرز البريد المزعج يعني عادة أن حواسيب شركة تقرأ بريدك. دع نموذج الذكاء الاصطناعي على جهازك يفعل ذلك، فيبقى البريد هناك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lead.</comment>
+  </data>
+  <data name="site_burner_page_spam_lists" xml:space="preserve">
+    <value>شغّل قاعدة واحدة، فيلغي جهازك اشتراكك فيها.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lists.</comment>
+  </data>
+  <data name="site_burner_page_spam_lists_title" xml:space="preserve">
+    <value>قوائم لا تفتحها أبدًا</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lists title.</comment>
+  </data>
+  <data name="site_burner_page_spam_no" xml:space="preserve">
+    <value>يبقى في بريدك الوارد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam no.</comment>
+  </data>
+  <data name="site_burner_page_spam_private" xml:space="preserve">
+    <value>مدى خصوصية كل نموذج</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam private.</comment>
+  </data>
+  <data name="site_burner_page_spam_sender" xml:space="preserve">
+    <value>إشعار تسليم طرد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam sender.</comment>
+  </data>
+  <data name="site_burner_page_spam_subject" xml:space="preserve">
+    <value>طردك محتجز: أكّد عنوانك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam subject.</comment>
+  </data>
+  <data name="site_burner_page_spam_title" xml:space="preserve">
+    <value>Bot الخاص بك يفرز البريد المزعج</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam title.</comment>
+  </data>
+  <data name="site_burner_page_spam_who" xml:space="preserve">
+    <value>{0}، على {1}</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam who.</comment>
+  </data>
+  <data name="site_burner_page_spam_why" xml:space="preserve">
+    <value>كل رسالة في «غير مرغوب فيه» تُظهر ما وضعها هناك. خطأ؟ اضغط «ليس غير مرغوب فيه» فيتعلم مرشّحك.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam why.</comment>
+  </data>
+  <data name="site_burner_page_spam_why_title" xml:space="preserve">
+    <value>يوضح السبب</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam why title.</comment>
+  </data>
+  <data name="site_burner_page_spam_yes" xml:space="preserve">
+    <value>يذهب إلى «غير مرغوب فيه»</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam yes.</comment>
+  </data>
   <data name="site_burner_page_sub" xml:space="preserve">
-    <value>Burner بريد إلكتروني مشفّر بالكامل وقابل للبحث بالكامل، يعمل خادمه على جهازك أنت. عناوين بقدر ما تريد، وعنوان جديد لكل موقع، ومدير كلمات مرور يحفظ بيانات الدخول الخاصة بكل منها.</value>
-    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading.</comment>
+    <value>كل متجر لديه عنوانك، وشركة تحتفظ ببريدك. مع Burner يصل البريد مباشرة إلى هاتفك أو حاسوبك أنت. ويحصل كل متجر على عنوان خاص به يمكنك إيقافه.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: sub.</comment>
   </data>
   <data name="site_burner_page_title" xml:space="preserve">
-    <value>بريد لا يستطيع قراءته أحد سواك</value>
-    <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading.</comment>
+    <value>بريد تملكه أنت</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: title.</comment>
+  </data>
+  <data name="site_burner_page_waits" xml:space="preserve">
+    <value>يستقبل هاتفك البريد ما دام Burner مفتوحًا، ويستقبله حاسوب يبقى قيد التشغيل في أي ساعة. وبين ذلك يحتفظ به المرسلون ويحاولون مجددًا، وكثير منهم لأيام.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: waits.</comment>
+  </data>
+  <data name="site_burner_page_waits_title" xml:space="preserve">
+    <value>عندما لا يعمل أي جهاز</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: waits title.</comment>
+  </data>
+  <data name="site_burner_page_ways_company" xml:space="preserve">
+    <value>شركة بريد</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways company.</comment>
+  </data>
+  <data name="site_burner_page_ways_company_does" xml:space="preserve">
+    <value>تفتحها وتحتفظ بنسخة يمكنها قراءتها</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways company does.</comment>
+  </data>
+  <data name="site_burner_page_ways_lead" xml:space="preserve">
+    <value>هاتفك أو حاسوبك هو خادم البريد. ينتهي اتصال المرسل المشفّر هناك، ولا ينتهي في أي مكان قبله.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways lead.</comment>
+  </data>
+  <data name="site_burner_page_ways_new" xml:space="preserve">
+    <value>مع Burner</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways new.</comment>
+  </data>
+  <data name="site_burner_page_ways_old" xml:space="preserve">
+    <value>معظم البريد اليوم</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways old.</comment>
+  </data>
+  <data name="site_burner_page_ways_passes" xml:space="preserve">
+    <value>تمرّرها مختومة ولا يمكنها فتحها</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways passes.</comment>
+  </data>
+  <data name="site_burner_page_ways_see" xml:space="preserve">
+    <value>نرى أي خادم يرسل إلى شبكتك ومتى وكم. ليس لدينا مفتاح، لذا لا يمكننا فتح البريد.</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways see.</comment>
+  </data>
+  <data name="site_burner_page_ways_sends" xml:space="preserve">
+    <value>يرسل رسالة</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways sends.</comment>
+  </data>
+  <data name="site_burner_page_ways_shop" xml:space="preserve">
+    <value>المتجر</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways shop.</comment>
+  </data>
+  <data name="site_burner_page_ways_title" xml:space="preserve">
+    <value>مباشرة إلى جهازك</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways title.</comment>
+  </data>
+  <data name="site_burner_page_ways_you" xml:space="preserve">
+    <value>أنت</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you.</comment>
+  </data>
+  <data name="site_burner_page_ways_you_new" xml:space="preserve">
+    <value>تفتحها على جهازك أنت</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you new.</comment>
+  </data>
+  <data name="site_burner_page_ways_you_old" xml:space="preserve">
+    <value>تطّلع على نسختهم</value>
+    <comment>ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you old.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
     <value>مسح الموقع</value>
@@ -37813,6 +39093,10 @@
   <data name="site_usdc_offer_term" xml:space="preserve">
     <value>{1} شهرًا بالإضافة إلى {0} يومًا من Pro</value>
     <comment>USDC panel: the term the welcome-offer payment buys.</comment>
+  </data>
+  <data name="site_use_it_now" xml:space="preserve">
+    <value>استخدمه الآن</value>
+    <comment>The one button of ur.io/burner and ur.io/bot, at the top and at the end. It opens Burner, the private email app, or Bot, the AI agents, in the web app. The words are the owner's (2026-12-29).</comment>
   </data>
   <data name="site_wg_config_label" xml:space="preserve">
     <value>إعدادات WireGuard</value>
