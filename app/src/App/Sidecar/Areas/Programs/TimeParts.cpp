@@ -76,7 +76,7 @@ kit::FrameworkElement MakePicker(const Picker& picker) {
   panel.Children().Append(picker);
   controls::Border card;
   card.Style(kit::StyleOf(L"KitCardStyle"));
-  card.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 12, kEdge, 12));
+  card.Padding(xaml::ThicknessHelper::FromLengths(kEdge, kit::kSpaceM, kEdge, kit::kSpaceM));
   card.Child(panel);
   return card;
 }

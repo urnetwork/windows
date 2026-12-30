@@ -100,15 +100,15 @@ inline constexpr StorageLineWords kStorageLineWords[] = {
     {"storage_move_closed", {StorageSays::Name}},
     {"storage_move_copying"},
     {"storage_move_depositing", {StorageSays::Names}},
-    {"storage_move_enclave_back"},
-    {"storage_move_enclave_gone", {StorageSays::Name}},
-    {"storage_move_enclave_unconfirmed", {StorageSays::Name}},
     {"storage_move_freeing", {StorageSays::Name, StorageSays::From}},
     {"storage_move_freeing_here", {StorageSays::Name}},
     {"storage_move_device_progress", {StorageSays::Size, StorageSays::Total}},
     {"storage_move_done", {StorageSays::Size, StorageSays::Place}},
     {"storage_move_done_by", {StorageSays::Name}},
     {"storage_move_done_by_phone", {StorageSays::Name}},
+    {"storage_move_enclave_back"},
+    {"storage_move_enclave_gone", {StorageSays::Name}},
+    {"storage_move_enclave_unconfirmed", {StorageSays::Name}},
     {"storage_move_heard", {StorageSays::Time}},
     {"storage_move_kept", {StorageSays::Size}},
     {"storage_move_kept_until"},
@@ -257,17 +257,30 @@ constexpr StorageTone StorageToneOf(std::string_view id) {
   return StorageTone::Text;
 }
 
-// What a button does: the sdk's own work (Press), or a page of this app's. A button whose
-// action isn't known here isn't drawn.
-// Unlock is a press of the storage's enclave (Core/StorageEnclaveWords.h).
-enum class StorageAct { Unknown, Press, Unlock, Leave, Plan, Payment, Credit, Home, Takeout, Export, Devices, Copies, Support };
+// What a button does: the sdk's own work (Press), or a page of this app's. Unlock opens the
+// enclave that a move waits for, by that enclave's own controller. A button whose action isn't
+// known here isn't drawn.
+enum class StorageAct {
+  Unknown,
+  Press,
+  Leave,
+  Plan,
+  Payment,
+  Credit,
+  Home,
+  Takeout,
+  Export,
+  Support,
+  Devices,
+  Copies,
+  Unlock,
+};
 
 constexpr StorageAct StorageActOf(std::string_view id) {
   for (const std::string_view own : {"start", "pause", "resume", "cancel", "refresh", "mobile_data", "pause_session",
                                      "remove_device", "keep_device", "go_on_without"}) {
     if (id == own) return StorageAct::Press;
   }
-  if (id == "unlock_enclave") return StorageAct::Unlock;
   if (id == "leave") return StorageAct::Leave;
   if (id == "open_plan") return StorageAct::Plan;
   if (id == "open_payment") return StorageAct::Payment;
@@ -275,9 +288,10 @@ constexpr StorageAct StorageActOf(std::string_view id) {
   if (id == "open_home") return StorageAct::Home;
   if (id == "open_takeout") return StorageAct::Takeout;
   if (id == "open_export") return StorageAct::Export;
+  if (id == "open_support") return StorageAct::Support;
   if (id == "open_devices") return StorageAct::Devices;
   if (id == "open_copies") return StorageAct::Copies;
-  if (id == "open_support") return StorageAct::Support;
+  if (id == "unlock_enclave") return StorageAct::Unlock;
   return StorageAct::Unknown;
 }
 

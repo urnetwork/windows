@@ -199,7 +199,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     rowOf_.clear();
     std::vector<kit::Item> items;
     if (const std::string& warning = host().shell().warning_id; warning == urnet::SidecarShellWarningOnlyDevice) {
-      AddOnlyDevice(items, warning, [this] { context().open({account::kRecoveryCode}); }, {});
+      AddOnlyDevice(items, warning, [this] { context().open({account::kRecoveryCode}); });
     }
     // a record that needs the person comes before the mail it may lose
     if (0 < needCount_) {

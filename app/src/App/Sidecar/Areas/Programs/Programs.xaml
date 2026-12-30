@@ -15,7 +15,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource KitCardEdgeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="11,9" />
+        <Setter Property="Padding" Value="11,7" />
     </Style>
     <Style x:Key="ProgramsSheetBoxStyle" TargetType="Button" BasedOn="{StaticResource ProgramsBoxStyle}">
         <Setter Property="Background" Value="{ThemeResource KitSheetCardBrush}" />
@@ -46,7 +46,7 @@
     <Style x:Key="ProgramsCellStyle" TargetType="ToggleButton" BasedOn="{StaticResource KitRowToggleStyle}">
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="1,0" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <!-- the one that is open stands out by its height, not by its colour alone -->
     <Style x:Key="ProgramsCellMarkStyle" TargetType="Border">

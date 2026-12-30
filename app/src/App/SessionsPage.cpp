@@ -95,7 +95,7 @@ TextBlock MakeLine(std::string const& text, wchar_t const* style, std::string co
 // Prose on the pane's rhythm: the row inset and hairline, wrapping allowed.
 TextBlock AppendProse(Panel const& host, hstring const& text, Media::Brush const& brush) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   TextBlock prose;
@@ -138,7 +138,7 @@ Border MakeCurrentTag() {
   tag.CornerRadius(CornerRadiusHelper::FromUniformRadius(9));
   tag.BorderThickness(ThicknessHelper::FromUniformLength(1));
   tag.BorderBrush(colors::AccentBrush());
-  tag.Padding(ThicknessHelper::FromLengths(6, 0, 6, 1));
+  tag.Padding(ThicknessHelper::FromLengths(8, 0, 8, 1));
   tag.VerticalAlignment(VerticalAlignment::Center);
   TextBlock label;
   label.Text(Loc("sessions_this_session"));
@@ -397,7 +397,7 @@ void SessionsPage::RenderBody(sessions::View const& view) {
 void SessionsPage::AppendRow(Panel const& host, sessions::Row const& row) {
   Border box;
   box.MinHeight(kRowMinHeight);
-  box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
 
@@ -413,7 +413,7 @@ void SessionsPage::AppendRow(Panel const& host, sessions::Row const& row) {
   grid.Children().Append(MakeCountryCircle(row));
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.VerticalAlignment(VerticalAlignment::Center);
   Grid::SetColumn(text, 1);
 

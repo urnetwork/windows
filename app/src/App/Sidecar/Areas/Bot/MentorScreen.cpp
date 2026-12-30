@@ -94,7 +94,9 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
     pair.rows.push_back({.key = "mentor",
                          .title = IsNone(mentor) ? Loc("none") : NameText(mentor),
                          .whole = true,
-                         .supporting = follows ? Loc("programs_follows_default") : hstring{},
+                         // and what no check shows of the machines it runs on
+                         .supporting = RowLines({follows ? Loc("programs_follows_default") : hstring{},
+                                                 NameText(now.mentor_note)}),
                          .end = isBusy ? kit::End::Busy(Loc("amp_mentor")) : kit::End::Go(),
                          .enabled = !isBusy,
                          .press = [this, mentor, revision = now.revision] {
@@ -258,7 +260,10 @@ void AddMentor(Areas& areas, std::shared_ptr<RunLink> link) {
   chosen.agent.clear();
   chosen.suggestion.reset();
   chosen.default_ = chosen.mentor = "Example Large";
-  add("bot.mentor-default", std::move(chosen));
+  add("bot.mentor-default", chosen);
+  chosen.mentor_note =
+      "We can\u2019t prove that the GPU is in the same machine as the processor we checked. For that we rely on Example.";
+  add("bot.mentor-note", std::move(chosen));
   add("bot.mentor-terms", SampleTerms());
 }
 

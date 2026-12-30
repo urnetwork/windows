@@ -256,7 +256,7 @@ void LicensesPage::AppendRow(Panel const& host, std::size_t index) {
   }
 
   Grid grid;
-  grid.ColumnSpacing(10);
+  grid.ColumnSpacing(8);
   ColumnDefinition markerColumn, textColumn;
   markerColumn.Width(GridLengthHelper::Auto());
   textColumn.Width(GridLengthHelper::FromValueAndType(1, GridUnitType::Star));
@@ -269,7 +269,7 @@ void LicensesPage::AppendRow(Panel const& host, std::size_t index) {
   parts.marker = Border();
   parts.marker.Width(2);
   parts.marker.VerticalAlignment(VerticalAlignment::Stretch);
-  parts.marker.Margin(ThicknessHelper::FromLengths(-10, 0, 0, 0));  // undo ColumnSpacing
+  parts.marker.Margin(ThicknessHelper::FromLengths(-12, 0, 0, 0));  // undo ColumnSpacing
   parts.marker.Opacity(0);
   Raw(parts.marker);
   grid.Children().Append(parts.marker);
@@ -359,7 +359,6 @@ void LicensesPage::RenderDetail() {
 
   // name, then "version · spdx"
   auto heading = Prose(body, name, 18);
-  heading.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   Automation::AutomationProperties::SetHeadingLevel(
       heading, Automation::Peers::AutomationHeadingLevel::Level1);
   const std::string secondary = LicenseSecondaryLine(entry);
@@ -376,10 +375,9 @@ void LicensesPage::RenderDetail() {
     box.Background(colors::CardBrush());
     box.BorderBrush(colors::AccentBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(2, 0, 0, 0));
-    box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
     StackPanel inner;
     auto notice = Prose(inner, H(TrimLicenseBlock(entry.notice)), 14);
-    notice.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
     notice.Foreground(colors::TextBrush());
     box.Child(inner);
     body.Children().Append(box);
@@ -399,7 +397,7 @@ void LicensesPage::RenderDetail() {
       HyperlinkButton link;
       link.Content(winrt::box_value(Loc("licenses_project_page")));
       link.NavigateUri(winrt::Windows::Foundation::Uri(H(entry.url)));
-      link.FontSize(13);
+      link.FontSize(14);
       link.Padding(ThicknessHelper::FromLengths(0, 0, 0, 0));
       ToolTipService::SetToolTip(link, winrt::box_value(H(entry.url)));
       Automation::AutomationProperties::SetFullDescription(link, H(entry.url));
@@ -419,7 +417,7 @@ void LicensesPage::RenderDetail() {
     box.Background(colors::SheetBrush());
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromUniformLength(1));
-    box.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
+    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
     TextBlock text;
     text.Text(H(licenseText));
     text.FontFamily(Media::FontFamily(L"Cascadia Mono, Consolas"));

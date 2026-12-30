@@ -27,13 +27,13 @@ using winrt::hstring;
 namespace {
 
 // as the transfer balance's bar has them (UsageBar.cpp)
-constexpr double kRadius = 12;
+constexpr double kRadius = kit::kRadiusCard;
 constexpr double kPartGap = 1;
 constexpr double kDotGap = 6;
-constexpr double kKeyRowGap = 4;
+constexpr double kKeyRowGap = kit::kSpaceXs;
 // a pressed row that stands in a page's own margin
-constexpr double kOutsetRadius = 8;
-constexpr double kLineGap = 8;
+constexpr double kOutsetRadius = kit::kRadiusInner;
+constexpr double kLineGap = kit::kSpaceS;
 constexpr wchar_t kChevron[] = L"\xE76C";
 
 hstring AmountText(int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Balance); }

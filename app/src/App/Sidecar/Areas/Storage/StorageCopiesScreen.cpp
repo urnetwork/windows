@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Storage/StorageBrought.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Core/RemovalWords.h"
 #include "Sidecar/Core/StorageBringWords.h"
 
@@ -59,7 +60,10 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
   void Draw(const Snapshot* snapshot) override {
     std::vector<kit::Item> items;
     if (snapshot) {
-      AddNotice(items, snapshot->notice_id, snapshot->notice_text,
+      // the open question says more than that the person still has the device
+      const bool asked =
+          snapshot->other_holder && snapshot->notice_id == urnet::SidecarStorageNoticeOtherHolder;
+      AddNotice(items, asked ? std::string() : snapshot->notice_id, snapshot->notice_text,
                 [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
     }
     items.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("storage_copy_none")),
@@ -84,9 +88,9 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     } else if (0 < now.away_since_millis) {
       items.push_back(
           WordsItem("holder", Say("storage_copy_away", holder, InSentence(bot::ClockText(now.away_since_millis)))));
+      // an enclave that restarted has everything still: using a copy in its place would lose the rest
+      if (now.holder_locked) AddSaid(items, "holder-locked", Say("storage_copy_holder_locked", holder), kit::Tone::Caution);
     }
-    // an enclave locks itself: no copy takes its place until the person said that it is gone
-    if (now.holder_locked) items.push_back(WordsItem("locked", Say("storage_copy_holder_locked", holder)));
     const std::wstring next = InSentence(DeviceName(now.take_over_name));
     if (now.take_over_id == urnet::SidecarStorageTakeOverDone) {
       items.push_back(WordsItem("take-over", Say("storage_copy_took_over", next)));
@@ -142,9 +146,11 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     kit::Row row{.key = "copy-" + copy.key,
                  .title = DeviceName(copy.device_name),
                  .supporting = bot::RowLines(
-                     {StateWords(copy), copy.unread_count == 0 ? hstring{}
-                                                               : SayCount("storage_copy_unread", copy.unread_count,
-                                                                          copy.unread_count)})};
+                     {StateWords(copy),
+                      copy.unread_count == 0 ? hstring{}
+                                             : SayCount("storage_copy_unread", copy.unread_count, copy.unread_count),
+                      copy.left_out_count == 0 ? hstring{} : Loc("storage_left_out")})};
+    if (copy.left_out_count != 0) row.supportingTone = kit::Tone::Caution;
     if (copy.this_device) row.pill = {.text = Loc("manage_devices_this_device")};
     if (!now.act_id.empty() && now.act_key == copy.key) {
       row.end = kit::End::Busy(row.title);
@@ -199,6 +205,15 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
   // stands in the question, by name, and there is no yes while the sdk doesn't know it. The
   // yes is to these words alone: with other ones the sdk has another question.
   void DrawQuestion(const Snapshot* now) {
+    // after the yes, a device that this one never heard of stands in the way
+    if (storage::AskOtherHolder(
+            sheet_, holderAsked_, root(), context(),
+            now ? now->other_holder : std::optional<urnet::SidecarStorageOtherHolder>{},
+            now && now->act_id == urnet::SidecarStorageCopyActionHolderLost,
+            [this](const std::string& key) { Act([key](const Controller& c) { c.confirmHolderLost(key); }); },
+            [this] { Act([](const Controller& c) { c.cancelHolderLost(); }); })) {
+      return;
+    }
     const Question* question = now && now->take_over_question ? &*now->take_over_question : nullptr;
     if (!question) {
       sheet_.Close();
@@ -221,9 +236,9 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
                                             .title = checking,
                                             .whole = true,
                                             .end = kit::End::Busy(checking)}}}});
-    } else if (0 < question->missing_count) {
-      AddMissing(items, *question);
     }
+    AddLeftOut(items, question->left_out_count);
+    if (question->missing_known && 0 < question->missing_count) AddMissing(items, *question);
     const int64_t version = question->question_version;
     sheet.action = {.label = Loc("storage_copy_take_over"),
                     .run = [this, version] { Act([version](const Controller& c) { c.confirmTakeOver(version); }); },
@@ -251,6 +266,8 @@ class StorageCopiesScreen final : public ControllerScreen<Controller, Snapshot> 
     if (!group.rows.empty()) items.push_back({.key = "missing-names", .part = std::move(group)});
   }
 
+  // the device whose question is in the sheet, "" for none
+  std::string holderAsked_;
   // last, so it closes before what it reads
   SheetSlot sheet_;
 };
@@ -306,6 +323,10 @@ void AddStorageCopies(Areas& areas) {
   away.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
   away.rows->at(0).can_remove = true;
   add("storage-copies-away", away);
+  Snapshot locked = away;
+  locked.holder_locked = true;
+  locked.rows->at(2).state_id = urnet::SidecarStorageCopyLeft;
+  add("storage-copies-locked", locked);
   away.sign_out_hint_id = urnet::SidecarSignOutHintUnless;
   away.take_over_question = Question{.question_version = 1,
                                      .key = "1",
@@ -318,6 +339,19 @@ void AddStorageCopies(Areas& areas) {
                                      .more_count = 1,
                                      .can_confirm = true};
   add("storage-copies-question", away);
+  Snapshot other = Sample();
+  other.other_holder = urnet::SidecarStorageOtherHolder{
+      .key = "0195b1c2", .name = "studio-mini", .short_id = "0195b1c2", .since_millis = 1'760'000'000'000};
+  add("storage-copies-other-holder", other);
+  other.other_holder->name.clear();
+  other.other_holder->since_millis = 0;
+  add("storage-copies-other-holder-unnamed", other);
+  other.other_holder.reset();
+  other.notice_id = urnet::SidecarStorageNoticeOtherHolder;
+  other.rows->at(1).state_id = urnet::SidecarStorageCopyPartial;
+  other.rows->at(1).left_out_count = 3;
+  other.rows->at(1).current_at_millis = 1'766'000'000'000;
+  add("storage-copies-kept", other);
   away.take_over_question->missing_known = false;
   away.take_over_question->can_confirm = false;
   add("storage-copies-checking", away);

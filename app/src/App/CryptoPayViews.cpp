@@ -247,7 +247,7 @@ StackPanel PaymentMethodRow::Build() {
   State& state = *state_;
   state.onSelect = &onSelect;
   state.root = StackPanel();
-  state.root.Spacing(6);
+  state.root.Spacing(8);
   state.root.Visibility(Visibility::Collapsed);
 
   // the tabs, whose lines follow the row's width; "Pay with" names them for UIA
@@ -265,7 +265,7 @@ StackPanel PaymentMethodRow::Build() {
 
   // the coins of More coins, under the tabs while it is chosen
   state.coinsPanel = StackPanel();
-  state.coinsPanel.Spacing(2);
+  state.coinsPanel.Spacing(4);
   state.coinsPanel.Margin(Thickness{12, 0, 0, 0});
   state.coinsPanel.Visibility(Visibility::Collapsed);
   state.root.Children().Append(state.coinsPanel);
@@ -393,7 +393,7 @@ void PaymentMethodRow::Rebuild(std::shared_ptr<State> const& shared) {
       state.coinsPanel.Children().Append(MakeText(tabName, 12, colors::MutedBrush()));
       for (cryptopay::PaymentCoinView const& coin : tab.coins) {
         Grid content;
-        content.ColumnSpacing(10);
+        content.ColumnSpacing(8);
         ColumnDefinition markColumn;
         markColumn.Width(GridLength{0, GridUnitType::Auto});
         ColumnDefinition textColumn;
@@ -497,7 +497,7 @@ StackPanel RefundCodeBlock::Build(winrt::Microsoft::UI::Dispatching::DispatcherQ
   auto weak = std::weak_ptr<State>(state_);
 
   state.root = StackPanel();
-  state.root.Spacing(6);
+  state.root.Spacing(8);
   // set off from what is above it, as ur.io's hairline does
   state.root.Padding(Thickness{0, 12, 0, 0});
   state.root.BorderThickness(Thickness{0, 1, 0, 0});
@@ -620,11 +620,10 @@ StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::Dispatch
   auto weak = std::weak_ptr<State>(state_);
 
   StackPanel root;
-  root.Spacing(14);
+  root.Spacing(12);
 
   // 1. the network the coin is sent on, first
   state.networkLine = MakeText(hstring{}, 22, colors::TextBrush(), true);
-  state.networkLine.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   automation::AutomationProperties::SetHeadingLevel(state.networkLine,
                                                     peers::AutomationHeadingLevel::Level2);
   root.Children().Append(state.networkLine);
@@ -633,7 +632,7 @@ StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::Dispatch
   // loading line in place of the payment details (nothing is payable yet)
   state.busyLine = StackPanel();
   state.busyLine.Orientation(Orientation::Horizontal);
-  state.busyLine.Spacing(10);
+  state.busyLine.Spacing(8);
   state.busyLine.Margin(Thickness{0, 8, 0, 8});
   state.busyRing = ProgressRing();
   state.busyRing.Width(16);
@@ -689,7 +688,6 @@ StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::Dispatch
 
   state.amountBlock = MakeCopyBlock(Loc("crypto_invoice_send_exactly"), 18, state.amountText,
                                     state.copyAmount);
-  state.amountText.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
   state.copyAmount.Click([weak](auto const&, auto const&) {
     if (auto self = weak.lock()) {
       // the bare amount: a wallet's amount field takes no ticker
@@ -794,7 +792,7 @@ StackPanel CryptoInvoicePanel::Build(winrt::Microsoft::UI::Dispatching::Dispatch
     Step step;
     step.row = StackPanel();
     step.row.Orientation(Orientation::Horizontal);
-    step.row.Spacing(10);
+    step.row.Spacing(8);
     step.dot = ShapeEllipse();
     step.dot.Width(10);
     step.dot.Height(10);
@@ -958,8 +956,6 @@ void CryptoInvoicePanel::Render(cryptopay::CryptoInvoiceView const& view, bool u
     row.dot.Stroke(done || current ? accent : pending);
     row.dot.Fill(done ? accent : colors::MakeBrush(kTransparent));
     row.label.Foreground(done || current ? colors::TextBrush() : pending);
-    row.label.FontWeight(current ? winrt::Windows::UI::Text::FontWeights::SemiBold()
-                                 : winrt::Windows::UI::Text::FontWeights::Normal());
   }
   // the one line that says where the payment is, for a screen reader, and
   // announced when the payment moves on: the current step's, or the last
@@ -1087,7 +1083,7 @@ StackPanel CryptoAccountRows::Build() {
 
   // a plan paid once in crypto: nothing renews it, nothing cancels it
   state.doesNotRenewRow = Border();
-  state.doesNotRenewRow.Padding(Thickness{12, 10, 12, 10});
+  state.doesNotRenewRow.Padding(Thickness{12, 8, 12, 8});
   state.doesNotRenewRow.BorderBrush(colors::BorderBrush());
   state.doesNotRenewRow.BorderThickness(Thickness{0, 0, 0, 1});
   state.doesNotRenewRow.Child(MakeText(Loc("crypto_does_not_renew"), 13, colors::MutedBrush(), true));
@@ -1098,7 +1094,7 @@ StackPanel CryptoAccountRows::Build() {
   // and there is nothing to manage, cancel or pay (Manage Subscription stays
   // hidden: ShowsManageSubscription)
   state.giftRow = Border();
-  state.giftRow.Padding(Thickness{12, 10, 12, 10});
+  state.giftRow.Padding(Thickness{12, 8, 12, 8});
   state.giftRow.BorderBrush(colors::BorderBrush());
   state.giftRow.BorderThickness(Thickness{0, 0, 0, 1});
   state.giftRow.Child(MakeText(Loc("gift_does_not_renew"), 13, colors::MutedBrush(), true));

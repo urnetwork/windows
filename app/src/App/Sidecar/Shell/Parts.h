@@ -78,6 +78,9 @@ struct SheetParts {
   kit::hstring leave;
   // false while what it does can't be left
   bool canLeave = true;
+  // It gives a key, a code or a link that nothing shows again: until SheetSlot::Taken, neither
+  // Escape nor a click outside closes it. The words of `leave` always do.
+  bool givesOnce = false;
 };
 
 // The sheet of a screen whose controller says what is open over it: a form, a step, a
@@ -105,6 +108,8 @@ class SheetSlot {
     parts.asked = std::move(asked);
     Show(over, context, std::move(parts), std::move(left));
   }
+  // What the open sheet gives this once was copied.
+  void Taken();
   // `then` runs once it is gone, for a dialog that is not the slot's; at once where none
   // is open.
   void Close(std::function<void()> then = {});
@@ -125,6 +130,7 @@ class SheetSlot {
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer footPlace_{nullptr};
   kit::Action action_;
   std::function<void()> left_;
+  bool taken_ = false;
   // the last one is on its way out
   bool closing_ = false;
   std::function<void()> then_;

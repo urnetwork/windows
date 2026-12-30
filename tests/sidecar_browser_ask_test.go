@@ -46,7 +46,7 @@ func TestTheMoveBarHasASentenceForEachKind(t *testing.T) {
 	ProvideRequire(t, name, line, `if (bar.kind_id == "plan_end" || bar.kind_id == "offer") {`)
 	day := StripComments(ReadAppSource(t, "Sidecar/Shell/RelativeDay.cpp"))
 	ProvideRequire(t, "RelativeDay.cpp", day, "LOAD_LIBRARY_SEARCH_SYSTEM32")
-	ProvideRequireOrder(t, "RelativeDay.cpp", day, "if (const std::wstring text = Written(days); !text.empty())", "return DayText(")
+	ProvideRequireOrder(t, "RelativeDay.cpp", day, "if (const std::wstring text = Written(days); !text.empty())", "InSentence(DayText(")
 }
 
 // The kinds of the bar, the names of its buttons and the screens that they open are the sdk's, which has no list of them

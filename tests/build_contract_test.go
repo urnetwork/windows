@@ -24,6 +24,7 @@ var fontNames = map[string]bool{
 	"abcgravity_extra_condensed.otf": true,
 	"pp_neue_bit_bold.ttf":           true,
 	"pp_neue_montreal_regular.ttf":   true,
+	"pp_neue_montreal_bold.ttf":      true,
 }
 
 type xmlNode struct {
@@ -980,15 +981,16 @@ func TestReleaseBuildStampsTheVersion(t *testing.T) {
 		t.Errorf("build.ps1 must build 0.0.0-0 with no Ur* arguments and derive every other version: dev=%d release=%d loop=%d",
 			dev, release, platformLoop)
 	}
-	// a property of the version, Ur and a capital; UrnIdentityManifest is a file's name,
-	// which -IdentityPublisher alone sets
-	if own := regexp.MustCompile(`p:Ur[A-Z]\w*`).FindAllString(appBuild, -1); len(own) != 0 {
-		t.Errorf("build.ps1 names a Ur* property itself (%q), outside the arrays a 0.0.0-0 build empties", own)
+	// The identity package's own property, which is no version's (Urn*), is the one
+	// that build.ps1 adds itself, and only where a publisher is given.
+	const identity = `/p:UrnIdentityManifest=$(Join-Path $identityDir "identity.manifest")`
+	if consecutiveLines(appBuild,
+		`& (Join-Path $PSScriptRoot "tools\identity-package.ps1") -Publisher $IdentityPublisher -Version $identityVersion -OutDir $identityDir`,
+		`$urMsbuildArgs += "`+identity+`"`) < strings.Index(appBuild, "if ($IdentityPublisher) {") {
+		t.Error("build.ps1 names the identity package's manifest without a publisher for the package")
 	}
-	_, identity, _ := strings.Cut(appBuild, "\nif ($IdentityPublisher) {\n")
-	identity, _, _ = strings.Cut(identity, "\n}\n")
-	if all, set := strings.Count(appBuild, "p:Urn"), strings.Count(identity, `"/p:UrnIdentityManifest=`); all != 1 || set != 1 {
-		t.Errorf("build.ps1 names an Urn* property %d times and the identity's manifest %d times where there is a publisher, want 1 and 1", all, set)
+	if count := strings.Count(strings.Replace(appBuild, identity, "", 1), "p:Ur"); count != 0 {
+		t.Errorf(`build.ps1 names a Ur* property itself (%d "p:Ur"), outside the arrays a 0.0.0-0 build empties`, count)
 	}
 	for _, caller := range []struct{ name, line string }{
 		{"build.sh", `EXTERNAL_WARP_VERSION="${EXTERNAL_WARP_VERSION:-0.0.0-0}" \`},

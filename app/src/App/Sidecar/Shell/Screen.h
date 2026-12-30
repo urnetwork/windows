@@ -171,6 +171,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // The page of a computer that isn't in the person's network yet: it shows where every
   // other one says that, with the way to this one.
   void ShowsBeforeNetwork();
+  // The page that also shows on a computer that was removed from the network: what the
+  // storage kept here is exported from it.
+  void ShowsAfterRemoval();
   // Said by each drawing: a password, a code, a key or the like stands on the screen, or
   // none does any more. While one does, the window is left out of screenshots, recordings
   // and shared screens, and the screen draws on in a minimized window, so that the secret
@@ -399,6 +402,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
   bool needsNetwork_ = true;
+  bool showsAfterRemoval_ = false;
   Sight sight_;
   bool showsSecret_ = false;
   // the host's, when the controllers were opened

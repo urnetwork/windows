@@ -22,10 +22,10 @@ using xaml::Visibility;
 namespace {
 
 constexpr double kReadableWidth = 720;
-constexpr double kTight = 8;
+constexpr double kTight = kit::kSpaceS;
 // left free beside a message, so its side shows
 constexpr double kFarSide = 48;
-constexpr double kWorkingMark = 16;
+constexpr double kWorkingMark = kit::kRingSize;
 
 void SetShown(const xaml::UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
@@ -111,19 +111,19 @@ void SendButton::Show(bool canSend, bool sending) {
 }
 
 MessageRow::MessageRow(Draw draw) : draw_(std::move(draw)) {
-  root_.Spacing(4);
+  root_.Spacing(kit::kSpaceXs);
   root_.MaxWidth(kReadableWidth);
-  root_.Padding(xaml::ThicknessHelper::FromLengths(0, 4, 0, 4));
+  root_.Padding(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceXs, 0, kit::kSpaceXs));
   day_ = kit::MakeText(L"KitSectionTextStyle");
   day_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
-  day_.Margin(xaml::ThicknessHelper::FromLengths(0, 12, 0, 8));
+  day_.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceM, 0, kit::kSpaceS));
   sender_ = kit::MakeText(L"KitDetailTextStyle");
   text_ = kit::MakeText(L"KitBodyTextStyle");
   text_.IsTextSelectionEnabled(true);
   sent_ = kit::MakeText(L"KitDetailTextStyle");
   for (const TextBlock& block : {sender_, text_, sent_}) block.TextWrapping(xaml::TextWrapping::Wrap);
   controls::StackPanel words;
-  words.Spacing(4);
+  words.Spacing(kit::kSpaceXs);
   words.Children().Append(text_);
   words.Children().Append(sent_);
   bubble_.Child(words);

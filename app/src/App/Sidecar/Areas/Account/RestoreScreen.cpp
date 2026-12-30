@@ -23,6 +23,7 @@
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/SecretField.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/KeepsAwake.h"
@@ -50,6 +51,9 @@ hstring ErrorWords(std::string_view id) {
   if (id == urnet::SidecarStorageRestoreErrorIndexer) return Loc("storage_restore_indexer_app");
   if (id == urnet::SidecarStorageRestoreErrorKnown) return Loc("storage_restore_known_app");
   if (id == urnet::SidecarStorageRestoreErrorInUse) return Loc("storage_restore_in_use_app");
+  if (id == urnet::SidecarStorageRestoreErrorElsewhere) return Loc("storage_restore_elsewhere_app");
+  if (id == urnet::SidecarStorageRestoreErrorSignedIn) return Loc("storage_restore_signed_in_app");
+  if (id == urnet::SidecarStorageRestoreErrorOtherHolder) return Loc("storage_other_holder_kept");
   if (id == urnet::SidecarStorageRestoreErrorOtherExport) return Loc("storage_restore_other_export");
   if (id == urnet::SidecarStorageRestoreErrorFiles) return Loc("storage_restore_files_app");
   if (id == urnet::SidecarStorageRestoreErrorFolder) return Loc("storage_restore_folder_unread");
@@ -124,9 +128,20 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     if (Chosen() != was) noneLeft_ = false;
     if (!MayRestore()) entering_ = false;
     DrawNow();
+    storage::AskOtherHolder(
+        holderSheet_, holderAsked_, root(), context(),
+        shown_ ? shown_->other_holder : std::optional<urnet::SidecarStorageOtherHolder>{}, isBusy(),
+        [this](const std::string& key) { Act([key](const Controller& c) { c.confirmHolderLost(key); }); },
+        [this] { Act([](const Controller& c) { c.cancelHolderLost(); }); });
   }
 
  private:
+  // Why the last act did nothing. While the question about another device is open, it
+  // says more than this would.
+  hstring ErrorSaid() const {
+    if (shown_->other_holder && shown_->error_id == urnet::SidecarStorageRestoreErrorOtherHolder) return {};
+    return ErrorWords(shown_->error_id);
+  }
   // Which export is shown, "" for none.
   std::string Chosen() const {
     if (!shown_ || !shown_->export_) return {};
@@ -215,7 +230,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (!now.export_) {
       items.push_back(WordsItem("about", Loc("storage_restore_about_app")));
     }
-    AddSaid(asked.said, "error", ErrorWords(now.error_id), kit::Tone::Danger);
+    AddSaid(asked.said, "error", ErrorSaid(), kit::Tone::Danger);
     kit::Action choose{.label = Loc("storage_restore_folder"), .run = [this] { ChooseFolder(); }};
     if (now.export_ && AddChosen(items, asked, *now.export_)) {
       foot.push_back({.label = Loc("storage_restore_enter"),
@@ -352,7 +367,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
                      const hstring& line) {
     items.push_back(WordsItem("line", line));
     items.push_back(WordsField(again_));
-    AddSaid(asked.said, "error", ErrorWords(shown_->error_id), kit::Tone::Danger);
+    AddSaid(asked.said, "error", ErrorSaid(), kit::Tone::Danger);
     foot.push_back({.label = Loc("continue_txt"),
                     .run = [this] { GoOn(); },
                     .enabled = !again_.empty() && !isBusy() && !sending_,
@@ -428,6 +443,8 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
   bool sending_ = false;
   // the last text wasn't 12 words of a recovery code
   bool wrong_ = false;
+  std::string holderAsked_;
+  SheetSlot holderSheet_;
   // the words that restore, and those that go on with it
   SecretField code_{{.changed = [this] { Typed(); }, .entered = [this] { Restore(); }, .canShow = true}};
   SecretField again_{{.changed = [this] { Typed(); }, .entered = [this] { GoOn(); }, .canShow = true}};

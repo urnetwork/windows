@@ -336,7 +336,7 @@ func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
 	}
 	notice := makePill[start : end+len("return notice;")]
 	quitRequireSequence(t, "ConnectPage::MakePill's notice", notice,
-		regexp.QuoteMeta("MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber))"),
+		regexp.QuoteMeta("MakePillText(words, 14, FontWeights::Normal(), colors::MakeBrush(colors::kUrAmber))"),
 		regexp.QuoteMeta("automation::AutomationProperties::SetName(text, name);"),
 		regexp.QuoteMeta("notice.Child(text);"),
 		regexp.QuoteMeta("notice.MinHeight(kKillSwitchNoticeHeight);"),

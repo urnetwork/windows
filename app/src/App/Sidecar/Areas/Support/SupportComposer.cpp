@@ -25,15 +25,15 @@ namespace {
 
 using Snapshot = urnet::SidecarSupportSnapshot;
 
-constexpr double kTight = 8;
+constexpr double kTight = kit::kSpaceS;
 constexpr double kReadableWidth = 720;
-constexpr double kControlHeight = 36;
+constexpr double kControlHeight = kit::kControlHeight;
 constexpr double kLinesShare = 0.4;
 constexpr wchar_t kGlyphAttach[] = L"\uE723";
 constexpr wchar_t kGlyphRemove[] = L"\uE711";
 constexpr wchar_t kGlyphUp[] = L"\uE74A";
 constexpr wchar_t kGlyphDown[] = L"\uE74B";
-constexpr double kArrowSize = 12;
+constexpr double kArrowSize = kit::kDetailSize;
 
 void SetShown(const xaml::UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);

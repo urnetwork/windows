@@ -54,6 +54,13 @@ hstring WhereItStays(const Snapshot& now) {
   return Say("sign_out_storage_elsewhere", InSentence(now.where->holder_name));
 }
 
+// What the deletion takes. Of a computer that was removed from its network the word is its
+// own records', or our servers' alone, which may be wrong.
+hstring WhoseStorage(const Snapshot& now) {
+  if (!now.removed) return Loc("sign_out_storage_own");
+  return Loc(now.removed_by_servers ? "sign_out_storage_removed_servers" : "sign_out_storage_removed");
+}
+
 // "Sign out?", with what goes. On the person's only device the recovery code comes first,
 // and signing out stands over it.
 void AddAsk(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) {
@@ -123,11 +130,17 @@ SheetParts SignOutSheet(const Snapshot& now, const SignOutActs& acts) {
     AddAsk(parts, now, acts);
   } else if (step == urnet::SidecarSignOutStepStorage) {
     parts.title = Loc("sign_out_storage_title");
-    AddLines(parts, {Loc("sign_out_storage_own"),
+    AddLines(parts, {WhoseStorage(now),
                      FactsLine({CountOf("sign_out_storage_folders", now.folder_count),
                                 CountOf("sign_out_storage_mailboxes", now.mailbox_count),
                                 CountOf("sign_out_storage_vaults", now.vault_count),
                                 0 < now.byte_count ? SizeText(now.byte_count) : hstring{}})});
+    if (now.removed) {
+      if (const std::wstring others = Others(now); !others.empty()) {
+        AddLines(parts, {Say("sign_out_storage_removed_others", others)});
+      }
+      if (acts.storage) AddLinks(parts, {{.label = Loc("storage_export"), .run = acts.storage}});
+    }
     parts.action = {.label = Loc("sign_out_storage_delete"), .run = acts.deleteStorage, .danger = true, .agrees = true};
   } else if (step == urnet::SidecarSignOutStepShared) {
     AddLines(parts, {Say("sign_out_storage_shared", Others(now)), Loc("sign_out_storage_shared_reach")});
@@ -160,7 +173,9 @@ class SignOutPreview final : public Screen {
  public:
   SignOutPreview(const ScreenContext& context, const Snapshot& sample) : Screen(context, Loc("account")) {
     ShowsWithoutSidecar();
-    sheet_.Show(root(), context, SignOutSheet(sample, {.recoveryCode = [] {}, .devices = [] {}, .unsavedWork = [] {}}), {});
+    const SignOutActs pages{
+        .recoveryCode = [] {}, .devices = [] {}, .unsavedWork = [] {}, .storage = [] {}};
+    sheet_.Show(root(), context, SignOutSheet(sample, pages), {});
   }
 
  private:
@@ -213,7 +228,12 @@ void AddSignOutSamples(Areas& areas) {
   storage.mailbox_count = 2;
   storage.vault_count = 1;
   storage.byte_count = 3'400'000'000;
-  add("sign-out-storage", std::move(storage));
+  add("sign-out-storage", storage);
+  storage.removed = true;
+  storage.other_names = urnet::StringList{"nas", "sam-phone"};
+  add("sign-out-storage-removed", storage);
+  storage.removed_by_servers = true;
+  add("sign-out-storage-removed-servers", std::move(storage));
   Snapshot shared = Sample(urnet::SidecarSignOutStepShared);
   shared.other_names = urnet::StringList{"nas", "sam-phone", "a-laptop-with-a-long-name-from-the-office"};
   shared.more_device_count = 1;

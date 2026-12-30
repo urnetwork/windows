@@ -31,7 +31,7 @@ constexpr winrt::Windows::UI::Color kLight{255, 0xFF, 0xFF, 0xFF};
 kit::FrameworkElement MakePayCode() {
   controls::Border frame;
   frame.Background(colors::MakeBrush(kLight));
-  frame.CornerRadius(xaml::CornerRadiusHelper::FromUniformRadius(8));
+  frame.CornerRadius(xaml::CornerRadiusHelper::FromUniformRadius(kit::kSpaceS));
   frame.HorizontalAlignment(xaml::HorizontalAlignment::Center);
   // a code read from the right is another code
   frame.FlowDirection(xaml::FlowDirection::LeftToRight);

@@ -152,7 +152,7 @@ func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
 		}
 	}
 	if warnings != 6 {
-		t.Errorf("found %d warnings, want 6: of an approval, one elsewhere, a request, one for a service, one of another device's run and a question", warnings)
+		t.Errorf("found %d warnings, want 6: of an approval, one elsewhere, a request, a service's request, one of another device's run and a question", warnings)
 	}
 	// the text scrolls in the first row, the warning has the second and the buttons the third
 	if rows := "parts[] = {made->read->root(), made->pinned, acts};"; strings.Count(string(source), rows) != 1 {

@@ -196,6 +196,8 @@ class RunScreen final : public Screen {
     enclave_ = &Hold<storage::EnclaveController, storage::EnclaveSnapshot>(storage::OpenEnclave, [this](const auto*) {
       view_.enclave = enclave_->snapshot();
       DrawThreadHead();
+      // the line with Unlock is the first page's
+      if (agentId_.empty()) holderAsk_.Draw(root(), context(), view_.enclave.get(), enclave_);
     });
     weekly_ = &Hold<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -625,6 +627,13 @@ class RunScreen final : public Screen {
                                                             Localized("sidecar_state_locked")),
                                          .retry = std::move(retry)}});
     };
+    // the first page's: a storage that is locked is why nothing under it can be read
+    if (agentId_.empty()) {
+      const auto to = [this](Route route) { context().follow(Section::Account, {{"ST3", ""}, std::move(route)}); };
+      storage::AddEnclave(items, view_.enclave.get(),
+                          storage::EnclaveActsOf(enclave_, [to] { to({"ST7", storage::kMoveToDevice}); },
+                                                 [to](const std::string& key) { to({"CL10", key}); }));
+    }
     const std::wstring ask{Loc("bot_run_ask")};
     if (!view_.run) {
       // before its first word it is on its way, and with none to be had it says so
@@ -638,10 +647,6 @@ class RunScreen final : public Screen {
            [this] { OnRun([](const RunController& c) { c.retry(); }); });
     } else if (agentId_.empty()) {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
-      // nothing that was kept opens before the person's yes
-      storage::EnclaveActs acts = storage::ActsOf(enclave_);
-      acts.move = [this] { context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}}); };
-      storage::AddEnclave(items, context(), view_.enclave.get(), std::move(acts));
       // it may cost money until the person deletes it, so it stands here until it is gone
       if (view_.unfinished && 0 < view_.unfinished->unfinished_count) {
         items.push_back({.key = "unfinished",
@@ -1332,9 +1337,10 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
-  storage::EnclaveHolder* enclave_ = nullptr;
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
+  storage::EnclaveHolder* enclave_ = nullptr;
+  storage::EnclaveHolderAsk holderAsk_;
   ControllerHolder<WeeklyController, urnet::SidecarLeftOpenNoticeSnapshot>* weekly_ = nullptr;
   Plans::Listening listening_;
   settings::SettingsWaiting::Listening waiting_;

@@ -120,7 +120,7 @@ func TestSidecarKitColors(t *testing.T) {
 			t.Errorf("%s is not in every theme's dictionary", key)
 		}
 		// a shade over words is left out there
-		if key == "KitCutBrush" && contrast[key] == "Transparent" {
+		if (key == "KitCutBrush" || strings.HasPrefix(key, "KitFade")) && contrast[key] == "Transparent" {
 			continue
 		}
 		if value := contrast[key]; value != "gradient" && !strings.HasPrefix(value, "{ThemeResource SystemColor") {
@@ -131,17 +131,28 @@ func TestSidecarKitColors(t *testing.T) {
 		t.Errorf("the dictionaries differ: %d dark, %d light, %d contrast", len(dark), len(light), len(contrast))
 	}
 	for key, token := range map[string]string{
-		"KitPageBrush": "kBackground", "KitCardBrush": "kCard", "KitSheetCardBrush": "kSheetCard", "KitWellBrush": "kWash",
+		"KitPageBrush": "kBackground", "KitCardBrush": "kCard", "KitSheetCardBrush": "kSheetCard", "KitSheetBrush": "kSheet",
 		"KitRowHoverBrush": "kCardHover", "KitRowPressedBrush": "kCardPressed", "KitRowSelectedBrush": "kCardHover",
 		"KitLineBrush": "kBorder", "KitOutlineBrush": "kControlOutline", "KitFocusBrush": "kFocusRing",
 		"KitTextBrush": "kText", "KitMutedBrush": "kTextMuted", "KitFaintBrush": "kTextFaint", "KitActionBrush": "kActionText",
 		"KitDangerBrush": "kDanger", "KitFillBrush": "kToggleAccent", "KitOnFillBrush": "kOnAction",
-		"KitDangerFillBrush": "kDangerFill", "KitOnDangerFillBrush": "kOnStatusFill", "KitTrackBrush": "kBorder",
-		"KitSkeletonBrush": "kSkeleton", "KitOffFillBrush": "kBorder", "KitOffTextBrush": "kTextMuted",
+		"KitOnDangerFillBrush": "kOnStatusFill", "KitTrackBrush": "kBorder",
+		"KitSkeletonBrush": "kSkeleton", "KitFilledStateBrush": "kInverseText",
 	} {
 		value := kitThemeToken(t, colors, token)
 		if dark[key] != value[0] || light[key] != value[1] {
 			t.Errorf("%s is %s and %s; %s is %s and %s", key, dark[key], light[key], token, value[0], value[1])
+		}
+	}
+	// the guide's dangerous fill (#FF6C58, and #A0221A under white words in light) and
+	// its panel in a card
+	for key, values := range map[string][2]string{
+		"KitDangerFillBrush": {"#FF6C58", "#A0221A"},
+		"KitPanelBrush":      {"#2A2A2A", "#DCDFE4"},
+		"KitSheetPanelBrush": {"#2A2A2A", "#E9EBEF"},
+	} {
+		if dark[key] != values[0] || light[key] != values[1] {
+			t.Errorf("%s is %s and %s, not %s and %s", key, dark[key], light[key], values[0], values[1])
 		}
 	}
 	// the others are a token's colour too, some as a tint
@@ -159,35 +170,27 @@ func TestSidecarKitColors(t *testing.T) {
 	}
 }
 
-// A button that is off can still be read: quiet words on a quiet fill, or on none, on
-// each surface it stands on, and never the whole of it at a part of its strength.
-func TestSidecarKitButtonThatIsOff(t *testing.T) {
+// A button that is off is at 38% (DESIGNSTYLE "Buttons"), in every one of the kit's
+// templates; a filled one darkens under the pointer, one with no fill takes the hover
+// fill.
+func TestSidecarKitButtonStates(t *testing.T) {
 	markup := stripXamlComments(ReadAppSource(t, "Sidecar/Kit/Kit.xaml"))
-	for theme, surfaces := range map[string][]string{
-		// the page, a card, and the dialog a sheet is
-		"Default": {"#101010", "#1C1C1C", "#2B2B2B"},
-		"Light":   {"#DCDFE4", "#E9EBEF", "#FFFFFF"},
+	for template, under := range map[string]string{
+		"KitButtonTemplate":       "KitRowHoverBrush",
+		"KitBareButtonTemplate":   "KitRowHoverBrush",
+		"KitFilledButtonTemplate": "KitFilledStateBrush",
 	} {
-		brushes := kitThemeBrushes(t, markup, theme)
-		words, fill := parseHexColor(t, brushes["KitOffTextBrush"]), parseHexColor(t, brushes["KitOffFillBrush"])
-		for _, hex := range surfaces {
-			surface := parseHexColor(t, hex)
-			for name, under := range map[string]themeColor{"its fill": themeOver(fill, surface), "no fill": surface} {
-				if ratio := themeContrast(words, under); ratio < 3 {
-					t.Errorf("%s: a button that is off, with %s on %s, reads at %.2f:1", theme, name, hex, ratio)
-				}
-			}
-		}
-	}
-	for _, template := range []string{"KitButtonTemplate", "KitBareButtonTemplate"} {
 		_, rest, found := strings.Cut(markup, `<ControlTemplate x:Key="`+template+`"`)
 		if !found {
 			t.Fatalf("Kit.xaml has no %s", template)
 		}
 		body, _, _ := strings.Cut(rest, "</ControlTemplate>")
 		_, off, _ := strings.Cut(body, `<VisualState x:Name="Disabled">`)
-		if !strings.Contains(off, `Target="Words.Foreground" Value="{ThemeResource KitOffTextBrush}"`) || strings.Contains(off, "Root.Opacity") {
-			t.Errorf("%s that is off isn't drawn in the words' own brush", template)
+		if !strings.Contains(off, `Target="Root.Opacity" Value="0.38"`) {
+			t.Errorf("%s that is off isn't at 38%%", template)
+		}
+		if !strings.Contains(body, `Background="{ThemeResource `+under+`}"`) {
+			t.Errorf("%s under the pointer isn't drawn in %s", template, under)
 		}
 	}
 }
@@ -226,8 +229,13 @@ func TestSidecarKitStyleKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// a brush of the kit's may be named by an area's dictionary
+	areas := ""
+	for _, name := range []string{"Bot/Bot.xaml", "Burner/Burner.xaml", "Programs/Programs.xaml", "Support/Support.xaml"} {
+		areas += stripXamlComments(ReadAppSource(t, "Sidecar/Areas/"+name))
+	}
 	for key := range defined {
-		inMarkup := strings.Contains(kit, "Resource "+key+"}")
+		inMarkup := strings.Contains(kit+areas, "Resource "+key+"}")
 		if strings.HasPrefix(key, "Kit") && !used[key] && !inMarkup {
 			t.Errorf("Kit.xaml's %s is used nowhere", key)
 		}

@@ -125,11 +125,43 @@ func TestDialogDismissHoldsWhatWouldBeLost(t *testing.T) {
 		{"Top200ClaimSheet.cpp", "void Top200ClaimSheet::Build(", "returnself&&self->StepBack();"},
 		{"BalanceSheets.cpp", "void UpgradeSheet::Build(",
 			"return!self||(self->page_!=Page::Checkout&&!self->paidRefund_.Unsaved());"},
+		{"Sidecar/Kit/Kit.cpp", "std::shared_ptr<Sheet> Sheet::Make(",
+			"return!self||(self->canLeave_&&!self->givesOnce_);"},
+		{"Sidecar/Shell/Parts.cpp", "void SheetSlot::Draw(", "sheet_->SetGivesOnce(parts.givesOnce&&!taken_);"},
 	} {
 		body := DefinitionBody(t, held.file, StripComments(ReadAppSource(t, held.file)), held.function)
 		if !strings.Contains(sessionsCode(body), held.want) {
 			t.Errorf("%s %s: missing %s", held.file, held.function, held.want)
 		}
+	}
+}
+
+// The sidecar's sheets that give a key, a code or a link that nothing shows again
+// wait for its copy, one copy each; and a page that says so is one of them.
+func TestSidecarSheetsHoldWhatTheyGiveOnce(t *testing.T) {
+	t.Parallel()
+	once := []string{"FileLinks.cpp", "NetworkSharesScreen.cpp", "TeamAccessScreen.cpp", "TeamAuditScreen.cpp",
+		"TeamSignInScreen.cpp"}
+	taken := regexp.MustCompile(`if \(Copy\([^;]*, true\)\) \w+_\.Taken\(\);`)
+	var holds []string
+	for name, source := range appSourceFiles(t, ".cpp") {
+		code := StripComments(source)
+		gives := strings.Count(code, "parts.givesOnce = ")
+		if name == "Sidecar/Shell/Parts.cpp" {
+			continue
+		}
+		if copies := len(taken.FindAllString(code, -1)); copies != gives {
+			t.Errorf("%s holds %d sheets for what they give once, and lets %d go at the copy", name, gives, copies)
+		}
+		if gives != 0 {
+			holds = append(holds, strings.TrimPrefix(name, "Sidecar/Areas/Account/"))
+		} else if strings.Contains(code, `WordsItem("once", Loc("team_secret_once"))`) {
+			t.Errorf("%s shows a secret once, on a sheet that a stray click closes (SheetParts.givesOnce)", name)
+		}
+	}
+	slices.Sort(holds)
+	if !slices.Equal(holds, once) {
+		t.Errorf("the sheets that give something once are in %q; want %q", holds, once)
 	}
 }
 

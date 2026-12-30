@@ -9,38 +9,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <ResourceDictionary.ThemeDictionaries>
-        <!-- a row that goes on fades into the page: Kit.xaml's KitPageBrush -->
-        <ResourceDictionary x:Key="Default">
-            <LinearGradientBrush x:Key="BotFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
-                <GradientStop Offset="0" Color="#00101010" />
-                <GradientStop Offset="1" Color="#FF101010" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="BotFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Offset="0" Color="#00101010" />
-                <GradientStop Offset="1" Color="#FF101010" />
-            </LinearGradientBrush>
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Light">
-            <LinearGradientBrush x:Key="BotFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
-                <GradientStop Offset="0" Color="#00DCDFE4" />
-                <GradientStop Offset="1" Color="#FFDCDFE4" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="BotFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Offset="0" Color="#00DCDFE4" />
-                <GradientStop Offset="1" Color="#FFDCDFE4" />
-            </LinearGradientBrush>
-        </ResourceDictionary>
-        <!-- no colour of a contrast theme stands half over another -->
-        <ResourceDictionary x:Key="HighContrast">
-            <SolidColorBrush x:Key="BotFadeStartBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="BotFadeEndBrush" Color="Transparent" />
-        </ResourceDictionary>
-    </ResourceDictionary.ThemeDictionaries>
-
     <!-- ===== the thread ===== -->
     <Style x:Key="BotPromptMarkStyle" TargetType="TextBlock" BasedOn="{StaticResource KitActionTextStyle}">
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Width" Value="16" />
     </Style>
     <Style x:Key="BotPromptTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
@@ -48,10 +19,12 @@
     </Style>
     <Style x:Key="BotCallNameStyle" TargetType="TextBlock" BasedOn="{StaticResource KitActionTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
     </Style>
     <!-- not selectable: it stands in the button that opens the call -->
     <Style x:Key="BotCallTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style x:Key="BotOutputTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCodeTextStyle}">
@@ -68,6 +41,7 @@
     <!-- the text is code: nothing in it is corrected, and its lines begin at the left -->
     <Style x:Key="BotFileTextStyle" TargetType="TextBox" BasedOn="{StaticResource KitFieldTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -80,7 +54,7 @@
     </Style>
     <Style x:Key="BotLineNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="TextAlignment" Value="Right" />
     </Style>
     <Style x:Key="BotNewestButtonStyle" TargetType="Button" BasedOn="{StaticResource KitIconButtonStyle}">
@@ -96,6 +70,7 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="MaxWidth" Value="240" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -111,13 +86,13 @@
 
     <!-- ===== the pills ===== -->
     <Style x:Key="BotFadeStartStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource BotFadeStartBrush}" />
+        <Setter Property="Background" Value="{ThemeResource KitFadeStartBrush}" />
         <Setter Property="Width" Value="24" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
     <Style x:Key="BotFadeEndStyle" TargetType="Border" BasedOn="{StaticResource BotFadeStartStyle}">
-        <Setter Property="Background" Value="{ThemeResource BotFadeEndBrush}" />
+        <Setter Property="Background" Value="{ThemeResource KitFadeEndBrush}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
     <Style x:Key="BotPillStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
@@ -126,6 +101,7 @@
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="MinWidth" Value="0" />
+        <Setter Property="FontWeight" Value="Normal" />
         <!-- all as high as the tallest: an Arabic word needs more than a Latin name -->
         <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
@@ -155,7 +131,7 @@
     </Style>
     <Style x:Key="BotFileRowCodeTextStyle" TargetType="RichTextBlock" BasedOn="{StaticResource BotFileRowTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FlowDirection" Value="LeftToRight" />
         <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
@@ -180,7 +156,7 @@
     </Style>
     <Style x:Key="BotFileRowCodeBoxStyle" TargetType="RichEditBox" BasedOn="{StaticResource BotFileRowBoxStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FlowDirection" Value="LeftToRight" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="IsSpellCheckEnabled" Value="False" />
@@ -197,9 +173,9 @@
     <Style x:Key="BotFileFrameStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="Padding" Value="4,2" />
     </Style>
     <Style x:Key="BotFileFrameChosenStyle" TargetType="Border" BasedOn="{StaticResource BotFileFrameStyle}">
         <Setter Property="BorderBrush" Value="{ThemeResource KitActionBrush}" />
@@ -210,13 +186,13 @@
     </Style>
     <Style x:Key="BotFileQuoteStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource KitOutlineBrush}" />
-        <Setter Property="Width" Value="3" />
+        <Setter Property="Width" Value="4" />
         <Setter Property="Margin" Value="0,0,12,0" />
     </Style>
     <Style x:Key="BotFileRuleStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource KitOutlineBrush}" />
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="0,10" />
+        <Setter Property="Margin" Value="0,12" />
     </Style>
     <Style x:Key="BotFileCellStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
@@ -238,8 +214,8 @@
     </Style>
     <!-- a colour to draw with -->
     <Style x:Key="BotFileSwatchStyle" TargetType="Ellipse">
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
         <Setter Property="Stroke" Value="{ThemeResource KitOutlineBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
     </Style>
@@ -285,7 +261,6 @@
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
     <Style x:Key="BotGridBoxStyle" TargetType="TextBox" BasedOn="{StaticResource KitFieldTextStyle}">
-        <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="IsSpellCheckEnabled" Value="False" />
@@ -301,6 +276,7 @@
     <!-- a field of a form on its page, and a note: seen where the pointer or the keyboard is -->
     <Style x:Key="BotPaperMarkStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
         <Setter Property="MinWidth" Value="0" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="CornerRadius" Value="2" />

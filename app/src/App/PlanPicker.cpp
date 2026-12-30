@@ -119,7 +119,7 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   card.BorderThickness(Thickness{2, 2, 2, 2});
   // taller than wide: the plan lines get room to breathe (android
   // PlanOptionContainer went 24 -> 36; the same 1.5x here)
-  card.Padding(Thickness{20, 27, 20, 27});
+  card.Padding(Thickness{16, 24, 16, 24});
   // a card inside the upgrade sheet
   card.Background(yearly ? colors::MakeBrush(colors::kBackground) : colors::SheetCardBrush());
 
@@ -129,7 +129,7 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   c1.Width(GridLength{1, GridUnitType::Star});
   row.ColumnDefinitions().Append(c0);
   row.ColumnDefinitions().Append(c1);
-  row.ColumnSpacing(14);
+  row.ColumnSpacing(12);
 
   ShapeEllipse dot;
   dot.Width(14);
@@ -146,7 +146,7 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   // with the dot (android SubscriptionOptions).
   auto makeLines = [state](bool visible) {
     StackPanel lines;
-    lines.Spacing(2);
+    lines.Spacing(4);
     auto price = MakeLead(hstring{}, 22);
     auto secondary = MakeText(hstring{}, 13, colors::MutedBrush());
     auto equivalent = MakeText(hstring{}, 13, colors::MutedBrush());
@@ -176,7 +176,7 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   } else {
     labels.Children().Append(makeLines(/*visible=*/false));
     StackPanel monthlyLines;
-    monthlyLines.Spacing(2);
+    monthlyLines.Spacing(4);
     monthlyLines.VerticalAlignment(VerticalAlignment::Center);
     state->monthlyPrice = MakeLead(hstring{}, 22);
     monthlyLines.Children().Append(state->monthlyPrice);
@@ -192,15 +192,15 @@ Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
     // the gold wash inside the ground, under the row: the bright gold in both
     // themes
     Border wash;
-    wash.CornerRadius(CornerRadius{10, 10, 10, 10});
+    wash.CornerRadius(CornerRadius{12, 12, 12, 12});
     wash.Background(colors::MakeBrush(colors::WithAlpha(colors::kProGoldFill, 0x14)));
-    wash.Margin(Thickness{-20, -27, -20, -27});
+    wash.Margin(Thickness{-16, -24, -16, -24});
     wash.IsHitTestVisible(false);
     // a slight purple tint over the gold wash while selected (Apply toggles it)
     Border tint;
-    tint.CornerRadius(CornerRadius{10, 10, 10, 10});
+    tint.CornerRadius(CornerRadius{12, 12, 12, 12});
     tint.Background(colors::MakeBrush(colors::WithAlpha(colors::kUrPink, 0x1A)));
-    tint.Margin(Thickness{-20, -27, -20, -27});
+    tint.Margin(Thickness{-16, -24, -16, -24});
     tint.IsHitTestVisible(false);
     state->yearlyTint = tint;
     Grid dressed;

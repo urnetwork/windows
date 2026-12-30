@@ -32,9 +32,13 @@ func ProvideRequireOrder(t *testing.T, where, text string, needles ...string) {
 	}
 }
 
-// How SdkHost::TeardownSessionLocked ends its device: closed, then let go of. What the
-// shared host is told after that, still under the same condition, is no part of it.
-const TeardownClosesDevice = "if (device_) {\n    device_->close();\n    device_.reset();\n"
+// The session's device as SdkHost::TeardownSessionLocked closes it, and the
+// sidecar's host told after it that there is none.
+const SessionDeviceCloses = `if (device_) {
+    device_->close();
+    device_.reset();
+    if (onSidecarSession_) onSidecarSession_();
+  }`
 
 // The app's SdkHost.cpp, comments stripped.
 func SdkHostSource(t *testing.T) string {

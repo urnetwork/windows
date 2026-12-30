@@ -96,7 +96,7 @@ void Top200ClaimSheet::Build(XamlRoot const& root) {
 
   // the claim before its first answer, in the box it settles in
   skeleton_ = StackPanel();
-  skeleton_.Spacing(10);
+  skeleton_.Spacing(8);
   skeleton_.Children().Append(kit::MakeSkeletonText(L"Claim your spot", 16));
   skeleton_.Children().Append(kit::MakeSkeletonText(L"One tap claims a spot for your whole network, and", 13));
   skeleton_.Children().Append(kit::MakeSkeletonText(L"the rest of your devices keep earning", 13));
@@ -150,7 +150,7 @@ void Top200ClaimSheet::BuildClaim() {
   claim_.Spacing(12);
   auto children = claim_.Children();
 
-  title_ = sheetparts::MakeText(16, colors::TextBrush(), /*semibold=*/true);
+  title_ = sheetparts::MakeText(15, colors::TextBrush(), /*title=*/true);
   // the claim goes on by itself while the sheet shows: say so
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetLiveSetting(
       title_, winrt::Microsoft::UI::Xaml::Automation::Peers::AutomationLiveSetting::Polite);
@@ -167,7 +167,7 @@ void Top200ClaimSheet::BuildClaim() {
 
   // the address a text names, whole, since TAO is sent to it
   addressPanel_ = StackPanel();
-  addressPanel_.Spacing(6);
+  addressPanel_.Spacing(8);
   addressText_ = sheetparts::MakeText(13, colors::TextBrush());
   addressText_.FontFamily(FontFamily(L"Consolas"));
   addressText_.IsTextSelectionEnabled(true);
@@ -185,8 +185,8 @@ void Top200ClaimSheet::BuildClaim() {
   commandText_.IsTextSelectionEnabled(true);
   commandBox_ = Border();
   commandBox_.Background(colors::SheetCardBrush());
-  commandBox_.CornerRadius(CornerRadiusHelper::FromUniformRadius(6));
-  commandBox_.Padding(Thickness{12, 10, 12, 10});
+  commandBox_.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
+  commandBox_.Padding(Thickness{12, 8, 12, 8});
   commandBox_.Child(commandText_);
   children.Append(commandBox_);
 
@@ -237,7 +237,7 @@ void Top200ClaimSheet::BuildLeave() {
   leave_ = StackPanel();
   leave_.Spacing(12);
   leave_.Visibility(Visibility::Collapsed);
-  auto question = sheetparts::MakeText(16, colors::TextBrush(), /*semibold=*/true);
+  auto question = sheetparts::MakeText(15, colors::TextBrush(), /*title=*/true);
   question.Text(Loc("top200_claim_leave_title"));
   leave_.Children().Append(question);
   leaveBody_ = sheetparts::MakeText(13, colors::TextBrush());

@@ -104,7 +104,7 @@ func TestCryptoPayAgreesWithTheSdk(t *testing.T) {
 	for _, match := range regexp.MustCompile(`\n\t(CryptoIconKey\w+)\s*=\s*"([a-z_]+)"`).FindAllStringSubmatch(sdk, -1) {
 		iconKeys[match[1]] = match[2]
 	}
-	coins := regexp.MustCompile(`(?s)\n\t(CryptoAsset\w+): \{(.*?)\n\t\},`).FindAllStringSubmatch(sdk, -1)
+	coins := regexp.MustCompile(`(?s)\n\t+(CryptoAsset\w+): \{(.*?)\n\t+\},`).FindAllStringSubmatch(sdk, -1)
 	if len(sdkAssets) < 7 || len(coins) < 7 {
 		t.Fatalf("%s: read %d assets and %d coins; update this contract", sdkFile, len(sdkAssets), len(coins))
 	}

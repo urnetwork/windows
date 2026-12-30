@@ -70,7 +70,7 @@
         <Button x:Name="AccountMenuButton" Grid.Row="0" Visibility="Collapsed"
                 HorizontalAlignment="Right" VerticalAlignment="Center"
                 Margin="0,0,150,0" Padding="2" Width="32" Height="32"
-                CornerRadius="16" Background="Transparent" BorderThickness="0"
+                CornerRadius="12" Background="Transparent" BorderThickness="0"
                 Click="OnAccountMenu">
             <Grid>
                 <!-- Pro gold ring. Android and iOS spend this colour on the Pro
@@ -121,7 +121,7 @@
                     <StackPanel x:Name="AccountSignInHead" Spacing="8" Visibility="Collapsed">
                         <Button x:Name="AccountSignInBackButton" />
                         <TextBlock x:Name="AccountSignInHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
-                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                   FontSize="20" TextWrapping="Wrap" />
                         <TextBlock x:Name="AccountSignInText" TextWrapping="Wrap"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
                     </StackPanel>
@@ -139,7 +139,7 @@
                          the ways below (LoginPage::RenderTeamSignIn). -->
                     <StackPanel x:Name="TeamLinkHead" Spacing="8" Visibility="Collapsed">
                         <TextBlock x:Name="TeamLinkHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
-                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   FontSize="20" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="TeamLinkText" TextWrapping="Wrap"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
@@ -245,7 +245,7 @@
                         <Button x:Name="SeedphraseSignInButton" Grid.Column="0"
                                 Style="{StaticResource UrTileButtonStyle}"
                                 Click="OnSignInWithSeedphrase">
-                            <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE8D7;" FontSize="22" HorizontalAlignment="Center" />
                                 <TextBlock x:Name="SeedphraseTileText" Style="{StaticResource UrTileCaptionStyle}" />
                             </StackPanel>
@@ -257,7 +257,7 @@
                         <Button x:Name="AuthCodeButton" Grid.Column="1"
                                 Style="{StaticResource UrTileButtonStyle}"
                                 Click="OnUseCode">
-                            <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center">
                                     <Canvas Width="32" Height="32">
                                         <Path Fill="Black" Data="M30.48,10.67H32v10.66h-1.52Z M28.95,21.33h1.53v1.53h-1.53Z M28.95,9.14h1.53v1.53h-1.53Z M3.05,22.86h25.9v1.52H3.05Z M21.34,16.76h7.61v1.52h-7.61Z M18.29,16.76h1.52v1.52h-1.52Z M3.05,7.62h25.9v1.52H3.05Z M1.52,9.14h1.53v1.53H1.52Z M1.52,21.33h1.53v1.53H1.52Z M0,10.67h1.52v10.66H0Z M6.1,12.19h1.52v7.62H6.1Z M9.14,12.19h1.53v7.62H9.14Z M12.19,12.19h1.52v7.62h-1.52Z M16.76,12.19h1.53v7.62h-1.53Z M21.34,12.19h1.52v7.62h-1.52Z M25.9,12.19h1.53v7.62H25.9Z" />
@@ -273,7 +273,7 @@
                         <Button x:Name="BittensorSignInButton" Grid.Column="2"
                                 Style="{StaticResource UrTileButtonStyle}"
                                 Click="OnSignInWithBittensor">
-                            <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <!-- android res/drawable/bittensor_logo.xml, converted by
                                      tools/vd2xaml. Upstream its fillColor is #FFFFFFFF,
                                      which is invisible on the white SECONDARY button it
@@ -295,7 +295,7 @@
                         <Button x:Name="SolanaSignInButton" Grid.Column="3"
                                 Style="{StaticResource UrTileButtonStyle}"
                                 Click="OnSignInWithSolana">
-                            <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Viewbox Width="22" Height="22" HorizontalAlignment="Center">
                                     <Canvas Width="101" Height="88">
                                         <Path Data="M100.48,69.38L83.81,86.8C83.44,87.18 83.01,87.48 82.52,87.69C82.03,87.89 81.51,88 80.97,88H1.94C1.56,88 1.19,87.89 0.87,87.69C0.56,87.49 0.31,87.2 0.16,86.87C0.01,86.53 -0.04,86.16 0.03,85.79C0.09,85.43 0.26,85.1 0.52,84.83L17.21,67.41C17.57,67.03 18,66.73 18.49,66.52C18.98,66.32 19.5,66.21 20.03,66.21H99.06C99.44,66.21 99.81,66.32 100.13,66.52C100.44,66.72 100.69,67.01 100.84,67.34C100.99,67.68 101.04,68.05 100.97,68.42C100.91,68.78 100.74,69.11 100.48,69.38ZM83.81,34.3C83.44,33.92 83.01,33.62 82.52,33.42C82.03,33.21 81.51,33.1 80.97,33.1H1.94C1.56,33.1 1.19,33.21 0.87,33.41C0.56,33.62 0.31,33.9 0.16,34.24C0.01,34.58 -0.04,34.95 0.03,35.31C0.09,35.67 0.26,36.01 0.52,36.28L17.21,53.7C17.57,54.07 18,54.38 18.49,54.58C18.98,54.79 19.5,54.89 20.03,54.9H99.06C99.44,54.9 99.81,54.79 100.13,54.59C100.44,54.38 100.69,54.1 100.84,53.76C100.99,53.42 101.04,53.05 100.97,52.69C100.91,52.33 100.74,51.99 100.48,51.72L83.81,34.3ZM1.94,21.79H80.97C81.51,21.79 82.03,21.68 82.52,21.48C83.01,21.27 83.44,20.97 83.81,20.59L100.48,3.17C100.74,2.9 100.91,2.57 100.97,2.21C101.04,1.84 100.99,1.47 100.84,1.13C100.69,0.8 100.44,0.51 100.13,0.31C99.81,0.11 99.44,0 99.06,0L20.03,0C19.5,0 18.98,0.11 18.49,0.31C18,0.52 17.57,0.82 17.21,1.2L0.52,18.62C0.27,18.89 0.1,19.22 0.03,19.58C-0.03,19.95 0.01,20.32 0.16,20.65C0.31,20.99 0.56,21.28 0.88,21.48C1.19,21.68 1.56,21.79 1.94,21.79Z">
@@ -426,7 +426,7 @@
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
                         <TextBlock x:Name="TeamSignInHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
-                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                   FontSize="20" TextWrapping="Wrap" />
                         <TextBlock x:Name="TeamSignInText" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="TeamSignInErrorText"
@@ -457,7 +457,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="PasswordHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PasswordHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBlock x:Name="PasswordEmailText"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
                         <PasswordBox x:Name="PasswordBox" AutomationProperties.AutomationId="acceptance.password.input"
@@ -469,10 +469,10 @@
                                 HorizontalAlignment="Stretch" Click="OnSignIn" />
                         <muxc:InfoBar x:Name="PasswordError" Severity="Error" IsOpen="False" IsClosable="False" />
                         <StackPanel x:Name="TeamSignInPassword" Visibility="Collapsed" />
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock x:Name="ForgotPasswordLabel" Style="{StaticResource UrLabelStyle}"
                                        VerticalAlignment="Center" />
-                            <Button x:Name="ForgotResetButton" FontSize="12" Padding="4,2"
+                            <Button x:Name="ForgotResetButton" FontSize="12" Padding="4,4"
                                     Background="Transparent" BorderThickness="0"
                                     Click="OnForgotPassword" />
                         </StackPanel>
@@ -495,7 +495,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="CreateHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="CreateHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBlock x:Name="WalletCreateNote" Style="{StaticResource UrSupportingTextStyle}"
                                    Visibility="Collapsed"
                                    />
@@ -535,8 +535,8 @@
                              supporting line while the code is valid) -->
                         <StackPanel x:Name="BonusAppliedChip" Orientation="Horizontal"
                                     Spacing="8" Visibility="Collapsed"
-                                    HorizontalAlignment="Left" Padding="12,6"
-                                    CornerRadius="16"
+                                    HorizontalAlignment="Left" Padding="12,8"
+                                    CornerRadius="12"
                                     BorderBrush="{StaticResource UrReferralGoldBrush}"
                                     BorderThickness="1">
                             <Image Source="ms-appx:///Assets/ReferralFrog.png"
@@ -576,7 +576,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="VerifyHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VerifyHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBlock x:Name="VerifyExplanationText" TextWrapping="Wrap"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
                         <TextBox x:Name="VerifyCodeBox" Style="{StaticResource UrTextInputStyle}"
@@ -584,10 +584,10 @@
                         <Button x:Name="VerifyButton" IsEnabled="False"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Click="OnVerifySubmit" />
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock x:Name="DontSeeItLabel" Style="{StaticResource UrLabelStyle}"
                                        VerticalAlignment="Center" />
-                            <Button x:Name="ResendCodeButton" FontSize="12" Padding="4,2"
+                            <Button x:Name="ResendCodeButton" FontSize="12" Padding="4,4"
                                     Background="Transparent" BorderThickness="0"
                                     Click="OnResendCode" />
                         </StackPanel>
@@ -616,7 +616,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="SeedphraseHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SeedphraseHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBox x:Name="SeedphraseBox" Style="{StaticResource UrTextInputStyle}"
                                  AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120"
                                  FontFamily="Consolas"
@@ -650,7 +650,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="InstantHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="InstantHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBlock x:Name="InstantExplanationText" TextWrapping="Wrap"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
                         <Grid ColumnSpacing="8">
@@ -710,7 +710,7 @@
                          or ended. -->
                     <Border Style="{StaticResource UrCardStyle}" Padding="24">
                         <StackPanel Spacing="12">
-                        <TextBlock x:Name="ResetHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ResetHeading" FontFamily="{StaticResource UrHeadingFontFamily}" FontSize="20" />
                         <TextBlock x:Name="ResetEmailText"
                                    Foreground="{StaticResource UrTextMutedBrush}" />
                         <TextBlock x:Name="ResetSpamNote" Style="{StaticResource UrSupportingTextStyle}" />
@@ -975,12 +975,12 @@
                                  the fade below): at the bottom edge the fade zone
                                  holds only this pad, so the last peer row always sits
                                  ABOVE the fade. The two numbers must match. -->
-                            <StackPanel Padding="0,0,0,28">
+                            <StackPanel Padding="0,0,0,24">
                                 <!-- STATUS LEADS. Protection state first, at the top of
                                      the pane, above the ornament. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,14">
-                                    <Grid ColumnSpacing="10">
+                                        MinHeight="0" Padding="12,12">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -990,12 +990,12 @@
                                              multi-line block, and the dot belongs to the
                                              headline it colours (24px line, 10px dot). -->
                                         <Ellipse x:Name="StatusDot" Width="10" Height="10"
-                                                 VerticalAlignment="Top" Margin="0,7,0,0" />
+                                                 VerticalAlignment="Top" Margin="0,8,0,0" />
                                         <StackPanel Grid.Column="1" Spacing="4"
                                                     VerticalAlignment="Center">
                                             <TextBlock x:Name="StatusText"
-                                                       FontFamily="{StaticResource UrBodyFontFamily}"
-                                                       FontSize="20" LineHeight="24" FontWeight="SemiBold"
+                                                       FontFamily="{StaticResource UrHeadingFontFamily}"
+                                                       FontSize="20" LineHeight="24"
                                                        TextWrapping="Wrap" />
                                             <!-- #27 soft-kill-switch honesty: while the tunnel
                                                  is up with nothing proven (Evaluating /
@@ -1254,6 +1254,16 @@
                                 <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
                                          Margin="12,8" Severity="Warning" />
+                                <!-- the password from the sign-up ended with its code, which was
+                                     entered on another network: a new one has to be set, or the
+                                     next password sign-in fails without a word. Message, IsOpen
+                                     and Visibility are written by
+                                     MainWindow::SetSignUpPasswordRetired (one writer). It stays
+                                     until its close or a sign-out. -->
+                                <InfoBar x:Name="SignUpPasswordRetiredNotice" IsOpen="False" IsClosable="True"
+                                         Visibility="Collapsed"
+                                         AutomationProperties.AutomationId="acceptance.sign-up-password-retired.notice"
+                                         Margin="12,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by
@@ -1503,7 +1513,7 @@
                                     </ScrollViewer>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -1528,7 +1538,7 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -1553,7 +1563,7 @@
                                         Style="{StaticResource UrPaneRowButtonStyle}"
                                         AutomationProperties.AutomationId="acceptance.connect.advanced"
                                         Click="OnAdvancedRowClick">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -1562,7 +1572,7 @@
                                         <FontIcon Glyph="&#xE713;" FontSize="14"
                                                   Style="{StaticResource UrRowIconStyle}" />
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                                                    Spacing="4" Padding="0,6">
+                                                    Spacing="4" Padding="0,8">
                                             <TextBlock x:Name="AdvancedLabel"
                                                        Style="{StaticResource UrRowTitleStyle}" />
                                             <RichTextBlock x:Name="AdvancedChips" TextWrapping="Wrap"
@@ -1574,7 +1584,7 @@
                                     </Grid>
                                 </Button>
                                 <Border x:Name="AdvancedStatusRow" Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,6" Visibility="Collapsed">
+                                        MinHeight="0" Padding="12,8" Visibility="Collapsed">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="AdvancedStatusText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -1587,7 +1597,7 @@
                                      under it, so it is not taken for the DNS providers
                                      that block ads (connect ADBLOCK3RD F1 item 6) -->
                                 <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -1750,7 +1760,7 @@
                                         Visibility="Collapsed"
                                         Style="{StaticResource UrPaneActionSecondaryStyle}"
                                         Height="26" MinHeight="0" Margin="0"
-                                        Padding="10,0" FontSize="12" />
+                                        Padding="12,0" FontSize="12" />
                             </Grid>
                         </Border>
                         <!-- the connections search row, built by ConnectPage
@@ -1994,15 +2004,14 @@
                                          other pane was already showing -->
                                     <Border x:Name="InspectorHeadline"
                                             Style="{StaticResource UrPaneRowStyle}"
-                                            MinHeight="0" Padding="12,10">
-                                        <StackPanel Spacing="3">
+                                            MinHeight="0" Padding="12,8">
+                                        <StackPanel Spacing="4">
                                             <TextBlock x:Name="InspectorTitle" FontSize="15"
-                                                       FontWeight="SemiBold"
                                                        FontFamily="{StaticResource UrBodyFontFamily}"
                                                        Foreground="{StaticResource UrTextBrush}"
                                                        TextTrimming="CharacterEllipsis"
                                                        TextWrapping="NoWrap" />
-                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <Ellipse x:Name="InspectorDot" Width="8" Height="8"
                                                          VerticalAlignment="Center"
                                                          AutomationProperties.AccessibilityView="Raw" />
@@ -2034,15 +2043,15 @@
                                             <Button x:Name="InspectorBlockButton"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
                                                     Height="26" MinHeight="0" Margin="0"
-                                                    Padding="10,0" FontSize="12" />
+                                                    Padding="12,0" FontSize="12" />
                                             <Button x:Name="InspectorRouteButton"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
                                                     Height="26" MinHeight="0" Margin="0"
-                                                    Padding="10,0" FontSize="12" />
+                                                    Padding="12,0" FontSize="12" />
                                             <Button x:Name="InspectorCopyButton"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
                                                     Height="26" MinHeight="0" Margin="0"
-                                                    Padding="10,0" FontSize="12" />
+                                                    Padding="12,0" FontSize="12" />
                                         </StackPanel>
                                     </Border>
                                     <!-- and the fields, from ConnectPage::ApplyInspector -->
@@ -2054,7 +2063,7 @@
                                          the inspector's own acknowledgement. -->
                                     <muxc:InfoBar x:Name="InspectorSnackbar"
                                                   Style="{StaticResource UrSnackbarStyle}"
-                                                  IsOpen="False" Margin="12,6,12,12" />
+                                                  IsOpen="False" Margin="12,8,12,12" />
                                 </StackPanel>
 
                                 <!-- two charts, the SAME height, full width of the pane.
@@ -2171,7 +2180,7 @@
                                 <Border x:Name="DnsRecPill" Grid.Row="11" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}" MinHeight="34"
                                         Background="{StaticResource UrCoralSubtleBrush}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6"
+                                    <StackPanel Orientation="Horizontal" Spacing="8"
                                                 VerticalAlignment="Center">
                                         <Ellipse x:Name="DnsRecDot" Width="7" Height="7"
                                                  VerticalAlignment="Center"
@@ -2470,15 +2479,15 @@
                                 <!-- WHAT THE PLAN IS. It leads the pane, the way
                                      the protection state leads Home's. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,14">
+                                        MinHeight="0" Padding="12,12">
                                     <!-- the value, and Try again after a failed
                                          balance read (PlanView.h) -->
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock x:Name="AccountPlanValueText"
                                                        VerticalAlignment="Center"
-                                                       FontFamily="{StaticResource UrBodyFontFamily}"
-                                                       FontSize="22" FontWeight="SemiBold" />
+                                                       FontFamily="{StaticResource UrHeadingFontFamily}"
+                                                       FontSize="20" />
                                             <Button x:Name="AccountPlanRetryButton"
                                                     VerticalAlignment="Center"
                                                     Visibility="Collapsed"
@@ -2510,7 +2519,7 @@
                                 <!-- the usage bar, full width of the pane, on the
                                      same rhythm as Home's charts -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <Grid x:Name="AccountUsageBarHost" Height="32" />
                                         <StackPanel x:Name="AccountUsageLegend"
@@ -2525,7 +2534,7 @@
                                         BorderThickness="0,0,0,1" Visibility="Collapsed" />
                                 <!-- the pane's primary command: a full-bleed bar -->
                                 <Button x:Name="AccountUpgradeButton"
-                                        Style="{StaticResource UrPaneActionEarningsStyle}"
+                                        Style="{StaticResource UrPaneActionPrimaryStyle}"
                                         Click="OnOpenUpgrade" />
                                 <!-- a guest that can pay first still has its account to
                                      create, under the upgrade -->
@@ -2631,7 +2640,7 @@
                                      referral card already uses; the count row above
                                      carries the numbers, this carries the rule). -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,10">
+                                        MinHeight="0" Padding="12,8">
                                     <TextBlock x:Name="AccountReferralDetail"
                                                Style="{StaticResource UrSupportingTextStyle}" />
                                 </Border>
@@ -2709,7 +2718,7 @@
                                 <Button x:Name="NetworkNameRow" MinHeight="44"
                                         Style="{StaticResource UrPaneRowButtonStyle}"
                                         Click="OnEditNetworkName">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -2733,9 +2742,9 @@
                                      exist ONLY here. -->
                                 <Border x:Name="NetworkNameEditPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10"
+                                        BorderThickness="0,0,0,1" Padding="12,8"
                                         Background="{StaticResource UrSheetBrush}">
-                                    <StackPanel Spacing="10">
+                                    <StackPanel Spacing="8">
                                         <TextBox x:Name="NetworkNameBox"
                                                  Style="{StaticResource UrTextInputStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -2752,7 +2761,7 @@
                                         Style="{StaticResource UrPaneRowStyle}" MinHeight="38">
                                     <!-- the sign-in the account is reached by:
                                          ContactInfo, a contact card -->
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -2914,7 +2923,7 @@
                             MaxWidth="420" VerticalAlignment="Center">
                         <StackPanel Spacing="12">
                             <TextBlock x:Name="AccountSignInViewHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
-                                       FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                       FontSize="20" TextWrapping="Wrap" />
                             <TextBlock x:Name="AccountSignInViewText" TextWrapping="Wrap"
                                        Foreground="{StaticResource UrTextMutedBrush}" />
                             <Button x:Name="AccountSignInButton" Style="{StaticResource AccentButtonStyle}"
@@ -2983,7 +2992,7 @@
                                                        Visibility="Collapsed" />
                                     <Button x:Name="SessionsRefreshButton" Padding="8,4"
                                             AutomationProperties.AutomationId="acceptance.sessions.refresh">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE72C;" FontSize="12"
                                                       Style="{StaticResource UrRowIconStyle}" />
                                             <TextBlock x:Name="SessionsRefreshText"
@@ -3040,7 +3049,7 @@
                                                        Visibility="Collapsed" />
                                     <Button x:Name="ApiKeysRefreshButton" Padding="8,4"
                                             AutomationProperties.AutomationId="acceptance.api-keys.refresh">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE72C;" FontSize="12"
                                                       Style="{StaticResource UrRowIconStyle}" />
                                             <TextBlock x:Name="ApiKeysRefreshText"
@@ -3123,11 +3132,11 @@
                                      it. The breakdown rows follow on the pane's
                                      grid. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,14,12,10">
-                                    <StackPanel Spacing="2">
+                                        MinHeight="0" Padding="12,12,12,8">
+                                    <StackPanel Spacing="4">
                                         <TextBlock x:Name="PointsHeadlineValue"
                                                    FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
-                                                   FontSize="44" />
+                                                   FontSize="32" />
                                         <Grid>
                                             <TextBlock x:Name="PointsHeadlineLabel"
                                                        Style="{StaticResource UrKeyTextStyle}" />
@@ -3145,8 +3154,8 @@
                                      (WalletPage::RebuildPayoutLine) -->
                                 <Border x:Name="SnPayoutPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
-                                    <StackPanel Spacing="6">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                    <StackPanel Spacing="8">
                                         <TextBlock x:Name="SnPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" />
@@ -3185,7 +3194,7 @@
                                      disconnected (WalletPage::ApplyKeyWalletCard) -->
                                 <Border x:Name="WalletConnectedPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletAddressText"
                                                    Style="{StaticResource UrKeyTextStyle}"
@@ -3214,8 +3223,8 @@
                                      signed) folded under a link -->
                                 <Border x:Name="WalletDisconnectedPanel"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
-                                    <StackPanel Spacing="10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                    <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletNoPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" Visibility="Collapsed" />
@@ -3264,8 +3273,8 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
-                                        <StackPanel Spacing="6">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                        <StackPanel Spacing="8">
                                             <TextBlock x:Name="UnclaimedValue"
                                                        FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
                                                        FontSize="32" />
@@ -3273,7 +3282,7 @@
                                                        Style="{StaticResource UrRowNoteStyle}"
                                                        TextTrimming="None" />
                                             <Button x:Name="ClaimButton"
-                                                    Style="{StaticResource UrPaneActionEarningsStyle}"
+                                                    Style="{StaticResource UrPaneActionPrimaryStyle}"
                                                     HorizontalAlignment="Stretch"
                                                     IsEnabled="False"
                                                     Click="OnClaimAlpha" />
@@ -3300,8 +3309,8 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
-                                        <StackPanel Spacing="6">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                        <StackPanel Spacing="8">
                                             <StackPanel x:Name="SettlementV2AccountsPanel" Spacing="12" />
                                             <TextBlock x:Name="SettlementV2Note" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
@@ -3317,7 +3326,7 @@
                                                  platform the two Claims are one button, and here
                                                  that is the earnings action -->
                                             <Button x:Name="SettlementV2ClaimButton"
-                                                    Style="{StaticResource UrPaneActionEarningsStyle}"
+                                                    Style="{StaticResource UrPaneActionPrimaryStyle}"
                                                     HorizontalAlignment="Stretch"
                                                     IsEnabled="False" Visibility="Collapsed"
                                                     Click="OnClaimV2" />
@@ -3343,8 +3352,8 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
-                                        <StackPanel Spacing="6">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                        <StackPanel Spacing="8">
                                             <TextBlock x:Name="PayoutConsentText"
                                                        Style="{StaticResource UrKeyTextStyle}"
                                                        TextWrapping="Wrap" TextTrimming="None"
@@ -3393,16 +3402,16 @@
                                     </Border>
                                     <Border x:Name="Top200Card"
                                             BorderBrush="{StaticResource UrReferralGoldBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,10">
-                                        <StackPanel Spacing="6">
+                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                        <StackPanel Spacing="8">
                                             <!-- the projected position, in the display
                                                  face, and the margin beside it -->
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <TextBlock x:Name="Top200Status"
                                                            FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
-                                                           FontSize="36" />
+                                                           FontSize="32" />
                                                 <TextBlock x:Name="Top200Projected"
-                                                           VerticalAlignment="Bottom" Margin="0,0,0,5"
+                                                           VerticalAlignment="Bottom" Margin="0,0,0,4"
                                                            Style="{StaticResource UrRowNoteStyle}"
                                                            TextWrapping="Wrap" TextTrimming="None" />
                                             </StackPanel>
@@ -3428,7 +3437,7 @@
                                             <Border x:Name="Top200SoonPanel" Visibility="Collapsed"
                                                     Background="{StaticResource UrBackgroundBrush}"
                                                     BorderBrush="{StaticResource UrBorderBrush}"
-                                                    BorderThickness="1" CornerRadius="6" Padding="12">
+                                                    BorderThickness="1" CornerRadius="8" Padding="12">
                                                 <StackPanel Spacing="4">
                                                     <TextBlock x:Name="Top200SoonTitle"
                                                                Style="{StaticResource UrKeyTextStyle}"
@@ -3593,7 +3602,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <muxc:SelectorBar x:Name="LeaderboardBoardBar" Margin="12,6,12,0">
+                                <muxc:SelectorBar x:Name="LeaderboardBoardBar" Margin="12,8,12,0">
                                     <muxc:SelectorBarItem x:Name="ProtocolBoardItem" />
                                     <muxc:SelectorBarItem x:Name="PointsBoardItem" />
                                     <muxc:SelectorBarItem x:Name="DataBoardItem" />
@@ -3661,7 +3670,7 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <muxc:SelectorBar x:Name="PointsSortBar" Margin="12,6,12,0">
+                                    <muxc:SelectorBar x:Name="PointsSortBar" Margin="12,8,12,0">
                                         <muxc:SelectorBarItem x:Name="PointsSortPointsItem" />
                                         <muxc:SelectorBarItem x:Name="PointsSortBlocksItem" />
                                         <muxc:SelectorBarItem x:Name="PointsSortStreakItem" />
@@ -3778,13 +3787,13 @@
                                                    VerticalAlignment="Center" />
                                         <TextBlock x:Name="LeaderboardNetProvidedValue"
                                                    Grid.Column="1"
-                                                   FontFamily="{StaticResource UrBodyFontFamily}"
-                                                   FontSize="18" FontWeight="SemiBold"
+                                                   FontFamily="{StaticResource UrHeadingFontFamily}"
+                                                   FontSize="20"
                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}" MinHeight="44">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -3821,7 +3830,7 @@
                                 </Border>
                                 <Border x:Name="ReliabilityCard" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <StackPanel x:Name="ReliabilityPanel" Spacing="8" />
                                 </Border>
 
@@ -3888,7 +3897,7 @@
                                                        Style="{StaticResource UrKeyTextStyle}" />
                                             <TextBlock x:Name="WalletProvideModeValue" Grid.Column="2"
                                                        Style="{StaticResource UrKeyTextStyle}"
-                                                       Margin="0,0,6,0" />
+                                                       Margin="0,0,8,0" />
                                             <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="12"
                                                       Style="{StaticResource UrRowIconStyle}"
                                                       Foreground="{StaticResource UrTextFaintBrush}" />
@@ -3924,7 +3933,7 @@
                                 <Border x:Name="WalletProviderProvidedRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
                                         MinHeight="0" Padding="12,8">
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock x:Name="WalletProviderProvidedText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" />
@@ -4024,8 +4033,8 @@
                                      writes it and BuildCharts adds the bars. -->
                                 <Border x:Name="WalletProviderDemandRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,6,12,8">
-                                    <StackPanel Spacing="2">
+                                        MinHeight="0" Padding="12,8,12,8">
+                                    <StackPanel Spacing="4">
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -4043,7 +4052,7 @@
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" />
                                         <TextBlock x:Name="WalletProviderDemandStatus" Visibility="Collapsed"
-                                                   Margin="0,6,0,0" TextWrapping="Wrap"
+                                                   Margin="0,8,0,0" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
                                                    TextTrimming="None" />
                                         <Grid x:Name="WalletProviderDemandChart" Visibility="Collapsed"
@@ -4092,7 +4101,7 @@
                                             </Grid>
                                         </Button>
                                         <StackPanel x:Name="WalletProviderWhyPanel" Visibility="Collapsed"
-                                                    Padding="12,2,12,10" Spacing="10" />
+                                                    Padding="12,4,12,8" Spacing="8" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -4145,7 +4154,7 @@
                                 <!-- why this screen exists, in one sentence.
                                      site_app_support_intro already ships. -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,10">
+                                        BorderThickness="0,0,0,1" Padding="12,8">
                                     <TextBlock x:Name="SupportIntroText"
                                                Style="{StaticResource UrSupportingTextStyle}" />
                                 </Border>
@@ -4189,7 +4198,7 @@
                                             <ColumnDefinition Width="*" MaxWidth="616" />
                                         </Grid.ColumnDefinitions>
                                         <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                                BorderThickness="1" CornerRadius="4" Padding="8">
+                                                BorderThickness="1" CornerRadius="8" Padding="8">
                                             <TextBox x:Name="FeedbackText" AcceptsReturn="True" TextWrapping="Wrap"
                                                      Style="{StaticResource UrTextInputStyle}"
                                                      BorderThickness="0" MinHeight="96">
@@ -4586,7 +4595,7 @@
                      background makes the gaps between its parts belong to it -->
                 <StackPanel x:Name="ReferralCelebrationCard" Background="Transparent"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
-                            Spacing="16" MaxWidth="400" Margin="24,48">
+                            Spacing="16" MaxWidth="400" Margin="24,32">
                     <Grid HorizontalAlignment="Center" Width="240" Height="240">
                         <Ellipse x:Name="ReferralCelebrationAura" Width="240" Height="240">
                             <Ellipse.Fill>
@@ -4610,16 +4619,16 @@
                                Style="{StaticResource UrBodyTextStyle}" />
                     <Border Background="{StaticResource UrScrimWellBrush}"
                             BorderBrush="{StaticResource UrReferralGoldBrush}"
-                            BorderThickness="1" CornerRadius="22" Padding="18,8">
+                            BorderThickness="1" CornerRadius="12" Padding="16,8">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ReferralCelebrationCode"
-                                       FontWeight="Bold" FontSize="18"
+ FontSize="20"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       FontFamily="{StaticResource UrBodyFontFamily}"
+                                       FontFamily="{StaticResource UrHeadingFontFamily}"
                                        Foreground="{StaticResource UrReferralGoldLightBrush}" />
                             <Button x:Name="ReferralCelebrationCopy" Grid.Column="1"
                                     Background="Transparent" BorderThickness="0"
@@ -4629,8 +4638,8 @@
                     <Button x:Name="ReferralCelebrationShare" HorizontalAlignment="Stretch"
                             Background="{StaticResource UrReferralGoldFillBrush}"
                             Foreground="{StaticResource UrReferralGoldInkBrush}"
-                            FontFamily="{StaticResource UrBodyFontFamily}" FontWeight="Bold"
-                            CornerRadius="22" Padding="0,10" />
+                            FontFamily="{StaticResource UrBodyFontFamily}"
+                            CornerRadius="12" Padding="0,8" />
                 </StackPanel>
             </ScrollViewer>
             <Button x:Name="ReferralCelebrationClose" HorizontalAlignment="Right"

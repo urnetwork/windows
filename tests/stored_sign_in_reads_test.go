@@ -26,15 +26,16 @@ import (
 // (SdkHost::StoredSignIn), and a read that lands after a newer one, a
 // sign-out's among them, is dropped. Beside them, two asks the ui makes waited
 // too: the device's token refresh (RefreshJwt) took mutex_, which a pass holds
-// through a whole bring-up, and the account sign-in notice's close
-// (DismissAccountNotice) took mutex_ and wrote the stored sign-in under the auth
-// lock; the first runs on the write worker now, and the second on the worker of
-// the sdk's desktop host (Sidecar/Host/SidecarHost.h)
+// through a whole bring-up, and the account sign-in notice's close took mutex_
+// and wrote the stored sign-in under the auth lock. The refresh runs on the
+// write worker now, and the close is the shared host's
+// (SidecarHost::DismissAccountNotice), on its holder's worker
 type storedSignInPart struct {
+	// the class, whose files are its name's: "" for SdkHost
+	class       string
 	name        string
 	declaration *regexp.Regexp
 	definition  string
-	sidecar     bool // SidecarHost's, not SdkHost's
 }
 
 // the ui's calls
@@ -55,10 +56,10 @@ var storedSignInCalls = []storedSignInPart{
 		definition:  "void SdkHost::RefreshJwt(",
 	},
 	{
+		class:       "SidecarHost",
 		name:        "DismissAccountNotice",
 		declaration: regexp.MustCompile(`void DismissAccountNotice\(\)[^;{]*;`),
 		definition:  "void SidecarHost::DismissAccountNotice(",
-		sidecar:     true,
 	},
 }
 
@@ -112,15 +113,16 @@ const storedSignInRevisionCheck = "if (revision <= storedSignInPublished_) retur
 // A host with the real declarations and definitions over a fake sdk: the
 // space's stored sign-in under the sdk's auth lock, which a write holds through
 // its sync to disk (a barrier, not a sleep), a device whose token refresh is
-// asked, and a desktop host whose notice dismissal writes the stored sign-in
-// under the auth lock, held by a SidecarHost with the real close. The write worker and the reader are the real ones (OrderedWorker.h,
-// CoalescedWorker.h). mutex_ and the auth lock tell when the ui thread waits on
+// asked, and the shared host, whose notice dismissal writes the stored sign-in
+// under the auth lock. The write worker, the reader and the shared host's holder
+// with its worker are the real ones (OrderedWorker.h, CoalescedWorker.h,
+// ControllerHolder.h, Strand.h). mutex_ and the auth lock tell when the ui thread waits on
 // them. Each ui call is made on a ui thread while what it must not wait on is
 // held: it must answer. Then the effects: a write nothing reports (the api's
 // renewal of the network jwt) reaches the ui's reads through the read the ui's
 // read asked for, a read held between its read and its publish while a
-// sign-out's read publishes the wiped sign-in is dropped, and the write
-// worker's and the desktop host's asks reach the sdk. The time bounds
+// sign-out's read publishes the wiped sign-in is dropped, and what the workers
+// were asked reaches the device and the shared host. The time bounds
 // only end a run that does neither
 const storedSignInFixture = `#include <chrono>
 #include <condition_variable>
@@ -140,6 +142,8 @@ const storedSignInFixture = `#include <chrono>
 
 #include "CoalescedWorker.h"
 #include "OrderedWorker.h"
+#include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/Strand.h"
 
 using urnw::CoalescedWorker;
 
@@ -314,7 +318,7 @@ class LocalState {
   std::shared_ptr<AuthStore> store_;
 };
 
-// what the device or the desktop host was asked, in order
+// what the device or the shared host was asked, in order
 struct Asks {
   std::mutex lock;
   std::vector<std::string> made;
@@ -334,9 +338,13 @@ class DeviceRemote {
   std::shared_ptr<Asks> asks_;
 };
 
-// the desktop host's dismissal of the account sign-in notice, which the sdk
+struct SidecarDesktopHostSnapshot {
+  std::string account_notice_id;
+};
+
+// the shared host's dismissal of the account sign-in notice, which the sdk
 // writes into the stored sign-in under the auth lock (local_state.go
-// dismissAccountSignInNotice)
+// dismissAccountSignInNotice): here within the call, the longest it could take
 class SidecarDesktopHost {
  public:
   SidecarDesktopHost(std::shared_ptr<AuthStore> store, std::shared_ptr<Asks> asks)
@@ -378,37 +386,46 @@ struct SdkHost {
   urnw::OrderedWorker writer_;
 };
 
+struct HostView {
+  int64_t version = 0;
+  urnet::SidecarDesktopHostSnapshot said;
+};
+
+// the sdk's host as the holder takes it
 class DesktopHost {
  public:
-  explicit DesktopHost(urnet::SidecarDesktopHost host) : host_(std::move(host)) {}
-  const urnet::SidecarDesktopHost& host() const { return host_; }
+  explicit DesktopHost(std::shared_ptr<const urnet::SidecarDesktopHost> host) : host_(std::move(host)) {}
+  explicit operator bool() const { return host_ != nullptr; }
+  std::shared_ptr<int> addListener(std::function<void()>) const { return {}; }
+  HostView getSnapshot() const { return {}; }
+  void start() const {}
+  void stop() const {}
+  void close() const {}
+  const urnet::SidecarDesktopHost& host() const { return *host_; }
 
  private:
-  urnet::SidecarDesktopHost host_;
+  std::shared_ptr<const urnet::SidecarDesktopHost> host_;
 };
 
-// what is asked of the desktop host runs on its worker, after what was asked
-// before (ControllerHolder.h's Act, which tools/sidecar-core-tests.cpp runs)
-struct HostHolder {
-  explicit HostHolder(urnet::SidecarDesktopHost host) : controller(std::move(host)) {}
-  void Act(std::function<void(const DesktopHost&)> action) {
-    worker.Post([this, action = std::move(action)] { action(controller); });
+// the shared host, open and saying that the account needs its sign-in
+struct SidecarHost {
+  SidecarHost(std::shared_ptr<const urnet::SidecarDesktopHost> host, SessionLock& mutex)
+      : mutex_(mutex), host_(std::move(host)) {
+    view_.said.account_notice_id = "sign_in";
+    holder_.Open([host = host_] { return DesktopHost(host); });
   }
 
-  DesktopHost controller;
-  urnw::OrderedWorker worker;
-};
+/*host declarations*/
 
-struct SidecarHost {
-/*sidecarDeclarations*/
-
-  SessionLock& mutex_;  // SdkHost's
-  HostHolder holder_;
-  struct {
-    struct {
-      std::string account_notice_id = "sign_in_required";
-    } said;
-  } view_{};
+  // SdkHost's, for the control whose calls take it
+  SessionLock& mutex_;
+  urnw::sidecar::Workers workers_{urnw::sidecar::DefaultWorkersSettings()};
+  HostView view_;
+  // no window turns here: what the holder reads is not drawn
+  const urnw::sidecar::Loops loops_{urnw::sidecar::MakeStrand(workers_.Poster()),
+                                    [](urnw::sidecar::Task) { return false; }, nullptr};
+  std::shared_ptr<const urnet::SidecarDesktopHost> host_;
+  urnw::sidecar::ControllerHolder<DesktopHost, HostView> holder_{loops_, nullptr};
 };
 
 /*definitions*/
@@ -518,7 +535,7 @@ int main() {
     // a signed-in account as Initialize leaves it
     host.localStateRead_ = std::make_shared<const urnet::LocalState>(store);
     host.device_.emplace(asks);
-    SidecarHost sidecar{host.mutex_, HostHolder(urnet::SidecarDesktopHost(store, closes))};
+    SidecarHost sidecarHost(std::make_shared<const urnet::SidecarDesktopHost>(store, closes), host.mutex_);
 /*seed*/
 
     // the stored sign-in's reads while a bring-up holds mutex_ and a write
@@ -554,9 +571,9 @@ int main() {
            return true;
          }},
         {"DismissAccountNotice",
-         [&](SdkHost&) {
-           sidecar.DismissAccountNotice();
-           return true;
+         [&sidecarHost](SdkHost&) {
+           sidecarHost.DismissAccountNotice();
+           return sidecarHost.view_.said.account_notice_id.empty();
          }},
     };
     for (const Call& call : asked) {
@@ -573,19 +590,22 @@ int main() {
     }
     // the workers' asks run once nothing holds them
     host.writer_.Stop();
-    sidecar.holder_.worker.Stop();
+    if (!sidecarHost.workers_.Settle(30000)) {
+      std::printf("the shared host's worker did not end in 30 s\n");
+      ++failures;
+    }
   }
 
-  const std::pair<std::shared_ptr<urnet::Asks>, std::vector<std::string>> wantAsks[] = {
-      {asks, {"refresh"}}, {closes, {"dismiss", "dismiss"}}};
-  for (const auto& [of, want] : wantAsks) {
-    std::lock_guard<std::mutex> guard(of->lock);
-    if (of->made == want) continue;
-    std::printf("the device or the desktop host was asked something else:");
-    for (const std::string& ask : of->made) std::printf(" [%s]", ask.c_str());
+  const auto asked = [&](const char* whom, urnet::Asks& of, const std::vector<std::string>& want) {
+    std::lock_guard<std::mutex> guard(of.lock);
+    if (of.made == want) return;
+    std::printf("%s was not asked what the ui asked of it:", whom);
+    for (const std::string& ask : of.made) std::printf(" [%s]", ask.c_str());
     std::printf("\n");
     ++failures;
-  }
+  };
+  asked("the device", *asks, {"refresh"});
+  asked("the shared host", *closes, {"dismiss", "dismiss"});
   return failures == 0 ? 0 : 1;
 }
 `
@@ -667,11 +687,10 @@ const storedSignInPhases = `
     }
 `
 
-// the fixture's parts from SdkHost.h and SdkHost.cpp, and the notice's close from
-// SidecarHost's
+// the fixture's parts from SdkHost.h and SdkHost.cpp
 type storedSignInSources struct {
-	types, declarations, sidecarDeclarations, members, used, calls []string
-	reader                                                         bool
+	types, declarations, hostDeclarations, members, used, calls []string
+	reader                                                      bool
 }
 
 func readStoredSignInSources(t *testing.T) storedSignInSources {
@@ -682,20 +701,20 @@ func readStoredSignInSources(t *testing.T) storedSignInSources {
 	sidecarHost := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	var sources storedSignInSources
 	declare := func(part storedSignInPart) {
-		in, name, declarations := header, "SdkHost.h", &sources.declarations
-		if part.sidecar {
-			in, name, declarations = sidecarHeader, "SidecarHost.h", &sources.sidecarDeclarations
+		file, in, to := "SdkHost.h", header, &sources.declarations
+		if part.class == "SidecarHost" {
+			file, in, to = "SidecarHost.h", sidecarHeader, &sources.hostDeclarations
 		}
 		declaration := part.declaration.FindString(in)
 		if declaration == "" {
-			t.Fatalf("%s no longer declares %s", name, part.name)
+			t.Fatalf("%s no longer declares %s", file, part.name)
 		}
-		*declarations = append(*declarations, "  "+declaration)
+		*to = append(*to, "  "+declaration)
 	}
 	// the real code's lock_guard over mutex_ reads as the scoped_lock it is, so
 	// the fixture's mutex_ can tell a wait
 	define := func(part storedSignInPart) string {
-		if part.sidecar {
+		if part.class == "SidecarHost" {
 			return DefinitionBody(t, "SidecarHost.cpp", sidecarHost, part.definition)
 		}
 		return strings.ReplaceAll(DefinitionBody(t, "SdkHost.cpp", host, part.definition),
@@ -746,7 +765,7 @@ func runStoredSignInCalls(t *testing.T, sources storedSignInSources, definitions
 	}
 	source := strings.Replace(storedSignInFixture, "/*types*/", strings.Join(sources.types, "\n"), 1)
 	source = strings.Replace(source, "/*declarations*/", strings.Join(sources.declarations, "\n"), 1)
-	source = strings.Replace(source, "/*sidecarDeclarations*/", strings.Join(sources.sidecarDeclarations, "\n"), 1)
+	source = strings.Replace(source, "/*host declarations*/", strings.Join(sources.hostDeclarations, "\n"), 1)
 	source = strings.Replace(source, "/*members*/", strings.Join(sources.members, "\n"), 1)
 	source = strings.Replace(source, "/*definitions*/", strings.Join(definitions, "\n"), 1)
 	seed, phases := "", ""
@@ -870,8 +889,8 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 	// caught waiting on the auth lock
 	output, err = runStoredSignInCalls(t, sources, storedSignInCallsWith(t, sources, "DismissAccountNotice",
 		"void SidecarHost::DismissAccountNotice() {\n"+
-			"  std::scoped_lock lock(mutex_);\n"+
-			"  holder_.controller.host().dismissAccountNotice();\n}\n"))
+			"  view_.said.account_notice_id.clear();\n"+
+			"  host_->dismissAccountNotice();\n}\n"))
 	if err == nil {
 		t.Fatalf("a close that writes on the ui thread passed: the fixture no longer catches the wait\n%s", output)
 	}

@@ -278,7 +278,7 @@ void TransportBar::BuildVisuals(Grid const& host) {
   });
 
   StackPanel body;
-  body.Spacing(6);
+  body.Spacing(8);
   body.HorizontalAlignment(HorizontalAlignment::Stretch);
 
   // title row, styled like the chart title, with a disclosure so the nested
@@ -361,7 +361,7 @@ void TransportBar::BuildVisuals(Grid const& host) {
   for (const wchar_t* sizer : {L"WebRTC 100%", L"QUIC 0%", L"TLS 0%"}) {
     StackPanel item;
     item.Orientation(Orientation::Horizontal);
-    item.Spacing(5);
+    item.Spacing(4);
     item.Children().Append(kit::MakeSkeletonDot(kDotSize));
     item.Children().Append(kit::MakeSkeletonText(hstring{sizer}, 11));
     AppendInline(placeholder_, item);
@@ -596,7 +596,7 @@ void TransportBar::RebuildLegend() {
   for (const TransportShareRow* share : used) {
     StackPanel item;
     item.Orientation(Orientation::Horizontal);
-    item.Spacing(5);
+    item.Spacing(4);
     item.Children().Append(MakeDot(TransportColor(share->transportType)));
     TextBlock name = MakeLabel(TransportName(share->transportType, share->h1PlusActive), 11, textBrush_);
     // bottom-align the labels within the chip: the Consolas percent face has
@@ -638,7 +638,7 @@ void TransportBar::RebuildUnused() {
   for (const TransportShareRow* share : unused) {
     StackPanel item;
     item.Orientation(Orientation::Horizontal);
-    item.Spacing(5);
+    item.Spacing(4);
     item.Children().Append(MakeHollowDot(TransportColor(share->transportType)));
     TextBlock name = MakeLabel(TransportName(share->transportType, share->h1PlusActive), 11, faintBrush_);
     name.VerticalAlignment(VerticalAlignment::Bottom);

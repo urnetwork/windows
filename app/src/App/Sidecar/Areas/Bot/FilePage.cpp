@@ -85,7 +85,7 @@ void FilePage::Build() {
   tracked_ = kit::MakeText(L"KitDetailTextStyle");
   kept_ = kit::MakeText(L"KitDetailTextStyle");
   for (const auto& line : {tracked_, kept_}) {
-    line.Margin(xaml::ThicknessHelper::FromLengths(6, 8, 6, 8));
+    line.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceS, kit::kSpaceS, kit::kSpaceS, kit::kSpaceS));
     SetShown(line, false);
   }
   list_.ItemTemplate(winrt::make<PageRows>(weak_from_this()));
@@ -93,7 +93,7 @@ void FilePage::Build() {
   list_.TabFocusNavigation(xaml::Input::KeyboardNavigationMode::Once);
   xaml::Automation::AutomationProperties::SetName(list_, Loc("file_doc_page"));
   column_.MaxWidth(kPageWidth);
-  column_.Padding(xaml::ThicknessHelper::FromLengths(16, 8, 16, 48));
+  column_.Padding(xaml::ThicknessHelper::FromLengths(kit::kSpaceL, kit::kSpaceS, kit::kSpaceL, kit::kSpaceXxl));
   for (const kit::FrameworkElement& part : {kit::FrameworkElement(tracked_), kit::FrameworkElement(list_),
                                             kit::FrameworkElement(kept_)}) {
     column_.Children().Append(part);

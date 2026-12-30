@@ -205,6 +205,7 @@ class FileLinksScreen final : public ControllerScreen<Controller, Snapshot>, pri
     SheetParts parts{.title = Loc("filelink_make")};
     if (step == urnet::SidecarFileLinkStepDone) {
       parts.title = Loc("filelink_made");
+      parts.givesOnce = true;
       parts.items.push_back(WordsItem("line", Loc("filelink_made_line")));
       parts.items.push_back(WordsItem("how", Loc("filelink_made_how")));
       const hstring facts = FactsLine({UsesWords(now_->made_use_count), UntilWords(now_->made_ends_at_millis)});
@@ -212,7 +213,9 @@ class FileLinksScreen final : public ControllerScreen<Controller, Snapshot>, pri
       parts.items.push_back(NoteItem("keep", Loc("filelink_keep_file")));
       std::vector<kit::Action> uses{
           {.label = Loc("vless_copy_link"),
-           .run = [this] { UseMade([this](const hstring& link) { Copy(link, true); }); }},
+           .run = [this] { UseMade([this](const hstring& link) {
+               if (Copy(link, true)) make_.Taken();
+             }); }},
           {.label = Loc("filelink_send"),
            .run = [this] { UseMade([](const hstring& link) {
                SendText(std::wstring{Loc("filelink_title")}, std::wstring{link});

@@ -31,7 +31,7 @@ constexpr double kMinFraction = 0.015;
 StackPanel MakeLegendEntry(colors::ThemeColor color, hstring const& label) {
   StackPanel entry;
   entry.Orientation(Orientation::Horizontal);
-  entry.Spacing(6);
+  entry.Spacing(8);
   ShapeEllipse dot;
   dot.Width(8);
   dot.Height(8);

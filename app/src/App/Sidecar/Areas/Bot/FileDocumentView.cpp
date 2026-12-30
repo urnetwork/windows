@@ -31,7 +31,7 @@ std::shared_ptr<FileDocumentView> FileDocumentView::Make(FileHost host) {
 void FileDocumentView::Build() {
   lines_ = kit::Column::MakeHead();
   tools_ = std::make_unique<FileTools>(Loc("file_doc_tools"));
-  head_.Spacing(8);
+  head_.Spacing(kit::kSpaceS);
   head_.Children().Append(lines_->root());
   head_.Children().Append(tools_->root());
   facts_ = kit::Column::Make();

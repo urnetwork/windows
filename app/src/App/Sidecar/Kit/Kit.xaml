@@ -25,13 +25,23 @@
                 <GradientStop Offset="0" Color="#00101010" />
                 <GradientStop Offset="1" Color="#FF101010" />
             </LinearGradientBrush>
-            <!-- a dialog's own fill, which Windows gives it -->
-            <SolidColorBrush x:Key="KitSheetBrush" Color="#2B2B2B" />
+            <!-- a row that goes on to one side -->
+            <LinearGradientBrush x:Key="KitFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#00101010" />
+                <GradientStop Offset="1" Color="#FF101010" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="KitFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00101010" />
+                <GradientStop Offset="1" Color="#FF101010" />
+            </LinearGradientBrush>
+            <!-- a dialog's fill (KitDialogStyle), where Windows would give its own -->
+            <SolidColorBrush x:Key="KitSheetBrush" Color="#151515" />
             <SolidColorBrush x:Key="KitPageBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitCardBrush" Color="#1C1C1C" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="#1C1C1C" />
+            <SolidColorBrush x:Key="KitPanelBrush" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="KitSheetPanelBrush" Color="#2A2A2A" />
             <SolidColorBrush x:Key="KitCardEdgeBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="KitWellBrush" Color="#0AFFFFFF" />
             <SolidColorBrush x:Key="KitRowHoverBrush" Color="#242424" />
             <SolidColorBrush x:Key="KitRowPressedBrush" Color="#2A2A2A" />
             <SolidColorBrush x:Key="KitRowSelectedBrush" Color="#242424" />
@@ -55,10 +65,8 @@
             <SolidColorBrush x:Key="KitFillBrush" Color="#638BFC" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitDangerFillBrush" Color="#FF6C58" />
+            <SolidColorBrush x:Key="KitFilledStateBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitOnDangerFillBrush" Color="#101010" />
-            <SolidColorBrush x:Key="KitOffFillBrush" Color="#1FFFFFFF" />
-            <SolidColorBrush x:Key="KitOffEdgeBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="KitOffTextBrush" Color="#989898" />
             <SolidColorBrush x:Key="KitTrackBrush" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="KitSkeletonBrush" Color="#14FFFFFF" />
             <SolidColorBrush x:Key="KitWorkingMarkBrush" Color="#2A60FF" />
@@ -84,12 +92,22 @@
                 <GradientStop Offset="0" Color="#00DCDFE4" />
                 <GradientStop Offset="1" Color="#FFDCDFE4" />
             </LinearGradientBrush>
-            <SolidColorBrush x:Key="KitSheetBrush" Color="#FFFFFF" />
+            <!-- a row that goes on to one side -->
+            <LinearGradientBrush x:Key="KitFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#00DCDFE4" />
+                <GradientStop Offset="1" Color="#FFDCDFE4" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="KitFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00DCDFE4" />
+                <GradientStop Offset="1" Color="#FFDCDFE4" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="KitSheetBrush" Color="#E9EBEF" />
             <SolidColorBrush x:Key="KitPageBrush" Color="#DCDFE4" />
             <SolidColorBrush x:Key="KitCardBrush" Color="#E9EBEF" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="#DCDFE4" />
+            <SolidColorBrush x:Key="KitPanelBrush" Color="#DCDFE4" />
+            <SolidColorBrush x:Key="KitSheetPanelBrush" Color="#E9EBEF" />
             <SolidColorBrush x:Key="KitCardEdgeBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="KitWellBrush" Color="#0A101010" />
             <SolidColorBrush x:Key="KitRowHoverBrush" Color="#F1F3F7" />
             <SolidColorBrush x:Key="KitRowPressedBrush" Color="#F1F3F7" />
             <SolidColorBrush x:Key="KitRowSelectedBrush" Color="#F1F3F7" />
@@ -112,11 +130,9 @@
             <SolidColorBrush x:Key="KitDangerTintBrush" Color="#24A0221A" />
             <SolidColorBrush x:Key="KitFillBrush" Color="#2A60FF" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="KitDangerFillBrush" Color="#C42B1C" />
+            <SolidColorBrush x:Key="KitDangerFillBrush" Color="#A0221A" />
+            <SolidColorBrush x:Key="KitFilledStateBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitOnDangerFillBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="KitOffFillBrush" Color="#29101010" />
-            <SolidColorBrush x:Key="KitOffEdgeBrush" Color="Transparent" />
-            <SolidColorBrush x:Key="KitOffTextBrush" Color="#4A4D52" />
             <SolidColorBrush x:Key="KitTrackBrush" Color="#29101010" />
             <SolidColorBrush x:Key="KitSkeletonBrush" Color="#14101010" />
             <SolidColorBrush x:Key="KitWorkingMarkBrush" Color="#2A60FF" />
@@ -139,12 +155,15 @@
         <ResourceDictionary x:Key="HighContrast">
             <!-- a contrast theme has no shade over its words -->
             <SolidColorBrush x:Key="KitCutBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="KitFadeStartBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="KitFadeEndBrush" Color="Transparent" />
             <SolidColorBrush x:Key="KitSheetBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitPageBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="KitPanelBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="KitSheetPanelBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCardEdgeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="KitWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitRowHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitRowPressedBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitRowSelectedBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -168,10 +187,8 @@
             <SolidColorBrush x:Key="KitFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="KitOnFillBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="KitDangerFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="KitFilledStateBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="KitOnDangerFillBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
-            <SolidColorBrush x:Key="KitOffFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="KitOffEdgeBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-            <SolidColorBrush x:Key="KitOffTextBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="KitTrackBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="KitSkeletonBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="KitWorkingMarkBrush" Color="{ThemeResource SystemColorHighlightColor}" />
@@ -197,14 +214,20 @@
     <x:Double x:Key="TimePickerThemeMinWidth">0</x:Double>
 
     <!-- ===== text ===== -->
-    <Style x:Key="KitTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrSubtitleTextStyle}">
+    <!-- DESIGNSTYLE "Type, spacing and shape", the desktop's column: Title 15 on 20,
+         Heading 20 on 28, Figure 32 on 32, Body 14 on 20 (UrBodyTextStyle), Detail
+         12 on 16 (UrCaptionTextStyle), Caption 11 on 16, Code 13 on 20 -->
+    <Style x:Key="KitCaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style x:Key="KitTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrPaneTitleStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style x:Key="KitHeadingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrTitleTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="LineHeight" Value="28" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
     </Style>
@@ -212,6 +235,7 @@
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource UrHeadingCondensedFontFamily}" />
         <Setter Property="FontSize" Value="32" />
+        <Setter Property="LineHeight" Value="32" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="KitBodyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
@@ -220,6 +244,8 @@
     </Style>
     <Style x:Key="KitRowCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="20" />
     </Style>
     <Style x:Key="KitBodyMutedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
@@ -236,6 +262,8 @@
     <!-- a fact that is an id or a hash -->
     <Style x:Key="KitFactCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailStrongTextStyle}">
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="20" />
     </Style>
     <Style x:Key="KitSectionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
@@ -257,6 +285,8 @@
     <Style x:Key="KitCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="20" />
         <Setter Property="IsTextSelectionEnabled" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <!-- also on a page read from the right: a number's groups keep their order, and a
@@ -272,16 +302,16 @@
         <Setter Property="StrokeEndLineCap" Value="Round" />
         <Setter Property="StrokeLineJoin" Value="Round" />
     </Style>
-    <Style x:Key="KitChipNeutralTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitChipNeutralTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
     </Style>
-    <Style x:Key="KitChipInfoTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitChipInfoTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitInfoBrush}" />
     </Style>
-    <Style x:Key="KitChipGoodTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitChipGoodTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitGoodBrush}" />
     </Style>
-    <Style x:Key="KitPillPlainTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitPillPlainTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
@@ -291,10 +321,10 @@
     <Style x:Key="KitPillQuietTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitPillPlainTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
     </Style>
-    <Style x:Key="KitChipCautionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitChipCautionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
     </Style>
-    <Style x:Key="KitChipDangerTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
+    <Style x:Key="KitChipDangerTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
     </Style>
 
@@ -316,12 +346,25 @@
         <Setter Property="BorderBrush" Value="{ThemeResource KitCautionBrush}" />
         <Setter Property="Padding" Value="16,12" />
     </Style>
+    <Style x:Key="KitSheetAttentionStyle" TargetType="Border" BasedOn="{StaticResource KitAttentionStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitSheetCardBrush}" />
+    </Style>
     <Style x:Key="KitCodeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource KitWellBrush}" />
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource KitCardEdgeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <!-- code on the page or a sheet is a card of its own; in a card it is a panel -->
+    <Style x:Key="KitSheetCodeStyle" TargetType="Border" BasedOn="{StaticResource KitCodeStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitSheetCardBrush}" />
+    </Style>
+    <Style x:Key="KitPanelStyle" TargetType="Border" BasedOn="{StaticResource KitCodeStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitPanelBrush}" />
+    </Style>
+    <Style x:Key="KitSheetPanelStyle" TargetType="Border" BasedOn="{StaticResource KitCodeStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitSheetPanelBrush}" />
     </Style>
     <!-- between two rows of a card, in from its sides -->
     <Style x:Key="KitLineStyle" TargetType="Border">
@@ -357,7 +400,7 @@
                             Padding="4,0">
                         <!-- the shell sets its size (KitRules.h BadgeTextSize) -->
                         <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Style="{StaticResource UrCaptionTextStyle}"
+                                   Style="{StaticResource KitCaptionTextStyle}"
                                    FontSize="{TemplateBinding FontSize}" IsTextScaleFactorEnabled="False"
                                    Foreground="{ThemeResource KitOnFillBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -386,7 +429,7 @@
     </Style>
     <Style x:Key="KitSkeletonStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource KitSkeletonBrush}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
     <Style x:Key="KitTrackStyle" TargetType="Border">
@@ -432,8 +475,8 @@
     <Style x:Key="KitPillPlainStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="8,1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="7,3" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
@@ -528,9 +571,14 @@
         <Setter Property="Y2" Value="0" />
     </Style>
 
+    <!-- a dialog of the sidecar's (Kit.cpp MakeDialog): its fill is the guide's, not Windows' -->
+    <Style x:Key="KitDialogStyle" TargetType="ContentDialog">
+        <Setter Property="Background" Value="{ThemeResource KitSheetBrush}" />
+    </Style>
+
     <!-- ===== icons ===== -->
     <Style x:Key="KitRowIconStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
-        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontSize" Value="24" />
         <Setter Property="Width" Value="24" />
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
     </Style>
@@ -548,7 +596,7 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="Padding" Value="14,2" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -605,7 +653,7 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="Padding" Value="14,2" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -674,7 +722,7 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="Padding" Value="14,2" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -728,9 +776,8 @@
     </Style>
 
     <!-- ===== buttons ===== -->
-    <!-- Off, a button has a quiet fill under words that can still be read. One that is
-         words or a glyph alone has no fill then either. Words wider than the button's
-         room go on in a next line. -->
+    <!-- Off, a button is at 38%. Under the pointer one with no fill takes the hover
+         fill. Words wider than the button's room go on in a next line. -->
     <ControlTemplate x:Key="KitButtonTemplate" TargetType="Button">
         <Grid x:Name="Root"
               Background="{TemplateBinding Background}"
@@ -738,7 +785,53 @@
               BorderThickness="{TemplateBinding BorderThickness}"
               CornerRadius="{TemplateBinding CornerRadius}">
             <Grid x:Name="StateLayer"
-                  Background="{TemplateBinding Foreground}"
+                  Background="{ThemeResource KitRowHoverBrush}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Opacity="0" />
+            <ContentPresenter x:Name="Words"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Padding="{TemplateBinding Padding}"
+                              Foreground="{TemplateBinding Foreground}"
+                              FontFamily="{TemplateBinding FontFamily}"
+                              FontSize="{TemplateBinding FontSize}"
+                              FontWeight="{TemplateBinding FontWeight}"
+                              TextWrapping="Wrap"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              AutomationProperties.AccessibilityView="Raw" />
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="StateLayer.Opacity" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="StateLayer.Background" Value="{ThemeResource KitRowPressedBrush}" />
+                            <Setter Target="StateLayer.Opacity" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Opacity" Value="0.38" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+    </ControlTemplate>
+    <!-- a filled button darkens under the pointer in both themes, whatever its words are -->
+    <ControlTemplate x:Key="KitFilledButtonTemplate" TargetType="Button">
+        <Grid x:Name="Root"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}">
+            <Grid x:Name="StateLayer"
+                  Background="{ThemeResource KitFilledStateBrush}"
                   CornerRadius="{TemplateBinding CornerRadius}"
                   Opacity="0" />
             <ContentPresenter x:Name="Words"
@@ -768,9 +861,7 @@
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Target="Root.Background" Value="{ThemeResource KitOffFillBrush}" />
-                            <Setter Target="Root.BorderBrush" Value="{ThemeResource KitOffEdgeBrush}" />
-                            <Setter Target="Words.Foreground" Value="{ThemeResource KitOffTextBrush}" />
+                            <Setter Target="Root.Opacity" Value="0.38" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -784,7 +875,7 @@
               BorderThickness="{TemplateBinding BorderThickness}"
               CornerRadius="{TemplateBinding CornerRadius}">
             <Grid x:Name="StateLayer"
-                  Background="{TemplateBinding Foreground}"
+                  Background="{ThemeResource KitRowHoverBrush}"
                   CornerRadius="{TemplateBinding CornerRadius}"
                   Opacity="0" />
             <ContentPresenter x:Name="Words"
@@ -804,17 +895,18 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Target="StateLayer.Opacity" Value="0.08" />
+                            <Setter Target="StateLayer.Opacity" Value="1" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Target="StateLayer.Opacity" Value="0.12" />
+                            <Setter Target="StateLayer.Background" Value="{ThemeResource KitRowPressedBrush}" />
+                            <Setter Target="StateLayer.Opacity" Value="1" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Target="Words.Foreground" Value="{ThemeResource KitOffTextBrush}" />
+                            <Setter Target="Root.Opacity" Value="0.38" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -829,18 +921,25 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="MinWidth" Value="0" />
-        <Setter Property="Padding" Value="15,6" />
+        <Setter Property="Padding" Value="15,7" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
         <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
         <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource KitFocusBrush}" />
     </Style>
     <Style x:Key="KitPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource KitFillBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource KitOnFillBrush}" />
+        <Setter Property="Template" Value="{StaticResource KitFilledButtonTemplate}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <!-- the words of a filled or outlined button, as every shipped one has them -->
+        <Setter Property="FontFamily" Value="{StaticResource UrWordmarkFontFamily}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Padding" Value="15,3" />
     </Style>
     <Style x:Key="KitPrimaryDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource KitPrimaryButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource KitDangerFillBrush}" />
@@ -849,6 +948,11 @@
     <Style x:Key="KitSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <!-- the words of a filled or outlined button, as every shipped one has them -->
+        <Setter Property="FontFamily" Value="{StaticResource UrWordmarkFontFamily}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Padding" Value="15,3" />
     </Style>
     <Style x:Key="KitSecondaryDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource KitSecondaryButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
@@ -856,7 +960,7 @@
     <Style x:Key="KitTextButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Template" Value="{StaticResource KitBareButtonTemplate}" />
         <Setter Property="Foreground" Value="{ThemeResource KitActionBrush}" />
-        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Padding" Value="7,7" />
     </Style>
     <!-- over the edge of a text that goes on: "More below", which goes to its end -->
     <Style x:Key="KitCutStyle" TargetType="Border">
@@ -869,7 +973,7 @@
         <Setter Property="Background" Value="{ThemeResource KitPageBrush}" />
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="Padding" Value="0,2" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -878,6 +982,7 @@
     </Style>
     <Style x:Key="KitCardMoreBelowStyle" TargetType="Button" BasedOn="{StaticResource KitMoreBelowStyle}">
         <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+        <Setter Property="CornerRadius" Value="0,0,12,12" />
     </Style>
     <Style x:Key="KitSheetMoreBelowStyle" TargetType="Button" BasedOn="{StaticResource KitMoreBelowStyle}">
         <Setter Property="Background" Value="{ThemeResource KitSheetBrush}" />
@@ -891,6 +996,8 @@
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
         <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="0" />
@@ -900,13 +1007,13 @@
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="18" />
-        <Setter Property="Padding" Value="13,1" />
+        <Setter Property="Padding" Value="15,1" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
     <Style x:Key="KitSearchFrameFocusedStyle" TargetType="Border" BasedOn="{StaticResource KitSearchFrameStyle}">
         <Setter Property="BorderBrush" Value="{ThemeResource KitFocusBrush}" />
         <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Padding" Value="14,0" />
     </Style>
     <Style x:Key="KitSearchIconStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
         <Setter Property="Glyph" Value="&#xE721;" />
@@ -947,7 +1054,7 @@
     <!-- a group's name that opens and closes it -->
     <Style x:Key="KitFoldButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
-        <Setter Property="Padding" Value="3,6" />
+        <Setter Property="Padding" Value="3,7" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
@@ -958,7 +1065,7 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="11,5" />
+        <Setter Property="Padding" Value="11,3" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1039,7 +1146,7 @@
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="Width" Value="32" />
         <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
         <Setter Property="FontSize" Value="16" />

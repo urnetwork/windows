@@ -85,15 +85,25 @@ struct StorageCopyKey {
 inline StorageCopyKey StorageCopyKeyOf(std::string_view state) {
   if (state == "asked") return {"storage_copy_asked", StorageCopyTakes::Device};
   if (state == "copying") return {"storage_copy_copying", StorageCopyTakes::Sizes};
-  if (state == "current") return {"storage_copy_current", StorageCopyTakes::Until};
+  // what it lacks because the holder's disk didn't give it has a line of its own
+  if (state == "current" || state == "partial") return {"storage_copy_current", StorageCopyTakes::Until};
   if (state == "behind") return {"storage_copy_behind", StorageCopyTakes::Until};
   if (state == "ahead") return {"storage_copy_ahead"};
   if (state == "full") return {"storage_copy_full", StorageCopyTakes::Device};
   if (state == "damaged") return {"storage_copy_damaged"};
   if (state == "leaving") return {"storage_copy_leaving"};
-  // no copy: what the storage's old device still has
   if (state == "left") return {"storage_copy_left"};
   return {};
+}
+
+// Why this device goes on apart from its network's storage, or from where that goes on
+// (SidecarStorageSnapshot's apart_id). Null for an id without words, and for a storage of this
+// device's own beside the network's: the first row brings its files in (owner decision 1593).
+inline const char* StorageApartKey(std::string_view apart) {
+  if (apart == "signed_out") return "storage_apart_signed_out";
+  if (apart == "further") return "storage_apart_further";
+  if (apart == "some_left") return "storage_apart_some_left";
+  return nullptr;
 }
 
 }  // namespace urnw::sidecar

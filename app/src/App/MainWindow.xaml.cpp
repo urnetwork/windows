@@ -625,6 +625,10 @@ MainWindow::MainWindow() {
         urnw::App().sidecarHost().DismissAccountNotice();
       });
 
+  SignUpPasswordRetiredNotice().Closed([](auto const& sender, auto const&) {
+    sender.Visibility(Visibility::Collapsed);
+  });
+
   AccountSignInButton().Click([weak = get_weak()](auto const&, auto const&) {
     if (auto self = weak.get()) self->OpenAccountSignIn({});
   });
@@ -3904,6 +3908,14 @@ void MainWindow::ApplyAccountSignInNotice() {
   bar.IsOpen(true);
 }
 
+void MainWindow::SetSignUpPasswordRetired(bool retired) {
+  auto bar = SignUpPasswordRetiredNotice();
+  if (retired) bar.Message(Loc("sign_up_password_retired"));
+  // a closed InfoBar still measures its margin: no gap in the connect column
+  bar.Visibility(retired ? Visibility::Visible : Visibility::Collapsed);
+  bar.IsOpen(retired);
+}
+
 // ---- the low-data warning (the sdk's LowDataWarningForBalance) -----------------
 
 void MainWindow::SetLowDataWarning(std::wstring const& message) {
@@ -5070,6 +5082,8 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   }
   // nor what it had typed into a dialog
   if (!loggedIn) urnw::dismiss::ForgetDrafts();
+  // nor what was said of its password
+  if (!loggedIn) SetSignUpPasswordRetired(false);
   if (!loggedIn && wasVisible) {
     // signed out: the flow starts over
     HideOnboarding();
@@ -5349,6 +5363,8 @@ void MainWindow::CloseSheetsForHide() {
   if (crashQuestion_) crashQuestionWithdrawn_ = true;
   // the Key screen closes whatever its step, a phrase only in memory with it
   wallet_->CloseKeyScreenForHide();
+  // nor is the password from a sign-up held behind a closed window
+  Sdk().DropSignUpPassword();
   const auto content = Content();
   if (!content) return;
   const auto root = content.XamlRoot();

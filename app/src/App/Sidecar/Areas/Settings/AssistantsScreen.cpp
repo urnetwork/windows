@@ -326,11 +326,9 @@ class AssistantsScreen final : public ControllerScreen<Controller, Snapshot> {
         assistant.may_change ? Loc("approval_word_assistant_also_changes") : Loc("approval_word_assistant_reads_only"));
     add("computer", ThroughWords(assistant));
     add("end", UntilWords(assistant));
-    if (const hstring approved = LastingApproved(assistant); approved.empty()) {
-      add("approved", DateTimeText(assistant.approved_at_millis));
-    } else {
-      add("approved", approved, DateTimeText(assistant.approved_at_millis));
-    }
+    const hstring approved = LastingApproved(assistant);
+    add("approved", approved.empty() ? DateTimeText(assistant.approved_at_millis) : approved,
+        approved.empty() ? hstring{} : DateTimeText(assistant.approved_at_millis));
     return facts;
   }
 

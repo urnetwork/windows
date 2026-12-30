@@ -78,6 +78,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Public because the pages' own UI-thread callbacks resolve the window's weak
   // reference and then reach back for their page.
   urnw::LoginPage& login() { return *login_; }
+  // The notice that the password from the sign-up ended with its code
+  // (AuthResult::passwordRetired): its one writer. Shown from the sign-in on,
+  // and taken off by its close or a sign-out.
+  void SetSignUpPasswordRetired(bool retired);
   // The sign-in page for the account of a device that stays signed in; `then` runs once the
   // person signed in.
   void OpenAccountSignIn(std::function<void()> then);

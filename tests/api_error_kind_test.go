@@ -154,7 +154,7 @@ var apiErrorKindNamesakes = map[string]struct {
 	// what came of a task for a teammate's agent (urnet::SidecarAgentAnswerNotSent)
 	filepath.Join("app", "src", "App", "Sidecar", "Core", "SharedSessionWords.h"): {`"not_sent"`, 1},
 	filepath.Join("app", "tools", "sidecar-settings-tests.cpp"):                   {`"not_sent"`, 1},
-	// why a press in a run did nothing (urnet::SidecarRunActNotSent)
+	// why an act inside a run did nothing (urnet::SidecarRunActNotSent)
 	filepath.Join("app", "src", "App", "Sidecar", "Core", "RunActWords.h"): {`"not_sent"`, 1},
 	filepath.Join("app", "tools", "sidecar-bot-tests.cpp"):                 {`"not_sent"`, 1},
 }

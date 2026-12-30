@@ -100,6 +100,29 @@ func TestSidecarKeptChangesAreThePersonsToDecide(t *testing.T) {
 	}
 }
 
+// A computer that was removed from its network may hold the only copy of what was saved there. The sdk
+// asks about it only of a page that has the sentences for it, so the page says so first; they say whose
+// word the removal is and who else used the storage, and Export comes before the deletion.
+func TestSidecarRemovedComputerSaysWhatItsSignOutDeletes(t *testing.T) {
+	const ask, question = "Sidecar/Shell/SignOutAsk.cpp", "Sidecar/Areas/Account/SignOutQuestion.cpp"
+	asks := StripComments(ReadAppSource(t, ask))
+	opened := DefinitionBody(t, ask, asks, "void SignOutAsk::Opened(")
+	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.askIfAnythingIsLost();")
+	ProvideRequireOrder(t, "SignOutAsk::Opened", opened, "c.setShowsRemoved(true);", "c.ask();")
+	// Export takes nothing back and nothing further: the question ends, and Storage opens
+	if !strings.Contains(sessionsCode(asks), `.storage=[this]{Stay([follow=context_.follow]{follow(Section::Account,{{"ST3",""}});});}`) {
+		t.Error("Export doesn't end the question and open Storage")
+	}
+
+	source := StripComments(ReadAppSource(t, question))
+	requireInOrder(t, "WhoseStorage", DefinitionBody(t, question, source, "hstring WhoseStorage(const Snapshot& now) {"),
+		`if (!now.removed) return Loc("sign_out_storage_own");`,
+		`now.removed_by_servers ? "sign_out_storage_removed_servers" : "sign_out_storage_removed"`)
+	requireInOrder(t, "SignOutSheet", DefinitionBody(t, question, source, "SheetParts SignOutSheet("),
+		"AddLines(parts, {WhoseStorage(now),", "if (now.removed) {", `Say("sign_out_storage_removed_others", others)`,
+		`.label = Loc("storage_export"), .run = acts.storage`, `.label = Loc("sign_out_storage_delete")`)
+}
+
 // Files come into the storage in use only by the person's yes (owner decision 1593): the number is read
 // to its end before it matches, what was deleted for good comes back only by a tick of theirs, the 12
 // words are cleared, and using a copy in the old device's place says first what is lost.
@@ -155,6 +178,8 @@ func TestSidecarFilesComeInByThePersonsYes(t *testing.T) {
 	// the lost device goes by the button that names it, and only once the storage is with the copy
 	head := memberBody(t, copies, "void AddHead(std::vector<kit::Item>& items, const Snapshot& now) {")
 	requireInOrder(t, "StorageCopiesScreen.cpp", head, "if (now.holder_kind_id != urnet::SidecarStorageHolderHosted) {", `Say("storage_copy_about", holder)`)
+	// an enclave that restarted has everything still, and that is said under "isn't online"
+	requireInOrder(t, "StorageCopiesScreen.cpp", head, `Say("storage_copy_away",`, "if (now.holder_locked)", `Say("storage_copy_holder_locked", holder)`)
 	requireInOrder(t, "StorageCopiesScreen.cpp", head, "take_over_id == urnet::SidecarStorageTakeOverWaits", "AddLost(items, now);",
 		"take_over_id == urnet::SidecarStorageTakeOverRunning")
 	lost := memberBody(t, copies, "void AddLost(std::vector<kit::Item>& items, const Snapshot& now) {")

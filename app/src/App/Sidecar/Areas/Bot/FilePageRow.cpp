@@ -33,7 +33,7 @@ namespace {
 // of a level in a list
 constexpr double kIndent = 24;
 // about a line's height, so that the scroll bar is right before a row was read
-constexpr double kLineHeight = 34;
+constexpr double kLineHeight = 32;
 constexpr double kHeadingSizes[] = {28, 24, 20, 18, 16, 16};
 
 const std::vector<urnet::FileMark>& MarksOf(const std::optional<urnet::FileMarkList>& marks) {
@@ -228,13 +228,13 @@ void FilePageRow::Show(int64_t index, const urnet::FilePageRow* row, const FileR
     mark.Style(kit::StyleOf(L"BotFileQuoteStyle"));
     add(mark, false);
   }
-  line.Margin(xaml::ThicknessHelper::FromLengths(kIndent * static_cast<double>(std::clamp<int64_t>(row->indent, 0, 12)), 0,
+  line.Margin(xaml::ThicknessHelper::FromLengths(kIndent * static_cast<double>(std::clamp<int64_t>(row->indent, 0, kit::kSpaceM)), 0,
                                                  0, 0));
   if (row->kind_id == urnet::FileRowBullet || row->kind_id == urnet::FileRowNumber) {
     const auto label = kit::MakeText(
         L"BotFileLabelStyle", row->kind_id == urnet::FileRowBullet ? kit::hstring{L"\u2022"} : NameText(row->label));
-    label.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 8, 0));
-    label.MinWidth(kIndent - 8);
+    label.Margin(xaml::ThicknessHelper::FromLengths(0, 0, kit::kSpaceS, 0));
+    label.MinWidth(kIndent - kit::kSpaceS);
     AutomationProperties::SetAccessibilityView(label, xaml::Automation::Peers::AccessibilityView::Raw);
     add(label, false);
   } else if (row->kind_id == urnet::FileRowCheck) {
@@ -242,7 +242,7 @@ void FilePageRow::Show(int64_t index, const urnet::FilePageRow* row, const FileR
     box.MinWidth(0);
     box.MinHeight(0);
     box.Padding(xaml::ThicknessHelper::FromUniformLength(0));
-    box.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 8, 0));
+    box.Margin(xaml::ThicknessHelper::FromLengths(0, 0, kit::kSpaceS, 0));
     box.VerticalAlignment(xaml::VerticalAlignment::Top);
     box.IsChecked(row->is_checked);
     box.IsEnabled(state.editable && row->can_edit);
@@ -480,7 +480,7 @@ kit::FrameworkElement FilePageRow::MakeTable(const urnet::FilePageRow& row, cons
   scroller.HorizontalScrollMode(controls::ScrollMode::Auto);
   scroller.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
   scroller.VerticalScrollMode(controls::ScrollMode::Disabled);
-  scroller.Margin(xaml::ThicknessHelper::FromLengths(0, 6, 0, 6));
+  scroller.Margin(xaml::ThicknessHelper::FromLengths(0, kit::kSpaceS, 0, kit::kSpaceS));
   scroller.Content(table);
   return scroller;
 }
@@ -488,7 +488,7 @@ kit::FrameworkElement FilePageRow::MakeTable(const urnet::FilePageRow& row, cons
 kit::FrameworkElement FilePageRow::MakePicture(const urnet::FilePageRow& row) {
   const kit::hstring words = NameText(row.words);
   controls::StackPanel lines;
-  lines.Spacing(4);
+  lines.Spacing(kit::kSpaceXs);
   if (row.picture_key.empty()) {
     // it isn't in the file, and nothing loads it: its words, and where it is
     lines.Children().Append(kit::MakeText(L"KitBodyTextStyle", words.empty() ? Loc("file_doc_row_picture") : words));

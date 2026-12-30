@@ -26,9 +26,9 @@
 namespace urnw::sidecar::bot {
 
 // The kit's own, and with it a column's.
-constexpr double kReadableWidth = 640;
-constexpr double kEdge = 16;
-constexpr double kTight = 8;
+constexpr double kReadableWidth = kit::kReadableWidth;
+constexpr double kEdge = kit::kSpaceL;
+constexpr double kTight = kit::kSpaceS;
 // under this a window leaves no room for more than what is read
 constexpr double kLowHeight = 480;
 // and under this none for a card over the thread whose actions stand under it

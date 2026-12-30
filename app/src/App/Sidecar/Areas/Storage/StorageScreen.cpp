@@ -14,9 +14,10 @@
 #include "Sidecar/Areas/Storage/RepositoryAccess.h"
 #include "Sidecar/Areas/Storage/RepositoryFolders.h"
 #include "Sidecar/Areas/Storage/Storage.h"
-#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageBrought.h"
+#include "Sidecar/Areas/Storage/StorageEnclave.h"
 #include "Sidecar/Areas/Storage/StorageLines.h"
+#include "Sidecar/Core/StorageBringWords.h"
 #include "Sidecar/Core/RepositoryWords.h"
 #include "Sidecar/Shell/Pickers.h"
 
@@ -153,7 +154,17 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   enum class Page { Home, Cap, Export, Repository, One };
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    ShowsAfterRemoval();
+    // out of the network there is no sidecar: the daemon gives the page its own
+    signedOut_ = host().daemon().signedOutStorage;
+    if (signedOut_) {
+      OpenFromDaemon([openApi = host().ApiOpener()](const urnet::SidecarDaemon& daemon) {
+        const urnet::Api api = openApi();
+        return api ? daemon.openSignedOutStorageViewController(api) : Controller{};
+      });
+    } else {
+      Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    }
     compiler_.SetHolder(&Hold<bot::GoCompilerRow::Controller, bot::GoCompilerRow::Snapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGoCompilerViewController(api); },
         [this](const bot::GoCompilerRow::Snapshot* snapshot) { compiler_.Draw(snapshot); }));
@@ -163,14 +174,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     left_ = &HoldFromDaemon<KeptController, KeptSnapshot>(
         [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
-    enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(
-        OpenEnclave, [this](const auto*) { ShowEnclave(enclave_->snapshot()); });
+    enclaveHolder_ = &Hold<EnclaveController, EnclaveSnapshot>(
+        OpenEnclave, [this](const EnclaveSnapshot* now) { ShowEnclave(now ? std::optional(*now) : std::nullopt); });
   }
 
-  // How the enclave stands that holds the storage.
-  void ShowEnclave(std::shared_ptr<const EnclaveSnapshot> now) {
-    enclaveNow_ = std::move(now);
+  // How the enclave that has the storage stands, where one does.
+  void ShowEnclave(std::optional<EnclaveSnapshot> enclave) {
+    enclave_ = std::move(enclave);
     DrawHome();
+    holderAsk_.Draw(root(), context(), enclave_ ? &*enclave_ : nullptr, enclaveHolder_);
   }
 
   // How the readable copy stands, for its row.
@@ -208,6 +220,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    // the storage is gone, the person signed out, or this computer is in the network again
+    if (signedOut_ && shown_ && shown_->read && shown_->read->state == urnet::SidecarReadNotAllowed) {
+      signedOut_ = false;
+      context().back();
+      return;
+    }
     if (opensExport_ && shown_ && HasContent(*shown_)) {
       opensExport_ = false;
       page_ = Page::Export;
@@ -262,16 +280,15 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void DrawHome() {
     std::vector<kit::Item> items;
+    // over the page's own read, which can fail for this very reason
+    AddEnclave(items, enclave_ ? &*enclave_ : nullptr,
+               EnclaveActsOf(enclaveHolder_, [this] { context().open({"ST7", kMoveToDevice}); },
+                             [this](const std::string& key) { context().open({"CL10", key}); }));
     if (shown_) AddPlanEnd(items, shown_->plan_end, context());
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
-    // over the read, which fails while the enclave is locked
-    EnclaveActs acts = ActsOf(enclave_);
-    acts.move = [this] { context().open({"ST7", kMoveToDevice}); };
-    AddEnclave(items, context(), enclaveNow_.get(), std::move(acts));
-    AddOnlyDevice(
-        items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); },
-        [this] { context().open({"other_devices", ""}); });
+    AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); },
+                  [this] { context().open({"other_devices", ""}); });
     // it is tried again by itself
     if (shown_ && !shown_->not_open_id.empty()) {
       items.push_back(MessageItem("not-open", NotOpenWords(shown_->not_open_id)));
@@ -280,6 +297,11 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     // what is left here is there also while the network's own storage can't be read
     if (!shown_ || !HasContent(*shown_)) {
+      // a device that was signed out says so, and exports, whatever else can't be read
+      if (shown_) {
+        AddApart(items, *shown_);
+        if (shown_->can_export) items.push_back({.key = "export-alone", .part = kit::Group{{ExportRow(*shown_)}}});
+      }
       // so is the way to take out what can be read
       if (copy_ && !copy_->state_id.empty()) {
         items.push_back({.key = "takeout-alone", .part = kit::Group{{TakeoutRow()}}});
@@ -332,6 +354,13 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(MessageItem("where-not-known", Loc("storage_where_not_known")));
     } else {
       items.push_back(Unread("where-unread", Loc("storage_unread")));
+    }
+    AddApart(items, storage);
+    // out of the network: the export, and no row to another page, which would refuse
+    if (storage.apart_id == urnet::SidecarStorageApartSignedOut) {
+      if (storage.can_export) items.push_back({.key = "export-alone", .part = kit::Group{{ExportRow(storage)}}});
+      Show(std::move(items));
+      return;
     }
     if (storage.part) {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
@@ -625,13 +654,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                       // Burner's, where an indexer is set up
                       .press = [this] { context().follow(Section::Burner, {{"B10", ""}}); }});
     }
-    if (storage.can_export) {
-      rows.push_back({.key = "export",
-                      .title = Loc("programs_export"),
-                      .supporting = ExportLine(storage),
-                      .end = kit::End::Go(),
-                      .press = [this] { Go(Page::Export); }});
-    }
+    if (storage.can_export) rows.push_back(ExportRow(storage));
     if (storage.can_bring_back) {
       rows.push_back({.key = kStorageBringBack,
                       .title = Loc("storage_back_title"),
@@ -640,6 +663,34 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     rows.push_back(TakeoutRow());
     return rows;
+  }
+
+  kit::Row ExportRow(const Snapshot& storage) {
+    return {.key = "export",
+            .title = Loc("programs_export"),
+            .supporting = ExportLine(storage),
+            .end = kit::End::Go(),
+            .press = [this] { Go(Page::Export); }};
+  }
+
+  // Below where the data lives: why this device goes on apart, and what couldn't come.
+  static void AddApart(std::vector<kit::Item>& items, const Snapshot& storage) {
+    const char* key = StorageApartKey(storage.apart_id);
+    if (!key) return;
+    items.push_back({.key = "apart", .part = kit::Note{Loc(key)}});
+    if (storage.apart_id != urnet::SidecarStorageApartSomeLeft) return;
+    kit::Group group;
+    for (const std::string& name : ValuesOf(storage.apart_names)) {
+      group.rows.push_back(
+          {.key = "apart-" + std::to_string(group.rows.size()), .title = NameText(name), .whole = true});
+    }
+    if (0 < storage.apart_more_count) {
+      group.rows.push_back({.key = "apart-more",
+                            .title = SayCount("storage_copy_take_over_missing_more", storage.apart_more_count,
+                                              bot::CountIn(storage.apart_more_count)),
+                            .whole = true});
+    }
+    if (!group.rows.empty()) items.push_back({.key = "apart-names", .part = std::move(group)});
   }
 
   // On every plan, also one that has ended.
@@ -759,6 +810,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
                        .part = kit::ProgressLines{
                            .progress = kit::ProgressOfCount(1, 0, 1),
                            .words = Say("storage_export_done", SizeInSentence(shown_->export_->byte_count))}});
+      AddLeftOut(items, shown_->export_->left_out_count);
     } else if (state == urnet::SidecarStorageExportFailed) {
       const std::string& why = shown_->export_->error_text;
       items.push_back(MessageItem("stopped", why.empty() ? Loc("storage_export_stopped") : winrt::to_hstring(why)));
@@ -782,12 +834,14 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   bot::GoCompilerRow compiler_{[this] { DrawHome(); }};
+  // the daemon's page for a computer that is out of the network
+  bool signedOut_ = false;
   std::optional<Snapshot> shown_;
   std::optional<CopySnapshot> copy_;
   std::optional<KeptSnapshot> kept_;
   ControllerHolder<KeptController, KeptSnapshot>* left_ = nullptr;
-  EnclaveHolder* enclave_ = nullptr;
-  std::shared_ptr<const EnclaveSnapshot> enclaveNow_;
+  std::optional<EnclaveSnapshot> enclave_;
+  EnclaveHolder* enclaveHolder_ = nullptr;
   Page page_ = Page::Home;
   // opened for the export (kStorageExport): once, as soon as it is known whether there is one
   bool opensExport_ = route().argument == kStorageExport;
@@ -814,6 +868,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   bool sampleOne_ = false;
   // last, so it closes while what it draws still stands
   SheetSlot end_;
+  EnclaveHolderAsk holderAsk_;
 };
 
 // ---- previews ------------------------------------------------------------------
@@ -881,6 +936,32 @@ void AddPlanEndSamples(Areas& areas) {
   areas.AddPreview("storage-end-bar", std::move(over));
 }
 
+// The enclave that has the storage: locked, with nothing to read under it; starting; and to
+// be left by a day, alone and under another line.
+void AddEnclaveSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const Snapshot& storage, const EnclaveSnapshot& enclave) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = [storage, enclave](const ScreenContext& context) {
+                              auto screen = std::make_shared<StorageScreen>(context);
+                              screen->ShowSample(storage);
+                              screen->ShowEnclave(enclave);
+                              return screen;
+                            }});
+  };
+  Snapshot unread;
+  unread.read = SampleRead("failed", "none", true);
+  EnclaveSnapshot locked = SampleEnclave(urnet::SidecarStorageEnclaveLocked);
+  locked.also_move_out = true;
+  add("storage-enclave-locked", unread, locked);
+  locked.also_move_out = locked.can_unlock = false;
+  locked.needs_sign_in = true;
+  locked.error_id = urnet::SidecarCloudErrorSignIn;
+  add("storage-enclave-sign-in", unread, locked);
+  add("storage-enclave-opening", unread, SampleEnclave(urnet::SidecarStorageEnclaveOpening));
+  add("storage-enclave-ending", Sample(urnet::SidecarStorageWhereIndexer), SampleEnclave(urnet::SidecarStorageEnclaveEnding));
+  add("storage-enclave-move-out", Sample(urnet::SidecarStorageWhereIndexer), SampleEnclave(urnet::SidecarStorageEnclaveMoveOut));
+  add("storage-enclave-ended", unread, SampleEnclave(urnet::SidecarStorageEnclaveEnded));
+}
+
 void AddSamples(Areas& areas) {
   const auto add = [&areas](const char* name, Areas::Factory made) {
     areas.AddPreview(name, {.section = Section::Account, .detail = std::move(made)});
@@ -893,6 +974,7 @@ void AddSamples(Areas& areas) {
   pro.can_move_to_hosted = true;
   add("storage-pro", MakesSample<StorageScreen>(pro));
   AddPlanEndSamples(areas);
+  AddEnclaveSamples(areas);
   Snapshot included = Sample(urnet::SidecarStorageWhereHosted);
   included.hosted_byte_count = 3'200'000'000;
   included.included_byte_count = 10'000'000'000;
@@ -914,21 +996,6 @@ void AddSamples(Areas& areas) {
     auto screen = std::make_shared<StorageScreen>(context);
     screen->ShowSample(island);
     screen->ShowLeft(SampleLeftStorage());
-    return screen;
-  });
-
-  // a restarted enclave of the person's own cloud: nothing opens before their yes
-  add("storage-enclave-locked", [](const ScreenContext& context) {
-    auto screen = std::make_shared<StorageScreen>(context);
-    Snapshot unread;
-    unread.read = SampleRead("failed", "none", true);
-    screen->ShowSample(unread);
-    EnclaveSnapshot locked;
-    locked.state_id = urnet::SidecarStorageEnclaveLocked;
-    locked.cloud_id = urnet::SidecarStorageCloudGoogle;
-    locked.machine_key = "sample";
-    locked.can_unlock = true;
-    screen->ShowEnclave(std::make_shared<const EnclaveSnapshot>(std::move(locked)));
     return screen;
   });
 
@@ -964,6 +1031,15 @@ void AddSamples(Areas& areas) {
   apart.join_state_id = urnet::SidecarStorageJoinDeclined;
   apart.can_bring_back = apart.can_keep_copies = true;
   add("storage-apart", MakesSample<StorageScreen>(apart));
+  Snapshot signedOut = island;
+  signedOut.apart_id = urnet::SidecarStorageApartSignedOut;
+  signedOut.can_export = true;
+  add("storage-signed-out", MakesSample<StorageScreen>(signedOut));
+  Snapshot someLeft = island;
+  someLeft.apart_id = urnet::SidecarStorageApartSomeLeft;
+  someLeft.apart_names = urnet::StringList{"field-notes", "reports"};
+  someLeft.apart_more_count = 2;
+  add("storage-some-left", MakesSample<StorageScreen>(someLeft));
   Snapshot held = starting;
   held.not_open_id = urnet::SidecarStorageNotOpenHeld;
   add("storage-not-open", MakesSample<StorageScreen>(held));

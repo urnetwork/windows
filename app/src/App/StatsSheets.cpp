@@ -194,7 +194,7 @@ ShapeEllipse MakeDot(colors::ThemeColor color, double size) {
 Border MakeChip(hstring const& text, colors::ThemeColor color, bool highlighted) {
   Border chip;
   chip.CornerRadius(CornerRadius{9, 9, 9, 9});
-  chip.Padding(Thickness{7, 3, 7, 3});
+  chip.Padding(Thickness{8, 4, 8, 4});
   chip.VerticalAlignment(VerticalAlignment::Center);
   chip.Background(colors::MakeBrush(highlighted ? color : colors::WithAlpha(color, 36)));
   TextBlock label = MakeText(text, 10);
@@ -218,7 +218,7 @@ RichTextBlock MakeChipFlow() {
 }
 
 void AppendChip(RichTextBlock const& flow, FrameworkElement const& chip) {
-  chip.Margin(Thickness{0, 0, 6, 6});
+  chip.Margin(Thickness{0, 0, 8, 8});
   documents::InlineUIContainer container;
   container.Child(chip);
   flow.Blocks().GetAt(0).as<documents::Paragraph>().Inlines().Append(container);
@@ -285,7 +285,7 @@ Button MakeNewItemsChip(TextBlock& text) {
   chip.HorizontalAlignment(HorizontalAlignment::Center);
   chip.VerticalAlignment(VerticalAlignment::Top);
   chip.Margin(Thickness{0, 8, 0, 0});
-  chip.Padding(Thickness{10, 6, 10, 6});
+  chip.Padding(Thickness{12, 8, 12, 8});
   // the pale accent as a fill, under the dark ink in both themes
   chip.Background(colors::MakeBrush(colors::kAccentFill));
   chip.BorderThickness(Thickness{0, 0, 0, 0});
@@ -357,7 +357,7 @@ void ClientContractsSheet::Build(XamlRoot const& root) {
 
   empty_ = StackPanel();
   empty_.Spacing(8);
-  empty_.Padding(Thickness{0, 48, 0, 48});
+  empty_.Padding(Thickness{0, 32, 0, 32});
   empty_.HorizontalAlignment(HorizontalAlignment::Center);
   auto emptyTitle = MakeText(Loc("no_open_contracts"), 14, MutedBrush());
   emptyTitle.HorizontalAlignment(HorizontalAlignment::Center);
@@ -429,7 +429,7 @@ ClientContractsSheet::RowUi ClientContractsSheet::BuildRow(const std::string& cl
     c1.Width(GridLength{1, GridUnitType::Star});
     stacks.ColumnDefinitions().Append(c0);
     stacks.ColumnDefinitions().Append(c1);
-    stacks.ColumnSpacing(20);
+    stacks.ColumnSpacing(16);
   }
   ui.send = BuildStack(/*mirrored*/ true, Loc("send"), colors::kUrGreen);
   ui.send.removalLeading = true;  // send circles slide off toward the left edge
@@ -467,7 +467,7 @@ ClientContractsSheet::StackUi ClientContractsSheet::BuildStack(bool mirrored, hs
   // "title arrow rate", receive reads "rate arrow title".
   StackPanel header;
   header.Orientation(Orientation::Horizontal);
-  header.Spacing(5);
+  header.Spacing(4);
   header.HorizontalAlignment(side);
   auto titleText = MakeText(title, 11, MutedBrush());
   titleText.VerticalAlignment(VerticalAlignment::Center);
@@ -521,7 +521,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
   // the stack falling in uniform increments.
   block.root = StackPanel();
   block.root.Orientation(Orientation::Horizontal);
-  block.root.Spacing(10);
+  block.root.Spacing(8);
   block.root.Height(kRingSlot);
   block.root.HorizontalAlignment(stack.mirrored ? HorizontalAlignment::Right
                                                 : HorizontalAlignment::Left);
@@ -567,7 +567,7 @@ ClientContractsSheet::BlockUi ClientContractsSheet::BuildBlock(StackUi const& st
 
   // used / of-total counts, beside the circle (away from the row center)
   StackPanel stats;
-  stats.Spacing(2);
+  stats.Spacing(4);
   stats.VerticalAlignment(VerticalAlignment::Center);
   block.used = MakeText(H(FormatByteCountCompact(entry.usedByteCount)), 11);
   block.used.FontFamily(FontFamily(L"Consolas"));
@@ -926,7 +926,7 @@ void SplitRulesSheet::Build(XamlRoot const& root) {
   editorPage_.Children().Append(MakeText(Loc("split_rule_description"), 12, MutedBrush(), true));
 
   checklist_ = StackPanel();
-  checklist_.Spacing(2);
+  checklist_.Spacing(4);
   ScrollViewer checklistScroll;
   checklistScroll.Content(checklist_);
   checklistScroll.MaxHeight(sheetfit::Height(root, 320));
@@ -1044,7 +1044,7 @@ void SplitRulesSheet::RenderRules() {
     Button remove = MakeSubtleButton(L"✕");
     Automation::AutomationProperties::SetName(remove, Loc("remove"));
     remove.FontSize(11);
-    remove.Padding(Thickness{6, 2, 6, 2});
+    remove.Padding(Thickness{8, 4, 8, 4});
     remove.VerticalAlignment(VerticalAlignment::Center);
     {
       std::string ruleId = rule.overrideId;
@@ -1098,7 +1098,7 @@ void SplitRulesSheet::RenderActivity() {
     row.Background(SolidColorBrush(kTransparent));
 
     StackPanel text;
-    text.Spacing(2);
+    text.Spacing(4);
 
     // host/ip chips (wrap): the exact matched hosts + ips (green), then the
     // remaining hosts, each as itself (muted), then a single "X IPs" pill
@@ -1122,7 +1122,7 @@ void SplitRulesSheet::RenderActivity() {
 
     StackPanel caption;
     caption.Orientation(Orientation::Horizontal);
-    caption.Spacing(6);
+    caption.Spacing(8);
     auto timeLabel = MakeText(H(RelativeTime(action.timeMillis, now)), 11, FaintBrush());
     timeLabel.FontFamily(FontFamily(L"Consolas"));
     caption.Children().Append(timeLabel);
@@ -1166,7 +1166,7 @@ void SplitRulesSheet::RenderActivity() {
     if (action.offersRouteLocal) {
       Button routeLocal = MakeSubtleButton(Loc("add_local_split_rule"));
       routeLocal.FontSize(11);
-      routeLocal.Padding(Thickness{6, 2, 6, 2});
+      routeLocal.Padding(Thickness{8, 4, 8, 4});
       routeLocal.VerticalAlignment(VerticalAlignment::Center);
       routeLocal.Foreground(colors::MakeBrush(colors::kUrGreen));
       BlockActionItem target = action;
@@ -1640,7 +1640,7 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
   const std::wstring country = CountryDisplayName(pick.CountryCode);
 
   StackPanel block;
-  block.Spacing(2);
+  block.Spacing(4);
 
   // the pick: a preset's name, with no logo (O10), or the pick's own label;
   // then its line
@@ -1676,7 +1676,7 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
     StackPanel facts;
     facts.Orientation(Orientation::Horizontal);
     facts.Spacing(12);
-    facts.Margin(Thickness{28, 0, 0, 0});
+    facts.Margin(Thickness{24, 0, 0, 0});
     if (!pick.Preset->Jurisdiction.empty()) {
       auto jurisdiction = MakeText(
           hstring{Format("dns_preset_jurisdiction", Widen(pick.Preset->Jurisdiction))}, 11,
@@ -1694,14 +1694,14 @@ void DnsEditorSheet::BuildPick(StackPanel const& parent, urnet::DnsPick const& p
   // under the pick, what the selected pick shows (RenderDetails)
   StackPanel details;
   details.Spacing(8);
-  details.Margin(Thickness{28, 4, 0, 4});
+  details.Margin(Thickness{24, 4, 0, 4});
   details.Visibility(Visibility::Collapsed);
   block.Children().Append(details);
   // under Custom, today's editor of servers, always offered (O1), built once
   if (pick.Kind == urnet::DnsPickKindCustom && !customPanel_) {
     customPanel_ = StackPanel();
     customPanel_.Spacing(12);
-    customPanel_.Margin(Thickness{28, 4, 0, 4});
+    customPanel_.Margin(Thickness{24, 4, 0, 4});
     customPanel_.Visibility(Visibility::Collapsed);
     BuildCustomSection(customPanel_);
     block.Children().Append(customPanel_);
@@ -1778,7 +1778,7 @@ void DnsEditorSheet::BuildResolverSection(StackPanel const& parent) {
     Grid row = MakeStarAutoRow();
     StackPanel label;
     label.Orientation(Orientation::Horizontal);
-    label.Spacing(6);
+    label.Spacing(8);
     label.VerticalAlignment(VerticalAlignment::Center);
     label.Children().Append(MakeText(title, 13));
     label.Children().Append(MakeText(detail, 12, MutedBrush()));
@@ -1840,17 +1840,17 @@ void DnsEditorSheet::BuildSuggestionSection(StackPanel const& parent) {
 
     StackPanel label;
     label.Orientation(Orientation::Horizontal);
-    label.Spacing(10);
+    label.Spacing(8);
     label.VerticalAlignment(VerticalAlignment::Center);
     if (!countryCode_.empty() && ToLower(server.CountryCode) == countryCode_) {
       // suggested for the connected country, marked with its color
       label.Children().Append(MakeDot(ColorFromHex(urnet::getColorHex(countryCode_)), 10));
     }
     StackPanel text;
-    text.Spacing(2);
+    text.Spacing(4);
     StackPanel titleRow;
     titleRow.Orientation(Orientation::Horizontal);
-    titleRow.Spacing(6);
+    titleRow.Spacing(8);
     titleRow.Children().Append(MakeText(H(server.Name), 13));
     auto code = MakeText(H(ToUpper(server.CountryCode)), 10, FaintBrush());
     code.VerticalAlignment(VerticalAlignment::Center);
@@ -1909,7 +1909,7 @@ size_t DnsEditorSheet::AddSublist(StackPanel const& parent, hstring const& label
   list->doh = doh;
 
   StackPanel host;
-  host.Spacing(6);
+  host.Spacing(8);
   host.Children().Append(MakeText(label, 11, FaintBrush()));
 
   list->rows = StackPanel();
@@ -1920,7 +1920,7 @@ size_t DnsEditorSheet::AddSublist(StackPanel const& parent, hstring const& label
   addRow.ColumnSpacing(8);
   list->input = TextBox();
   list->input.PlaceholderText(placeholder);
-  list->input.FontSize(13);
+  list->input.FontSize(14);
   Grid::SetColumn(list->input, 0);
   addRow.Children().Append(list->input);
   list->add = Button();
@@ -1956,7 +1956,7 @@ void DnsEditorSheet::BuildPersonalIdField(StackPanel const& parent,
   const std::wstring provider = Widen(preset.ProviderName);
   parent.Children().Append(MakeText(Loc("dns_personal_id_label"), 12, MutedBrush()));
   personalIdBox_ = TextBox();
-  personalIdBox_.FontSize(13);
+  personalIdBox_.FontSize(14);
   // the provider's own example as the placeholder (D3)
   personalIdBox_.PlaceholderText(H(preset.PersonalIdExample));
   // the id the draft holds for this preset, to edit, as the sdk gives it for
@@ -2105,7 +2105,7 @@ void DnsEditorSheet::RenderDetails() {
   if (links.Children().Size() > 0) ui.details.Children().Append(links);
   if (preset.PersonalIdRequired) BuildPersonalIdField(ui.details, preset);
   statusPanel_ = StackPanel();
-  statusPanel_.Spacing(6);
+  statusPanel_.Spacing(8);
   ui.details.Children().Append(statusPanel_);
   ui.details.Visibility(Visibility::Visible);
   RenderStatus();
@@ -2319,7 +2319,7 @@ void DnsEditorSheet::ScrollToLookups() {
 
 StackPanel DnsEditorSheet::BuildLookupRow(DnsLookupItem const& lookup) const {
   StackPanel row;
-  row.Spacing(2);
+  row.Spacing(4);
   row.Padding(Thickness{0, 4, 0, 4});
 
   // the name on one line, its type as the routing activity's pill, and the
@@ -2439,7 +2439,7 @@ void DnsEditorSheet::RenderListRows(ListUi& list) {
     Button remove = MakeSubtleButton(L"✕");
     Automation::AutomationProperties::SetName(remove, Loc("remove"));
     remove.FontSize(11);
-    remove.Padding(Thickness{6, 2, 6, 2});
+    remove.Padding(Thickness{8, 4, 8, 4});
     ListUi* ui = &list;
     std::string removed = value;
     remove.Click([weak, ui, removed](IInspectable const&, RoutedEventArgs const&) {
@@ -2628,7 +2628,7 @@ void TransportSettingsSheet::Build(XamlRoot const& root) {
   // the transport: Auto, then one row per selectable mode in the SDK order
   body.Children().Append(SectionHeader(TransportText("transport", L"Transport")));
   StackPanel modeList;
-  modeList.Spacing(2);
+  modeList.Spacing(4);
   BuildModeRow(modeList, std::string());  // Auto
   for (const auto& mode : selectableModes_) BuildModeRow(modeList, mode);
   body.Children().Append(modeList);
@@ -2658,7 +2658,7 @@ void TransportSettingsSheet::Build(XamlRoot const& root) {
       12, colors::MakeBrush(colors::kUrAmber), true);
   autoSection_.Children().Append(degradedNotice_);
   StackPanel autoList;
-  autoList.Spacing(2);
+  autoList.Spacing(4);
   for (const auto& mode : selectableModes_) BuildAutoRow(autoList, mode);
   autoSection_.Children().Append(autoList);
   autoSection_.Children().Append(MakeText(
@@ -2697,21 +2697,21 @@ void TransportSettingsSheet::BuildModeRow(StackPanel const& parent, std::string 
   row.ColumnDefinitions().Append(c0);
   row.ColumnDefinitions().Append(c1);
   row.ColumnDefinitions().Append(c2);
-  row.ColumnSpacing(10);
-  row.Padding(Thickness{0, 6, 0, 6});
+  row.ColumnSpacing(8);
+  row.Padding(Thickness{0, 8, 0, 8});
   row.Background(SolidColorBrush(kTransparent));  // hit-testable across the gaps
 
   if (!isAuto) {
     // the carrier's brand color, the same dot the bar's legend uses
     auto dot = MakeDot(TransportColor(mode), 10);
     dot.VerticalAlignment(VerticalAlignment::Top);
-    dot.Margin(Thickness{0, 5, 0, 0});
+    dot.Margin(Thickness{0, 4, 0, 0});
     Grid::SetColumn(dot, 0);
     row.Children().Append(dot);
   }
 
   StackPanel text;
-  text.Spacing(2);
+  text.Spacing(4);
   text.Children().Append(MakeText(isAuto ? Loc("auto") : TransportName(mode), 13));
   const hstring detail =
       isAuto ? TransportText("transport_auto_description",
@@ -2763,7 +2763,7 @@ void TransportSettingsSheet::BuildAutoRow(StackPanel const& parent, std::string 
   Grid row = MakeStarAutoRow();
   StackPanel label;
   label.Orientation(Orientation::Horizontal);
-  label.Spacing(10);
+  label.Spacing(8);
   label.VerticalAlignment(VerticalAlignment::Center);
   label.Children().Append(MakeDot(TransportColor(mode), 10));
   label.Children().Append(MakeText(TransportName(mode), 13));
@@ -2931,7 +2931,7 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   banner.Background(colors::SheetCardBrush());
   {
     StackPanel summary;
-    summary.Spacing(6);
+    summary.Spacing(8);
 
     Grid statusRow;
     ColumnDefinition s0, s1;
@@ -2984,7 +2984,7 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   noAppsLine_ = MakeText(Loc("no_installed_apps_found"), 12, FaintBrush(), true);
 
   appsList_ = StackPanel();
-  appsList_.Spacing(2);
+  appsList_.Spacing(4);
   // search-driven row inserts/removals glide: bounded add/delete + reposition
   // theme transitions, and only while the system animation setting is on --
   // the standing motion rule (UISettings::AnimationsEnabled, and theme

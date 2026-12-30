@@ -397,6 +397,9 @@ class LoginPage {
   CreateMode createMode_ = CreateMode::Password;  // what the create step submits
   bool newNetworkPending_ = false;  // see ConsumeNewNetwork
   bool verifyIsNewNetwork_ = false;  // the verify step follows a sign-up
+  // the code ended the password from the sign-up; kept across the tries of
+  // this device's own step, whose answers don't know it
+  bool passwordRetired_ = false;
   bool sendingReset_ = false;
   // Every SetWalletSignInEnabled(false) call arms this: those attempts (the
   // SSO / wallet browser round trips, the auth code) re-enable the affordances

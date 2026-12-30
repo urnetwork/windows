@@ -82,7 +82,7 @@ void FilePicture::Build() {
     if (at != 3) height.Height(xaml::GridLengthHelper::Auto());
     root_.RowDefinitions().Append(height);
   }
-  root_.RowSpacing(8);
+  root_.RowSpacing(kit::kSpaceS);
   tools_ = std::make_unique<FileTools>(Loc("file_doc_tools"));
   lines_ = std::make_unique<FileTools>(Loc("file_doc_tools"));
   controls::Grid::SetRow(lines_->root(), 1);

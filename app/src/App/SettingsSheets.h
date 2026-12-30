@@ -742,8 +742,8 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   ~DeleteAccountSheet();
 
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog Dialog() const { return dialog_; }
-  // The network it asks about is gone from this device: its page closes the sheet.
-  void Dismiss();
+  // Takes the sheet down: the account it was opened over signed out, or is being erased.
+  void Dismiss() { dialog_.Hide(); }
   // The network's one-tap Bittensor key isn't backed up, and the user chose
   // Back up first: the page opens Earnings with the Key screen.
   bool BackUpFirstChosen() const { return backUpFirstChosen_; }

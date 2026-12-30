@@ -40,9 +40,6 @@ var (
 		"kit::Words":   true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
-		// the day a browser was last used, for the sentence of SignsOutWords, to which orderOf
-		// holds it (ApprovalWords.cpp)
-		".day =": true,
 		// a waiting device's number in lines, a kit::Words in Code (TeamWaitingScreen.cpp),
 		// to which orderOf holds it
 		"NumberLines": true,
@@ -179,6 +176,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				if holder == "kit::Words" && !isDate[what] && !strings.HasPrefix(source[end:], "), kit::WordsUse::Code}") {
 					fault(at, "%s is not shown as a code", what)
 				}
+			// SignsOutWords puts it in its sentence, to which orderOf holds it
+			case holder == ".day =" && strings.HasSuffix(source[:at], "out.day = "):
 			case holder == "if" && !isDate[what]:
 				// a condition shows nothing
 			case orderNamed[name] != "" && strings.HasSuffix(source[:end]+";", orderNamed[name]):
@@ -223,11 +222,11 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			"a waiting device's number is shown as a code"},
 		{"Areas/Bot/GitScreen.cpp", "kit::Words{PathText(shown.text), kit::WordsUse::Code}",
 			"a Git host's fingerprint is shown as a code"},
+		{"Areas/Settings/ApprovalWords.cpp", "Say(key, InSentence(out.device), InSentence(out.day));",
+			"the day a signed-out browser was last used goes through the rule"},
 		{"Areas/Bot/BotWords.cpp", "return LeftToRight(std::wstring{NameText(path)});", "a path reads from the left"},
 		{"Areas/Settings/ApprovalParts.cpp", "const bool alone = values.size() == 1 && !field.changes;",
 			"an approval's value goes without the rule only where it is the whole text"},
-		{"Areas/Settings/ApprovalWords.cpp", "Say(key, InSentence(out.device), InSentence(out.day))",
-			"the day a browser was last used goes through the rule into its sentence"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
 			"and a line of digits in a message"},
 		{"Areas/Burner/MessageScreen.cpp", "for (const TextRun& run : RunsOfBlock(texts)) {",
@@ -299,8 +298,6 @@ func TestSidecarOrderRejects(t *testing.T) {
 		{"a day to come in a sentence without the rule", "Shell/MigrationBar.cpp",
 			"holder, InSentence(RelativeDayText(bar.days_left))", "holder, std::wstring(RelativeDayText(bar.days_left))",
 			"RelativeDayText goes to Say without the rule"},
-		{"a browser's last day in a sentence without the rule", "Areas/Settings/ApprovalWords.cpp",
-			"InSentence(out.day)", "std::wstring{out.day}", "the day a browser was last used goes through the rule"},
 		{"a date that a tooltip takes as it is", "Areas/Support/SupportParts.cpp",
 			"InSentence(DateTimeText(message.at_millis))", "DateTimeText(message.at_millis)",
 			"DateTimeText goes to winrt::box_value without the rule"},
@@ -319,6 +316,8 @@ func TestSidecarOrderRejects(t *testing.T) {
 			"a Git host's fingerprint is shown as a code"},
 		{"a chip that follows the page", "Areas/Burner/BurnerParts.cpp",
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
+		{"a signed-out browser's day in its sentence as it is", "Areas/Settings/ApprovalWords.cpp",
+			"InSentence(out.day)", "out.day", "the day a signed-out browser was last used"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",
 			"if (block.Text() != text) block.Text(text);", "a text is set without kit::SetText"},
 		{"a grid's own way to set a text beside its fields'", "Areas/Bot/FileGrid.cpp", "kit::SetText(text, name);",

@@ -168,14 +168,14 @@ class ConnectPage {
   void ApplySessionRows();
   void AddAdvancedSessionFigures(std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures);
   void ApplyPeersList();
-  // the live list is off, and one line with its way to the whole list
+  // stand-ins: whether the network has too many devices for the live list, and the
+  // sentence with the button that stands in the rows' place then
   bool PeerListOff() const { return listOff_; }
-  xaml::UIElement PeersOffRow(hstring const& sentence) {
+  xaml::UIElement PeersOffRow(winrt::hstring const& sentence) {
     return urnw::kit::MakePaneKeyValueRow(sentence, Loc("manage_devices")).root;
   }
 
   Window w_;
-  bool listOff_ = false;
   bool advancedMode_ = true;
   bool statsConnected_ = true;
   int64_t downBitsPerSecond_ = 0;
@@ -192,6 +192,7 @@ class ConnectPage {
   PeerLineReading peerLine_;
   std::optional<urnet::NetworkPeerList> peers_;
   std::optional<DrawnPeers> drawnPeers_;
+  bool listOff_ = false;
 };
 
 // @ACTUAL_METHODS@
@@ -298,19 +299,19 @@ void Peers() {
   page.peers_.reset();
   page.ApplyPeersList();
   Expect(Shown(page.w_.peers, L"2 online") != nullptr, "the sentence comes back");
-  // a network with too many devices for the live list says so once, with the way to them
+  // too many devices for the live list: said once, with the way to all of them
   page.listOff_ = true;
-  page.ApplyPeersList();
-  const auto manage = Shown(page.w_.peers, L"manage_devices");
-  Expect(manage && page.w_.peers.size() == 1 && Shown(page.w_.peers, L"network_peers_list_off"),
-         "a list that is off says so");
   urnw::kit::rowsBuilt = 0;
-  for (int push = 1; push <= 60; ++push) page.ApplyPeersList();
-  Expect(urnw::kit::rowsBuilt == 0 && Shown(page.w_.peers, L"manage_devices") == manage,
-         "a stats push leaves the way to the devices alone");
+  for (int push = 1; push <= 60; ++push) {
+    page.peerLine_.connectedPeerCount = push;
+    page.ApplyPeersList();
+  }
+  Expect(urnw::kit::rowsBuilt == 1 && page.w_.peers.size() == 1, "a stats push builds no row while the list is off");
+  Expect(Shown(page.w_.peers, L"network_peers_list_off") && Shown(page.w_.peers, L"manage_devices"),
+         "the list that is off says so, with the way to every device");
   page.listOff_ = false;
   page.ApplyPeersList();
-  Expect(page.w_.peers.size() == 1 && Shown(page.w_.peers, L"2 online"), "the live list is on again");
+  Expect(page.w_.peers.size() == 1 && Shown(page.w_.peers, L"60 online"), "the list that is on again says who is online");
 }
 
 int main() {

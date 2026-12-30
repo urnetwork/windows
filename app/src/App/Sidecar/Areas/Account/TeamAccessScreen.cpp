@@ -180,6 +180,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     SheetParts parts = ActParts(WayTitle(form.way_id), std::move(act));
     if (made) {
       AddMade(parts.items, form);
+      parts.givesOnce = !form.secret.empty();
     } else if (!asks) {
       AddSaid(parts.items, "unknown", RefusalText(form.error_id, form.error_message), kit::Tone::Caution);
     } else {
@@ -385,7 +386,9 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     }
     rows.push_back(CopyRow("secret",
                            form.way_id == urnet::SidecarTeamWayOauthClient ? Loc("team_auth_client_secret") : name, {},
-                           [this, text = form.secret] { Copy(winrt::to_hstring(text), true); }));
+                           [this, text = form.secret] {
+                             if (Copy(winrt::to_hstring(text), true)) form_.Taken();
+                           }));
     items.push_back({.key = "made", .part = kit::Group{std::move(rows)}});
     if (form.name_unsaved) items.push_back(NoteItem("name-unsaved", Loc("team_key_name_unsaved")));
   }

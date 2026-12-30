@@ -79,6 +79,7 @@ hstring BlockedWords(const Review& review) {
   if (id == "enclave") return Say("bot_thr_blocked_enclave", where);
   if (id == "other_device") return Say("bot_thr_blocked_other_device", where);
   if (id == "needs_branch") return Say("bot_thr_blocked_needs_branch", where);
+  if (id == "agent_folder") return Say("bot_thr_blocked_agent_folder", where);
   if (id == "other_first") return Say("bot_thr_blocked_other_first", where);
   return Loc("sidecar_state_unavailable");
 }

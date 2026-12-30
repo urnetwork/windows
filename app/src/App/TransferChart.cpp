@@ -141,14 +141,14 @@ void TransferChart::BuildVisuals(Grid const& host, std::wstring title) {
   // average labels, top right: egress row over ingress row
   StackPanel stats;
   stats.Orientation(Orientation::Vertical);
-  stats.Spacing(3);
+  stats.Spacing(4);
   stats.HorizontalAlignment(HorizontalAlignment::Right);
   stats.VerticalAlignment(VerticalAlignment::Top);
   auto makeRow = [&](TextBlock& byteAvg, TextBlock& packetAvg, TextBlock& arrow,
                      const wchar_t* arrowGlyph) {
     StackPanel row;
     row.Orientation(Orientation::Horizontal);
-    row.Spacing(5);
+    row.Spacing(4);
     byteAvg = MakeLabel(10, colors::MakeBrush(byteColor_), true);
     packetAvg = MakeLabel(10, colors::MakeBrush(packetColor_), true);
     arrow = MakeLabel(8, mutedBrush_, false);

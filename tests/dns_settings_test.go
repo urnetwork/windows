@@ -144,7 +144,7 @@ func TestDnsBlockedCountReaderLifecycle(t *testing.T) {
 		regexp.QuoteMeta("std::scoped_lock lock(dnsBlockedCountMutex_);"),
 		regexp.QuoteMeta("dnsBlockedCountDevice_ = 0;"),
 		regexp.QuoteMeta("dnsBlockedCountGeneration_ = 0;"),
-		regexp.QuoteMeta(TeardownClosesDevice))
+		regexp.QuoteMeta(SessionDeviceCloses))
 
 	reader := functionBody(host, "void SdkHost::ReadDnsBlockedCountOnWorker(")
 	quitRequireSequence(t, "SdkHost::ReadDnsBlockedCountOnWorker", reader,

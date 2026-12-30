@@ -48,7 +48,7 @@ using Card = urnet::FileEditorCard;
 constexpr wchar_t kUndoGlyph[] = L"\xE7A7";
 constexpr wchar_t kRedoGlyph[] = L"\xE7A6";
 constexpr wchar_t kFindGlyph[] = L"\xE721";
-constexpr double kGap = 8;
+constexpr double kGap = kit::kSpaceS;
 
 // The state of the editor, and the text of its revision while a file is open.
 struct FileShown {
@@ -361,7 +361,7 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
                                     });
                                   },
                               .history = [this](bool forward) { Undo(forward); }});
-    editor_.Margin(xaml::ThicknessHelper::FromLengths(16, 0, 16, 12));
+    editor_.Margin(xaml::ThicknessHelper::FromLengths(kit::kSpaceL, 0, kit::kSpaceL, kit::kSpaceM));
     editor_.RowSpacing(kGap);
     for (int row = 0; row < 4; ++row) {
       controls::RowDefinition height;

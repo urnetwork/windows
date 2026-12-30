@@ -33,7 +33,7 @@ constexpr wchar_t kDownGlyph[] = L"\xE70D";
 // alone does then, which is as high as the smallest text.
 constexpr double kWordsFrom = 100;
 // The least that takes, and what a finger that means it can hit from the text's edge up.
-constexpr double kLeast = 24;
+constexpr double kLeast = kit::kPointerTarget;
 constexpr double kFinger = 48;
 
 // The texts in it that are drawn.
@@ -93,13 +93,13 @@ ReadThrough::ReadThrough(const ScrollViewer& text, std::function<void()> seen, O
   };
   controls::StackPanel content;
   content.Orientation(controls::Orientation::Horizontal);
-  content.Spacing(8);
+  content.Spacing(kit::kSpaceS);
   const kit::hstring label{Localized("approval_more_below")};
   // in the button's own letters and colour
   words_.Text(label);
   content.Children().Append(words_);
   const controls::FontIcon arrow = kit::MakeGlyph(kDownGlyph);
-  arrow.FontSize(12);
+  arrow.FontSize(kit::kDetailSize);
   content.Children().Append(arrow);
   more_.Style(kit::StyleOf(on == On::Card    ? L"KitCardMoreBelowStyle"
                            : on == On::Sheet ? L"KitSheetMoreBelowStyle"
