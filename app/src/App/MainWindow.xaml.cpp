@@ -518,11 +518,11 @@ MainWindow::MainWindow() {
     actions.Spacing(8);
     actions.Children().Append(manage);
     actions.Children().Append(dismiss);
-    // the Embed plan's line, shown with a notice about hosted proxies as a whole
-    proFeaturesEmbedPlan_ = urnw::profeatures::MakeEmbedPlanLink(L"acceptance.pro-features.embed-plan");
+    // the line for special proxy needs, shown with a notice about hosted proxies as a whole
+    proFeaturesProxyNeeds_ = urnw::profeatures::MakeProxyNeedsLink(L"acceptance.pro-features.proxy-needs");
     StackPanel below;
     below.Spacing(4);
-    below.Children().Append(proFeaturesEmbedPlan_);
+    below.Children().Append(proFeaturesProxyNeeds_);
     below.Children().Append(actions);
     ProFeaturesNotice().Content(below);
   }
@@ -3880,7 +3880,7 @@ void MainWindow::ApplyProFeaturesNotice() {
   }
   bar.Title(Loc(words->titleKey));
   bar.Message(urnw::profeatures::MessageText(*words, proFeaturesNotice_.endTimeMillis));
-  proFeaturesEmbedPlan_.Visibility(words->namesEmbedPlan ? Visibility::Visible
+  proFeaturesProxyNeeds_.Visibility(words->asksProxyNeeds ? Visibility::Visible
                                                          : Visibility::Collapsed);
   bar.Visibility(Visibility::Visible);
   bar.IsOpen(true);

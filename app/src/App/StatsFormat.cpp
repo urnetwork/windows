@@ -232,6 +232,19 @@ std::string FormatLocalDate(int64_t unixMillis) {
   return Narrow(date);
 }
 
+std::string FormatLocalDateFullYear(int64_t unixMillis) {
+  SYSTEMTIME local{};
+  wchar_t format[80] = {};
+  wchar_t date[128] = {};
+  if (!LocalSystemTime(unixMillis, local) ||
+      !::GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SSHORTDATE, format, 80) ||
+      !::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local,
+                         relativetime::FullYearDateFormat(format).c_str(), date, 128, nullptr)) {
+    return UtcDate(unixMillis);
+  }
+  return Narrow(date);
+}
+
 std::string FormatLocalDateTime(int64_t unixMillis) {
   SYSTEMTIME local{};
   wchar_t date[128] = {};

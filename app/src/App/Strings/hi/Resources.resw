@@ -14979,10 +14979,6 @@
     <value>सपोर्ट को ईमेल करें:</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
-  <data name="embed_plan_many_proxies" xml:space="preserve">
-    <value>बहुत सारी प्रॉक्सी चला रहे हैं? Embed योजना के बारे में पूछें: {}</value>
-    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
-  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>गतिविधियां</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -27416,6 +27412,10 @@
     <value>हमें आपको जाते हुए देखकर दुख हो रहा है!</value>
     <comment>Call to action</comment>
   </data>
+  <data name="special_proxy_needs" xml:space="preserve">
+    <value>प्रॉक्सी को लेकर कोई खास ज़रूरत है? हमें बताएँ कि आप उनका इस्तेमाल किसलिए करना चाहते हैं: {}</value>
+    <comment>One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is "support@ur.io", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.</comment>
+  </data>
   <data name="split_rule_count.one" xml:space="preserve">
     <value>{} स्प्लिट नियम</value>
     <comment>A label displaying the number of split rules. The argument is the count of split rules.</comment>
@@ -33489,6 +33489,14 @@
   <data name="top200_sign_this_device" xml:space="preserve">
     <value>यह डिवाइस</value>
     <comment>Top 200 sign screen: label of the section showing this device's client ID and client key.</comment>
+  </data>
+  <data name="top200_starts_epoch" xml:space="preserve">
+    <value>आपकी जगह एपोक {0} से शुरू होगी, लगभग {1} को।</value>
+    <comment>Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.</comment>
+  </data>
+  <data name="top200_starts_epoch_undated" xml:space="preserve">
+    <value>आपकी जगह एपोक {} से शुरू होगी।</value>
+    <comment>top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.</comment>
   </data>
   <data name="top200_you_qualify" xml:space="preserve">
     <value>आप योग्य हैं</value>

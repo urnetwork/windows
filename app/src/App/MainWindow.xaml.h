@@ -230,7 +230,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // ProFeaturesNotice InfoBar: the network's hosted proxies hold SOCKS or
   // WireGuard without Pro, or hosted proxies as a whole need Pro, now or from a
   // date. `notice` is the sdk's MainPrompt, "" for none (or dismissed), and that
-  // date: its words, the Embed plan's line, Get Pro, Manage devices and Close.
+  // date: its words, the special needs line, Get Pro, Manage devices and Close.
   // Re-renders only on a change.
   void SetProFeaturesNotice(urnw::profeatures::Notice const& notice);
   // What the server reports of hosted proxies (AppController) -> the Settings
@@ -802,11 +802,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitManage_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitRetry_{nullptr};
   // The Pro features notice's one writer (SetProFeaturesNotice): title,
-  // message, the Embed plan's line, open. The sdk's MainPrompt it shows, with
+  // message, the special needs line, open. The sdk's MainPrompt it shows, with
   // the date it names.
   void ApplyProFeaturesNotice();
   urnw::profeatures::Notice proFeaturesNotice_;
-  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton proFeaturesEmbedPlan_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton proFeaturesProxyNeeds_{nullptr};
   // what the server reports of hosted proxies, applied again to the Settings
   // rows ApplyStrings builds
   urnw::profeatures::HostedProxies hostedProxies_;
