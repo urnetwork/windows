@@ -294,13 +294,15 @@ func TestSidecarStorageEnclaveIsTheSdks(t *testing.T) {
 	}
 }
 
-// Move storage where the storage has to leave a computer, the enclave's or a cloud machine that is to be deleted: no move has
-// begun there, so the move's page has to look for a device that can take it. Opened as it is, it said "Nothing to move".
+// Move storage where the storage has to leave a computer, the enclave's or a cloud machine that is to be deleted, and at the
+// end of the setup of a machine that is to hold it: no move has begun there, so the move's page has to look for a device that
+// can take it. Opened as it is, it said "Nothing to move".
 func TestSidecarStorageMoveOffersTheDevicesThatCanTakeIt(t *testing.T) {
 	for file, opens := range map[string]string{
 		"Areas/Storage/StorageScreen.cpp":       `acts.move = [this] { context().open({"ST7", kMoveToDevice}); };`,
 		"Areas/Bot/RunScreen.cpp":               `acts.move = [this] { context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}}); };`,
 		"Areas/Compute/CloudMachinesScreen.cpp": `context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}});`,
+		"Areas/Compute/CloudSetupScreen.cpp":    `context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}});`,
 	} {
 		page := StripComments(ReadAppSource(t, "Sidecar/"+file))
 		ProvideRequire(t, file, page, opens)

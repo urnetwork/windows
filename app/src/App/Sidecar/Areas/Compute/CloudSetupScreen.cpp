@@ -22,6 +22,7 @@
 #include "Sidecar/Areas/Compute/CloudParts.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Core/CloudRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -266,9 +267,9 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
     if (step != urnet::SidecarCloudSetupDone) return {};
     std::vector<kit::Action> acts;
     if ((now.machine && now.machine->holds_store) || Choice().store_on) {
-      // it holds the storage now, and what this network keeps moves there
+      // the machine is only named by now: the move to it is chosen there
       acts.push_back({.label = Loc("storage_move_title"), .run = [this] {
-                        context().follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
+                        context().follow(Section::Account, {{"ST3", ""}, {"ST7", storage::kMoveToDevice}});
                       }});
     }
     acts.push_back({.label = Loc("done"), .run = [this] { context().back(); }});
