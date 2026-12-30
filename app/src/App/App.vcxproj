@@ -506,6 +506,8 @@
     <ClInclude Include="AppController.h" />
     <!-- header-only and WinRT-free: tools/auth-link-tests.cpp runs it -->
     <ClInclude Include="AuthLink.h" />
+    <!-- header-only and WinRT-free: tools/log-text-tests.cpp runs it -->
+    <ClInclude Include="LogText.h" />
     <!-- header-only and WinRT-free: tools/log-export-tests.cpp runs it -->
     <ClInclude Include="LogExport.h" />
     <ClInclude Include="AuthSheets.h" />
