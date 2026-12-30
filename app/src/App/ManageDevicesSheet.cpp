@@ -90,6 +90,7 @@ managedevices::Snapshot PlainOf(urnet::ManageDevicesSnapshot const& snapshot) {
   plain.matchCount = snapshot.MatchCount;
   plain.countsMore = snapshot.CountsMore;
   plain.emptyId = snapshot.EmptyId;
+  plain.newestDevicesOnly = snapshot.NewestDevicesOnly;
   plain.loaded = snapshot.Loaded;
   plain.loading = snapshot.Loading;
   plain.removingClientId = snapshot.RemovingClientId.value_or("");
@@ -251,6 +252,13 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
       if (auto self = weak.lock(); self && !self->closed_) self->sdk_.LoadManagedDevices(after);
     };
   };
+  // above the rows of a network with too many clients to list them all
+  newestOnlyText_ = MakeLine(Loc(managedevices::kNewestOnlyKey), 13, colors::MutedBrush());
+  newestOnlyText_.Visibility(Visibility::Collapsed);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      newestOnlyText_, L"acceptance.manage-devices.newest-only");
+  listPanel_.Children().Append(newestOnlyText_);
+
   rows_ = sidecar::kit::WindowedList::Make(
       sidecar::NewestAt::Start,
       {.makeRow = sidecar::kit::KitWindowRows([weak](size_t index) {
@@ -334,6 +342,7 @@ void ManageDevicesSheet::Render() {
   retryLink_.Visibility(status.offersRetry ? Visibility::Visible : Visibility::Collapsed);
   loadingRing_.IsActive(status.loading);
   loadingRing_.Visibility(status.loading ? Visibility::Visible : Visibility::Collapsed);
+  newestOnlyText_.Visibility(status.saysNewestOnly ? Visibility::Visible : Visibility::Collapsed);
 
   // the Pro features notice: about the rows, so only beside them
   const std::optional<profeatures::ListNotice> notice =

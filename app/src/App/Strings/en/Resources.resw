@@ -655,6 +655,10 @@
     <value>{} regions excluded</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_nearby_locations_off" xml:space="preserve">
+    <value>Nearby locations off</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_post_quantum_off" xml:space="preserve">
     <value>Post-quantum off</value>
     <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
@@ -742,6 +746,10 @@
   <data name="advanced_new_address_unconfirmed" xml:space="preserve">
     <value>We couldn't confirm that the address changed.</value>
     <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
+  <data name="advanced_no_location_supply" xml:space="preserve">
+    <value>No provider is available here right now.</value>
+    <comment>Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.</comment>
   </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>No residential exits are available here right now.</value>
@@ -22419,6 +22427,10 @@ sent you to verify your identity.</value>
     <value>Over {} devices match</value>
     <comment>Device list: as manage_devices_match_count, for a search that finds more devices than are counted.</comment>
   </data>
+  <data name="manage_devices_newest_only" xml:space="preserve">
+    <value>You have too many devices and providers to list them all. These are your newest devices; providers aren't shown.</value>
+    <comment>Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.</comment>
+  </data>
   <data name="manage_devices_no_match" xml:space="preserve">
     <value>No device matches “{}”.</value>
     <comment>Device list: In the list's place where the search finds nothing. {query} is what was searched.</comment>
@@ -32386,6 +32398,10 @@ run on community devices in a large selection of countries.</value>
     <value>Resolvers</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Restore default transports</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>
@@ -36100,6 +36116,34 @@ world's content</value>
   <data name="site_burner_page_title" xml:space="preserve">
     <value>Email only you can read</value>
     <comment>ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading.</comment>
+  </data>
+  <data name="site_checkout_change_no_trial" xml:space="preserve">
+    <value>This purchase has no free trial</value>
+    <comment>ur.io, the title of the question before Stripe's page opens without the free trial that the page showed; the price is the same.</comment>
+  </data>
+  <data name="site_checkout_change_price_month" xml:space="preserve">
+    <value>The price is {} a month</value>
+    <comment>The same title for the monthly plan. {price} is formatted, for example $5.</comment>
+  </data>
+  <data name="site_checkout_change_price_year" xml:space="preserve">
+    <value>The price is {} a year</value>
+    <comment>ur.io, the title of the question before Stripe's page opens at a higher price than the page showed: the yearly plan's price. {price} is formatted, for example $40.</comment>
+  </data>
+  <data name="site_checkout_change_was_price" xml:space="preserve">
+    <value>This page showed {} before. Nothing has been charged.</value>
+    <comment>Under the title: the lower price that the page showed. {price} is formatted, for example $4.</comment>
+  </data>
+  <data name="site_checkout_change_was_price_trial" xml:space="preserve">
+    <value>This page showed {0} and {1} days free before. Nothing has been charged.</value>
+    <comment>Under the title: the lower price and the free trial that the page showed. {price} is formatted, for example $4; {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_change_was_trial" xml:space="preserve">
+    <value>This page showed {} days free before. Nothing has been charged.</value>
+    <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_price_changed" xml:space="preserve">
+    <value>Your card or billing address is in a country with the standard price, {} a year. The free trial didn't start and nothing was charged. Try again to continue at {} a year.</value>
+    <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
     <value>Clear location</value>
@@ -48252,6 +48296,14 @@ as it should be.</value>
   <data name="use_most_stable_provider" xml:space="preserve">
     <value>Use most stable provider</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
+  </data>
+  <data name="use_nearby_locations" xml:space="preserve">
+    <value>Use nearby locations</value>
+    <comment>The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.</comment>
+  </data>
+  <data name="use_nearby_locations_note" xml:space="preserve">
+    <value>If no provider is available in the place you chose, connect through one in the same region or country.</value>
+    <comment>The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).</comment>
   </data>
   <data name="use_on_tv_console_router" xml:space="preserve">
     <value>Use on a TV, console or router</value>

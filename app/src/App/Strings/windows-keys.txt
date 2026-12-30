@@ -123,6 +123,7 @@ advanced_carrier_any
 advanced_carrier_note
 advanced_chip_carrier
 advanced_chip_excluded_locations
+advanced_chip_nearby_locations_off
 advanced_chip_post_quantum_off
 advanced_chip_providers
 advanced_chip_residential_only
@@ -144,6 +145,7 @@ advanced_new_address_no_supply
 advanced_new_address_not_connected
 advanced_new_address_rate_limited
 advanced_new_address_unconfirmed
+advanced_no_location_supply
 advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note
@@ -4445,6 +4447,7 @@ manage_devices_load_failed
 manage_devices_load_more_failed
 manage_devices_match_count
 manage_devices_match_count_more
+manage_devices_newest_only
 manage_devices_no_match
 manage_devices_none
 manage_devices_none_connected
@@ -8892,6 +8895,8 @@ ur_unsupported
 urnetwork_status
 usdc_solana_network_only
 use_extender_settings
+use_nearby_locations
+use_nearby_locations_note
 use_on_tv_console_router
 use_on_tv_console_router_note
 used_data_key
