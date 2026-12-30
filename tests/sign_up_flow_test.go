@@ -85,6 +85,25 @@ func TestANewAccountsPhraseWaitsForTheWindow(t *testing.T) {
 		"waitingSeedphrase_.assign(waitingSeedphrase_.size(), '\\0');")
 }
 
+// The server sheet starts the sign-in over only as the server was switched. A
+// sheet that was only looked at closed with the same reset, which wiped the
+// phrase of an account made meanwhile. Whether it was switched is read before
+// the sheet goes.
+func TestTheServerSheetStartsOverOnlyAfterASwitch(t *testing.T) {
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
+	change := functionBody(login, "winrt::fire_and_forget LoginPage::OnChangeNetworkServer(")
+	ProvideRequireOrder(t, "LoginPage::OnChangeNetworkServer", change,
+		"co_await networkServerSheet_->Dialog().ShowAsync();",
+		"const bool switched = networkServerSheet_ && networkServerSheet_->Switched();",
+		"networkServerSheet_.reset();",
+		"if (switched) urnw::App().teamSignIn().Restart();",
+		"w_.SetSheetOpen(false);",
+		"if (switched) ResetToInitialStep();")
+	if got := strings.Count(change, "ResetToInitialStep();"); got != 1 {
+		t.Errorf("LoginPage::OnChangeNetworkServer starts over in %d places, want the one after a switch", got)
+	}
+}
+
 // The negative controls: a flow whose Continue after a failed client step
 // creates the network again (WIN-1), one whose resend builds the request from
 // the form again (WIN-3), and one that never holds the form (WIN-4, owner

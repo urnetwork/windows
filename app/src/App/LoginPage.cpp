@@ -2428,6 +2428,8 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   } catch (std::exception const& e) {
     urnw::LogError("network server sheet: {}", e.what());
   }
+  // a switch talks to another api, which lists its own providers
+  const bool switched = networkServerSheet_ && networkServerSheet_->Switched();
   networkServerSheet_.reset();
   if (switched) urnw::App().teamSignIn().Restart();
   // The sheet's VLESS button: the VLESS sheet in its place, for the space that
@@ -2463,8 +2465,10 @@ winrt::fire_and_forget LoginPage::OnChangeNetworkServer(IInspectable const&,
   // A switch re-derives the Api and the LocalState, so the flow starts over on
   // whatever the new server says about this client, with that server's sign-in
   // services: the screen shows them, so that server is asked which are off.
+  // Without a switch nothing starts over: an account that is being made goes on,
+  // and its phrase, which waits for this sheet to go, shows next.
   ShowSignInMethods(signInShows_);
-  ResetToInitialStep();
+  if (switched) ResetToInitialStep();
 }
 
 // ---- Account menu (iOS Shared/Views/AccountMenu.swift) ----------------------
