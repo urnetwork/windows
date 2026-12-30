@@ -3,9 +3,9 @@
 package tests
 
 import (
-	"os"
 	"fmt"
 	"math"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -1143,7 +1143,7 @@ func TestControlsHaveOneLook(t *testing.T) {
 		"ToggleSwitchKnobFillOff": thumb, "ToggleSwitchKnobFillOn": thumb,
 		"CheckBoxCheckBackgroundStrokeUnchecked": off, "CheckBoxCheckBackgroundFillUnchecked": none,
 		"CheckBoxCheckBackgroundFillChecked": blue,
-		"SliderTrackFill": off, "SliderTrackValueFill": blue, "SliderThumbBackground": blue,
+		"SliderTrackFill":                    off, "SliderTrackValueFill": blue, "SliderThumbBackground": blue,
 	} {
 		for theme, brushes := range []map[string]string{dark, light} {
 			for state, suffix := range []string{"", "PointerOver", "Pressed", "Disabled"} {
@@ -1155,10 +1155,10 @@ func TestControlsHaveOneLook(t *testing.T) {
 	}
 	for theme, brushes := range []map[string]string{dark, light} {
 		for key, want := range map[string][2]string{
-			"TextControlBorderBrush":        {"#59FFFFFF", "#59101010"},
-			"TextControlBorderBrushFocused": {"#638BFC", "#2A60FF"},
-			"TextControlBackground":         {"Transparent", "Transparent"},
-			"TextControlForeground":         {"#FFFFFF", "#101010"},
+			"TextControlBorderBrush":           {"#59FFFFFF", "#59101010"},
+			"TextControlBorderBrushFocused":    {"#638BFC", "#2A60FF"},
+			"TextControlBackground":            {"Transparent", "Transparent"},
+			"TextControlForeground":            {"#FFFFFF", "#101010"},
 			"TextControlPlaceholderForeground": {"#989898", "#5C6066"},
 		} {
 			if brushes[key] != want[theme] {
@@ -1183,10 +1183,10 @@ func TestControlsHaveOneLook(t *testing.T) {
 // app's or the kit's, and what stands here says why it is otherwise.
 func TestNoScreenDrawsItsOwnControl(t *testing.T) {
 	exceptions := map[string]string{
-		`CryptoPayViews.cpp UrTabStyle`:    "tabs: their words with a line (owner, 2026-12-23)",
-		`EarningsSheets.cpp UrTabStyle`:    "the emoji groups' tabs",
-		`Sidecar/Shell/MessageField.cpp TextControl`: "a message field inside its own frame",
-		`Sidecar/Kit/Kit.cpp TextControl`:  "the kit's field, inside its frame",
+		`CryptoPayViews.cpp UrTabStyle`:                   "tabs: their words with a line (owner, 2026-12-23)",
+		`EarningsSheets.cpp UrTabStyle`:                   "the emoji groups' tabs",
+		`Sidecar/Shell/MessageField.cpp TextControl`:      "a message field inside its own frame",
+		`Sidecar/Kit/Kit.cpp TextControl`:                 "the kit's field, inside its frame",
 		`Sidecar/Areas/Bot/FilePageField.cpp TextControl`: "a document's own form field, a rich text box",
 	}
 	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")

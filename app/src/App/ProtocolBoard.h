@@ -175,7 +175,10 @@ class ProtocolBoard {
   winrt::Microsoft::UI::Xaml::Controls::StackPanel cardHost_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock explainer_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock groupTitle_{nullptr};
-  // the card's live parts, rebuilt by RenderCard
+  // the card's live parts, rebuilt by RenderCard; the name switch's row stays
+  // where it stands while the card has one, so the switch keeps its element
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel cardBody_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Grid nameRow_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch nameToggle_{nullptr};
   urnw::kit::SwitchWait nameWait_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock chartLabel_{nullptr};

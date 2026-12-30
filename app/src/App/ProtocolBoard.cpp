@@ -452,11 +452,8 @@ void ProtocolBoard::ApplyNamePublic(bool isPublic, bool writing) {
   const bool changed = namePublic_ != isPublic || nameWriting_ != writing;
   namePublic_ = isPublic;
   nameWriting_ = writing;
-  // the card's header follows the switch: the name, or Anonymous. The card is
-  // drawn again, so the switch that had the focus gets it back.
-  const bool focused = nameToggle_ && nameToggle_.FocusState() != FocusState::Unfocused;
+  // the card's header follows the switch: the name, or Anonymous
   if (initialized_ && changed) RenderCard(model_.state());
-  if (focused && nameToggle_) nameToggle_.Focus(FocusState::Programmatic);
 }
 
 void ProtocolBoard::ReloadAfterNameChange() {
@@ -553,8 +550,6 @@ void ProtocolBoard::RenderBanners(pb::State const& state) {
 }
 
 void ProtocolBoard::RenderCard(pb::State const& state) {
-  cardHost_.Children().Clear();
-  nameToggle_ = nullptr;
   chartLabel_ = nullptr;
   const pb::Text text = BoardText();
   std::string ownName;
@@ -563,14 +558,29 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
   }
   const pb::Card card = pb::CardFor(state, HasSession(), namePublic_, ownName, std::string(), text);
 
-  Border row;
-  row.BorderBrush(colors::BorderBrush());
-  row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12));
-  StackPanel body;
-  body.Spacing(8);
-  row.Child(body);
-  cardHost_.Children().Append(row);
+  // a card with the name switch is drawn again around the switch's row, which
+  // never leaves the tree: the switch keeps the focus and its wait
+  const bool hasSwitch = card.body == pb::CardBody::Unranked || card.body == pb::CardBody::Ranked;
+  uint32_t at = 0;
+  if (hasSwitch && nameRow_ && cardBody_.Children().IndexOf(nameRow_, at)) {
+    for (uint32_t i = cardBody_.Children().Size(); i-- > 0;) {
+      if (i != at) cardBody_.Children().RemoveAt(i);
+    }
+  } else {
+    nameWait_.Set(nullptr, false);
+    nameRow_ = nullptr;
+    nameToggle_ = nullptr;
+    cardHost_.Children().Clear();
+    Border row;
+    row.BorderBrush(colors::BorderBrush());
+    row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
+    row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12));
+    cardBody_ = StackPanel();
+    cardBody_.Spacing(8);
+    row.Child(cardBody_);
+    cardHost_.Children().Append(row);
+  }
+  const StackPanel body = cardBody_;
 
   switch (card.body) {
     case pb::CardBody::SignIn:
@@ -624,8 +634,10 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     name.VerticalAlignment(VerticalAlignment::Center);
     Grid::SetColumn(name, 1);
     header.Children().Append(name);
-    body.Children().Append(header);
+    body.Children().InsertAt(0, header);
+  }
 
+  if (!nameRow_) {
     Grid toggleRow;
     toggleRow.ColumnSpacing(8);
     toggleRow.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
@@ -637,10 +649,6 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     nameToggle_.Style(rows::Lookup(L"UrSwitchToggleStyle"));
     nameToggle_.Width(44);
     Automation::AutomationProperties::SetLabeledBy(nameToggle_, label);
-    applyingNameToggle_ = true;
-    nameToggle_.IsOn(namePublic_);
-    applyingNameToggle_ = false;
-    nameToggle_.IsEnabled(HasSession());
     auto weak = w_.get_weak();
     auto alive = alive_;
     nameToggle_.Toggled([weak, alive](IInspectable const&, RoutedEventArgs const&) {
@@ -649,9 +657,14 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
     });
     Grid::SetColumn(nameToggle_, 1);
     toggleRow.Children().Append(nameToggle_);
-    nameWait_.Set(nameToggle_, nameWriting_);
     body.Children().Append(toggleRow);
+    nameRow_ = toggleRow;
   }
+  applyingNameToggle_ = true;
+  nameToggle_.IsOn(namePublic_);
+  applyingNameToggle_ = false;
+  nameToggle_.IsEnabled(HasSession());
+  nameWait_.Set(nameToggle_, nameWriting_);
 
   if (card.body == pb::CardBody::Ranked) {
     // the position, projected, of how many
