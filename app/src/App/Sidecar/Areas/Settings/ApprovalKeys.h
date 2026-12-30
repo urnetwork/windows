@@ -341,6 +341,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_support",
     "approval_note_does_unsubscribe",
     "approval_note_does_write_events",
+    "approval_note_does_calendar_session",
     "approval_note_event_address",
     "approval_note_event_address_before",
     "approval_note_event_hidden",
