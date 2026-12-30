@@ -107,6 +107,10 @@ func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
 		{"  tile.body = sdk.kind == TileKind::Claimed ? TileBody::Claimed : TileBody::Claimable;",
 			"  tile.body = row.Claimed() ? TileBody::Claimed : TileBody::Claimable;",
 			"prompted with fleets: the claim flow"},
+		{"  if (me && me->tile.kind == TileKind::Starts) {", "  if (me && me->Ranked() && me->tile.kind == TileKind::Starts) {",
+			"without a rank the tile says it too"},
+		{"  card.starts = SpotStartText(me.row, text);\n", "",
+			"the Protocol card says the same, and prompts no claim"},
 		{"    if (request.load != lastLoad_) return Applied::Dropped;", "    if (request.load == 0) return Applied::Dropped;",
 			"an older one, answering after it, is dropped"},
 		{"    state_ = {};\n    ++lastLoad_;\n    ++lastMe_;\n    open_ = ++lastOpen_;",
@@ -409,7 +413,9 @@ func TestProtocolBoardWiring(t *testing.T) {
 		"w_.Top200Button().Visibility(tile.claimButton ? Visibility::Visible : Visibility::Collapsed);",
 		"w_.Top200SignButton().Visibility(tile.signButton ? Visibility::Visible : Visibility::Collapsed);",
 		"w_.Top200SoonPanel().Visibility(soon ? Visibility::Visible : Visibility::Collapsed);",
-		"kit::SetTextOrCollapse(w_.Top200Warning(), H(tile.nearLine));")
+		"kit::SetTextOrCollapse(w_.Top200Warning(), H(tile.nearLine));",
+		"kit::SetTextOrCollapse(w_.Top200Starts(), H(tile.starts));",
+		"tile.body == protocolboard::TileBody::Claimed || tile.body == protocolboard::TileBody::Starting;")
 	requireAll("WalletPage::ShowProtocolBoard", walletBody("void WalletPage::ShowProtocolBoard() {"),
 		"w_.LeaderboardBoardBar().SelectedItem(w_.ProtocolBoardItem());",
 		"w_.EarningsTableBar().SelectedItem(w_.LeaderboardTabItem());")

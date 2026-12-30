@@ -8,12 +8,14 @@
 //   * a chip per summary item, in the sdk's (the editor's) order: providers
 //     "{min}–{max} providers", or "{count} providers" when the two are one
 //     number; "Residential only"; "Unique IP"; "Carrier: {carrier}"; "{count}
-//     regions excluded"; "Fixed IP backup"; "Post-quantum off". A kind this
-//     build does not know shows nothing.
+//     regions excluded"; "Fixed IP backup"; "Nearby locations off";
+//     "Post-quantum off". A kind this build does not know shows nothing.
 //   * the exit filter status's line: upgrade_required is the Pro line (with
-//     the Get Pro flow beside it), no_residential_supply, no_unique_supply and
-//     unique_rate_limited their own, and carrier_unsupported the carrier's
-//     note; "" and anything else nothing. The device names one status, a
+//     the Get Pro flow beside it), no_residential_supply, no_location_supply,
+//     no_unique_supply and unique_rate_limited their own, and
+//     carrier_unsupported the carrier's note; "" and anything else nothing. The
+//     editor shows no_location_supply under its nearby locations switch and
+//     carrier_unsupported at the carrier. The device names one status, a
 //     Unique IP one first (sdk e51de52c): nothing here ranks them.
 //   * a speed check row (owner, 2026-12-08), one component: its metrics line,
 //     "42 ms · 24 Mbps", a value not measured yet "—" with its unit, Slow
@@ -46,12 +48,14 @@ inline constexpr std::string_view kKindUniqueIp = "unique_ip";
 inline constexpr std::string_view kKindCarrier = "carrier";
 inline constexpr std::string_view kKindExcludedLocations = "excluded_locations";
 inline constexpr std::string_view kKindFixedIpBackup = "fixed_ip_backup";
+inline constexpr std::string_view kKindNearbyLocationsOff = "nearby_locations_off";
 inline constexpr std::string_view kKindPostQuantumOff = "post_quantum_off";
 
 // the exit filter statuses (sdk ExitFilterStatus*)
 inline constexpr std::string_view kStatusNone = "";
 inline constexpr std::string_view kStatusUpgradeRequired = "upgrade_required";
 inline constexpr std::string_view kStatusNoResidentialSupply = "no_residential_supply";
+inline constexpr std::string_view kStatusNoLocationSupply = "no_location_supply";
 inline constexpr std::string_view kStatusCarrierUnsupported = "carrier_unsupported";
 inline constexpr std::string_view kStatusNoUniqueSupply = "no_unique_supply";
 inline constexpr std::string_view kStatusUniqueRateLimited = "unique_rate_limited";
@@ -146,6 +150,8 @@ inline std::optional<Chip> ChipFor(SummaryItem const& item) {
     chip.first = item.count;
   } else if (item.kind == kKindFixedIpBackup) {
     chip.key = "advanced_fixed_ip_backup";
+  } else if (item.kind == kKindNearbyLocationsOff) {
+    chip.key = "advanced_chip_nearby_locations_off";
   } else if (item.kind == kKindPostQuantumOff) {
     chip.key = "advanced_chip_post_quantum_off";
   } else {
@@ -168,6 +174,8 @@ inline std::optional<StatusLine> StatusLineFor(std::string_view status) {
     line.getPro = true;
   } else if (status == kStatusNoResidentialSupply) {
     line.key = "advanced_no_residential_supply";
+  } else if (status == kStatusNoLocationSupply) {
+    line.key = "advanced_no_location_supply";
   } else if (status == kStatusCarrierUnsupported) {
     line.key = "advanced_carrier_note";
   } else if (status == kStatusNoUniqueSupply) {

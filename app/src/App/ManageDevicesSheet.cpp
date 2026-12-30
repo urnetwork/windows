@@ -164,8 +164,8 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
     if (auto self = weak.lock()) self->RequestUpgrade();
   });
   proFeaturesNotice_.ActionButton(proFeaturesUpgrade_);
-  proFeaturesEmbedPlan_ = profeatures::MakeEmbedPlanLink(L"acceptance.manage-devices.pro-features.embed-plan");
-  proFeaturesNotice_.Content(proFeaturesEmbedPlan_);
+  proFeaturesProxyNeeds_ = profeatures::MakeProxyNeedsLink(L"acceptance.manage-devices.pro-features.proxy-needs");
+  proFeaturesNotice_.Content(proFeaturesProxyNeeds_);
   listPanel_.Children().Append(proFeaturesNotice_);
 
   // A hosted proxy of the network tried to send email over SMTP port 25: the
@@ -339,7 +339,7 @@ void ManageDevicesSheet::Render() {
     proFeaturesNotice_.Title(Loc(notice->words.titleKey));
     proFeaturesNotice_.Message(
         profeatures::MessageText(notice->words, snapshot_.hostedProxiesEndMillis));
-    proFeaturesEmbedPlan_.Visibility(notice->words.namesEmbedPlan ? Visibility::Visible
+    proFeaturesProxyNeeds_.Visibility(notice->words.asksProxyNeeds ? Visibility::Visible
                                                                   : Visibility::Collapsed);
     proFeaturesUpgrade_.Visibility(notice->offersUpgrade ? Visibility::Visible
                                                          : Visibility::Collapsed);

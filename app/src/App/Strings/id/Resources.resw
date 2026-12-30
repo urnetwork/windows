@@ -611,6 +611,10 @@
     <value>{} wilayah dikecualikan</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_nearby_locations_off" xml:space="preserve">
+    <value>Lokasi terdekat nonaktif</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_post_quantum_off" xml:space="preserve">
     <value>Pasca-kuantum nonaktif</value>
     <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
@@ -698,6 +702,10 @@
   <data name="advanced_new_address_unconfirmed" xml:space="preserve">
     <value>Kami tidak dapat memastikan bahwa alamat telah diganti.</value>
     <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
+  <data name="advanced_no_location_supply" xml:space="preserve">
+    <value>Saat ini tidak ada penyedia yang tersedia di sini.</value>
+    <comment>Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.</comment>
   </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>Saat ini tidak ada titik keluar residensial yang tersedia di sini.</value>
@@ -16397,10 +16405,6 @@ cara yang benar</value>
     <value>Kirim email ke dukungan di</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
-  <data name="embed_plan_many_proxies" xml:space="preserve">
-    <value>Menjalankan banyak proxy? Tanyakan tentang paket Embed: {}</value>
-    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
-  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>Aktivitas</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -29391,6 +29395,10 @@ kami kirimkan untuk memverifikasi identitas Anda.</value>
     <value>Resolver</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>Paket ini ada di akun yang digunakan dalam 30 hari terakhir. Jika itu di ponsel yang sudah tidak Anda miliki, ketuk “Pulihkan pembelian” lagi mulai {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Pulihkan transport default</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>
@@ -32177,6 +32185,10 @@ konten dunia</value>
   <data name="sorry_to_see_you_go" xml:space="preserve">
     <value>Kami sedih melihat Anda pergi!</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="special_proxy_needs" xml:space="preserve">
+    <value>Punya kebutuhan proxy khusus? Ceritakan kasus penggunaan Anda kepada kami: {}</value>
+    <comment>One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is "support@ur.io", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.</comment>
   </data>
   <data name="split_rule_count.other" xml:space="preserve">
     <value>{} aturan pemisahan</value>
@@ -39638,6 +39650,14 @@ sebagaimana mestinya.</value>
     <value>Perangkat ini</value>
     <comment>Top 200 sign screen: label of the section showing this device's client ID and client key.</comment>
   </data>
+  <data name="top200_starts_epoch" xml:space="preserve">
+    <value>Tempat Anda dimulai pada epoch {0}, sekitar {1}.</value>
+    <comment>Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.</comment>
+  </data>
+  <data name="top200_starts_epoch_undated" xml:space="preserve">
+    <value>Tempat Anda dimulai pada epoch {}.</value>
+    <comment>top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.</comment>
+  </data>
   <data name="top200_you_qualify" xml:space="preserve">
     <value>Anda memenuhi syarat</value>
     <comment>Headline of the Top 200 tile when eligible.</comment>
@@ -40889,6 +40909,14 @@ sebagaimana mestinya.</value>
   <data name="use_most_stable_provider" xml:space="preserve">
     <value>Menggunakan penyedia yang paling stabil</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
+  </data>
+  <data name="use_nearby_locations" xml:space="preserve">
+    <value>Gunakan lokasi terdekat</value>
+    <comment>The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.</comment>
+  </data>
+  <data name="use_nearby_locations_note" xml:space="preserve">
+    <value>Jika tidak ada penyedia yang tersedia di tempat yang Anda pilih, sambungkan melalui penyedia di wilayah atau negara yang sama.</value>
+    <comment>The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).</comment>
   </data>
   <data name="use_on_tv_console_router" xml:space="preserve">
     <value>Gunakan di TV, konsol, atau router</value>
