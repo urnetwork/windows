@@ -150,6 +150,8 @@ func TestSidecarMailSentBefore(t *testing.T) {
 	const name = "Burner/ComposeScreen.cpp"
 	page := gapsSource(t, name)
 	refused := MemberBody(t, name, page, "void AddRefused(std::vector<kit::Item>& told) {")
+	// a busy mail's words stand first, and return
+	_, refused, _ = strings.Cut(refused, "return;")
 	ProvideRequireOrder(t, "AddRefused", refused, `"MAIL_SENT_BEFORE"`, `Say("mail_sent_before"`,
 		"held_.sent_before_ms", "kit::Tone::Danger", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();",
 		".text = true", "return;",
