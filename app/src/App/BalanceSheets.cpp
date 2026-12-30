@@ -1185,11 +1185,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   if (auto style = AccentButtonStyle()) payNowButton_.Style(*style);
   automation::AutomationProperties::SetAutomationId(payNowButton_, L"acceptance.upgrade.pay-now-question.pay");
   payNowButton_.Click([weak = weak_from_this()](auto const&, auto const&) {
-    auto self = weak.lock();
-    if (!self || self->page_ != Page::PayNowQuestion) return;
-    self->ShowPage(Page::Products);
-    self->payNowAgreed_ = true;
-    self->BeginCheckout(/*skipTrial=*/true);
+    if (auto self = weak.lock()) self->AnswerPayNow();
   });
   payNowPanel_.Children().Append(payNowButton_);
   Button payNowWait;
@@ -1405,15 +1401,15 @@ void UpgradeSheet::RefuseForGuest() {
 // "Skip the trial and pay now" once the server refused to start the free trial (owner
 // 2026-12-29): the button stays, and first says what is charged today, on a page of this
 // dialog. Whether to ask is the sdk's rule, whose api keeps the refused trial whichever
-// page started it. True while the question is up; its yes starts the checkout, and
-// waiting or closing the sheet buys nothing.
+// page started it. True while the question is up; its yes (AnswerPayNow) starts the
+// checkout, and waiting or closing the sheet buys nothing.
 bool UpgradeSheet::AskPayNow() {
   const BalanceSnapshot snapshot = balance_.Current();
   const OfferPage page = OfferPageFor(snapshot.offer, snapshot.tier);
-  const std::optional<urnet::StripePayNowQuestion> question =
-      sdk_.api().stripePayNowQuestion(page.firstCharge, page.offer ? page.renewal : page.firstCharge);
+  const std::optional<urnet::StripePayNowQuestion> question = PayNowQuestionNow();
   if (!question) return false;
-  const std::wstring today = Widen(FormatMoney(page.firstCharge, page.currency));
+  payNowAsked_ = question;
+  const std::wstring today = Widen(FormatMoney(question->price_usd, page.currency));
   payNowTitle_.Text(hstring{Format("trial_refused_pay_title", today)});
   const bool timed = question->retry_time_unix_millis != 0;
   payNowTime_.Visibility(timed ? Visibility::Visible : Visibility::Collapsed);
@@ -1422,17 +1418,37 @@ bool UpgradeSheet::AskPayNow() {
                          : hstring{});
   payNowCharge_.Text(question->first_year
                          ? hstring{Format("trial_refused_pay_charge_offer", today,
-                                          Widen(FormatMoney(page.renewal, page.currency)))}
+                                          Widen(FormatMoney(question->renewal_usd, page.currency)))}
                          : hstring{Format("trial_refused_pay_charge", today)});
   payNowButton_.Content(winrt::box_value(hstring{Format("trial_refused_pay_now", today)}));
   ShowPage(Page::PayNowQuestion);
   return true;
 }
 
-void UpgradeSheet::BeginCheckout(bool skipTrial) {
+std::optional<urnet::StripePayNowQuestion> UpgradeSheet::PayNowQuestionNow() {
+  const BalanceSnapshot snapshot = balance_.Current();
+  const OfferPage page = OfferPageFor(snapshot.offer, snapshot.tier);
+  return sdk_.api().stripePayNowQuestion(page.firstCharge, page.offer ? page.renewal : page.firstCharge);
+}
+
+// The yes counts for this one start, and for the price and the offer it named: with
+// others by now it is asked anew, and with nothing to ask any more (another account, or a
+// trial that started since) nothing is bought. It is kept nowhere, so a start that doesn't
+// happen leaves none for the next press.
+void UpgradeSheet::AnswerPayNow() {
+  if (closed_ || page_ != Page::PayNowQuestion) return;
+  if (PayNowYesCounts(payNowAsked_, PayNowQuestionNow())) {
+    ShowPage(Page::Products);
+    BeginCheckout(/*skipTrial=*/true, /*payNowAgreed=*/true);
+  } else if (!AskPayNow()) {
+    ShowPage(Page::Products);
+  }
+}
+
+void UpgradeSheet::BeginCheckout(bool skipTrial, bool payNowAgreed) {
   if (checkingOut_ || !sdk_.IsLoggedIn()) return;
   // after a refused trial, today's charge gets a yes of its own
-  if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;
+  if (skipTrial && !payNowAgreed && AskPayNow()) return;
   checkingOut_ = true;
   hostedFallbackTried_ = false;
   purchaseEmitted_ = false;

@@ -54,29 +54,51 @@ func TestSkipTrialReachesEveryCheckout(t *testing.T) {
 
 // After a free trial that the server refused, the button asks first, with the price
 // that is charged today (owner, 2026-12-29). Only the question's own button goes on,
-// once, and whether to ask is the sdk's rule (sdk/stripe_refused_start_test.go).
+// and whether to ask is the sdk's rule (sdk/stripe_refused_start_test.go).
 func TestAfterARefusedTrialPayingWithoutItAsksFirst(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::BeginCheckout", trialCardSheetBody(t, "void UpgradeSheet::BeginCheckout("),
-		"if(skipTrial&&!std::exchange(payNowAgreed_,false)&&AskPayNow())return;",
+		"if(skipTrial&&!payNowAgreed&&AskPayNow())return;",
 		"checkingOut_=true;",
 		`EmitPurchase("started");`,
 		"RequestPaymentSheet();")
 	requireCryptoPayOrder(t, "UpgradeSheet::AskPayNow", trialCardSheetBody(t, "bool UpgradeSheet::AskPayNow("),
-		"OfferPageFor(snapshot.offer,snapshot.tier);",
-		"sdk_.api().stripePayNowQuestion(page.firstCharge,page.offer?page.renewal:page.firstCharge);",
+		"question=PayNowQuestionNow();",
 		"if(!question)returnfalse;",
-		"FormatMoney(page.firstCharge,page.currency)",
+		"payNowAsked_=question;",
+		"FormatMoney(question->price_usd,page.currency)",
 		`Format("trial_refused_pay_title",today)`,
 		`Format("trial_refused_pay_time",Widen(FormatLocalDateTime(question->retry_time_unix_millis)))`,
-		`question->first_year?hstring{Format("trial_refused_pay_charge_offer",today,Widen(FormatMoney(page.renewal,page.currency)))}`,
+		`question->first_year?hstring{Format("trial_refused_pay_charge_offer",today,Widen(FormatMoney(question->renewal_usd,page.currency)))}`,
 		`Format("trial_refused_pay_charge",today)`,
 		`Format("trial_refused_pay_now",today)`,
 		"ShowPage(Page::PayNowQuestion);")
+	requireCryptoPayOrder(t, "UpgradeSheet::PayNowQuestionNow", trialCardSheetBody(t, "std::optional<urnet::StripePayNowQuestion> UpgradeSheet::PayNowQuestionNow("),
+		"OfferPageFor(snapshot.offer,snapshot.tier);",
+		"returnsdk_.api().stripePayNowQuestion(page.firstCharge,page.offer?page.renewal:page.firstCharge);")
+}
+
+// A yes to today's charge counts for one press, one price and one offer. The start gets
+// it as an argument: one that doesn't happen (a checkout runs already, the sign-in ended)
+// keeps none for the next press.
+func TestPayNowYesCountsForOneStart(t *testing.T) {
 	sheet := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.cpp")))
-	yes := "if(!self||self->page_!=Page::PayNowQuestion)return;self->ShowPage(Page::Products);self->payNowAgreed_=true;self->BeginCheckout(true);"
-	if strings.Count(sheet, yes) != 1 || strings.Count(sheet, "payNowAgreed_=true;") != 1 || strings.Count(sheet, "BeginCheckout(true)") != 2 {
-		t.Errorf("BalanceSheets.cpp: another way than the question's button pays without the trial")
+	header := cryptoPayCode(StripComments(ReadAppSource(t, "BalanceSheets.h")))
+	if strings.Contains(sheet+header, "payNowAgreed_") {
+		t.Error("the sheet keeps the yes")
 	}
+	requireCryptoPay(t, "BalanceSheets.h", header, "voidBeginCheckout(boolskipTrial=false,boolpayNowAgreed=false);")
+	requireCryptoPay(t, "UpgradeSheet::Build", sheet,
+		"payNowButton_.Click([weak=weak_from_this()](autoconst&,autoconst&){if(autoself=weak.lock())self->AnswerPayNow();});")
+	requireCryptoPay(t, "UpgradeSheet::AnswerPayNow", trialCardSheetBody(t, "void UpgradeSheet::AnswerPayNow("),
+		// a closed sheet and a page that has moved on have no yes
+		"if(closed_||page_!=Page::PayNowQuestion)return;"+
+			"if(PayNowYesCounts(payNowAsked_,PayNowQuestionNow())){ShowPage(Page::Products);BeginCheckout(true,true);}"+
+			"elseif(!AskPayNow()){ShowPage(Page::Products);}")
+	if strings.Count(sheet, "BeginCheckout(true,true)") != 1 || strings.Count(sheet, "BeginCheckout(true)") != 1 || strings.Count(sheet, "AnswerPayNow()") != 2 {
+		t.Error("BalanceSheets.cpp: another way than the question's button pays without the trial")
+	}
+	// whether the question is still the same is App/PricePresentation.h's PayNowYesCounts,
+	// with a case in tools/offer-page-tests.cpp
 }
 
 // A trial, or any card purchase, that was started too often says when it can start
