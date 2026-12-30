@@ -76,6 +76,9 @@ param(
   # local model; without this switch it must not.
   [switch]$Engine,
 
+  # The names of the engine's libraries, which the package must hold beside it.
+  [string[]]$EngineLibraries = @(),
+
   # The package must hold the compiler and the library of Go apps (go-apps).
   [switch]$GoApps
 )
@@ -85,6 +88,8 @@ $ErrorActionPreference = "Stop"
 if ($Engine) {
   $Programs += "ur-engine.exe"
   $RequireNames += "ur-engine.exe"
+  if ($EngineLibraries.Count -eq 0) { throw "ur-engine.exe comes with its library: name it in -EngineLibraries" }
+  $RequireNames += $EngineLibraries
 }
 if ($GoApps) { $RequireNames += @("manifest.json", "go-tool.wasm", "LICENSE", "runtime.a") }
 

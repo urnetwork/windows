@@ -30,18 +30,21 @@ var appUrProgram = regexp.MustCompile(`(?i)\bur(-engine)?\.exe\b`)
 func TestAppShipsNoUr(t *testing.T) {
 	build := appUrFile(t, "app/build.ps1")
 	const (
-		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe")) {
+		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll")) {
     $left = Join-Path $bin $name
     if (Test-Path $left) { Remove-Item $left -Force }`
 		engine = `$engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
   $hasEngine = [bool]$engine
+  $engineLibraries = @()
   if ($hasEngine) {
     Copy-Item $engine (Join-Path $bin "ur-engine.exe") -Force`
-		sign  = `Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse`
-		wix   = `$wixArgs = @("build", "installer\Installer.wixproj"`
-		check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)`
+		// after the step that signs all of $bin: another signature would take a library off the pin that ur-engine.exe holds
+		libraries = `Copy-Item $library.FullName $bin -Force`
+		sign      = `Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse`
+		wix       = `$wixArgs = @("build", "installer\Installer.wixproj"`
+		check     = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -EngineLibraries @($engineLibraries | ForEach-Object { $_.Name }) -GoApps:([bool]$GoApps)`
 	)
-	for _, order := range [][2]string{{leaves, engine}, {engine, sign}, {sign, wix}, {`dotnet @wixArgs`, check}, {check, `$dest = Join-Path $OutDir`}} {
+	for _, order := range [][2]string{{leaves, engine}, {engine, sign}, {sign, libraries}, {libraries, wix}, {`dotnet @wixArgs`, check}, {check, `$dest = Join-Path $OutDir`}} {
 		ProvideRequireOrder(t, "app/build.ps1", build, order[0], order[1])
 	}
 	if count := strings.Count(build, `Join-Path $bin "ur`); count != 1 {
@@ -56,6 +59,8 @@ func TestAppShipsNoUr(t *testing.T) {
   )`, `if ($Engine) {
   $Programs += "ur-engine.exe"
   $RequireNames += "ur-engine.exe"
+  if ($EngineLibraries.Count -eq 0) { throw "ur-engine.exe comes with its library: name it in -EngineLibraries" }
+  $RequireNames += $EngineLibraries
 }`, `foreach ($name in ($longNames | Where-Object { $_ -like "*.exe" -and $Programs -notcontains $_ })) {
   $failures += `)
 	installer := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(appUrFile(t, "app/installer/Package.wxs"), "")

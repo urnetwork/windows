@@ -26,7 +26,9 @@ param(
   # The ur-engine.exe that sidecar/cli's Makefile builds, for x64 and for ARM64. It
   # runs a local model apart from the app, with no network and no key (sidecar
   # DESIGN-COMPUTE.md 6.5), only while a model that the person downloaded is in use.
-  # Without the platform's own the MSI has none and runs no local model.
+  # Without the platform's own the MSI has none and runs no local model. The .dll files
+  # that lie beside it, the library it runs a model with, come with it. They were signed
+  # before ur-engine.exe was built, which holds their SHA-256 (CO-274).
   [string]$UrEngine = "",
   [string]$UrEngineArm64 = "",
   # The folder with the compiler and the standard library of Go apps: manifest.json,
@@ -235,15 +237,18 @@ foreach ($platform in $Platforms) {
   # The app runs its sidecar in its own process and ships no ur (sidecar
   # DESIGN.md 18.4). The installer harvests all of $bin, so what an earlier build
   # left there goes, or the build stops.
-  foreach ($name in @("ur.exe", "ur-engine.exe")) {
+  foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll")) {
     $left = Join-Path $bin $name
     if (Test-Path $left) { Remove-Item $left -Force }
   }
   # beside URnetwork.exe, where the sdk looks for it, and before the signing step
   $engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
   $hasEngine = [bool]$engine
+  $engineLibraries = @()
   if ($hasEngine) {
     Copy-Item $engine (Join-Path $bin "ur-engine.exe") -Force
+    $engineLibraries = @(Get-ChildItem (Split-Path $engine) -Filter *.dll -File)
+    if ($engineLibraries.Count -eq 0) { throw "no library lies beside $engine, so it would run no local model" }
   } else {
     Write-Warning "no ur-engine.exe was given for ${platform}: this MSI has none and runs no local model"
   }
@@ -303,9 +308,19 @@ foreach ($platform in $Platforms) {
       signtool sign /sha1 $SignThumbprint /fd SHA256 `
         /tr http://timestamp.digicert.com /td SHA256 $_.FullName
     }
+    # The engine's libraries are signed already, and a second signature would change
+    # what ur-engine.exe holds them to: they join $bin below.
     # The driver additionally needs Microsoft's signature - see SIGNING.md and
     # step 4b; that submission is a separate offline step, and the signed .sys
     # replaces the one signed here before packaging.
+  }
+
+  foreach ($library in $engineLibraries) {
+    if ($SignThumbprint) {
+      signtool verify /pa /all $library.FullName
+      if ($LASTEXITCODE -ne 0) { throw "$($library.Name) came unsigned: sign it, pin it, and build ur-engine.exe again" }
+    }
+    Copy-Item $library.FullName $bin -Force
   }
 
   # 4a. The identity package, beside the app: the MSI installs it as a file and
@@ -366,7 +381,7 @@ foreach ($platform in $Platforms) {
     -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $msi) { throw "MSI not produced for $platform (looked in $bin and installer\bin\$platform\$Configuration)" }
   # throws for a package that lacks a file the app needs, or holds a program it shouldn't
-  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)
+  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -EngineLibraries @($engineLibraries | ForEach-Object { $_.Name }) -GoApps:([bool]$GoApps)
 
   # 6. Sign the MSI.
   if ($SignThumbprint) {
