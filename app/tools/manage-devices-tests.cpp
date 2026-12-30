@@ -157,6 +157,22 @@ void TestTheWordsOfALongList() {
   Check(StatusOf(snapshot, true).lineKey == nullptr, "more rows that failed are said at the list's end");
 }
 
+// Too many clients to list them all: the line is above the rows, beside
+// whatever else the list says, and never without the rows.
+void TestTheNewestDevicesOnly() {
+  Snapshot snapshot;
+  snapshot.loaded = true;
+  Check(!StatusOf(snapshot, true).saysNewestOnly, "the whole list: no line");
+  snapshot.newestDevicesOnly = true;
+  Status status = StatusOf(snapshot, true);
+  Check(status.saysNewestOnly && status.showsRows && status.lineKey == nullptr && !status.error,
+        "the newest devices alone: the line above the rows, not a failure");
+  snapshot.errorId = kErrorRemoveFailed;
+  Check(StatusOf(snapshot, true).saysNewestOnly, "beside a failed removal");
+  snapshot.errorId = kErrorSignInRequired;
+  Check(!StatusOf(snapshot, true).saysNewestOnly, "no rows, no line");
+}
+
 void TestRemovable() {
   Device self;
   self.clientId = "c0";
@@ -176,6 +192,7 @@ int main() {
   TestTheLineUnderIt();
   TestTheListsState();
   TestTheWordsOfALongList();
+  TestTheNewestDevicesOnly();
   TestRemovable();
   std::cout << (gCases - gFailures) << "/" << gCases << " manage devices checks passed\n";
   return gFailures == 0 ? 0 : 1;

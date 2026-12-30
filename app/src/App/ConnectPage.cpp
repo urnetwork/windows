@@ -59,10 +59,12 @@ static_assert(std::string_view(urnet::AdvancedSummaryKindUniqueIp) == advanced::
 static_assert(std::string_view(urnet::AdvancedSummaryKindCarrier) == advanced::kKindCarrier);
 static_assert(std::string_view(urnet::AdvancedSummaryKindExcludedLocations) == advanced::kKindExcludedLocations);
 static_assert(std::string_view(urnet::AdvancedSummaryKindFixedIpBackup) == advanced::kKindFixedIpBackup);
+static_assert(std::string_view(urnet::AdvancedSummaryKindNearbyLocationsOff) == advanced::kKindNearbyLocationsOff);
 static_assert(std::string_view(urnet::AdvancedSummaryKindPostQuantumOff) == advanced::kKindPostQuantumOff);
 static_assert(std::string_view(urnet::ExitFilterStatusNone) == advanced::kStatusNone);
 static_assert(std::string_view(urnet::ExitFilterStatusUpgradeRequired) == advanced::kStatusUpgradeRequired);
 static_assert(std::string_view(urnet::ExitFilterStatusNoResidentialSupply) == advanced::kStatusNoResidentialSupply);
+static_assert(std::string_view(urnet::ExitFilterStatusNoLocationSupply) == advanced::kStatusNoLocationSupply);
 static_assert(std::string_view(urnet::ExitFilterStatusCarrierUnsupported) == advanced::kStatusCarrierUnsupported);
 static_assert(std::string_view(urnet::ExitFilterStatusNoUniqueSupply) == advanced::kStatusNoUniqueSupply);
 static_assert(std::string_view(urnet::ExitFilterStatusUniqueRateLimited) == advanced::kStatusUniqueRateLimited);

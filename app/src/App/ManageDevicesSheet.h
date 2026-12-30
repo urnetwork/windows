@@ -108,6 +108,7 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   std::shared_ptr<sidecar::kit::WindowedList> rows_;
   // the filters are drawn, not chosen by the person
   bool drawing_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock newestOnlyText_{nullptr};
   // the confirmation
   winrt::Microsoft::UI::Xaml::Controls::StackPanel confirmPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock confirmBody_{nullptr};

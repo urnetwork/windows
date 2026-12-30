@@ -49,8 +49,9 @@ func TestAdvancedWords(t *testing.T) {
 	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	for _, name := range []string{"AdvancedSummaryKindProviders", "AdvancedSummaryKindResidentialOnly",
 		"AdvancedSummaryKindUniqueIp", "AdvancedSummaryKindCarrier", "AdvancedSummaryKindExcludedLocations",
-		"AdvancedSummaryKindFixedIpBackup", "AdvancedSummaryKindPostQuantumOff", "ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
-		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusCarrierUnsupported",
+		"AdvancedSummaryKindFixedIpBackup", "AdvancedSummaryKindNearbyLocationsOff", "AdvancedSummaryKindPostQuantumOff",
+		"ExitFilterStatusNone", "ExitFilterStatusUpgradeRequired",
+		"ExitFilterStatusNoResidentialSupply", "ExitFilterStatusNoLocationSupply", "ExitFilterStatusCarrierUnsupported",
 		"ExitFilterStatusNoUniqueSupply", "ExitFilterStatusUniqueRateLimited",
 		"ProviderSpeedStateWaiting", "ProviderSpeedStateTestingLatency", "ProviderSpeedStateTestingSpeed",
 		"ProviderSpeedStateDone", "ProviderSpeedStateNoAnswer",
@@ -369,6 +370,39 @@ func TestAdvancedRowAndEditor(t *testing.T) {
 	for name, source := range map[string]string{"AdvancedSheet.cpp": sheet, "ConnectPage.cpp Advanced": build + apply + show} {
 		quitForbid(t, name, source, "the settings and the profile are the sdk's, through SdkHost",
 			"LocalState", "localState", "PerformanceProfile")
+	}
+}
+
+// Nearby locations is the editor's switch in every mode, before post-quantum
+// encryption, with its note: the snapshot's value, on by default in the sdk, and
+// the controller's action. Off, the line under it says when the chosen place has
+// no provider, and the exit type's line leaves that status out. The host keeps
+// no value of its own.
+func TestAdvancedNearbyLocationsIsTheEditorsSwitch(t *testing.T) {
+	sheet := StripComments(ReadAppSource(t, "AdvancedSheet.cpp"))
+	quitRequireSequence(t, "AdvancedSheet::BuildEditor",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildEditor() {"),
+		regexp.QuoteMeta("content.Children().Append(BuildBackup());"),
+		regexp.QuoteMeta("content.Children().Append(BuildNearbyLocations());"),
+		regexp.QuoteMeta("content.Children().Append(BuildPostQuantum());"))
+	quitRequireSequence(t, "AdvancedSheet::BuildNearbyLocations",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "FrameworkElement AdvancedSheet::BuildNearbyLocations() {"),
+		regexp.QuoteMeta(`Loc("use_nearby_locations"), Loc("use_nearby_locations_note")`),
+		regexp.QuoteMeta("if (!self || self->applying_) return;"),
+		regexp.QuoteMeta("vc.setUseNearbyLocations(on);"),
+		regexp.QuoteMeta("section.Children().Append(nearbyStatus_);"))
+	quitRequireSequence(t, "AdvancedSheet::Render",
+		DefinitionBody(t, "AdvancedSheet.cpp", sheet, "void AdvancedSheet::Render() {"),
+		regexp.QuoteMeta("applying_ = true;"),
+		regexp.QuoteMeta("nearbyLocations_.IsEnabled(read);"),
+		regexp.QuoteMeta("nearbyLocations_.IsOn(snapshot.UseNearbyLocations);"),
+		regexp.QuoteMeta("applying_ = false;"),
+		regexp.QuoteMeta("const bool placeStatus = snapshot.ExitFilterStatus == advanced::kStatusNoLocationSupply;"),
+		regexp.QuoteMeta("carrierStatus || placeStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);"),
+		regexp.QuoteMeta("nearbyStatus_.Text(placeLine ? Loc(placeLine->key) : hstring{});"))
+	for _, name := range []string{"SdkHost.cpp", "SdkHost.h", "ConnectPage.cpp"} {
+		quitForbid(t, name, StripComments(ReadAppSource(t, name)), "the switch is the controller's",
+			"UseNearbyLocations", "strict_location")
 	}
 }
 
