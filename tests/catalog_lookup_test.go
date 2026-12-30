@@ -165,6 +165,7 @@ var catalogNonLookupFunctionReasons = map[string]string{
 	"SampleShare":    "a preview's made-up share (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
 	"SampleTarget":   "a preview's made-up device or service (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
 	"add":            "a row's key, beside its words (Sidecar/Areas/Settings/LastingApprovalsScreen.cpp)",
+	"choice":         "a row's key; its title and its note are found as literals (Sidecar/Areas/Settings/CalendarsScreen.cpp)",
 	"company":        "a preview's made-up company (Sidecar/Areas/Bot/ModelSamples.cpp)",
 	"leads":          "a row's key, beside its words (Sidecar/Areas/Bot/GitScreen.cpp)",
 	"price":          "a field's key, beside its words (Sidecar/Areas/Bot/ProviderKeys.cpp)",
