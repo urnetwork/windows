@@ -8144,6 +8144,10 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Resolvrar</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>Det här abonnemanget finns på ett konto som har använts de senaste 30 dagarna. Om det var på en telefon som du inte längre har trycker du på ”Återställ köp” igen från och med {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Återställ standardtransporter</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>

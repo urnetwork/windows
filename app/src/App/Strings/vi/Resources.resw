@@ -8016,6 +8016,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Bộ phân giải</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>Gói này nằm trên một tài khoản đã được sử dụng trong 30 ngày qua. Nếu đó là trên một chiếc điện thoại bạn không còn nữa, hãy nhấn lại vào “Khôi phục giao dịch mua” từ ngày {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Khôi phục phương thức truyền tải mặc định</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>

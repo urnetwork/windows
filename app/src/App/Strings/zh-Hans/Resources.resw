@@ -8084,6 +8084,10 @@
     <value>解析器</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>此方案位于一个在过去 30 天内使用过的账户中。如果当时使用的手机已不在您手中，请从 {} 起再次点按“恢复购买”。</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>恢复默认传输方式</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>
@@ -9614,6 +9618,34 @@
   <data name="site_billing_portal_error" xml:space="preserve">
     <value>无法打开账单门户。</value>
     <comment>Account panel: billing portal failed to open</comment>
+  </data>
+  <data name="site_checkout_change_no_trial" xml:space="preserve">
+    <value>此次购买不含免费试用</value>
+    <comment>ur.io, the title of the question before Stripe's page opens without the free trial that the page showed; the price is the same.</comment>
+  </data>
+  <data name="site_checkout_change_price_month" xml:space="preserve">
+    <value>价格为每月 {}</value>
+    <comment>The same title for the monthly plan. {price} is formatted, for example $5.</comment>
+  </data>
+  <data name="site_checkout_change_price_year" xml:space="preserve">
+    <value>价格为每年 {}</value>
+    <comment>ur.io, the title of the question before Stripe's page opens at a higher price than the page showed: the yearly plan's price. {price} is formatted, for example $40.</comment>
+  </data>
+  <data name="site_checkout_change_was_price" xml:space="preserve">
+    <value>此页面之前显示的是 {}。未产生任何扣款。</value>
+    <comment>Under the title: the lower price that the page showed. {price} is formatted, for example $4.</comment>
+  </data>
+  <data name="site_checkout_change_was_price_trial" xml:space="preserve">
+    <value>此页面之前显示的是 {0} 和免费 {1} 天。未产生任何扣款。</value>
+    <comment>Under the title: the lower price and the free trial that the page showed. {price} is formatted, for example $4; {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_change_was_trial" xml:space="preserve">
+    <value>此页面之前显示免费 {} 天。未产生任何扣款。</value>
+    <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_price_changed" xml:space="preserve">
+    <value>您的银行卡或账单地址所在的国家或地区适用标准价格，每年 {}。免费试用未开始，也未产生任何扣款。请重试，以每年 {} 的价格继续。</value>
+    <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
     <value>清除位置</value>

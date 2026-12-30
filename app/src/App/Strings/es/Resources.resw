@@ -8211,6 +8211,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Resolutores</value>
     <comment>A section header for the DNS resolvers.</comment>
   </data>
+  <data name="restore_account_used_lately" xml:space="preserve">
+    <value>Este plan está en una cuenta que se ha usado en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar «Restaurar compras» a partir del {}.</value>
+    <comment>Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.</comment>
+  </data>
   <data name="restore_default_transports" xml:space="preserve">
     <value>Restablecer los transportes predeterminados</value>
     <comment>Button that resets the transport settings draft to the SDK default policy.</comment>
@@ -9750,6 +9754,34 @@ del mundo</value>
   <data name="site_billing_portal_error" xml:space="preserve">
     <value>No se pudo abrir el portal de facturación.</value>
     <comment>Account panel: billing portal failed to open</comment>
+  </data>
+  <data name="site_checkout_change_no_trial" xml:space="preserve">
+    <value>Esta compra no incluye prueba gratuita</value>
+    <comment>ur.io, the title of the question before Stripe's page opens without the free trial that the page showed; the price is the same.</comment>
+  </data>
+  <data name="site_checkout_change_price_month" xml:space="preserve">
+    <value>El precio es de {} al mes</value>
+    <comment>The same title for the monthly plan. {price} is formatted, for example $5.</comment>
+  </data>
+  <data name="site_checkout_change_price_year" xml:space="preserve">
+    <value>El precio es de {} al año</value>
+    <comment>ur.io, the title of the question before Stripe's page opens at a higher price than the page showed: the yearly plan's price. {price} is formatted, for example $40.</comment>
+  </data>
+  <data name="site_checkout_change_was_price" xml:space="preserve">
+    <value>Esta página mostraba antes {}. No se te ha cobrado nada.</value>
+    <comment>Under the title: the lower price that the page showed. {price} is formatted, for example $4.</comment>
+  </data>
+  <data name="site_checkout_change_was_price_trial" xml:space="preserve">
+    <value>Esta página mostraba antes {0} y {1} días gratis. No se te ha cobrado nada.</value>
+    <comment>Under the title: the lower price and the free trial that the page showed. {price} is formatted, for example $4; {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_change_was_trial" xml:space="preserve">
+    <value>Esta página mostraba antes {} días gratis. No se te ha cobrado nada.</value>
+    <comment>Under the title: the free trial that the page showed. {days} is the trial's length, 14.</comment>
+  </data>
+  <data name="site_checkout_price_changed" xml:space="preserve">
+    <value>Tu tarjeta o tu dirección de facturación es de un país con el precio estándar, {} al año. La prueba gratuita no ha empezado y no se te ha cobrado nada. Inténtalo de nuevo para continuar por {} al año.</value>
+    <comment>ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.</comment>
   </data>
   <data name="site_clear_location" xml:space="preserve">
     <value>Borrar ubicación</value>
