@@ -209,6 +209,10 @@ class SettingsPage {
   // The App version row of both version sections: a row that opens the bundled
   // release note (ReleaseNotesSheet), or the plain value row when the note did
   // not read.
+  // The version row with Copy beside its value, for both version sections; the
+  // caller keeps the value it returns and fills it (BuildSections).
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock CopyVersionRow(
+      winrt::Microsoft::UI::Xaml::Controls::Panel const& card);
   void BuildAppVersionRow(winrt::Microsoft::UI::Xaml::Controls::Panel const& card);
   void BuildLicensesRows(winrt::Microsoft::UI::Xaml::Controls::Panel const& about,
                          winrt::Microsoft::UI::Xaml::Controls::Panel const& general);
