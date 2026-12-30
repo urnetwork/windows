@@ -167,6 +167,20 @@ func TestSidecarProgramsNotYet(t *testing.T) {
 	}
 }
 
+// A skill's price of 0 is one that can't be told now, not one of nothing (the sdk's sidecar_skill.go): neither the list (T54)
+// nor the skill's page (T55) shows "$0.00 an hour", and the review tells it, or says what is wrong.
+func TestSidecarSkillsShowNoPriceOfNothing(t *testing.T) {
+	const name = "Sidecar/Areas/Programs/SkillsScreen.cpp"
+	screen := StripComments(ReadAppSource(t, name))
+	requireInOrder(t, "RowOf", memberBody(t, screen, "kit::Row RowOf(const urnet::SidecarSkill& skill, bool notYet) {"),
+		"notYet || skill.price_per_hour_nano_usd == 0", "? kit::End::Go()", ": kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),")
+	requireInOrder(t, "AddSkill", memberBody(t, screen, "void AddSkill(std::vector<kit::Item>& items, const urnet::SidecarSkill& skill, bool gets) {"),
+		"if (gets && skill.price_per_hour_nano_usd != 0) {", ".title = PerHourText(skill.price_per_hour_nano_usd),")
+	if got := strings.Count(screen, "PerHourText("); got != 2 {
+		t.Errorf("%s shows a price in %d places, want 2", name, got)
+	}
+}
+
 // The weekly digest's notification stands on a locked screen too (DESIGN-UI.md T72): it has
 // the two counts and nothing else of what is left open, its click opens the list, and it is
 // told by the rule that WeeklyCases of sidecar-programs-tests.cpp runs.
