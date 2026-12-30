@@ -65,6 +65,8 @@ struct ThreadLinks {
   // whether the card of a call is among the rows, and the way to it
   std::function<bool(const std::string& callId)> hasCall;
   std::function<void(const std::string& callId)> call;
+  // asks about a message that a removed device erased, by its entry ids
+  std::function<void(const std::string& entryIds)> review;
 };
 
 // A row's element. It draws one row after another, and keeps the form of the last for
@@ -102,6 +104,8 @@ class ThreadRowView final : public kit::WindowRow {
   winrt::Microsoft::UI::Xaml::Controls::Border root_;
   Form form_ = Form::None;
   std::unique_ptr<Part> part_;
+  // the row it shows is from a removed device, unread by any other: said to a screen reader
+  bool notChecked_ = false;
 };
 
 }  // namespace urnw::sidecar::bot

@@ -613,6 +613,9 @@ void AddPreviews(Areas& areas) {
       Form(Typed() + R"(,"refused":true,"error_id":"MAIL_INVALID","can_send":true,"can_discard":true)"));
   add("compose-busy", compose, PreviewCompose,
       Form(Typed() + R"(,"refused":true,"error_id":"MAIL_BUSY","can_send":true,"can_discard":true)"));
+  add("compose-sent-before", compose, PreviewCompose,
+      Form(Typed() +
+           R"(,"refused":true,"error_id":"MAIL_SENT_BEFORE","sent_before_ms":1797000000000,"can_send":true,"can_discard":true)"));
   add("compose-waiting", compose, PreviewCompose,
       Form(
           Typed() +

@@ -154,7 +154,7 @@ Border MakeWarning(TextBlock const& words) {
   Border box;
   box.Background(colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, 0x1F)));
   box.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  box.Padding(Thickness{12, 12, 12, 12});
+  box.Padding(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12});
   box.Child(MarkedWords(words, icon, /*markFirst=*/true));
   return box;
 }

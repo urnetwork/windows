@@ -604,6 +604,9 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
 }
 
 std::vector<QuietLine> LinesOf(const ThreadRow& row) {
+  if (row.gone == urnet::SidecarThreadGoneHidden && !row.gone_device.empty()) {
+    return {{Say("thread_gone_hidden", InSentence(row.gone_device))}};
+  }
   if (!row.gone.empty()) return {{GoneWords(row.gone)}};
   if (row.status) return LinesOf(*row.status);
   if (row.approval) return LinesOf(*row.approval);
@@ -774,33 +777,67 @@ class ThreadRowView::LinesPart final : public Part {
       const std::string callId = callId_;
       if (links_.call) links_.call(callId);
     }));
-    root_.Child(lines_.root());
+    slot_.Child(lines_.root());
+    review_ = kit::MakeButton({.label = Loc("thread_gone_hidden_review")}, kit::Weight::Text);
+    review_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+    review_.Visibility(xaml::Visibility::Collapsed);
+    review_.Click(Living([this](const auto&, const auto&) {
+      const std::string entryIds = entryIds_;
+      if (links_.review) links_.review(entryIds);
+    }));
+    root_.Children().Append(slot_);
+    root_.Children().Append(review_);
   }
   kit::FrameworkElement root() const override { return root_; }
   void Set(const ThreadRow& row, const ListText&, bool) override {
     lines_.Show(LinesOf(row));
+    // a row that another device erased keeps its text until the thread's own Erase
+    const bool hidden = row.gone == urnet::SidecarThreadGoneHidden;
+    if (hidden || erases_) {
+      erases_ = hidden;
+      const auto words = lines_.root().as<controls::Panel>().Children().GetAt(0).as<TextBlock>();
+      words.IsTextSelectionEnabled(hidden);
+      if (hidden) {
+        OfferMenu(words, links_);
+        SetErases(words, row);
+      } else {
+        words.ContextFlyout(nullptr);
+        words.SelectionFlyout(nullptr);
+        words.Tag(nullptr);
+      }
+    }
+    entryIds_ = hidden ? row.entry_ids : std::string();
+    SetShown(review_, links_.review && !entryIds_.empty());
     // what the run waited for leads to the card of its call, while that is here
     const bool waited = row.gone.empty() && row.line && row.line->what == urnet::SidecarThreadLineWaited;
     callId_ = waited && links_.hasCall && links_.hasCall(row.line->detail) ? row.line->detail : std::string();
     if (const bool leads = !callId_.empty(); leads != leads_) {
       leads_ = leads;
-      root_.Child(nullptr);
+      slot_.Child(nullptr);
       press_.Content(nullptr);
       if (leads_) press_.Content(lines_.root());
-      root_.Child(leads_ ? kit::FrameworkElement{press_} : lines_.root());
+      slot_.Child(leads_ ? kit::FrameworkElement{press_} : lines_.root());
     }
     xaml::Automation::AutomationProperties::SetName(press_, lines_.Name());
   }
   hstring Name() const override { return lines_.Name(); }
-  bool Focus() override { return leads_ && press_.Focus(xaml::FocusState::Programmatic); }
+  bool Focus() override {
+    if (leads_) return press_.Focus(xaml::FocusState::Programmatic);
+    return !entryIds_.empty() && review_.Focus(xaml::FocusState::Programmatic);
+  }
 
  private:
   const ThreadLinks& links_;
-  controls::Border root_;
+  controls::StackPanel root_;
+  controls::Border slot_;
   controls::Button press_;
+  controls::Button review_{nullptr};
+  std::string entryIds_;
   QuietLines lines_;
   std::string callId_;
   bool leads_ = false;
+  // its words offer Erase
+  bool erases_ = false;
 };
 
 // The line after an answer: its model with the tier that the call had, and what it cost. A
@@ -873,7 +910,11 @@ ThreadRowView::~ThreadRowView() = default;
 
 bool ThreadRowView::Focus() { return part_ && part_->Focus(); }
 
-winrt::hstring ThreadRowView::Name() const { return part_ ? part_->Name() : winrt::hstring{}; }
+winrt::hstring ThreadRowView::Name() const {
+  const winrt::hstring name = part_ ? part_->Name() : winrt::hstring{};
+  // no row is marked for the eye: the line over the thread says it once for all
+  return notChecked_ ? FactsLine({name, Loc("thread_not_checked_part")}) : name;
+}
 
 ThreadRowView::Form ThreadRowView::FormOf(const ThreadRow& row) {
   if (row.gone.empty() && IsCut(row)) return Form::Parts;
@@ -913,6 +954,7 @@ void ThreadRowView::Set(const ThreadRow& row, const ListText& text, bool first, 
                                                                                  : GapOver(row, first);
   root_.Margin(xaml::ThicknessHelper::FromLengths(0, gap, 0, 0));
   part_->Set(row, text, open);
+  notChecked_ = row.not_checked;
 }
 
 }  // namespace urnw::sidecar::bot

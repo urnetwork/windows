@@ -371,6 +371,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                               Runs([](const Model& m) { m.refresh(); })));
     if (!now || !now->read || now->read->state != urnet::SidecarReadContent) return items;
     AddState(items, *now);
+    if (now->unfinished) AddUnfinished(items, now->tuning_id, *now->unfinished);
     if (now->result) AddResult(items, *now, *now->result);
     AddInUse(items, *now);
     if (now->can_forget) AddForget(items, *now);
@@ -410,6 +411,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
               .enabled = now.act.empty(),
               .busy = now.act == urnet::SidecarTuningActStop});
     } else if (paused) {
+      if (now.updated) items.push_back({.key = "updated", .part = kit::Note{Loc("tuning_updated_app")}});
       AddGoOn(items, now);
     } else if (now.state == urnet::SidecarTuningReady) {
       items.push_back({.key = "line", .part = kit::Note{Loc("tuning_line")}});
@@ -539,6 +541,25 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                                             .title = Loc("tuning_send_title"),
                                             .end = kit::End::Go(),
                                             .press = Runs([id = result.tuning_id](const Model& m) { m.openSend(id); })}}}});
+    }
+  }
+
+  // What a tuning without a result measured before a change ended it or an update paused
+  // it, which can still be sent: the page that sends is a result's.
+  void AddUnfinished(std::vector<kit::Item>& items, const std::string& tuningId,
+                     const urnet::SidecarTuningUnfinished& unfinished) {
+    items.push_back({.key = "unfinished", .part = kit::Note{Loc("tuning_unfinished")}});
+    if (!unfinished.sent_day.empty()) {
+      items.push_back(
+          {.key = "unfinished-sent",
+           .part = kit::Note{Say("tuning_sent", InSentence(TuningDay(unfinished.sent_day)))}});
+    }
+    if (unfinished.can_send) {
+      items.push_back({.key = "unfinished-send",
+                       .part = kit::Group{{{.key = "to-send-unfinished",
+                                            .title = Loc("tuning_send_title"),
+                                            .end = kit::End::Go(),
+                                            .press = Runs([id = tuningId](const Model& m) { m.openSend(id); })}}}});
     }
   }
 
@@ -1002,6 +1023,15 @@ void AddTuning(Areas& areas) {
   add("bot.tuning-start-limit", std::move(invalid));
   add("bot.tuning-running", SampleRunning());
   add("bot.tuning-paused", SamplePaused());
+  ModelSnapshot updated = SamplePaused();
+  updated.updated = true;
+  updated.pause_id.clear();
+  updated.needs_limit = false;
+  updated.unfinished = urnet::SidecarTuningUnfinished{.runs = 212, .can_send = true};
+  add("bot.tuning-updated", updated);
+  updated.unfinished->can_send = false;
+  updated.unfinished->sent_day = "2026-12-21";
+  add("bot.tuning-unfinished-sent", std::move(updated));
   add("bot.tuning-better", SampleBetter());
   add("bot.tuning-in-use", SampleInUse());
   add("bot.tuning-send", SampleSend());

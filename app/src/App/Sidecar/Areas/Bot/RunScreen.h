@@ -42,7 +42,8 @@ struct RunSample {
   std::string writes;
   // what the answer that names the first of them names
   NamedFiles files;
-  // "details", "disclosure", "secrets", "task" or "due": the sheet a press opens
+  // "details", "disclosure", "secrets", "task", "due" or "hidden-text": the sheet a press
+  // opens
   std::string sheet;
 };
 

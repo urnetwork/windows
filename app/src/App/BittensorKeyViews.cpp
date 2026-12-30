@@ -317,8 +317,8 @@ FrameworkElement MakeBackupBanner(std::function<void()> open) {
   Button button;
   button.HorizontalAlignment(HorizontalAlignment::Stretch);
   button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-  button.Padding(Thickness{12, 8, 12, 8});
-  button.Margin(Thickness{12, 12, 12, 4});
+  button.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
+  button.Margin(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 4});
   button.Background(colors::CardBrush());
   button.BorderBrush(colors::MakeBrush(colors::kUrAmber));
   button.BorderThickness(Thickness{1, 1, 1, 1});
@@ -380,7 +380,7 @@ FrameworkElement MakeFundsDisclaimer(std::string_view disclaimer, bool boxed) {
   // edge
   box.Background(colors::MakeBrush(colors::kRowFill));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
-  box.Padding(Thickness{12, 12, 12, 12});
+  box.Padding(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12});
   box.Child(grid);
   return box;
 }
@@ -449,7 +449,7 @@ FrameworkElement MakeClaimedBanner(urnet::SnClaimStatusResult const& status) {
   Border box;
   box.Background(colors::MakeBrush(colors::WithAlpha(colors::kUrGreen, 0x1F)));
   box.CornerRadius(CornerRadius{8, 8, 8, 8});
-  box.Padding(Thickness{12, 8, 12, 8});
+  box.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   box.Child(grid);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(box, sentence);
   return box;

@@ -1420,6 +1420,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretSave.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\RemovedDeletions.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\HiddenTexts.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirm.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsToConfirmScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
@@ -1491,6 +1492,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SkillLibrary.h" />
     <ClInclude Include="Sidecar\Areas\Settings\RemovedDeletions.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\HiddenTexts.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsToConfirm.h" />
   </ItemGroup>
 

@@ -4657,7 +4657,7 @@ Border PointsPaneRow(double padY) {
   Border row;
   row.BorderBrush(colors::BorderBrush());
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  row.Padding(ThicknessHelper::FromLengths(12, padY, 12, padY));
+  row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, padY, urnw::kit::kPaneInset, padY));
   return row;
 }
 

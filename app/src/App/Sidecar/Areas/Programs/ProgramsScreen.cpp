@@ -235,27 +235,32 @@ class ProgramsScreen final : public ControllerScreen<Controller, Snapshot> {
     // where any other came from is on its own page
     if (program.kind == urnet::SidecarProgramKindImport) facts.push_back(FromWords(program.kind, program.source));
     // no agents and no spend say nothing of a program that isn't running
-    if (running) facts.push_back(AgentsWords(program));
+    if (running && !program.not_checked) facts.push_back(AgentsWords(program));
     if (program.has_spend_today && (running || 0 < program.spend_today_nano_usd)) {
       facts.push_back(Say("programs_row_spend_today", SpentIn(program.spend_today_nano_usd)));
     }
-    facts.push_back(NextRunWords(program.schedule_paused, program.next_run_at_millis));
+    facts.push_back(program.not_checked ? hstring{}
+                                        : NextRunWords(program.schedule_paused, program.next_run_at_millis));
     if (0 < program.problem_count) {
       facts.push_back(Say("bot_sessions_group_count", std::wstring(Loc("programs_open_problems")), CountIn(program.problem_count)));
     }
-    if (status.state != urnet::SidecarWorkRun) facts.push_back(ProgressWords(status));
-    return {.key = id,
-            .title = name,
-            .supporting = FactsLine(facts),
-            .end = program.making == urnet::SidecarProgramActStop ? kit::End::Busy(Loc("bot_run_stop"))
-                                                                  : kit::End::Menu(MenuOf(program)),
-            .press = [this, id] { context().open({"T14", id}); },
-            .under = WorkUnder(
-                status, name,
-                [this, id, run = program.run_id] {
-                  context().open({"T25", ArgumentOf({std::string(kProgramRoute), id, run})});
-                },
-                [this, run = program.run_id, name = program.name] { opener_.Open(run, name); })};
+    if (status.state != urnet::SidecarWorkRun && !program.not_checked) facts.push_back(ProgressWords(status));
+    // it says why it is off where its activity would stand
+    if (program.not_checked) facts.push_back(Loc("programs_not_checked"));
+    kit::Row row{.key = id,
+                 .title = name,
+                 .supporting = FactsLine(facts),
+                 .end = program.making == urnet::SidecarProgramActStop ? kit::End::Busy(Loc("bot_run_stop"))
+                                                                       : kit::End::Menu(MenuOf(program)),
+                 .press = [this, id] { context().open({"T14", id}); },
+                 .under = WorkUnder(
+                     status, name,
+                     [this, id, run = program.run_id] {
+                       context().open({"T25", ArgumentOf({std::string(kProgramRoute), id, run})});
+                     },
+                     [this, run = program.run_id, name = program.name] { opener_.Open(run, name); })};
+    if (program.not_checked) row.under = {};
+    return row;
   }
 
   std::vector<kit::Action> MenuOf(const Program& program) {
@@ -314,6 +319,9 @@ void AddProgramList(Areas& areas, std::shared_ptr<RunLink> link) {
   Snapshot offline = SamplePrograms(SampleCount::Few);
   offline.read = SampleRead(urnet::SidecarReadContent, "offline");
   add("programs.list-offline", offline);
+  auto off = SamplePrograms(SampleCount::Few);
+  if (off.rows && !off.rows->empty()) off.rows->front().not_checked = true;
+  add("programs.list-not-checked", off);
   add("programs.list-goapps", SamplePrograms(SampleCount::Few), SampleGoApps(SampleCount::Few));
   add("programs.list-goapps-medium", SamplePrograms(SampleCount::Few), SampleGoApps(SampleCount::Some));
   add("programs.list-goapps-long", SamplePrograms(SampleCount::Many), SampleGoApps(SampleCount::Few));

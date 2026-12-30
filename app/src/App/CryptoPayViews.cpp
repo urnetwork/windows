@@ -1083,7 +1083,7 @@ StackPanel CryptoAccountRows::Build() {
 
   // a plan paid once in crypto: nothing renews it, nothing cancels it
   state.doesNotRenewRow = Border();
-  state.doesNotRenewRow.Padding(Thickness{12, 8, 12, 8});
+  state.doesNotRenewRow.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   state.doesNotRenewRow.BorderBrush(colors::BorderBrush());
   state.doesNotRenewRow.BorderThickness(Thickness{0, 0, 0, 1});
   state.doesNotRenewRow.Child(MakeText(Loc("crypto_does_not_renew"), 13, colors::MutedBrush(), true));
@@ -1094,7 +1094,7 @@ StackPanel CryptoAccountRows::Build() {
   // and there is nothing to manage, cancel or pay (Manage Subscription stays
   // hidden: ShowsManageSubscription)
   state.giftRow = Border();
-  state.giftRow.Padding(Thickness{12, 8, 12, 8});
+  state.giftRow.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   state.giftRow.BorderBrush(colors::BorderBrush());
   state.giftRow.BorderThickness(Thickness{0, 0, 0, 1});
   state.giftRow.Child(MakeText(Loc("gift_does_not_renew"), 13, colors::MutedBrush(), true));
@@ -1107,7 +1107,7 @@ StackPanel CryptoAccountRows::Build() {
   state.termNotice.Severity(InfoBarSeverity::Warning);
   state.termNotice.IsClosable(false);
   state.termNotice.IsOpen(false);
-  state.termNotice.Margin(Thickness{12, 8, 12, 8});
+  state.termNotice.Margin(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   Button renew;
   renew.Content(winrt::box_value(Loc("crypto_term_renew")));
   automation::AutomationProperties::SetAutomationId(renew, L"acceptance.account.crypto-renew");

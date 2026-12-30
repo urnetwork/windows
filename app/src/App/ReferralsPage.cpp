@@ -77,7 +77,7 @@ void ReferralsPage::Build() {
   } catch (...) {
   }
   Border cardBox;
-  cardBox.Padding(ThicknessHelper::FromLengths(12, 12, 12, 4));
+  cardBox.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 4));
   StackPanel cardPanel;
   cardPanel.Spacing(8);
   card_.Build(cardPanel, animations);

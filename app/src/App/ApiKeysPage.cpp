@@ -83,7 +83,7 @@ TextBlock MakeLine(std::string const& text, wchar_t const* style, std::string co
 // Prose on the pane's rhythm: the row inset and hairline, wrapping allowed.
 TextBlock AppendProse(Panel const& host, hstring const& text, Media::Brush const& brush) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   TextBlock prose;
@@ -197,7 +197,7 @@ void ApiKeyCreateSheet::Build(XamlRoot const& root) {
   keyFrame.BorderBrush(colors::BorderBrush());
   keyFrame.BorderThickness(ThicknessHelper::FromUniformLength(1));
   keyFrame.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  keyFrame.Padding(ThicknessHelper::FromUniformLength(12));
+  keyFrame.Padding(ThicknessHelper::FromUniformLength(urnw::kit::kPaneInset));
   keyText_ = TextBlock();
   keyText_.FontFamily(Media::FontFamily(L"Consolas"));
   keyText_.FontSize(14);
@@ -430,7 +430,7 @@ void ApiKeysPage::Build() {
   // the intro and the API reference, then Create, above the list
   auto host = w_.ApiKeysIntroHost();
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   StackPanel intro;
@@ -625,7 +625,7 @@ void ApiKeysPage::RenderBody(apikeys::View const& view) {
 void ApiKeysPage::AppendRow(Panel const& host, apikeys::Row const& row) {
   Border box;
   box.MinHeight(kRowMinHeight);
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
 

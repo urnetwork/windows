@@ -198,6 +198,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
       if (const hstring asOf = AsOf(snapshot->as_of_millis); !asOf.empty()) items.push_back(NoteItem("as-of", asOf));
     }
     if (!snapshot->has_policy) items.push_back(NoteItem("default", Loc("team_roles_default_policy")));
+    if (snapshot->taken) AddTaken(items, *snapshot->taken);
     AddStart(items, *snapshot);
     AddWaiting(items, *snapshot);
     items.push_back({.key = "check-card",
@@ -245,6 +246,46 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
             .supportingLines = kRuleLineCount,
             .end = kit::End::Go(),
             .press = [this, key = rule.key] { OpenOver(Over::Rule, key); }};
+  }
+
+  // Rules that this device took over without having checked every change before them: what
+  // they allow more is said before the button that says they were seen, which changes none.
+  void AddTaken(std::vector<kit::Item>& items, const urnet::SidecarTeamRulesTaken& taken) {
+    items.push_back({.key = "taken-title", .part = kit::SectionTitle{Loc("team_rules_taken_title")}});
+    items.push_back(NoteItem("taken-body", taken.before_millis == 0
+                                               ? Loc("team_rules_taken_body_unknown")
+                                               : Say("team_rules_taken_body", InSentence(DayText(taken.before_millis)))));
+    if (taken.signed_by) {
+      const hstring name = taken.signed_by->recovery ? Loc("team_change_recovery") : SubjectName(*taken.signed_by);
+      items.push_back(NoteItem("taken-signed", Say("team_rules_taken_signed", InSentence(name),
+                                                   InSentence(DayText(taken.taken_millis)))));
+    }
+    kit::Group gains;
+    for (const auto& effect : ValuesOf(taken.gains)) {
+      gains.rows.push_back({.key = "taken-gain-" + std::to_string(gains.rows.size()),
+                            .title = SubjectNames(effect.who, effect.who_count),
+                            .whole = true,
+                            .supporting = EffectWords(effect)});
+    }
+    if (!taken.compared) {
+      items.push_back(NoteItem("taken-unknown", Loc("team_rules_taken_unknown")));
+    } else if (gains.rows.empty()) {
+      items.push_back(NoteItem("taken-same", Loc("team_rules_taken_same")));
+    } else {
+      items.push_back(NoteItem("taken-more", Loc("team_rules_taken_more")));
+      items.push_back({.key = "taken-gains", .part = std::move(gains)});
+      if (0 < taken.more_gain_count) {
+        items.push_back(NoteItem("taken-more-count", Say("team_rules_effects_more", taken.more_gain_count)));
+      }
+    }
+    if (taken.step_id == urnet::SidecarTeamRulesTakenFailed) {
+      items.push_back(NoteItem("taken-failed", Loc("team_rules_taken_failed")));
+    }
+    items.push_back(
+        {.key = "taken-seen",
+         .part = kit::Actions{{{.label = Loc("team_rules_taken_seen"),
+                                .run = [this, key = taken.key] { Act([key](const Controller& c) { c.seeRulesTaken(key); }); },
+                                .busy = taken.step_id == urnet::SidecarTeamRulesTakenWorking}}}});
   }
 
   // A Team follows the policy that every Team has until it takes one of its own, and only
@@ -1227,6 +1268,27 @@ void AddTeamRules(Areas& areas) {
                             .at = {{kTeam, ""}, {kTeamRules, ""}}});
   };
   add("team-rules", Sample());
+  Snapshot taken = Sample();
+  taken.taken = urnet::SidecarTeamRulesTaken{};
+  taken.taken->key = "7";
+  taken.taken->before_millis = 1'790'000'000'000;
+  taken.taken->taken_millis = 1'796'000'000'000;
+  taken.taken->signed_by = urnet::SidecarTeamAccessSubject{};
+  taken.taken->signed_by->device_id = "d3";
+  taken.taken->signed_by->device_name = "Workstation";
+  taken.taken->compared = true;
+  urnet::SidecarTeamRulesEffect gain;
+  gain.kind_id = urnet::SidecarTeamRulesEffectOwn;
+  gain.who = urnet::SidecarTeamAccessSubjectList{*taken.taken->signed_by};
+  gain.who_count = 1;
+  taken.taken->gains = urnet::SidecarTeamRulesEffectList{gain};
+  add("team-rules-taken", taken);
+  taken.taken->compared = false;
+  taken.taken->before_millis = 0;
+  taken.taken->signed_by.reset();
+  taken.taken->gains.reset();
+  taken.taken->step_id = urnet::SidecarTeamRulesTakenFailed;
+  add("team-rules-taken-unknown", std::move(taken));
   Snapshot waits = Sample();
   waits.waiting = std::vector<Waiting>{SampleWaiting()};
   waits.own_sessions->state_id = urnet::SidecarTeamOwnSessionsSome;

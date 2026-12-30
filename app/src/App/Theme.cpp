@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <exception>
+#include <limits>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -340,6 +341,10 @@ using winrt::Microsoft::UI::Xaml::Application;
 using winrt::Microsoft::UI::Xaml::CornerRadius;
 using winrt::Microsoft::UI::Xaml::DependencyObject;
 using winrt::Microsoft::UI::Xaml::DependencyProperty;
+using winrt::Microsoft::UI::Xaml::FocusState;
+using winrt::Microsoft::UI::Xaml::HorizontalAlignment;
+using winrt::Microsoft::UI::Xaml::VerticalAlignment;
+using winrt::Microsoft::UI::Xaml::Visibility;
 using winrt::Microsoft::UI::Xaml::Style;
 using winrt::Microsoft::UI::Xaml::TextWrapping;
 
@@ -357,6 +362,54 @@ void DressTitle(Controls::ContentDialog const& dialog) {
   title.Text(words.Value());
   Automation::AutomationProperties::SetName(dialog, words.Value());
   dialog.Title(title);
+}
+
+FrameworkElement Named(DependencyObject const& under, wchar_t const* name) {
+  const int32_t count = Media::VisualTreeHelper::GetChildrenCount(under);
+  for (int32_t i = 0; i < count; ++i) {
+    const auto child = Media::VisualTreeHelper::GetChild(under, i);
+    if (auto element = child.try_as<FrameworkElement>(); element && element.Name() == name) return element;
+    if (auto found = Named(child, name)) return found;
+  }
+  return nullptr;
+}
+
+// Side by side the buttons have one height. Where a label doesn't fit on one line
+// they stand one over the other, the primary on top; the platform's order stays.
+void FitButtons(Controls::ContentDialog const& dialog) {
+  const auto space = Named(dialog, L"CommandSpace").try_as<Controls::Grid>();
+  if (!space) return;
+  dialog.UpdateLayout();
+  std::vector<Controls::Button> buttons;
+  bool cut = false;
+  for (wchar_t const* name : {L"PrimaryButton", L"SecondaryButton", L"CloseButton"}) {
+    const auto button = Named(space, name).try_as<Controls::Button>();
+    if (!button || button.Visibility() != Visibility::Visible) continue;
+    button.VerticalAlignment(VerticalAlignment::Stretch);
+    const float given = static_cast<float>(button.ActualWidth());
+    button.Measure({std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()});
+    cut |= 0 < given && given + 0.5f < button.DesiredSize().Width;
+    button.InvalidateMeasure();
+    buttons.push_back(button);
+  }
+  if (!cut || buttons.size() < 2) return;
+  // a button that leaves the tree loses the focus, and with it Enter and Escape
+  const auto focused =
+      winrt::Microsoft::UI::Xaml::Input::FocusManager::GetFocusedElement(dialog.XamlRoot()).try_as<Controls::Button>();
+  // out of the template's columns: its states set each button's column
+  Controls::StackPanel stack;
+  stack.Spacing(8);
+  for (auto const& button : buttons) {
+    uint32_t at = 0;
+    if (space.Children().IndexOf(button, at)) space.Children().RemoveAt(at);
+    button.HorizontalAlignment(HorizontalAlignment::Stretch);
+    stack.Children().Append(button);
+  }
+  Controls::Grid::SetColumnSpan(stack, 5);
+  space.Children().Append(stack);
+  for (auto const& button : buttons) {
+    if (button == focused) button.Focus(FocusState::Programmatic);
+  }
 }
 
 // Every dialog's shape (DESIGNSTYLE "Surfaces", "Buttons"): the sheet's fill alone,
@@ -386,6 +439,9 @@ void DressDialog(Controls::ContentDialog const& dialog) {
   style(Controls::ContentDialog::SecondaryButtonStyleProperty(), L"UrDialogSecondaryButtonStyle");
   style(Controls::ContentDialog::CloseButtonStyleProperty(), L"UrDialogSecondaryButtonStyle");
   DressTitle(dialog);
+  dialog.Opened([](Controls::ContentDialog const& opened, Controls::ContentDialogOpenedEventArgs const&) {
+    FitButtons(opened);
+  });
   dialog.RegisterPropertyChangedCallback(Controls::ContentDialog::TitleProperty(),
                                          [](DependencyObject const& sender, DependencyProperty const&) {
                                            if (auto changed = sender.try_as<Controls::ContentDialog>())

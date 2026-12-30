@@ -488,7 +488,7 @@ void HotspotProxySheet::RenderDeviceRows() {
       drawn.button = Button();
       drawn.button.HorizontalAlignment(HorizontalAlignment::Stretch);
       drawn.button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-      drawn.button.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+      drawn.button.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
       Grid grid;
       ColumnDefinition grow;
       grow.Width(GridLength{1, GridUnitType::Star});

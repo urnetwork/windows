@@ -304,7 +304,7 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 	constants := killSwitchNoticeConstants(t, connect)
 	for name, want := range map[string]string{
 		"kKillSwitchNoticeHeaderHeight":  "40",
-		"kKillSwitchNoticeHeaderPadding": "12",
+		"kKillSwitchNoticeHeaderPadding": "urnw::kit::kPaneInset",
 	} {
 		if constants[name] != want {
 			t.Errorf("ConnectPage.cpp %s = %q, want %s", name, constants[name], want)
@@ -318,8 +318,8 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 		t.Error("App.xaml's UrPaneHeaderHeight is no longer 40: update kKillSwitchNoticeHeaderHeight")
 	}
 	header := regexp.MustCompile(`(?s)<Style x:Key="UrPaneHeaderStyle".*?</Style>`).FindString(styles)
-	if !strings.Contains(header, `<Setter Property="Padding" Value="12,0" />`) {
-		t.Error("App.xaml's UrPaneHeaderStyle padding is no longer 12,0: update kKillSwitchNoticeHeaderPadding")
+	if !strings.Contains(header, `<Setter Property="Padding" Value="{StaticResource UrPaneInset}" />`) {
+		t.Error("App.xaml's UrPaneHeaderStyle padding is no longer the pane's inset: update kKillSwitchNoticeHeaderPadding")
 	}
 }
 

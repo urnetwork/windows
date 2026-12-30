@@ -12,6 +12,7 @@
 #include "Localization.h"  // urnw::Plural
 #include "PageContext.h"   // pages::Loc
 #include "UrColors.h"
+#include "UrComponents.h"  // kit::kPaneInset
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;
@@ -89,7 +90,7 @@ void IpFamilyStatusRow::BuildVisuals(Grid const& host) {
   // panel, and NOT a Button: there is nothing to open from here, so there must
   // be nothing that looks pressable. Three equal columns.
   root_ = Grid();
-  root_.Padding(Thickness{12, 8, 12, 8});
+  root_.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   root_.HorizontalAlignment(HorizontalAlignment::Stretch);
   root_.ColumnSpacing(kColumnSpacing);
   for (int i = 0; i < 3; ++i) {

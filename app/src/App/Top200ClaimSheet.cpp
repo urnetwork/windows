@@ -186,7 +186,7 @@ void Top200ClaimSheet::BuildClaim() {
   commandBox_ = Border();
   commandBox_.Background(colors::SheetCardBrush());
   commandBox_.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  commandBox_.Padding(Thickness{12, 8, 12, 8});
+  commandBox_.Padding(Thickness{urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8});
   commandBox_.Child(commandText_);
   children.Append(commandBox_);
 

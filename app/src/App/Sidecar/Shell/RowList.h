@@ -69,6 +69,14 @@ class RowList {
   kit::FrameworkElement root() const { return list_->root(); }
   kit::WindowedList& view() { return *list_; }
 
+  // A section of a few rows after the list's last, under `title`: it is there once
+  // nothing older is left to load. Set it before Show.
+  void SetTail(const kit::hstring& title, std::vector<kit::Row> rows) {
+    tailTitle_ = title;
+    tail_ = std::move(rows);
+    ++tailVersion_;
+  }
+
   // A snapshot's list and the rows that come with it.
   template <class List, class Rows>
   void Show(const std::optional<List>& list, const std::optional<Rows>& rows) {
@@ -81,6 +89,11 @@ class RowList {
                      .version = reinterpret_cast<uintptr_t>(row.get()),
                      .group = draws_.group ? draws_.group(*row) : std::string(),
                      .title = draws_.title ? draws_.title(*row) : kit::hstring{}});
+    }
+    if (!(list->has_older || list->older == "loading" || list->older == "failed")) {
+      for (const auto& row : tail_) {
+        ids.push_back({.key = row.key, .version = tailVersion_, .group = "tail", .title = tailTitle_});
+      }
     }
     list_->Show(ids, {.hasMore = list->has_older || list->older == "loading", .failed = list->older == "failed"},
                 {.hasMore = list->has_newer || list->newer == "loading", .failed = list->newer == "failed"});
@@ -111,6 +124,7 @@ class RowList {
 
  private:
   kit::Row RowAt(size_t index) const {
+    if (window_.rows().size() <= index) return tail_[index - window_.rows().size()];
     kit::Row row = draws_.row(At(index));
     if (!marked_.empty() && row.key == marked_) row.selected = true;
     return row;
@@ -119,6 +133,9 @@ class RowList {
   const Draws draws_;
   std::string marked_;
   ListWindow<RowT> window_;
+  kit::hstring tailTitle_;
+  std::vector<kit::Row> tail_;
+  uintptr_t tailVersion_ = 0;
   const std::shared_ptr<kit::WindowedList> list_;
 };
 

@@ -35,10 +35,11 @@ namespace {
 constexpr int kNoticeRow = 0;
 constexpr int kUpdateRow = 1;
 constexpr int kLimitRow = 2;
-constexpr int kMigrationRow = 3;
-constexpr int kUnlockRow = 4;
-constexpr int kDestinationBarRow = 5;
-constexpr int kContentRow = 6;
+constexpr int kReadableRow = 3;
+constexpr int kMigrationRow = 4;
+constexpr int kUnlockRow = 5;
+constexpr int kDestinationBarRow = 6;
+constexpr int kContentRow = 7;
 
 // a tab's icon, and the one that fills the empty side of a list
 constexpr double kIconSize = 20;
@@ -67,6 +68,16 @@ std::optional<Section> SectionOfItem(const IInspectable& item) {
   const auto element = item.try_as<xaml::FrameworkElement>();
   if (!element) return std::nullopt;
   return SectionOf(Narrow(winrt::unbox_value_or<hstring>(element.Tag(), L"")));
+}
+
+// Where the account's sign-in is kept readable, and what mends it.
+hstring ReadableSignInWords(const urnet::SidecarDaemonReadableSignIn& signIn) {
+  if (signIn.kind_id == urnet::SidecarDaemonReadableSignInApp) return Loc("readable_sign_in_app");
+  const std::wstring browser =
+      InSentence(signIn.browser.empty() ? Loc("readable_sign_in_browser") : NameText(signIn.browser));
+  if (signIn.off) return Say("readable_sign_in_extension_off", browser);
+  if (signIn.clean_version.empty()) return Say("readable_sign_in_extension", browser);
+  return Say("readable_sign_in_extension_version", browser, InSentence(signIn.clean_version));
 }
 
 }  // namespace
@@ -213,6 +224,8 @@ void SidecarShell::BuildContent() {
   place(updateLine_->root(), kUpdateRow, 0, 2);
   limitLine_ = std::make_unique<TopLine>();
   place(limitLine_->root(), kLimitRow, 0, 2);
+  readableLines_ = controls::StackPanel();
+  place(readableLines_, kReadableRow, 0, 2);
   migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId, bool ofMove) {
     const auto self = weak.lock();
     if (!self) return;
@@ -387,6 +400,7 @@ std::string SidecarShell::End() {
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {updateLine_->root().as<xaml::UIElement>(), limitLine_->root().as<xaml::UIElement>(),
+        readableLines_.as<xaml::UIElement>(),
         migrationBar_->root().as<xaml::UIElement>(),
         unlockBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
         screens_.as<xaml::UIElement>(), listLine_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
@@ -751,8 +765,31 @@ void SidecarShell::ShowLines() {
   // the network has as many devices connected as its plan allows, so this one isn't
   const auto limit = Snapshot().device_limit;
   limitLine_->Say(LimitText(limit), limit ? "device_limit" : "");
+  ShowReadableSignIns();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   ShowUnlock();
+}
+
+// A line for each, which nobody can put away: it goes once that one is repaired.
+void SidecarShell::ShowReadableSignIns() {
+  const auto& signIns = host_.daemon().readableSignIns;
+  const auto lines = readableLines_.Children();
+  while (signIns.size() < readable_.size()) {
+    readable_.pop_back();
+    lines.RemoveAtEnd();
+  }
+  while (readable_.size() < signIns.size()) {
+    readable_.push_back(std::make_unique<TopLine>());
+    readable_.back()->SetAction(
+        kit::Action{.label = Loc("readable_sign_in_check"), .run = [weak = weak_from_this()] {
+                      if (const auto self = weak.lock()) self->host_.CheckSignIns();
+                    }});
+    lines.Append(readable_.back()->root());
+  }
+  for (size_t i = 0; i < signIns.size(); ++i) {
+    // said once to a screen reader, until it is another one
+    readable_[i]->Say(ReadableSignInWords(signIns[i]), signIns[i].kind_id + "\n" + signIns[i].browser);
+  }
 }
 
 void SidecarShell::ShowUnlock() { unlockBar_->Show(host_.daemon(), destination_.screen.empty()); }

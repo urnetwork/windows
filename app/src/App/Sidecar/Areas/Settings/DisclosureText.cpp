@@ -34,11 +34,15 @@ void AddDisclosure(std::vector<kit::Item>& items, const urnet::SidecarDisclosure
     items.push_back({.key = "private-title", .part = kit::SectionTitle{Loc("bot_run_private")}});
     AddLines(items, "private", *text.private_);
   }
+  // the id of the yes for a service that may not get what a session read names nothing a
+  // person knows
+  const hstring named = text.id.starts_with("limited:")
+                            ? hstring{}
+                            : Say("support_notice_version", InSentence(text.id), text.text_version);
   items.push_back(
       {.key = "edition",
        .part = kit::Note{FactsLine(
-           {Say("support_notice_version", InSentence(text.id), text.text_version),
-            Say("settings_auto_approval_revision", InSentence(text.locale), text.text_revision)})}});
+           {named, Say("settings_auto_approval_revision", InSentence(text.locale), text.text_revision)})}});
 }
 
 std::string DisclosureKey(const urnet::SidecarDisclosureText& text) {

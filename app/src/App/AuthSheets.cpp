@@ -127,7 +127,7 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   gridFrame.BorderBrush(colors::BorderBrush());
   gridFrame.BorderThickness(ThicknessHelper::FromUniformLength(1));
   gridFrame.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  gridFrame.Padding(ThicknessHelper::FromUniformLength(12));
+  gridFrame.Padding(ThicknessHelper::FromUniformLength(urnw::kit::kPaneInset));
 
   Grid grid;
   grid.ColumnSpacing(8);

@@ -95,6 +95,7 @@ HostView DesktopHost::getSnapshot() const {
     view.daemon.inApp = hold.in_app;
     view.daemon.signedOutStorage = hold.signed_out_storage;
     view.daemon.passNeeded = hold.pass_needed;
+    if (hold.readable_sign_ins) view.daemon.readableSignIns = *hold.readable_sign_ins;
     if (0 < hold.retry_after_seconds) {
       const auto until = std::chrono::system_clock::now() + std::chrono::seconds(hold.retry_after_seconds);
       view.daemon.retryAtMillis =
@@ -241,6 +242,12 @@ void SidecarHost::Do(const std::string& actionId) {
   } else if (actionId == kUnlock) {
     Unlock(nullptr);
   }
+}
+
+void SidecarHost::CheckSignIns() {
+  holder_.Act([daemon = daemon().daemon](const DesktopHost&) {
+    if (daemon) daemon->retry();
+  });
 }
 
 void SidecarHost::Unlock(std::shared_ptr<const settings::SecretBytes> pass) {

@@ -22,6 +22,7 @@
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Settings/HiddenTexts.h"
 #include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ConnectionsScreen.h"
@@ -89,9 +90,11 @@ class RunScreen final : public Screen {
                        return IsStoppingJob(view_.run->acts, jobId) ? ThreadLinks::JobStop::Asked
                                                                     : ThreadLinks::JobStop::Offered;
                      },
-                 .stopJob = [this](const std::string& jobId) {
-                   OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
-                 }}),
+                 .stopJob =
+                     [this](const std::string& jobId) {
+                       OnRun([jobId](const RunController& c) { c.stopJob(jobId); });
+                     },
+                 .review = [this](const std::string& entryIds) { hidden_.Open(entryIds); }}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
@@ -108,7 +111,14 @@ class RunScreen final : public Screen {
                 if (std::exchange(short_, isShort) != isShort || otherLow) DrawLead();
               }),
         sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
-               [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
+               [this](const std::string& sheet) { OnSheetLeft(sheet); }),
+        hidden_(
+            root(), context,
+            [this](auto open, auto draw) -> settings::HiddenTextsSheet::Holder& {
+              return Hold<settings::HiddenTexts, settings::HiddenTextsSnapshot>(std::move(open), std::move(draw));
+            },
+            [this](kit::Question question) { return Ask(std::move(question)); },
+            [this] { OnThread([](const ThreadController& c) { c.refresh(); }); }) {
     page().SetHead(head_.title());
     talk_.AddOver(head_.line());
     talk_.AddOver(work_.root());
@@ -270,6 +280,12 @@ class RunScreen final : public Screen {
     if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
     Draw();
+    if (sample.sheet == "hidden-text") {
+      urnet::SidecarHiddenTextsSnapshot one = settings::SampleHiddenTexts();
+      one.one_message = true;
+      one.rows = urnet::SidecarHiddenTextsRowList{ValuesOf(one.rows).front()};
+      hidden_.ShowSample(one);
+    }
     if (!sample.writes.empty()) Write(sample.writes);
   }
 
@@ -562,6 +578,8 @@ class RunScreen final : public Screen {
     bool running = false;
     bool older_unavailable = false;
     bool incomplete = false;
+    // the removed devices whose part nobody checked
+    std::vector<std::string> notChecked;
     // what the person said that the run has not taken yet, from a core that can't give one back
     std::vector<std::string> waits;
     // the same one by one, from one that can
@@ -587,11 +605,14 @@ class RunScreen final : public Screen {
       output = thread.output->key + "\n" + thread.output->state + "\n" + std::to_string(thread.output->offset) + "\n" +
                std::to_string(thread.output->next_offset);
     }
+    std::vector<std::string> notChecked;
+    for (const auto& one : ValuesOf(thread.not_checked)) notChecked.push_back(one.device_id + "\n" + one.device_name);
     return {.read = thread.read ? thread.read->state + "\n" + thread.read->stale : std::string(),
             .follow = thread.follow,
             .running = thread.running,
             .older_unavailable = thread.older_unavailable,
             .incomplete = thread.incomplete,
+            .notChecked = std::move(notChecked),
             .waits = std::move(waits),
             .queued = QueuedEdition(thread.queued),
             .waiting = std::move(waiting),
@@ -674,6 +695,12 @@ class RunScreen final : public Screen {
       items.push_back({.key = "trimmed", .part = kit::Note{Loc("bot_run_trimmed")}});
     } else if (view_.thread && view_.thread->incomplete) {
       items.push_back({.key = "incomplete", .part = kit::Note{Loc("bot_run_incomplete")}});
+    }
+    if (view_.thread) {
+      for (const auto& one : ValuesOf(view_.thread->not_checked)) {
+        items.push_back({.key = "not-checked-" + one.device_id,
+                         .part = kit::Note{Say("thread_not_checked", InSentence(one.device_name))}});
+      }
     }
     AddWeekly(items);
     thread_.ShowHead(std::move(items));
@@ -1346,6 +1373,7 @@ class RunScreen final : public Screen {
   settings::SettingsWaiting::Listening waiting_;
   // last, so they close while what they draw still stands
   OneSheet sheet_;
+  settings::HiddenTextsSheet hidden_;
   TiersOverAct tiers_;
 };
 
