@@ -788,7 +788,7 @@ void SettingsPage::BuildAdvancedFoldSection(Panel const& host) {
 // whenever the pane is folded, so the two read as one About block.
 void SettingsPage::BuildVersionFoldSection(Panel const& host) {
   auto card = Card(host);
-  versionValueFold_ = ValueRow(card, Loc("version_info"));
+  versionValueFold_ = CopyVersionRow(card);
   // the build's own stamp (Common/Version.h), verbatim - see the primary
   BuildAppVersionRow(card);
   updateStateValueFold_ = ValueRow(card, Loc("update"));
@@ -1280,7 +1280,7 @@ void SettingsPage::BuildVersionSection(Panel const& host) {
   // a 28px strip repeating it read as a stutter - the same reason the
   // leaderboard has no panel heading under its destination title.
   auto card = Card(host);
-  versionValue_ = ValueRow(card, Loc("version_info"));
+  versionValue_ = CopyVersionRow(card);
   // The build's own stamp (Common/Version.h), distinct from the SDK row above:
   // release tags, the update banner and the VERSIONINFO resource all speak this
   // exact string, so About must show it verbatim. "0.0.0-dev" outside CI is the
@@ -1314,6 +1314,19 @@ void SettingsPage::BuildVersionSection(Panel const& host) {
   // check fired before this destination was ever opened) must not be lost to
   // having arrived early. Same bind-then-replay shape as the window's.
   ApplyUpdateCheck(urnw::pages::Updates().Current());
+}
+
+// The version row a report of a problem can be copied from: Copy beside the
+// value, as the client id row has, and it copies the value the row shows. The
+// App version row below it opens the release note with its press.
+TextBlock SettingsPage::CopyVersionRow(Panel const& card) {
+  Button copy{nullptr};
+  TextBlock value = ValueActionRow(card, Loc("version_info"), Loc("copy"), copy);
+  copy.Click([this, value](auto const&, auto const&) {
+    CopyToClipboard(winrt::to_string(value.Text()));
+    snackbar_.Show(Loc("copied"), InfoBarSeverity::Success);
+  });
+  return value;
 }
 
 // THE APP VERSION opens the release note the app bundles, as tapping the
