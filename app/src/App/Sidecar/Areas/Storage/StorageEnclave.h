@@ -1,7 +1,6 @@
 // The network's storage in an enclave of the person's own that is locked, or has to be left
 // by a day: one line with one button on the Bot's first page, on Storage, and on the page of
-// a move that waits for it. It can't be put away, and it draws nothing where there is nothing
-// to say.
+// a move. It can't be put away, and it draws nothing where there is nothing to say.
 //
 // UI thread only.
 //
@@ -29,7 +28,7 @@ struct EnclaveActs {
   std::function<void()> unlock;
   std::function<void()> signIn;
   std::function<void()> cancelSignIn;
-  // the move to another of the person's devices
+  // The move to another of the person's devices. Empty on the page of a move.
   std::function<void()> move;
   // the computer's own page
   std::function<void(const std::string& key)> machine;

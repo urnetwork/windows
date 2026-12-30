@@ -59,6 +59,7 @@ class FakeSession : public EmailChangeSession {
     confirms.push_back(currentCode + "|" + newCode + "|" + newEmail);
     pendingConfirm = std::move(done);
   }
+  void ReadEmail(std::function<void(std::string)> done) override { pendingEmail = std::move(done); }
   void Cancel() override { ++cancels; }
 
   void AnswerSend(SendAnswer answer) {
@@ -71,12 +72,18 @@ class FakeSession : public EmailChangeSession {
     pendingConfirm = nullptr;
     if (done) done(std::move(answer));
   }
+  void AnswerEmail(std::string email) {
+    auto done = std::move(pendingEmail);
+    pendingEmail = nullptr;
+    if (done) done(std::move(email));
+  }
 
   std::vector<std::string> sends;
   std::vector<std::string> confirms;
   int cancels = 0;
   std::function<void(SendAnswer)> pendingSend;
   std::function<void(ConfirmAnswer)> pendingConfirm;
+  std::function<void(std::string)> pendingEmail;
 };
 
 struct Harness {
@@ -327,6 +334,60 @@ void TestAConfirmationWhoseOutcomeIsUnknownKeepsTheCodes() {
   Check(h.flow->CanConfirm(), "the codes may go again");
 }
 
+// The first confirmation changed the email and its answer was lost. The next is told that no change waits, and the sheet
+// said that the change ended: the account's email decides now.
+void TestAnEmailThatALostConfirmationChangedIsNotCalledEnded() {
+  ConfirmAnswer noChange;
+  noChange.outcome = apierror::kRecheckNotDone;
+  noChange.hasResult = true;
+  noChange.errorCode = "no_change";
+  noChange.endsRequest = true;
+  const auto again = [&noChange](Harness& h) {
+    ToCodes(h);
+    h.flow->Confirm("111111", "222222");
+    h.session->AnswerConfirm(ConfirmUnknown(apierror::kOutcomeUnknown));
+    h.flow->Confirm("111111", "222222");
+    h.session->AnswerConfirm(noChange);
+  };
+  Harness changed;
+  again(changed);
+  Check(changed.flow->step() == Step::Codes && changed.flow->Busy() && changed.flow->line().Empty(),
+        "the sheet says nothing until the email is read");
+  changed.session->AnswerEmail("New@mail.example");
+  Check(changed.flow->step() == Step::Done && changed.flow->Email() == "New@mail.example" &&
+            !changed.flow->Busy() && changed.changed == 1,
+        "the email is the new one: the change is done");
+  Harness unread;
+  again(unread);
+  unread.session->AnswerEmail("");
+  Check(unread.flow->step() == Step::Codes && !unread.flow->Busy() &&
+            IsKey(unread.flow->line(), "email_change_confirm_outcome_unknown"),
+        "an email that can't be read: still not known");
+  unread.flow->Confirm("111111", "222222");
+  unread.session->AnswerConfirm(noChange);
+  Check(unread.flow->Busy() && unread.session->pendingEmail != nullptr, "and it is read again");
+  Harness ended;
+  again(ended);
+  ended.session->AnswerEmail("old@mail.example");
+  Check(ended.flow->step() == Step::NewEmail && IsRefusal(ended.flow->line(), "no_change") &&
+            ended.changed == 0,
+        "the old email: the change did end");
+  Harness closed;
+  again(closed);
+  closed.flow->Close();
+  closed.session->AnswerEmail("new@mail.example");
+  Check(closed.changed == 1 && closed.session->cancels == 0,
+        "the sheet closed meanwhile: the methods read the new email");
+  Harness next;
+  again(next);
+  next.session->AnswerEmail("old@mail.example");
+  ToCodes(next);
+  next.flow->Confirm("111111", "222222");
+  next.session->AnswerConfirm(noChange);
+  Check(next.flow->step() == Step::NewEmail && next.session->pendingEmail == nullptr,
+        "another change begins with nothing lost");
+}
+
 void TestAChangeStillWaitingAfterALostConfirmation() {
   Harness h;
   ToCodes(h);
@@ -430,6 +491,7 @@ int main() {
   TestARequestWhoseOutcomeIsUnknownSaysSoAndClosingCancels();
   TestAConfirmationTheRecheckFoundCompleteIsDone();
   TestAConfirmationWhoseOutcomeIsUnknownKeepsTheCodes();
+  TestAnEmailThatALostConfirmationChangedIsNotCalledEnded();
   TestAChangeStillWaitingAfterALostConfirmation();
   TestAFirstCopyStillRunningHoldsTheNextConfirmation();
   TestACallThatRanNothingSaysWhy();

@@ -34,8 +34,10 @@ static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorLate));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarStorageEnclaveErrorOtherHolder));
 static_assert(StorageEnclaveErrorKey(urnet::SidecarCloudErrorEvidence));
 
+// "" where the sentence needs a cloud or a day that this device doesn't know.
 hstring LineWords(const StorageEnclaveLine& line, const EnclaveSnapshot& now) {
   if (line.names == EnclaveNames::Nothing) return Loc(line.key);
+  if (now.cloud_id.empty() || (line.names == EnclaveNames::CloudAndDay && now.ends_at_millis == 0)) return {};
   const std::wstring cloud = InSentence(compute::CloudName(now.cloud_id));
   if (line.names == EnclaveNames::Cloud) return Say(line.key, cloud);
   return Say(line.key, cloud, InSentence(DayText(now.ends_at_millis)));
@@ -77,6 +79,7 @@ void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const
   const StorageEnclaveLine line = StorageEnclaveLineOf(now->state_id);
   if (!line.key) return;
   const hstring words = LineWords(line, *now);
+  if (words.empty()) return;
   const bool paged = now->sign_in_page_id != urnet::SidecarSignInPageNone;
 
   std::vector<kit::Action> actions;
@@ -92,7 +95,7 @@ void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const
                        .enabled = now->can_unlock && !now->is_unlocking,
                        .busy = now->is_unlocking});
   }
-  if (now->state_id == urnet::SidecarStorageEnclaveMoveOut) actions.push_back(MoveAction(acts));
+  if (acts.move && now->state_id == urnet::SidecarStorageEnclaveMoveOut) actions.push_back(MoveAction(acts));
   if (!now->machine_key.empty()) {
     actions.push_back({.label = Loc("cloud_machines_title"),
                        .run = [open = acts.machine, key = now->machine_key] { open(key); },
@@ -121,9 +124,10 @@ void AddEnclave(std::vector<kit::Item>& items, const EnclaveSnapshot* now, const
   }
   // the storage is lost with that day, so this stands under whatever else is said of it
   if (now->also_move_out) {
-    items.push_back({.key = "enclave-move-out",
-                     .part = kit::Attention{.title = LineWords(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveMoveOut), *now),
-                                            .actions = {MoveAction(acts)}}});
+    kit::Attention moves{.title = LineWords(StorageEnclaveLineOf(urnet::SidecarStorageEnclaveMoveOut), *now)};
+    if (moves.title.empty()) return;
+    if (acts.move) moves.actions.push_back(MoveAction(acts));
+    items.push_back({.key = "enclave-move-out", .part = std::move(moves)});
   }
 }
 

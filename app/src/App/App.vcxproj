@@ -1358,8 +1358,8 @@
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryAccess.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\RepositoryFoldersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
-    <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageEnclave.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageLines.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
@@ -1378,8 +1378,8 @@
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryAccess.h" />
     <ClInclude Include="Sidecar\Areas\Storage\RepositoryFolders.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
-    <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageEnclave.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\StorageLines.h" />
     <ClInclude Include="Sidecar\Areas\Storage\StorageBrought.h" />
   </ItemGroup>
   <!-- pages that Android had and this app did not -->

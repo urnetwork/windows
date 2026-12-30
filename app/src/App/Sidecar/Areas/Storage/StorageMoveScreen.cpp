@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <functional>
 #include <optional>
+#include <utility>
 
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
@@ -260,7 +261,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     });
   }
 
-  // for a preview, before the move's own: what the enclave that it waits for says
+  // for a preview, before the move's own: what the enclave of the move says
   void SampleOfEnclave(const EnclaveSnapshot& sample) { enclaveSample_ = sample; }
   // for a preview: the person pressed a button that asks once more
   void AskFirst(const std::string& actionId) {
@@ -276,14 +277,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
 
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-    if (WaitsForEnclave() && !enclave_ && !enclaveSample_) {
-      enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(OpenEnclave, [this](const EnclaveSnapshot*) {
-        ShowMove();
-        holderAsk_.Draw(root(), context(), enclave(), enclave_);
-      });
-    }
+    ReadEnclave();
     ShowMove();
-    // the question goes with the wait for the enclave
+    // the question goes with the move
     holderAsk_.Draw(root(), context(), enclave(), enclave_);
     if (!shown_) return;
     list().Show(shown_->list, shown_->rows);
@@ -305,16 +301,37 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   bool Idle() const { return shown_ && shown_->act_id.empty(); }
   SaidPlace To() const {
     const Move* move = this->move();
-    return move ? SaidPlace{PlaceName(move->to), IsHere(move->to)} : SaidPlace{};
+    return move ? SaidPlace{PlaceName(move->to), IsHere(move->to), PlaceName(move->from)} : SaidPlace{};
   }
 
-  // The storage's new computer restarted and is locked. Its own controller opens it.
-  bool WaitsForEnclave() const {
-    const Move* move = this->move();
-    return move && move->waits_for_id == urnet::SidecarStorageMoveWaitsForEnclave;
+  // The enclave that the storage moves into or out of. Its controller is opened with the first
+  // move, which reads it, and has it read once more as the move's Unlock comes: its last reading
+  // can be a minute old, from before it started again, and Unlock would stay off until the next one.
+  void ReadEnclave() {
+    const bool unlocks = OffersUnlock();
+    const bool came = !std::exchange(offersUnlock_, unlocks) && unlocks;
+    if (!move() || enclaveSample_) return;
+    if (enclave_) {
+      if (came) enclave_->Act([](const EnclaveController& c) { c.refresh(); });
+      return;
+    }
+    enclave_ = &Hold<EnclaveController, EnclaveSnapshot>(OpenEnclave, [this](const EnclaveSnapshot*) {
+      ShowMove();
+      holderAsk_.Draw(root(), context(), enclave(), enclave_);
+    });
+  }
+
+  // Whether the move has the button that unlocks it: where it waits for the storage's new computer,
+  // which restarted.
+  bool OffersUnlock() const {
+    if (!move()) return false;
+    const std::vector<SaidButton>& buttons = ValuesOf(move()->buttons);
+    return std::any_of(buttons.begin(), buttons.end(), [](const SaidButton& button) {
+      return button.action_id == urnet::SidecarStorageActionUnlockEnclave;
+    });
   }
   const EnclaveSnapshot* enclave() const {
-    if (!WaitsForEnclave()) return nullptr;
+    if (!move()) return nullptr;
     if (enclaveSample_) return &*enclaveSample_;
     return enclave_ ? enclave_->snapshot().get() : nullptr;
   }
@@ -322,12 +339,12 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     const EnclaveSnapshot* now = enclave();
     return now ? UnlockStands{now->can_unlock, now->is_unlocking} : UnlockStands{};
   }
-  // Under the move's lines: why it stays locked, and the sign-in to its cloud where this
-  // device needs one first. The button that unlocks it is the move's.
+  // Under the move's lines, whatever it waits for: one out of a locked enclave waits for a device,
+  // and nothing else here would unlock it. The button for that is the move's where it has one.
   void AddEnclaveLine(std::vector<kit::Item>& head) {
-    EnclaveActs acts = EnclaveActsOf(enclave_, [this] { context().open({"ST7", kMoveToDevice}); },
-                                     [this](const std::string& key) { context().open({"CL10", key}); });
-    acts.unlock = {};
+    EnclaveActs acts =
+        EnclaveActsOf(enclave_, {}, [this](const std::string& key) { context().open({"CL10", key}); });
+    if (OffersUnlock()) acts.unlock = {};
     AddEnclave(head, enclave(), acts);
   }
 
@@ -660,6 +677,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   std::shared_ptr<settings::AskedPage> offer_;
   // from the first time that a move here waits for its enclave
   EnclaveHolder* enclave_ = nullptr;
+  // whether the move waited for it when it was drawn last
+  bool offersUnlock_ = false;  // when the move was drawn last
   std::optional<EnclaveSnapshot> enclaveSample_;
   // last, so it closes while what it draws still stands
   SheetSlot question_;

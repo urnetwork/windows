@@ -30,6 +30,7 @@ inline constexpr const char* kErrorSignInRequired = "sign_in_required";
 inline constexpr const char* kErrorLoadFailed = "load_failed";
 inline constexpr const char* kErrorLoadMoreFailed = "load_more_failed";
 inline constexpr const char* kErrorRemoveFailed = "remove_failed";
+inline constexpr const char* kErrorRemoveUnsigned = "remove_unsigned";
 inline constexpr const char* kFilterAll = "all";
 inline constexpr const char* kFilterConnected = "connected";
 inline constexpr const char* kEmptyNoMatch = "no_match";
@@ -118,6 +119,7 @@ inline constexpr const char* kLoadFailedKey = "manage_devices_load_failed";
 inline constexpr const char* kLoadMoreFailedKey = "manage_devices_load_more_failed";
 inline constexpr const char* kSearchKey = "manage_devices_search";
 inline constexpr const char* kRemoveFailedKey = "manage_devices_remove_failed";
+inline constexpr const char* kRemoveUnsignedKey = "manage_devices_remove_unsigned";
 // the SMTP warning: its title, its words with the warning's time and when
 // another try starts to suspend the network, and the repeat's window
 inline constexpr const char* kSmtpWarningTitleKey = "hosted_proxy_smtp_warning_title";
@@ -207,6 +209,10 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
     status.offersRetry = true;
   } else if (snapshot.errorId == kErrorRemoveFailed) {
     status.lineKey = kRemoveFailedKey;
+    status.error = true;
+  } else if (snapshot.errorId == kErrorRemoveUnsigned) {
+    // another person's device, whose removal this one couldn't sign for the Team
+    status.lineKey = kRemoveUnsignedKey;
     status.error = true;
   } else if (snapshot.connectingThisDevice) {
     status.lineKey = kConnectingKey;

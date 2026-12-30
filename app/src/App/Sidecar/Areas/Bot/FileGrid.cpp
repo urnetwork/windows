@@ -671,7 +671,7 @@ void FileGrid::DrawChosen() {
 }
 
 void FileGrid::DrawLine() {
-  name_.Text(winrt::to_hstring(grid_.cell));
+  kit::SetText(name_, winrt::to_hstring(grid_.cell));
   if (!writing_) {
     filling_ = true;
     const kit::hstring input = winrt::to_hstring(grid_.input);

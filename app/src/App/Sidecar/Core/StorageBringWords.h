@@ -97,10 +97,9 @@ inline StorageCopyKey StorageCopyKeyOf(std::string_view state) {
 }
 
 // Why this device goes on apart from its network's storage, or from where that goes on
-// (SidecarStorageSnapshot's apart_id). Null for an id without words.
+// (SidecarStorageSnapshot's apart_id). Null for an id without words, and for a storage of this
+// device's own beside the network's: the first row brings its files in (owner decision 1593).
 inline const char* StorageApartKey(std::string_view apart) {
-  if (apart == "keeps_own") return "storage_apart_keeps_own";
-  if (apart == "outside") return "storage_apart_outside";
   if (apart == "signed_out") return "storage_apart_signed_out";
   if (apart == "further") return "storage_apart_further";
   if (apart == "some_left") return "storage_apart_some_left";
