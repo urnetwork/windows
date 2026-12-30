@@ -449,7 +449,7 @@ int main(int argc, char** argv) {
   if (!Contains(xaml, "x:Name=\"DeviceClockNotice\"") ||
       !Contains(xaml, "<InfoBar x:Name=\"DeviceClockNotice\" IsOpen=\"False\" IsClosable=\"False\"\n"
                       "                                         Visibility=\"Collapsed\"\n"
-                      "                                         Margin=\"12,8\" Severity=\"Informational\" />")) {
+                      "                                         Margin=\"16,8\" Severity=\"Informational\" />")) {
     Fail("no quieter banner on the connect page");
   }
   if (!Contains(windowHeader, "void NoteDeviceClock(urnw::device_clock::Snapshot const& snapshot);")) {

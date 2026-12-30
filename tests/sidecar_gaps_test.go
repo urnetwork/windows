@@ -21,8 +21,8 @@ func TestSidecarNotChecked(t *testing.T) {
 		`Loc("sessions_not_checked_title")`,
 		`Say("sessions_not_checked_body", InSentence(switching.not_checked_device_name))`,
 		`Loc("sessions_not_checked_none")`,
-		`Say("sessions_not_checked_start", DateTimeText(switching.last_checked->time_millis))`,
-		`Say("sessions_not_checked_last", DateTimeText(switching.last_checked->time_millis))`,
+		`Say("sessions_not_checked_start", InSentence(DateTimeText(switching.last_checked->time_millis)))`,
+		`Say("sessions_not_checked_last", InSentence(DateTimeText(switching.last_checked->time_millis)))`,
 		"if (switching.from_last_checked && switching.last_checked) {")
 	if n := strings.Count(sheet, "planFromLastChecked()"); n != 1 {
 		t.Errorf("planFromLastChecked is called %d times, and only the button calls it", n)
@@ -150,6 +150,8 @@ func TestSidecarMailSentBefore(t *testing.T) {
 	const name = "Burner/ComposeScreen.cpp"
 	page := gapsSource(t, name)
 	refused := MemberBody(t, name, page, "void AddRefused(std::vector<kit::Item>& told) {")
+	// a busy mail's words stand first, and return
+	_, refused, _ = strings.Cut(refused, "return;")
 	ProvideRequireOrder(t, "AddRefused", refused, `"MAIL_SENT_BEFORE"`, `Say("mail_sent_before"`,
 		"held_.sent_before_ms", "kit::Tone::Danger", `Loc("mail_send_again_anyway")`, "compose.sendAnyway();",
 		".text = true}});\n      return;",
