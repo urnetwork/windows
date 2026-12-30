@@ -60,6 +60,31 @@ func TestSignUpStepsGoThroughTheirFlows(t *testing.T) {
 	}
 }
 
+// A new account's phrase waits while another sheet holds the window, the crash
+// question's for one, and is shown as that sheet goes: the account exists, and
+// the phrase is its only sign-in. It was wiped, and the step said that something
+// went wrong.
+func TestANewAccountsPhraseWaitsForTheWindow(t *testing.T) {
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
+	show := functionBody(login, "winrt::fire_and_forget LoginPage::ShowSeedphraseSheet(")
+	ProvideRequireOrder(t, "LoginPage::ShowSeedphraseSheet", show,
+		"if (w_.sheetOpen()) {",
+		"WaitForSheet(std::move(seedphrase));",
+		"co_return;",
+		"w_.SetSheetOpen(true);",
+		"Sdk().DiscardInstantAccount();")
+	wait := functionBody(login, "void LoginPage::WaitForSheet(")
+	ProvideRequireOrder(t, "LoginPage::WaitForSheet", wait,
+		"waitingSeedphrase_ = std::move(seedphrase);",
+		"page.ShowSeedphraseSheet(std::exchange(page.waitingSeedphrase_, std::string()));",
+		"seedphraseRetry_.Start();")
+	// a sign-out or another server drops it with the step, wiped
+	ProvideRequire(t, "LoginPage::ResetToInitialStep", functionBody(login, "void LoginPage::ResetToInitialStep()"),
+		"DropWaitingSeedphrase();")
+	ProvideRequire(t, "LoginPage::DropWaitingSeedphrase", functionBody(login, "void LoginPage::DropWaitingSeedphrase()"),
+		"waitingSeedphrase_.assign(waitingSeedphrase_.size(), '\\0');")
+}
+
 // The negative controls: a flow whose Continue after a failed client step
 // creates the network again (WIN-1), one whose resend builds the request from
 // the form again (WIN-3), and one that never holds the form (WIN-4, owner
