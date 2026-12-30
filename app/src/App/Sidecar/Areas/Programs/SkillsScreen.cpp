@@ -127,8 +127,10 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
             .supporting = NameText(skill.summary),
             .end = skill.has_update    ? kit::End::Chip(Loc("skills_update_available"), kit::Tone::Info)
                    : skill.is_imported ? kit::End::Go(Loc("programs_imported"))
-                   : notYet            ? kit::End::Go()
-                                       : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
+                   : notYet || skill.price_per_hour_nano_usd == 0
+                       // 0 is no price to tell, not one of nothing
+                       ? kit::End::Go()
+                       : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
             .press = [this, key = skill.key] { context().open({"T55", key}); }};
   }
 
@@ -264,7 +266,8 @@ class SkillGetScreen final
                        .code = true,
                        .whole = true,
                        .supporting = FactsLine({winrt::to_hstring(skill.commit), DateWords(skill.date)})}}};
-    if (gets) {
+    // 0 is no price to tell, not one of nothing: a review tells it, or says what is wrong
+    if (gets && skill.price_per_hour_nano_usd != 0) {
       group.rows.push_back({.key = "price",
                             .title = PerHourText(skill.price_per_hour_nano_usd),
                             .whole = true,
