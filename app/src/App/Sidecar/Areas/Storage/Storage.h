@@ -12,6 +12,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::storage {
 
