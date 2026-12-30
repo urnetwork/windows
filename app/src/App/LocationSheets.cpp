@@ -99,7 +99,7 @@ TextBlock SectionHeader(hstring const& text) {
 // standing notes).
 void AddDetailNote(Panel const& host, hstring const& text) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   box.Child(MakeText(text, 12, MutedBrush(), /*wrap=*/true));

@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Settings/ConnectionReplaces.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Areas/Settings/HiddenTexts.h"
 #include "Sidecar/Areas/Settings/RemovedDeletions.h"
 #include "Sidecar/Areas/Settings/SettingsToConfirm.h"
 #include "Sidecar/Core/RemovalWords.h"
@@ -147,6 +148,14 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
         [this](const Waiting* waiting) { ShowWaiting(waiting); });
     deletionsHolder_ = &Hold<RemovedDeletions, RemovedDeletionsSnapshot>(
         OpenRemovedDeletions, [this](const RemovedDeletionsSnapshot* deletions) { ShowDeletions(deletions); });
+    hiddenHolder_ = &Hold<HiddenTexts, HiddenTextsSnapshot>(
+        OpenHiddenTexts, [this](const HiddenTextsSnapshot* hidden) { ShowHidden(hidden); });
+  }
+
+  // What a removed device erased of the conversations, which has a page of its own too.
+  void ShowHidden(const HiddenTextsSnapshot* hidden) {
+    hidden_ = hidden ? std::optional(*hidden) : std::nullopt;
+    list().ShowHead(Head());
   }
 
   // What a removed device had deleted, which has a page of its own.
@@ -229,6 +238,10 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                            [this] {
                              if (deletionsHolder_) deletionsHolder_->Act([](const RemovedDeletions& c) { c.refresh(); });
                            });
+    AddHiddenTextsRow(head, hidden_, [this] { context().open({kHiddenTexts, ""}); },
+                      [this] {
+                        if (hiddenHolder_) hiddenHolder_->Act([](const HiddenTexts& c) { c.refresh(); });
+                      });
     AddWaiting(head);
     if (const hstring thisOne = account::LetInWords(thisLetIn_); !thisOne.empty()) {
       head.push_back({.key = "this-device",
@@ -546,6 +559,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   std::optional<Waiting> waiting_;
   ControllerHolder<RemovedDeletions, RemovedDeletionsSnapshot>* deletionsHolder_ = nullptr;
   std::optional<RemovedDeletionsSnapshot> deletions_;
+  ControllerHolder<HiddenTexts, HiddenTextsSnapshot>* hiddenHolder_ = nullptr;
+  std::optional<HiddenTextsSnapshot> hidden_;
   // the request whose page was opened
   std::string approval_;
   // the one that is taken away, without its rows
@@ -659,6 +674,18 @@ void AddSamples(Areas& areas) {
   };
   addDeletions("devices-deletions", "content");
   addDeletions("devices-deletions-failed", "failed");
+  const auto addHidden = [&areas](const char* name, const char* read) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = [read](const ScreenContext& context) {
+                              auto screen = std::make_shared<OtherDevicesScreen>(context);
+                              HiddenTextsSnapshot hidden = SampleHiddenTexts();
+                              hidden.read = SampleRead(read);
+                              screen->ShowSample(Sample());
+                              screen->ShowHidden(&hidden);
+                              return screen;
+                            }});
+  };
+  addHidden("devices-hidden-texts", "content");
+  addHidden("devices-hidden-texts-failed", "failed");
   Waiting opening = SampleWaiting();
   opening.opening_key = "11";
   addWaiting("devices-waiting-opening", std::move(opening));

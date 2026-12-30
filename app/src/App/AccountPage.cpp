@@ -672,7 +672,7 @@ namespace {
 TextBox AddFieldRow(Panel const& host, hstring const& label, bool multiline,
                     TextBlock& outCaption) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(urnw::colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   StackPanel column;
@@ -712,7 +712,7 @@ Button AddActionRow(Panel const& host, hstring const& label, bool primary) {
 // Prose on the pane's rhythm: the row inset and hairline, wrapping allowed.
 TextBlock AddNoteRow(Panel const& host, hstring const& text, Border& outRow) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(urnw::colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   TextBlock note;

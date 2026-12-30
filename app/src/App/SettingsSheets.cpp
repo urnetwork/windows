@@ -208,7 +208,7 @@ TextBlock Supporting(Panel const& host, hstring const& text) {
     // than 44, but it still carries the row hairline and the pane's 12px inset
     // so it does not read as text floating between two rows.
     Border box;
-    box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+    box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
     box.BorderBrush(colors::BorderBrush());
     box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
     box.Child(block);
@@ -364,23 +364,30 @@ TextBlock ValueActionRow(Panel const& host, hstring const& label, hstring const&
 
 TextBlock ValueActionRow(Panel const& host, IconElement const& leading, hstring const& label,
                          hstring const& action, Button& outButton) {
-  StackPanel trailing;
-  trailing.Orientation(Orientation::Horizontal);
-  trailing.Spacing(8);
+  Grid trailing;
+  ColumnDefinition words, act;
+  words.Width(GridLength{1, GridUnitType::Star});
+  act.Width(GridLength{0, GridUnitType::Auto});
+  trailing.ColumnDefinitions().Append(words);
+  trailing.ColumnDefinitions().Append(act);
+  trailing.ColumnSpacing(12);
 
   TextBlock value;
   value.FontSize(14);
   value.Foreground(colors::MutedBrush());
   value.TextTrimming(TextTrimming::CharacterEllipsis);
-  value.MaxWidth(220);
+  value.HorizontalAlignment(HorizontalAlignment::Right);
   value.VerticalAlignment(VerticalAlignment::Center);
   trailing.Children().Append(value);
 
   outButton = Button();
   outButton.Content(winrt::box_value(action));
+  Grid::SetColumn(outButton, 1);
   trailing.Children().Append(outButton);
 
-  Row(host, leading, label, hstring{}, trailing);
+  // half the row is theirs: in an Auto column nothing would ever give way
+  auto columns = Row(host, leading, label, hstring{}, trailing).ColumnDefinitions();
+  columns.GetAt(columns.Size() - 1).Width(GridLength{1, GridUnitType::Star});
   return value;
 }
 
@@ -470,7 +477,7 @@ Button NavRow(Panel const& host, IconElement const& leading, hstring const& labe
 
 void StatusLine(Panel const& host, TextBlock const& line) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   box.Child(line);

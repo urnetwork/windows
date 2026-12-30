@@ -276,6 +276,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_assistants_open",
     "approval_note_does_assistants_provider",
     "approval_note_does_attached_task",
+    "approval_note_does_calendar_session",
     "approval_note_does_call_service",
     "approval_note_does_create_address",
     "approval_note_does_create_enclave",

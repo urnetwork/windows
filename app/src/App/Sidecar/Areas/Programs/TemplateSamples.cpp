@@ -280,6 +280,7 @@ urnet::SidecarTemplatesSnapshot SampleTeachPlan() {
   teach.cost_nano_usd = 5'200'000'000;
   teach.asks_over_nano_usd = 2 * kDollar;
   teach.own_tasks_path = ".ur/evals/tasks";
+  teach.unread_tasks = urnet::StringList{"resize.yaml", "notes.txt"};
   snapshot.plan->teach = teach;
   return snapshot;
 }

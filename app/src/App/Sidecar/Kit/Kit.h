@@ -287,6 +287,8 @@ struct Actions {
   // where there is little height: only the first stands and the others are in the menu.
   // Never for answers; those that are `equal` don't fold
   bool folded = false;
+  // the first is a text button too, under words that are about it
+  bool text = false;
 };
 
 struct Search {

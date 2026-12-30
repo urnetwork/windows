@@ -979,7 +979,7 @@
                                 <!-- STATUS LEADS. Protection state first, at the top of
                                      the pane, above the ornament. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,12">
+                                        MinHeight="0" Padding="16,12">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -1137,7 +1137,7 @@
                                      and labelled by ConnectPage. -->
                                 <Button x:Name="ConnectFailedDisconnectButton"
                                         Style="{StaticResource UrPaneActionSecondaryStyle}"
-                                        Margin="12,0,12,12"
+                                        Margin="16,0,16,12"
                                         Visibility="Collapsed"
                                         Click="OnConnectFailedDisconnect" />
                                 <!-- network peers (apple ConnectActions parity) -->
@@ -1165,7 +1165,7 @@
                                      Automation; renaming one breaks that driver. -->
                                 <InfoBar x:Name="BalanceWarning" IsOpen="False" IsClosable="False"
                                          AutomationProperties.AutomationId="acceptance.insufficient-balance.alert"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- Buy data with a tunnel up (DataPlanAlerts.h, the D3
                                      addendum): "You'll be disconnected so the page can
                                      load." while it disconnects first. Written by
@@ -1174,7 +1174,7 @@
                                 <InfoBar x:Name="BuyDataNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.insufficient-balance.buy-data-note"
-                                         Margin="12,0,12,8" Severity="Informational" />
+                                         Margin="16,0,16,8" Severity="Informational" />
                                 <!-- the platform holds this device off for its network's
                                      concurrent client limit while a connection is requested:
                                      what to do for the plan, Get Pro (the action, when UR Pro
@@ -1194,10 +1194,10 @@
                                      column. -->
                                 <InfoBar x:Name="DeviceClockNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
-                                         Margin="12,8" Severity="Informational" />
+                                         Margin="16,8" Severity="Informational" />
                                 <InfoBar x:Name="ClientLimitNotice" IsOpen="False" IsClosable="False"
                                          AutomationProperties.AutomationId="acceptance.client-limit.notice"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- the network's hosted proxies hold SOCKS or WireGuard, which
                                      are part of Pro, and the network has no Pro (the sdk's
                                      ProFeaturesViewController MainPrompt, ProFeaturesNotice.h):
@@ -1212,7 +1212,7 @@
                                 <InfoBar x:Name="ProFeaturesNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.pro-features.notice"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- little data is left before the balance runs out (the sdk's
                                      LowDataWarningForBalance, once per threshold per balance
                                      period): how much, Get Pro (the action, the client limit
@@ -1224,7 +1224,7 @@
                                      beside the Pro features notice's. Nothing here disconnects. -->
                                 <InfoBar x:Name="LowDataWarningNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- the data and plan alerts (DataPlanAlerts.h, owner 2026-12-15):
                                      a free plan with a fifth or less of today's free data left,
                                      with Get Pro (the out-of-data upsell's offer) and the close
@@ -1237,11 +1237,11 @@
                                 <InfoBar x:Name="DataLowNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.data-low.notice"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <InfoBar x:Name="ProEndingNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.pro-ending.notice"
-                                         Margin="12,8" Severity="Informational" />
+                                         Margin="16,8" Severity="Informational" />
                                 <!-- a new account whose recovery phrase was never confirmed as
                                      saved (owner decision 10): the phrase is never kept, so Show
                                      recovery phrase warns, makes a new one (regenerate) and shows
@@ -1253,7 +1253,7 @@
                                      nothing, so it keeps no gap in this column. -->
                                 <InfoBar x:Name="PhraseUnconfirmedNotice" IsOpen="False" IsClosable="False"
                                          Visibility="Collapsed"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- the password from the sign-up ended with its code, which was
                                      entered on another network: a new one has to be set, or the
                                      next password sign-in fails without a word. Message, IsOpen
@@ -1263,7 +1263,7 @@
                                 <InfoBar x:Name="SignUpPasswordRetiredNotice" IsOpen="False" IsClosable="True"
                                          Visibility="Collapsed"
                                          AutomationProperties.AutomationId="acceptance.sign-up-password-retired.notice"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
                                 <!-- the VPN service needs setting up / starting / updating:
                                      the action is ONE elevated `urnetworkd install`. Title,
                                      message, action label and IsOpen are all written by
@@ -1273,7 +1273,7 @@
                                      update-available banner is under this column, not in
                                      it (UpdateBar, below the scroller). -->
                                 <InfoBar x:Name="ServiceSetupBar" IsOpen="False" IsClosable="False"
-                                         Margin="12,8" Severity="Warning" />
+                                         Margin="16,8" Severity="Warning" />
 
                                 <!-- provide ....................................... -->
                                 <!-- the row ends with the '?' that says what providing
@@ -1363,7 +1363,7 @@
                                 </Border>
                                 <Border x:Name="ExtenderDescriptionRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <TextBlock x:Name="ExtenderDescription" TextWrapping="Wrap"
                                                Style="{StaticResource UrRowNoteStyle}"
                                                TextTrimming="None" />
@@ -1483,7 +1483,7 @@
                                         </Grid>
                                     </Border>
                                     <Border Style="{StaticResource UrPaneRowStyle}"
-                                            MinHeight="0" Padding="12,8">
+                                            MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="4">
                                             <TextBlock x:Name="ProvideShareStatusText" TextWrapping="Wrap"
                                                        Style="{StaticResource UrRowNoteStyle}"
@@ -1584,7 +1584,7 @@
                                     </Grid>
                                 </Button>
                                 <Border x:Name="AdvancedStatusRow" Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8" Visibility="Collapsed">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}" Visibility="Collapsed">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="AdvancedStatusText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -1680,7 +1680,7 @@
                              row is whole at any window height; collapsed while
                              closed. -->
                         <InfoBar x:Name="UpdateBar" Grid.Row="2" IsOpen="False" IsClosable="False"
-                                 Visibility="Collapsed" Margin="12,8" Severity="Informational"
+                                 Visibility="Collapsed" Margin="16,8" Severity="Informational"
                                  AutomationProperties.AutomationId="acceptance.update.banner" />
                     </Grid>
 
@@ -1826,7 +1826,7 @@
                                      (kit::ClipToBounds), the same path a window resize
                                      already took. -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,0">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInset}">
                                     <Grid x:Name="RemoteChartHost" Height="150" />
                                 </Border>
                                 <!-- The transport distribution bar (TRANSPORTSTATS): the window's
@@ -2004,7 +2004,7 @@
                                          other pane was already showing -->
                                     <Border x:Name="InspectorHeadline"
                                             Style="{StaticResource UrPaneRowStyle}"
-                                            MinHeight="0" Padding="12,8">
+                                            MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="4">
                                             <TextBlock x:Name="InspectorTitle" FontSize="15"
                                                        FontFamily="{StaticResource UrBodyFontFamily}"
@@ -2038,7 +2038,7 @@
                                          sibling wears. -->
                                     <Border x:Name="InspectorActionsRow" Visibility="Collapsed"
                                             Style="{StaticResource UrPaneRowStyle}"
-                                            MinHeight="0" Padding="12,8">
+                                            MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <Button x:Name="InspectorBlockButton"
                                                     Style="{StaticResource UrPaneActionSecondaryStyle}"
@@ -2063,7 +2063,7 @@
                                          the inspector's own acknowledgement. -->
                                     <muxc:InfoBar x:Name="InspectorSnackbar"
                                                   Style="{StaticResource UrSnackbarStyle}"
-                                                  IsOpen="False" Margin="12,8,12,12" />
+                                                  IsOpen="False" Margin="16,8,16,12" />
                                 </StackPanel>
 
                                 <!-- two charts, the SAME height, full width of the pane.
@@ -2074,12 +2074,12 @@
                                      layout is pixel-identical to what it was. -->
                                 <Border Grid.Row="1"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,0">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInset}">
                                     <Grid x:Name="BlockedChartHost" MinHeight="132" />
                                 </Border>
                                 <Border Grid.Row="2"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,0">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInset}">
                                     <Grid x:Name="LocalChartHost" MinHeight="132" />
                                 </Border>
 
@@ -2479,7 +2479,7 @@
                                 <!-- WHAT THE PLAN IS. It leads the pane, the way
                                      the protection state leads Home's. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,12">
+                                        MinHeight="0" Padding="16,12">
                                     <!-- the value, and Try again after a failed
                                          balance read (PlanView.h) -->
                                     <StackPanel Spacing="4">
@@ -2519,7 +2519,7 @@
                                 <!-- the usage bar, full width of the pane, on the
                                      same rhythm as Home's charts -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="8">
                                         <Grid x:Name="AccountUsageBarHost" Height="32" />
                                         <StackPanel x:Name="AccountUsageLegend"
@@ -2640,7 +2640,7 @@
                                      referral card already uses; the count row above
                                      carries the numbers, this carries the rule). -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <TextBlock x:Name="AccountReferralDetail"
                                                Style="{StaticResource UrSupportingTextStyle}" />
                                 </Border>
@@ -2742,7 +2742,7 @@
                                      exist ONLY here. -->
                                 <Border x:Name="NetworkNameEditPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8"
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}"
                                         Background="{StaticResource UrSheetBrush}">
                                     <StackPanel Spacing="8">
                                         <TextBox x:Name="NetworkNameBox"
@@ -3132,7 +3132,7 @@
                                      it. The breakdown rows follow on the pane's
                                      grid. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,12,12,8">
+                                        MinHeight="0" Padding="16,12,16,8">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="PointsHeadlineValue"
                                                    FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
@@ -3154,7 +3154,7 @@
                                      (WalletPage::RebuildPayoutLine) -->
                                 <Border x:Name="SnPayoutPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="SnPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3194,7 +3194,7 @@
                                      disconnected (WalletPage::ApplyKeyWalletCard) -->
                                 <Border x:Name="WalletConnectedPanel" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletAddressText"
                                                    Style="{StaticResource UrKeyTextStyle}"
@@ -3223,7 +3223,7 @@
                                      signed) folded under a link -->
                                 <Border x:Name="WalletDisconnectedPanel"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="8">
                                         <TextBlock x:Name="WalletNoPayoutText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3273,7 +3273,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                            BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="8">
                                             <TextBlock x:Name="UnclaimedValue"
                                                        FontFamily="{StaticResource UrHeadingCondensedFontFamily}"
@@ -3309,7 +3309,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                            BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="8">
                                             <StackPanel x:Name="SettlementV2AccountsPanel" Spacing="12" />
                                             <TextBlock x:Name="SettlementV2Note" TextWrapping="Wrap"
@@ -3352,7 +3352,7 @@
                                         </Grid>
                                     </Border>
                                     <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                            BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="8">
                                             <TextBlock x:Name="PayoutConsentText"
                                                        Style="{StaticResource UrKeyTextStyle}"
@@ -3402,7 +3402,7 @@
                                     </Border>
                                     <Border x:Name="Top200Card"
                                             BorderBrush="{StaticResource UrReferralGoldBrush}"
-                                            BorderThickness="0,0,0,1" Padding="12,8">
+                                            BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                         <StackPanel Spacing="8">
                                             <!-- the projected position, in the display
                                                  face, and the margin beside it -->
@@ -3521,7 +3521,7 @@
                                 </StackPanel>
                                 <muxc:InfoBar x:Name="WalletInfo"
                                               Style="{StaticResource UrSnackbarStyle}"
-                                              Margin="12,8" IsOpen="False" />
+                                              Margin="16,8" IsOpen="False" />
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -3537,7 +3537,7 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Border Style="{StaticResource UrPaneHeaderStyle}" Padding="12,0">
+                        <Border Style="{StaticResource UrPaneHeaderStyle}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -3627,7 +3627,7 @@
                                             <StackPanel x:Name="ProtocolCompactHost" />
                                             <muxc:InfoBar x:Name="ProtocolNotice"
                                                           Severity="Warning" IsOpen="False"
-                                                          IsClosable="True" Margin="12,8" />
+                                                          IsClosable="True" Margin="16,8" />
                                             <StackPanel x:Name="ProtocolRows" />
                                             <StackPanel x:Name="ProtocolFooter" Padding="12"
                                                         HorizontalAlignment="Center" Spacing="8">
@@ -3776,7 +3776,7 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,12">
+                                        MinHeight="0" Padding="16,12">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -3808,7 +3808,7 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <TextBlock x:Name="LeaderboardDescription" TextWrapping="Wrap"
                                                Style="{StaticResource UrRowNoteStyle}"
                                                TextTrimming="None" />
@@ -3816,7 +3816,7 @@
                                 </StackPanel>
                                 <muxc:InfoBar x:Name="LeaderboardInfo"
                                               Style="{StaticResource UrSnackbarStyle}"
-                                              Margin="12,8" IsOpen="False" />
+                                              Margin="16,8" IsOpen="False" />
 
                                 <!-- network reliability ........................ -->
                                 <Border Style="{StaticResource UrGroupHeaderStyle}">
@@ -3830,7 +3830,7 @@
                                 </Border>
                                 <Border x:Name="ReliabilityCard" Visibility="Collapsed"
                                         BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel x:Name="ReliabilityPanel" Spacing="8" />
                                 </Border>
 
@@ -3849,7 +3849,7 @@
                                 </Border>
                                 <Border x:Name="WalletExtenderChartRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,0">
+                                        MinHeight="0">
                                     <Grid x:Name="WalletExtenderChartHost" Height="132" />
                                 </Border>
 
@@ -3911,7 +3911,7 @@
                                      collapses the row when there is nothing to say. -->
                                 <Border x:Name="WalletProvideReasonRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="WalletProvideReasonText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3932,7 +3932,7 @@
                                      collapses each while it has nothing to say. -->
                                 <Border x:Name="WalletProviderProvidedRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="WalletProviderProvidedText" TextWrapping="Wrap"
                                                    Style="{StaticResource UrRowNoteStyle}"
@@ -3945,7 +3945,7 @@
                                 </Border>
                                 <Border x:Name="WalletUnpaidProvidedRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="4">
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
@@ -4011,7 +4011,7 @@
                                      clipped by WalletPage::BuildCharts. -->
                                 <Border x:Name="WalletProviderLocalChartRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,0">
+                                        MinHeight="0">
                                     <Grid x:Name="WalletProviderLocalChartHost" Height="132" />
                                 </Border>
                                 <Border x:Name="WalletProviderTransportBarRow" Visibility="Collapsed">
@@ -4019,7 +4019,7 @@
                                 </Border>
                                 <Border x:Name="WalletProviderBlockedChartRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,0">
+                                        MinHeight="0">
                                     <Grid x:Name="WalletProviderBlockedChartHost" Height="66" />
                                 </Border>
                                 <!-- Demand (P008): how many times the network offered this
@@ -4033,7 +4033,7 @@
                                      writes it and BuildCharts adds the bars. -->
                                 <Border x:Name="WalletProviderDemandRow" Visibility="Collapsed"
                                         Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8,12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <StackPanel Spacing="4">
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
@@ -4101,7 +4101,7 @@
                                             </Grid>
                                         </Button>
                                         <StackPanel x:Name="WalletProviderWhyPanel" Visibility="Collapsed"
-                                                    Padding="12,4,12,8" Spacing="8" />
+                                                    Padding="16,4,16,8" Spacing="8" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -4154,7 +4154,7 @@
                                 <!-- why this screen exists, in one sentence.
                                      site_app_support_intro already ships. -->
                                 <Border BorderBrush="{StaticResource UrBorderBrush}"
-                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                        BorderThickness="0,0,0,1" Padding="{StaticResource UrPaneInsetTall}">
                                     <TextBlock x:Name="SupportIntroText"
                                                Style="{StaticResource UrSupportingTextStyle}" />
                                 </Border>
@@ -4187,7 +4187,7 @@
                                      element with MaxWidth centers itself, and a
                                      left-aligned one sizes to content. -->
                                 <Border Style="{StaticResource UrPaneRowStyle}"
-                                        MinHeight="0" Padding="12,8">
+                                        MinHeight="0" Padding="{StaticResource UrPaneInsetTall}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <!-- 616 + this row's 12px padding each
@@ -4246,7 +4246,7 @@
                                 <TextBlock x:Name="FeedbackStillWorkingText"
                                            Style="{StaticResource UrSupportingTextStyle}"
                                            MaxWidth="616" HorizontalAlignment="Left"
-                                           Margin="12,0,12,8" Visibility="Collapsed" />
+                                           Margin="16,0,16,8" Visibility="Collapsed" />
                                 <!-- KEEP this x:Name: SettingsPage's ctor builds
                                      its Snackbar on it ("thanks for the
                                      feedback" and the send-failure errors). The
@@ -4257,7 +4257,7 @@
                                     </Grid.ColumnDefinitions>
                                     <muxc:InfoBar x:Name="SupportInfo"
                                                   Style="{StaticResource UrSnackbarStyle}"
-                                                  Margin="12,8" IsOpen="False" />
+                                                  Margin="16,8" IsOpen="False" />
                                 </Grid>
                                 <!-- the narrow-width contact host: pane B's whole
                                      contents, built here by

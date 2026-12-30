@@ -3277,6 +3277,10 @@
     <value>The whole task goes to a session on that device. It runs on your plan, with that device’s permissions.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
   </data>
+  <data name="approval_note_does_calendar_session" xml:space="preserve">
+    <value>If every switch is on, your yes also holds for the rest of this session on this calendar account. An event with other people in it still waits for you each time.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence of its own under approval_note_does_write_events. It stands only on an agent’s first change to a Google calendar in a session. Each event is a card with a switch. “Holds” means that agents of this session may change this account’s calendars without asking again; a yes with a switch off doesn’t hold.</comment>
+  </data>
   <data name="approval_note_does_call_service" xml:space="preserve">
     <value>This goes to a service you connected, as your account.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.</comment>
@@ -3424,6 +3428,10 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Up to the new budget can be spent after this.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_receive_mail" xml:space="preserve">
+    <value>This device receives your network’s mail after this.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device is named on a line of its own.</comment>
   </data>
   <data name="approval_note_does_recover_ask" xml:space="preserve">
     <value>Somebody used this person’s recovery code. Ask them in another way whether it was them.</value>
@@ -3613,6 +3621,10 @@
     <value>It will read every member’s incoming mail, and each mailbox that a member gives it access to.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
   </data>
+  <data name="approval_note_instead_budget" xml:space="preserve">
+    <value>Another device can approve this, or raise the budget yourself in a terminal: ur compute budget raise.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request for a higher spending budget. ‘ur compute budget raise’ is a command that the person types in a terminal, and is not translated.</comment>
+  </data>
   <data name="approval_note_instead_device" xml:space="preserve">
     <value>Approve it on another of your devices.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.</comment>
@@ -3628,6 +3640,10 @@
   <data name="approval_note_instead_key" xml:space="preserve">
     <value>Add an approval key to this computer, then approve it here.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
+  </data>
+  <data name="approval_note_instead_rules_file" xml:space="preserve">
+    <value>Another device can approve this, or change the file yourself.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to change or delete the file that tells agents what to do (AGENTS.md). The person can edit the file themselves.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
     <value>Your approval key on this computer approves this request.</value>
@@ -4576,6 +4592,10 @@
     <value>Assistants reach a computer only while it’s awake and online.</value>
     <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. Under the address of a computer.</comment>
   </data>
+  <data name="assistants_awake_app" xml:space="preserve">
+    <value>Assistants reach this Mac only while URnetwork is open, and the Mac is awake and online.</value>
+    <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: under this Mac's address.</comment>
+  </data>
   <data name="assistants_cloud_asked" xml:space="preserve">
     <value>Waiting for approval. You find the request under Approvals. In a Team, an admin may have to approve it too.</value>
     <comment>Settings &gt; Agents &gt; Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Under its name, while the request to turn it on waits; leads to Approvals. In a Team, a member who is no admin and has no scope of names of their own needs an admin's approval beside their own.</comment>
@@ -4647,6 +4667,10 @@
   <data name="assistants_off" xml:space="preserve">
     <value>Off. No assistant from outside reaches this computer.</value>
     <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned off.</comment>
+  </data>
+  <data name="assistants_off_app" xml:space="preserve">
+    <value>Off. No assistant from outside gets in through this app.</value>
+    <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: this app's state, turned off. The command line's program ur on the same Mac may serve them too, as a computer of its own in the list below.</comment>
   </data>
   <data name="assistants_on" xml:space="preserve">
     <value>On. To let in another assistant, choose Connect an assistant.</value>
@@ -4756,6 +4780,10 @@
     <value>No assistant can ask for access to this computer then.</value>
     <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The question before this computer is turned off, while no assistant uses it.</comment>
   </data>
+  <data name="assistants_turn_off_none_app" xml:space="preserve">
+    <value>No assistant can ask for access through this app then.</value>
+    <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: the question before it is turned off, while no assistant uses it.</comment>
+  </data>
   <data name="assistants_turn_on" xml:space="preserve">
     <value>Turn on</value>
     <comment>Settings &gt; Agents &gt; Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that lets assistants ask for access to this computer, and the button of its question.</comment>
@@ -4850,7 +4878,7 @@
   </data>
   <data name="attached_title" xml:space="preserve">
     <value>Connected harnesses</value>
-    <comment>A task sent from Bot to an attached session on a device. Title.</comment>
+    <comment>A task sent from Bot to a connected harness on a device. Title.</comment>
   </data>
   <data name="attached_turn" xml:space="preserve">
     <value>Goes in after this turn</value>
@@ -6954,6 +6982,10 @@
     <value>The model stopped or couldn’t be reached. Try again.</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
   </data>
+  <data name="bot_run_failed_limited" xml:space="preserve">
+    <value>This session read a Google calendar, which this model may not get. Use a model on this device, or one that may get it: with your own API key, or from a seller.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. An agent of this session read the person’s Google calendar, and Google’s rules let only some models have that: every model on the device, and, of the others, those of companies on URnetwork’s signed list, with the person’s own API key after their yes, or from a seller. A ChatGPT or Grok plan never may. “Get” means receive.</comment>
+  </data>
   <data name="bot_run_failed_long" xml:space="preserve">
     <value>The session is too long for this model. Compact it or choose another model.</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
@@ -7461,6 +7493,10 @@
   <data name="bot_thr_backlog" xml:space="preserve">
     <value>Older work in {}</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_agent_folder" xml:space="preserve">
+    <value>{} isn’t in your network’s storage. Ask the agent that left this to merge it there.</value>
+    <comment>Bot tab, Left open: the review of one piece of work. Why it can't be merged from here: an agent made the repository in its own folder, and it isn't in the network's storage. {folder} is that repository's place in the agent's folder, as in 'book'.</comment>
   </data>
   <data name="bot_thr_blocked_answer" xml:space="preserve">
     <value>Choose or write an answer first.</value>
@@ -8385,6 +8421,114 @@
   <data name="bot_work_working" xml:space="preserve">
     <value>Working</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: one of the agent's model or tool calls is under way right now.</comment>
+  </data>
+  <data name="bridge_access_admin_too" xml:space="preserve">
+    <value>An owner or admin has to approve too</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides: an owner or admin of the Team must say yes as well.</comment>
+  </data>
+  <data name="bridge_access_approved" xml:space="preserve">
+    <value>Approved. It opens in a moment.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. It was approved, and the port isn’t open yet. It: the port.</comment>
+  </data>
+  <data name="bridge_access_ask" xml:space="preserve">
+    <value>Request access</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The button that sends the request.</comment>
+  </data>
+  <data name="bridge_access_cancel" xml:space="preserve">
+    <value>Take back</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The button beside bridge_access_waiting, which takes the request back.</comment>
+  </data>
+  <data name="bridge_access_changed" xml:space="preserve">
+    <value>Not sent. Other people decide now. Look at the names and ask again.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button, where the people who decide changed since the page showed them. The page shows the new names.</comment>
+  </data>
+  <data name="bridge_access_count.zero" xml:space="preserve">
+    <value>{} of them have to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_count.one" xml:space="preserve">
+    <value>{} of them has to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_count.two" xml:space="preserve">
+    <value>{} of them have to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_count.few" xml:space="preserve">
+    <value>{} of them have to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_count.many" xml:space="preserve">
+    <value>{} of them have to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_count.other" xml:space="preserve">
+    <value>{} of them have to approve</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.</comment>
+  </data>
+  <data name="bridge_access_deciders" xml:space="preserve">
+    <value>Who decides</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Over the names of the people who say yes or no, shown before the person asks.</comment>
+  </data>
+  <data name="bridge_access_failed" xml:space="preserve">
+    <value>Not sent. Try again.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button.</comment>
+  </data>
+  <data name="bridge_access_for" xml:space="preserve">
+    <value>How long</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Over the choice of how long the access lasts, 1 hour ahead.</comment>
+  </data>
+  <data name="bridge_access_granted" xml:space="preserve">
+    <value>You have access until {}.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The port is open. {time} is a time or a date.</comment>
+  </data>
+  <data name="bridge_access_in_app" xml:space="preserve">
+    <value>To ask for access, open the URnetwork app on the device that will use this port.</value>
+    <comment>ur.io, Bridge, the page of a blocked port, where the apps let a person ask for access. Access is for the device that asks, and a browser opens no port, so ur.io says where to ask</comment>
+  </data>
+  <data name="bridge_access_more" xml:space="preserve">
+    <value>{} more</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides, which shows the first of them only.</comment>
+  </data>
+  <data name="bridge_access_no_rule" xml:space="preserve">
+    <value>Your Team’s rules let nobody ask for this port. Ask an owner or admin to change them.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In place of the button. Them: the rules.</comment>
+  </data>
+  <data name="bridge_access_owner" xml:space="preserve">
+    <value>Owns the device</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under a name: why this person decides.</comment>
+  </data>
+  <data name="bridge_access_reason" xml:space="preserve">
+    <value>Why you need it (they read it)</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. An optional field. They: the people who decide.</comment>
+  </data>
+  <data name="bridge_access_refused" xml:space="preserve">
+    <value>Refused. You can ask again {}.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Somebody who decides said no. {time} is when the person can ask again, such as at 15:40.</comment>
+  </data>
+  <data name="bridge_access_refused_plain" xml:space="preserve">
+    <value>Refused.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In place of bridge_access_refused, where that time isn’t known.</comment>
+  </data>
+  <data name="bridge_access_role" xml:space="preserve">
+    <value>Any {}</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In the list of who decides: anybody with this role in the Team, such as Admin. {role} is the role’s name.</comment>
+  </data>
+  <data name="bridge_access_sponsor" xml:space="preserve">
+    <value>Answers for the device</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under a name: why this person decides. The device belongs to nobody, and this person answers for it.</comment>
+  </data>
+  <data name="bridge_access_title" xml:space="preserve">
+    <value>Request access</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The title of that part of the page.</comment>
+  </data>
+  <data name="bridge_access_too_many" xml:space="preserve">
+    <value>Not sent. Too many of your requests wait already.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button.</comment>
+  </data>
+  <data name="bridge_access_waiting" xml:space="preserve">
+    <value>Asked {}. It waits for their answer.</value>
+    <comment>Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After it was sent. {time} is a time or a date. Their: of the people who decide.</comment>
   </data>
   <data name="bridge_address_uncertain" xml:space="preserve">
     <value>This address may belong to another device.</value>
@@ -12244,6 +12388,10 @@ right way</value>
     <value>This calendar isn’t there anymore.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
   </data>
+  <data name="calendar_add_error_needs_app" xml:space="preserve">
+    <value>This calendar goes over a device’s own connection, which a browser doesn’t have. Set it up again in one of your apps.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). ur.io in a browser, where a calendar that an app added over calendar_add_over_device is set up again.</comment>
+  </data>
   <data name="calendar_add_error_not_allowed" xml:space="preserve">
     <value>This device can’t change your calendars. Use another of your devices.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.</comment>
@@ -12331,6 +12479,46 @@ right way</value>
   <data name="calendar_add_name_taken" xml:space="preserve">
     <value>Another calendar has this name.</value>
     <comment>Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.</comment>
+  </data>
+  <data name="calendar_add_over_browser" xml:space="preserve">
+    <value>A browser always goes through URnetwork. To use a device’s own connection, add the calendar in one of your apps.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). ur.io in a browser, where the apps offer calendar_add_over_device.</comment>
+  </data>
+  <data name="calendar_add_over_device" xml:space="preserve">
+    <value>Use this device’s own connection</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The second choice: the calendar’s server is reached without URnetwork.</comment>
+  </data>
+  <data name="calendar_add_over_device_note" xml:space="preserve">
+    <value>The calendar’s server then sees this device’s IP address.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Under calendar_add_over_device.</comment>
+  </data>
+  <data name="calendar_add_over_is_device" xml:space="preserve">
+    <value>Reached over this device’s own connection. The calendar’s server sees its IP address.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). After the calendar was found, before it is saved. Its: this device’s.</comment>
+  </data>
+  <data name="calendar_add_over_network" xml:space="preserve">
+    <value>Through URnetwork</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The first choice, chosen ahead: the calendar’s server is reached through URnetwork.</comment>
+  </data>
+  <data name="calendar_add_over_network_note" xml:space="preserve">
+    <value>The calendar’s server sees an exit’s IP address, not yours.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Under calendar_add_over_network. An exit: a device in URnetwork through which traffic leaves.</comment>
+  </data>
+  <data name="calendar_add_over_private" xml:space="preserve">
+    <value>This server is in your own network, and is reached there.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The person chose calendar_add_over_device, and the server is one of the network’s own devices.</comment>
+  </data>
+  <data name="calendar_add_over_rule_device" xml:space="preserve">
+    <value>Your network’s rules send it over this device’s own connection. The calendar’s server sees its IP address.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The same as calendar_add_over_is_device, where the network’s rules and not the person chose it. It: the calendar’s traffic.</comment>
+  </data>
+  <data name="calendar_add_over_rule_network" xml:space="preserve">
+    <value>Your network’s rules send it through URnetwork, so this device’s own connection isn’t used.</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The person chose calendar_add_over_device, and the network’s rules don’t allow that. It: the calendar’s traffic.</comment>
+  </data>
+  <data name="calendar_add_over_title" xml:space="preserve">
+    <value>How to reach it</value>
+    <comment>Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Over the choice of calendar_add_over_network and calendar_add_over_device.</comment>
   </data>
   <data name="calendar_add_password" xml:space="preserve">
     <value>App password</value>
@@ -12511,6 +12699,14 @@ right way</value>
   <data name="calendar_row_connection" xml:space="preserve">
     <value>The connection doesn’t work on this device</value>
     <comment>A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a Google or Microsoft calendar whose events can’t be read.</comment>
+  </data>
+  <data name="calendar_row_needs_app" xml:space="preserve">
+    <value>Only your apps can reach it</value>
+    <comment>The person’s calendars that their AI agents may use (calendar_links_title), on ur.io in a browser. In the row of a calendar that was added with calendar_add_over_device in an app.</comment>
+  </data>
+  <data name="calendar_row_own_connection" xml:space="preserve">
+    <value>Over each device’s own connection</value>
+    <comment>The person’s calendars that their AI agents may use (calendar_links_title). In a calendar’s row: it was added with calendar_add_over_device, which holds for each of the person’s devices.</comment>
   </data>
   <data name="calendar_row_rejected" xml:space="preserve">
     <value>The server no longer accepts the password</value>
@@ -14680,9 +14876,17 @@ right way</value>
     <value>Every agent in your network will follow this, not only yours.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Bot &gt; Model providers (T60). It says what the passkey confirms: an admin stopped a model provider for the whole network, or allowed it again. It counts for the AI agents of everyone in the network, not only for the admin's own.</comment>
   </data>
+  <data name="confirm_save_private_value" xml:space="preserve">
+    <value>Your agents can ask to send this secret to the address below. You’re asked in each run.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that name the service, the address and the name of a password, key or token that the person saves for later.</comment>
+  </data>
   <data name="confirm_save_program" xml:space="preserve">
     <value>Every later run of this program will follow this version.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.</comment>
+  </data>
+  <data name="confirm_save_program_refine" xml:space="preserve">
+    <value>Every later run of this program will work this way.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say whether each run of a program, a written task that the person's agents run again and again, is refined from now on, with which model and what its provider can see.</comment>
   </data>
   <data name="confirm_save_provider_key" xml:space="preserve">
     <value>Your agents can spend from this key without asking you, with these models and up to this limit.</value>
@@ -14695,6 +14899,10 @@ right way</value>
   <data name="confirm_save_settings_kept" xml:space="preserve">
     <value>This keeps the settings below as yours. All of your agents will follow them.</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the settings that the person keeps, each by its name with its value. A removed device may have set them.</comment>
+  </data>
+  <data name="confirm_save_support" xml:space="preserve">
+    <value>From now on this goes to URnetwork’s support without asking you.</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say what is turned on: whether the person's AI agents may write to URnetwork's support, may add logs to it, or whether reports of failures go there by themselves. The person turned it on on the Support tab of ur.io.</comment>
   </data>
   <data name="confirm_save_team_auth_key" xml:space="preserve">
     <value>This makes a key whose devices join your team without a question to anybody.</value>
@@ -20647,6 +20855,98 @@ right way</value>
     <value>What is providing?</value>
     <comment>Title of the short help that a '?' button next to the provide controls opens (and that button's accessible name): what providing means. Use the same word for providing as the app's Provide mode label.</comment>
   </data>
+  <data name="hidden_texts_changed" xml:space="preserve">
+    <value>This changed, and nothing was done. Check it again.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. More or less is hidden than the person was shown, so nothing was done.</comment>
+  </data>
+  <data name="hidden_texts_conversations.zero" xml:space="preserve">
+    <value>Hidden parts of {} conversations</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_conversations.one" xml:space="preserve">
+    <value>Hidden parts of {} conversation</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_conversations.two" xml:space="preserve">
+    <value>Hidden parts of {} conversations</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_conversations.few" xml:space="preserve">
+    <value>Hidden parts of {} conversations</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_conversations.many" xml:space="preserve">
+    <value>Hidden parts of {} conversations</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_conversations.other" xml:space="preserve">
+    <value>Hidden parts of {} conversations</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.</comment>
+  </data>
+  <data name="hidden_texts_erase" xml:space="preserve">
+    <value>Erase</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The button that says yes to hidden_texts_erase_title.</comment>
+  </data>
+  <data name="hidden_texts_erase_body" xml:space="preserve">
+    <value>What’s hidden here is erased on all your devices. This can’t be undone.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under hidden_texts_erase_title.</comment>
+  </data>
+  <data name="hidden_texts_erase_title" xml:space="preserve">
+    <value>Erase this for good?</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The question after hidden_texts_keep_erased.</comment>
+  </data>
+  <data name="hidden_texts_erased" xml:space="preserve">
+    <value>Erased for good.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After it was erased for good.</comment>
+  </data>
+  <data name="hidden_texts_failed" xml:space="preserve">
+    <value>Couldn’t check what removed devices had erased.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of the page, when it could not be read.</comment>
+  </data>
+  <data name="hidden_texts_in_app" xml:space="preserve">
+    <value>To show them again, use the app on one of your devices.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. ur.io alone, in place of the button that shows them again: a web page cannot do it.</comment>
+  </data>
+  <data name="hidden_texts_intro" xml:space="preserve">
+    <value>Devices you removed erased parts of your conversations with agents. URnetwork can’t tell whether you wanted that, so they’re hidden, not deleted.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the title.</comment>
+  </data>
+  <data name="hidden_texts_keep_erased" xml:space="preserve">
+    <value>Keep them erased</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. One of the two answers, a button. It then asks once more (hidden_texts_erase_title) and erases for good.</comment>
+  </data>
+  <data name="hidden_texts_keep_erased_one" xml:space="preserve">
+    <value>Keep it erased</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. hidden_texts_keep_erased on the sheet over one message.</comment>
+  </data>
+  <data name="hidden_texts_notes" xml:space="preserve">
+    <value>Hidden notes of your agents</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of hidden_texts_conversations where what is hidden belongs to no conversation: notes that the agents left each other.</comment>
+  </data>
+  <data name="hidden_texts_other_device" xml:space="preserve">
+    <value>This device can’t bring them back. Use one that you approve requests on.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of the button that shows them again, and when that was refused: this device does not approve requests for the person.</comment>
+  </data>
+  <data name="hidden_texts_show" xml:space="preserve">
+    <value>Show them again</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The other of the two answers, a button: the texts come back.</comment>
+  </data>
+  <data name="hidden_texts_show_one" xml:space="preserve">
+    <value>Show it again</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. hidden_texts_show on the sheet over one message.</comment>
+  </data>
+  <data name="hidden_texts_shown" xml:space="preserve">
+    <value>Shown again, on all your devices.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After it was shown again, one message or many.</comment>
+  </data>
+  <data name="hidden_texts_shown_later" xml:space="preserve">
+    <value>Saved. What was hidden comes back once this device is online.</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After the person chose to show it again on a device that is offline.</comment>
+  </data>
+  <data name="hidden_texts_title" xml:space="preserve">
+    <value>Erased conversations to check</value>
+    <comment>What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The title of the page, and of the row that opens it.</comment>
+  </data>
   <data name="hide_provider_list" xml:space="preserve">
     <value>Hide Provider List</value>
     <comment>Used in Main/Connect/ConnectView-macOS.swift.</comment>
@@ -22220,6 +22520,14 @@ sent you to verify your identity.</value>
     <value>Running low on data</value>
     <comment>Title of the low-data warning: an in-app alert and a local notification shown once when the available data falls to 10% of the period's data, and once when it falls to 1 GiB. It only informs; nothing is disconnected. Short.</comment>
   </data>
+  <data name="mail_send_again_anyway" xml:space="preserve">
+    <value>Send again</value>
+    <comment>Writing a mail. The button under mail_sent_before, which sends the same message once more.</comment>
+  </data>
+  <data name="mail_sent_before" xml:space="preserve">
+    <value>Not sent now. This same message was sent on {}.</value>
+    <comment>Writing a mail. Send was pressed, and the same message went out before. {date} is a date and time.</comment>
+  </data>
   <data name="manage_apps" xml:space="preserve">
     <value>Manage apps</value>
     <comment>Split tunnel settings: button opening the app split rules sheet.</comment>
@@ -22875,6 +23183,22 @@ sent you to verify your identity.</value>
   <data name="models_exits_unknown" xml:space="preserve">
     <value>A way this app can’t show yet</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way saved by a newer version that this app cannot name.</comment>
+  </data>
+  <data name="models_gpu_driver" xml:space="preserve">
+    <value>The graphics driver on the machines of {0} has a known security hole. Until {0} updates it, another customer on the same machine could use the hole to read your text.</value>
+    <comment>Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. The graphics driver is the software that runs the graphics cards (GPUs) of the machine. {provider} is the company that runs the machines and has to update it, such as Chutes. Customer: anyone else who rents part of that machine.</comment>
+  </data>
+  <data name="models_gpu_may_be_unencrypted" xml:space="preserve">
+    <value>Where the model runs on several GPUs, they may talk to each other unencrypted.</value>
+    <comment>Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Before a run, while its machine isn’t chosen yet: some of the company’s machines have several GPUs that talk to each other unencrypted.</comment>
+  </data>
+  <data name="models_gpu_shared" xml:space="preserve">
+    <value>Other customers may use other graphics cards in the same machine.</value>
+    <comment>Beside a model that runs in a TEE, in the model picker, before a run. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. The model uses some of the machine’s graphics cards (GPUs), and other customers of the same company may have the others.</comment>
+  </data>
+  <data name="models_gpu_unencrypted" xml:space="preserve">
+    <value>This machine’s GPUs talk to each other unencrypted.</value>
+    <comment>Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Of the machine that gave the answer, which has several GPUs.</comment>
   </data>
   <data name="models_harnesses" xml:space="preserve">
     <value>In your harnesses</value>
@@ -24260,6 +24584,10 @@ sent you to verify your identity.</value>
     <value>This code doesn’t work. Ask for a new one.</value>
     <comment>Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.</comment>
   </data>
+  <data name="netshare_none" xml:space="preserve">
+    <value>There is nothing to share yet. Open Bridge on a computer of yours and let your other devices see it.</value>
+    <comment>"Shared with other networks" (netshare_title), under netshare_pick, the question what to share. In place of the list, when there is nothing in it, and nothing was searched: no device of the network has an address on Bridge yet. A computer gets one once its person confirms, on that computer’s own page under Bridge, what other devices see of it. Bridge is the name of a page of the app (account_bridge).</comment>
+  </data>
   <data name="netshare_notice_accepted" xml:space="preserve">
     <value>Accepted. The other network turns it on.</value>
     <comment>Shared with other networks (netshare_title): what came of the person's act, a short notice: a code's offer was accepted.</comment>
@@ -25237,7 +25565,7 @@ sent you to verify your identity.</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays. One of the person’s devices keeps a full copy of everything (storage_copy_title), which drops what was deleted when it next catches up.</comment>
   </data>
   <data name="old_versions_stays_may_full_copies" xml:space="preserve">
-    <value>If one of your devices keeps full copies, it keeps this content for now.</value>
+    <value>If one of your devices keeps full copies, it still has this content until it catches up.</value>
     <comment>Old versions of files (old_versions_title, Account &gt; Storage): under old_versions_stays, where this device can’t tell whether there is such a device.</comment>
   </data>
   <data name="old_versions_stays_offline_devices" xml:space="preserve">
@@ -27431,6 +27759,58 @@ sent you to verify your identity.</value>
     <value>Save to my vault</value>
     <comment>Android privacy settings and secure prompts. The save text.</comment>
   </data>
+  <data name="private_save_failed" xml:space="preserve">
+    <value>Not saved. Try again.</value>
+    <comment>The sheet where the person saves a secret, after Save: nothing was saved</comment>
+  </data>
+  <data name="private_save_intro" xml:space="preserve">
+    <value>An agent can use it for the service you choose. You’re asked in each run.</value>
+    <comment>The sheet where the person saves a password, key or token (private_save_title), at the top. A run is one time that an agent works.</comment>
+  </data>
+  <data name="private_save_name_characters" xml:space="preserve">
+    <value>Use up to {} letters, digits, spaces, dots, hyphens and underscores.</value>
+    <comment>The sheet where the person saves a secret: the name has characters that can't be used, or is too long. {count} is 48.</comment>
+  </data>
+  <data name="private_save_name_line" xml:space="preserve">
+    <value>Tell your agent this name, never the secret itself.</value>
+    <comment>The sheet where the person saves a secret, under the field for its name. The person tells their agent this name, never the secret.</comment>
+  </data>
+  <data name="private_save_name_taken" xml:space="preserve">
+    <value>You already saved a secret with this name. Choose another name, or erase the saved one first.</value>
+    <comment>The sheet where the person saves a secret: a secret with this name is saved already</comment>
+  </data>
+  <data name="private_save_no_place" xml:space="preserve">
+    <value>Connect a service first. A secret is saved for a service you connected.</value>
+    <comment>The sheet where the person saves a secret, when they have connected no service that a secret can be sent to</comment>
+  </data>
+  <data name="private_save_place" xml:space="preserve">
+    <value>Where it can be sent</value>
+    <comment>The sheet where the person saves a secret: the title of the list of addresses of their connected services. The secret is sent to the chosen one alone.</comment>
+  </data>
+  <data name="private_save_place_gone" xml:space="preserve">
+    <value>Not saved. This service isn’t connected any more. Choose another one.</value>
+    <comment>The sheet where the person saves a secret, after Save: the service was disconnected meanwhile</comment>
+  </data>
+  <data name="private_save_redacted" xml:space="preserve">
+    <value>This device redacts the secret in your history from now on, also after you erase it here.</value>
+    <comment>The sheet where the person saves a secret, above the Save button: the secret is masked in everything this device records, for good</comment>
+  </data>
+  <data name="private_save_title" xml:space="preserve">
+    <value>Save a secret</value>
+    <comment>Settings &gt; Privacy, under the list of saved secrets: the button that opens the sheet where the person saves a password, key or token for later, and the sheet's title</comment>
+  </data>
+  <data name="private_save_unsure" xml:space="preserve">
+    <value>No answer came, so it may be saved. Look under Saved secrets before you try again.</value>
+    <comment>The sheet where the person saves a secret, after Save: no answer came, and the list of saved secrets can't be read</comment>
+  </data>
+  <data name="private_save_value_line" xml:space="preserve">
+    <value>Don’t save one-time codes: they work only once.</value>
+    <comment>The sheet where the person saves a secret, under the hidden field for the secret. A one-time code is one from a text message or an authenticator app.</comment>
+  </data>
+  <data name="private_save_value_wrong" xml:space="preserve">
+    <value>Not saved. This is too long, or isn’t text.</value>
+    <comment>The sheet where the person saves a secret, after Save: the text is longer than what can be saved, or is no text</comment>
+  </data>
   <data name="private_saved" xml:space="preserve">
     <value>Saved secrets</value>
     <comment>Android privacy settings and secure prompts. The saved text.</comment>
@@ -28155,6 +28535,26 @@ sent you to verify your identity.</value>
     <value>Inputs</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
   </data>
+  <data name="programs_keep" xml:space="preserve">
+    <value>Keep this text</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The button of such a row.</comment>
+  </data>
+  <data name="programs_keep_body" xml:space="preserve">
+    <value>It becomes yours, on all your devices. Its schedule stays off until you approve it again.</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under the question. It: the text.</comment>
+  </data>
+  <data name="programs_keep_failed" xml:space="preserve">
+    <value>Not kept. Try again.</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. After the person said yes.</comment>
+  </data>
+  <data name="programs_keep_plan" xml:space="preserve">
+    <value>{0} uses {1}, on your own plan</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under the question, a line for each of the program’s agents whose model is paid by the person’s own plan at a provider. {agent} is the agent’s name in the program, {model} a model’s name.</comment>
+  </data>
+  <data name="programs_keep_title" xml:space="preserve">
+    <value>Go on with this text?</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The question after that button.</comment>
+  </data>
   <data name="programs_left_out" xml:space="preserve">
     <value>Left out</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
@@ -28226,6 +28626,22 @@ sent you to verify your identity.</value>
   <data name="programs_none_found" xml:space="preserve">
     <value>No programs match “{}”.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
+  </data>
+  <data name="programs_not_checked" xml:space="preserve">
+    <value>Off until you keep a text</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In the list of programs, in place of what the program does now.</comment>
+  </data>
+  <data name="programs_not_checked_body" xml:space="preserve">
+    <value>{} wrote its newest text and was removed since. Choose the text it goes on with.</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under that title. {device} is the removed device’s name, or programs_removed_device.</comment>
+  </data>
+  <data name="programs_not_checked_elsewhere" xml:space="preserve">
+    <value>Choose the text on another of your devices.</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In place of the texts, on a device that can’t keep one.</comment>
+  </data>
+  <data name="programs_not_checked_title" xml:space="preserve">
+    <value>This program is off</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The title of a card at the top of its page.</comment>
   </data>
   <data name="programs_notify_finish" xml:space="preserve">
     <value>Tell me when it finishes</value>
@@ -28378,6 +28794,10 @@ sent you to verify your identity.</value>
   <data name="programs_removed" xml:space="preserve">
     <value>Secrets removed</value>
     <comment>Android Programs, T13 through T18. Secrets removed</comment>
+  </data>
+  <data name="programs_removed_device" xml:space="preserve">
+    <value>A device that was removed</value>
+    <comment>In place of a removed device’s name, in a sentence, where no name is known: programs_not_checked_body, programs_schedule_off_removed, programs_share_off_removed, sessions_not_checked_body, thread_not_checked.</comment>
   </data>
   <data name="programs_repository" xml:space="preserve">
     <value>Repository</value>
@@ -28607,6 +29027,10 @@ sent you to verify your identity.</value>
     <value>The schedule is paused. Open the program to see what to do.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.</comment>
   </data>
+  <data name="programs_schedule_off_removed" xml:space="preserve">
+    <value>Off. {} set it up and was removed since. Approve the schedule again to turn it on.</value>
+    <comment>The schedule of a program, a written task that AI agents run again and again (T18 in DESIGN-UI.md), in place of its next run. {device} is a device’s name, or programs_removed_device.</comment>
+  </data>
   <data name="programs_schedule_paused_approval" xml:space="preserve">
     <value>Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.</comment>
@@ -28707,6 +29131,10 @@ sent you to verify your identity.</value>
     <value>The link answers only while one of these devices is online.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.</comment>
   </data>
+  <data name="programs_share_off_removed" xml:space="preserve">
+    <value>Closed to everyone since {} changed it, which was removed. Share the program again for a new link.</value>
+    <comment>A program’s page, in its list of the links it is shared at (T14 in DESIGN-UI.md), in place of programs_share_closed. {device} is a device’s name, or programs_removed_device.</comment>
+  </data>
   <data name="programs_share_pending" xml:space="preserve">
     <value>Decide on another of your devices, with a presence key, or with ur approve. The link is made once you approve.</value>
     <comment>The page that makes a link to a program (T16 in DESIGN-UI.md), on ur.io, under the title Approval needed. The person pressed Share, and the act waits until they approve it on another device, with a presence key (a passkey or security key), or with the command ur approve, which stays as it is. No link exists before that. Keep the first sentence as in bot_run_approval_elsewhere.</comment>
@@ -28762,6 +29190,14 @@ sent you to verify your identity.</value>
   <data name="programs_template_name" xml:space="preserve">
     <value>Template</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.</comment>
+  </data>
+  <data name="programs_text_not_checked" xml:space="preserve">
+    <value>Not checked: you read and trust it again before it runs</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In such a row, for the text of the removed device.</comment>
+  </data>
+  <data name="programs_text_saved" xml:space="preserve">
+    <value>Saved {0} on {1}</value>
+    <comment>A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. A row for each text it can go on with. {time} is a date and time, {device} the device that saved it.</comment>
   </data>
   <data name="programs_time" xml:space="preserve">
     <value>Time</value>
@@ -30143,6 +30579,30 @@ sent you to verify your identity.</value>
     <value>{} ranked networks</value>
     <comment>Points leaderboard: how many networks hold a rank. {count} is preformatted with separators.</comment>
   </data>
+  <data name="readable_sign_in_app" xml:space="preserve">
+    <value>A URnetwork app on this computer keeps your account’s sign-in where other programs can read it. Update it and open it once while online, or remove it.</value>
+    <comment>A warning line above every page of the desktop app. An older URnetwork app beside this one keeps the account’s sign-in in a file. It: that app.</comment>
+  </data>
+  <data name="readable_sign_in_browser" xml:space="preserve">
+    <value>a browser</value>
+    <comment>A warning line above every page of the desktop app. In place of {browser} in those sentences, where it isn’t known which one it is.</comment>
+  </data>
+  <data name="readable_sign_in_check" xml:space="preserve">
+    <value>Check again</value>
+    <comment>A warning line above every page of the desktop app. The button that looks again.</comment>
+  </data>
+  <data name="readable_sign_in_extension" xml:space="preserve">
+    <value>The URnetwork extension in {} keeps your account’s sign-in where other programs can read it. Update it and restart the browser, or remove it.</value>
+    <comment>A warning line above every page of the desktop app. It: the browser extension. {browser} is a browser’s name, or readable_sign_in_browser.</comment>
+  </data>
+  <data name="readable_sign_in_extension_off" xml:space="preserve">
+    <value>The URnetwork extension in {} is turned off, so it hasn’t erased your account’s sign-in, which other programs can read. Turn it on, or remove it.</value>
+    <comment>A warning line above every page of the desktop app. The browser extension kept the sign-in and can’t erase it while it is turned off. {browser} is a browser’s name, or readable_sign_in_browser.</comment>
+  </data>
+  <data name="readable_sign_in_extension_version" xml:space="preserve">
+    <value>The URnetwork extension in {0} keeps your account’s sign-in where other programs can read it. Update it to version {1} or later and restart the browser, or remove it.</value>
+    <comment>A warning line above every page of the desktop app. The same as readable_sign_in_extension, with the first {version} of the extension that keeps no sign-in.</comment>
+  </data>
   <data name="reads_per_second" xml:space="preserve">
     <value>reads/s</value>
     <comment>Unit the extender chart labels its rates with, where the provider chart says pkt/s. The compact count is prepended by the app, as it is for pkt/s.</comment>
@@ -31352,10 +31812,6 @@ sent you to verify your identity.</value>
   <data name="removed_deletions_failed" xml:space="preserve">
     <value>Couldn’t check what removed devices had deleted.</value>
     <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.</comment>
-  </data>
-  <data name="removed_deletions_in_app" xml:space="preserve">
-    <value>Answer this in the app on one of your devices.</value>
-    <comment>The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.</comment>
   </data>
   <data name="removed_deletions_intro" xml:space="preserve">
     <value>Devices you removed had deleted these. URnetwork can’t tell whether you wanted that, so nothing is gone yet.</value>
@@ -32682,6 +33138,30 @@ world's content</value>
     <value>Couldn't load sessions.</value>
     <comment>Sessions screen (Account &gt; Sessions): shown when the list failed to load the first time, above the try_again button.</comment>
   </data>
+  <data name="sessions_not_checked" xml:space="preserve">
+    <value>Not checked</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). A quiet mark in a session’s row: a device that was removed since wrote its last part, and no device of the person’s had checked that part before.</comment>
+  </data>
+  <data name="sessions_not_checked_body" xml:space="preserve">
+    <value>{} wrote its last part and was removed before any of your devices had checked it. You can read and copy it.</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). Why a session can’t be continued. {device} is a device’s name, or programs_removed_device.</comment>
+  </data>
+  <data name="sessions_not_checked_last" xml:space="preserve">
+    <value>The last part that was checked is from {}. A new session can start there. What came after it stays here to read.</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). Under sessions_not_checked_body: where a new session can start instead. {time} is a date and time.</comment>
+  </data>
+  <data name="sessions_not_checked_none" xml:space="preserve">
+    <value>No part of it was checked, so nothing of it can go on.</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). In place of sessions_not_checked_last, where no part of the session was checked.</comment>
+  </data>
+  <data name="sessions_not_checked_start" xml:space="preserve">
+    <value>Continue from {}</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). The button under sessions_not_checked_last. {time} is the same date and time.</comment>
+  </data>
+  <data name="sessions_not_checked_title" xml:space="preserve">
+    <value>This session can’t go on from here</value>
+    <comment>The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). The title over sessions_not_checked_body, after the person asked to continue such a session.</comment>
+  </data>
   <data name="sessions_open" xml:space="preserve">
     <value>Open Sessions</value>
     <comment>Button next to sessions_limit_reached: opens Account &gt; Sessions, where the user signs out sessions they no longer use. 'Sessions' is that screen's name (sessions_title).</comment>
@@ -33682,6 +34162,10 @@ world's content</value>
     <value>Changes your access rules</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over the changed lines of the network's access rules: what happens.</comment>
   </data>
+  <data name="sheet_word_private_value" xml:space="preserve">
+    <value>Saves a secret for a service</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens: a password, key or token is saved for one service. The service, its address and the name stand below.</comment>
+  </data>
   <data name="sheet_word_provider_resumed" xml:space="preserve">
     <value>Your whole network may use this provider again</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a provider's name (a company that runs AI models or web search): what happens for the whole network.</comment>
@@ -33689,6 +34173,14 @@ world's content</value>
   <data name="sheet_word_provider_stopped" xml:space="preserve">
     <value>Your whole network stops using this provider</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a provider's name (a company that runs AI models or web search): what happens for the whole network.</comment>
+  </data>
+  <data name="sheet_word_refine_off" xml:space="preserve">
+    <value>Stops refining the runs of a program</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens: runs of one program are no longer tried in copies first and no longer ask before every action outside. The program stands below.</comment>
+  </data>
+  <data name="sheet_word_refine_on" xml:space="preserve">
+    <value>Refines each run of a program</value>
+    <comment>ur.io, the sheet that asks for the passkey, what happens: from now on each run of one program is refined, which means that a model tries it in copies first. The program and the model stand below.</comment>
   </data>
   <data name="sheet_word_repository_shown" xml:space="preserve">
     <value>Shows a repository to the team</value>
@@ -33765,6 +34257,18 @@ world's content</value>
   <data name="sheet_word_ssh_key_revoked" xml:space="preserve">
     <value>Removes an SSH key</value>
     <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the title of one change that the passkey confirms. An SSH key that one of the person's devices registered is removed. The device and the key stand under it.</comment>
+  </data>
+  <data name="sheet_word_support_agents_on" xml:space="preserve">
+    <value>Lets agents write to support</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Below it stands whose agents.</comment>
+  </data>
+  <data name="sheet_word_support_logs_on" xml:space="preserve">
+    <value>Lets agents send logs to support</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Below it stands whose agents.</comment>
+  </data>
+  <data name="sheet_word_support_reports_on" xml:space="preserve">
+    <value>Sends failure reports to support</value>
+    <comment>ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Until when stands below it.</comment>
   </data>
   <data name="sheet_word_versions_deleted" xml:space="preserve">
     <value>Old versions are deleted</value>
@@ -34284,6 +34788,14 @@ world's content</value>
     <value>Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy.</value>
     <comment>ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there</comment>
   </data>
+  <data name="sign_out_browser_storage_removed" xml:space="preserve">
+    <value>This browser was removed from your network and still has the storage it kept. If you go on, it’s deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first.</value>
+    <comment>ur.io, in place of sign_out_browser_storage_own in a browser that was removed from its network and still has the storage that it kept. storage_export stands beside the buttons, and opens Account &gt; Storage, where the export is</comment>
+  </data>
+  <data name="sign_out_browser_storage_removed_servers" xml:space="preserve">
+    <value>URnetwork says that this browser was removed from your network. Its own records don’t say so. If you go on, the storage in it is deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first.</value>
+    <comment>As sign_out_browser_storage_removed, where only URnetwork's servers say that the browser was removed, by refusing its sign-in, and the network's own records in the browser don't. They may be wrong, so the sentence says whose word it is</comment>
+  </data>
   <data name="sign_out_browser_storage_shared" xml:space="preserve">
     <value>Others use this network’s storage in this browser: {}. You can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here.</value>
     <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it</comment>
@@ -34460,6 +34972,18 @@ world's content</value>
     <value>Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy.</value>
     <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
   </data>
+  <data name="sign_out_storage_removed" xml:space="preserve">
+    <value>This device was removed from your network and still has the storage it kept. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first.</value>
+    <comment>Under "Delete this network's storage?", in place of sign_out_storage_own on a device that was removed from its network and still has the storage that it kept. storage_export stands beside the buttons "Delete storage and sign out" and Cancel, and opens Account &gt; Storage, where the export is</comment>
+  </data>
+  <data name="sign_out_storage_removed_others" xml:space="preserve">
+    <value>Others used this storage too: {}. What they saved only here is deleted with it.</value>
+    <comment>A paragraph of its own under sign_out_storage_removed, sign_out_storage_removed_servers and their two for a browser, where the storage's records name others who used it. {others} is a list: device names, then "1 more device" or "1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_removed_servers" xml:space="preserve">
+    <value>URnetwork says that this device was removed from your network. Its own records don’t say so. Signing out deletes the storage on it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first.</value>
+    <comment>As sign_out_storage_removed, where only URnetwork's servers say that the device was removed, by refusing its sign-in, and the network's own records on the device don't. They may be wrong, so the sentence says whose word it is</comment>
+  </data>
   <data name="sign_out_storage_shared" xml:space="preserve">
     <value>Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here.</value>
     <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
@@ -34563,6 +35087,10 @@ world's content</value>
   <data name="sign_out_unsaved_unknown" xml:space="preserve">
     <value>Some sessions couldn’t be checked. They may have work that isn’t saved.</value>
     <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
+  </data>
+  <data name="sign_up_password_retired" xml:space="preserve">
+    <value>The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in.</value>
+    <comment>Shown once after a sign-up by email or phone, when the person is signed in: the server ended the password that was chosen at the sign-up, because the verification code was entered on another network than the sign-up (Wi-Fi, then mobile data) and the app no longer had the password to send with it, or somebody else had signed up with this address. They set a new password in the account's settings or with Forgot your password.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>Sign with Wallet</value>
@@ -38292,6 +38820,18 @@ as it should be.</value>
     <value>That change didn’t go through.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
+  <data name="storage_apart_further" xml:space="preserve">
+    <value>Another device keeps your network’s storage now. It doesn’t have everything this one has read, so this device stays with what it has. To use the storage there, first save elsewhere what only this device has, then sign out and sign in again.</value>
+    <comment>Account &gt; Storage, under where the network’s data lives: a full copy took the lost device’s place, and this device has read later changes than that copy has, so it doesn’t follow it by itself</comment>
+  </data>
+  <data name="storage_apart_signed_out" xml:space="preserve">
+    <value>This device was signed out of your network. If another device went on with your storage, it doesn’t have what was saved only here. That is still on this device, and you can export it.</value>
+    <comment>Account &gt; Storage, under where the network’s data lives: this device keeps the network’s storage and was removed from the network, perhaps so that a full copy on another device takes its place. Export is on the same page and works</comment>
+  </data>
+  <data name="storage_apart_some_left" xml:space="preserve">
+    <value>Not everything from this device could be added to your network’s storage. It’s still on this device:</value>
+    <comment>Account &gt; Storage, under where the network’s data lives, above a list of repositories by name: another device keeps the network’s storage now, and it didn’t take some changes that this device sent it</comment>
+  </data>
   <data name="storage_aside_delete_body" xml:space="preserve">
     <value>It holds what this device stored until {}: files, mail, saved logins and sessions.</value>
     <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
@@ -38305,7 +38845,7 @@ as it should be.</value>
     <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
   </data>
   <data name="storage_back_about" xml:space="preserve">
-    <value>Choose an export or a takeout. Nothing in your storage is overwritten.</value>
+    <value>Choose an export, or a copy made with “Take everything out”. Nothing in your storage is overwritten.</value>
     <comment>Account &gt; Storage &gt; Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The first line</comment>
   </data>
   <data name="storage_back_as" xml:space="preserve">
@@ -38373,7 +38913,7 @@ as it should be.</value>
     <comment>Account &gt; Storage &gt; Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name. It isn't ticked, and comes back only where the person ticks it</comment>
   </data>
   <data name="storage_back_error_files" xml:space="preserve">
-    <value>This isn’t an export or a takeout, or files are missing.</value>
+    <value>This isn’t an export or a copy made with “Take everything out”, or files are missing.</value>
     <comment>Account &gt; Storage &gt; Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.</comment>
   </data>
   <data name="storage_back_error_folder" xml:space="preserve">
@@ -38685,11 +39225,11 @@ as it should be.</value>
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>It stays only on {} until you move or delete it there</value>
+    <value>It stays only on {} until you move or delete it there, or until a member who also manages it brings it along</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
-    <value>It stays only on this device until you move or delete it here</value>
+    <value>It stays only on this device until you move or delete it here, or until a member who also manages it brings it along</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
@@ -38829,28 +39369,28 @@ as it should be.</value>
     <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question while it isn't known what this copy doesn't have. The button is off until then</comment>
   </data>
   <data name="storage_copy_take_over_missing.zero" xml:space="preserve">
-    <value>{} repositories aren’t in this copy. If you use the copy, they’re gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repositories aren’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing.one" xml:space="preserve">
-    <value>{} repository isn’t in this copy. If you use the copy, it’s gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repository isn’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing.two" xml:space="preserve">
-    <value>{} repositories aren’t in this copy. If you use the copy, they’re gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repositories aren’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing.few" xml:space="preserve">
-    <value>{} repositories aren’t in this copy. If you use the copy, they’re gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repositories aren’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing.many" xml:space="preserve">
-    <value>{} repositories aren’t in this copy. If you use the copy, they’re gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repositories aren’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing.other" xml:space="preserve">
-    <value>{} repositories aren’t in this copy. If you use the copy, they’re gone.</value>
-    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have</comment>
+    <value>{} repositories aren’t whole in this copy. What’s missing stays on the lost device.</value>
+    <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole</comment>
   </data>
   <data name="storage_copy_take_over_missing_more.zero" xml:space="preserve">
     <value>{} more repositories</value>
@@ -38877,7 +39417,7 @@ as it should be.</value>
     <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question, under the names of the repositories that this copy doesn't have: further ones without a name here</comment>
   </data>
   <data name="storage_copy_take_over_time" xml:space="preserve">
-    <value>The copy is from {0}. What was saved only on {1} after that is gone.</value>
+    <value>The copy is from {0}. What was saved only on {1} after that isn’t in it and stays on that device.</value>
     <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question's second line. {old} is the lost device. {time}: a time today, or a date with its time</comment>
   </data>
   <data name="storage_copy_take_over_title" xml:space="preserve">
@@ -38885,7 +39425,7 @@ as it should be.</value>
     <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores.</comment>
   </data>
   <data name="storage_copy_take_over_unfinished" xml:space="preserve">
-    <value>This copy was never finished. What it doesn’t have is gone.</value>
+    <value>This copy was never finished. What it doesn’t have stays on the lost device.</value>
     <comment>Account &gt; Storage &gt; Full copies: further devices that keep everything the network stores. The question's second line in place of storage_copy_take_over_time, for a copy that never got to its end</comment>
   </data>
   <data name="storage_copy_taking_over" xml:space="preserve">
@@ -39082,7 +39622,7 @@ as it should be.</value>
   </data>
   <data name="storage_export" xml:space="preserve">
     <value>Export</value>
-    <comment>Account &gt; Storage on ur.io/app: the title over the export of the storage this browser holds, a noun</comment>
+    <comment>Account &gt; Storage: the title over the export of the storage that this device or browser holds, a noun; and the row or button that opens it where a removed device signs out</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
     <value>A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it. You can restore it only while your network’s storage is on your own devices, not once it is on our servers.</value>
@@ -39423,6 +39963,10 @@ as it should be.</value>
   <data name="storage_left_delete_title" xml:space="preserve">
     <value>Delete this storage for good?</value>
     <comment>Asked once, before a storage from an earlier sign-in is deleted from this device.</comment>
+  </data>
+  <data name="storage_left_out" xml:space="preserve">
+    <value>Part of your storage can’t be read any more where it was kept, so it’s missing here.</value>
+    <comment>Account &gt; Storage: the disk of the device that keeps the storage gives some of it no more. Under an export that is done, a full copy in the list, the question whether a copy takes the lost device’s place, and an export that was picked to bring back. 'Here' is that export or copy</comment>
   </data>
   <data name="storage_left_partial" xml:space="preserve">
     <value>There may be more that couldn’t be read.</value>
@@ -40100,6 +40644,38 @@ as it should be.</value>
     <value>On this device</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.</comment>
   </data>
+  <data name="storage_other_holder_body" xml:space="preserve">
+    <value>URnetwork’s servers know another device as the one with your network’s storage: {0}, in your network since {1}. This device didn’t know that, so your storage probably moved there later.</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, which this device didn't know. A restore asks it also about a device that the export lists, whose storage is newer than the export then. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its first paragraph. {name} is that device's name, or storage_other_holder_unnamed. {date} is the day it joined</comment>
+  </data>
+  <data name="storage_other_holder_body_undated" xml:space="preserve">
+    <value>URnetwork’s servers know another device as the one with your network’s storage: {}. This device didn’t know that, so your storage probably moved there later.</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, which this device didn't know. A restore asks it also about a device that the export lists, whose storage is newer than the export then. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its first paragraph where the day that the device joined isn't known. {name} is that device's name, or storage_other_holder_unnamed</comment>
+  </data>
+  <data name="storage_other_holder_confirm" xml:space="preserve">
+    <value>Sign it out and go on</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. The button that signs that device out for good and then does what the person first said yes to</comment>
+  </data>
+  <data name="storage_other_holder_keep" xml:space="preserve">
+    <value>I still have it</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. The button that changes nothing, and the default</comment>
+  </data>
+  <data name="storage_other_holder_kept" xml:space="preserve">
+    <value>Nothing changed. URnetwork’s servers know another device as the one with your network’s storage. Open URnetwork on that device.</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. What the page says after 'I still have it'</comment>
+  </data>
+  <data name="storage_other_holder_loss" xml:space="preserve">
+    <value>If you still have it, use it instead: your storage is there, with everything newer. If it’s lost, or you don’t know it, you can sign it out for good and go on here. What was saved only there stays on it.</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its second paragraph. 'Here' is the device in front of the person</comment>
+  </data>
+  <data name="storage_other_holder_title" xml:space="preserve">
+    <value>Do you still have {}?</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its title. {name} is that device's name, or storage_other_holder_unnamed</comment>
+  </data>
+  <data name="storage_other_holder_unnamed" xml:space="preserve">
+    <value>a device without a name ({})</value>
+    <comment>The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Stands for the name of a device without one, within a sentence. {short_id} is the beginning of its id, as in the list of devices at ur.io</comment>
+  </data>
   <data name="storage_other_tab" xml:space="preserve">
     <value>ur.io is open in another tab. Export from there.</value>
     <comment>Account &gt; Storage on ur.io/app: only the tab that opened the storage first can export it</comment>
@@ -40400,6 +40976,14 @@ as it should be.</value>
     <value>Devices in this export</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the title over the devices the export knows. They have no names here</comment>
   </data>
+  <data name="storage_restore_elsewhere" xml:space="preserve">
+    <value>Another device has your storage online, with everything newer than this export. Open the app there and let this browser in. If you don’t have that device any more, remove it from your devices here, then try again.</value>
+    <comment>ur.io/app, on the free plan, "Restore from an export": refused, before the start or at its end. Another device of the person's has the same storage and is online, so nothing is lost. 'Let in' is to approve this browser</comment>
+  </data>
+  <data name="storage_restore_elsewhere_app" xml:space="preserve">
+    <value>Another device has your storage online, with everything newer than this export. Open the app there and let this one in. If you don’t have that device any more, remove it from your devices at ur.io, then try again.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one: refused, before the start or at its end. Another device of theirs has the same storage and is online, so nothing is lost. 'Let in' is to approve this device</comment>
+  </data>
   <data name="storage_restore_enter" xml:space="preserve">
     <value>Enter your 12 words</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words</comment>
@@ -40453,12 +41037,12 @@ as it should be.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer" xml:space="preserve">
-    <value>This export is from a store indexer. It can’t be restored into a browser.</value>
-    <comment>ur.io/app, on the free plan, "Restore from an export": the export is of storage that a store indexer held</comment>
+    <value>This export is of storage on an enclave. It can’t be restored into a browser.</value>
+    <comment>ur.io/app, on the free plan, "Restore from an export": refused. The export is of storage that an enclave kept, a cloud computer that locks itself when it restarts</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>This export is from a store indexer. It can’t be restored onto this device.</value>
-    <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
+    <value>This export is of storage on an enclave. It can’t be restored onto this device.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one: refused. The export is of storage that an enclave kept, a cloud computer that locks itself when it restarts</comment>
   </data>
   <data name="storage_restore_known" xml:space="preserve">
     <value>This browser is already in this export, so it can’t be restored here.</value>
@@ -40563,6 +41147,14 @@ as it should be.</value>
   <data name="storage_restore_running" xml:space="preserve">
     <value>Restoring your storage</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser</comment>
+  </data>
+  <data name="storage_restore_signed_in" xml:space="preserve">
+    <value>Your lost devices may still be signed in, so nothing was removed yet. Check that you’re online. Remove those devices from your devices here, then try again.</value>
+    <comment>ur.io/app, on the free plan, "Restore from an export": at its end, after the wait. Our servers didn't confirm that the lost devices from the export are signed out, so none of them was removed yet and the storage stays locked</comment>
+  </data>
+  <data name="storage_restore_signed_in_app" xml:space="preserve">
+    <value>Your lost devices may still be signed in, so nothing was removed yet. Check that you’re online. Remove those devices from your devices at ur.io, then try again.</value>
+    <comment>The page "Restore from an export", for a person whose only device is this one: at its end, after the wait. Our servers didn't confirm that the lost devices from the export are signed out, so none of them was removed yet and the storage stays locked</comment>
   </data>
   <data name="storage_restore_stopped" xml:space="preserve">
     <value>The restore stopped. Choose the same export and it goes on.</value>
@@ -42104,6 +42696,54 @@ as it should be.</value>
   <data name="team_audit_checkout_opened" xml:space="preserve">
     <value>Payment page for the plan opened</value>
     <comment>Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.</comment>
+  </data>
+  <data name="team_audit_decided_add_device" xml:space="preserve">
+    <value>Add {}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {device} is a device’s name.</comment>
+  </data>
+  <data name="team_audit_decided_confirm_device" xml:space="preserve">
+    <value>Confirm {}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed, a person’s own word that a new device is theirs. {device} is its name.</comment>
+  </data>
+  <data name="team_audit_decided_line" xml:space="preserve">
+    <value>This device joined a log that had been shortened. For these signed changes it can’t check whether they took effect, so the log’s own list decides. None of them gives anybody a role.</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. Under the title.</comment>
+  </data>
+  <data name="team_audit_decided_list" xml:space="preserve">
+    <value>The list: {0}, {1}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: whose signed list decides, and when it was signed. {name} is a person or a device, {date} a day.</comment>
+  </data>
+  <data name="team_audit_decided_not" xml:space="preserve">
+    <value>Didn’t take effect</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: the change doesn’t count.</comment>
+  </data>
+  <data name="team_audit_decided_other" xml:space="preserve">
+    <value>Another change</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed, of a kind that this app has no word for.</comment>
+  </data>
+  <data name="team_audit_decided_recovery" xml:space="preserve">
+    <value>Signed with a recovery key</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row, in place of team_audit_decided_signed: with the key that a network is recovered with.</comment>
+  </data>
+  <data name="team_audit_decided_remove_device" xml:space="preserve">
+    <value>Remove {}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {device} is a device’s name.</comment>
+  </data>
+  <data name="team_audit_decided_remove_person" xml:space="preserve">
+    <value>Remove {}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {person} is a person’s name.</comment>
+  </data>
+  <data name="team_audit_decided_signed" xml:space="preserve">
+    <value>Signed by {}</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row. {name} is a person or a device.</comment>
+  </data>
+  <data name="team_audit_decided_title" xml:space="preserve">
+    <value>Decided by the shortened log</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. The section’s title, after the log.</comment>
+  </data>
+  <data name="team_audit_decided_took" xml:space="preserve">
+    <value>Took effect</value>
+    <comment>A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: the change counts.</comment>
   </data>
   <data name="team_audit_device_access_ended" xml:space="preserve">
     <value>Device’s access ended</value>
@@ -43945,6 +44585,10 @@ as it should be.</value>
     <value>People then sign in their own way. Those whose access has already ended stay out until you let them back in.</value>
     <comment>Team, identity provider (TM8). Under the question. What happens to the people.</comment>
   </data>
+  <data name="team_provider_remove_effect_unknown" xml:space="preserve">
+    <value>Some people keep their access without the provider, maybe also someone it had already shut out. This page can't say who. Once you're signed in, the Team's log names them.</value>
+    <comment>Team, identity provider (TM8). Under the question, before the yes to a removal whose effect can't be read, as in a repair of the Team's sign-in by an Owner who isn't signed in: it warns that some people keep their access. "It" is the provider.</comment>
+  </data>
   <data name="team_provider_remove_ends_required" xml:space="preserve">
     <value>Signing in through a provider is no longer required.</value>
     <comment>Team, identity provider (TM8). Under the question, for the Team’s only provider while its sign-in is required.</comment>
@@ -45041,6 +45685,42 @@ as it should be.</value>
     <value>The rules stay the same. After that they can be changed.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_start.</comment>
   </data>
+  <data name="team_rules_taken_body" xml:space="preserve">
+    <value>It was offline for long, so it couldn’t check every change since {}.</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. It: this device. {date} is the last day up to which it had checked every change.</comment>
+  </data>
+  <data name="team_rules_taken_body_unknown" xml:space="preserve">
+    <value>It was offline for long, so it couldn’t check every change.</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of team_rules_taken_body, where that day isn’t known.</comment>
+  </data>
+  <data name="team_rules_taken_failed" xml:space="preserve">
+    <value>Not saved. Try again.</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. After that button, where it wasn’t kept.</comment>
+  </data>
+  <data name="team_rules_taken_more" xml:space="preserve">
+    <value>They allow more than the rules it had before:</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. They: the rules it took. Over a list of who reaches what now and didn’t before.</comment>
+  </data>
+  <data name="team_rules_taken_same" xml:space="preserve">
+    <value>They allow nothing more than the rules it had before.</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of that list, where there is nothing in it.</comment>
+  </data>
+  <data name="team_rules_taken_seen" xml:space="preserve">
+    <value>I’ve looked at it</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. The button that puts the card away. It changes no rule.</comment>
+  </data>
+  <data name="team_rules_taken_signed" xml:space="preserve">
+    <value>Signed by {0}, {1}</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. Who signed the rules that it took. {name} is a person or a device, {date} a day.</comment>
+  </data>
+  <data name="team_rules_taken_title" xml:space="preserve">
+    <value>This device took over the access rules</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. The card’s title.</comment>
+  </data>
+  <data name="team_rules_taken_unknown" xml:space="preserve">
+    <value>It can’t tell whether they allow more than before. Read the rules below.</value>
+    <comment>A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of that list, where this device no longer has the rules it had before. It: this device; they: the rules it took.</comment>
+  </data>
   <data name="team_rules_test_allow" xml:space="preserve">
     <value>A test wants this allowed: {0}, {1}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A test in the policy that would fail. {check} is the policy’s own text.</comment>
@@ -45176,6 +45856,10 @@ as it should be.</value>
   <data name="team_seat_waiting_self" xml:space="preserve">
     <value>Every seat in the team is taken. You get access once one is free or added.</value>
     <comment>Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.</comment>
+  </data>
+  <data name="team_seat_waiting_since" xml:space="preserve">
+    <value>Since {}</value>
+    <comment>A Team's seats: under a person in the list of those who joined while every seat was taken and wait for one (team_seat_waiting is the list's title). The day from which they wait.</comment>
   </data>
   <data name="team_seats_add" xml:space="preserve">
     <value>Add seats</value>
@@ -46021,6 +46705,14 @@ as it should be.</value>
     <value>{0} tasks from merged pull requests that use it, {1} of your own</value>
     <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
+  <data name="templates_teach_unread" xml:space="preserve">
+    <value>Not counted, because they can’t be read as a task:</value>
+    <comment>Templates of programs, the plan of a new skill (T51 in DESIGN-UI.md). The person’s own task files teach it. Over the names of files that no task could be read from.</comment>
+  </data>
+  <data name="templates_teach_unread_how" xml:space="preserve">
+    <value>A task is a YAML file with a task and a check.</value>
+    <comment>Templates of programs, the plan of a new skill (T51 in DESIGN-UI.md). The person’s own task files teach it. Under those names. YAML is a file format; task and check are what such a file must have.</comment>
+  </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Unavailable</value>
     <comment>Android Programs gallery and install review. Unavailable.</comment>
@@ -46092,6 +46784,22 @@ as it should be.</value>
   <data name="this_region" xml:space="preserve">
     <value>this region</value>
     <comment>dns settings</comment>
+  </data>
+  <data name="thread_gone_hidden" xml:space="preserve">
+    <value>Erased by {}, not checked. The text is hidden, not deleted.</value>
+    <comment>The thread of a session with an AI agent (T1 in DESIGN-UI.md). In place of a message’s text. {device}, a device that was removed since, erased it, and nobody can check that erasure. Beside it stands thread_gone_hidden_review.</comment>
+  </data>
+  <data name="thread_gone_hidden_review" xml:space="preserve">
+    <value>Review</value>
+    <comment>The thread of a session with an AI agent (T1 in DESIGN-UI.md). The button beside thread_gone_hidden: it opens a sheet with two answers, to keep the message erased or to show it again.</comment>
+  </data>
+  <data name="thread_not_checked" xml:space="preserve">
+    <value>Not checked: {} was removed before any of your devices had read this. You can read and copy it, and it can’t go on from here.</value>
+    <comment>The thread of a session with an AI agent (T1 in DESIGN-UI.md). One line above the thread for each removed device that wrote a part of it that nobody had checked. {device} is its name.</comment>
+  </data>
+  <data name="thread_not_checked_part" xml:space="preserve">
+    <value>Not checked</value>
+    <comment>The thread of a session with an AI agent (T1 in DESIGN-UI.md). For a screen reader alone: the label of one message that thread_not_checked is about.</comment>
   </data>
   <data name="thread_search_passed_busy" xml:space="preserve">
     <value>{0} had too many searches at once, so {1} answered this one. {0} may have read it too.</value>
@@ -47107,11 +47815,15 @@ as it should be.</value>
   </data>
   <data name="tuning_unfinished" xml:space="preserve">
     <value>What it measured until then is kept, and you can send it.</value>
-    <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.</comment>
+    <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.</comment>
   </data>
   <data name="tuning_updated" xml:space="preserve">
     <value>ur.io was updated since. The runs already done still count.</value>
     <comment>The Tuning page under Settings &gt; Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under a paused tuning, once ur.io was updated since it paused. A run is one try of a task, and the runs that were paid for are used when the person goes on.</comment>
+  </data>
+  <data name="tuning_updated_app" xml:space="preserve">
+    <value>The app was updated since. The runs already done still count.</value>
+    <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.17): a tuning, which measures the person’s models on their own tasks, waits to go on. Runs: its runs. The same as tuning_updated, which names ur.io.</comment>
   </data>
   <data name="tuning_use" xml:space="preserve">
     <value>Use these settings</value>

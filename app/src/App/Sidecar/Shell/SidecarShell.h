@@ -194,6 +194,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void ShowLines();
   // The keys were locked under a page that is open.
   void ShowUnlock();
+  void ShowReadableSignIns();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
@@ -260,6 +261,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // the network needs a newer version than this one
   std::unique_ptr<TopLine> updateLine_;
   std::unique_ptr<TopLine> limitLine_;
+  // one for each place that keeps the sign-in readable
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel readableLines_{nullptr};
+  std::vector<std::unique_ptr<TopLine>> readable_;
   std::unique_ptr<MigrationBar> migrationBar_;
   std::unique_ptr<UnlockBar> unlockBar_;
   // what a screen says for a moment, over its foot

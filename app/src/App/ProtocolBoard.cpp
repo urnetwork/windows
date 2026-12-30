@@ -268,14 +268,14 @@ void ProtocolBoard::Initialize() {
   host.Children().Append(group.root);
   bannersHost_ = StackPanel{};
   bannersHost_.Spacing(8);
-  bannersHost_.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  bannersHost_.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   host.Children().Append(bannersHost_);
   cardHost_ = StackPanel{};
   host.Children().Append(cardHost_);
   Border explainerRow;
   explainerRow.BorderBrush(colors::BorderBrush());
   explainerRow.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  explainerRow.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  explainerRow.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   explainer_ = MakeText(Loc("leaderboard_protocol_explainer"), 12, colors::MutedBrush(), true);
   explainerRow.Child(explainer_);
   host.Children().Append(explainerRow);
@@ -535,7 +535,7 @@ void ProtocolBoard::Render() {
 void ProtocolBoard::RenderBanners(pb::State const& state) {
   bannersHost_.Children().Clear();
   const auto banners = pb::BannersFor(pb::BoardSnapshot(state), BoardText());
-  bannersHost_.Padding(ThicknessHelper::FromLengths(12, banners.empty() ? 0 : 10, 12, banners.empty() ? 0 : 2));
+  bannersHost_.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, banners.empty() ? 0 : 10, urnw::kit::kPaneInset, banners.empty() ? 0 : 2));
   for (auto const& banner : banners) {
     // neutral, never the error style: claiming closed is not a fault
     InfoBar bar;
@@ -562,7 +562,7 @@ void ProtocolBoard::RenderCard(pb::State const& state) {
   Border row;
   row.BorderBrush(colors::BorderBrush());
   row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  row.Padding(ThicknessHelper::FromLengths(12, 12, 12, 12));
+  row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12));
   StackPanel body;
   body.Spacing(8);
   row.Child(body);
@@ -815,7 +815,7 @@ FrameworkElement ProtocolBoard::MakeClaimPrompt(pb::ClaimPrompt const& prompt) {
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromUniformLength(1));
   box.CornerRadius(CornerRadiusHelper::FromUniformRadius(8));
-  box.Padding(ThicknessHelper::FromUniformLength(12));
+  box.Padding(ThicknessHelper::FromUniformLength(urnw::kit::kPaneInset));
   StackPanel lines;
   lines.Spacing(8);
   TextBlock inside = MakeText(Utf8(prompt.inside), 14, colors::TextBrush(), true);
@@ -878,7 +878,7 @@ void ProtocolBoard::AppendPlaceholderRows(Panel const& host, int count) {
     row.Height(kRowHeight);
     row.BorderBrush(colors::BorderBrush());
     row.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-    row.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+    row.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
     Grid grid;
     grid.ColumnSpacing(12);
     grid.ColumnDefinitions().Append(Column(GridLengthHelper::FromPixels(40)));
@@ -1085,7 +1085,7 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
   border.Height(kRowHeight);
   border.BorderBrush(colors::BorderBrush());
   border.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
-  border.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  border.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   if (background) border.Background(background);
   border.Child(grid);
   // a screen reader hears the row as one line, not its cells one by one
@@ -1097,7 +1097,7 @@ UIElement ProtocolBoard::MakeRow(pb::ListRow const& row) {
 UIElement ProtocolBoard::MakeLine(pb::ListItem const& item) {
   Grid line;
   line.Height(kLineHeight);
-  line.Padding(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  line.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   line.ColumnSpacing(8);
   line.ColumnDefinitions().Append(Column(GridLengthHelper::FromValueAndType(1, GridUnitType::Star)));
   line.ColumnDefinitions().Append(Column(GridLengthHelper::Auto()));

@@ -399,6 +399,7 @@ hstring RunFailedWords(const std::string& failedId) {
   }
   if (failedId == urnet::SidecarThreadFailedDisclosureRequired) return Loc("bot_run_failed_disclosure");
   if (failedId == urnet::SidecarThreadFailedTeeUnverified) return Loc("bot_run_failed_unproved");
+  if (failedId == urnet::SidecarThreadFailedServiceModel) return Loc("bot_run_failed_limited");
   return {};
 }
 

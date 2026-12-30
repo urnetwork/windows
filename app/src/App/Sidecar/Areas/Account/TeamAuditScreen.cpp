@@ -116,9 +116,9 @@ constexpr EventWord kEventWords[] = {
     {urnet::SidecarTeamAuditMailRecordsAsked, "team_audit_mail_records_asked"},
     {urnet::SidecarTeamAuditProjectNotRestored, "team_audit_project_not_restored"},
     {urnet::SidecarTeamAuditProjectPartlyRestored, "team_audit_project_partly_restored"},
-    {urnet::SidecarTeamAuditIndexerRestarted, "team_audit_indexer_restarted"},
     {urnet::SidecarTeamAuditRestrictionAdded, "team_audit_restriction_added"},
     {urnet::SidecarTeamAuditRestrictionLifted, "team_audit_restriction_lifted"},
+    {urnet::SidecarTeamAuditIndexerRestarted, "team_audit_indexer_restarted"},
 };
 
 // What it was in words, else the server's own word.
@@ -162,6 +162,51 @@ hstring TimeUnder(const std::string& day, int64_t atMillis) {
   return FactsLine({DateTimeText(atMillis)});
 }
 
+// ---- what a shortened log decided ----
+
+using Decided = urnet::SidecarTeamAuditDecidedRow;
+
+// A name, or where this device holds none the start of the id.
+hstring Named(const std::string& name, const std::string& id) { return name.empty() ? ShortId(id) : NameText(name); }
+
+// The person where it names one, else the device.
+hstring Signer(const std::string& personName, const std::string& deviceName, const std::string& personId,
+               const std::string& deviceId) {
+  if (!personName.empty()) return NameText(personName);
+  if (!deviceName.empty()) return NameText(deviceName);
+  return ShortId(personId.empty() ? deviceId : personId);
+}
+
+hstring DecidedTitle(const Decided& row) {
+  const std::string& kind = row.kind_id;
+  const std::wstring device = InSentence(Named(row.device_name, row.device_id));
+  if (kind == urnet::SidecarTeamDecidedAddDevice) return Say("team_audit_decided_add_device", device);
+  if (kind == urnet::SidecarTeamDecidedConfirmDevice) return Say("team_audit_decided_confirm_device", device);
+  if (kind == urnet::SidecarTeamDecidedRemoveDevice) return Say("team_audit_decided_remove_device", device);
+  if (kind == urnet::SidecarTeamDecidedRemovePerson) {
+    return Say("team_audit_decided_remove_person", InSentence(Named(row.person_name, row.person_id)));
+  }
+  return Loc("team_audit_decided_other");
+}
+
+kit::Row DecidedRowOf(const Decided& row) {
+  const bool recovery = row.signer_person_id.empty() && row.signer_device_id.empty();
+  const hstring signedBy =
+      recovery ? Loc("team_audit_decided_recovery")
+               : Say("team_audit_decided_signed",
+                     InSentence(Signer(row.signer_person_name, row.signer_device_name, row.signer_person_id,
+                                       row.signer_device_id)));
+  const hstring listed = Say("team_audit_decided_list",
+                             InSentence(Signer(row.list_person_name, row.list_device_name, row.list_person_id,
+                                               row.list_device_id)),
+                             InSentence(DateTimeText(row.list_millis)));
+  const hstring took = row.took ? Loc("team_audit_decided_took") : Loc("team_audit_decided_not");
+  return {.key = "decided-" + row.key,
+          .title = DecidedTitle(row),
+          .whole = true,
+          .supporting = took + L"\n" + signedBy + L"\n" + listed};
+}
+
 class TeamAuditScreen final : public ListScreen<Controller, Snapshot, Event> {
  public:
   explicit TeamAuditScreen(const ScreenContext& context)
@@ -185,6 +230,7 @@ class TeamAuditScreen final : public ListScreen<Controller, Snapshot, Event> {
     std::vector<kit::Item> head;
     head.push_back(
         ReadItem(snapshot, TeamReadWords(snapshot ? snapshot->read : std::nullopt, Loc("compute_breakdown_empty"))));
+    ShowDecided(snapshot);
     ShowList(snapshot, std::move(head));
     // each time says what its day doesn't
     if (drawnDays_ != days_) {
@@ -212,6 +258,28 @@ class TeamAuditScreen final : public ListScreen<Controller, Snapshot, Event> {
     }
     const auto day = days_.find(key);
     return day == days_.end() ? std::string() : day->second;
+  }
+
+  // After the log, for an Owner: the signed changes that the log's own list decides, since
+  // this device joined a log that had been shortened. It is no alarm.
+  void ShowDecided(const Snapshot* snapshot) {
+    std::vector<kit::Row> rows;
+    if (snapshot && snapshot->show_decided) {
+      const ReadView view = ViewOf(snapshot->decided_read, TeamReadWords(snapshot->decided_read, {}));
+      if (view.body == ReadBody::Loading) {
+        rows.push_back({.key = "decided-read",
+                        .title = Loc("loading"),
+                        .end = kit::End::Status(kit::Dot::Working, {})});
+      } else if (view.body == ReadBody::Message && !view.message.empty()) {
+        kit::Row failed{.key = "decided-read", .title = hstring{view.message}, .whole = true};
+        if (view.canRetry) failed.end = kit::End::Act({.label = Loc("retry"), .run = [this] { Refresh(); }});
+        rows.push_back(std::move(failed));
+      } else if (!ValuesOf(snapshot->decided).empty()) {
+        rows.push_back({.key = "decided-line", .title = Loc("team_audit_decided_line"), .whole = true});
+        for (const Decided& row : ValuesOf(snapshot->decided)) rows.push_back(DecidedRowOf(row));
+      }
+    }
+    list().SetTail(Loc("team_audit_decided_title"), std::move(rows));
   }
 
   kit::Row RowOf(const Event& event) {
@@ -458,6 +526,30 @@ void AddTeamAudit(Areas& areas) {
                             .detail = MakesSample<TeamWebhooksScreen>(std::move(sample)),
                             .at = {{kTeam, ""}, {kTeamAudit, ""}, {kTeamWebhooks, ""}}});
   };
+  Snapshot shortened = Sample();
+  shortened.show_decided = true;
+  shortened.decided_read = SampleRead("content");
+  Decided added;
+  added.key = "7-aa";
+  added.kind_id = urnet::SidecarTeamDecidedAddDevice;
+  added.took = true;
+  added.device_id = "d3";
+  added.device_name = "Workstation";
+  added.signer_person_id = "m1";
+  added.signer_person_name = "sam@northwind.example";
+  added.list_person_id = "m1";
+  added.list_person_name = "sam@northwind.example";
+  added.list_millis = 1'797'000'000'000;
+  Decided removed = added;
+  removed.key = "8-bb";
+  removed.kind_id = urnet::SidecarTeamDecidedRemovePerson;
+  removed.took = false;
+  removed.person_id = "4be81c70-88f1-7a4f-9d10-2f6c1b7e0004";
+  removed.signer_person_id = removed.signer_person_name = "";
+  shortened.decided = urnet::SidecarTeamAuditDecidedRowList{added, removed};
+  areas.AddPreview("team-audit-shortened", {.section = Section::Account,
+                                            .detail = MakesSample<TeamAuditScreen>(std::move(shortened)),
+                                            .at = {{kTeam, ""}, {kTeamAudit, ""}}});
   add("team-webhooks", Sample());
   add("team-webhook-add", SampleChange(urnet::SidecarTeamWebhookAdd, urnet::SidecarTeamStepEdit));
   add("team-webhook-made", SampleChange(urnet::SidecarTeamWebhookAdd, urnet::SidecarTeamStepDone));

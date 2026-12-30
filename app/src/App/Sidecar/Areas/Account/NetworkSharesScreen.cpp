@@ -349,8 +349,10 @@ class NetworkSharesScreen final : public ControllerScreen<Controller, Snapshot> 
     }
     if (draft.is_reading) {
       parts.items.push_back(NoteItem("reading", Loc("loading")));
-    } else if (rows.rows.empty() && !draft.query.empty()) {
-      parts.items.push_back(NoteItem("none", Say("search_none_found", InSentence(draft.query))));
+    } else if (rows.rows.empty()) {
+      parts.items.push_back(NoteItem("none", draft.query.empty()
+                                                 ? Loc("netshare_none")
+                                                 : Say("search_none_found", InSentence(draft.query))));
     }
     if (!rows.rows.empty()) parts.items.push_back({.key = "picks", .part = std::move(rows)});
     parts.action = {.label = Loc("netshare_make_code"),

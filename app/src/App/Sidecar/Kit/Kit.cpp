@@ -1790,7 +1790,8 @@ class ActionsView final : public ItemView {
   FrameworkElement root() const override { return bar_.root(); }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Actions>(item.part);
-    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal, part.folded);
+    const Weight first = part.text ? Weight::Text : part.primary ? Weight::Primary : Weight::Secondary;
+    bar_.Show(part.actions, first, part.equal, part.folded);
   }
 
  private:

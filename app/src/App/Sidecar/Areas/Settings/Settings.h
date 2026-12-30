@@ -21,6 +21,8 @@ void AddLastingApprovals(Areas& areas);
 void AddSettingsToConfirmPage(Areas& areas);
 // What a removed device had deleted.
 void AddRemovedDeletionsPage(Areas& areas);
+// What a removed device had erased of the conversations.
+void AddHiddenTextsPage(Areas& areas);
 void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);

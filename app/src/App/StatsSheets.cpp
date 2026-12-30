@@ -879,7 +879,7 @@ void SplitRulesSheet::Build(XamlRoot const& root) {
   // info banner: how exclusions work
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
-  banner.Padding(Thickness{12, 12, 12, 12});
+  banner.Padding(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12});
   // a card inside the sheet
   banner.Background(colors::SheetCardBrush());
   banner.Child(MakeText(Loc("split_rules_info_note_block_cluster"), 12, MutedBrush(), true));
@@ -2926,7 +2926,7 @@ void AppRulesSheet::Build(XamlRoot const& root) {
   // Android AppSplitSummary)
   Border banner;
   banner.CornerRadius(CornerRadius{12, 12, 12, 12});
-  banner.Padding(Thickness{12, 12, 12, 12});
+  banner.Padding(Thickness{urnw::kit::kPaneInset, 12, urnw::kit::kPaneInset, 12});
   // a card inside the sheet
   banner.Background(colors::SheetCardBrush());
   {

@@ -324,6 +324,9 @@ winrt::Microsoft::UI::Xaml::Controls::Border MakeStatusSeparator();
 // 12px inset. Pass the height once per list.
 winrt::Microsoft::UI::Xaml::Controls::Border MakePaneRow(double height);
 
+// a pane's edge to its content (App.xaml UrPaneInset)
+inline constexpr double kPaneInset = 16;
+
 // key on the left, value hard right, one line each, both trimmed. The session
 // figures and any inspector grid are this. Height defaults to 36 - the pane
 // row-height rule (36/40/44) has no 34.

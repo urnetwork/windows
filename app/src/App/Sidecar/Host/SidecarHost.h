@@ -21,6 +21,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "Sdk.h"
 #include "Sidecar/Core/ControllerHolder.h"
@@ -84,6 +85,9 @@ struct DaemonView {
   // keys, and until when none is tried after too many wrong ones, 0 for no wait
   bool passNeeded = false;
   int64_t retryAtMillis = 0;
+  // the apps and browser extensions on this computer that keep the account's sign-in
+  // where other programs can read it, each until it is repaired
+  std::vector<urnet::SidecarDaemonReadableSignIn> readableSignIns;
 };
 
 // What the sdk's host said last.
@@ -228,6 +232,8 @@ class SidecarHost {
   // Opens this computer's keys, as the person pressed it: with the passphrase they typed,
   // or with none, by what Windows keeps for them. It goes to the daemon and nowhere else.
   void Unlock(std::shared_ptr<const settings::SecretBytes> pass);
+  // Looks again at what keeps a readable sign-in, as the person pressed it.
+  void CheckSignIns();
   // Team's: the network's devices, and another of the person's networks in this one's
   // place. After the second this sign-in is over, and every page with it, but where the
   // person `stayed`: they are asked first about what this computer would lose.

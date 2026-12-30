@@ -95,7 +95,7 @@ TextBlock MakeLine(std::string const& text, wchar_t const* style, std::string co
 // Prose on the pane's rhythm: the row inset and hairline, wrapping allowed.
 TextBlock AppendProse(Panel const& host, hstring const& text, Media::Brush const& brush) {
   Border box;
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
   TextBlock prose;
@@ -397,7 +397,7 @@ void SessionsPage::RenderBody(sessions::View const& view) {
 void SessionsPage::AppendRow(Panel const& host, sessions::Row const& row) {
   Border box;
   box.MinHeight(kRowMinHeight);
-  box.Padding(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  box.Padding(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 8, urnw::kit::kPaneInset, 8));
   box.BorderBrush(colors::BorderBrush());
   box.BorderThickness(ThicknessHelper::FromLengths(0, 0, 0, 1));
 

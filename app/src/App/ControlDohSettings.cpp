@@ -50,7 +50,7 @@ TextBlock MakeProse(Panel const& host, hstring const& text, double size) {
   prose.FontSize(size);
   prose.TextWrapping(TextWrapping::Wrap);
   prose.Foreground(colors::MutedBrush());
-  prose.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  prose.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   host.Children().Append(prose);
   return prose;
 }
@@ -92,7 +92,7 @@ void ControlDohBlock::Build() {
   urlsBox_.TextWrapping(TextWrapping::Wrap);
   urlsBox_.IsSpellCheckEnabled(false);
   urlsBox_.Height(108);
-  urlsBox_.Margin(ThicknessHelper::FromLengths(12, 0, 12, 0));
+  urlsBox_.Margin(ThicknessHelper::FromLengths(urnw::kit::kPaneInset, 0, urnw::kit::kPaneInset, 0));
   automation::AutomationProperties::SetName(urlsBox_, Loc("control_doh_urls"));
   root_.Children().Append(urlsBox_);
   hint_ = MakeProse(root_, Loc("control_doh_urls_hint"), 11);

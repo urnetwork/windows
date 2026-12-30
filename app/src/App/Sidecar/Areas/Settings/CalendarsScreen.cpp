@@ -75,6 +75,18 @@ hstring Notice(const Snapshot& snapshot) {
   return Say("calendar_notice_check", name);
 }
 
+// How the check reached the server, where that is not simply through the network as asked,
+// "" for nothing to say. The network's rules come before the person's choice.
+const char* OverKey(const Adding& add) {
+  if (add.over_id == urnet::SidecarCalendarOverDevice) {
+    return add.own_connection ? "calendar_add_over_is_device" : "calendar_add_over_rule_device";
+  }
+  if (!add.own_connection) return nullptr;
+  if (add.over_id == urnet::SidecarCalendarOverNetwork) return "calendar_add_over_rule_network";
+  if (add.over_id == urnet::SidecarCalendarOverPrivate) return "calendar_add_over_private";
+  return nullptr;
+}
+
 class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit CalendarsScreen(const ScreenContext& context) : ControllerScreen(context, Loc("calendar_links_title")) {}
@@ -175,7 +187,9 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
                  .supporting = state ? Loc(state)
                                      : FactsLine({own == label ? hstring{} : own, NameText(calendar.host),
                                                   calendar.writable ? hstring{} : Loc("calendar_links_read_only"),
-                                                  calendar.is_default ? Loc("calendar_links_default") : hstring{}}),
+                                                  calendar.is_default ? Loc("calendar_links_default") : hstring{},
+                                                  calendar.own_connection ? Loc("calendar_row_own_connection")
+                                                                          : hstring{}}),
                  .end = kit::End::Go(),
                  .press = [this, key = calendar.key] { OpenRow(key); }};
     if (shown_->act_key == calendar.key) row.end = kit::End::Busy(label);
@@ -474,7 +488,27 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
                                   rejected ? kit::Tone::Danger : kit::Tone::Neutral, enabled));
       if (!rejected && !wrongServer) AddSaid(items, "error", error, kit::Tone::Danger);
     }
+    if (add.can_choose_connection) AddConnectionChoice(items, add, enabled);
     if (add.checking) AddSaid(items, "checking", Loc("calendar_add_checking"), kit::Tone::Neutral);
+  }
+
+  // Through the network, or over this device's own connection. Only the person chooses.
+  void AddConnectionChoice(std::vector<kit::Item>& items, const Adding& add, bool enabled) {
+    items.push_back({.key = "over-title", .part = kit::SectionTitle{.text = Loc("calendar_add_over_title")}});
+    const auto choice = [&](const char* key, const char* title, const char* note, bool own) {
+      return kit::Row{.key = key,
+                      .title = Loc(title),
+                      .whole = true,
+                      .supporting = Loc(note),
+                      .end = kit::End::Choice(add.own_connection == own),
+                      .enabled = enabled,
+                      .press = [this, own] { Act([own](const Controller& c) { c.setOwnConnection(own); }); }};
+    };
+    items.push_back({.key = "over",
+                     .part = kit::Group{{choice("over-network", "calendar_add_over_network",
+                                                "calendar_add_over_network_note", false),
+                                         choice("over-device", "calendar_add_over_device",
+                                                "calendar_add_over_device_note", true)}}});
   }
 
   void AddAccounts(std::vector<kit::Item>& items, const Adding& add) {
@@ -534,6 +568,7 @@ class CalendarsScreen final : public ControllerScreen<Controller, Snapshot> {
     if (const char* reach = CalendarReachKey(add.reach_id)) {
       items.push_back({.key = "reach", .part = kit::Note{Loc(reach)}});
     }
+    if (const char* over = OverKey(add)) items.push_back({.key = "over-how", .part = kit::Note{Loc(over)}});
     std::wstring hosts;
     for (const std::string& host : ValuesOf(add.hosts)) {
       if (!hosts.empty()) hosts += L", ";
@@ -603,6 +638,7 @@ Snapshot Sample() {
   home.is_default = true;
   Calendar work = SampleCalendar("2", "work", urnet::SidecarCalendarFormCaldav, true);
   work.state_id = urnet::SidecarCalendarRejected;
+  home.own_connection = true;
   Calendar team = SampleCalendar("3", "team", urnet::SidecarCalendarFormGoogle, true);
   team.state_id = urnet::SidecarCalendarNeedsConnection;
   Calendar holidays = SampleCalendar("4", "holidays", urnet::SidecarCalendarFormIcs, false);
@@ -690,6 +726,9 @@ void AddCalendars(Areas& areas) {
   show("calendar-add", SampleAdding(urnet::SidecarCalendarStepForm, ""));
   Snapshot details = SampleAdding(urnet::SidecarCalendarStepDetails, urnet::SidecarCalendarFormCaldav);
   show("calendar-add-server", details);
+  Snapshot over = details;
+  over.add->can_choose_connection = true;
+  show("calendar-add-connection", over);
   details.add->error_id = urnet::SidecarCalendarErrorRejected;
   show("calendar-add-rejected", details);
   details.add->error_id = "";
@@ -718,6 +757,10 @@ void AddCalendars(Areas& areas) {
   review.add->label = "family";
   review.add->can_be_default = review.add->can_save = true;
   show("calendar-add-review", review);
+  Snapshot direct = review;
+  direct.add->own_connection = true;
+  direct.add->over_id = urnet::SidecarCalendarOverDevice;
+  show("calendar-add-review-device", direct);
   review.add->label_error_id = urnet::SidecarCalendarLabelTaken;
   review.add->can_save = false;
   show("calendar-add-name-taken", review);
