@@ -94,6 +94,7 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton retryLink_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing loadingRing_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock newestOnlyText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel rowsPanel_{nullptr};
   // the confirmation
   winrt::Microsoft::UI::Xaml::Controls::StackPanel confirmPanel_{nullptr};

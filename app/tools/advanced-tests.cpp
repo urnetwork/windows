@@ -157,6 +157,7 @@ int main() {
   excluded.count = 2;
   CheckChip(excluded, "advanced_chip_excluded_locations", ChipForm::Count, 2, 0, "", "2 regions excluded");
   CheckChip(Item("fixed_ip_backup"), "advanced_fixed_ip_backup", ChipForm::Plain, 0, 0, "", "fixed ip backup");
+  CheckChip(Item("nearby_locations_off"), "advanced_chip_nearby_locations_off", ChipForm::Plain, 0, 0, "", "nearby locations off");
   CheckChip(Item("post_quantum_off"), "advanced_chip_post_quantum_off", ChipForm::Plain, 0, 0, "", "post-quantum off");
   // a kind this build does not know shows nothing
   Check(!ChipFor(Item("")).has_value(), "no chip for an empty kind");
@@ -169,6 +170,9 @@ int main() {
   const auto supply = StatusLineFor("no_residential_supply");
   Check(supply && supply->key == "advanced_no_residential_supply" && !supply->getPro,
         "no_residential_supply: its line, no Get Pro");
+  const auto place = StatusLineFor("no_location_supply");
+  Check(place && place->key == "advanced_no_location_supply" && !place->getPro,
+        "no_location_supply: its line, no Get Pro");
   const auto unsupported = StatusLineFor("carrier_unsupported");
   Check(unsupported && unsupported->key == "advanced_carrier_note" && !unsupported->getPro,
         "carrier_unsupported: the carrier's note");

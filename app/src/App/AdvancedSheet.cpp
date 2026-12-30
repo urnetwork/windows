@@ -352,6 +352,7 @@ FrameworkElement AdvancedSheet::BuildEditor() {
   content.Children().Append(BuildCarrier());
   content.Children().Append(BuildExcluded());
   content.Children().Append(BuildBackup());
+  content.Children().Append(BuildNearbyLocations());
   content.Children().Append(BuildPostQuantum());
 
   HyperlinkButton reset;
@@ -592,6 +593,24 @@ FrameworkElement AdvancedSheet::BuildBackup() {
   return section;
 }
 
+FrameworkElement AdvancedSheet::BuildNearbyLocations() {
+  StackPanel section;
+  nearbyLocations_ = SwitchRow(section, Loc("use_nearby_locations"), Loc("use_nearby_locations_note"));
+  nearbyLocations_.Toggled([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->applying_) return;
+    const bool on = self->nearbyLocations_.IsOn();
+    self->sdk_.PostAdvancedAction("set nearby locations",
+                                  [on](urnet::AdvancedSettingsViewController const& vc) {
+                                    vc.setUseNearbyLocations(on);
+                                  });
+  });
+  nearbyStatus_ = Text(hstring{}, 12, colors::MakeBrush(colors::kUrAmber), true);
+  AutomationProperties::SetLiveSetting(nearbyStatus_, Automation::Peers::AutomationLiveSetting::Polite);
+  section.Children().Append(nearbyStatus_);
+  return section;
+}
+
 FrameworkElement AdvancedSheet::BuildPostQuantum() {
   postQuantumSection_ = StackPanel();
   postQuantum_ = SwitchRow(postQuantumSection_, Loc("post_quantum_encryption"), hstring{});
@@ -630,6 +649,8 @@ void AdvancedSheet::Render() {
   uniqueIp_.IsEnabled(read);
   residential_.IsOn(snapshot.ResidentialOnly);
   uniqueIp_.IsOn(snapshot.UniqueIp);
+  nearbyLocations_.IsEnabled(read);
+  nearbyLocations_.IsOn(snapshot.UseNearbyLocations);
   // the row is there wherever the sdk says it is
   postQuantumSection_.Visibility(snapshot.PostQuantumEncryptionAvailable ? Visibility::Visible
                                                                         : Visibility::Collapsed);
@@ -647,9 +668,15 @@ void AdvancedSheet::Render() {
                                  : Media::Brush(colors::MutedBrush()));
 
   // the exit filter status where it is about: the exit type's under the
-  // switches; the carrier's is the carrier's note, which says it in amber
+  // switches; the chosen place's under the nearby locations switch; the
+  // carrier's is the carrier's note, which says it in amber
   const bool carrierStatus = snapshot.ExitFilterStatus == advanced::kStatusCarrierUnsupported;
-  const auto line = carrierStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);
+  const bool placeStatus = snapshot.ExitFilterStatus == advanced::kStatusNoLocationSupply;
+  const auto line =
+      carrierStatus || placeStatus ? std::nullopt : advanced::StatusLineFor(snapshot.ExitFilterStatus);
+  const auto placeLine = placeStatus ? advanced::StatusLineFor(snapshot.ExitFilterStatus) : std::nullopt;
+  nearbyStatus_.Text(placeLine ? Loc(placeLine->key) : hstring{});
+  nearbyStatus_.Visibility(placeLine ? Visibility::Visible : Visibility::Collapsed);
   const bool pro = actions_.isPro && actions_.isPro();
   statusText_.Text(line ? Loc(line->key) : hstring{});
   statusText_.Visibility(line ? Visibility::Visible : Visibility::Collapsed);

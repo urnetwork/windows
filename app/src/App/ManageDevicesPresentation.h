@@ -48,6 +48,10 @@ struct Device {
 // One ManageDevicesSnapshot in plain values.
 struct Snapshot {
   std::vector<Device> devices;
+  // the network has too many clients to list them all: these devices are its
+  // newest ones, without its providers
+  // (ManageDevicesSnapshot.NewestDevicesOnly)
+  bool newestDevicesOnly = false;
   bool loaded = false;
   bool loading = false;
   // the client a removal is in flight for, "" with none
@@ -85,6 +89,7 @@ struct Text {
 // The keys, each looked up here and nowhere else.
 inline constexpr const char* kTitleKey = "manage_devices";
 inline constexpr const char* kHelpKey = "manage_devices_help";
+inline constexpr const char* kNewestOnlyKey = "manage_devices_newest_only";
 inline constexpr const char* kThisDeviceKey = "manage_devices_this_device";
 inline constexpr const char* kProxyKey = "manage_devices_proxy";
 inline constexpr const char* kUnknownDeviceKey = "sessions_device_unknown";
@@ -144,6 +149,8 @@ struct Status {
   bool loading = false;
   // the rows, or none while there is no credential to show them with
   bool showsRows = true;
+  // above the rows: the devices are the network's newest ones, not all
+  bool saysNewestOnly = false;
   // Remove is offered: no removal is in flight (one at a time)
   bool removeEnabled = true;
 };
@@ -169,6 +176,7 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
     status.lineKey = kConnectingKey;
   }
   status.loading = !snapshot.loaded && snapshot.loading;
+  status.saysNewestOnly = snapshot.newestDevicesOnly;
   return status;
 }
 

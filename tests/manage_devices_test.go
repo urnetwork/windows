@@ -156,3 +156,15 @@ func TestManageDevicesWindowWiring(t *testing.T) {
 	ProvideRequire(t, "the row's Remove", ask, "self->AskRemove(device);")
 	requireNone(t, "the row's Remove", ask, "RemoveManagedDevice")
 }
+
+// A network with too many clients to list them all: the sheet copies the sdk's
+// NewestDevicesOnly and shows the line above the rows with it.
+func TestManageDevicesNewestOnlyIsTheSdks(t *testing.T) {
+	sheet := StripComments(ReadAppSource(t, "ManageDevicesSheet.cpp"))
+	ProvideRequire(t, "PlainOf", DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "managedevices::Snapshot PlainOf("),
+		"plain.newestDevicesOnly = snapshot.NewestDevicesOnly;")
+	ProvideRequireOrder(t, "Build", DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::Build("),
+		"newestOnlyText_ = MakeLine(Loc(managedevices::kNewestOnlyKey),", "rowsPanel_ = StackPanel();")
+	ProvideRequire(t, "Render", DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "void ManageDevicesSheet::Render() {"),
+		"newestOnlyText_.Visibility(status.saysNewestOnly ? Visibility::Visible : Visibility::Collapsed);")
+}

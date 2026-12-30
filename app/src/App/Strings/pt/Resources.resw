@@ -583,6 +583,10 @@
     <value>{} regiões excluídas</value>
     <comment>Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.</comment>
   </data>
+  <data name="advanced_chip_nearby_locations_off" xml:space="preserve">
+    <value>Locais próximos desativados</value>
+    <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.</comment>
+  </data>
   <data name="advanced_chip_post_quantum_off" xml:space="preserve">
     <value>Pós-quântico desativado</value>
     <comment>Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.</comment>
@@ -670,6 +674,10 @@
   <data name="advanced_new_address_unconfirmed" xml:space="preserve">
     <value>Não conseguimos confirmar que o endereço mudou.</value>
     <comment>Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.</comment>
+  </data>
+  <data name="advanced_no_location_supply" xml:space="preserve">
+    <value>De momento, não há nenhum fornecedor disponível aqui.</value>
+    <comment>Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.</comment>
   </data>
   <data name="advanced_no_residential_supply" xml:space="preserve">
     <value>De momento, não há saídas residenciais disponíveis aqui.</value>
@@ -6140,6 +6148,10 @@ enviamos para você verificar sua identidade.</value>
     <value>Não foi possível carregar seus dispositivos.</value>
     <comment>Device list: the list could not be loaded. Retry is the button beside it.</comment>
   </data>
+  <data name="manage_devices_newest_only" xml:space="preserve">
+    <value>Você tem dispositivos e fornecedores demais para listar todos. Estes são seus dispositivos mais novos; os fornecedores não são mostrados.</value>
+    <comment>Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.</comment>
+  </data>
   <data name="manage_devices_proxy" xml:space="preserve">
     <value>Proxy hospedado</value>
     <comment>The label of a hosted proxy, a proxy the account runs from ur.io, the browser extension or the API. Device list: it takes a slot of the plan while connected, so the user can remove it too. Sessions screen (Account &gt; Sessions): row line 1 and the confirmation's {device} for a session in the hosted proxies section (sessions_group_hosted_proxies), in place of a device name.</comment>
@@ -10892,6 +10904,14 @@ como ela deveria ser.</value>
   <data name="use_most_stable_provider" xml:space="preserve">
     <value>Utiliza o fornecedor mais estável</value>
     <comment>Note under the location sync toggle explaining that the most stable (longest-connected) provider's location is used. Doubles as the resting status when no more specific status applies.</comment>
+  </data>
+  <data name="use_nearby_locations" xml:space="preserve">
+    <value>Usar locais próximos</value>
+    <comment>The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.</comment>
+  </data>
+  <data name="use_nearby_locations_note" xml:space="preserve">
+    <value>Se não houver nenhum fornecedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país.</value>
+    <comment>The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).</comment>
   </data>
   <data name="use_on_tv_console_router" xml:space="preserve">
     <value>Usar numa TV, consola ou router</value>
