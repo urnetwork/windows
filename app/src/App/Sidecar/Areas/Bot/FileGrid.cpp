@@ -108,6 +108,8 @@ void FileGrid::BuildLine() {
   line.Children().Append(name_);
   line_ = TextBox();
   BuildBox(line_, false);
+  // the text stands in the middle of the frame, as in the kit's fields
+  line_.Padding(xaml::ThicknessHelper::FromLengths(0, kit::kFieldInset, 0, kit::kFieldInset));
   Border frame;
   frame.Style(kit::StyleOf(L"KitFieldFrameStyle"));
   frame.Child(line_);

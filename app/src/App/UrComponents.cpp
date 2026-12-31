@@ -973,6 +973,8 @@ PaneSearchRow MakePaneSearchRow(winrt::hstring const& placeholder) {
 
   out.box = Controls::TextBox();
   if (auto style = StyleByKey(L"UrPaneSearchStyle")) out.box.Style(style);
+  // the template keeps 32 for the text and starts it at the top (TakeEdge in Kit.cpp)
+  out.box.Padding(ThicknessHelper::FromLengths(0, 6, 0, 6));
   out.box.PlaceholderText(placeholder);
   // A TextBox's placeholder is NOT its accessible name; without this the field
   // reaches a screen reader as an unnamed edit box.
