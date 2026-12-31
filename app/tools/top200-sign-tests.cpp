@@ -188,6 +188,14 @@ int main() {
   CheckVerdict(Verdict::Valid,
                Replace("\"019b2e10-5a7c-4d3e-8f01-23456789abcd\"", "\"0x019B2E105A7C4D3E8F0123456789ABCD\""),
                kClientId, kClientKey, "client_id as 0x + 32 hex, either case");
+  CheckVerdict(Verdict::Valid,
+               Replace("\"019b2e10-5a7c-4d3e-8f01-23456789abcd\"", "\"019B2E105A7C4D3E8F0123456789ABCD\""),
+               kClientId, kClientKey, "client_id as 32 hex, either case");
+  CheckVerdict(Verdict::Valid, kBinding, "019b2e105a7c4d3e8f0123456789abcd", kClientKey,
+               "the device id as 32 hex");
+  CheckVerdict(Verdict::Invalid,
+               Replace("\"019b2e10-5a7c-4d3e-8f01-23456789abcd\"", "\"019b2e105a7c-4d3e-8f01-23456789abcd\""),
+               kClientId, kClientKey, "client_id with a dash left out");
   CheckVerdict(Verdict::Valid, kBinding, "019B2E10-5A7C-4D3E-8F01-23456789ABCD", kClientKey,
                "the device id in upper case");
   CheckVerdict(Verdict::Valid,
@@ -241,8 +249,8 @@ int main() {
                Replace("0x9e1d4fa4a979f45cf003f26d826837250b08b45b8e896f98316cfc60005d3471",
                        "9e1d4fa4a979f45cf003f26d826837250b08b45b8e896f98316cfc60005d347100"),
                kClientId, kClientKey, "a commitment hash without 0x");
-  CheckVerdict(Verdict::Invalid, Replace("019b2e10-5a7c-4d3e-8f01-23456789abcd", "019b2e105a7c4d3e8f0123456789abcd"),
-               kClientId, kClientKey, "a client id that is neither a uuid nor 0x hex");
+  CheckVerdict(Verdict::Invalid, Replace("019b2e10-5a7c-4d3e-8f01-23456789abcd", "019b2e105a7c4d3e8f0123456789abcg"),
+               kClientId, kClientKey, "a client id that is neither a uuid nor hex");
   CheckVerdict(Verdict::Invalid, Replace(R"("valid_from_epoch":100,"valid_to_epoch":200)",
                                          R"("valid_from_epoch":200,"valid_to_epoch":100)"),
                kClientId, kClientKey, "valid_to_epoch before valid_from_epoch");

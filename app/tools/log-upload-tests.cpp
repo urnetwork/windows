@@ -693,6 +693,8 @@ void TestFeedbackId() {
         "feedback id: a lower case uuid");
   Check(proto::LooksLikeFeedbackId("F00DFEED-0000-4000-8000-000000000001"),
         "feedback id: an upper case uuid");
+  Check(proto::LooksLikeFeedbackId("f00dfeed000040008000000000000001"),
+        "feedback id: a uuid without its dashes");
   for (const char* bad : {
            "",
            "not-a-feedback-id",
@@ -703,7 +705,9 @@ void TestFeedbackId() {
            "f00dfeed-0000-4000-8000-00000000000?",   // a query
            "f00dfeed-0000-4000-8000-00000000000 ",   // whitespace
            "{00dfeed-0000-4000-8000-00000000000}",   // braces
-           "f00dfeed0000040000800000000000000001",   // no dashes
+           "f00dfeed0000040000800000000000000001",   // a digit for each dash
+           "f00dfeed0000-4000-8000-000000000001",    // a dash left out
+           "f00dfeed00004000800000000000000/",       // a path separator
            "g00dfeed-0000-4000-8000-000000000001",   // not hex
        }) {
     Check(!proto::LooksLikeFeedbackId(bad), std::string("feedback id: refuses \"") + bad + "\"");
