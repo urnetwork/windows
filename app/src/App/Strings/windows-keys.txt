@@ -7124,6 +7124,7 @@ storage_cap_refuses
 storage_cap_store_note
 storage_clash_changed
 storage_clash_choice
+storage_clash_git
 storage_clash_keep_both
 storage_clash_keep_both_as
 storage_clash_mismatch
@@ -7553,6 +7554,8 @@ storage_stays_devices_device
 storage_stays_devices_unnamed
 storage_stays_devices_unnamed_device
 storage_stays_differs
+storage_stays_git
+storage_stays_git_file
 storage_stays_keep_on
 storage_stays_left_out
 storage_stays_lost

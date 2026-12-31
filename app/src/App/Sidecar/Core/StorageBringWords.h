@@ -49,7 +49,15 @@ inline const char* StorageStaysKey(std::string_view reason) {
   if (reason == "access") return "storage_stays_access";
   if (reason == "left_out") return "storage_stays_left_out";
   if (reason == "unfinished") return "storage_stays_unfinished";
+  if (reason == "git") return "storage_stays_git";
+  if (reason == "git_file") return "storage_stays_git_file";
   return nullptr;
+}
+
+// The same in the list of what was picked, before anything is chosen: only that git's history can't
+// come back yet. The other reasons are for the end.
+inline const char* StorageBackStaysKey(std::string_view reason) {
+  return reason == "git" || reason == "git_file" ? StorageStaysKey(reason) : nullptr;
 }
 
 // How a row of what was picked stands against the storage.

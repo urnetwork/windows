@@ -121,6 +121,7 @@ hstring ChoiceMeans(const std::string& choice, const Clash& clash, const Move& m
 hstring ClashReason(const std::string& reason) {
   if (reason == "singleton") return Loc("storage_clash_singleton");
   if (reason == "name") return Loc("storage_clash_name");
+  if (reason == "git") return Loc("storage_clash_git");
   if (reason == "no_admin") return Loc("storage_clash_no_admin");
   if (reason == "mismatch") return Loc("storage_clash_mismatch");
   if (reason == "no_room") return Loc("storage_move_no_room");

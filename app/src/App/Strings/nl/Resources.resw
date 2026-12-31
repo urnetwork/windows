@@ -33310,6 +33310,10 @@ zoals het hoort te zijn.</value>
     <value>Keuze</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>Deze versie kan Git-repository’s nog niet samenvoegen</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>Beide bewaren</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -35093,6 +35097,14 @@ zoals het hoort te zijn.</value>
   <data name="storage_stays_differs" xml:space="preserve">
     <value>Het kan niet worden samengevoegd met wat er al staat.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>Deze versie kan de Git-geschiedenis ervan nog niet overzetten. Het blijft waar het is.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>Deze versie kan de Git-geschiedenis nog niet terughalen. Het Git-bestand blijft in de export. Je kunt het openen met git clone.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
   </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>Houd {} tot dan aan.</value>
