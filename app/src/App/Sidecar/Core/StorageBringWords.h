@@ -44,6 +44,7 @@ inline const char* StorageStaysKey(std::string_view reason) {
   if (reason == "other_member") return "storage_stays_other_member";
   if (reason == "not_admin") return "storage_stays_not_admin";
   if (reason == "readers") return "storage_stays_readers";
+  if (reason == "new_readers") return "storage_stays_new_readers";
   if (reason == "rules") return "storage_stays_rules";
   if (reason == "differs") return "storage_stays_differs";
   if (reason == "access") return "storage_stays_access";
@@ -54,10 +55,10 @@ inline const char* StorageStaysKey(std::string_view reason) {
   return nullptr;
 }
 
-// The same in the list of what was picked, before anything is chosen: only that git's history can't
-// come back yet. The other reasons are for the end.
+// The same in the list of what was picked, before anything is chosen: only that somebody new could
+// read it, and that git's history can't come back yet. The other reasons are for the end.
 inline const char* StorageBackStaysKey(std::string_view reason) {
-  return reason == "git" || reason == "git_file" ? StorageStaysKey(reason) : nullptr;
+  return reason == "new_readers" || reason == "git" || reason == "git_file" ? StorageStaysKey(reason) : nullptr;
 }
 
 // How a row of what was picked stands against the storage.

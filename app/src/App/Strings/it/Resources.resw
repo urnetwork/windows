@@ -35130,6 +35130,10 @@ come dovrebbe essere.</value>
     <value>Il dispositivo di nessuna persona può più aprire o spostare alcune cartelle. Restano su {}.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
   </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>Resta fuori, così nessuna nuova persona può leggerlo.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
+  </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>Può portarlo solo il suo amministratore.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>

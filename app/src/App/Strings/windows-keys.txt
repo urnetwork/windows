@@ -7562,6 +7562,7 @@ storage_stays_lost
 storage_stays_lost_device
 storage_stays_lost_unnamed
 storage_stays_lost_unnamed_device
+storage_stays_new_readers
 storage_stays_not_admin
 storage_stays_other_member
 storage_stays_people
