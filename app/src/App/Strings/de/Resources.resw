@@ -37923,6 +37923,10 @@ wie es sein sollte.</value>
     <value>Entscheidung</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>Diese Version kann Git-Repositorys noch nicht zusammenführen</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>Beide behalten</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -39834,6 +39838,14 @@ wie es sein sollte.</value>
   <data name="storage_stays_differs" xml:space="preserve">
     <value>Es kann nicht mit dem zusammengeführt werden, was dort ist.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>Diese Version kann den Git-Verlauf davon noch nicht übernehmen. Es bleibt, wo es ist.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>Diese Version kann den Git-Verlauf noch nicht zurückholen. Die Git-Datei bleibt im Export. Du kannst sie mit git clone öffnen.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
   </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>Lass {} bis dahin eingeschaltet.</value>

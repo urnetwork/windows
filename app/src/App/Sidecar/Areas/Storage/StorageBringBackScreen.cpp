@@ -228,13 +228,15 @@ class StorageBringBackScreen final : public ControllerScreen<Controller, Snapsho
       const hstring state = !words.key       ? hstring{}
                             : words.counted ? SayCount(words.key, row.count, row.count)
                                             : Loc(words.key);
+      const char* stays = StorageBackStaysKey(row.stayed_id);
       some = some || row.can_choose;
       group.rows.push_back(
           {.key = "back-" + row.key,
            .title = BroughtName(row.kind_id, row.name),
            .supporting = FactsLine({state,
                                     row.as_name.empty() ? hstring{} : Say("storage_back_as", InSentence(row.as_name)),
-                                    0 < row.byte_count ? SizeText(row.byte_count) : hstring{}}),
+                                    0 < row.byte_count ? SizeText(row.byte_count) : hstring{},
+                                    stays ? Loc(stays) : hstring{}}),
            .end = row.can_choose ? kit::End::Switch(row.chosen,
                                                     [this, key = row.key](bool on) {
                                                       Act([key, on](const Controller& c) { c.choose(key, on); });

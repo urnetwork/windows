@@ -32662,6 +32662,10 @@
     <value>選擇</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>此版本尚未能合併 Git 儲存庫</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>兩者都保留</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -34417,6 +34421,14 @@
   <data name="storage_stays_differs" xml:space="preserve">
     <value>它無法與那裡現有的內容合併。</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>此版本尚未能轉移它的 Git 歷史記錄。它會留在原處。</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>此版本尚未能還原 Git 歷史記錄。Git 檔案會留在匯出副本中。你可以用 git clone 開啟它。</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
   </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>在此之前請讓 {} 保持開啟。</value>
