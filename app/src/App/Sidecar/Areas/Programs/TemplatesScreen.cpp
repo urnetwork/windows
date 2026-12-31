@@ -268,8 +268,8 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
                                             .whole = true,
                                             .supporting = picked ? Loc("templates_repository_pick") : hstring{},
                                             .end = kit::End::Go(),
-                                            .press = [this] { OpenSheet(kOwn); },
-                                            .enabled = open}}}});
+                                            .enabled = open,
+                                            .press = [this] { OpenSheet(kOwn); }}}}});
       if (HasRepositoryProblem(form)) AddRepositoryProblem(items, *form.repository_problem);
       if (form.teach) {
         items.push_back({.key = "library",
