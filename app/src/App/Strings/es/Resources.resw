@@ -34456,8 +34456,8 @@ del mundo</value>
     <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
-    <value>Una tarea que envías a tu propia sesión de Claude Code, Codex u otra, después de su aviso, y lo que ese harness lee mediante las herramientas de ur, que ur install nombra. «Solo TEE» impide ambas cosas.</value>
-    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>Una tarea que envías a tu propia sesión de Claude Code, Codex u otra, después de su aviso, y lo que ese harness lee mediante las herramientas de ur, que ur install nombra. Si «No privado» está desactivado, no ocurre ninguna de las dos cosas.</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
     <value>La empresa del harness: Anthropic, OpenAI, SpaceXSI, Google o GitHub, y la empresa cuyo modelo ejecuta</value>
@@ -34472,8 +34472,8 @@ del mundo</value>
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>Funciona con tu propio plan de ChatGPT o Grok. Lo conectas tú, después de un aviso que nombra el ajuste para que tu trabajo no se use en el entrenamiento. «Solo TEE» lo impide.</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>Funciona con tu propio plan de ChatGPT o Grok. Lo conectas tú, después de un aviso que nombra el ajuste para que tu trabajo no se use en el entrenamiento. Si «No privado» está desactivado, no se usa.</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_who" xml:space="preserve">
     <value>La empresa del plan: OpenAI o xAI</value>

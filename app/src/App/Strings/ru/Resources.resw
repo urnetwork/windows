@@ -35711,8 +35711,8 @@
     <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
-    <value>Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. «Только TEE» блокирует и то, и другое.</value>
-    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. Если уровень «Не конфиденциально» выключен, не происходит ни то, ни другое.</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
     <value>Компания оболочки: Anthropic, OpenAI, SpaceXSI, Google или GitHub, и компания, чью модель она запускает</value>
@@ -35727,8 +35727,8 @@
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. «Только TEE» это блокирует.</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. Если уровень «Не конфиденциально» выключен, он не используется.</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_who" xml:space="preserve">
     <value>Компания тарифа: OpenAI или xAI</value>

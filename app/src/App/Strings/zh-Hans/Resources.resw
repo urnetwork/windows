@@ -33827,8 +33827,8 @@
     <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
-    <value>您在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。“仅限 TEE”会阻止这两者。</value>
-    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>您在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。关闭“不私密”后两者都不会发生。</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
     <value>harness 所属的公司：Anthropic、OpenAI、SpaceXSI、Google 或 GitHub，以及其运行的模型所属的公司</value>
@@ -33843,8 +33843,8 @@
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>使用您自己的 ChatGPT 或 Grok 套餐运行。您在看过披露说明后自行连接，说明中会指出让您的工作不被用于训练的设置。“仅限 TEE”会阻止它。</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>使用您自己的 ChatGPT 或 Grok 套餐运行。您在看过披露说明后自行连接，说明中会指出让您的工作不被用于训练的设置。关闭“不私密”后不会使用。</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_who" xml:space="preserve">
     <value>套餐所属的公司：OpenAI 或 xAI</value>

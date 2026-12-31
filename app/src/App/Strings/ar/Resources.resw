@@ -36967,8 +36967,8 @@
     <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
-    <value>مهمة ترسلها إلى جلستك في Claude Code أو Codex أو غيرهما، بعد الإفصاح الخاص بها، وما تقرؤه أداة التشغيل تلك عبر أدوات ur التي يسمّيها ur install. يوقف «TEE فقط» كليهما.</value>
-    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>مهمة ترسلها إلى جلستك في Claude Code أو Codex أو غيرهما، بعد الإفصاح الخاص بها، وما تقرؤه أداة التشغيل تلك عبر أدوات ur التي يسمّيها ur install. يتوقف كلاهما عند إيقاف المستوى «غير خاص».</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
     <value>شركة أداة التشغيل: Anthropic أو OpenAI أو SpaceXSI أو Google أو GitHub، والشركة التي تشغّل نموذجها</value>
@@ -36983,8 +36983,8 @@
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>يعمل على خطتك الخاصة في ChatGPT أو Grok. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يوقفه «TEE فقط».</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>يعمل على خطتك الخاصة في ChatGPT أو Grok. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يتوقف عند إيقاف المستوى «غير خاص».</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_who" xml:space="preserve">
     <value>شركة الخطة: OpenAI أو xAI</value>
