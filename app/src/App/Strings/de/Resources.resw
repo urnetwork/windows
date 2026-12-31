@@ -19642,6 +19642,10 @@ richtig auf</value>
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
+  <data name="google_sign_in_expired" xml:space="preserve">
+    <value>Deine Anmeldung mit Google ist abgelaufen. Bitte melde dich noch einmal mit Google an.</value>
+    <comment>Shown on the sign-in, where a person comes back to who signed in with Google and was at the step that names their new network: that sign-in can't be used any more, because it took too long or was used before. They sign in with Google again. The same words as the server's, which every app shows at the sign-in.</comment>
+  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>Google-Anmeldemethode hinzugefügt</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>

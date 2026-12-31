@@ -126,9 +126,10 @@ inline bool IsPrefixedHex(std::string_view s, size_t digits) {
   return true;
 }
 
-// A client id as 32 lowercase hex digits: from a uuid (8-4-4-4-12) or from
-// 0x + 32 hex. nullopt for anything else.
+// A client id as 32 lowercase hex digits: from a uuid (8-4-4-4-12), from 32
+// hex or from 0x + 32 hex. nullopt for anything else.
 inline std::optional<std::string> ClientIdHex(std::string_view id) {
+  if (id.size() == 32) return ClientIdHex("0x" + std::string(id));
   if (IsPrefixedHex(id, 32)) return Lower(id.substr(2));
   if (id.size() != 36) return std::nullopt;
   std::string hex;
