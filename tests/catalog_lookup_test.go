@@ -166,6 +166,7 @@ var catalogNonLookupFunctionReasons = map[string]string{
 	"SampleShare":    "a preview's made-up share (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
 	"SampleTarget":   "a preview's made-up device or service (Sidecar/Areas/Account/NetworkSharesScreen.cpp)",
 	"add":            "a row's key, beside its words (Sidecar/Areas/Settings/LastingApprovalsScreen.cpp)",
+	"choice":         "a row's key; its title and its note are found as literals (Sidecar/Areas/Settings/CalendarsScreen.cpp)",
 	"company":        "a preview's made-up company (Sidecar/Areas/Bot/ModelSamples.cpp)",
 	"leads":          "a row's key, beside its words (Sidecar/Areas/Bot/GitScreen.cpp)",
 	"price":          "a field's key, beside its words (Sidecar/Areas/Bot/ProviderKeys.cpp)",
@@ -225,7 +226,8 @@ var catalogNonLookupLiteralReasons = map[string]string{
 // confirmation grace (urnet::cryptoAssetLinesFor), each looked up by
 // CryptoPayViews.cpp PaymentLabel. crypto_pay_test.go
 // TestCryptoPayStrings holds each to the catalog and TestCryptoPayAgreesWithTheSdk
-// to the sdk's keys. Every other lookup is a call or a key literal of an app
+// to the sdk's keys. The free trial's lines are the sdk's keys too, each held to
+// the catalog in trial_question_test.go. Every other lookup is a call or a key literal of an app
 // source the scan reads.
 var catalogUnscannedTaggedKeyReasons = map[string]string{
 	"pay_method_usdc_solana": cryptoPaySdkLabelReason,
@@ -300,6 +302,11 @@ var catalogUnscannedTaggedKeyReasons = map[string]string{
 	"limit_help_verify":             sidecarLimitReason,
 	"limit_help_wait":               sidecarLimitReason,
 	"limit_help_wait_plan":          sidecarLimitReason,
+
+	"trial_rule_note":                   trialSdkKeyReason,
+	"trial_used_account_note":           trialSdkKeyReason,
+	"checkout_error_trial_used_card":    trialSdkKeyReason,
+	"checkout_error_trial_used_account": trialSdkKeyReason,
 }
 
 const sidecarLimitReason = "a limit's sentence or its help, which the sdk hands out by its key " +
@@ -310,6 +317,9 @@ const cryptoPaySdkLabelReason = "a crypto payment label the sdk hands out by its
 
 const cryptoPaySdkLineReason = "a coin's line the sdk hands out by its key " +
 	"(urnet::cryptoAssetLinesFor), looked up by CryptoPayViews.cpp PaymentLabel"
+
+const trialSdkKeyReason = "a line about the one free trial that the sdk hands out by its key " +
+	"(urnet::stripeTrialNoteKey, urnet::stripeTrialRefusalKey), looked up by OfferCard.cpp and BalanceSheets.cpp"
 
 // Keys tagged windows that the app no longer looks up, each with why, until the
 // store moves windows to deprecated for them and the catalogs are regenerated.

@@ -850,7 +850,7 @@ void SettingsPage::BuildAdvancedFoldSection(Panel const& host) {
 // whenever the pane is folded, so the two read as one About block.
 void SettingsPage::BuildVersionFoldSection(Panel const& host) {
   auto card = Card(host);
-  versionValueFold_ = ValueRow(card, Loc("version_info"));
+  versionValueFold_ = CopyVersionRow(card);
   // the build's own stamp (Common/Version.h), verbatim - see the primary
   BuildAppVersionRow(card);
   updateStateValueFold_ = ValueRow(card, Loc("update"));
@@ -1342,7 +1342,7 @@ void SettingsPage::BuildVersionSection(Panel const& host) {
   // a 28px strip repeating it read as a stutter - the same reason the
   // leaderboard has no panel heading under its destination title.
   auto card = Card(host);
-  versionValue_ = ValueRow(card, Loc("version_info"));
+  versionValue_ = CopyVersionRow(card);
   // The build's own stamp (Common/Version.h), distinct from the SDK row above:
   // release tags, the update banner and the VERSIONINFO resource all speak this
   // exact string, so About must show it verbatim. "0.0.0-dev" outside CI is the
@@ -1376,6 +1376,19 @@ void SettingsPage::BuildVersionSection(Panel const& host) {
   // check fired before this destination was ever opened) must not be lost to
   // having arrived early. Same bind-then-replay shape as the window's.
   ApplyUpdateCheck(urnw::pages::Updates().Current());
+}
+
+// The version row a report of a problem can be copied from: Copy beside the
+// value, as the client id row has, and it copies the value the row shows. The
+// App version row below it opens the release note with its press.
+TextBlock SettingsPage::CopyVersionRow(Panel const& card) {
+  Button copy{nullptr};
+  TextBlock value = ValueActionRow(card, Loc("version_info"), Loc("copy"), copy);
+  copy.Click([this, value](auto const&, auto const&) {
+    CopyToClipboard(winrt::to_string(value.Text()));
+    snackbar_.Show(Loc("copied"), InfoBarSeverity::Success);
+  });
+  return value;
 }
 
 // THE APP VERSION opens the release note the app bundles, as tapping the
@@ -2635,6 +2648,7 @@ winrt::fire_and_forget SettingsPage::SaveLogsToFile() {
     snackbar_.Show(Loc("no_log_files_found"), InfoBarSeverity::Warning);
     co_return;
   }
+  std::filesystem::path destination;
   try {
     winrt::Windows::Storage::Pickers::FileSavePicker picker;
     // A WinUI 3 desktop picker has no implicit owner window; without this it
@@ -2648,18 +2662,38 @@ winrt::fire_and_forget SettingsPage::SaveLogsToFile() {
 
     auto file = co_await picker.PickSaveFileAsync();
     if (!file) co_return;  // cancelled; not a failure
-    // the log with every link in it reduced (LogExport.h); saving over the log itself is refused
-    if (!logexport::CopyWithoutLinks(source, std::filesystem::path{std::wstring{file.Path()}})) {
-      throw std::runtime_error("the log could not be copied");
-    }
-    snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);
+    destination = std::filesystem::path{std::wstring{file.Path()}};
   } catch (const std::exception& e) {
     LogWarn("settings: save logs failed: {}", e.what());
     snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+    co_return;
   } catch (...) {
     LogWarn("settings: save logs failed");
     snackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+    co_return;
   }
+
+  // nothing rotates the log, so it can be long: read and masked off the ui thread, and the
+  // window is not held there
+  auto weak = w_.get_weak();
+  auto queue = w_.DispatcherQueue();
+  self = nullptr;
+  co_await winrt::resume_background();
+  bool saved = false;
+  try {
+    // masked as every platform's export is (LogExport.h); saving over the log itself is refused
+    saved = logexport::CopyMasked(source, destination,
+                                  [](const std::string& text) { return urnet::maskLogText(text); });
+    if (!saved) LogWarn("settings: save logs failed: the log could not be copied");
+  } catch (const std::exception& e) {
+    LogWarn("settings: save logs failed: {}", e.what());
+  }
+  queue.TryEnqueue([weak, saved] {
+    auto window = weak.get();
+    if (!window) return;
+    window->settings().snackbar_.Show(Loc(saved ? "save_logs" : "something_went_wrong"),
+                                      saved ? InfoBarSeverity::Success : InfoBarSeverity::Error);
+  });
 }
 
 // Attach the service's logs to a feedback report the server has already

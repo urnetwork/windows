@@ -335,7 +335,7 @@ func TestBuyProWords(t *testing.T) {
 		"plan_change_credit":            "We took off {} for the unused days of your month.",
 		"plan_change_year_ends":         "Your year ends on {0}, then renews at {1} a year.",
 		"plan_change_pay":               "Pay {}",
-		"plan_change_bank_confirm":      "Your bank wants to confirm this payment. Finish it in the browser, then come back here.",
+		"plan_change_bank_confirm":      "Finish this payment in the browser, then come back here.",
 		"add_a_sign_in_method":          "Add a sign-in method",
 		"guest_paid_add_sign_in_body":   "What you paid for is tied to this device. Add a sign-in method so you don't lose it if you lose the device.",
 		"not_now":                       "Not now",

@@ -25870,8 +25870,8 @@
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
   <data name="plan_change_bank_confirm" xml:space="preserve">
-    <value>Ваш банк хочет подтвердить этот платёж. Завершите подтверждение в браузере и вернитесь сюда.</value>
-    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+    <value>Завершите этот платёж в браузере и вернитесь сюда.</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.</comment>
   </data>
   <data name="plan_change_credit" xml:space="preserve">
     <value>Мы вычли {} за неиспользованные дни вашего месяца.</value>
@@ -26000,10 +26000,6 @@
   <data name="plan_terms_first_year_billed_today" xml:space="preserve">
     <value>{0} списывается сегодня за первый год, затем {1}/год. Отменить можно в любой момент.</value>
     <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
-  </data>
-  <data name="plan_terms_first_year_price" xml:space="preserve">
-    <value>{0} за первый год, затем {1}/год. Отменить можно в любой момент.</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.one" xml:space="preserve">
     <value>{0} день бесплатно, далее {1}/год. Отмена в любой момент.</value>
@@ -29492,6 +29488,10 @@
   <data name="purchase_pending_title" xml:space="preserve">
     <value>Почти готово.</value>
     <comment>Upgrade: the heading of the overlay shown while a store purchase waits for approval (for example a parent's).</comment>
+  </data>
+  <data name="purchase_refused_try_after" xml:space="preserve">
+    <value>Слишком много попыток. Попробовать снова можно будет после {}. Ничего не списано.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.</comment>
   </data>
   <data name="qr_code_not_found" xml:space="preserve">
     <value>На изображении не найден QR-код.</value>
@@ -47085,6 +47085,34 @@
   <data name="trial_question_not_now_notice" xml:space="preserve">
     <value>Ничего не списано. У вас бесплатный тариф.</value>
     <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge" xml:space="preserve">
+    <value>Если оплатить сейчас, {} спишется сегодня, затем каждый год.</value>
+    <comment>Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge_offer" xml:space="preserve">
+    <value>Если оплатить сейчас, {0} спишется сегодня за первый год, затем {1} каждый год.</value>
+    <comment>Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.</comment>
+  </data>
+  <data name="trial_refused_pay_now" xml:space="preserve">
+    <value>Оплатить {} сейчас</value>
+    <comment>Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_time" xml:space="preserve">
+    <value>Бесплатный пробный период можно будет начать снова после {}.</value>
+    <comment>First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.</comment>
+  </data>
+  <data name="trial_refused_pay_title" xml:space="preserve">
+    <value>Оплатить {} сегодня, без бесплатного пробного периода?</value>
+    <comment>Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.</comment>
+  </data>
+  <data name="trial_refused_try_after" xml:space="preserve">
+    <value>Бесплатный пробный период запускали слишком много раз за последние 24 часа. Его можно будет начать снова после {}. Ничего не списано, и бесплатный пробный период остаётся за вами.</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.</comment>
+  </data>
+  <data name="trial_refused_wait" xml:space="preserve">
+    <value>Подождать бесплатный пробный период</value>
+    <comment>Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.</comment>
   </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>В этот день UR Pro будет продлён. До этого можно отменить в любой момент.</value>

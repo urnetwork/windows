@@ -245,6 +245,14 @@ void PlanPicker::Apply(State const& state) {
   if (state.yearlyTint) state.yearlyTint.Visibility(selectedVisibility);
   // monthly is card only while a coin is the method: greyed out
   if (state.monthlyCard) state.monthlyCard.Opacity(state.cardOnlyMonthly ? 0.45 : 1.0);
+  ApplyTrialNote(state);
+}
+
+void PlanPicker::ApplyTrialNote(State const& state) {
+  if (!state.trialNote) return;
+  const bool shown = state.yearly && state.cardTermsShown && !state.texts.trialNote.empty();
+  state.trialNote.Text(state.texts.trialNote);
+  state.trialNote.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void PlanPicker::ApplyHitTest(State const& state) {
@@ -285,6 +293,8 @@ Grid PlanPicker::Build() {
   cards.Children().Append(state_->yearlyCard);
   state_->monthlyCard = BuildCard(state_, /*yearly=*/false);
   cards.Children().Append(state_->monthlyCard);
+  state_->trialNote = MakeText(hstring{}, 13, colors::MutedBrush(), true);
+  cards.Children().Append(state_->trialNote);
   plans.Children().Append(cards);
 
   // halo height follows the yearly card
@@ -350,6 +360,7 @@ void PlanPicker::Print(State const& state) {
   set(state.monthlyPrice, texts.monthlyPrice);
   set(state.monthlyLine,
       state.cardOnlyMonthly ? Loc("pay_method_card_only_monthly") : texts.monthlyLine);
+  ApplyTrialNote(state);
 }
 
 void PlanPicker::Select(bool yearly) {

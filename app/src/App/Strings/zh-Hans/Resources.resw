@@ -24754,8 +24754,8 @@
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
   <data name="plan_change_bank_confirm" xml:space="preserve">
-    <value>您的银行需要确认这笔付款。请在浏览器中完成确认，然后返回此处。</value>
-    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+    <value>请在浏览器中完成这笔付款，然后返回此处。</value>
+    <comment>Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.</comment>
   </data>
   <data name="plan_change_credit" xml:space="preserve">
     <value>我们已扣减 {}，抵扣您当月未使用的天数。</value>
@@ -24884,10 +24884,6 @@
   <data name="plan_terms_first_year_billed_today" xml:space="preserve">
     <value>今天收取首年费用 {0}，之后 {1}/年。可随时取消。</value>
     <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
-  </data>
-  <data name="plan_terms_first_year_price" xml:space="preserve">
-    <value>首年 {0}，之后 {1}/年。可随时取消。</value>
-    <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
   </data>
   <data name="plan_terms_yearly.other" xml:space="preserve">
     <value>免费 {0} 天，之后 {1}/年。可随时取消。</value>
@@ -28076,6 +28072,10 @@
   <data name="purchase_pending_title" xml:space="preserve">
     <value>快好了。</value>
     <comment>Upgrade: the heading of the overlay shown while a store purchase waits for approval (for example a parent's).</comment>
+  </data>
+  <data name="purchase_refused_try_after" xml:space="preserve">
+    <value>尝试次数过多。{} 之后可以再试。未产生任何扣款。</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.</comment>
   </data>
   <data name="qr_code_not_found" xml:space="preserve">
     <value>图片中未找到二维码。</value>
@@ -44565,6 +44565,34 @@
   <data name="trial_question_not_now_notice" xml:space="preserve">
     <value>未产生任何扣款。您正在使用免费方案。</value>
     <comment>Short notice after Not now on the question of trial_used_title or trial_needs_card_title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge" xml:space="preserve">
+    <value>如果现在支付，今天收取 {}，之后每年收取。</value>
+    <comment>Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_charge_offer" xml:space="preserve">
+    <value>如果现在支付，今天收取首年费用 {0}，之后每年收取 {1}。</value>
+    <comment>Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.</comment>
+  </data>
+  <data name="trial_refused_pay_now" xml:space="preserve">
+    <value>立即支付 {}</value>
+    <comment>Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.</comment>
+  </data>
+  <data name="trial_refused_pay_time" xml:space="preserve">
+    <value>{} 之后可以再次启动免费试用。</value>
+    <comment>First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.</comment>
+  </data>
+  <data name="trial_refused_pay_title" xml:space="preserve">
+    <value>今天支付 {}，不使用免费试用？</value>
+    <comment>Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.</comment>
+  </data>
+  <data name="trial_refused_try_after" xml:space="preserve">
+    <value>过去 24 小时内启动免费试用的次数过多。{} 之后可以再次启动。未产生任何扣款，您的免费试用仍然保留。</value>
+    <comment>On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.</comment>
+  </data>
+  <data name="trial_refused_wait" xml:space="preserve">
+    <value>等待免费试用</value>
+    <comment>Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.</comment>
   </data>
   <data name="trial_reminder_body" xml:space="preserve">
     <value>届时 UR Pro 将续订。在此之前，您可以随时取消。</value>

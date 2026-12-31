@@ -21,7 +21,7 @@ hstring RefusedWords(const urnet::SidecarSessionSwitch& switching, const hstring
 
 // The part that was checked is older than what stays behind, and when it is from.
 hstring LastCheckedWords(const urnet::SidecarSessionSwitch& switching) {
-  return Say("sessions_not_checked_last", DateTimeText(switching.last_checked->time_millis));
+  return Say("sessions_not_checked_last", InSentence(DateTimeText(switching.last_checked->time_millis)));
 }
 
 // A removed device wrote its end, and none of the person's devices had read that. Only a
@@ -35,7 +35,8 @@ void AddNotChecked(SheetParts& sheet, const urnet::SidecarSessionSwitch& switchi
     return;
   }
   sheet.items.push_back({.key = "last", .part = kit::Note{LastCheckedWords(switching)}});
-  sheet.action = {.label = Say("sessions_not_checked_start", DateTimeText(switching.last_checked->time_millis)),
+  sheet.action = {.label =
+                      Say("sessions_not_checked_start", InSentence(DateTimeText(switching.last_checked->time_millis))),
                   .run = [ask] { ask([](const urnet::SidecarSessionsViewController& c) { c.planFromLastChecked(); }); }};
 }
 

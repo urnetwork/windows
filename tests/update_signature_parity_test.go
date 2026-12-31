@@ -74,7 +74,8 @@ func requireUpdateParity(t *testing.T, cases []updateParityCase) {
 	if err != nil {
 		t.Fatalf("run update signature parity: %v", err)
 	}
-	answers := strings.Split(strings.TrimSuffix(string(output), "\n"), "\n")
+	// The program writes text, and on Windows the C runtime ends its lines with \r\n.
+	answers := strings.Split(strings.TrimSuffix(strings.ReplaceAll(string(output), "\r\n", "\n"), "\n"), "\n")
 	if len(answers) != len(cases) {
 		t.Fatalf("%d answers for %d cases", len(answers), len(cases))
 	}
