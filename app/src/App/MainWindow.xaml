@@ -2980,10 +2980,15 @@
                         </Border>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
-                                <StackPanel x:Name="ReferralsHost" />
-                                <StackPanel x:Name="ReferralsNetworkHost" />
-                            </StackPanel>
+                            <!-- A scroller centres a capped child by the width it asked for, not the one it
+                                 was given: with short rows the page stood aside and ran out of the window.
+                                 The grid fills, and centres it (Column::Build in Kit.cpp). -->
+                            <Grid>
+                                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                    <StackPanel x:Name="ReferralsHost" />
+                                    <StackPanel x:Name="ReferralsNetworkHost" />
+                                </StackPanel>
+                            </Grid>
                         </ScrollViewer>
                     </Grid>
                 </Grid>
@@ -3033,9 +3038,11 @@
                         </Border>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
-                                <StackPanel x:Name="SessionsHost" />
-                            </StackPanel>
+                            <Grid>
+                                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                    <StackPanel x:Name="SessionsHost" />
+                                </StackPanel>
+                            </Grid>
                         </ScrollViewer>
                         <!-- "Copied!": a copy with no visible result reads as a
                              copy that did not happen (kit::Snackbar) -->
@@ -3090,10 +3097,12 @@
                         </Border>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
-                                <StackPanel x:Name="ApiKeysIntroHost" />
-                                <StackPanel x:Name="ApiKeysHost" />
-                            </StackPanel>
+                            <Grid>
+                                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                    <StackPanel x:Name="ApiKeysIntroHost" />
+                                    <StackPanel x:Name="ApiKeysHost" />
+                                </StackPanel>
+                            </Grid>
                         </ScrollViewer>
                     </Grid>
                 </Grid>
