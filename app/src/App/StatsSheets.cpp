@@ -271,6 +271,7 @@ ToggleSwitch MakeBareToggle() {
   toggle.OnContent(winrt::box_value(hstring(L"")));
   toggle.OffContent(winrt::box_value(hstring(L"")));
   toggle.MinWidth(0);
+  toggle.Width(44);  // without it the template keeps the labels' room
   toggle.HorizontalAlignment(HorizontalAlignment::Right);
   toggle.VerticalAlignment(VerticalAlignment::Center);
   return toggle;

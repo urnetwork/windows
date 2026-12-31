@@ -1103,8 +1103,9 @@
                  focus states and a real automation peer, and it takes the one
                  switch's look, off and on, through the ToggleSwitch* theme keys of
                  "the controls" above. All this style does is drop the On/Off word labels (the
-                 row's own TextBlock is the label) and stop the control reserving
-                 WinUI's default 154px minimum width for them.
+                 row's own TextBlock is the label) and give the control the width of
+                 its track: WinUI's template keeps the labels' room, 154, even at a
+                 minimum width of 0, and a row's words were cut for it.
 
                  Pair every instance with AutomationProperties.LabeledBy pointing
                  at that TextBlock, or the switch is nameless to a screen reader. -->
@@ -1112,6 +1113,7 @@
                 <Setter Property="OnContent" Value="" />
                 <Setter Property="OffContent" Value="" />
                 <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Width" Value="44" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
