@@ -440,8 +440,9 @@ void FileGrid::Lay() {
 
   const FileGridSpan rows = rows_.InSight(y + frozenHeight, height - top);
   const FileGridSpan columns = columns_.InSight(x + frozenWidth, width - left);
-  const auto within = [](FileGridSpan small, FileGridSpan large) {
-    return large.from <= small.from && small.until <= large.until && large.from < large.until;
+  // not `small`: Windows' own rpcndr.h makes that word `char`
+  const auto within = [](FileGridSpan inner, FileGridSpan outer) {
+    return outer.from <= inner.from && inner.until <= outer.until && outer.from < outer.until;
   };
   if (!laid_ || !within(rows, body_.rows) || !within(columns, body_.columns)) {
     laid_ = true;
