@@ -95,11 +95,12 @@ void TestStorageBringWords() {
   }
   CHECK(!StorageBringWaitsKey("") && !StorageBringWaitsKey(kNew));
   for (const char* id : {"other_member", "not_admin", "readers", "rules", "differs", "access", "left_out",
-                         "unfinished", "git", "git_file"}) {
+                         "unfinished", "git", "git_file", "new_readers"}) {
     CHECK(Is(StorageStaysKey(id), std::string("storage_stays_") + id));
   }
   CHECK(!StorageStaysKey(kNew));
   CHECK(Is(StorageBackStaysKey("git"), "storage_stays_git") && Is(StorageBackStaysKey("git_file"), "storage_stays_git_file"));
+  CHECK(Is(StorageBackStaysKey("new_readers"), "storage_stays_new_readers") && !StorageBackStaysKey("readers"));
   CHECK(!StorageBackStaysKey("rules") && !StorageBackStaysKey(""));
   for (const char* id : {"missing", "differs", "erased", "same", "closed"}) {
     CHECK(Is(StorageBackRowKey(id).key, std::string("storage_back_") + id));

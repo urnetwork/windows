@@ -34454,6 +34454,10 @@
     <value>일부 폴더는 이제 어떤 사람의 기기도 열거나 옮길 수 없습니다. {}에 남습니다.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
   </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>새로운 사람이 읽을 수 없도록 가져오지 않습니다.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
+  </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>관리자만 가져올 수 있습니다.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
