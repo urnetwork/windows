@@ -33311,6 +33311,10 @@
     <value>Απόφαση</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>Αυτή η έκδοση δεν μπορεί ακόμη να συγχωνεύσει αποθετήρια Git</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>Διατήρηση και των δύο</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -35095,6 +35099,14 @@
     <value>Δεν μπορεί να συνδυαστεί με αυτό που είναι εκεί.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>Αυτή η έκδοση δεν μπορεί ακόμη να μεταφέρει το ιστορικό Git του. Μένει εκεί που είναι.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>Αυτή η έκδοση δεν μπορεί ακόμη να επαναφέρει το ιστορικό Git. Το αρχείο Git μένει στην εξαγωγή. Μπορείτε να το ανοίξετε με git clone.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
+  </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>Κρατήστε τη συσκευή {} ανοιχτή μέχρι τότε.</value>
     <comment>After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.</comment>
@@ -35118,6 +35130,10 @@
   <data name="storage_stays_lost_unnamed_device" xml:space="preserve">
     <value>Καμία συσκευή κανενός ατόμου δεν μπορεί πια να ανοίξει ή να μεταφέρει ορισμένους φακέλους. Μένουν στη συσκευή {}.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
+  </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>Μένει εκτός, ώστε να μην μπορεί να το διαβάσει κανείς νέος.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
   </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>Μόνο ο διαχειριστής του μπορεί να το φέρει.</value>

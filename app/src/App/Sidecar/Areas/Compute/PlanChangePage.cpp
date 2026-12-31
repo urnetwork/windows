@@ -213,22 +213,22 @@ Plans::Snapshot SamplePlanChange(const char* state, const char* ask, const char*
     change.next = mini;
     change.next_millis = kRenewal;
   }
-  urnet::SidecarComputeChangeRow small;
-  small.plan = mini;
-  small.next = waits;
-  if (!waits) small.at_renewal_id = urnet::SidecarComputeChangeToOther;
+  urnet::SidecarComputeChangeRow smaller;
+  smaller.plan = mini;
+  smaller.next = waits;
+  if (!waits) smaller.at_renewal_id = urnet::SidecarComputeChangeToOther;
   urnet::SidecarComputeChangeRow own;
   own.plan = pro;
   own.current = true;
   own.reason_id = urnet::SidecarComputeReasonCurrentPlan;
   if (waits) own.at_renewal_id = urnet::SidecarComputeChangeKeep;
   if (change.state == urnet::SidecarComputeChangeEnds) own.at_renewal_id = urnet::SidecarComputeChangeRenew;
-  urnet::SidecarComputeChangeRow large;
-  large.plan = ultra;
-  large.can_now = true;
-  large.now_nano_usd = 41'500'000'000;
-  large.at_renewal_id = urnet::SidecarComputeChangeToOther;
-  change.rows = urnet::SidecarComputeChangeRowList{small, own, large};
+  urnet::SidecarComputeChangeRow larger;
+  larger.plan = ultra;
+  larger.can_now = true;
+  larger.now_nano_usd = 41'500'000'000;
+  larger.at_renewal_id = urnet::SidecarComputeChangeToOther;
+  change.rows = urnet::SidecarComputeChangeRowList{smaller, own, larger};
   if (*ask) {
     Ask question;
     question.kind = waits ? urnet::SidecarComputeChangeKeep : urnet::SidecarComputeChangeToOther;

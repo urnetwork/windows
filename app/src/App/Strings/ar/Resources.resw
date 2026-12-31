@@ -36967,8 +36967,8 @@
     <comment>ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_what" xml:space="preserve">
-    <value>مهمة ترسلها إلى جلستك في Claude Code أو Codex أو غيرهما، بعد الإفصاح الخاص بها، وما تقرؤه أداة التشغيل تلك عبر أدوات ur التي يسمّيها ur install. يوقف «TEE فقط» كليهما.</value>
-    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>مهمة ترسلها إلى جلستك في Claude Code أو Codex أو غيرهما، بعد الإفصاح الخاص بها، وما تقرؤه أداة التشغيل تلك عبر أدوات ur التي يسمّيها ur install. يتوقف كلاهما عند إيقاف المستوى «غير خاص».</value>
+    <comment>ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_harnesses_who" xml:space="preserve">
     <value>شركة أداة التشغيل: Anthropic أو OpenAI أو SpaceXSI أو Google أو GitHub، والشركة التي تشغّل نموذجها</value>
@@ -36983,8 +36983,8 @@
     <comment>ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_what" xml:space="preserve">
-    <value>يعمل على خطتك الخاصة في ChatGPT أو Grok. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يوقفه «TEE فقط».</value>
-    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.</comment>
+    <value>يعمل على خطتك الخاصة في ChatGPT أو Grok. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يتوقف عند إيقاف المستوى «غير خاص».</value>
+    <comment>ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.</comment>
   </data>
   <data name="site_bot_page_words_plans_who" xml:space="preserve">
     <value>شركة الخطة: OpenAI أو xAI</value>
@@ -40578,6 +40578,10 @@
     <value>القرار</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>لا يمكن لهذا الإصدار دمج مستودعات Git بعد</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>الاحتفاظ بكليهما</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -42602,6 +42606,14 @@
     <value>لا يمكن دمجه مع الموجود هناك.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>لا يمكن لهذا الإصدار نقل سجل Git الخاص به بعد. يبقى في مكانه.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>لا يمكن لهذا الإصدار استعادة سجل Git بعد. يبقى ملف Git في النسخة المصدّرة. يمكنك فتحه باستخدام git clone.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
+  </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>أبقِ {} مُشغّلًا حتى ذلك الحين.</value>
     <comment>After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.</comment>
@@ -42625,6 +42637,10 @@
   <data name="storage_stays_lost_unnamed_device" xml:space="preserve">
     <value>لم يعد بإمكان جهاز أي شخص فتح بعض المجلدات أو نقلها. تبقى على {}.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
+  </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>لا يُسترجع، حتى لا يتمكن أي شخص جديد من قراءته.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
   </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>لا يمكن إلا لمشرفه إحضاره.</value>

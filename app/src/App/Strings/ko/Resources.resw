@@ -32662,6 +32662,10 @@
     <value>선택</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>이 버전에서는 아직 Git 저장소를 병합할 수 없습니다</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>둘 다 유지</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -34418,6 +34422,14 @@
     <value>거기에 있는 것과 합칠 수 없습니다.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>이 버전에서는 아직 Git 기록을 옮길 수 없습니다. 지금 있는 곳에 그대로 남습니다.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>이 버전에서는 아직 Git 기록을 되돌릴 수 없습니다. Git 파일은 내보낸 파일에 남습니다. git clone으로 열 수 있습니다.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
+  </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>그때까지 {}을(를) 켜 두세요.</value>
     <comment>After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.</comment>
@@ -34441,6 +34453,10 @@
   <data name="storage_stays_lost_unnamed_device" xml:space="preserve">
     <value>일부 폴더는 이제 어떤 사람의 기기도 열거나 옮길 수 없습니다. {}에 남습니다.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
+  </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>새로운 사람이 읽을 수 없도록 가져오지 않습니다.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
   </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>관리자만 가져올 수 있습니다.</value>

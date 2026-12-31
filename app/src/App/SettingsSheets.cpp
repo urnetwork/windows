@@ -274,9 +274,9 @@ Grid Row(Panel const& host, IconElement const& leading, hstring const& label,
       pane.trailing.Children().Append(trailing);
     }
     host.Children().Append(pane.root);
-    // The caller gets the row's inner Grid, as it always has. Nothing in the
-    // app reads it, but returning the Border would silently change the type.
-    return pane.trailing;
+    // the grid with the row's columns, as a card's row gives (ValueActionRow widens
+    // the last one); pane.trailing has no columns
+    return pane.root.Child().as<Grid>();
   }
   Grid row;
   // the mark, when there is one, is a column of its own ahead of the label

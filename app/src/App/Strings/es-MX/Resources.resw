@@ -33311,6 +33311,10 @@ como debería ser.</value>
     <value>Decisión</value>
     <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
   </data>
+  <data name="storage_clash_git" xml:space="preserve">
+    <value>Esta versión aún no puede combinar repositorios de Git</value>
+    <comment>Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does</comment>
+  </data>
   <data name="storage_clash_keep_both" xml:space="preserve">
     <value>Conservar ambos</value>
     <comment>Moving storage, a clash: keeps both repos</comment>
@@ -35095,6 +35099,14 @@ como debería ser.</value>
     <value>No se puede combinar con el que ya está allí.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_git" xml:space="preserve">
+    <value>Esta versión aún no puede traer su historial de Git. Se queda donde está.</value>
+    <comment>Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_git_file" xml:space="preserve">
+    <value>Esta versión aún no puede recuperar el historial de Git. El archivo de Git se queda en la exportación. Puedes abrirlo con git clone.</value>
+    <comment>Account &gt; Storage &gt; Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is</comment>
+  </data>
   <data name="storage_stays_keep_on" xml:space="preserve">
     <value>Mantén {} encendido hasta entonces.</value>
     <comment>After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.</comment>
@@ -35118,6 +35130,10 @@ como debería ser.</value>
   <data name="storage_stays_lost_unnamed_device" xml:space="preserve">
     <value>El dispositivo de ninguna persona puede ya abrir ni mover algunas carpetas. Se quedan en {}.</value>
     <comment>As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.</comment>
+  </data>
+  <data name="storage_stays_new_readers" xml:space="preserve">
+    <value>Se queda fuera para que nadie nuevo pueda leerlo.</value>
+    <comment>Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.</comment>
   </data>
   <data name="storage_stays_not_admin" xml:space="preserve">
     <value>Solo su administrador puede traerlo.</value>
