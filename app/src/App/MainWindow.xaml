@@ -1807,7 +1807,8 @@
                             </Grid.ColumnDefinitions>
                             <Grid x:Name="ConnectionsSearchHost" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                        Spacing="8" VerticalAlignment="Center">
+                                        Spacing="8" Margin="0,0,16,0"
+                                        VerticalAlignment="Center">
                                 <TextBlock x:Name="ConnectionsGroupLabel"
                                            Style="{StaticResource UrPaneMetaStyle}" />
                                 <ToggleSwitch x:Name="ConnectionsGroupToggle" Width="44"
