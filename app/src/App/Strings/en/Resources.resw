@@ -20757,6 +20757,10 @@ right way</value>
     <value>Google</value>
     <comment>A label for Google sign-in.</comment>
   </data>
+  <data name="google_sign_in_expired" xml:space="preserve">
+    <value>Your sign-in with Google has expired. Please sign in with Google again.</value>
+    <comment>Shown on the sign-in, where a person comes back to who signed in with Google and was at the step that names their new network: that sign-in can't be used any more, because it took too long or was used before. They sign in with Google again. The same words as the server's, which every app shows at the sign-in.</comment>
+  </data>
   <data name="google_sign_in_method_added" xml:space="preserve">
     <value>Google sign-in method added</value>
     <comment>Snackbar message displayed when a Google sign-in method is successfully added.</comment>
@@ -36683,6 +36687,30 @@ world's content</value>
   <data name="site_bot_page_skill_git_end" xml:space="preserve">
     <value>Done. The book and its 41 versions are in your repository.</value>
     <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git end.</comment>
+  </data>
+  <data name="site_bot_page_skill_go" xml:space="preserve">
+    <value>Go apps</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_1" xml:space="preserve">
+    <value>Writes the app in Go, in your network's files</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 1.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_2" xml:space="preserve">
+    <value>Builds it and tries it out</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 2.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_3" xml:space="preserve">
+    <value>Tells you what it will ask permission for</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 3.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_ask" xml:space="preserve">
+    <value>Make me a small app for my notes.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go ask.</comment>
+  </data>
+  <data name="site_bot_page_skill_go_end" xml:space="preserve">
+    <value>It's ready. You start it, and you choose who may open it.</value>
+    <comment>ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go end.</comment>
   </data>
   <data name="site_bot_page_skill_mail" xml:space="preserve">
     <value>Mail</value>
