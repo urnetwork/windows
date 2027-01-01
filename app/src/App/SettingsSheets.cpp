@@ -8,6 +8,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <utility>
 
@@ -268,6 +269,14 @@ Grid Row(Panel const& host, IconElement const& leading, hstring const& label,
          hstring const& note, FrameworkElement const& trailing) {
   if (g_paneMode) {
     auto pane = kit::MakePaneTwoLineRow(leading, label, note);
+    if (!note.empty()) {
+      // what a setting does is read whole: its row grows with the lines, where a list's rows keep one height
+      pane.note.TextWrapping(TextWrapping::Wrap);
+      pane.note.TextTrimming(TextTrimming::None);
+      pane.root.MinHeight(pane.root.Height());
+      pane.root.Height(std::numeric_limits<double>::quiet_NaN());
+      pane.root.Padding(ThicknessHelper::FromLengths(kit::kPaneInset, 4, kit::kPaneInset, 4));
+    }
     if (trailing) {
       trailing.VerticalAlignment(VerticalAlignment::Center);
       DescribeTrailing(trailing, label);
