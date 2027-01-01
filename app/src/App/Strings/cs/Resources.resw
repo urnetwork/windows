@@ -36524,6 +36524,10 @@ jaký by měl být.</value>
     <value>Jiné zařízení to tady nikdy nedokončilo.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>Tato verze nedokáže vysvětlit, proč se položka vynechala.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
+  </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork smaže to, co tam ještě je, {}.</value>
     <comment>After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.</comment>

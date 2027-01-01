@@ -35175,6 +35175,10 @@ comme il devrait être.</value>
     <value>Un autre appareil ne l’a jamais terminé ici.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>Cette version ne peut pas expliquer pourquoi cet élément a été écarté.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
+  </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork supprime ce qui s’y trouve encore le {}.</value>
     <comment>After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.</comment>

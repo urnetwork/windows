@@ -40031,6 +40031,10 @@ como debería ser.</value>
     <value>Otro dispositivo nunca terminó de traerlo aquí.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>Esta versión no puede explicar por qué se omitió.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
+  </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork elimina lo que quede allí el {}.</value>
     <comment>After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.</comment>

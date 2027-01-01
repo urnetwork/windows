@@ -35171,6 +35171,10 @@
     <value>किसी दूसरे डिवाइस ने इसे यहाँ कभी पूरा नहीं किया।</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>यह वर्शन नहीं बता सकता कि इसे क्यों छोड़ दिया गया।</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
+  </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork वहाँ जो अब भी है उसे {} को डिलीट कर देता है।</value>
     <comment>After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.</comment>

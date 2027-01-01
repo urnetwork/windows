@@ -34498,6 +34498,10 @@
     <value>อุปกรณ์อื่นยังทำสิ่งนี้ที่นี่ไม่เสร็จ</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
   </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>เวอร์ชันนี้ไม่สามารถอธิบายได้ว่าทำไมจึงข้ามรายการนี้</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
+  </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork จะลบสิ่งที่ยังอยู่ที่นั่นในวันที่ {}</value>
     <comment>After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.</comment>
