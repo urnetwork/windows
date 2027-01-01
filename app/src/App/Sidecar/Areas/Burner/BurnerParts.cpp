@@ -226,7 +226,7 @@ hstring GroupPeople(const urnet::SidecarBurnerInboxRow& row) {
 hstring TaskText(const std::optional<urnet::SidecarMailTask>& task,
                  const std::function<const char*(std::string_view errorId)>& refused, const char* unknown) {
   if (!task) return {};
-  if (task->state == urnet::SidecarMailTaskWaiting) return Loc("burner_waiting");
+  if (task->state == urnet::SidecarMailTaskWaiting) return Loc("waiting_for_approval");
   if (task->state == urnet::SidecarMailTaskRefused) return WordsOf(refused(task->error_id));
   if (task->state == urnet::SidecarMailTaskUnknown) return WordsOf(unknown);
   return {};
@@ -339,6 +339,11 @@ kit::Row SendWhenApprovedRow(bool on, std::function<void(bool on)> toggled) {
 
 // ---- views ---------------------------------------------------------------------
 
+kit::Item ToApprovals(const std::string& key, std::function<void()> open) {
+  return {.key = key,
+          .part = kit::Actions{.actions = {{.label = Loc("settings_pending_approvals"), .run = std::move(open)}}, .text = true}};
+}
+
 void AddressField::Add(std::vector<kit::Item>& items, const std::string& key, const urnet::SidecarAddressForm& form) {
   if (fillNumber_ != form.fill_number) {
     fillNumber_ = form.fill_number;
@@ -366,6 +371,7 @@ void AddressField::Add(std::vector<kit::Item>& items, const std::string& key, co
   // the approval makes no address by itself
   if (form.result == urnet::SidecarAddressResultWaiting) {
     items.push_back({.key = key + "-waiting", .part = kit::Note{Loc("burner_waiting_address_line")}});
+    items.push_back(ToApprovals(key + "-approvals", acts_.approvals));
   }
 }
 

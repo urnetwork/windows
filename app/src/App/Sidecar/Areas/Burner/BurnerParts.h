@@ -152,6 +152,10 @@ class HeldList {
 
 // ---- views ---------------------------------------------------------------------
 
+// Under words that something waits for approval: the page where this computer decides it,
+// or says which device does.
+kit::Item ToApprovals(const std::string& key, std::function<void()> open);
+
 // The field an address is made in: the name before the @, with the network's domain
 // after it and under it what is known of the name. The controller's text is put in when
 // its fill number moves; what the person types stays theirs.
@@ -163,6 +167,7 @@ class AddressField {
     std::function<void()> create;
     // the text is another one, though no snapshot says so: draws the page again
     std::function<void()> redraw;
+    std::function<void()> approvals;
   };
   explicit AddressField(Acts acts) : acts_(std::move(acts)) {}
 
@@ -178,8 +183,7 @@ class AddressField {
   // the controller's, of the text put in last
   std::optional<int64_t> fillNumber_;
 };
-// The form's button. After an approval given elsewhere the same address is asked for
-// again.
+// The form's button. After the approval the same address is asked for again.
 kit::Action CreateAction(const urnet::SidecarAddressForm& form, const char* key, std::function<void()> create);
 
 // A sender's initial on their colour. The name beside it says it, so a screen reader

@@ -295,7 +295,7 @@ std::vector<kit::Item> NewEnclaveItems(const urnet::SidecarBridgeNewEnclave& mad
                                     .busy = made.state_id == urnet::SidecarBridgeMakeConfirming}};
   if (waiting) buttons.push_back({.label = Loc("cancel"), .run = acts.cancel});
   items.push_back({.key = "make", .part = kit::Actions{std::move(buttons)}});
-  if (waiting) items.push_back(NoteItem("make-waits", Loc("bridge_enclave_waits")));
+  if (waiting) items.push_back(NoteItem("make-waits", Loc("publish_name_asking")));
   if (made.state_id == urnet::SidecarBridgeMakeFailed) {
     items.push_back(NoteItem("make-failed", Loc("compute_launch_failed")));
   }

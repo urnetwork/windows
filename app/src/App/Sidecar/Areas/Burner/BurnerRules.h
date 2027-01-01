@@ -361,7 +361,7 @@ inline Line AddressCheck(std::string_view check) {
 // refusal's id where it was refused.
 inline Line AddressResult(std::string_view result, std::string_view errorId) {
   if (result.empty()) return {};
-  if (result == "waiting") return {"burner_waiting", Shade::Caution};
+  if (result == "waiting") return {"waiting_for_approval", Shade::Caution};
   if (result == "on_approval") return {"burner_approval_creates", Shade::Caution};
   if (result != "refused") return {"burner_create_unreadable", Shade::Caution};
   if (errorId == "MAIL_INVALID") return {"burner_check_invalid", Shade::Danger};
@@ -385,7 +385,7 @@ inline Line OutboxState(std::string_view state) {
   if (state == "not_sent") return {"burner_not_sent", Shade::Danger};
   if (state == "problem") return {"burner_state_problem", Shade::Danger};
   if (state == "unconfirmed") return {"burner_state_unconfirmed", Shade::Caution};
-  if (state == "waiting") return {"burner_waiting", Shade::Caution};
+  if (state == "waiting") return {"waiting_for_approval", Shade::Caution};
   if (state == "on_approval") return {"waiting_for_approval", Shade::Caution};
   if (state == "draft") return {"burner_state_draft"};
   if (state == "sending") return {"burner_state_sending"};
@@ -418,7 +418,7 @@ inline Line LabelWords(std::string_view label) {
 // What became of a change to a message; none where it shows on the message itself.
 inline const char* NoticeKey(std::string_view state, std::string_view change, bool undoes) {
   if (state == "failed") return undoes ? "burner_undo_failed" : "burner_change_failed";
-  if (state == "waiting") return "burner_waiting";
+  if (state == "waiting") return "waiting_for_approval";
   if (change == "archive") return "burner_done_archived";
   if (change == "to_inbox") return "burner_done_inbox";
   if (change == "trash") return "burner_done_trash";
@@ -466,7 +466,7 @@ inline const char* UnsubscribeKey(std::string_view state, std::string_view error
   if (state.empty() || state == "offered" || state == "sending") return nullptr;
   if (state == "sent") return "burner_cleanup_sent";
   if (state == "queued") return "burner_cleanup_wait";
-  if (state == "waiting") return "burner_waiting";
+  if (state == "waiting") return "waiting_for_approval";
   if (state == "refused") return "burner_cleanup_refused";
   if (state == "unknown") return "burner_cleanup_timeout";
   if (errorId == "MAIL_UNSUBSCRIBE_SIGNATURE") return "burner_spam_sender";

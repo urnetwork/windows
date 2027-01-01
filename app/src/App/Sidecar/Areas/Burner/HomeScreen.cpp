@@ -383,6 +383,10 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     Act([](const Home& home) { home.createAddress(); });
   }
 
+  void ToPendingApprovals() {
+    context().follow(Section::Account, {{"settings"}, {"pending_approvals"}});
+  }
+
   kit::Row ApprovedRow() {
     return SendWhenApprovedRow(held_.send_when_approved, [this](bool on) {
       Act([on](const Home& home) { home.setSendWhenApproved(on); });
@@ -615,12 +619,19 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   AddressField address_{{.edit = [this](std::string name) { Act([name](const Home& home) { home.editName(name); }); },
                          .checkAgain = [this] { Act([](const Home& home) { home.checkNameAgain(); }); },
                          .create = [this] { Create(); },
-                         .redraw = [this] { Redraw(); }}};
+                         .redraw = [this] { Redraw(); },
+                         .approvals = [this] { ToPendingApprovals(); }}};
   AddressField sheetAddress_{
       {.edit = [this](std::string name) { Act([name](const Home& home) { home.editNewInbox(name); }); },
        .checkAgain = [this] { Act([](const Home& home) { home.checkNewInboxAgain(); }); },
        .create = [this] { Act([](const Home& home) { home.createInbox(); }); },
-       .redraw = [this] { DrawNewInbox(); }}};
+       .redraw = [this] { DrawNewInbox(); },
+       .approvals =
+           [this] {
+             sheet_.Close();
+             Act([](const Home& home) { home.closeNewInbox(); });
+             ToPendingApprovals();
+           }}};
   Plans::Listening listening_;
   SheetSlot sheet_;
 };

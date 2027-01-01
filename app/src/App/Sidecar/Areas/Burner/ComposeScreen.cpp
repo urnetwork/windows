@@ -470,8 +470,11 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       AddSaid(told, "state", Loc("waiting_for_approval"), kit::Tone::Caution);
       told.push_back({.key = "state-more", .part = kit::Note{Loc("burner_approval_sends")}});
     } else if (held_.waiting) {
-      AddSaid(told, "state", Loc("burner_waiting"), kit::Tone::Caution);
+      AddSaid(told, "state", Loc("waiting_for_approval"), kit::Tone::Caution);
       told.push_back({.key = "state-more", .part = kit::Note{Loc("burner_waiting_line")}});
+      told.push_back(ToApprovals("state-approvals", [this] {
+        context().follow(Section::Account, {{"settings"}, {"pending_approvals"}});
+      }));
     } else if (held_.again) {
       // that this try sent nothing is sure here
       if (held_.refused) AddRefused(told);

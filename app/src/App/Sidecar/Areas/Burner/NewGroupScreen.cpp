@@ -123,7 +123,8 @@ class NewGroupScreen final : public ControllerScreen<NewGroup, NewGroupSnapshot>
       {.edit = [this](std::string name) { Act([name](const NewGroup& group) { group.editAddress(name); }); },
        .checkAgain = [this] { Refresh(); },
        .create = [this] { Create(); },
-       .redraw = [this] { Redraw(); }}};
+       .redraw = [this] { Redraw(); },
+       .approvals = [this] { context().follow(Section::Account, {{"settings"}, {"pending_approvals"}}); }}};
   PeoplePicker picker_{
       {.choose =
            [this](const std::string& member, bool chosen) {
