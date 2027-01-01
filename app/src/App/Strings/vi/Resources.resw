@@ -7867,10 +7867,6 @@
     <value>Mức riêng tư của người bán này đang tắt. Hãy chọn người bán khác hoặc bật lại mức đó.</value>
     <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
   </data>
-  <data name="bridge_enclave_waits" xml:space="preserve">
-    <value>Đang chờ bạn phê duyệt trên một thiết bị khác của bạn.</value>
-    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
-  </data>
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Điểm cuối</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>

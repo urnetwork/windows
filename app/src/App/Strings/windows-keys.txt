@@ -1844,7 +1844,6 @@ bridge_enclave_stop_body
 bridge_enclave_stop_title
 bridge_enclave_stopped
 bridge_enclave_tier
-bridge_enclave_waits
 bridge_endpoints
 bridge_field_full
 bridge_field_held
@@ -2598,7 +2597,6 @@ burner_unflag
 burner_unread
 burner_unread_mark
 burner_unreadable
-burner_waiting
 burner_waiting_address_line
 burner_waiting_line
 burner_write
