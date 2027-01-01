@@ -3038,6 +3038,10 @@
     <value>移除设备需要你的签名</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
+  <data name="approval_mail_send_one" xml:space="preserve">
+    <value>仅发送这封邮件</value>
+    <comment>An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.</comment>
+  </data>
   <data name="approval_more_below" xml:space="preserve">
     <value>下方还有内容</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
@@ -31922,6 +31926,122 @@
     <value>购买前，请为此网络添加一种登录方式。其套餐和余额都会保留。</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
   </data>
+  <data name="site_agent_key_agent" xml:space="preserve">
+    <value>代理密钥</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_any" xml:space="preserve">
+    <value>所有位置</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_calls" xml:space="preserve">
+    <value>模型调用次数</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_charges" xml:space="preserve">
+    <value>计算费用（美元）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_confirm" xml:space="preserve">
+    <value>撤销“{}”并结束其会话和代理连接？仍可查看用量。</value>
+    <comment>Account › API keys on ur.io. The key name is chosen by its owner.</comment>
+  </data>
+  <data name="site_agent_key_create" xml:space="preserve">
+    <value>创建代理密钥</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_expires" xml:space="preserve">
+    <value>过期时间（本地时间）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hint" xml:space="preserve">
+    <value>支出和流量限制留空表示不限，填零表示不允许。日期和月份按 UTC 计算。x402 默认每笔支付限 1 美元。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hours" xml:space="preserve">
+    <value>安全区运行小时数</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_invalid" xml:space="preserve">
+    <value>请检查标出的字段。上限为 1,000,000 美元和 1,048,576 GiB，每笔支付必须大于 0 且不超过 100 美元。请选择未来的到期时间。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_never" xml:space="preserve">
+    <value>永不过期</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_none" xml:space="preserve">
+    <value>无限制</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_payment" xml:space="preserve">
+    <value>每笔 x402 支付（美元）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places" xml:space="preserve">
+    <value>允许的位置</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places_hint" xml:space="preserve">
+    <value>最多可输入 64 个国家或地区代码或位置 ID，用逗号分隔。留空则允许所有位置。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_purchases" xml:space="preserve">
+    <value>x402 购买金额（美元）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke" xml:space="preserve">
+    <value>撤销密钥</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke_failed" xml:space="preserve">
+    <value>无法撤销密钥。请重试。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoked" xml:space="preserve">
+    <value>已撤销</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_searches" xml:space="preserve">
+    <value>搜索次数</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_day" xml:space="preserve">
+    <value>每日支出（美元）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_month" xml:space="preserve">
+    <value>每月支出（美元）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_standard" xml:space="preserve">
+    <value>标准密钥</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer" xml:space="preserve">
+    <value>流量（GiB）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_day" xml:space="preserve">
+    <value>每日流量（GiB）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_month" xml:space="preserve">
+    <value>每月流量（GiB）</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_unconfirmed" xml:space="preserve">
+    <value>服务未确认限制。请先删除新密钥，再重试。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage" xml:space="preserve">
+    <value>查看近期用量</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage_failed" xml:space="preserve">
+    <value>无法加载用量。请重试。</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
   <data name="site_api_keys_create_maybe_created" xml:space="preserve">
     <value>名为“{}”的密钥可能已创建，但其密钥值无法再次显示。请删除它并创建一个新的。</value>
     <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
@@ -39213,6 +39333,10 @@
   <data name="storage_stays_unfinished" xml:space="preserve">
     <value>另一台设备一直未在这里完成它。</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>此版本无法说明为什么跳过了此项。</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
   </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork 将于 {} 删除仍在那里的内容。</value>

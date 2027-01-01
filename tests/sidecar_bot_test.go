@@ -251,7 +251,11 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_fix")`, ".agrees = true}"},
 		{"../Storage/StoragePairScreen.cpp", `.label = Loc("storage_pair_match")`, ".agrees = true}"},
 		{"../Storage/StorageJoinScreen.cpp", `.run = answer(true),`, ".agrees = true}"},
-		{"../Settings/ApprovalsScreen.cpp", `.label = Loc("bot_run_approve")`, ".agrees = true}"},
+		{"../Settings/ApprovalsScreen.cpp", `.label = detail.mail_session ? Loc("approval_mail_send_one") : Loc("bot_run_approve")`, ".agrees = true}"},
+		// Send copies that button's read check. Both chat answers also wait.
+		{"../Settings/ApprovalsScreen.cpp", `auto session = approve;`, "Decide(version, urnet::SidecarDecisionMailSession)"},
+		{"RunCards.cpp", `decision("approval_mail_send_one", urnet::SidecarDecisionApprove)`, "actions.back().agrees = true;"},
+		{"RunCards.cpp", `decision("burner_send", urnet::SidecarDecisionMailSession)`, "actions.back().agrees = true;"},
 		// the same where they are asked on a page of Account
 		{"../Account/TeamWaitingScreen.cpp", `.label = Loc("team_wait_matches")`, ".agrees = true}"},
 		{"../Account/BridgeScreen.cpp", `c.acknowledgeDisclosure`, ".agrees = true}"},

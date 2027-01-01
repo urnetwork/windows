@@ -222,7 +222,14 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
         asked.said.push_back(account::WordsItem("lets-in", letsIn));
       }
     }
-    item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
+    auto decisions = DecisionsOf(detail, deciding);
+    if (detail.mail_session && decisions.size() == 3) {
+      // The footer holds two buttons. Keep both send choices under its
+      // read check, with Deny at the end of the request itself.
+      items.push_back({.key = "mail-deny", .part = kit::Actions{.actions = {std::move(decisions.back())}}});
+      decisions.pop_back();
+    }
+    item_->Show(std::move(items), std::move(asked), std::move(decisions));
   }
 
   // The name that a new device gave itself, and whose it is said to be.
@@ -337,7 +344,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                            .enabled = detail.can_deny && idle,
                            .busy = deciding == urnet::SidecarDecisionDeny,
                            .plain = true};
-    const kit::Action approve{.label = Loc("bot_run_approve"),
+    const kit::Action approve{.label = detail.mail_session ? Loc("approval_mail_send_one") : Loc("bot_run_approve"),
                               .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
                               .enabled = detail.can_approve && idle && !files_.holds(),
                               .busy = deciding == urnet::SidecarDecisionApprove,
@@ -352,6 +359,13 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     if (detail.can_revoke) {
       buttons.push_back(revoke);
     } else if (detail.offers_approve) {
+      if (detail.mail_session) {
+        auto session = approve;
+        session.label = Loc("burner_send");
+        session.run = [this, version] { Decide(version, urnet::SidecarDecisionMailSession); };
+        session.busy = deciding == urnet::SidecarDecisionMailSession;
+        buttons.push_back(std::move(session));
+      }
       buttons.push_back(approve);
     }
     if (detail.can_deny) {

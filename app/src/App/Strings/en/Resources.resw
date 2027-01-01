@@ -3081,6 +3081,10 @@
     <value>Device removal needs your signature</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
+  <data name="approval_mail_send_one" xml:space="preserve">
+    <value>Send only this one</value>
+    <comment>An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.</comment>
+  </data>
   <data name="approval_more_below" xml:space="preserve">
     <value>More below</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
@@ -35144,6 +35148,122 @@ world's content</value>
     <value>Add a way to sign in to this network before buying. Its plan and balance stay with it.</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
   </data>
+  <data name="site_agent_key_agent" xml:space="preserve">
+    <value>Agent key</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_any" xml:space="preserve">
+    <value>Any location</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_calls" xml:space="preserve">
+    <value>Model calls</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_charges" xml:space="preserve">
+    <value>Compute (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_confirm" xml:space="preserve">
+    <value>Revoke “{}” and end its sessions and proxies? You can still see its usage.</value>
+    <comment>Account › API keys on ur.io. The key name is chosen by its owner.</comment>
+  </data>
+  <data name="site_agent_key_create" xml:space="preserve">
+    <value>Create agent key</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_expires" xml:space="preserve">
+    <value>Expires (local time)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hint" xml:space="preserve">
+    <value>Blank spending and transfer limits are unlimited. Zero allows none. Days and months use UTC. The default x402 limit is 1 USD per payment.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hours" xml:space="preserve">
+    <value>Enclave hours</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_invalid" xml:space="preserve">
+    <value>Check the highlighted field. Use up to 1,000,000 USD, 1,048,576 GiB and more than 0 up to 100 USD per payment. Choose a future expiry.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_never" xml:space="preserve">
+    <value>Never</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_none" xml:space="preserve">
+    <value>No limit</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_payment" xml:space="preserve">
+    <value>Per x402 payment (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places" xml:space="preserve">
+    <value>Allowed locations</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places_hint" xml:space="preserve">
+    <value>Up to 64 country codes or location IDs, separated by commas. Leave blank to allow any location.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_purchases" xml:space="preserve">
+    <value>x402 purchases (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke" xml:space="preserve">
+    <value>Revoke key</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke_failed" xml:space="preserve">
+    <value>Couldn’t revoke the key. Try again.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoked" xml:space="preserve">
+    <value>Revoked</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_searches" xml:space="preserve">
+    <value>Searches</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_day" xml:space="preserve">
+    <value>Daily spending (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_month" xml:space="preserve">
+    <value>Monthly spending (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_standard" xml:space="preserve">
+    <value>Standard key</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer" xml:space="preserve">
+    <value>Transfer (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_day" xml:space="preserve">
+    <value>Daily transfer (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_month" xml:space="preserve">
+    <value>Monthly transfer (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_unconfirmed" xml:space="preserve">
+    <value>The service did not confirm the limits. Delete the new key before trying again.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage" xml:space="preserve">
+    <value>View recent usage</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage_failed" xml:space="preserve">
+    <value>Couldn’t load usage. Try again.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
   <data name="site_api_keys_create_maybe_created" xml:space="preserve">
     <value>A key named "{}" may have been created, but its secret can't be shown again. Delete it and create a new one.</value>
     <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
@@ -42771,6 +42891,10 @@ as it should be.</value>
   <data name="storage_stays_unfinished" xml:space="preserve">
     <value>Another device never finished it here.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>This version can’t explain why it stayed out.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
   </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork deletes what’s still there on {}.</value>

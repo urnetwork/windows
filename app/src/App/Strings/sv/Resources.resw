@@ -3034,6 +3034,10 @@
     <value>Borttagning av enhet behöver din signatur</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
+  <data name="approval_mail_send_one" xml:space="preserve">
+    <value>Skicka bara det här mejlet</value>
+    <comment>An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.</comment>
+  </data>
   <data name="approval_more_below" xml:space="preserve">
     <value>Mer nedanför</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
@@ -35165,6 +35169,10 @@ som det borde vara.</value>
   <data name="storage_stays_unfinished" xml:space="preserve">
     <value>En annan enhet blev aldrig klar med det här.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>Den här versionen kan inte förklara varför objektet utelämnades.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
   </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork raderar det som fortfarande finns där {}.</value>

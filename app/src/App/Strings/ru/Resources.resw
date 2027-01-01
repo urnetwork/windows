@@ -3062,6 +3062,10 @@
     <value>Удаление устройства требует вашей подписи</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
+  <data name="approval_mail_send_one" xml:space="preserve">
+    <value>Отправить только это письмо</value>
+    <comment>An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.</comment>
+  </data>
   <data name="approval_more_below" xml:space="preserve">
     <value>Продолжение ниже</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
@@ -33806,6 +33810,122 @@
     <value>Добавьте способ входа в эту сеть перед покупкой. Её тариф и баланс сохранятся.</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
   </data>
+  <data name="site_agent_key_agent" xml:space="preserve">
+    <value>Ключ агента</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_any" xml:space="preserve">
+    <value>Любое место</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_calls" xml:space="preserve">
+    <value>Вызовы моделей</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_charges" xml:space="preserve">
+    <value>Вычисления (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_confirm" xml:space="preserve">
+    <value>Отозвать «{}» и завершить его сеансы и прокси? Данные об использовании останутся доступны.</value>
+    <comment>Account › API keys on ur.io. The key name is chosen by its owner.</comment>
+  </data>
+  <data name="site_agent_key_create" xml:space="preserve">
+    <value>Создать ключ агента</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_expires" xml:space="preserve">
+    <value>Срок действия (местное время)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hint" xml:space="preserve">
+    <value>Пустые поля означают отсутствие лимитов расходов и трафика. Ноль запрещает их. Дни и месяцы считаются по UTC. Лимит x402 по умолчанию — 1 USD за платёж.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hours" xml:space="preserve">
+    <value>Часы работы анклава</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_invalid" xml:space="preserve">
+    <value>Проверьте выделенное поле. До 1 000 000 USD, 1 048 576 ГиБ и более 0 до 100 USD за платёж. Выберите дату в будущем.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_never" xml:space="preserve">
+    <value>Никогда</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_none" xml:space="preserve">
+    <value>Без ограничений</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_payment" xml:space="preserve">
+    <value>За платёж x402 (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places" xml:space="preserve">
+    <value>Разрешённые места</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places_hint" xml:space="preserve">
+    <value>До 64 кодов стран или ID мест через запятую. Оставьте поле пустым, чтобы разрешить все места.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_purchases" xml:space="preserve">
+    <value>Покупки x402 (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke" xml:space="preserve">
+    <value>Отозвать ключ</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke_failed" xml:space="preserve">
+    <value>Не удалось отозвать ключ. Повторите попытку.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoked" xml:space="preserve">
+    <value>Отозван</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_searches" xml:space="preserve">
+    <value>Поисковые запросы</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_day" xml:space="preserve">
+    <value>Расходы за день (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_month" xml:space="preserve">
+    <value>Расходы за месяц (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_standard" xml:space="preserve">
+    <value>Обычный ключ</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer" xml:space="preserve">
+    <value>Трафик (ГиБ)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_day" xml:space="preserve">
+    <value>Трафик за день (ГиБ)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_month" xml:space="preserve">
+    <value>Трафик за месяц (ГиБ)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_unconfirmed" xml:space="preserve">
+    <value>Сервис не подтвердил лимиты. Удалите новый ключ перед повторной попыткой.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage" xml:space="preserve">
+    <value>Недавнее использование</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage_failed" xml:space="preserve">
+    <value>Не удалось загрузить данные. Повторите попытку.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
   <data name="site_api_keys_create_maybe_created" xml:space="preserve">
     <value>Возможно, ключ «{}» был создан, но его секрет больше нельзя показать. Удалите его и создайте новый.</value>
     <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
@@ -41289,6 +41409,10 @@
   <data name="storage_stays_unfinished" xml:space="preserve">
     <value>Другое устройство так и не закончило это здесь.</value>
     <comment>Why something didn't come into the network's storage. It is whole where it was.</comment>
+  </data>
+  <data name="storage_stays_unknown" xml:space="preserve">
+    <value>Эта версия не может объяснить, почему элемент был пропущен.</value>
+    <comment>A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.</comment>
   </data>
   <data name="storage_stays_until" xml:space="preserve">
     <value>URnetwork удалит то, что там ещё остаётся, {}.</value>

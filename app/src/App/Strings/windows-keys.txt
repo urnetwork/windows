@@ -681,6 +681,7 @@ approval_kind_recovery_rebind
 approval_kind_recovery_unseen
 approval_kind_recovery_window
 approval_kind_revocation_proposal
+approval_mail_send_one
 approval_more_below
 approval_note_act_done
 approval_note_act_done_similar
