@@ -237,7 +237,7 @@ foreach ($platform in $Platforms) {
   # The app runs its sidecar in its own process and ships no ur (sidecar
   # DESIGN.md 18.4). The installer harvests all of $bin, so what an earlier build
   # left there goes, or the build stops.
-  foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll")) {
+  foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll", "dxcompiler.dll")) {
     $left = Join-Path $bin $name
     if (Test-Path $left) { Remove-Item $left -Force }
   }

@@ -30,7 +30,7 @@ var appUrProgram = regexp.MustCompile(`(?i)\bur(-engine)?\.exe\b`)
 func TestAppShipsNoUr(t *testing.T) {
 	build := appUrFile(t, "app/build.ps1")
 	const (
-		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll")) {
+		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe", "litert-lm.dll", "webgpu_dawn.dll", "dxcompiler.dll")) {
     $left = Join-Path $bin $name
     if (Test-Path $left) { Remove-Item $left -Force }`
 		engine = `$engine = if ($platform -eq "ARM64") { $UrEngineArm64 } else { $UrEngine }
