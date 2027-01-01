@@ -32559,6 +32559,122 @@ der Welt</value>
     <value>Füge eine Anmeldemöglichkeit für dieses Netzwerk hinzu, bevor du etwas kaufst. Sein Tarif und sein Guthaben bleiben erhalten.</value>
     <comment>ur.io account: shown on a legacy guest network (one with no sign-in method) in place of checkout, and on the add sign-in method sheet. Adding a sign-in method converts the network in place: its plan and balance stay with it.</comment>
   </data>
+  <data name="site_agent_key_agent" xml:space="preserve">
+    <value>Agentenschlüssel</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_any" xml:space="preserve">
+    <value>Alle Standorte</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_calls" xml:space="preserve">
+    <value>Modellaufrufe</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_charges" xml:space="preserve">
+    <value>Rechenkosten (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_confirm" xml:space="preserve">
+    <value>„{}“ widerrufen und alle zugehörigen Sitzungen und Proxys beenden? Die Nutzung bleibt sichtbar.</value>
+    <comment>Account › API keys on ur.io. The key name is chosen by its owner.</comment>
+  </data>
+  <data name="site_agent_key_create" xml:space="preserve">
+    <value>Agentenschlüssel erstellen</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_expires" xml:space="preserve">
+    <value>Ablauf (Ortszeit)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hint" xml:space="preserve">
+    <value>Leere Felder für Ausgaben und Datenübertragung bedeuten kein Limit. Null erlaubt nichts. Tage und Monate gelten in UTC. Das x402-Standardlimit beträgt 1 USD pro Zahlung.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_hours" xml:space="preserve">
+    <value>Enklavenstunden</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_invalid" xml:space="preserve">
+    <value>Prüfe das markierte Feld. Maximal 1.000.000 USD, 1.048.576 GiB und mehr als 0 bis 100 USD pro Zahlung. Das Ablaufdatum muss in der Zukunft liegen.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_never" xml:space="preserve">
+    <value>Nie</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_none" xml:space="preserve">
+    <value>Kein Limit</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_payment" xml:space="preserve">
+    <value>Pro x402-Zahlung (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places" xml:space="preserve">
+    <value>Zulässige Standorte</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_places_hint" xml:space="preserve">
+    <value>Bis zu 64 Ländercodes oder Standort-IDs, durch Kommas getrennt. Leer lassen, um alle Standorte zuzulassen.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_purchases" xml:space="preserve">
+    <value>x402-Käufe (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke" xml:space="preserve">
+    <value>Schlüssel widerrufen</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoke_failed" xml:space="preserve">
+    <value>Schlüssel konnte nicht widerrufen werden. Versuche es erneut.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_revoked" xml:space="preserve">
+    <value>Widerrufen</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_searches" xml:space="preserve">
+    <value>Suchanfragen</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_day" xml:space="preserve">
+    <value>Ausgaben pro Tag (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_spend_month" xml:space="preserve">
+    <value>Ausgaben pro Monat (USD)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_standard" xml:space="preserve">
+    <value>Standardschlüssel</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer" xml:space="preserve">
+    <value>Daten (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_day" xml:space="preserve">
+    <value>Daten pro Tag (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_transfer_month" xml:space="preserve">
+    <value>Daten pro Monat (GiB)</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_unconfirmed" xml:space="preserve">
+    <value>Der Dienst hat die Limits nicht bestätigt. Lösche den neuen Schlüssel vor einem weiteren Versuch.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage" xml:space="preserve">
+    <value>Letzte Nutzung anzeigen</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
+  <data name="site_agent_key_usage_failed" xml:space="preserve">
+    <value>Nutzung konnte nicht geladen werden. Versuche es erneut.</value>
+    <comment>Account › API keys on ur.io. Agent key controls, policy and usage.</comment>
+  </data>
   <data name="site_api_keys_create_maybe_created" xml:space="preserve">
     <value>Ein Schlüssel namens „{}“ wurde vielleicht erstellt, aber sein Geheimnis kann nicht noch einmal angezeigt werden. Lösche ihn und erstelle einen neuen.</value>
     <comment>ur.io Account &gt; API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.</comment>
