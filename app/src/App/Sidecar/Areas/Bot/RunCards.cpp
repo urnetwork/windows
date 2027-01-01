@@ -638,7 +638,17 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) {
-    actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+    if (detail.mail_session) {
+      if (!actions.empty()) {
+        items.push_back({.key = key + "-deny", .part = kit::Actions{.actions = std::move(actions)}});
+        actions.clear();
+      }
+      actions.push_back(decision("approval_mail_send_one", urnet::SidecarDecisionApprove));
+      actions.back().agrees = true;
+      actions.push_back(decision("burner_send", urnet::SidecarDecisionMailSession));
+    } else {
+      actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+    }
     actions.back().agrees = true;
   }
   // who may decide it where this device may not, or what came of the last decision
